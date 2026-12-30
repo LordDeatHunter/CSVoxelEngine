@@ -105,12 +105,9 @@ public sealed class WheelEditsTests : IDisposable
     public void ABlastThatReachesOneCellTakesTheWholeWheelForOne()
     {
         Assert.True(Place());
-        var tnt = new TntManager(new Random(1));
         var drops = new DropManager();
-        var id = ContentRegistry.RequireBlock("tnt").Id;
         // Beside the disc's near edge, so its far one is out of the blast's reach
-        tnt.Spawn(new Vector3(_hub.X, _hub.Y, _hub.Z + TntManager.BlastRadius), id, 0f);
-        tnt.Update(1e-4f, _world.Manager, drops, new FluidManager(), new FallingBlockManager());
+        TestExplosives.Blast(new Vector3(_hub.X, _hub.Y, _hub.Z + TestExplosives.Charge.Radius), _world.Manager, drops);
         Assert.Equal(0, WheelCellsStanding);
         Assert.True(drops.Drops.CountOf(Wheel.Id) <= 1);
         Sweep();

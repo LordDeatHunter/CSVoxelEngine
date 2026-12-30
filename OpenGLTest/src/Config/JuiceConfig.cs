@@ -119,16 +119,7 @@ public static class JuiceConfig
     // never puffs
     public const float FootstepDustMinSpeed = 4f;
 
-    // --- TNT blast shake (ShakeFalloff): a blast shakes the local camera with this much trauma
-    // inside TntManager.BlastRadius, falling off as radius / distance and gone at the range.
-    // Cosmetic: singleplayer and a client, never a headless server. ---
-    public const float BlastShakeStrength = 1f;
-    public const float BlastShakeRangeBlocks = 48f;
-    // A client sees a blast as a primed-TNT mirror leaving the server's snapshot with at most this
-    // much of its locally burnt-down fuse left (the server only drops a cube when it detonates)
-    public const float BlastMirrorFuseSlackSeconds = 0.5f;
-
-    // --- TNT blast push (BlastImpulse): a blast shoves every loose thing within TntManager.BlastRadius
+    // --- blast push (BlastImpulse): a blast shoves every loose thing within its radius
     // away from its center, this many blocks per second at the center, falling linearly to nothing at
     // the radius. The direction is tipped up by the bias so things are tossed, not skated. Gameplay:
     // singleplayer and the server (a player's share goes through its queued knockback). ---

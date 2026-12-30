@@ -20,7 +20,8 @@ Only `model` is required. Commonly used fields:
 | `facing`, `open`, `upperHalf`, `wallBlock` | Rotation, openable and two-cell blocks |
 | `power`, `pipe`, `kiln`, `arcanaWork`, `workstation` | What a machine or station block does |
 | `chest` | Slots, skin, loot table and lock of a chest |
-| `loot`, `onBreak`, `sfx` | Drops, break action and sound group |
+| `loot`, `sfx` | Drops and sound group |
+| `explosive` | What fire or a blast sets it off as: radius, damage and fuse |
 
 When a block must behave differently, add a **data flag** that call sites read, instead of another per-id branch in code.
 

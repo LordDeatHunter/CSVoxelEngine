@@ -7,12 +7,11 @@
   // Stands on the flat, bare desert patch torches.json uses (sand at y 11, so the feet are at 12; the
   // desert spawns no mobs of its own). From the eye (157.5, 13.62, 283.5) a ground-top cell center dz
   // cells ahead is pitch -atan(1.62 / dz) at yaw -90.
-  //   tnt-fuse   a TNT block three cells ahead, primed (the `prime` op is a firestarter strike that
-  //              never misses), seen from nine blocks back while the 1 s fuse strobes, a goblin two
-  //              blocks east of it and a slime two blocks west
-  //   tnt-blast  the frames right after the blast: the crater, its loot flung out of it, the goblin and
-  //              the slime shoved away from the center, and the camera shaken off its line (compare
-  //              the horizon with tnt-fuse)
+  //   fuse       a lit stick of dynamite three cells ahead, seen from nine blocks back as its fuse ends, a goblin
+  //              two blocks east of it and a slime two blocks west
+  //   blast      the frames right after the blast: the crater, its loot flung out of it, the goblin and
+  //              the slime hurt and shoved away from the center, and the camera shaken off its line (compare
+  //              the horizon with fuse)
   //   sand-settle a sand cube placed against the top of a four-high dirt pillar falls three blocks
   //              and settles in a skirt of its own chips (FallingBlockManager.Landings)
   //   steam      lava poured into the crater and water run down onto it: gray smoke off every cell
@@ -30,24 +29,21 @@
     { "op": "wait", "seconds": 1.5 },
 
     // LEG 1 — the fuse, the blast shake and the push.
-    { "op": "give", "block": "tnt", "count": 1 },
-    { "op": "look", "yaw": -90, "pitch": -28.37 },
-    { "op": "place" },
     { "op": "teleport", "pos": [157.5, 13.63, 289.5], "yaw": -90, "pitch": -7.2 },
     { "op": "wait", "seconds": 0.5 },
     { "op": "spawn", "entity": "goblin", "pos": [159.5, 12.0, 280.5] },
     { "op": "spawn", "entity": "slime", "pos": [155.5, 12.3, 280.5] },
-    { "op": "prime", "pos": [157, 12, 280] },
-    { "op": "wait", "seconds": 0.6 },
-    { "op": "screenshot", "name": "tnt-fuse", "hideHud": true },
+    { "op": "launch", "block": "item/dynamite", "pos": [157.5, 12.2, 280.5], "velocity": [0, 0, 0] },
+    { "op": "wait", "seconds": 2.6 },
+    { "op": "screenshot", "name": "fuse", "hideHud": true },
     { "op": "wait", "seconds": 0.45 },
-    { "op": "screenshot", "name": "tnt-blast-a", "hideHud": true },
+    { "op": "screenshot", "name": "blast-a", "hideHud": true },
     { "op": "wait", "seconds": 0.1 },
-    { "op": "screenshot", "name": "tnt-blast-b", "hideHud": true },
+    { "op": "screenshot", "name": "blast-b", "hideHud": true },
     { "op": "wait", "seconds": 0.15 },
-    { "op": "screenshot", "name": "tnt-blast-c", "hideHud": true },
+    { "op": "screenshot", "name": "blast-c", "hideHud": true },
     { "op": "wait", "seconds": 1.2 },
-    { "op": "screenshot", "name": "tnt-after", "hideHud": true },
+    { "op": "screenshot", "name": "blast-after", "hideHud": true },
     { "op": "damage", "amount": 100 },
 
     // LEG 2 — a sand cube placed against the top of a four-high dirt pillar topples three blocks to

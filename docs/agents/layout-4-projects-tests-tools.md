@@ -97,7 +97,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window), only 
                                #   pass 255), TestInventory, CastingServer (a loopback server on a flat floor with mages, mobs and
                                #   what each client was sent), TestProcessQos (opts the test process out of Windows' background
                                #   throttling, which starved chunk generation); small worlds: MeshTestWorld, MobTestWorld,
-                               #   CaveTestWorld, FlatWorldSource, FlatMap, BurialChambers, TestGardens, TestWheels,
+                               #   CaveTestWorld, FlatWorldSource, FlatMap, BurialChambers, TestGardens, TestWheels, TestExplosives,
                                #   TowerSiteFixture, TreeWorldgenFixture, StampedTree, WideTreeSpecies, LodTestRegions, SkyIsle,
                                #   GeneratedCells; stubs and records:
                                #   StubTarget, StillMob, StubFireHost, RecordingArcanaOutlet, RecordingCommandHost and
@@ -263,6 +263,7 @@ tools/                                # asset generators: models, animation clip
   arcana_emblem_brush.py              # the 32x32 brush the aspect icons are drawn with: shapes as texel sets, shading into
                                       #   a fixed ramp, the contour lit on one side
   generate-arcana-aspect-icons.py     # the 27 aspect icons (textures/arcana/aspects/), one small drawn object each, 32x32
+  generate-dynamite-art.py            # the dynamite stick, its lit look and the spark's glow mask
   generate-edge-sheets.py             # grows raw stone and plank edge sheets from their middle tiles and previews the finished cobble sheets
   generate-spell-shapes.py            # the gray shape strips of the spell bodies (textures/arcana/fx/shape_*.png and .json); --check
   generate-arcana-fx.py               # the effect strips and their JSON (textures/arcana/fx/): palettes, gas, gas_top,

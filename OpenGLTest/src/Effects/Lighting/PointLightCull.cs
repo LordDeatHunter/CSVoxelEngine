@@ -11,7 +11,7 @@ namespace VoxelEngine.Effects.Lighting;
 /// exactly 0, so its term adds exactly nothing. A light whose reach box lies outside the view frustum (the same
 /// test the chunk draws take, <see cref="Frustum.MayDrawBox"/>, which leaves the near plane to the side planes) and
 /// whose reach misses the eye's surroundings can light no drawn fragment, and dropping it leaves every pixel as it
-/// was. The TNT strobes ahead of the fires have no range window and are always kept. GL-free and allocation-free.
+/// was. The strobes of primed blocks ahead of the fires have no range window and are always kept. GL-free and allocation-free.
 /// </summary>
 public static class PointLightCull
 {
@@ -25,7 +25,7 @@ public static class PointLightCull
 
     /// <summary>
     /// Copies the lights of <paramref name="positions"/>/<paramref name="colors"/> (the first <paramref name="count"/>,
-    /// TNT strobes before <paramref name="fireStart"/>, fires from it on) that may light something
+    /// explosive strobes before <paramref name="fireStart"/>, fires from it on) that may light something
     /// <paramref name="view"/> draws into <paramref name="keptPositions"/>/<paramref name="keptColors"/>, in their
     /// order, zeroes the rest of those spans and returns how many it kept; <paramref name="keptFireStart"/> is the
     /// first kept fire's index. A <paramref name="fireRange"/> of 0 or less means the fires have no range window,

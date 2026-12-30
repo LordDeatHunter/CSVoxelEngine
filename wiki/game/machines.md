@@ -82,7 +82,8 @@ below).
 - The [stamp mill](/game/structures/stamp_mill), a 2×2×2 structure of stamp mill frames, crushes everything the quern does ([crushing recipes](/game/reference/crafting#crushing)), a unit a second, for
   8 power. It is also the only thing that mixes [black powder](/game/items/black_powder), from three
   [saltpeter](/game/items/saltpeter), one [sulfur](/game/items/sulfur) and one [charcoal](/game/items/charcoal). Black
-  powder, sand and rope make [TNT](/game/blocks/tnt).
+  powder, paper and rope make [dynamite](/game/items/dynamite): a thrown stick explodes three seconds later and hurts
+  whoever stands near, the thrower too.
 - A [trip hammer](/game/blocks/trip_hammer) set on a work station (the anvil, the fleshing beam, the leather table) lands
   the station's hits by itself, three times as fast as a bronze hammer: pick the recipe on the station as usual, or let it
   work the only one its stack offers. Fed by a pipe, a line of ingots becomes plates or chain unattended.

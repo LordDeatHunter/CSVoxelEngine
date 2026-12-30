@@ -259,7 +259,7 @@ internal sealed class BlockPlacer
     /// <summary>
     /// Whether a solid block in <paramref name="cell"/> would close over a body: any living player's (a server's connected
     /// players; elsewhere the local one and, on a client, the others it is shown), any mob's but an ambient critter's, or
-    /// primed TNT.
+    /// primed blocks.
     /// </summary>
     internal bool BodyBlocksPlacement(Vector3 cell)
     {
@@ -281,10 +281,10 @@ internal sealed class BlockPlacer
         foreach (var mob in _world.Mobs)
             if (!mob.IsAmbient && !mob.IsDead && mob.OverlapsBox(center, 0.5f - BodyTouchBlocks))
                 return true;
-        foreach (var tnt in _world.PrimedTnt)
+        foreach (var primed in _world.Explosions.Primed)
         {
-            var apart = Vector3.Abs(tnt.Position - center);
-            if (MathF.Max(apart.X, MathF.Max(apart.Y, apart.Z)) < 0.5f + PrimedTnt.HalfExtent - BodyTouchBlocks)
+            var apart = Vector3.Abs(primed.Position - center);
+            if (MathF.Max(apart.X, MathF.Max(apart.Y, apart.Z)) < 0.5f + PrimedBlock.HalfExtent - BodyTouchBlocks)
                 return true;
         }
         return false;

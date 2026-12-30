@@ -304,7 +304,7 @@ internal sealed class TerrainPasses : IDisposable
 
     /// <summary>
     /// Draws every fluid surface — the far LOD's water sheets, chunk water, then the nearer LOD sheets — in one
-    /// blended pass after the whole opaque world, so terrain, drops and TNT behind the water
+    /// blended pass after the whole opaque world, so terrain, drops and lit sticks behind the water
     /// show through it. Depth writing stays on: water bodies are at most a couple of layers
     /// deep from any viewpoint, and writing depth is what makes the chunk-vs-LOD overlap at
     /// the full-detail ring resolve by distance instead of by draw order.

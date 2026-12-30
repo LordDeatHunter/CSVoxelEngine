@@ -17,6 +17,7 @@ using VoxelEngine.Player.Ledge;
 using VoxelEngine.Rendering;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Chests;
+using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Signs;
 using VoxelEngine.Simulation;
@@ -69,6 +70,7 @@ internal sealed class ClientSession
     private readonly List<Magic.Arcana.Casting.SpellBodyView> spellBodiesScratch = new();
     private readonly List<Simulation.Swarms.SwarmView> swarmsScratch = new();
     private readonly List<PickupFx> pickupFxScratch = new();
+    private readonly List<Blast> blastScratch = new();
     private readonly List<PickupNote> pickupNoteScratch = new();
     // What this client predicted and the server has not answered yet; one per connection
     private ClientPrediction prediction = new();
@@ -602,6 +604,12 @@ internal sealed class ClientSession
                 PickupFxCodec.Read(reader, pickupFxScratch);
                 foreach (var fx in pickupFxScratch)
                     w.Pickup.Play(fx);
+                break;
+            case NetMessage.Blasts:
+                // What went off near this player: seen, heard and felt here; the hole and the harm come on their own
+                BlastCodec.Read(reader, blastScratch);
+                foreach (var blast in blastScratch)
+                    w.ExplosiveEffects.Show(blast);
                 break;
             case NetMessage.OwnPickups:
                 // What this player itself collected or was given: the HUD's rows, flying icons and first finds

@@ -40,7 +40,6 @@ public sealed class EmberShardTests : IDisposable
 
     private static Item Shard => ContentRegistry.RequireItem("ember_shard");
     private static BlockType Pile => ContentRegistry.RequireBlock("branch_pile");
-    private static ushort Tnt => ContentRegistry.RequireBlock("tnt").Id;
 
     private int Left => _world.Player.Inventory.CountFor(Shard.Id);
 
@@ -105,18 +104,27 @@ public sealed class EmberShardTests : IDisposable
     }
 
     [Fact]
-    public void DryTntPrimesForOneShardAndWetTntCostsNothing()
+    public void ADryExplosiveLightsForOneShardAndAWetOneCostsNothing()
     {
-        Put(Tnt);
+        Put(TestExplosives.Block);
         _world.Set(Cell.X - 1, Cell.Y, Cell.Z, ContentRegistry.RequireBlock("water").Id, FluidState.Source);
         Assert.False(Click());
-        Assert.Empty(_world.World.PrimedTnt);
+        Assert.Empty(_world.World.Explosions.Primed);
         Assert.Equal(Stack, Left);
 
         _world.Set(Cell.X - 1, Cell.Y, Cell.Z, BlockType.Air);
         Assert.True(Click());
-        Assert.Single(_world.World.PrimedTnt);
+        Assert.Single(_world.World.Explosions.Primed);
         Assert.Equal(Stack - 1, Left);
+    }
+
+    [Fact]
+    public void BreakingAnExplosiveByHandLightsNothingAndGivesItBack()
+    {
+        Put(TestExplosives.Block);
+        _world.Break(Cell.X, Cell.Y, Cell.Z);
+        Assert.Empty(_world.World.Explosions.Primed);
+        Assert.Equal(1, _world.World.Drops.CountOf(TestExplosives.Block));
     }
 
     [Fact]

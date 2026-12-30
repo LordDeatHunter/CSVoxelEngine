@@ -326,6 +326,11 @@ public sealed class ItemDefinition
     /// </summary>
     public float? ThrowSize { get; set; }
 
+    /// <summary>Makes the item an explosive that a throw lights (<see cref="Content.ExplosiveProfile"/>,
+    /// <see cref="Content.ExplosiveParser"/>): it bounces to rest and goes off when its fuse has burnt down. Needs
+    /// <see cref="ThrowDamage"/>.</summary>
+    public ExplosiveDefinition? Explosive { get; set; }
+
     /// <summary>The <c>throwModel</c> object: the 3D shape a flying copy is drawn as, and only a flying one (the icon,
     /// the drop and the copy in a hand stay the sprite). Not with <see cref="HeldModel"/>, <see cref="ThrowBlock"/> or
     /// <see cref="ThrowSticks"/>. See <see cref="VoxelEngine.Content.Models.ThrowModel"/> and

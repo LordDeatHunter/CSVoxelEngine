@@ -49,7 +49,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       EntitySaveCodec.cs       # reads/writes entities.json
       EntitySaveData.cs        # the entities.json shape: mobs (health/facing/velocity/ammo) and drops
       EntitySaveReader.cs      # marks rejected entity JSON for preservation
-      InFlightSaves.cs         # saves and resumes primed TNT and falling blocks; throws and falling trees' loot as drops
+      InFlightSaves.cs         # saves and resumes primed and falling blocks; throws, lit sticks and falling trees' loot as drops
       ImportedMapWriter.cs     # writes an imported map (columns/*.col + chunks/*.bin); ExportGenerated seeds
                                #   one from any IWorldSource (tool/test use)
       MobSaveCodec.cs          # a live Mob -> its EntitySaveData form (per-kind ammo)
@@ -106,7 +106,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   and RAM caps)
       RecommendedGraphics.cs   # the startup hardware and its preset: Startup (log; first start applies and saves), Apply
       GraphicsOverride.cs      # the VOXEL_GRAPHICS dev override: presets and option=value tokens applied in order
-    Simulation/                # the main-thread simulations World owns: gravity, TNT, tree growth,
+    Simulation/                # the main-thread simulations World owns: gravity, explosions, tree growth,
                                #   saplings, the stations (campfire, quern, kiln, casting), drops, the mob managers
                                #   and spawner; the fluids are in Fluids/ and leaf decay in LeafDecay/ below
       BoneSpikes.cs            # the shrapnel that came down, stuck in the ground as bone drops: hurts mobs walking through,
@@ -221,7 +221,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Fire/                    # blocks on fire (see "Block fires"): BlockFireManager (the burning cells, strike, ignite,
                                #   extinguish, the fire tick, journal, snapshot, mirror), BurningCell, FireChange and FireEnd (one
                                #   start or end), FireRules (reach, spread and douse chances, rain, wetness, GL-free), IFireHost and
-                               #   WorldFireHost (burn a block away through the break path, ash or spilled loot, prime TNT),
+                               #   WorldFireHost (burn a block away through the break path, ash or spilled loot, light an explosive),
                                #   FireSaves (the stations-file form); BurningPile (a lit branch pile's sticks and their burn times)
       Ingots/                  # IngotPileManager: the mixed ingots resting in each ingot pile cell (add, spill, stale sweep, save, snapshot),
                                #   GeneratedIngotPiles (fills the piles worldgen placed, near a player)
@@ -433,8 +433,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         VolcanoBoss.cs         # the boss's summoning: an ember heart in the lava opening raises the Magma Elemental
         VolcanoDeck.cs         # the arena deck's breakable cells: cracked, glowing, fallen by the fight, grown back with none on
         VolcanoRockfall.cs     # the boss's boulders and bombs in flight: launched on a solved arc, gone when their mark lands
-      TntManager.cs            # owns the live primed TNT: spawns cubes where firestarter
-                               #   strikes and blasts light TNT, ticks their fuses, rolls a blast's natural drops
+      Explosives/              # everything that blows up, namespace VoxelEngine.Simulation.Explosives (see "Explosions" in
+                               #   architecture-and-worldgen.md)
+        ExplosionManager.cs    # owns what has a lit fuse: lights blocks, takes thrown sticks, sets off what is due within a
+                               #   budget a frame, chains what a blast reaches
+        Blast.cs               # one blast: center, radius, damage, owner, and the damage at a distance
+        BlastCrater.cs         # the hole it makes: clears the sphere, its loot, what lost its support, then the world's hooks
+        BlastHarm.cs           # what it does to players and mobs: damage by distance and a shove
       Garden/                  # the Lost Garden's living side, namespace VoxelEngine.Simulation.Garden
         GardenBossManager.cs   # raises a boss in its hall, runs and bills its fight, keeps its room mobs, reports its defeat once
       Pyramids/                # the desert pyramids' living side, namespace VoxelEngine.Simulation.Pyramids (see "Desert

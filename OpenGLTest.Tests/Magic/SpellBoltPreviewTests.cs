@@ -35,16 +35,15 @@ public sealed class SpellBoltPreviewTests
     public void APreviewBoltLandsAtTheFirstBlockInItsLineAndEditsNothing()
     {
         var (chunks, center) = MeshTestWorld.WalledArea();
-        var tnt = ContentRegistry.RequireBlock("tnt").Id;
-        center.SetBlockRaw(5, 0, 0, tnt, 0);
+        center.SetBlockRaw(5, 0, 0, TestExplosives.Block, 0);
         var preview = new SpellBoltPreview();
         preview.Launch(new PlayerContext(Inventory.Empty()), Fire, Stats(), new Vector3(0.5f, 0.5f, 0.5f),
             Vector3.UnitX, SpellSparks.ColorOf(Fire));
 
         var landing = Assert.Single(Fly(preview, chunks));
 
-        // It stopped against the TNT cell, which a real fire bolt would have primed
+        // It stopped against the explosive block, which a real fire bolt would have lit
         Assert.InRange(landing.X, 4f, 5f);
-        Assert.Equal(tnt, chunks.GetBlockGlobal(5, 0, 0));
+        Assert.Equal(TestExplosives.Block, chunks.GetBlockGlobal(5, 0, 0));
     }
 }

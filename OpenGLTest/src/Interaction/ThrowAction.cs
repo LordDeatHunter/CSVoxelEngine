@@ -74,6 +74,8 @@ internal sealed class ThrowAction
     }
 
     private readonly List<ThrownProjectile> _thrown = [];
+    // The stick the local player just threw, until the intent it goes out with is known (TagNewestThrow)
+    private LitStick? _newestStick;
 
     /// <summary>The players' throws in flight (on a client, its cosmetic copies), for the save.</summary>
     internal IReadOnlyList<ThrownProjectile> Thrown => _thrown;
@@ -379,7 +381,8 @@ internal sealed class ThrowAction
     /// spending the unit unless <paramref name="creative"/>. False, spending nothing, when the slot
     /// no longer holds that item. The release half of a throw, apart from the local player's
     /// charge and arm pose. One that flies as a bolt (<see cref="Item.ThrowBolt"/>) keeps its own speed and pull, is gone
-    /// where it ends and counts as <paramref name="striker"/>'s hit.
+    /// where it ends and counts as <paramref name="striker"/>'s hit; an explosive (<see cref="Item.Explosive"/>) leaves
+    /// the hand with its fuse lit.
     /// </summary>
     private bool TryLaunchThrow(Inventory inventory, Item item, float charge01, Vector3 eye, Vector3 forward, bool creative,
         int thrower, PlayerHealth? striker)
@@ -400,21 +403,50 @@ internal sealed class ThrowAction
             return true;
         }
         var velocity = ThrownProjectile.LaunchVelocity(forward, charge01, item.ThrowSpeedScale);
+        if (item.Explosive is { } charge)
+        {
+            Light(new LitStick(id, charge, origin, velocity, charge.FuseSeconds) { ThrowerId = thrower, Owner = striker });
+            return true;
+        }
         _thrown.Add(new ThrownProjectile(id, origin, velocity, baseDamage, charge01) { ThrowerId = thrower });
         return true;
     }
 
+    // An explosive leaves the hand lit (Item.Explosive). A client only shows its own until the server lists it
+    private void Light(LitStick stick)
+    {
+        if (!_clientMode)
+        {
+            _world.Explosions.Throw(stick);
+            return;
+        }
+        _newestStick = stick;
+        _world.ClientMirror.Explosives.Predict(stick);
+        _world.Sounds.PlayAt(SfxLibrary.FuseGroup, stick.Position);
+    }
+
     /// <summary>Sets a loose <paramref name="itemId"/> flying from <paramref name="origin"/> at
     /// <paramref name="velocity"/> under <paramref name="gravityScale"/> of gravity, harmless and owned by no one: a
-    /// scenario's <c>launch</c> step. It lands as a drop, like a throw.</summary>
-    internal void Launch(ushort itemId, Vector3 origin, Vector3 velocity, float gravityScale) =>
-        _thrown.Add(new ThrownProjectile(itemId, origin, velocity, 0f, 0f, gravityScale));
+    /// scenario's <c>launch</c> step. It lands as a drop, like a throw, or burns down when it is an explosive.</summary>
+    internal void Launch(ushort itemId, Vector3 origin, Vector3 velocity, float gravityScale)
+    {
+        if (ItemRegistry.TryGet(itemId)?.Explosive is { } charge)
+            Light(new LitStick(itemId, charge, origin, velocity, charge.FuseSeconds));
+        else
+            _thrown.Add(new ThrownProjectile(itemId, origin, velocity, 0f, 0f, gravityScale));
+    }
 
     /// <summary>Tags the newest cosmetic throw, with every arrow of its volley, with the sequence id of the
     /// <c>Throw</c> intent it predicted, so a refusal can find it (<see cref="DropRefusedThrow"/>). A connected client
     /// only.</summary>
     internal void TagNewestThrow(int seq)
     {
+        if (_newestStick is { } stick)
+        {
+            stick.IntentSeq = seq;
+            _newestStick = null;
+            return;
+        }
         if (!_clientMode || _thrown.Count == 0) return;
         var newest = _thrown[^1];
         newest.IntentSeq = seq;
@@ -428,6 +460,7 @@ internal sealed class ThrowAction
     internal void DropRefusedThrow(int seq)
     {
         if (seq != 0) _thrown.RemoveAll(projectile => projectile.IntentSeq == seq);
+        _world.ClientMirror.Explosives.DropRefused(seq);
     }
 
     /// <summary>

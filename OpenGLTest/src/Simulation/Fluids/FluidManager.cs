@@ -86,7 +86,7 @@ public class FluidManager
     internal int PendingCells => _schedule.Count + (_tickCells.Count - _tickCursor);
 
     /// <summary>
-    /// Schedules every cell of the inclusive integer box for the next tick. Used by a TNT blast,
+    /// Schedules every cell of the inclusive integer box for the next tick. Used by a blast,
     /// which clears a whole sphere at once and needs the water around all of it to pour in.
     /// </summary>
     public void ScheduleBox(Vector3 min, Vector3 max) => _schedule.ScheduleBox(min, max);

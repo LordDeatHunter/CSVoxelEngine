@@ -4,7 +4,7 @@ using System.Numerics;
 namespace VoxelEngine.Core;
 
 /// <summary>
-/// The GL-free, state-free velocity steps every loose body shares: item drops, primed TNT, falling
+/// The GL-free, state-free velocity steps every loose body shares: item drops, primed blocks, falling
 /// blocks, thrown projectiles, goblins, slimes, flying mobs and mining debris. Each caller keeps its own test of
 /// which point of its body is under the fluid surface and its own guards (grounded, landed,
 /// sliding); only the steps and their numbers live here. The player is not a loose body: it keeps
@@ -24,11 +24,11 @@ internal static class BodyMotion
     /// <summary>How fast friction scrubs the horizontal speed of a body resting on the ground, per second.</summary>
     internal const float GroundFriction = 8f;
 
-    /// <summary>The speed a heavy body (a falling cube, primed TNT, a debris chip) settles to while it sinks, in blocks/s.</summary>
+    /// <summary>The speed a heavy body (a falling cube, primed blocks, a debris chip) settles to while it sinks, in blocks/s.</summary>
     internal const float SinkSpeed = -3f;
     /// <summary>Damp rate of a sinking body's vertical speed toward <see cref="SinkSpeed"/>.</summary>
     internal const float SinkDrag = 5f;
-    /// <summary>Share of the impact a heavy body (primed TNT, a debris chip) bounces back up with.</summary>
+    /// <summary>Share of the impact a heavy body (primed blocks, a debris chip) bounces back up with.</summary>
     internal const float HeavyBounceDamping = 0.35f;
     /// <summary>The smallest impact, in blocks/s, a heavy body bounces from; a gentler one rests.</summary>
     internal const float HeavyBounceThreshold = 4f;

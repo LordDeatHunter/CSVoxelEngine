@@ -155,6 +155,24 @@ internal sealed class MobStrikes
         ShowLandedHit(mob, hits, audible: cries || mob.IsDead);
     }
 
+    /// <summary>
+    /// A blast at <paramref name="center"/> deals <paramref name="damage"/> to <paramref name="mob"/>, counted as
+    /// <paramref name="owner"/>'s: plain damage no guard turns, which an ambient critter never feels and a tamed animal only
+    /// flinches at, as from any player's blow. The caller shoves the mob.
+    /// </summary>
+    internal void Blast(Mob mob, int damage, Vector3 center, PlayerHealth? owner)
+    {
+        if (!Combat.CanStrike(mob, null)) return;
+        if (mob is Animal { IsTamed: true } pet)
+        {
+            pet.Flinch();
+            return;
+        }
+        var hits = mob.HitsTaken;
+        Bite(mob, damage, center, owner, cries: true);
+        if (mob.HitsTaken != hits) (mob as Animal)?.Resent(center);
+    }
+
     // Each on-hit effect rolled on its own; the mob's own immunities still hold (StatusEffects.Apply)
     private static void ApplyOnHit(Mob mob, IReadOnlyList<GearPassive> onHit)
     {

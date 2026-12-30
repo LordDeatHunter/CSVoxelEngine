@@ -308,7 +308,7 @@ internal sealed class BlockEditor
     /// <summary>
     /// Fells the wood a mined wood block was holding up: collects the severed part (the break
     /// plus its children - a branch cut leaves the trunk standing), clears it in one batch
-    /// (same pattern as a TNT blast), and launches a toppling entity that drops its blocks
+    /// (same pattern as a blast), and launches a toppling entity that drops its blocks
     /// once it has lain still. Player-placed (detached) logs are not trees: they pop out as a
     /// plain drop with no entity and no animation. A lone block with no children just drops
     /// as-is. A creative break (<paramref name="creative"/>) still topples, but drops nothing.

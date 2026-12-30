@@ -168,18 +168,15 @@ internal sealed class StubItemUseWorld : IItemUseWorld
         return true;
     }
 
-    /// <summary>The block id <see cref="IsPrimedTntBlock"/> answers for, 0 for none.</summary>
-    public ushort TntBlock { get; set; }
-
     public bool Submerged { get; set; }
 
-    public bool IsPrimedTntBlock(ushort id) => id != 0 && id == TntBlock;
+    public bool IsExplosive(ushort id) => false;
 
     public bool IsCellSubmerged(int x, int y, int z) => Submerged;
 
     public bool RemoveCellForPrime(Vector3 cell) => false;
 
-    public void SpawnPrimedTnt(Vector3 cell, ushort blockId) { }
+    public void SpawnPrimed(Vector3 cell, ushort blockId) { }
 
     public void ScheduleFluidAround(Vector3 cell) { }
 

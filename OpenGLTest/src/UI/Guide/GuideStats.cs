@@ -24,6 +24,7 @@ public static class GuideStats
         new("Damage/s", item => Mining.IsWeapon(item) ? WeaponPace.DamagePerSecond(item) : 0f, v => Number(v, "0.#")),
         new("Range", item => Combat.UnusualReach(item) ?? 0f, v => Number(v, "0.0")),
         new("Thrown", item => item.ThrowDamage ?? 0f, v => Number(v, "0.#")),
+        new("Blast", item => item.Explosive?.Damage ?? 0f, v => Number(v, "0")),
         new("Power", item => Mines(item) ? item.ToolPower : 0f, v => Number(v, "0.##")),
         new("Mining", item => Mines(item) ? item.BlockDamage * 1000f / Mining.BlockHitGapMs(item) : 0f, v => Number(v, "0.#") + "/s"),
         .. Enum.GetValues<GearStat>().Select(stat =>

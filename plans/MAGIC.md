@@ -98,7 +98,7 @@ straight, no gravity, sub-stepped, colliding through `BoxSweep` like a thrown it
 non-air cell its center enters or on a mob (`ThrownProjectile.FindMobHit`, shared), and spent after
 `ProjectileRangeBlocks` times the recipe's `RangeFactor`. A mob hit deals `BaseDamage` times the
 `DamageFactor` (at least 1) through `MobStrikes.StrikeMob` and applies the element's effect; a cell hit runs
-`SpellBlockImpact`: prime through `WorldItemUse.PrimeTnt` (a dry TNT block), light a fueled kiln or a full
+`SpellBlockImpact`: prime through `WorldItemUse.Prime` (a dry explosive block), light a fueled kiln or a full
 unlit branch pile, grow the aimed tree or plant the element's species (`World.TryGrowTree`), and
 ignite/freeze/thaw the cells within `ImpactReachBlocks` through the new `StatusEffectBlockWriter.ApplyAt`
 (a freeze only at or below the impact's level), every write with its edit-path hooks. A self cast applies

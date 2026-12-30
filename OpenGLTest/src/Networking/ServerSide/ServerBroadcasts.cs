@@ -21,6 +21,7 @@ using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Juice;
 using VoxelEngine.Magic;
 using VoxelEngine.Magic.Arcana.Casting;
+using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.Simulation.Swarms;
 
 namespace VoxelEngine.Networking.ServerSide;
@@ -49,6 +50,7 @@ internal sealed class ServerBroadcasts
     private readonly List<SpellFx> _spellFxFor = [];
     private readonly List<SpellBodyView> _spellBodiesFor = [];
     private readonly List<PickupFx> _pickupFxFor = [];
+    private readonly List<Blast> _blastsFor = [];
     private readonly List<SwarmView> _swarmsFor = [];
 
     internal ServerBroadcasts(ServerState state)
@@ -70,9 +72,9 @@ internal sealed class ServerBroadcasts
     }
 
     /// <summary>
-    /// Broadcasts every live mob, drop, primed TNT, falling block and projectile (<see cref="NetMessage.EntityList"/>),
-    /// each under a stable id by object identity. The TNT and falling cubes are drawn by clients as
-    /// display-only mirrors; only this world ticks, detonates and lands them.
+    /// Broadcasts every live mob, drop, primed block, lit stick, falling block and projectile (<see cref="NetMessage.EntityList"/>),
+    /// each under a stable id by object identity. What burns and the falling cubes are drawn by clients as
+    /// display-only mirrors; only this world ticks them, sets them off and lands them.
     /// </summary>
     // A tamed animal's bond for the wire: its flags, its owner and each seat's rider as connected player ids (0 offline or
     // none), its saddles and a mount's stamina
@@ -101,7 +103,8 @@ internal sealed class ServerBroadcasts
     {
         var mobs = _state.World.Mobs;
         var drops = _state.World.Drops;
-        var primed = _state.World.PrimedTnt;
+        var primed = _state.World.Explosions.Primed;
+        var sticks = _state.World.Explosions.Sticks;
         var falling = _state.World.Falling;
         var projectiles = _state.World.Projectiles;
         var lures = _state.World.Fishing.Lures;
@@ -121,7 +124,7 @@ internal sealed class ServerBroadcasts
             wormExtras += worm.Chain.Count - 1;
             if (worm.SendsSurfacePoint) wormExtras++;
         }
-        writer.Write(mobs.Count + wormExtras + drops.Count + primed.Count + falling.Count + projectiles.Count + lures.Count
+        writer.Write(mobs.Count + wormExtras + drops.Count + primed.Count + sticks.Count + falling.Count + projectiles.Count + lures.Count
                      + quicksand.Count);
         for (var i = 0; i < mobs.Count; i++)
         {
@@ -235,10 +238,17 @@ internal sealed class ServerBroadcasts
         // follow the server's fuse
         for (var i = 0; i < primed.Count; i++)
         {
-            var tnt = primed[i];
-            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.PrimedTnt, IdFor(tnt), tnt.Position, 0f,
-                (int)MathF.Round(tnt.FuseRemaining * 1000f), (int)MathF.Round(tnt.FuseDuration * 1000f), tnt.BlockId,
-                tnt.Velocity));
+            var block = primed[i];
+            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.PrimedBlock, IdFor(block), block.Position, 0f,
+                (int)MathF.Round(block.FuseRemaining * 1000f), (int)MathF.Round(block.FuseDuration * 1000f), block.BlockId,
+                block.Velocity));
+        }
+
+        for (var i = 0; i < sticks.Count; i++)
+        {
+            var stick = sticks[i];
+            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.LitStick, IdFor(stick), stick.Position, 0f,
+                (int)MathF.Round(stick.FuseRemaining * 1000f), stick.ThrowerId, stick.ItemId, stick.Velocity));
         }
 
         for (var i = 0; i < falling.Count; i++)
@@ -392,6 +402,24 @@ internal sealed class ServerBroadcasts
             client.Send(writer.ToArray());
         }
         pickup.ClearPendingFx();
+    }
+
+    /// <summary>Sends each player the blasts since the last pump it is near enough to feel
+    /// (<see cref="Particles.ExplosiveEffects.Pending"/>), then forgets them.</summary>
+    internal void BroadcastBlasts()
+    {
+        var effects = _state.World.ExplosiveEffects;
+        if (effects.Pending.Count == 0) return;
+        foreach (var (id, client) in _state.Clients)
+        {
+            if (!_state.Players.TryGetValue(id, out var player)) continue;
+            BlastCodec.SelectFor(effects.Pending, player.Position, _blastsFor);
+            if (_blastsFor.Count == 0) continue;
+            using var writer = new PacketWriter(NetMessage.Blasts);
+            BlastCodec.Write(writer, _blastsFor);
+            client.Send(writer.ToArray());
+        }
+        effects.ClearPending();
     }
 
     /// <summary>

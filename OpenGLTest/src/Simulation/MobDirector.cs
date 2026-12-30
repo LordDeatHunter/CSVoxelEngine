@@ -38,7 +38,7 @@ namespace VoxelEngine.Simulation;
 /// <summary>
 /// The per-frame mob job: the players the mobs chase (the local camera, or every connected player on a
 /// server), the slime and goblin updates with the damage they deal billed to the local player's pool, the
-/// TNT blast shove of the players and mobs, the rebuild of the shared mob list (<see cref="World.Mobs"/>)
+/// rebuild of the shared mob list (<see cref="World.Mobs"/>)
 /// with its scenario seams. It also runs the battle
 /// towers' floor locks and roof altars, whose ritual raises the Skeleton King. Owned by <see cref="World"/>, which runs
 /// <see cref="Update"/> inside its entity update; main thread only.
@@ -488,48 +488,6 @@ internal sealed class MobDirector
             if (actions != StatusEffectBlockAction.None)
                 _statusBlocks!.Apply(mob.Position - new Vector3(0f, mob.BodyHalfHeight, 0f), actions);
         }
-    }
-
-    /// <summary>
-    /// A TNT blast at <paramref name="center"/> shoves the players and the living mobs in range away
-    /// from it (<see cref="BlastImpulse"/>): the local camera in singleplayer, every connected player
-    /// on a server (through <see cref="IMobTarget.TakeHit"/>, which queues the knockback the player's
-    /// status carries to its client), a creative, flying or dead player being immune; a mob is shoved
-    /// sideways, a flying mob along the whole impulse (<see cref="Mob.Shove"/>). The drops, falling cubes and other TNT the blast reached
-    /// were already flung by <see cref="TntManager"/>. Gameplay: singleplayer and the server.
-    /// </summary>
-    internal void PushFromBlast(Vector3 center)
-    {
-        if (_serverMode)
-        {
-            var players = ServerPlayers;
-            for (var i = 0; i < players.Count; i++)
-                PushTargetFromBlast(players[i], center);
-        }
-        else
-        {
-            PushTargetFromBlast(Camera, center);
-        }
-
-        foreach (var mob in _mobs)
-        {
-            if (mob.IsDying) continue;
-            var impulse = BlastImpulse.At(center, mob.Position, TntManager.BlastRadius);
-            var push = mob.Flies ? impulse : impulse with { Y = 0f };
-            if (push.LengthSquared() > 1e-6f)
-                mob.Shove(push, push.Length());
-        }
-    }
-
-    // One player's share of a blast, aimed at its body's middle rather than its eye
-    private static void PushTargetFromBlast(IMobTarget target, Vector3 center)
-    {
-        if (target.IsImmune) return;
-        var body = target.Eye - new Vector3(0f, Camera.EyeHeight * 0.5f, 0f);
-        var impulse = BlastImpulse.At(center, body, TntManager.BlastRadius);
-        if (impulse == Vector3.Zero) return;
-        var sideways = impulse with { Y = 0f };
-        target.TakeHit(0, HitKind.Area, sideways, sideways.Length(), MathF.Max(0f, impulse.Y));
     }
 
     /// <summary>

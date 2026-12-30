@@ -48,6 +48,9 @@ public enum DamageSource : byte
 
     /// <summary>Standing on a block that burns the feet (<see cref="Player.HotGround"/>).</summary>
     HotGround,
+
+    /// <summary>An explosion, the player's own included (<see cref="Simulation.Explosives.BlastHarm"/>).</summary>
+    Explosion,
 }
 
 /// <summary>
@@ -88,6 +91,7 @@ public static class DeathMessages
         DamageSource.Cold => $"{player} froze to death",
         DamageSource.Suffocation => $"{player} suffocated in a wall",
         DamageSource.FallingBlock => $"{player} was crushed by a falling block",
+        DamageSource.Explosion => $"{player} was blown up",
         _ => $"{player} died",
     };
 }

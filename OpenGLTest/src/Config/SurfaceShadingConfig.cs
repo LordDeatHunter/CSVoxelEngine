@@ -12,7 +12,7 @@ public static class SurfaceShadingConfig
     // Lava swell normal steepness: LavaWaveHeight's slopes are gentle (broad, low-frequency
     // blobs), so the gain is higher than water's to keep the catch-light visibly riding the heave
     public const float LavaNormalScale = 6f;
-    // Strength of the point-light (fire, kiln, TNT) catch-light and sky sheen on the lava crust;
+    // Strength of the point-light (fire, kiln, lit fuse) catch-light and sky sheen on the lava crust;
     // backed off over the molten texels, which already glow past it
     public const float LavaCatchLightStrength = 0.6f;
     // Blinn exponent of that catch-light: high, so a nearby fire reads as a small glint

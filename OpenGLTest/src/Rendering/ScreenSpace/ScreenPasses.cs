@@ -131,7 +131,7 @@ internal sealed class ScreenPasses : IDisposable
     /// <summary>
     /// Multiplies the screen-space contact AO (SH-28, <see cref="ContactAoRenderer"/>) into the
     /// HDR scene color. WorldRenderer.Render calls it mid entity pass: after everything that writes
-    /// honest depth (terrain, drops, stations, TNT, falling blocks, slimes) and before the
+    /// honest depth (terrain, drops, stations, explosives, falling blocks, slimes) and before the
     /// depth-less or blended draws (healthbars, the first-person head, debris, player, held item),
     /// the selection outline, water, clouds and particles, none of which own the depth it reads.
     /// It draws through <see cref="RenderTargets.HdrColorOnlyFbo"/>, which shares the color texture but not the

@@ -615,7 +615,7 @@ vec2 OilWaveSlope(vec2 p, float t) {
 }
 
 // The highlights a glossy fluid surface of normal n, seen along V, catches from the point lights near it (the fires,
-// kilns, TNT and held lights): a Blinn lobe of the given power per light, with the same fire range window as the
+// kilns, lit fuses and held lights): a Blinn lobe of the given power per light, with the same fire range window as the
 // diffuse point-light loop. Lava and oil read it; water has its own mirror.
 vec3 CatchLights(vec3 n, vec3 V, vec3 pos, float power) {
     vec3 spec = vec3(0.0);
@@ -1733,7 +1733,7 @@ void main() {
         // bakes no emission (its lit state is block-entity state), so fBlock is 0 around it
         // and a gate would switch the light off. The window bounds how far a fire leaks
         // through walls, and the half-Lambert facing term darkens a wall's back face while
-        // keeping the floor pool bright. TNT strobes (below uFireLightStart) are untouched.
+        // keeping the floor pool bright. Lit fuses (below uFireLightStart) are untouched.
         float w = 1.0;
         if (i >= uFireLightStart && uFireLightRange > 0.0) {
             float r = clamp(1.0 - pd * pd / (uFireLightRange * uFireLightRange), 0.0, 1.0);
@@ -2131,7 +2131,7 @@ void main() {
             col *= 1.0 + uLavaPulse * (2.0 * LavaPulseField(fWorldPos.xz, uTime) - 1.0);
         // Only the molten texels bloom, never the dark crust
         emit += col * (molten * uLavaBloom);
-        // A glossy crust catches the nearby fires, kilns and TNT as small highlights riding the
+        // A glossy crust catches the nearby fires, kilns and lit fuses as small highlights riding the
         // swell, plus a faint fresnel sheen of the sky. The torch/block channel is excluded:
         // lava's own emission saturates fBlock on every lava fragment, so it carries no direction.
         vec2 lg = LavaWaveSlope(fWorldPos.xz, uTime) + lavaStirSlope * uLavaStirDrag.y + shoreRise * 0.4;
@@ -2597,7 +2597,7 @@ void main() {
 #endif
     float alpha = texAlpha * fAlpha;
     if (isWater) alpha = fAlpha;
-    // An HDR white well past 1, so a primed TNT strobes to display white after the clamp.
+    // An HDR white well past 1, so a primed block strobes to display white after the clamp.
     vec3 outCol = mix(col, vec3(4.0), uFlash);
     // No dither here: the frame is dithered once, after the tonemap, in post-fragment.glsl.
     FragColor = vec4(outCol, alpha);

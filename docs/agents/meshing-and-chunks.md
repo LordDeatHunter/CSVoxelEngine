@@ -141,7 +141,7 @@ a real non-occluder, any Direct storage) it falls back to the exact scan of the 
 neighbor's facing 16x16 plane, so a solid chunk built by edits keeps the skip. The binary greedy pass (`EmitGreedyFaces`, scratch in the `[ThreadStatic]`
 `MeshScratch`) takes every block flagged `BlockType.IsGreedy`: a `Model`-renderer block whose
 baked model is exactly the six untransformed cube faces (`ModelBakeSteps.BakesGreedy`; all four
-built-in parents qualify, so stone, dirt, grass, logs, TNT, lamps, leaves and glass all do). It
+built-in parents qualify, so stone, dirt, grass, logs, lamps, leaves and glass all do). It
 builds per-axis bit columns of greedy and occluding cells, finds visible faces with one
 shift-and-mask per column (the halo bits cull border faces exactly like the neighbor read),
 keys each face by one int (`GreedyKey`: block id in bits 0-15, the four 2-bit corner AO values
@@ -489,7 +489,7 @@ binding 0 at `uDrawBase + gl_DrawID` and transform with `uViewProj`. The world p
 `OPAQUE_ONLY` (no fluid quad is ever in those meshes, so `test-fragment.glsl`'s `isWater` is a constant false and the
 compiler drops the water shading: about 0.8 ms a frame on the T1000, PERF.md F47), and
 `RenderManager.TranslucentChunks` for water and glass, with no cutout. The plain variant
-keeps `uModel`/`uMVP`/`uAlpha` for drops, TNT, falling blocks, toppling trees, block pops and debris
+keeps `uModel`/`uMVP`/`uAlpha` for drops, primed blocks, lit sticks, falling blocks, toppling trees, block pops and debris
 (`SetDrawUniforms`; the far terrain draws through `OpaqueChunks`), and takes its light per draw as `uEntitySun`/`uEntityBlock`, sampled from the
 world at the entity's cell by `EntityLight.Sample` (each chunk keeps its mesh-time light snapshot
 for that) and passed through `SetDrawUniforms`'s required `EntityLightSample` argument. Per-draw fade alpha reaches the fragment stage as the `flat` varying

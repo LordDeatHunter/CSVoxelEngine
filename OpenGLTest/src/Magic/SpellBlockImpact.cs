@@ -19,7 +19,7 @@ namespace VoxelEngine.Magic;
 /// <see cref="SpellImpact.Thaw"/> go through <see cref="StatusEffectBlockWriter"/>, whose cell
 /// conversion schedules the fluid tick and leaf decay, topples a falls block above, remeshes
 /// and unmarks player placement, capped per pulse and per frame.</item>
-/// <item><see cref="SpellImpact.Prime"/> goes through <see cref="WorldItemUse.PrimeTnt"/>
+/// <item><see cref="SpellImpact.Prime"/> goes through <see cref="WorldItemUse.Prime"/>
 /// (<c>RemoveCellForPrime</c>, which schedules leaf decay, then <c>ScheduleFluidAround</c>), the
 /// firestarter's path minus its chance roll.</item>
 /// <item><see cref="SpellImpact.Light"/> only lights a station (a fueled kiln, a full branch-pile
@@ -55,8 +55,8 @@ internal sealed class SpellBlockImpact
         if (!_chunks.TryGetCell(x, y, z, out var id, out var state)) return;
         var impact = element.Impact;
 
-        if ((impact & SpellImpact.Prime) != 0 && _use.IsPrimedTntBlock(id) && !_use.IsCellSubmerged(x, y, z))
-            _itemUse.PrimeTnt(cell);
+        if ((impact & SpellImpact.Prime) != 0 && _use.IsExplosive(id) && !_use.IsCellSubmerged(x, y, z))
+            _itemUse.Prime(cell);
         if ((impact & SpellImpact.Light) != 0)
             Light(id, state, x, y, z);
         if ((impact & SpellImpact.Grow) != 0)

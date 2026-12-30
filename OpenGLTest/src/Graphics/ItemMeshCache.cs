@@ -25,6 +25,8 @@ public class ItemMeshCache : IDisposable
     private readonly Dictionary<ushort, (Mesh Mesh, uint Texture)> _models = new();
     // The flight models of the items that fly as one (Item.ThrowModel)
     private readonly Dictionary<ushort, (Mesh Mesh, uint Texture)> _throwModels = new();
+    // The burning looks of the items a throw lights (ExplosiveProfile.LitTexture)
+    private readonly Dictionary<ushort, (Mesh Mesh, uint Texture)> _lit = new();
     // The held models with a blossom, taken apart: the stem and each petal, sharing the whole model's skin
     private readonly Dictionary<ushort, (Mesh Stem, Mesh[] Petals)> _blossoms = new();
     // The block models of the items carried as one (Item.HandModel), which sample the block atlas
@@ -110,6 +112,29 @@ public class ItemMeshCache : IDisposable
         return true;
     }
 
+    /// <summary>What a thrown explosive is drawn as while its fuse burns: the sprite its <see cref="Item.Explosive"/>
+    /// names, extruded, with the spark glowing by the mask of the same name (<c>items_emissive/</c>). False for an item
+    /// that is none.</summary>
+    public bool TryGetLit(ushort itemId, out Mesh mesh, out uint texture)
+    {
+        mesh = null!;
+        texture = 0;
+        if (ItemRegistry.TryGet(itemId)?.Explosive?.LitTexture is not { } path) return false;
+        if (!_lit.TryGetValue(itemId, out var entry))
+        {
+            var sprite = Load(path);
+            entry = (Primitives.CreateExtrudedSprite(_gl, sprite.Data, sprite.Width, sprite.Height),
+                TextureLoader.Upload(_gl, sprite.Data, sprite.Width, sprite.Height, IsSrgb));
+            GlStateChanged?.Invoke();
+            var mask = Load(Path.Combine("assets", "textures", "items_emissive", Path.GetFileName(path)));
+            RegisterGlow(entry.Texture, mask.Data, mask.Width, mask.Height, ExplosionConfig.StickGlow);
+            _lit[itemId] = entry;
+        }
+
+        (mesh, texture) = entry;
+        return true;
+    }
+
     /// <summary>
     /// The held model of an item with a blossom in pieces, for a hand that opens it: the stem and a mesh for each of
     /// <see cref="HeldModel.Petals"/>, in the space and with the texture of <see cref="TryGetShape"/>. The item must have
@@ -132,7 +157,7 @@ public class ItemMeshCache : IDisposable
         GlStateChanged?.Invoke();
         if (HotMetals.IsHot(item.Id)) EmissiveTextures.RegisterHot(entry.Item2);
         else if (IsSrgb && item.Emissive > 0f)
-            RegisterGlow(item, entry.Item2, model.GlowMask, model.TextureWidth, model.TextureHeight);
+            RegisterGlow(entry.Item2, model.GlowMask, model.TextureWidth, model.TextureHeight, item.Emissive);
         return entry;
     }
 
@@ -190,7 +215,7 @@ public class ItemMeshCache : IDisposable
                 : type.EmissiveMaskPath is { } maskPath
                     ? FramePixels(type, frame, maskPath)
                     : (WhiteTexel, 1, 1);
-            RegisterGlow(type, texture, mask, maskWidth, maskHeight);
+            RegisterGlow(texture, mask, maskWidth, maskHeight, type.Emissive);
         }
         return texture;
     }
@@ -198,13 +223,13 @@ public class ItemMeshCache : IDisposable
     // Uploads a glowing item's mask and registers its texture with EmissiveTextures, so a world draw
     // that binds the texture glows (RenderManager.SetDrawUniforms). Only the world's cache (the lit,
     // sRGB one) is drawn by the world program; the UI's icons never glow.
-    private void RegisterGlow(Item type, uint texture, byte[] mask, int width, int height)
+    private void RegisterGlow(uint texture, byte[] mask, int width, int height, float strength)
     {
-        if (!IsSrgb || type.Emissive <= 0f) return;
+        if (!IsSrgb || strength <= 0f) return;
         var maskTexture = TextureLoader.Upload(_gl, mask, width, height, srgb: false);
         GlStateChanged?.Invoke();
         _masks.Add(maskTexture);
-        EmissiveTextures.Register(texture, maskTexture, type.Emissive);
+        EmissiveTextures.Register(texture, maskTexture, strength);
     }
 
     // One cell of a spritesheet, or the whole texture for a plain sprite. The mesh it
@@ -215,9 +240,7 @@ public class ItemMeshCache : IDisposable
     // The same cell of another file laid out like the sprite (its emissive mask)
     private static (byte[] Pixels, int Width, int Height) FramePixels(Item type, int frame, string path)
     {
-        using var stream = File.OpenRead(path);
-        var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
-
+        var image = Load(path);
         if (type.Animation == ItemAnimationMode.None)
             return (image.Data, image.Width, image.Height);
 
@@ -228,6 +251,12 @@ public class ItemMeshCache : IDisposable
         var cellHeight = image.Height / type.SpriteRows;
         return (TextureLoader.CropFrame(image.Data, image.Width, image.Height,
             type.SpriteCols, type.SpriteRows, frame), cellWidth, cellHeight);
+    }
+
+    private static ImageResult Load(string path)
+    {
+        using var stream = File.OpenRead(path);
+        return ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
     }
 
     public void Dispose()
@@ -242,7 +271,7 @@ public class ItemMeshCache : IDisposable
             }
         }
         _entries.Clear();
-        foreach (var models in new[] { _models, _throwModels })
+        foreach (var models in new[] { _models, _throwModels, _lit })
         {
             foreach (var (mesh, texture) in models.Values)
             {

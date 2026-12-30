@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Data;
@@ -118,6 +119,7 @@ public static class ItemFactory
         MaterialAge Age = MaterialAge.Oak,
         SipProfile? Sip = null,
         ThrowBolt? ThrowBolt = null,
+        ExplosiveProfile? Explosive = null,
         SwarmCall? HitSwarm = null,
         WhipProfile? Whip = null,
         IReadOnlyList<ushort>? UpgradesFrom = null);

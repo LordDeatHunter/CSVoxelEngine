@@ -14,13 +14,14 @@ using VoxelEngine.Player;
 using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Dens;
+using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.WorldGen.Dens;
 
 namespace VoxelEngine.Rendering.Actors;
 
 /// <summary>
 /// The loose-object draws of the entity pass: the floating item drops, the thrown items in
-/// flight, primed TNT, falling sand and gravel, the mining debris, the blocks a collapsing tower
+/// flight, primed blocks, falling sand and gravel, the mining debris, the blocks a collapsing tower
 /// throws off and the toppling trees. Each
 /// Draw* core takes its own view-projection and a mirror flag, so the water mirror redraws the
 /// same objects through them. Owns no GL resource: the world program and the item and block
@@ -214,33 +215,51 @@ internal sealed class ObjectPasses
     }
 
     /// <summary>
-    /// Draws the primed TNT cubes at full block size, strobing white through uFlash as their
-    /// fuses burn down. Leaves uFlash at 0 so the other world draws stay textured.
+    /// Draws the primed blocks at full block size and the lit sticks as their items' lit sprites, strobing white through
+    /// uFlash as their fuses burn down. Leaves uFlash at 0 so the other world draws stay textured.
     /// </summary>
-    internal void RenderPrimedTnt(Camera camera, IReadOnlyList<PrimedTnt> primed)
+    internal void RenderExplosives(Camera camera, ExplosionManager explosions)
     {
-        if (camera == null || primed.Count == 0) return;
-        DrawPrimedTnt(primed, camera.GetViewProjection(), mirror: false);
+        if (camera == null) return;
+        if (explosions.Primed.Count > 0) DrawPrimed(explosions.Primed, camera.GetViewProjection(), mirror: false);
+        if (explosions.Sticks.Count > 0) DrawSticks(explosions.Sticks, camera.GetViewProjection(), mirror: false);
     }
 
-    internal void DrawPrimedTnt(IReadOnlyList<PrimedTnt> primed, in Matrix4x4 viewProj, bool mirror)
+    internal void DrawSticks(IReadOnlyList<LitStick> sticks, in Matrix4x4 viewProj, bool mirror)
+    {
+        _owner.WorldShader.Use();
+        _owner.BindEntityTextures(mirror);
+        foreach (var stick in sticks)
+        {
+            if (!_owner.ItemMeshes.TryGetLit(stick.ItemId, out var mesh, out var texture)) continue;
+            Units.BindUnit(0, TextureTarget.Texture2DArray, texture);
+            var model = Matrix4x4.CreateScale(LitStick.Size) * stick.Orientation
+                                                             * Matrix4x4.CreateTranslation(stick.ShownPosition);
+            _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(stick.ShownPosition));
+            _owner.WorldShader.SetUniform(_owner.LocFlash, stick.WhiteFlash);
+            mesh.Render();
+        }
+        _owner.WorldShader.SetUniform(_owner.LocFlash, 0f);
+    }
+
+    internal void DrawPrimed(IReadOnlyList<PrimedBlock> primed, in Matrix4x4 viewProj, bool mirror)
     {
         _owner.WorldShader.Use();
         _owner.BindEntityTextures(mirror);
 
         var drewFlash = false;
 
-        foreach (var tnt in primed)
+        foreach (var block in primed)
         {
-            var mesh = _owner.BlockCubes.Get(tnt.BlockId);
+            var mesh = _owner.BlockCubes.Get(block.BlockId);
             if (mesh == null) continue;
 
             // The cube is centered on its own origin, so it scales about its center
-            var model = Matrix4x4.CreateScale(tnt.Scale)
-                        * Matrix4x4.CreateTranslation(tnt.Position);
+            var model = Matrix4x4.CreateScale(block.Scale)
+                        * Matrix4x4.CreateTranslation(block.Position);
 
-            _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(tnt.Position));
-            _owner.WorldShader.SetUniform(_owner.LocFlash, tnt.WhiteFlash);
+            _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(block.Position));
+            _owner.WorldShader.SetUniform(_owner.LocFlash, block.WhiteFlash);
             mesh.Render();
             drewFlash = true;
         }
@@ -252,7 +271,7 @@ internal sealed class ObjectPasses
     }
 
     /// <summary>
-    /// Draws the falling sand/gravel cubes the camera can see at full block size. Unlike primed TNT there is no
+    /// Draws the falling sand/gravel cubes the camera can see at full block size. Unlike primed blocks there is no
     /// flash or swell, so the cubes of one block are one instanced draw however many are in the air.
     /// </summary>
     internal void RenderFallingBlocks(Camera camera, IReadOnlyList<FallingBlock> falling)
@@ -272,7 +291,7 @@ internal sealed class ObjectPasses
             var mesh = _owner.BlockCubes.Get(block.BlockId);
             if (mesh == null) continue;
 
-            // The cube is centered on its own origin, like the primed TNT above
+            // The cube is centered on its own origin, like the primed blocks above
             var model = Matrix4x4.CreateTranslation(block.Position);
             var light = _owner.LightAt(block.Position);
             _cubes.Add(mesh, _owner.AtlasTexture, light.Glows, new EntityInstance

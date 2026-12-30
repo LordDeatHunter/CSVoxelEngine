@@ -634,7 +634,7 @@ internal static class ChunkLighting
     /// stays lit through instead of casting solid shade, plus tree wood, which is mostly far
     /// thinner than a full cube and should dapple rather than block, plus the
     /// ankle-high pebbles, which are too small to shade. Everything else
-    /// (rock, TNT) still blocks. AO likewise ignores leaves and thin shapes
+    /// (rock, planks) still blocks. AO likewise ignores leaves and thin shapes
     /// (see <see cref="BlockType.OccludesAO"/>); geometry culling does not
     /// (see <see cref="BlockType.Occludes"/>). Which blocks pass is data now:
     /// <c>light.passes</c> in each block's JSON, defaulting to "not a full cube".</summary>

@@ -680,7 +680,7 @@ public static class Program
             renderManager.WaitForFrameSlot();
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.Lighting);
         using (TraceRecorder.Zone("light.set"))
-            renderManager.Lighting.SetLighting(world.LightingTime, world.Camera, world.PrimedTnt,
+            renderManager.Lighting.SetLighting(world.LightingTime, world.Camera, world.Explosions,
                 world.Camera.IsEyeInWater, world.Camera.EyeFluid, world.FireCells, eyeCaveBiome: world.EyeCaveBiome,
                 eyeCaveGlow: world.LocalPlayer.EyeCaveGlow,
                 eyeSurfaceBiome: world.EyeSurfaceBiome, weather: world.WeatherNow);

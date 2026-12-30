@@ -6,18 +6,19 @@ using VoxelEngine.Entities;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Explosives;
 
 namespace VoxelEngine.Particles.Splashes;
 
 /// <summary>
 /// Follows every body one side sees across the surface of a fluid (<see cref="WaterSplash.Track"/>): the local player by its
-/// swim state, and the other players, mobs, drops, projectiles, falling cubes and primed TNT by their lowest point. Water
+/// swim state, and the other players, mobs, drops, projectiles, falling cubes and primed blocks by their lowest point. Water
 /// throws droplets, a ripple and a sound at every crossing, and any fluid a standing splash (<see cref="FluidSplashSystem"/>)
 /// off a body that falls in. A client's bodies are mirrors that keep their trackers across snapshots, so nothing of this is on
 /// the wire. Cosmetic: never on a headless server. Main thread only.
 /// </summary>
 internal sealed class BodySplashes(World world, ChunkManager chunks, BlockDebrisSystem debris, RippleSystem ripples,
-    DropManager drops, FallingBlockManager falling, TntManager tnt, List<Mob> mobs,
+    DropManager drops, FallingBlockManager falling, ExplosionManager explosions, List<Mob> mobs,
     List<ThrownProjectile> projectiles)
 {
     // The local player's memory (its swim state, Camera.IsInWater)
@@ -53,8 +54,8 @@ internal sealed class BodySplashes(World world, ChunkManager chunks, BlockDebris
         foreach (var cube in falling.Falling)
             Follow(cube.Splash, cube.Position - new Vector3(0f, FallingBlock.HalfExtent, 0f), cube.Position,
                 JuiceConfig.WaterSplashCubeScale, deltaTime);
-        foreach (var primed in tnt.Primed)
-            Follow(primed.Splash, primed.Position - new Vector3(0f, PrimedTnt.HalfExtent, 0f), primed.Position,
+        foreach (var primed in explosions.Primed)
+            Follow(primed.Splash, primed.Position - new Vector3(0f, PrimedBlock.HalfExtent, 0f), primed.Position,
                 JuiceConfig.WaterSplashCubeScale, deltaTime);
     }
 

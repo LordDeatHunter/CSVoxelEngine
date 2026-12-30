@@ -24,7 +24,8 @@ public sealed class NetEntityCodecTests
         // The kinds whose item field is a block or item id carry the widest one an id can hold
         new(NetEntityKind.Drop, 18, new Vector3(-4f, 70f, 4f), 0f, 0, 0, ushort.MaxValue, Vector3.Zero),
         new(NetEntityKind.FallingBlock, 19, new Vector3(4.5f, 80f, -4.5f), 0f, 0, 0, ushort.MaxValue, Vector3.Zero),
-        new(NetEntityKind.PrimedTnt, 20, new Vector3(0.5f, 66f, 0.5f), 0f, 2500, 4000, ushort.MaxValue, Vector3.Zero),
+        new(NetEntityKind.PrimedBlock, 20, new Vector3(0.5f, 66f, 0.5f), 0f, 2500, 4000, ushort.MaxValue, Vector3.Zero),
+        new(NetEntityKind.LitStick, 21, new Vector3(0.5f, 66f, 0.5f), 0f, 2500, 3, ushort.MaxValue, Vector3.UnitX),
     ];
 
     private static byte[] Frame()

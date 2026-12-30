@@ -118,7 +118,6 @@ internal static class BlockLoader
         BlockFieldRules.ValidateUnbreakable(definition, renderer, path);
         BlockFieldRules.ValidateCoversSky(definition, renderer, path);
         BlockFieldRules.ValidateOneSided(definition, path);
-        var onBreak = BlockFieldRules.ParseOnBreak(definition, path);
         var (tipHardness, woodLootBands, handMaxThickness, shellLoot) = BlockFieldRules.ParseWood(definition, renderer, path);
 
         var emission = BlockFieldRules.ParseEmission(definition, path);
@@ -331,7 +330,7 @@ internal static class BlockLoader
             Waves = BlockFieldRules.ParseWaves(definition.Flow?.Waves, path),
             Mire = mire,
             EyeFog = flowTuning.EyeFog ?? mire?.Murk,
-            OnBreak = onBreak,
+            Explosive = ExplosiveParser.ParseBlock(definition, path),
             LootTable = fluid ? LootTable.None : ResolveLoot(name, definition.Loot, path),
             Hitboxes = hitboxes ?? [BlockHitbox.FullCube],
             CollidesByHitbox = collidesByHitbox,

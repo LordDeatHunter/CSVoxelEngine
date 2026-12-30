@@ -1055,8 +1055,9 @@ public sealed class BlockDefinition
     /// </summary>
     public int? StackSolidAt { get; set; }
 
-    /// <summary>"drop" | "prime_tnt".</summary>
-    public string? OnBreak { get; set; }
+    /// <summary>Makes the block an explosive (<see cref="Content.ExplosiveProfile"/>): fire and other blasts light it, and
+    /// it goes off when its fuse has burnt down. Breaking it by hand only takes it. Omitted for a block that is none.</summary>
+    public ExplosiveDefinition? Explosive { get; set; }
 
     /// <summary>
     /// Custom selection boxes in cell-local 0..1 space: either a single

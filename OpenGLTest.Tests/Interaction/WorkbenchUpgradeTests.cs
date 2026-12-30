@@ -240,11 +240,7 @@ public sealed class WorkbenchUpgradeTests : IDisposable
             // Centered just inside the blast's reach of one half and out of the other's, beyond the hit half
             var away = Vector3.Normalize(hit - other);
             var drops = new VoxelEngine.Simulation.DropManager();
-            var tnt = new VoxelEngine.Simulation.TntManager();
-            tnt.Spawn(hit + away * (VoxelEngine.Simulation.TntManager.BlastRadius - 0.25f), ContentRegistry.RequireBlock("tnt").Id, 0f);
-            tnt.Update(1e-4f, _world.Manager, drops, new VoxelEngine.Simulation.Fluids.FluidManager(),
-                new VoxelEngine.Simulation.FallingBlockManager());
-            Assert.Single(tnt.Blasts);
+            TestExplosives.Blast(hit + away * (TestExplosives.Charge.Radius - 0.25f), _world.Manager, drops);
 
             Assert.Equal(BlockType.Air, _world.IdAt((int)hit.X, _y, (int)hit.Z));
             Assert.Equal(BlockType.Air, _world.IdAt((int)other.X, _y, (int)other.Z));

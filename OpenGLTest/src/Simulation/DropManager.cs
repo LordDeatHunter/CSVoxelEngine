@@ -67,13 +67,31 @@ public class DropManager
     public void Clear() => _drops.Clear();
 
     /// <summary>
-    /// A TNT blast of <paramref name="radius"/> at <paramref name="center"/> shoves every idle drop in
+    /// A blast of <paramref name="radius"/> at <paramref name="center"/> shoves every idle drop in
     /// range away from it (<see cref="BlastImpulse"/>), so loot flies out of a crater.
     /// </summary>
     public void ApplyBlastImpulse(Vector3 center, float radius)
     {
         for (var i = 0; i < _drops.Count; i++)
             _drops[i].Push(BlastImpulse.At(center, _drops[i].Position, radius));
+    }
+
+    /// <summary>Heaps the drops spawned since the list held <paramref name="first"/>: each joins the first pile of its kind
+    /// within <paramref name="reach"/> blocks, so clearing thousands of blocks at once leaves a few piles rather than a
+    /// drop for each.</summary>
+    internal void HeapSince(int first, float reach)
+    {
+        var kept = first;
+        for (var i = first; i < _drops.Count; i++)
+        {
+            var drop = _drops[i];
+            var pile = first;
+            while (pile < kept && !(_drops[pile].BlockId == drop.BlockId && _drops[pile].CanMerge
+                                    && Vector3.DistanceSquared(_drops[pile].Position, drop.Position) <= reach * reach)) pile++;
+            if (pile < kept && drop.CanMerge) _drops[pile].Absorb(drop);
+            else _drops[kept++] = drop;
+        }
+        _drops.RemoveRange(kept, _drops.Count - kept);
     }
 
     private readonly List<UI.InventoryPanel.ItemStack?> _collectedInstances = [];
@@ -262,7 +280,7 @@ public class DropManager
     /// <summary>
     /// Rolls what a destroyed block leaves behind into <paramref name="into"/>: its loot table,
     /// or the block itself when it declares none (<see cref="LootTable.None"/> yields nothing).
-    /// Every destruction path — mining, TNT, felling — rolls through here, so the yield never
+    /// Every destruction path — mining, blasts, felling — rolls through here, so the yield never
     /// depends on how the block came down. Unknown ids (air, items) roll nothing. Tree wood
     /// rolls the band its thickness (read from <see cref="LootContext.State"/>) falls in, a wide trunk's girth shell its
     /// wood's <see cref="BlockType.ShellLoot"/> when it has one. A block broken in its

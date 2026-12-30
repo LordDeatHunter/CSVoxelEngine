@@ -21,7 +21,7 @@ public enum SpellImpact : byte
     /// <summary>Melts a block with a <c>meltsTo</c> fluid into a source of it.</summary>
     Thaw = 4,
 
-    /// <summary>Primes a primable block (<c>onBreak: prime_tnt</c>).</summary>
+    /// <summary>Lights an explosive block (<c>explosive</c>).</summary>
     Prime = 8,
 
     /// <summary>Lights a fueled kiln or a full branch-pile campfire.</summary>

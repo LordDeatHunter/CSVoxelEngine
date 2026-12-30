@@ -34,7 +34,7 @@ namespace VoxelEngine.Tests.Networking.Client;
 /// <summary>
 /// The client's entity reconcile: a server snapshot spawns, updates by network id, removes and
 /// rebuilds the mobs and drops the client renders, without the client running any AI. A client
-/// world also mirrors the server's primed TNT and falling blocks, display-only: they never move,
+/// world also mirrors the server's primed blocks and falling blocks, display-only: they never move,
 /// land or detonate there, and a world that is not a client never takes them.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -925,31 +925,29 @@ public sealed class NetworkEntitySyncTests : IDisposable
     }
 
     [Fact]
-    public void PrimedTntAndFallingBlocksMirrorFromASnapshot()
+    public void PrimedAndFallingBlocksMirrorFromASnapshot()
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
         _world.GetChunkManager().Headless = true;
 
-        var tntId = ContentRegistry.RequireBlock("tnt").Id;
-        Assert.Equal(BlockBreakAction.PrimeTnt, BlockType.ById[tntId]!.OnBreak);
         var sand = TerrainGenerator.SandBlock;
         Assert.True(BlockType.IsFalling(sand));
 
         // The wire carries the fuse in milliseconds: what is left, then the whole fuse
-        var tntAt = new Vector3(3.5f, 70.5f, -2.5f);
-        var tnt = new NetEntity(NetEntityKind.PrimedTnt, 11, tntAt, 0f, 1500, 2000, tntId, Vector3.Zero);
+        var primedAt = new Vector3(3.5f, 70.5f, -2.5f);
+        var primed = new NetEntity(NetEntityKind.PrimedBlock, 11, primedAt, 0f, 1500, 2000, TestExplosives.Block, Vector3.Zero);
         var cell = (X: 6, Y: 71, Z: 4);
         var cube = new NetEntity(NetEntityKind.FallingBlock, 12,
             new Vector3(cell.X + 0.5f, cell.Y + 0.5f, cell.Z + 0.5f), 0f, 0, 0, sand, Vector3.Zero);
         var slime = new NetEntity(NetEntityKind.Slime, 13, new Vector3(-4f, 60f, 4f), 1f, 3, 0, 0, Vector3.Zero);
-        _world.ClientMirror.ApplyNetworkEntities([tnt, cube, slime]);
+        _world.ClientMirror.ApplyNetworkEntities([primed, cube, slime]);
 
-        var mirrored = Assert.Single(_world.PrimedTnt);
-        Assert.Equal(tntAt, mirrored.Position);
-        Assert.Equal(tntId, mirrored.BlockId);
-        Assert.Equal(tnt.Health / 1000f, mirrored.FuseRemaining);
-        Assert.Equal(tnt.Ammo / 1000f, mirrored.FuseDuration);
+        var mirrored = Assert.Single(_world.Explosions.Primed);
+        Assert.Equal(primedAt, mirrored.Position);
+        Assert.Equal(TestExplosives.Block, mirrored.BlockId);
+        Assert.Equal(primed.Health / 1000f, mirrored.FuseRemaining);
+        Assert.Equal(primed.Ammo / 1000f, mirrored.FuseDuration);
 
         var falling = Assert.Single(_world.Falling);
         Assert.Equal(sand, falling.BlockId);
@@ -963,33 +961,33 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.Empty(_world.Drops);
 
         // The same id updates the same cube in place; a new id is a second cube
-        var later = tnt with { Position = tntAt + Vector3.UnitY, Health = tnt.Health / 2 };
-        var second = new NetEntity(NetEntityKind.PrimedTnt, 14, tntAt - Vector3.UnitX, 0f, 400, 500, tntId, Vector3.Zero);
+        var later = primed with { Position = primedAt + Vector3.UnitY, Health = primed.Health / 2 };
+        var second = new NetEntity(NetEntityKind.PrimedBlock, 14, primedAt - Vector3.UnitX, 0f, 400, 500, TestExplosives.Block, Vector3.Zero);
         _world.ClientMirror.ApplyNetworkEntities([later, second, cube]);
-        Assert.Equal(2, _world.PrimedTnt.Count);
-        Assert.Contains(_world.PrimedTnt, t => ReferenceEquals(t, mirrored));
+        Assert.Equal(2, _world.Explosions.Primed.Count);
+        Assert.Contains(_world.Explosions.Primed, t => ReferenceEquals(t, mirrored));
         Assert.Equal(later.Position, mirrored.Position);
         Assert.Equal(later.Health / 1000f, mirrored.FuseRemaining);
-        Assert.Equal(tnt.Ammo / 1000f, mirrored.FuseDuration);
+        Assert.Equal(primed.Ammo / 1000f, mirrored.FuseDuration);
         Assert.Empty(_world.Mobs);
 
         // A cube the next snapshot no longer lists goes, while the one still listed stays itself
         _world.ClientMirror.ApplyNetworkEntities([later, cube]);
-        Assert.Same(mirrored, Assert.Single(_world.PrimedTnt));
+        Assert.Same(mirrored, Assert.Single(_world.Explosions.Primed));
 
         // Client frames burn a mirror's fuse down to nothing and no further, but nothing lands or detonates (the server
         // alone runs both), and over unloaded chunks nothing falls through the void either
         var frames = (int)MathF.Ceiling(mirrored.FuseRemaining / (float)Dt) + 5;
         for (var i = 0; i < frames; i++)
             _world.Update(Dt, null);
-        Assert.Same(mirrored, Assert.Single(_world.PrimedTnt));
+        Assert.Same(mirrored, Assert.Single(_world.Explosions.Primed));
         Assert.Equal(0f, mirrored.FuseRemaining);
         Assert.Equal(later.Position, mirrored.Position);
         Assert.Equal(cube.Position, Assert.Single(_world.Falling).Position);
 
         // An empty snapshot clears both
         _world.ClientMirror.ApplyNetworkEntities([]);
-        Assert.Empty(_world.PrimedTnt);
+        Assert.Empty(_world.Explosions.Primed);
         Assert.Empty(_world.Falling);
 
         // A world that is not a client never takes mirrors, which its own Update would tick and
@@ -997,36 +995,80 @@ public sealed class NetworkEntitySyncTests : IDisposable
         var local = new World(null!, null!, null!, null!, null!, null!, null, null);
         local.GetChunkManager().Headless = true;
         _others.Add(local);
-        local.ClientMirror.ApplyNetworkEntities([tnt, cube]);
-        Assert.Empty(local.PrimedTnt);
+        local.ClientMirror.ApplyNetworkEntities([primed, cube]);
+        Assert.Empty(local.Explosions.Primed);
         Assert.Empty(local.Falling);
     }
 
     [Fact]
-    public void ShovedTntAndAFallingCubeGlideOnBetweenSnapshotsOverLoadedGround()
+    public void AShovedPrimedBlockAndAFallingCubeGlideOnBetweenSnapshotsOverLoadedGround()
     {
         TestContent.EnsureLoaded();
         var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
         var start = new Vector3(4.5f, 6.5f, 4.5f);
 
-        var tnt = PrimedTnt.Mirror(start, ContentRegistry.RequireBlock("tnt").Id, 4f, 3f);
-        tnt.MirrorSetState(start, 3f, new Vector3(3f, 0f, 0f));
+        var primed = PrimedBlock.Mirror(start, TestExplosives.Block, TestExplosives.Charge, 4f, 3f);
+        primed.MirrorSetState(start, 3f, new Vector3(3f, 0f, 0f));
         var cube = new FallingBlock(start, TerrainGenerator.SandBlock);
         cube.MirrorSetState(start, new Vector3(0f, -5f, 2f));
         for (var i = 0; i < 6; i++)
         {
-            tnt.AnimateMirror((float)Dt, chunks);
+            primed.AnimateMirror((float)Dt, chunks);
             cube.Update((float)Dt, chunks);
         }
 
         // Each moved along the server's velocity (and fell), instead of waiting for the next snapshot
-        Assert.True(tnt.Position.X > start.X + 0.2f);
-        Assert.True(tnt.Position.Y < start.Y);
+        Assert.True(primed.Position.X > start.X + 0.2f);
+        Assert.True(primed.Position.Y < start.Y);
         Assert.True(cube.Position.Z > start.Z + 0.2f);
         Assert.True(cube.Position.Y < start.Y);
         // ...and never into the floor
-        Assert.True(tnt.Position.Y - PrimedTnt.HalfExtent >= 1f - 1e-3f);
+        Assert.True(primed.Position.Y - PrimedBlock.HalfExtent >= 1f - 1e-3f);
         Assert.True(cube.Position.Y - FallingBlock.HalfExtent >= 1f - 1e-3f);
+    }
+
+    [Fact]
+    public void AThrownStickIsLitAtOnceAndBecomesTheServersCopyOrGoesWhenRefused()
+    {
+        const int self = 5;
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        _world.GetChunkManager().Headless = true;
+        var dynamite = ContentRegistry.RequireItem("dynamite").Id;
+        _world.Inventory.Add(dynamite, 3);
+        if (_world.Inventory.IdAt(0) != dynamite) _world.Inventory.EquipStackable(0, dynamite);
+        _world.Inventory.Select(0);
+        var seq = 0;
+        _world.IntentRaised = intent =>
+        {
+            if (intent.Kind == NetIntentKind.Throw) _world.Throws.TagNewestThrow(++seq);
+        };
+        LitStick ThrowOne()
+        {
+            Assert.True(_world.Throws.TryBeginThrowCharge());
+            _world.Throws.UpdateThrowCharge(PlayerConfig.ThrowChargeSeconds);
+            Assert.True(_world.Throws.ReleaseThrow());
+            return _world.Explosions.Sticks[^1];
+        }
+
+        // The server's entry for it is the stick already flying, never a second one beside it
+        var thrown = ThrowOne();
+        var listed = new NetEntity(NetEntityKind.LitStick, 21, thrown.Position + Vector3.UnitX, 0f, 2500, self, dynamite,
+            thrown.Velocity);
+        _world.ClientMirror.ApplyNetworkEntities([listed], self);
+        Assert.Same(thrown, Assert.Single(_world.Explosions.Sticks));
+        Assert.Equal(listed.Position, thrown.Position);
+        // Somebody else's is one more, and is no mob
+        var other = listed with { Id = 22, Ammo = self + 1 };
+        _world.ClientMirror.ApplyNetworkEntities([listed, other], self);
+        Assert.Equal(2, _world.Explosions.Sticks.Count);
+        Assert.Empty(_world.Mobs);
+
+        // A refused one is taken back, and what the server no longer lists went off
+        var refused = ThrowOne();
+        _world.Throws.DropRefusedThrow(seq);
+        Assert.DoesNotContain(refused, _world.Explosions.Sticks);
+        _world.ClientMirror.ApplyNetworkEntities([], self);
+        Assert.Empty(_world.Explosions.Sticks);
     }
 
     [Fact]

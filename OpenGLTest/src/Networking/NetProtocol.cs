@@ -180,6 +180,10 @@ public enum NetMessage : byte
     /// <summary>Server to the player with that screen open: what the machine waits for and what the chests against it hold
     /// (<see cref="MachineReportCodec"/>), at once and then whenever it changed.</summary>
     MachineReport = 126,
+    /// <summary>Server to one client: the blasts near enough for that player to feel since the last pump
+    /// (<see cref="BlastCodec"/>), which its client shows, sounds and shakes to. Sent only when there is one, after the
+    /// <see cref="BlockChanges"/> of the holes.</summary>
+    Blasts = 127,
     /// <summary>Server to one client: what that player collected or was given since the last pump
     /// (<see cref="PickupNoteCodec"/>), which its HUD shows as the pickup feed's rows, the icons flying to the hotbar and
     /// the first find's toast. Follows the inventory snapshot that holds them.</summary>
@@ -287,7 +291,7 @@ public static class NetFraming
     /// <see cref="NetIntentKind.Respawn"/> world intent. 5: a column answer is the whole
     /// <see cref="VoxelEngine.Chunks.ColumnTerrain"/> (heights, water levels, corner climate), so a
     /// client derives nothing from worldgen. 6: <see cref="NetMessage.EntityList"/> also carries
-    /// primed TNT and falling blocks (<see cref="NetEntityKind.PrimedTnt"/>,
+    /// primed blocks and falling blocks (<see cref="NetEntityKind.PrimedBlock"/>,
     /// <see cref="NetEntityKind.FallingBlock"/>), which a client draws as display-only mirrors.
     /// 7: each <see cref="NetMessage.PlayerList"/> entry ends with the player's last
     /// <see cref="NetPlayerAction"/> and its counter, and the player flags carry cosmetic movement bits.
@@ -525,7 +529,7 @@ public static class NetFraming
     /// tint it with and shed the particles of; an older peer would misread every entry after the first.
     /// 104: <see cref="NetIntentKind.HeavyCharge"/> and <see cref="NetPlayerAction.HeavyCharge"/>/<c>HeavyChargeLowered</c>:
     /// a raised heavy blow shows on the other clients; an older server would drop the client for the unknown intent.
-    /// 105: a primed TNT's and a falling block's entity entries carry their velocity, which a client's mirror moves on
+    /// 105: a primed block's and a falling block's entity entries carry their velocity, which a client's mirror moves on
     /// along between snapshots.
     /// 106: <see cref="Magic.SpellFxKind.Beam"/> (a channeled beam's laser, its size the element's glow); an older client
     /// would refuse the whole spell effect frame for the unknown kind.
@@ -906,8 +910,10 @@ public static class NetFraming
     /// never raise it.
     /// 282: the station snapshot carries barrels where the tanning vats were (their liquids by the ml, their items and the
     /// running recipe, <see cref="Simulation.Barrels.BarrelManager"/>), and a carried barrel's contents ride in the inventory
-    /// snapshot; an older peer would misread every station after them.</summary>
-    public const int ProtocolVersion = 282;
+    /// snapshot; an older peer would misread every station after them.
+    /// 283: TNT is gone and explosives are thrown: <see cref="NetEntityKind.LitStick"/> entries for the sticks burning, and
+    /// <see cref="NetMessage.Blasts"/>, from which a client shows a blast; an older one would read a stick as a mob.</summary>
+    public const int ProtocolVersion = 283;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -51,7 +51,7 @@ internal sealed class ReflectionPass
     private bool _reflMirrorValid;
     private bool _reflReusedLastFrame;
 
-    // Entity positions (fixed order: drops, thrown, primed, falling, slimes, goblins, toppling, rigged) at the
+    // Entity positions (fixed order: drops, thrown, primed, sticks, falling, slimes, goblins, toppling, rigged) at the
     // last real mirror render, and this frame's scratch; swapped when a render happens. A
     // moving entity forces a refresh, since a reused mirror would show it frozen.
     private List<Vector3> _reflEntityPositions = new(64);
@@ -59,7 +59,8 @@ internal sealed class ReflectionPass
     // The entities this frame's mirror draws: near the eye and above the plane.
     private readonly List<ItemDrop> _mirrorDrops = new(32);
     private readonly List<ThrownProjectile> _mirrorThrown = new(8);
-    private readonly List<PrimedTnt> _mirrorPrimed = new(8);
+    private readonly List<PrimedBlock> _mirrorPrimed = new(8);
+    private readonly List<LitStick> _mirrorSticks = new(8);
     private readonly List<FallingBlock> _mirrorFalling = new(8);
     private readonly List<Slime> _mirrorSlimes = new(16);
     private readonly List<Goblin> _mirrorGoblins = new(8);
@@ -417,6 +418,7 @@ internal sealed class ReflectionPass
         _mirrorDrops.Clear();
         _mirrorThrown.Clear();
         _mirrorPrimed.Clear();
+        _mirrorSticks.Clear();
         _mirrorFalling.Clear();
         _mirrorSlimes.Clear();
         _mirrorGoblins.Clear();
@@ -427,8 +429,10 @@ internal sealed class ReflectionPass
             if (KeepForMirror(eye, drop.Position)) _mirrorDrops.Add(drop);
         foreach (var projectile in entities.Thrown)
             if (KeepForMirror(eye, projectile.Position)) _mirrorThrown.Add(projectile);
-        foreach (var tnt in entities.Primed)
-            if (KeepForMirror(eye, tnt.Position)) _mirrorPrimed.Add(tnt);
+        foreach (var block in entities.Explosions.Primed)
+            if (KeepForMirror(eye, block.Position)) _mirrorPrimed.Add(block);
+        foreach (var stick in entities.Explosions.Sticks)
+            if (KeepForMirror(eye, stick.ShownPosition)) _mirrorSticks.Add(stick);
         foreach (var block in entities.Falling)
             if (KeepForMirror(eye, block.Position)) _mirrorFalling.Add(block);
         if (Mobs.SlimeMesh != null)
@@ -466,7 +470,8 @@ internal sealed class ReflectionPass
     {
         if (_mirrorDrops.Count > 0) Objects.DrawItemDrops(_mirrorDrops, _reflViewProj, mirror: true);
         if (_mirrorThrown.Count > 0) Objects.DrawThrown(_mirrorThrown, _reflViewProj, mirror: true);
-        if (_mirrorPrimed.Count > 0) Objects.DrawPrimedTnt(_mirrorPrimed, _reflViewProj, mirror: true);
+        if (_mirrorPrimed.Count > 0) Objects.DrawPrimed(_mirrorPrimed, _reflViewProj, mirror: true);
+        if (_mirrorSticks.Count > 0) Objects.DrawSticks(_mirrorSticks, _reflViewProj, mirror: true);
         if (_mirrorFalling.Count > 0) Objects.DrawFallingBlocks(_mirrorFalling, _reflViewProj, mirror: true);
         Mobs.DrawMirrorMobs(_mirrorSlimes, _mirrorGoblins, _mirrorRigged, _reflViewProj);
         foreach (var tree in _mirrorToppling) Objects.DrawTopplingTree(tree, _reflViewProj, mirror: true);

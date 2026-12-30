@@ -89,12 +89,9 @@ public sealed class UnbreakableTests
         var (manager, center) = MeshTestWorld.WalledArea();
         center.SetBlockRaw(9, 8, 8, Brick, 0);
         center.SetBlockRaw(7, 8, 8, Control, 0);
-        var tnt = new TntManager();
-        tnt.Spawn(new Vector3(8, 9, 8), Id("tnt"), 0f);
 
-        tnt.Update(1e-4f, manager, new DropManager(), new FluidManager(), new FallingBlockManager());
+        TestExplosives.Blast(new Vector3(8, 9, 8), manager, new DropManager());
 
-        Assert.Single(tnt.Blasts);
         Assert.Equal(Brick, manager.GetBlockGlobal(9, 8, 8));
         Assert.Equal(BlockType.Air, manager.GetBlockGlobal(7, 8, 8));
     }

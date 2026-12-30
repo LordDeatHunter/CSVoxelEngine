@@ -713,7 +713,7 @@ every level.
 cannot see — where pebbles, branch piles and other per-quad emitters meet the ground, and inner
 corners between greedy quads. `ScreenPasses.RenderContactAo` (`ContactAoRenderer`,
 `contact-ao-fragment.glsl`, GL-free twin `ContactAo`) runs mid entity pass as its own `aoPass`:
-after everything that writes honest depth (terrain, drops, stations, TNT, falling blocks, slimes, goblins)
+after everything that writes honest depth (terrain, drops, stations, explosives, falling blocks, slimes, goblins)
 and before the depth-less or blended draws (healthbars, the first-person head, debris, toppling
 trees, player, held item), the selection outline, water (whose refraction copy then carries the AO),
 clouds and particles. It samples the HDR depth texture through the color-only

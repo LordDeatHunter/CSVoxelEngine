@@ -502,7 +502,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   `footprintPersistence`; alternating feet mirror the sprite, the oldest print goes past `FootprintConfig.Max`, and a
   print is dropped when its supporting block changes. `visual-examples/footprints.json` films a trail.
 - **A broken block crumbles** (`Particles/Crumble/`, `World.Crumbles`, tuning `CrumbleConfig`): every break
-  (`BlockEditor.RemoveBlock`, a TNT blast, another player's break on a client) calls `BlockCrumbles` with the block as it
+  (`BlockEditor.RemoveBlock`, a blast, another player's break on a client) calls `BlockCrumbles` with the block as it
   stood; one picked up whole (`pickedUp`: a standing bucket or crucible, a lantern, the last ingot or cheese wedge) does not.
   `BlockPieces` takes the cell's own chunk geometry, never a rebuilt look: `CellMesher.TryMeshAlone` (no neighbors, so
   the hidden sides are there too), `TryMesh` for what joins its neighbors (thin wood, panes, fences, beams, pipes), and the static model for
@@ -516,13 +516,13 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   (`BlockDebrisSystem.Burst` with `BlockDebrisOnBreak`), as does every mining hit. `MaxLivePieces` caps them all, a blast shows
   `BlastPieces` in all from a random share of its blocks, and many breaks in one frame share out their pieces. The first frames of
   a world break a few unseen blocks (`WarmUp`), so the runtime has compiled the path before a first blast. Film: `visual-examples/block-crumble.json`.
-- **World-event effects** (cosmetic: singleplayer and a client, never a headless server). A TNT blast
-  shakes the local camera (`AmbientEffects.ShakeForBlast`): `ShakeFalloff.Trauma` is `BlastShakeStrength` inside
-  `TntManager.BlastRadius`, falls off as radius / distance and eases to zero at `BlastShakeRangeBlocks`,
-  never growing with distance. Singleplayer reads the centers `TntManager.Blasts` reports for the frame;
-  a client, which never ticks TNT, takes a primed-TNT mirror leaving the server's snapshot with its
-  locally burnt fuse within `BlastMirrorFuseSlackSeconds` as the blast (the server drops a cube only when
-  it detonates). A sand or gravel cube that settles throws a skirt of its
+- **World-event effects** (cosmetic: singleplayer and a client, never a headless server). A blast is shown by
+  `Particles/ExplosiveEffects`, all of it by the blast's radius: the boom, deeper and carrying farther the larger it is; flame, smoke and
+  sparks; and the camera shake (`ShakeFalloff.Trauma`: `ExplosionConfig.ShakeStrength` inside the radius, falling off as radius /
+  distance and eased to zero at `ExplosiveEffects.ReachOf`, never growing with distance). Singleplayer shows what
+  `ExplosionManager.Blasts` reports for the frame; a server queues them for `NetMessage.Blasts` and each client shows those it is sent.
+  A lit stick sheds sparks and smoke off its fuse (`UpdateFuses`) and lights the ground there (`FrameLighting.AddFuseLight`); film
+  `visual-examples/dynamite.json`. A sand or gravel cube that settles throws a skirt of its
   own chips (`GroundDust.LandBlock` -> `BlockDebrisSystem.Skirt`, which starts each chip just outside
   the cell's sides so none spawns inside the solid block), sized by `LandingDust.FallingBlockCount` /
   `FallingBlockSpeed` from the fall (`FallingBlock.FallBlocks`, from the highest point the cube
@@ -551,7 +551,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   `TreeThudFullWoodCells`). Singleplayer only: a server skips it, and a client sees no toppling tree
   at all. Anything that enters or leaves water splashes: every body keeps a
   `WaterSplashTracker` (the player's in `BodySplashes`, a field on `RemotePlayer`, `Mob`, `ItemDrop`, `ThrownProjectile`,
-  `FallingBlock` and `PrimedTnt`), which `BodySplashes` (called by `AmbientEffects.UpdateSplashes`) steps each frame through
+  `FallingBlock` and `PrimedBlock`), which `BodySplashes` (called by `AmbientEffects.UpdateSplashes`) steps each frame through
   `WaterSplash.Track` from the body's lowest point (the player by `Camera.IsInWater`, the rest by that
   point being under its cell's fluid surface). The tracker measures the vertical speed from the body's
   own height between frames (so a client mirror's 10 Hz jumps read as the speed over the snapshot),
@@ -562,7 +562,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   drops and projectiles `WaterSplashSmallScale`, cubes `WaterSplashCubeScale`) size a ring of pale
   `WaterSplashColor` `DebrisLook.Color` droplets (`BlockDebrisSystem.Splash`) thrown up from the water
   top of the column crossed (`ChunkManager.GetFluidColumnTopGlobal`), never off lava. Every crossing (even one too gentle for droplets) also starts a **ripple** (`RippleSystem`, owned by `AmbientEffects.Ripples`; rule `WaterRipple`, GL-free: the leading edge runs out at a near-steady speed (`RippleSteadyShare`) over a life, a reach and a peak slope that grow with `WaterSplash.Strength`, the slope thinning with the square root of the spread (`SpreadShare`) and fading to nothing at the end, the wavelength shorter for a small body). Nothing is drawn for it: the water shader tilts its own normal by the ripple's slope, so the mirror, the refraction, the fresnel and the sun glints bend in rings (see "Water rendering": `RippleField` packs the `RippleShaded` ripples nearest the eye into `uRippleShape`/`uRippleWave`, `RippleWave` is the GL-free twin of the wave packet: calm ahead of the edge, a train of `RippleTrainWaves` waves behind it that shorten toward the back and whose crests run forward through it, calm again in the middle); only water tops within `RippleLevelTolerance` of the crossing's level take it, so a ring stops at the shore and never climbs a ledge; `ParticleConfig.Ripple*`; `visual-examples/water-ripples.json` at `VOXEL_TIME=147`). A client splashes
-  its own player, the other players and the mirrors of mobs, drops, falling cubes and primed TNT, all kept by id across
+  its own player, the other players and the mirrors of mobs, drops, falling cubes and primed blocks, all kept by id across
   snapshots, so nothing goes over the wire. A body **falling into any fluid** (water, restoring water, oil, lava) at
   `FluidSplashMinSpeed` or more also throws up a standing splash (`Particles/Splashes`, `FluidSplashSystem`, at most
   `FluidSplashMax`): `FluidSplash` holds its size (the speed's strength times the root of the body's width), life and how far
@@ -588,9 +588,9 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   Anchors write cutout depth before additive embers. Loose flames and smoke then blend from far to near.
   Burning mobs and firebolts shed free flames that shrink as they rise.
   `visual-examples/world-events.json` (`VOXEL_TIME=147`) films
-  these effects; its blasts use the scenario op `prime` (`{ "op": "prime", "pos": [x, y, z] }`,
-  `WorldItemUse.PrimeTnt`), a firestarter strike on the TNT block in that cell that never misses, since
-  `give` cannot equip a tool instance and the strike's chance roll would make the scenario flaky. Where no TNT
+  these effects; its blast is a stick of dynamite set down lit by the op `launch`. The scenario op `prime` (`{ "op": "prime", "pos": [x, y, z] }`,
+  `WorldItemUse.Prime`) is a firestarter strike on the explosive block in that cell that never misses, since
+  `give` cannot equip a tool instance and the strike's chance roll would make the scenario flaky. Where no explosive block
   stands it lights the kiln, bloomery or charcoal pile there instead (`WorldItemUse.IgniteAt`;
   `visual-examples/charcoal-pile.json`), and any other block is struck itself on its top (`BlockFireManager.Strike`:
   wood and leaves catch fire, anything else gets the small flame; `visual-examples/block-fire.json`).

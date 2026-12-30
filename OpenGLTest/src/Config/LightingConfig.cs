@@ -94,7 +94,7 @@ public static class LightingConfig
     // casters once the sun climbed.
     public const float ShadowBiasTexels = 0.5f;
 
-    // Dynamic point lights in the world shader (primed TNT strobes); lamp glow is baked
+    // Dynamic point lights in the world shader (primed blocks strobes); lamp glow is baked
     public const int MaxPointLights = 8;
 
     // Radius in blocks of the smooth window on fire point lights (campfires, lit kilns): about a

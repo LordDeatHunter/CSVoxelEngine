@@ -498,7 +498,7 @@ public sealed class KilnManager
     /// Burns down lit kilns and sweeps broken ones. A structure whose anchor cell no longer holds
     /// its anchor block, or that lost any cell of its volume, is reverted to the block it was
     /// built from, drops its fuel and is forgotten — that is the only cleanup a blast gets, since
-    /// <see cref="TntManager"/> clears cells without knowing about structures. A kiln with a cell
+    /// <see cref="ExplosionManager"/> clears cells without knowing about structures. A kiln with a cell
     /// in an unloaded chunk freezes instead, so a half-loaded structure is never mangled.
     /// </summary>
     public void Update(float deltaTime, ChunkManager chunks, DropManager drops)
