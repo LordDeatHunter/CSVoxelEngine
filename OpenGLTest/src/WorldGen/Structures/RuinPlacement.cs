@@ -95,6 +95,8 @@ public static class RuinPlacement
         if (MonolithSites.Meets(x - half, z - half, x + half, z + half)) return false;
         // Nor on or under a cliff prow
         if (CliffProwSites.Meets(x - half, z - half, x + half, z + half)) return false;
+        // Nor on or in a mountain passage
+        if (Passages.MountainPassages.Meets(x - half, z - half, x + half, z + half)) return false;
         // Nor on or under a giant leaning rock
         if (LeaningRockSites.Meets(x - half, z - half, x + half, z + half)) return false;
         // Nor on or in a desert rock formation

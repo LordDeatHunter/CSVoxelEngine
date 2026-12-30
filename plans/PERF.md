@@ -312,6 +312,14 @@ great range at (-180, -1160) 0.98 -> 0.97 ms: +2 to 4 % off it, nothing on it. T
 per cached cell: all 400 great cells within +-10000 took about 2 s for the bodies and 2.6 s with their trails, some 0.1 s
 for a range that stands.
 
+#### 2026-12-30 Mountain passage column cost (headless, branch mountain-passages, shared and loaded desktop)
+
+Warm `TerrainGenerator.Compute` of the chunk column in the middle of a passage against two plain ones 12 chunk columns away,
+best of 60 passes, seed 1337 Dynamic: at (96, -1940), longer than the final rules allow, 6.3 ms against 3.4 and 3.7, at (-176, -1452) 3.1 against 3.7 and 2.6, at
+(-1724, -392) 2.7 against 2.3 and 3.5. Other sessions kept every core busy, so only the order holds: a passage column costs
+about what a neighbor does, twice as much at worst. The verdict is the real work, once per 512-block cell on a worldgen thread:
+0-1 ms where the cell has no mountain, 80-610 ms warm where it has one (about 0.1-0.6 ms for each of its 1024 chunk columns).
+
 #### 2026-12-27 Craggy range column cost (headless, branch craggy-mountains, shared desktop)
 
 Warm `TerrainGenerator.Compute` over 14x14 chunk columns (median of 25 passes), seed 1337 Dynamic, before and after builds
@@ -390,7 +398,7 @@ Every other column pays one cached site lookup per chunk column. The cell verdic
 
 Release, single thread, seed 1337, Dynamic, `TerrainGenerator.Compute` warm over five prows' chunk columns and the plain ones up
 to four chunks round them, three passes, medians: prow 2.43 ms (645 samples), neighbor 2.46 ms (2520), so no difference
-above the noise. The site verdict is the cost: about 80 ms per 320-block cell, once per cell, measured with every core
+above the noise. The site verdict is the cost: about 85 ms per 320-block cell, once per cell, measured with every core
 busy, so roughly 0.2 ms spread over each of its 400 chunk columns.
 
 #### 2026-12-30 Giant leaning rocks column cost (headless, branch leaning-rocks)

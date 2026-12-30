@@ -375,6 +375,7 @@ OpenGLTest/
                                #   roughness, trees, path and water headroom
       TrailRangeConfig.cs      # the great and mid ranges: salts, cells and chances, bodies, summit ceiling, trail walk and grades,
                                #   carved and extruding stretches, roof, rim, snow line and cloud gap
+      PassageConfig.cs         # the mountain passages: cell, scan, what a crossing must be, size, arch, broken walls, seal, turf
       FootShelfConfig.cs       # the foot shelves: cell, chances near a range and elsewhere, size, wall, grassy skirt, boulders
       SeaCliffConfig.cs        # the sea cliffs: region, plateau and foot, lean, notch and roughness, rubble, rock bands,
                                #   site cells, kind shares and each kind's sizes, the grotto glow

@@ -111,6 +111,7 @@ internal static class BigBoulders
 
         var reach = Reach;
         if (FeatureExclusion.IntersectsDisc(x, z, reach)
+            || Passages.MountainPassages.Meets(x - reach, z - reach, x + reach, z + reach)
             || SurfaceStructureFootprints.Meets(x - reach, z - reach, x + reach, z + reach)
             || WaterfallSites.Meets(x - reach, z - reach, x + reach, z + reach)
             || HillOutcrops.IsNear(x, z)

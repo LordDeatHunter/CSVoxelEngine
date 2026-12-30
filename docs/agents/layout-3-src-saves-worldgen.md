@@ -953,7 +953,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   guard, river level, bank, outflow), RiverLevelAt, RampRiverBeside, RiverShare,
                                #   NearAnyFootprint
       GroundPoints.cs          # the generated ground of single scattered columns without their chunk column: HeightAt,
-                               #   IsAtLeast (a cover test), for the underground sites' verdicts and the worms
+                               #   IsAtLeast (a cover test), Covers (the same, never over a mountain passage), for the underground sites' verdicts and the worms
       NoiseCaves.cs            # 3D-noise caves (cheese rooms, wide/narrow spaghetti, deep caverns) on a strided lattice,
                                #   nine channels (the ninth the cave sub-biomes' shape scale, seed offset 182);
                                #   CarvesAt, the exact point twin (tree footing)
@@ -1584,6 +1584,18 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ArchRib.cs             # a roughened rib swept over half an ellipse from foot to foot (the desert arches)
         RockBore.cs            # a hollow: flat floor, rounded roof, flared mouths, rough walls (tunnels, alcoves)
         WaveSwell.cs           # summed rounded domes less a winding trough: the wave rock's surface
+      Passages/                # the mountain passages (see Biomes, "Mountain passages"; Dynamic only)
+        MountainPassages.cs    # the cached verdict per cell: SiteAt, Gather, and the box tests other features ask (Meets,
+                               #   CoverTop, ClearsTree)
+        PassageFinder.cs       # the verdict: the scan's crossings judged on the exact land, sized to the mountain, kept clear
+        PassageScan.cs         # the coarse land grid of a cell and the lines across its mountains, best first; PassageLine
+        MountainPassage.cs     # one passage: bowed axis, mouths, feet, floor, arch; At says what it makes of a column
+        PassageCell.cs         # what a passage makes of one column
+        PassagePart.cs         # none, wall, open cutting or roofed way
+        PassageCover.cs        # what the column wears: the way, broken rock, or nothing
+        PassageCells.cs        # one chunk column's cells, kept for the dressing
+        PassageColumns.cs      # Compute's hook: cuttings lower the heights, the way is opened in the bands, walls sealed
+        PassageDressing.cs     # the cover stamp: turf, gravel and plants on the way, broken stone columns on walls and roof
       Ranges/                  # the extreme ranges, the rock towers, the wild massifs, the craggy and the trailed ranges (see
                                #   Biomes, "Extreme ranges", "Rock towers", "Wild massifs", "Craggy ranges", "Trailed ranges")
         ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Passages;
 using VoxelEngine.WorldGen.Prows;
 using VoxelEngine.WorldGen.Ranges;
 using Xunit;
@@ -75,6 +76,8 @@ public sealed class CraggyRangesTests
                 {
                     var nx = side == 0 ? x | Chunk.SizeMask : x;
                     var nz = side == 1 ? z | Chunk.SizeMask : z;
+                    // A mountain passage's cutting has its own floor there
+                    if (MountainPassages.Meets(nx, nz, nx, nz)) continue;
                     if (At(nx, nz) is { Fade: >= 1f } edge
                         && !CliffProwSites.Meets(nx, nz, nx, nz)
                         && TerrainGenerator.LandHeight(nx, nz, out _, out _, out _, out _) == edge.Target

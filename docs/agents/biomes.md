@@ -1182,6 +1182,26 @@ lifted land: it only raises, is the land itself elsewhere, and where shelves ove
 The verdict reads `TerrainGenerator.ShelfFreeLandHeight`. On sloping ground the wall can stand up to `MaxWall`.
 `visual-examples/craggy-mountains.json` (`shelf_*`).
 
+**Mountain passages** (`WorldGen/Passages/`, tuning `PassageConfig`, switch `Passage`, Dynamic only). Wide open ways
+straight through a mountain, daylight at both ends, under a rough arch of rock with the mountain's own turf on it.
+**Where**: one verdict per `CellBlocks` cell (`PassageFinder`, cached, salt `PASS`). `PassageScan` reads the finished land
+on a coarse grid and lists the lines that go from level ground over a mountain to level ground of about the same height; the
+shortest way under the most rock scores best, so thin places win, and `HeartShare` of the cells look for a long way through
+the middle. Up to `Tries` of them are screened on the grid and then judged on the exact land: the size is rolled and shrunk
+until the land carries the roof from wall to wall, both mouths open on a forecourt at floor level, and the footprint holds
+no water, cut, trail, funk, sea, desert, wetland or Charred land and keeps off every form that folds rock into columns. The
+verdict reads nothing that reads a passage; what is placed later keeps off through `MountainPassages.Meets` (structures,
+boulders, outcrops, leaning rocks, ent sites), `CoverTop` (dens, outposts, and through `GroundPoints.Covers` the chambers,
+worms and rail tunnels) and `ClearsTree`. **Shape** (`MountainPassage.At`): a bowed axis, a superellipse arch, walls and
+roof broken into upright columns of `ColumnBlocks`, rubble banked at the walls, mouths flared. **Cut** (`PassageColumns`,
+the end of `Compute`, only with `waterfalls`): a cutting in front of a mouth lowers the heights; the way under the rock
+keeps its height and is opened in the column's band, at least `MinRoof` rows under the top. Way and walls are sealed from
+the carvers and the band reaches `SealDepth` rows under the floor. **Dressing** (`PassageDressing`, beside the trail
+paving): turf as far in as `TurfFull`, gone by `TurfEnd` into earth, gravel and mossy stone, grass and ferns, glow mushrooms
+deep in; stone and cobble columns on the walls; permafrost and frost stone in frozen land. Counted over a 12,288-block
+square: 24 on seed 1337 and 34 on seed 4242, 11 to 27 blocks high, 15 to 46 wide and 14 to 46 long. `MountainPassagesTests`;
+`visual-examples/mountain-passages.json` (`VOXEL_TIME=147`).
+
 **Karst islets** (`WorldGen/Karst/`, tuning `KarstConfig`, Dynamic only), after Ha Long Bay: clusters of sheer rock islets
 with green tops standing apart from the shore. **Where** (`KarstIslets`, verdicts cached per cell, reset by
 `WorldSeed.Apply`): sea clusters roll one candidate per 144-block cell (chance 0.85, salt `KARS`) whose center lies in
@@ -1388,7 +1408,7 @@ open to walk. The anomalies' giant overhangs are the small cousin.
   `ShrinkStep` until one `Fits`: land behind within `MaxLandUnderRoot`/`MaxLandOverRoot` of the top, `MinProudBeside` over the land at
   its sides, an open drop ahead (`MinProudBeyond`, `MinProudFarOff`), `MinGapUnderTip` of air under the outer part, no ravine, lake
   or river through the root, no path raised (below). It gives way to every older landmark (`IsClear`: spires, arches, monoliths,
-  anomalies, desert rocks, sea cliffs, karst, falls, springs, funky terrain); ruins, towers, bamboo and mire pits keep out of its box
+  anomalies, desert rocks, mountain passages, sea cliffs, karst, falls, springs, funky terrain; none asks back); ruins, towers, bamboo and mire pits keep out of its box
   (`CliffProwSites.Meets`), and `GroundPoints.FormsMayReach` knows it.
 - **Shape** (`CliffProw`): `At(along, across)` in the prow's own frame. Behind the edge the top is held to the ground plus a steep
   curve, so it leaves the land with no notch or step; the thickness runs from the tip's 6-9 blocks to the foot's by `Sweep`, thinner toward
@@ -1400,7 +1420,7 @@ open to walk. The anomalies' giant overhangs are the small cousin.
   thin soil, the land's own rock and strata below). A column off the footprint is bit for bit the same. Water under a prow stays, with
   `WaterHeadroom` over it; a ledge path or trail passes under or through the rock with `PathHeadroom`, and a site that would raise one by more
   than `MaxPathLift` is turned down (`KeepsPaths`). About a third of the trees stay on the top and none near the tip (`ClearsTree`).
-- **Frequency** (a 12,288-block square round the origin, 151 km2): seed 1337, 78 prows (25 on a range); seed 4242, 105 (38 on a range).
+- **Frequency** (a 12,288-block square round the origin, 151 km2): seed 1337, 75 prows (24 on a range); seed 4242, 95 (33 on a range).
 - Good sites on seed 1337: (-182, -1138) over a river, (1878, -1374) over the sea, (-596, -926) off a snowy range.
   `visual-examples/cliff-prows.json` (`VOXEL_TIME=147`) films them. Cost: `PERF.md`. Tests: `CliffProwTests`.
 

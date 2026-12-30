@@ -7,6 +7,7 @@ using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Karst;
 using VoxelEngine.WorldGen.Monoliths;
+using VoxelEngine.WorldGen.Passages;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Water;
 
@@ -88,6 +89,7 @@ internal static class CliffProwSites
                && !MonolithSites.Meets(minX - gap, minZ - gap, maxX + gap, maxZ + gap)
                && !AnomalySites.Meets(minX, minZ, maxX, maxZ)
                && !DesertRockSites.Meets(minX, minZ, maxX, maxZ)
+               && !MountainPassages.Meets(minX, minZ, maxX, maxZ)
                && !SeaCliffSites.Meets(minX, minZ, maxX, maxZ)
                && !KarstIslets.Gather(minX, minZ, maxX, maxZ, islets)
                && !SpireFalls.Meets(minX, minZ, maxX, maxZ)
