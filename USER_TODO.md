@@ -33,7 +33,7 @@
   dried_seaweed,palm_frond,beach_grass,sea_oats}.png` and icons `items/{coconut,coconut_half}.png`, all. A replacement keeps: `beach_shells.png`'s regions where the three shell models crop it, the
   cutouts' alpha (starfish, seaweed, frond, grass, oats, leaves), the bark tiling up the trunk.
 
-- [ ] **Giant wasps** — model `models/entity/giant_wasp.bbmodel` with its clips, icons `items/{wasp_stinger,wasp_wing,wasp_paper,
+- [ ] **Giant wasps** — model `models/entity/giant_wasp.bbmodel` with its clips, icons `items/{wasp_stinger,wasp_paper,
   wasp_honey}.png` and `ui/effect_honeyed.png`, tiles `blocks/{wasp_nest_paper,wasp_nest_dark,wasp_comb}.png` and the shaped
   blocks `models/block/{wasp_nest,wasp_nest_mouth,wasp_nest_neck,wasp_nest_tip}.json`, all from `tools/generate-wasp-art.py`. A
   replacement keeps the bones and clips named at the head of that script, the `impact` event on `sting`, wings of 3 or 4
@@ -125,12 +125,10 @@ transparency around the shape.
   `frost_charm.png`, `gill_charm.png`, `magnet_charm.png`, `reserve_charm.png`. Each should read
   as its own ability (bone, ember, feather, fire, frost, gill, lodestone, reserves).
 - [ ] **Amulet of vigor** — `amulet_of_vigor.png`.
-- [ ] **Wisp charm, wisp ember and firebolt** — `wisp_charm.png` (an ember in a copper ring on a leather cord),
-  `wisp_ember.png` (a flame with a second small tongue, the fire wisp's drop) and `firebolt.png` (a fireball whose
-  flames swirl round its core, only ever seen flying as the fire wisp's missile): 32x32, drawn at full resolution from shapes in flat outlined bands of one
-  twelve-color palette (a six-step fire ramp, three coppers, two leathers, the charm's outline; no sprite uses more
-  than eleven). All three glow: rerun
-  `tools/generate-emissive-masks.py` after repainting one (its `items_emissive` mask is derived from the sprite).
+- [ ] **Wisp charm and firebolt** — `wisp_charm.png` (an ember in a copper ring on a leather cord) and `firebolt.png`
+  (the fire wisp's swirling missile). Both are 32x32 and share a six-step fire palette. The charm also uses three
+  coppers, two leathers and an outline. After repainting either sprite, run `tools/generate-emissive-masks.py`
+  to rebuild its glow mask.
 - [ ] **Volcanic boulder** — `volcanic_boulder.json` reuses `charred_stone_pebble.png` as its sprite; it only shows in
   the creative catalog (in the world the boulder flies as a magma cube), so a sprite of its own is optional.
 - [ ] **Sky boulder** — `sky_boulder.json` (the rock a galeraptor drops) reuses `stone_pebble.png`; it shows only in the
@@ -171,8 +169,6 @@ transparency around the shape.
 - [ ] **Ember heart** — `ember_heart.png`.
 
 - [ ] **Dragonfly wing** — `items/mob_drops/dragonfly_wing.png` is a generated placeholder. Preserve the translucent membrane and crisp veins when redrawing it.
-- [ ] **Royal silk** — `items/mob_drops/royal_silk.png` (32x32, 4 colors).
-  Replace with hand-drawn art.
 - [ ] **Bone pile** — `blocks/furniture/bone_pile.png` (32x32, the pebble renderer cuts a den floor's bone chips from it) (ivory with a darker grain, 4 colors). Replace with hand-drawn art and delete the
   generator.
 - [ ] **Cobweb** — `blocks/nests/cobweb.png` (32x32 cutout, drawn on a cross model)
@@ -236,7 +232,7 @@ transparency around the shape.
 - [ ] **Blooms** — `items/metals/bloom.png` and `steel_bloom.png`, drawn by hand pixel by pixel: a slag-pitted lump of raw iron with
   hammered faces, and the denser, bluer steel one. Two runner-up designs each are in `OpenGLTest/visual/hot-metal/blooms.png`.
 
-- [ ] **Spider silk and scorpion stinger** — `spider_silk.png`, `scorpion_stinger.png`.
+- [ ] **Scorpion stinger** — `scorpion_stinger.png`.
 - [ ] **Wildlife drops** — `raw_boar_meat.png`, `cooked_boar_meat.png`, `hide.png`, `feather.png`, `boar_tusk.png`, `dire_tusk.png`.
 - [ ] **Sea animal drops** — `raw_cod.png`, `cooked_cod.png`, `raw_salmon.png`, `cooked_salmon.png`, `raw_tuna.png`, `cooked_tuna.png`, `shark_tooth.png`.
 - [ ] **Trout and catfish** — `models/entity/trout.bbmodel`, `models/entity/catfish.bbmodel` and `items/food/raw_trout.png`, `cooked_trout.png`, `raw_catfish.png`, `cooked_catfish.png` (32x32), all from `tools/generate-fish-art.py`. A replacement model keeps the salmon's groups (`Body` > `Head` > `Jaw`, `DorsalFin`, `FinR`, `FinL`, `Tail` > `TailFin`) and clips (`idle`, `swim`, `dart`, `flop`, `hurt`, `death`); the catfish's `WhiskerR`, `WhiskerL` and `WhiskerC` are its own.

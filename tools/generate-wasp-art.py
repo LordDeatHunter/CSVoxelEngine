@@ -1,7 +1,7 @@
 """Deterministic generator of the giant wasps' art. Writes, under OpenGLTest/assets:
 
     models/entity/giant_wasp.bbmodel                  the wasp with its embedded skin and clips
-    textures/items/{wasp_stinger,wasp_wing,wasp_paper,wasp_honey}.png
+    textures/items/{wasp_stinger,wasp_paper,wasp_honey}.png
     textures/blocks/{wasp_nest_paper,wasp_nest_dark,wasp_comb}.png
     textures/ui/effect_honeyed.png
     models/block/{wasp_nest,wasp_nest_mouth,wasp_nest_neck,wasp_nest_tip}.json   (their boxes are printed for the hitboxes)
@@ -319,34 +319,6 @@ def stinger():
     return outlined(im, UMBER[0])
 
 
-def wing():
-    """One long smoky pane from the upper right to the root at the lower left, its veins fanning out of the root."""
-    im = sprite()
-    root, tip = (5.0, 26.5), (27.0, 5.5)
-    ax, ay = tip[0] - root[0], tip[1] - root[1]
-    length = math.hypot(ax, ay)
-    ax, ay = ax / length, ay / length
-    for y in range(N):
-        for x in range(N):
-            u = ((x - root[0]) * ax + (y - root[1]) * ay) / length
-            w = (x - root[0]) * -ay + (y - root[1]) * ax
-            if not 0.0 <= u <= 1.0:
-                continue
-            front = -(1.0 + 3.2 * math.sin(min(1, u * 1.05) * math.pi) ** 0.7)
-            back = 1.0 + 7.4 * math.sin(min(1.0, u ** 1.25) * math.pi) ** 0.8
-            if not front <= w <= back:
-                continue
-            fan = (w - front) / max(1.0, back - front) * 4.0
-            if w < front + 1.2:
-                c = WING[1]
-            elif abs(fan - round(fan)) < 0.16 and 0.5 < fan < 3.6 or abs(u - 0.62) < 0.018 or abs(u - 0.38) < 0.016 and fan > 2:
-                c = WING[1] if u < 0.75 else WING[2]
-            else:
-                c = WING[4] if fan < 1.6 and u > 0.3 else WING[3] if fan < 3 else WING[2]
-            im.putpixel((x, y), c)
-    return outlined(im, WING[0])
-
-
 def paper_scraps():
     """Two torn, curling scraps of nest paper, the strips they are made of running across them."""
     im = sprite()
@@ -569,7 +541,7 @@ def save_models():
 if __name__ == "__main__":
     mob.save(wasp(), wasp_clips())
     save_models()
-    for folder, name, draw in (("items", "wasp_stinger", stinger), ("items", "wasp_wing", wing),
+    for folder, name, draw in (("items", "wasp_stinger", stinger),
                                ("items", "wasp_paper", paper_scraps), ("items", "wasp_honey", honey),
                                ("ui", "effect_honeyed", honeyed_icon), ("blocks", "wasp_nest_paper", nest_paper),
                                ("blocks", "wasp_nest_dark", nest_dark), ("blocks", "wasp_comb", comb)):
