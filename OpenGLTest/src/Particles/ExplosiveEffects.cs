@@ -10,7 +10,8 @@ namespace VoxelEngine.Particles;
 
 /// <summary>
 /// What explosives look, sound and feel like. A blast (<see cref="Show"/>) booms, throws smoke, flame and sparks and
-/// shakes the local camera, all by its radius; a lit stick sheds sparks and smoke off its fuse (<see cref="UpdateFuses"/>).
+/// shakes the local camera, all by its radius; a lit fuse sheds sparks and smoke where it burns, and one of a block hisses
+/// (<see cref="UpdateFuses"/>).
 /// Singleplayer and a client show them; a headless server queues its blasts instead (<see cref="Pending"/>), which
 /// <see cref="Networking.BlastCodec"/> sends to the players near enough to feel them. The blocks a blast breaks fall
 /// apart on their own (<see cref="Crumble.BlockCrumbles"/>). Main thread only.
@@ -72,8 +73,8 @@ internal sealed class ExplosiveEffects(World world, FireParticleSystem fire, Blo
     private Vector3 Scatter(float reach) =>
         new Vector3(_random.NextSingle() - 0.5f, _random.NextSingle() - 0.5f, _random.NextSingle() - 0.5f) * (2f * reach);
 
-    /// <summary>The sparks and smoke the lit fuses near the eye shed this frame.</summary>
-    public void UpdateFuses(float deltaTime, IReadOnlyList<LitStick> sticks)
+    /// <summary>The sparks and smoke the lit fuses near the eye shed this frame, and the hiss of the burning blocks.</summary>
+    public void UpdateFuses(float deltaTime, ExplosionManager explosions)
     {
         if (serverMode) return;
         _sparkDebt = MathF.Min(1f, _sparkDebt) + ExplosionConfig.FuseSparksPerSecond * deltaTime;
@@ -82,13 +83,20 @@ internal sealed class ExplosiveEffects(World world, FireParticleSystem fire, Blo
         var smoke = (int)_smokeDebt;
         _sparkDebt -= sparks;
         _smokeDebt -= smoke;
-        const float reach = ParticleConfig.FireParticleRadius * ParticleConfig.FireParticleRadius;
-        foreach (var stick in sticks)
+        foreach (var stick in explosions.Sticks) Shed(stick.Spark, sparks, smoke);
+        foreach (var block in explosions.Primed)
         {
-            var spark = stick.Spark;
-            if (Vector3.DistanceSquared(spark, world.Camera.RenderEye) > reach) continue;
-            fire.Puff(spark, sparks, 0.05f, FireParticleKind.Ember, _random, ExplosionConfig.FuseSparkScale);
-            fire.Puff(spark, smoke, 0.05f, FireParticleKind.Smoke, _random, ExplosionConfig.FuseSmokeScale);
+            var spark = block.Spark;
+            Shed(spark, sparks, smoke);
+            world.Sounds.Hold(SfxLibrary.FuseHissGroup, spark, range: ExplosionConfig.PrimedHissRangeBlocks);
         }
+    }
+
+    private void Shed(Vector3 spark, int sparks, int smoke)
+    {
+        const float reach = ParticleConfig.FireParticleRadius * ParticleConfig.FireParticleRadius;
+        if (Vector3.DistanceSquared(spark, world.Camera.RenderEye) > reach) return;
+        fire.Puff(spark, sparks, 0.05f, FireParticleKind.Ember, _random, ExplosionConfig.FuseSparkScale);
+        fire.Puff(spark, smoke, 0.05f, FireParticleKind.Smoke, _random, ExplosionConfig.FuseSmokeScale);
     }
 }

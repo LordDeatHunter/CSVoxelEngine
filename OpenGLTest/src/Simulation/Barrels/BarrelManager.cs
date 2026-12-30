@@ -112,6 +112,24 @@ public sealed class BarrelManager
         return true;
     }
 
+    /// <summary>What the barrel at <paramref name="cell"/> goes off as when it is lit (<see cref="BarrelRules.ChargeOf"/>);
+    /// null when it holds no powder or none stands there.</summary>
+    internal ExplosiveProfile? ChargeAt(Vector3 cell) =>
+        _barrels.TryGetValue(cell.BlockCell(), out var state) && state.Profile is { } profile
+            ? BarrelRules.ChargeOf(state.Contents, profile)
+            : null;
+
+    /// <summary>What a carried barrel goes off as in a blast; null for anything else.</summary>
+    internal static ExplosiveProfile? ChargeOf(ItemStack? carried) =>
+        carried != null && BlockType.ById[carried.DefinitionId] is { FilledFormOf: not 0 and var barrel }
+                        && BlockType.ById[barrel]?.Barrel is { } profile
+            ? BarrelRules.ChargeOf(carried.Get<BarrelContents>(), profile)
+            : null;
+
+    /// <summary>The barrel at <paramref name="cell"/> was lit: it is a <see cref="Entities.PrimedBlock"/> now, so it is
+    /// forgotten here with what it held, and nothing drops.</summary>
+    internal void Burn(Vector3 cell) => _barrels.Remove(cell.BlockCell());
+
     /// <summary>The item of a barrel holding <paramref name="contents"/>.</summary>
     internal static ItemStack Carried(BarrelProfile profile, in BarrelContents contents)
     {

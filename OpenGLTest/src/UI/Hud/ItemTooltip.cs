@@ -72,7 +72,8 @@ public static class ItemTooltip
             }
             if (block.Electric is { } electric) ElectricText.AddLines(lines, electric, stack);
             if (block.Barrel is { } barrel) lines.Add($"Holds {barrel.CapacityMl} ml");
-            if (stack != null && stack.Has<BarrelContents>()) lines.AddRange(BarrelReadout.Lines(stack.Get<BarrelContents>()));
+            if (stack != null && stack.Has<BarrelContents>() && BlockType.ById[block.FilledFormOf]?.Barrel is { } carried)
+                lines.AddRange(BarrelReadout.Lines(stack.Get<BarrelContents>(), carried));
             lines.Add($"Hardness {block.Hardness:0.#}");
             if (block.MiningTools.Count > 0) lines.Add($"Best tool: {ToolList(block.MiningTools)}");
             if (block.LightEmission > 0) lines.Add($"Light {block.LightEmission}");

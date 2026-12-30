@@ -6,14 +6,17 @@ using VoxelEngine.Juice;
 using VoxelEngine.Networking;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Barrels;
 using VoxelEngine.Simulation.Explosives;
 
 namespace VoxelEngine.Entities;
 
 /// <summary>
-/// An explosive block with its fuse lit: a full-size cube that falls under gravity and collides with blocks axis
-/// by axis like the player and the item drops, ticking down its fuse until <see cref="ExplosionManager"/>
-/// sets off its <see cref="Charge"/>. While it burns it flashes white, faster as the fuse runs out.
+/// An explosive block with its fuse lit (a barrel of black powder): it stands where it stood, falls under gravity and collides
+/// with blocks axis by axis like the player and the item drops, ticking down its fuse until <see cref="ExplosionManager"/>
+/// sets off its <see cref="Charge"/>. While it burns it flashes white, faster as the fuse runs out, and throws sparks where
+/// the fuse is burning (<see cref="Spark"/>). Its charge and its fuse tell how a barrel looks: how full of powder it is and
+/// how much of its rope is left.
 /// </summary>
 public sealed class PrimedBlock
 {
@@ -22,9 +25,8 @@ public sealed class PrimedBlock
     internal const float HalfExtent = 0.49f;
 
     private Vector3 _velocity;
-    private float _age;
 
-    /// <summary>What goes off when the fuse has run out: usually the block's own (<see cref="BlockType.Explosive"/>).</summary>
+    /// <summary>What goes off when the fuse has run out (<see cref="ExplosionManager.ChargeAt"/>).</summary>
     public ExplosiveProfile Charge { get; }
 
     /// <summary>The player whose kills its blast's are, or null. Authoritative only.</summary>
@@ -51,65 +53,53 @@ public sealed class PrimedBlock
     /// <summary>The block that primed, which the cube is drawn as.</summary>
     public ushort BlockId { get; }
 
-    /// <summary>0 for a normal textured draw, 1 for full white (square-wave strobe).</summary>
+    /// <summary>How white it flashes, 0 for a normal textured draw: a blink that fades, a slow one while the fuse is long,
+    /// faster and faster through its last seconds.</summary>
     public float WhiteFlash
     {
         get
         {
-            // Blink rate ramps from 4 to ~16 Hz as the fuse burns down
-            var progress = 1f - MathUtils.Clamp01(FuseRemaining / FuseDuration);
-            var rate = MathUtils.Lerp(4f, 16f, progress);
-            return ((int)(_age * rate) & 1) == 0 ? 1f : 0f;
+            // The blinks still to come: PrimedBlinksPerSecond of them, and the rush at the end on top
+            var left = MathF.Max(0f, FuseRemaining);
+            var blinks = left * ExplosionConfig.PrimedBlinksPerSecond
+                         + ExplosionConfig.PrimedRushBlinks * (1f - MathF.Exp(-left / ExplosionConfig.PrimedRushSeconds));
+            return ExplosionConfig.PrimedFlash * MathF.Max(0f, 2f * (blinks - MathF.Floor(blinks)) - 1f);
         }
     }
 
-    /// <summary>Current edge length; the cube swells slightly as the blast nears.</summary>
-    public float Scale
-    {
-        get
-        {
-            var progress = 1f - MathUtils.Clamp01(FuseRemaining / FuseDuration);
-            return 1f + 0.1f * progress * (WhiteFlash == 1f ? 1f : 0f);
-        }
-    }
+    /// <summary>Current edge length; the block swells slightly with each flash as the blast nears.</summary>
+    public float Scale => 1f + 0.1f * WhiteFlash * (1f - MathUtils.Clamp01(FuseRemaining / FuseDuration));
 
-    public PrimedBlock(Vector3 position, ushort blockId, ExplosiveProfile charge, float fuseSeconds, PlayerHealth? owner = null)
-        : this(position, blockId, charge, fuseSeconds, fuseSeconds)
-    {
-        Owner = owner;
+    /// <summary>How full of powder a barrel is, 0..1 (<see cref="BarrelRules.PowderShare"/>).</summary>
+    public float PowderShare => BlockType.ById[BlockId]?.Barrel is { } barrel ? BarrelRules.PowderShare(barrel, Charge.Radius) : 0f;
 
-        // Small random pop so the cube visibly ejects instead of appearing dead still, with an
-        // upward bias so one primed on the surface lands back on top rather than inside the floor
-        var angle = Random.Shared.NextSingle() * MathF.Tau;
-        var horizontalSpeed = 0.5f + Random.Shared.NextSingle();
-        _velocity = new Vector3(
-            MathF.Cos(angle) * horizontalSpeed,
-            2f + Random.Shared.NextSingle() * 1.5f,
-            MathF.Sin(angle) * horizontalSpeed);
-    }
+    /// <summary>How many pieces of rope a barrel's fuse has left.</summary>
+    public float FuseLeft => BlockType.ById[BlockId]?.Barrel?.Fuse is { } fuse ? FuseRemaining / fuse.FuseSeconds : 0f;
 
-    // No ejection pop, and the age a cube that has burnt this long would have, so the
-    // strobe picks up where the other one's was
-    private PrimedBlock(Vector3 position, ushort blockId, ExplosiveProfile charge, float fuseDuration, float fuseRemaining)
+    /// <summary>Where the fuse is burning: at the end of a barrel's (<see cref="BarrelFuse"/>), on top of any other block.</summary>
+    public Vector3 Spark => Position + (BlockType.ById[BlockId]?.Barrel is { Fuse: not null } barrel
+        ? BarrelFuse.EndOf(barrel, PowderShare, FuseLeft) - new Vector3(0.5f)
+        : new Vector3(0f, 0.5f, 0f));
+
+    /// <summary>
+    /// A block burning a fuse of <paramref name="fuseDuration"/> with <paramref name="fuseRemaining"/> of it left: one just
+    /// lit, one a save held (<see cref="Saves.InFlightSaves"/>), or a multiplayer client's display-only copy of a server's
+    /// (<see cref="NetEntityKind.PrimedBlock"/>), which never goes off since the server alone runs the fuse and the blast:
+    /// <see cref="MirrorSetState"/> applies each snapshot and <see cref="AnimateMirror"/> keeps the flash and the motion
+    /// running between them.
+    /// </summary>
+    public PrimedBlock(Vector3 position, ushort blockId, ExplosiveProfile charge, float fuseDuration, float fuseRemaining,
+        PlayerHealth? owner = null)
     {
         Position = position;
         BlockId = blockId;
         Charge = charge;
         FuseDuration = MathF.Max(fuseDuration, 1e-3f);
         FuseRemaining = fuseRemaining;
-        _age = fuseDuration - fuseRemaining;
+        Owner = owner;
     }
 
-    /// <summary>
-    /// A cube resumed at a fuse already burning, with no ejection pop: a multiplayer client's display-only copy of a
-    /// server cube (<see cref="NetEntityKind.PrimedBlock"/>), which never goes off since the server alone runs the fuse
-    /// and the blast, or a cube a save held (<see cref="Saves.InFlightSaves"/>). <see cref="MirrorSetState"/> applies each
-    /// snapshot and <see cref="AnimateMirror"/> keeps the strobe and the motion running between them.
-    /// </summary>
-    internal static PrimedBlock Mirror(Vector3 position, ushort blockId, ExplosiveProfile charge, float fuseDuration,
-        float fuseRemaining) => new(position, blockId, charge, fuseDuration, fuseRemaining);
-
-    /// <summary>Takes a server snapshot's position, fuse and velocity; the strobe clock keeps running.</summary>
+    /// <summary>Takes a server snapshot's position, fuse and velocity.</summary>
     internal void MirrorSetState(Vector3 position, float fuseRemaining, Vector3 velocity = default)
     {
         Position = position;
@@ -122,7 +112,6 @@ public sealed class PrimedBlock
     /// so it glides instead of stepping at the snapshot rate; the next snapshot puts it right. Never goes off.</summary>
     internal void AnimateMirror(float deltaTime, ChunkManager? chunks)
     {
-        _age += deltaTime;
         FuseRemaining = MathF.Max(0f, FuseRemaining - deltaTime);
         // Over an unloaded chunk the mirror holds where the server put it rather than falling through the void
         var (x, y, z) = Position.BlockCell();
@@ -144,7 +133,6 @@ public sealed class PrimedBlock
     /// <summary>Advances the fuse and the physics. Main thread only.</summary>
     public void Update(float deltaTime, ChunkManager chunks)
     {
-        _age += deltaTime;
         FuseRemaining -= deltaTime;
         ApplyPhysics(deltaTime, chunks);
     }

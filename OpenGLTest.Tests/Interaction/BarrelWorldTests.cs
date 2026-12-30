@@ -72,20 +72,61 @@ public sealed class BarrelWorldTests : IDisposable
         Assert.Equal(0, inventory.CountFor(bucket.UseResultId));
     }
 
+    private static BarrelContents Powder(int count, int ropes) => new([],
+        ropes > 0 ? [new BarrelStack(Barrel.Barrel!.Powder!.ItemId, count), new BarrelStack(Barrel.Barrel!.Fuse!.ItemId, ropes)]
+            : [new BarrelStack(Barrel.Barrel!.Powder!.ItemId, count)], 0f);
+
+    [Fact]
+    public void ABlastSetsOffAPowderBarrelOnTheShortFuseWhateverItsRope()
+    {
+        var barrels = _world.World.Smithing.Barrels;
+        var profile = Barrel.Barrel!;
+        var first = new Vector3(_cell.X, _cell.Y, _cell.Z);
+        var second = first + new Vector3(2f, 0f, 0f);
+        var full = Powder(profile.Powder!.Cap, profile.Fuse!.Cap);
+        foreach (var (at, contents) in new[] { (first, Powder(profile.Powder.Cap / 2, 0)), (second, full) })
+        {
+            _world.Set((int)at.X, (int)at.Y, (int)at.Z, Barrel.Id);
+            barrels.Ensure(at, Barrel.Id).Contents = contents;
+        }
+        var explosions = _world.World.Explosions;
+        Assert.True(_world.World.ItemUse.Prime(first));
+
+        // Without rope it goes off at once, and the other one is lit by it, with all of its powder
+        _world.World.Update(1e-3, null);
+        Assert.Single(explosions.Blasts);
+        var lit = Assert.Single(explosions.Primed);
+        Assert.Equal(BarrelRules.ChargeOf(full, profile)!.Radius, lit.Charge.Radius);
+        Assert.True(lit.FuseRemaining <= ExplosionConfig.ChainFuseMaxSeconds);
+
+        var blasts = 0;
+        for (var i = 0; i < 60; i++)
+        {
+            _world.World.Update(1d / 60, null);
+            blasts += explosions.Blasts.Count;
+        }
+        Assert.Equal(1, blasts);
+        // Neither barrel is left behind with its powder
+        Assert.DoesNotContain(_world.World.Drops, d => d.BlockId == profile.FilledId || d.BlockId == profile.Powder.ItemId);
+    }
+
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void ABrokenBarrelCarriesItsContentsToWhereItIsSetDown(bool creative)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void ABrokenBarrelCarriesItsContentsToWhereItIsSetDown(bool creative, bool powder)
     {
         var inventory = _world.Player.Inventory;
         var steep = ContentRegistry.BarrelRecipes.First(r => r.ResultId == 0);
-        var contents = new BarrelContents([new BarrelFill(steep.Liquid, 2 * steep.LiquidMl), new BarrelFill(steep.ResultLiquid, steep.ResultMl)],
-            [new BarrelStack(steep.InputId, 1)], 0.4f);
+        var contents = powder ? Powder(3, 2)
+            : new BarrelContents([new BarrelFill(steep.Liquid, 2 * steep.LiquidMl), new BarrelFill(steep.ResultLiquid, steep.ResultMl)],
+                [new BarrelStack(steep.InputId, 1)], 0.4f);
         _world.Set(_cell.X, _cell.Y, _cell.Z, Barrel.Id);
         _world.World.Smithing.Barrels.Ensure(new Vector3(_cell.X, _cell.Y, _cell.Z), Barrel.Id).Contents = contents;
 
         _world.Player.Creative = creative;
         Assert.True(_world.Break(_cell.X, _cell.Y, _cell.Z));
+        Assert.Empty(_world.World.Explosions.Primed);
         _world.Player.Creative = false;
         var filled = Barrel.Barrel!.FilledId;
         var drop = Assert.Single(_world.World.Drops, d => d.BlockId == filled || d.BlockId == Barrel.Id);

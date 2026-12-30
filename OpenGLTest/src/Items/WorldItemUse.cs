@@ -120,7 +120,7 @@ internal sealed class WorldItemUse : IItemUseWorld
         var y = MathUtils.FloorToInt(cell.Y);
         var z = MathUtils.FloorToInt(cell.Z);
         IItemUseWorld use = this;
-        if (!_chunkManager.TryGetCell(x, y, z, out var id, out _) || !use.IsExplosive(id))
+        if (!_chunkManager.TryGetCell(x, y, z, out var id, out _) || !use.IsExplosive(x, y, z))
             return false;
         var at = new Vector3(x, y, z);
         if (!use.RemoveCellForPrime(at))
@@ -349,8 +349,8 @@ internal sealed class WorldItemUse : IItemUseWorld
             || _world.CharcoalPiles.Ignite(_chunkManager, (x, y, z)),
             x, y, z);
 
-    bool IItemUseWorld.IsExplosive(ushort id) =>
-        BlockType.ById[id]?.Explosive != null;
+    bool IItemUseWorld.IsExplosive(int x, int y, int z) =>
+        _chunkManager.TryGetCell(x, y, z, out var id, out _) && _explosions.ChargeAt(id, new Vector3(x, y, z)) != null;
 
     bool IItemUseWorld.IsCellSubmerged(int x, int y, int z) =>
         BlastCrater.IsSubmerged(_chunkManager, x, y, z);
@@ -371,7 +371,7 @@ internal sealed class WorldItemUse : IItemUseWorld
         // makes of it arrives in its broadcast. A local fuse would blow a crater only this
         // client sees.
         if (_clientMode) return;
-        _explosions.Prime(cell, blockId);
+        _explosions.Prime(cell, blockId, owner: _activeContext?.Health);
     }
 
     void IItemUseWorld.ScheduleFluidAround(Vector3 cell) => _fluidManager.ScheduleAround(cell);

@@ -509,9 +509,10 @@ internal sealed class FrameLighting
         _pointCount = 0;
         if (explosions != null)
         {
-            foreach (var block in explosions.Primed)
-                AddFuseLight(block.Position, 1.4f, block.WhiteFlash);
             // A spark flickers twice as fast as a fire, each on its own phase
+            for (var i = 0; i < explosions.Primed.Count; i++)
+                AddFuseLight(explosions.Primed[i].Spark, ExplosionConfig.PrimedLight * LightFlicker.Campfire(_time * 2f, i * 2.3f),
+                    explosions.Primed[i].WhiteFlash);
             for (var i = 0; i < explosions.Sticks.Count; i++)
                 AddFuseLight(explosions.Sticks[i].Spark, ExplosionConfig.StickLight * LightFlicker.Campfire(_time * 2f, i * 1.7f),
                     explosions.Sticks[i].WhiteFlash * 0.5f);

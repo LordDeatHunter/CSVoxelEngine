@@ -10,7 +10,11 @@
   "sfx": "hit_wood",
   "barrel": {
     "capacityMl": 1000,
-    "stores": [{ "item": "item/black_powder", "count": 10, "fill": "barrel_powder" }],
+    // Rope in the powder is its fuse, a second each: fire sets it off, and how much powder there is decides how large a blast
+    "stores": [
+      { "item": "item/black_powder", "count": 10, "fill": "barrel_powder", "explosive": { "radius": 10, "damage": 240 } },
+      { "item": "block/rope", "count": 8, "fill": "barrel_fuse", "fuse": 1 }
+    ],
     "inside": { "width": 10.4, "floor": 1, "brim": 14 }
   },
   "castsAO": false,

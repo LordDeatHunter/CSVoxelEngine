@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace VoxelEngine.Content.Stations;
 
@@ -18,6 +19,12 @@ public sealed record BarrelProfile(int CapacityMl, IReadOnlyList<BarrelStore> St
     /// <summary>The block whose item is this barrel with something in it (the one with <c>filledFormOf</c> naming it):
     /// one instance each, while empty barrels stack. Set once every block is loaded.</summary>
     public ushort FilledId { get; internal set; }
+
+    /// <summary>The store that explodes, or null for a barrel that never does.</summary>
+    public BarrelStore? Powder { get; } = Stores.FirstOrDefault(store => store.Charge != null);
+
+    /// <summary>The store that is the fuse of <see cref="Powder"/>, or null.</summary>
+    public BarrelStore? Fuse { get; } = Stores.FirstOrDefault(store => store.FuseSeconds > 0f);
 
     /// <summary>What it keeps of <paramref name="itemId"/> while dry, or null when it stores none.</summary>
     public BarrelStore? StoreOf(ushort itemId)

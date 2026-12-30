@@ -65,9 +65,9 @@ internal sealed class ExplosiveMirrors(ExplosionManager explosions)
         _seen.Add(entity.Id);
         if (!_blocks.TryGetValue(entity.Id, out var block))
         {
-            var id = BlockTables.RequireAssigned(entity.ItemId);
-            _blocks[entity.Id] = block = PrimedBlock.Mirror(entity.Position, id,
-                BlockType.ById[id]?.Explosive ?? ExplosiveProfile.Dud, duration, remaining);
+            // It never goes off here, so all it needs of its charge is the radius, which tells how full a barrel is
+            var charge = new ExplosiveProfile(entity.Yaw, 0, duration);
+            _blocks[entity.Id] = block = new PrimedBlock(entity.Position, BlockTables.RequireAssigned(entity.ItemId), charge, duration, remaining);
         }
         block.MirrorSetState(entity.Position, remaining, entity.Velocity);
     }

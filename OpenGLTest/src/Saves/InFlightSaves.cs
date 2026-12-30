@@ -114,7 +114,7 @@ internal sealed class InFlightSaves(ExplosionManager explosions, FallingBlockMan
             if (!IsLoaded(chunks, position)) continue;
             var fuse = data.Fuse is { } whole && float.IsFinite(whole) && whole > 0f ? whole : charge.FuseSeconds;
             var left = data.FuseLeft is { } rest && float.IsFinite(rest) ? Math.Clamp(rest, 0f, fuse) : fuse;
-            var cube = PrimedBlock.Mirror(position, id, charge, fuse, left);
+            var cube = new PrimedBlock(position, id, charge, fuse, left);
             cube.MirrorSetState(position, left, ToVector(data.Velocity));
             explosions.AddRestored(cube);
             _pendingPrimed.RemoveAt(i);

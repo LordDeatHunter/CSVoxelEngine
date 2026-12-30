@@ -42,9 +42,13 @@ public static class BarrelRules
             if (stack.Id != id && (store == null || profile.StoreOf(stack.Id) == null))
                 return $"Take the {Inventory.DisplayName(stack.Id)} out first";
         if (store != null)
-            return contents.LiquidMl > 0 ? $"{name} only keeps in a dry barrel"
-                : contents.CountOf(id) >= store.Cap ? "The barrel is full"
-                : null;
+        {
+            if (contents.LiquidMl > 0) return $"{name} only keeps in a dry barrel";
+            var fuse = store.FuseSeconds > 0f;
+            if (fuse && profile.Powder is { } powder && contents.CountOf(powder.ItemId) == 0)
+                return $"{name} makes a fuse: put {Inventory.DisplayName(powder.ItemId)} in first";
+            return contents.CountOf(id) < store.Cap ? null : fuse ? "The fuse is as long as it gets" : "The barrel is full";
+        }
 
         if (ContentRegistry.BarrelRecipeForInput(id) is not { } recipe) return $"A barrel does nothing with {name}";
         var need = recipe.LiquidMl * (contents.CountOf(id) + 1);
@@ -53,6 +57,29 @@ public static class BarrelRules
         var ml = contents.MlOf(recipe.Liquid);
         return need <= ml ? null : $"{contents.CountOf(id) + 1} {name} need {need} ml {recipe.Liquid.DisplayName}, there is {ml}";
     }
+
+    /// <summary>What a barrel goes off as when it is lit: a full one's charge (<see cref="BarrelStore.Charge"/>) cut down to
+    /// the powder there is, on the fuse that lies in it (0 seconds without one, so it goes off at once). Null when nothing in
+    /// it explodes.</summary>
+    public static ExplosiveProfile? ChargeOf(in BarrelContents contents, BarrelProfile profile)
+    {
+        if (profile.Powder is not { Charge: { } full } powder) return null;
+        var count = Math.Min(contents.CountOf(powder.ItemId), powder.Cap);
+        if (count == 0) return null;
+        var share = count / (float)powder.Cap;
+        return new ExplosiveProfile(full.Radius * MathF.Pow(share, BarrelConfig.BlastRadiusPower),
+            (int)MathF.Round(full.Damage * MathF.Pow(share, BarrelConfig.BlastDamagePower)), FuseSeconds(contents, profile));
+    }
+
+    /// <summary>How long the fuse in it burns.</summary>
+    public static float FuseSeconds(in BarrelContents contents, BarrelProfile profile) =>
+        profile.Fuse is { } fuse ? contents.CountOf(fuse.ItemId) * fuse.FuseSeconds : 0f;
+
+    /// <summary>How full of powder a barrel is whose blast reaches <paramref name="radius"/> blocks, 0..1: the other way round
+    /// from <see cref="ChargeOf"/>, for the look of a lit one, which is known by its charge.</summary>
+    public static float PowderShare(BarrelProfile profile, float radius) => profile.Powder?.Charge is { } full
+        ? Math.Clamp(MathF.Pow(MathF.Max(0f, radius) / full.Radius, 1f / BarrelConfig.BlastRadiusPower), 0f, 1f)
+        : 0f;
 
     /// <summary>One more of <paramref name="id"/>, which <see cref="WhyNotInsert"/> let in. A unit that joins a run has
     /// not soaked yet, so it sets the whole run back by its share.</summary>

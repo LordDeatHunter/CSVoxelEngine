@@ -55,7 +55,7 @@ internal sealed class SpellBlockImpact
         if (!_chunks.TryGetCell(x, y, z, out var id, out var state)) return;
         var impact = element.Impact;
 
-        if ((impact & SpellImpact.Prime) != 0 && _use.IsExplosive(id) && !_use.IsCellSubmerged(x, y, z))
+        if ((impact & SpellImpact.Prime) != 0 && _use.IsExplosive(x, y, z) && !_use.IsCellSubmerged(x, y, z))
             _itemUse.Prime(cell);
         if ((impact & SpellImpact.Light) != 0)
             Light(id, state, x, y, z);

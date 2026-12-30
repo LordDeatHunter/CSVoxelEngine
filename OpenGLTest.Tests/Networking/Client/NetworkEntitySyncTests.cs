@@ -1007,7 +1007,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
         var start = new Vector3(4.5f, 6.5f, 4.5f);
 
-        var primed = PrimedBlock.Mirror(start, TestExplosives.Block, TestExplosives.Charge, 4f, 3f);
+        var primed = new PrimedBlock(start, TestExplosives.Block, TestExplosives.Charge, 4f, 3f);
         primed.MirrorSetState(start, 3f, new Vector3(3f, 0f, 0f));
         var cube = new FallingBlock(start, TerrainGenerator.SandBlock);
         cube.MirrorSetState(start, new Vector3(0f, -5f, 2f));

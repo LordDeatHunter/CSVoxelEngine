@@ -32,14 +32,14 @@ internal sealed class BlastCrater(Blast blast, ChunkManager chunks, DropManager 
 
     /// <summary>
     /// Clears the sphere, dropping what each block would leave a miner (a natural one only at
-    /// <see cref="ExplosionConfig.BlastDropChance"/>). A dry explosive caught in it is handed to
-    /// <paramref name="setOff"/> (its cell's center, its id and its charge) instead of being broken, so blasts chain;
-    /// a submerged one just clears.
+    /// <see cref="ExplosionConfig.BlastDropChance"/>). A dry explosive caught in it (<paramref name="chargeAt"/> of its id and
+    /// cell) is handed to <paramref name="setOff"/> (its cell's center, its id and its charge) instead of being broken, so
+    /// blasts chain; a submerged one just clears.
     /// </summary>
     // Compiled for speed at once, like the loops below: a session's first blast would otherwise walk its thousands of cells
     // in unoptimized code, a hitch of its own
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public void Clear(Action<Vector3, ushort, ExplosiveProfile> setOff)
+    public void Clear(Func<ushort, Vector3, ExplosiveProfile?> chargeAt, Action<Vector3, ushort, ExplosiveProfile> setOff)
     {
         var firstDrop = drops.Drops.Count;
         var radiusSq = blast.Radius * blast.Radius;
@@ -48,7 +48,7 @@ internal sealed class BlastCrater(Blast blast, ChunkManager chunks, DropManager 
         for (var z = (int)_min.Z; z <= (int)_max.Z; z++)
         {
             var center = new Vector3(x + 0.5f, y + 0.5f, z + 0.5f);
-            if (Vector3.DistanceSquared(center, blast.Center) <= radiusSq) ClearCell(x, y, z, center, setOff);
+            if (Vector3.DistanceSquared(center, blast.Center) <= radiusSq) ClearCell(x, y, z, center, chargeAt, setOff);
         }
 
         PopUnsupported();
@@ -56,7 +56,8 @@ internal sealed class BlastCrater(Blast blast, ChunkManager chunks, DropManager 
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void ClearCell(int x, int y, int z, Vector3 center, Action<Vector3, ushort, ExplosiveProfile> setOff)
+    private void ClearCell(int x, int y, int z, Vector3 center, Func<ushort, Vector3, ExplosiveProfile?> chargeAt,
+        Action<Vector3, ushort, ExplosiveProfile> setOff)
     {
         var existing = chunks.GetBlockGlobal(x, y, z);
         if (existing == 0 || BlockType.IsFluid(existing) || chunks.IsUnbreakableAt(existing, x, y, z)) return;
@@ -90,7 +91,7 @@ internal sealed class BlastCrater(Blast blast, ChunkManager chunks, DropManager 
 
         if (TreeGenerator.IsLeaf(removed)) _leaves.Add((cell, removed));
 
-        if (BlockType.ById[removed]?.Explosive is { } charge && !IsSubmerged(chunks, x, y, z))
+        if (chargeAt(removed, cell) is { } charge && !IsSubmerged(chunks, x, y, z))
         {
             setOff(center, removed, charge);
             return;

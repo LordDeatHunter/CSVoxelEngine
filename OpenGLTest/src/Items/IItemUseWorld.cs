@@ -110,8 +110,9 @@ public interface IItemUseWorld
     /// near (<see cref="Audio.SfxLibrary.IgniteFailGroup"/>). Nothing on a client, whose server rolls the spark.</summary>
     void StrikeFizzled(int x, int y, int z);
 
-    /// <summary>Whether this block is an explosive that a spark lights (<see cref="BlockType.Explosive"/>).</summary>
-    bool IsExplosive(ushort id);
+    /// <summary>Whether what stands in this cell goes off when a spark reaches it: an explosive block, or a barrel with powder
+    /// in it (<see cref="Simulation.Explosives.ExplosionManager.ChargeAt"/>).</summary>
+    bool IsExplosive(int x, int y, int z);
 
     /// <summary>Whether an explosive's cell touches fluid, so its fuse is wet and does not catch.</summary>
     bool IsCellSubmerged(int x, int y, int z);

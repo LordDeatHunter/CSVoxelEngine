@@ -13,6 +13,8 @@ internal static class BarrelParser
     /// <summary>Most of one item a barrel may keep: a stack's count rides the wire in a byte.</summary>
     internal const int MaxStore = byte.MaxValue;
 
+    private const float MaxFuseSeconds = 60f;
+
     /// <summary>The profile of the <c>barrel</c> object, or null without one. A barrel is a plain model block.</summary>
     internal static BarrelProfile? Parse(BlockDefinition.BarrelDefinition? definition, BlockRenderer renderer, string path)
     {
@@ -34,8 +36,13 @@ internal static class BarrelParser
                 throw new InvalidOperationException($"Block '{path}' stores {store.Count} of '{store.Item}'; expected 1..{MaxStore}.");
             if (stores.Any(s => s.ItemId == item))
                 throw new InvalidOperationException($"Block '{path}' stores '{store.Item}' twice.");
-            stores.Add(new BarrelStore(item, count, store.Fill));
+            var charge = store.Explosive == null ? null : ExplosiveParser.ParseStore(store.Explosive, $"Block '{path}'");
+            if (store.Fuse is { } seconds && (!(seconds > 0f && seconds * count <= MaxFuseSeconds) || charge != null || store.Fill == null))
+                throw new InvalidOperationException($"Block '{path}' has a fuse of {seconds} s for each '{store.Item}'; expected above 0, at most {MaxFuseSeconds} s for all of them, a fill to draw it with and nothing explosive.");
+            stores.Add(new BarrelStore(item, count, store.Fill, charge, store.Fuse ?? 0f));
         }
+        if (stores.Count(s => s.Charge != null) is var charges && charges > 1 || stores.Count(s => s.FuseSeconds > 0f) > charges)
+            throw new InvalidOperationException($"Block '{path}' may store one explosive, and one fuse for it.");
         return new BarrelProfile(capacity, stores, width / 16f, floor / 16f, brim / 16f);
     }
 

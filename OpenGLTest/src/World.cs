@@ -860,6 +860,7 @@ public class World
             Crumbles = new BlockCrumbles(_chunkManager, _debris, () => Camera.Position, serverMode);
             Explosions.Crumbles = Crumbles;
             Explosions.Bodies = _mobs;
+            Explosions.Barrels = _smithing.Barrels;
             ExplosiveEffects = new ExplosiveEffects(this, _fire, _debris, serverMode);
             _blastHarm = new BlastHarm(this, serverMode);
             Edits = new BlockEditor(this, _chunkManager, _debris, _dropManager, _campfires, _querns, _kilns, _casting,
@@ -1797,7 +1798,7 @@ public class World
         // The server's primed blocks, lit sticks and falling cubes glide on between its snapshots, and a falling cube shoves this
         // client's own body aside as in singleplayer
         Explosions.AnimateMirrors((float)deltaTime, _chunkManager);
-        ExplosiveEffects.UpdateFuses((float)deltaTime, Explosions.Sticks);
+        ExplosiveEffects.UpdateFuses((float)deltaTime, Explosions);
         _falling.AnimateMirrors((float)deltaTime, _chunkManager);
         foreach (var block in _falling.Falling)
             Camera.PushOutOf(block.Position, FallingBlock.HalfExtent, _chunkManager);
@@ -1953,7 +1954,7 @@ public class World
             _blastHarm.Strike(blast);
             MakeNoise(blast.Center, TRexConfig.BlastNoiseBlocks * MathF.Max(1f, blast.Size));
         }
-        ExplosiveEffects.UpdateFuses((float)deltaTime, Explosions.Sticks);
+        ExplosiveEffects.UpdateFuses((float)deltaTime, Explosions);
         _falling.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager);
         // A cube that settled thuds like the block set down, and throws a skirt of its own chips (cosmetic, so never
         // on a server)

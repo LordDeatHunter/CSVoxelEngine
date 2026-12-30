@@ -258,9 +258,11 @@ internal sealed class ObjectPasses
             var model = Matrix4x4.CreateScale(block.Scale)
                         * Matrix4x4.CreateTranslation(block.Position);
 
-            _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(block.Position));
+            var light = _owner.LightAt(block.Position);
+            _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
             _owner.WorldShader.SetUniform(_owner.LocFlash, block.WhiteFlash);
             mesh.Render();
+            _owner.Stations.Barrels.DrawLit(block, model, light, viewProj);
             drewFlash = true;
         }
 

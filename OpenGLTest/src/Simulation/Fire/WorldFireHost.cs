@@ -56,5 +56,7 @@ internal sealed class WorldFireHost : IFireHost
         else if (Random.Shared.NextSingle() < profile.AshChance) _drops.Spawn(_ash, cell);
     }
 
+    public bool Explodes(int x, int y, int z, ushort id) => _world.Explosions.ChargeAt(id, new Vector3(x, y, z)) != null;
+
     public bool Prime(int x, int y, int z, ushort id) => _world.ItemUse.Prime(new Vector3(x, y, z));
 }
