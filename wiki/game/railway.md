@@ -43,5 +43,5 @@ not. It takes four power. The faster its shafts turn, the faster the carts go.
 ## Abandoned railways
 
 Old lines run through the rock between small stations, with rusty track, lanterns and timber frames, and over caves on tall
-trestles. Stations hold ore crates, provision barrels, tool crates and a chest, and some still have a cart. Here and there a
+trestles. Stations hold ore crates, provision crates, tool crates and a chest, and some still have a cart. Here and there a
 tunnel has caved in or a piece of track is missing. Many lines lead to an [abandoned outpost](/game/places#abandoned-outposts).

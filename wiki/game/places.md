@@ -14,7 +14,7 @@ of something huge, and burial barrows. Each has a chest with loot of its own kin
 **Underground** there are buried rooms, **in hell** ruins of basalt, and **in the sky** ruins of stone with better loot than
 either.
 
-Crates and barrels do not shatter: mine them open, best with an axe. Clay pots and urns break at a swing.
+Crates do not shatter: mine them open, best with an axe. Clay pots and urns break at a swing.
 
 ## Igloos
 

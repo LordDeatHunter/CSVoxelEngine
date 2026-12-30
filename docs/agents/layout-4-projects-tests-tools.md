@@ -206,6 +206,7 @@ tools/                                # asset generators: models, animation clip
                                       #   shared clips) and palette skins on the hell script's machinery;
                                       #   --check
   texture_folders.py                  # imported by the generators: a flat textures/blocks|items/<name>.png path reaches the file in its group
+  generate-provision-crate.py         # the provision crate's four tiles (slats, food, linen cloth)
   generate-chest-textures.py          # chest skins, embedded wooden skin and six matching block tiles per variant; --check
   generate-chest-models.py            # the upgrade ladder's chests, each a model of its own: .bbmodel, skin, static twin, tiles, kit sprite
   chest_upgrade_designs.py            # the seven chests it writes, as boxes and materials

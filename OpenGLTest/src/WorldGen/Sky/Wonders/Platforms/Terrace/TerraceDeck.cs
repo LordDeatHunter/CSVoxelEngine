@@ -116,7 +116,7 @@ internal static class TerraceDeck
         }
         else
         {
-            PlatformGoods.PutStore(kit, backU, 1, -planted * backV, Barrel);
+            PlatformGoods.PutStore(kit, backU, 1, -planted * backV, Provisions);
             PlatformGoods.PutStore(kit, backU + 1, 1, -planted * backV, Urn);
         }
     }

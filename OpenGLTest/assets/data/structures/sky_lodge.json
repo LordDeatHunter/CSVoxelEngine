@@ -16,7 +16,7 @@
     "g": {"block": "sky_home_chest", "facing": "south"},
     "h": "clay_urn",
     "i": {"block": "sky_quilt", "facing": "north"},
-    "j": "provision_barrel",
+    "j": {"block": "provision_crate", "facing": "south"},
     "k": "clay_pot",
     "l": {"block": "wooden_crate", "facing": "west"},
     "m": {"block": "straw_mat", "facing": "north"},

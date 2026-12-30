@@ -68,7 +68,7 @@ internal static class BrokenPlatform
                 if (kit.At(u, row, v) != Planks) continue;
                 if (!kit.IsOpen(u, row + 1, v)) break;
                 if (chest) kit.PutFacing(u, row + 1, v, PlatformGoods.Better(kit, HomeChest), 0, -Math.Sign(cornerV));
-                else PlatformGoods.PutStore(kit, u, row + 1, v, kit.RollAt(u, row, v, 6) < 0.4f ? Barrel : kit.RollAt(u, row, v, 6) < 0.8f ? Crate : Pot);
+                else PlatformGoods.PutStore(kit, u, row + 1, v, kit.RollAt(u, row, v, 6) < 0.4f ? Provisions : kit.RollAt(u, row, v, 6) < 0.8f ? Crate : Pot);
                 chest = false;
                 left--;
                 break;
