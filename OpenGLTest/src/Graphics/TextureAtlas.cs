@@ -65,6 +65,7 @@ public static class TextureAtlas
 
     /// <summary>The slices of an array texture every GL 4.6 driver takes; many take no more.</summary>
     private const int MaxSlices = 2048;
+    private const int MaxSheetLayers = 2 * MaxSlices;
 
     /// <summary>
     /// Builds the atlas from every <c>*.png</c> under <paramref name="folder"/>, uploads it,
@@ -82,19 +83,28 @@ public static class TextureAtlas
     }
 
     /// <summary>
-    /// Uploads the spritesheets' array: every frame of every sheet, sheet after sheet in
-    /// <see cref="TextureSheetRegistry.All"/>'s order, each laid out by <see cref="TextureSheet.LayerOf"/>. Apart from the
-    /// block atlas, so an animation costs no slices there nor in the material and emissive arrays beside it. Main thread
-    /// only; must run after <see cref="Build"/>, and releases the frames it kept, so it runs once.
+    /// Uploads the frames in registry order. The shader sees one sequence of layers, even when the
+    /// split falls inside a frame. A zero overflow handle means everything fit in the first array.
     /// </summary>
-    /// <returns>The uploaded GL texture handle.</returns>
-    public static uint BuildSheets(GL gl, bool srgb)
+    public static (uint First, uint Overflow) BuildSheets(GL gl, bool srgb)
     {
-        if (_sheetLayers == null)
-            throw new InvalidOperationException("Build the block atlas (once) before its spritesheets.");
-        var texture = TextureLoader.UploadArray(gl, _sheetLayers, TileWidth, TileHeight, sampleMips: true, srgb: srgb);
+        var layers = _sheetLayers ?? throw new InvalidOperationException("Build the block atlas before its spritesheets.");
         _sheetLayers = null;
-        return texture;
+        if (layers.Count <= MaxSlices) return (Upload(layers), 0);
+
+        var first = Upload(layers.GetRange(0, MaxSlices));
+        try
+        {
+            return (first, Upload(layers.GetRange(MaxSlices, layers.Count - MaxSlices)));
+        }
+        catch
+        {
+            gl.DeleteTexture(first);
+            throw;
+        }
+
+        uint Upload(List<byte[]> page) =>
+            TextureLoader.UploadArray(gl, page, TileWidth, TileHeight, sampleMips: true, srgb: srgb);
     }
 
     /// <summary>
@@ -242,9 +252,10 @@ public static class TextureAtlas
                 if (frame == 0) AddLayer(SheetLayerName(name, sheet.LayerOf(0, blockX, blockY)), tile, layers, names);
             }
         }
-        if (layers.Count > MaxSlices || frames.Count > MaxSlices)
-            throw new InvalidOperationException(
-                $"The block atlas takes {layers.Count} slices and the spritesheets {frames.Count}; an array texture holds {MaxSlices}.");
+        if (layers.Count > MaxSlices)
+            throw new InvalidOperationException($"The block atlas needs {layers.Count} layers, but supports {MaxSlices}.");
+        if (frames.Count > MaxSheetLayers)
+            throw new InvalidOperationException($"The spritesheets need {frames.Count} layers, but support {MaxSheetLayers}.");
         return (layers, names, frames, tileWidth, tileHeight);
 
         byte[] LayerOf(string tile) => names.IndexOf(tile) is >= 0 and var at

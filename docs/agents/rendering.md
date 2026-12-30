@@ -994,15 +994,21 @@ two shots of the pool 2.5 s apart (`pulse_a`, `pulse_b`).
 (`data/molten/{milk,latex,creosote}.json`); a fluid that shares a tile (`skyfall`) declares nothing. `tools/generate-fluid-textures.py`
 paints all but lava's (`SHEETS`: layout and palette of each) and a declaration must match what it prints. It writes `restoring_water` to
 `blocks/garden/` and the other sheets to `blocks/fluids/`. Oil, deep mud and creosote use the Pixel Composer
-field in `tools/arcana-fx-src/vapor.png` for motion, crossfaded across the loop and both tile edges. All frames
-live in an array of their own (`TextureAtlas.BuildSheets`, `uSheetAtlas`, unit 14, color only); the block atlas and its material
-and emissive twins hold just the first frame, last in the array, which is what a mesh carries and what the map, the far
-terrain and an unanimated draw show. The 16 sheets use 1,992 of the 2,048 array layers checked on load.
-Fluids use 1,888 layers, the four lamps and brazier use 16 each, and the shared ember bed uses 24.
-`SheetUniforms.Init` uploads the table (at most 16 sheets: `MaxSheets` in the shader) to each world program; `SheetOf(layer)`
-turns a tile's layer into its sheet's current frame and span with one compare for everything that is not a sheet, and `SheetPlace` picks
-the block of the pattern by world position as `LavaLookup` does. `FlowingSheet` makes the pattern travel: down a fall by the
-fall scroll, and over a flowing top by two copies half a cycle apart, of which each texel shows one.
+field in `tools/arcana-fx-src/vapor.png` for motion, crossfaded across the loop and both tile edges. The block atlas and its material and emissive twins hold only the first frame of each
+sheet, after all plain tiles. This is what a mesh carries and what the map, far terrain and unanimated draws show.
+
+**Animation capacity.** Blocks and molten materials share 64 spritesheets (`MaxSheets` in `SheetUniforms` and
+`test-fragment.glsl`) and 4,096 color layers. Budget `frames * span * span` layers per sheet. The current 16 sheets
+use 1,992 layers, including 1,888 for fluids, 80 for lamps and the brazier, and 24 for the ember bed.
+`TextureAtlas.BuildSheets` fills one array of up to 2,048 layers (`uSheetAtlas`, unit 14), then allocates a second
+only for overflow (`uSheetOverflow`, unit 17). When one array suffices both samplers point to unit 14.
+The split can fall inside a frame. `SampleSheet` and `SheetTexel` select the array after adding the tile offset,
+so filtering, water caustics and unfiltered lava keys all use the same layer numbering.
+
+`SheetUniforms.Init` uploads the table to each world program. `SheetOf(layer)` skips plain tiles with a comparison,
+then searches the ordered block-atlas layers by binary search and picks the current frame by time.
+`SheetPlace` picks the block of the pattern by world position. `FlowingSheet` moves it down a fall with the
+fall scroll, and over a flowing top with two copies half a cycle apart, of which each texel shows one.
 Water draws its tile as a film over its own look (`WaterRenderConfig.WaterFilm*`): a quiet skin of ripple cells and glints, each
 texel as strong as it is bright, fading in broad patches and with distance so its repeat makes no grid. The alpha of the waters' tiles
 is not opacity: water's is the caustic net above, restoring water's how much of the texel covers the water (128 none) and glows.

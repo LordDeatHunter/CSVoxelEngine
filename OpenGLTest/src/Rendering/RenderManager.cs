@@ -102,10 +102,7 @@ public class RenderManager : IDisposable
     /// <see cref="SetDrawUniforms"/> when the draw's unit-0 texture has one (<see cref="EmissiveTextures"/>).</summary>
     private const int EmissiveMaskUnit = 13;
 
-    /// <summary>Texture unit of the spritesheets' array (<see cref="_sheetAtlas"/>), bound ONCE in
-    /// <see cref="LoadResources"/> like the emissive masks; nothing else binds it.</summary>
-    private const int SheetAtlasUnit = 14;
-    private uint _sheetAtlas;
+    private SheetUniforms _sheets;
     private ChunkWorldProgram _opaqueChunks;
     private ChunkWorldProgram _translucentChunks;
     private Shader chunkShadowShader;
@@ -624,10 +621,9 @@ public class RenderManager : IDisposable
         // After the bake, because the material table is keyed by the tiles the bake resolves.
         materialAtlas = TextureAtlas.BuildMaterial(gl, "assets/textures/blocks_material");
         emissiveAtlas = TextureAtlas.BuildEmissive(gl, "assets/textures/blocks_emissive");
-        _sheetAtlas = TextureAtlas.BuildSheets(gl, srgb: true);
+        _sheets = new SheetUniforms(gl, srgb: true);
         // Bound once for good (see EmissiveAtlasUnit); DSA, so the active unit is untouched
         gl.BindTextureUnit(EmissiveAtlasUnit, emissiveAtlas);
-        gl.BindTextureUnit(SheetAtlasUnit, _sheetAtlas);
         _whiteMask = TextureLoader.Upload(gl, [255, 255, 255, 255], 1, 1);
         CreateMaterialBuffer();
 
@@ -852,7 +848,7 @@ public class RenderManager : IDisposable
         program.SetUniform("uMaterialAtlas", MaterialUnit);
         program.SetUniform("uEmissiveAtlas", EmissiveAtlasUnit);
         program.SetUniform("uEmissiveMask", EmissiveMaskUnit);
-        SheetUniforms.Init(program, SheetAtlasUnit);
+        _sheets.Init(program);
         program.SetUniform("uEmissiveMode", 1);
         program.SetUniform("uCloudShadowMap", CloudShadowUnit);
         program.SetUniform("uCloudHeight", SkyConfig.CloudHeight);
@@ -1501,7 +1497,7 @@ public class RenderManager : IDisposable
         Occlusion.Dispose();
         Terrain.Dispose();
         gl.DeleteTexture(_moonTexture);
-        gl.DeleteTexture(_sheetAtlas);
+        _sheets.Dispose();
         gl.DeleteTexture(_whiteMask);
         _clouds?.Dispose();
         _cloudShadow?.Dispose();

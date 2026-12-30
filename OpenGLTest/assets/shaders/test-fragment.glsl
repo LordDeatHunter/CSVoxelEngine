@@ -368,12 +368,11 @@ uniform float uRestoringLayer;
 uniform vec3 uRestoringColor;
 uniform vec3 uRestoringLight;
 uniform vec3 uRestoringLook;
-// The spritesheets (SheetUniforms uploads them): the fluids, the mires, the liquids in vessels. uSheets = the first
-// layer in the block atlas (what a mesh carries; the first sheet's is the lowest, and no plain tile lies past it), the
-// first in uSheetAtlas, and the span: a frame is a pattern that many blocks wide and high, one layer per block (row by
-// row), so a frame takes span * span layers (TextureSheet.LayerOf). uSheetPlay = the frames and their rate.
-const int MaxSheets = 16;   // == SheetUniforms.MaxSheets
+// uSheets holds the block-atlas layer, first animation layer and pattern span. uSheetPlay holds frame count
+// and fps. Each frame occupies span * span consecutive layers, row by row (TextureSheet.LayerOf).
+const int MaxSheets = 64;   // == SheetUniforms.MaxSheets
 uniform sampler2DArray uSheetAtlas;
+uniform sampler2DArray uSheetOverflow;
 uniform int uSheetCount;
 uniform vec4 uSheets[MaxSheets];
 uniform vec4 uSheetPlay[MaxSheets];
@@ -1136,19 +1135,38 @@ vec3 LavaPlateAt(vec4 texel, float heat) {
     return LAVA_RAMP[clamp(index + move, 0, 3)];
 }
 
-// The sheet a block-atlas layer plays: the first layer of the frame to show now in uSheetAtlas, and its span; a span of 0
-// is a plain tile.
+// Sheet layers follow block-atlas order. Skip ordinary tiles before searching for a sheet's first tile.
 vec2 SheetOf(float layer) {
     if (uSheetCount == 0 || layer < uSheets[0].x - 0.5) return vec2(0.0);
-    for (int i = 0; i < uSheetCount; i++) {
-        if (abs(uSheets[i].x - layer) > 0.5) continue;
-        float span = uSheets[i].z;
-        return vec2(uSheets[i].y + mod(floor(uTime * uSheetPlay[i].y), uSheetPlay[i].x) * span * span, span);
+    int lo = 0, hi = uSheetCount;
+    while (lo < hi) {
+        int i = (lo + hi) / 2;
+        vec3 sheet = uSheets[i].xyz;
+        if (layer < sheet.x - 0.5) hi = i;
+        else if (layer > sheet.x + 0.5) lo = i + 1;
+        else {
+            float frame = mod(floor(uTime * uSheetPlay[i].y), uSheetPlay[i].x);
+            return vec2(sheet.y + frame * sheet.z * sheet.z, sheet.z);
+        }
     }
     return vec2(0.0);
 }
 
-// Where in uSheetAtlas a sheet's texel at a world position lies, which need not be the fragment's own (a caller may pass
+// Resolve the page after adding the tile offset. Even neighbors in one lava frame can fall on different pages.
+vec4 SampleSheet(vec3 at, vec2 gradX, vec2 gradY) {
+    float split = float(textureSize(uSheetAtlas, 0).z);
+    if (at.z < split) return textureGrad(uSheetAtlas, at, gradX, gradY);
+    return textureGrad(uSheetOverflow, vec3(at.xy, at.z - split), gradX, gradY);
+}
+
+vec4 SheetTexel(ivec2 texel, float layer) {
+    int split = textureSize(uSheetAtlas, 0).z;
+    int z = int(layer + 0.5);
+    if (z < split) return texelFetch(uSheetAtlas, ivec3(texel, z), 0);
+    return texelFetch(uSheetOverflow, ivec3(texel, z - split), 0);
+}
+
+// Where in the sheet sequence a sheet's texel at a world position lies, which need not be the fragment's own (a caller may pass
 // a position and a tile coordinate carried along by the same offset to look the pattern up elsewhere). sheet is
 // SheetOf's, uv the tile coordinate the mesh carries (one unit per block along the face's tangent and bitangent, which is also how the pattern is laid
 // out, on tops and sides alike) and worldPos says which block of the pattern that is. The block is taken from uv's
@@ -1178,7 +1196,7 @@ vec4 FlowingSheet(vec3 worldPos, vec2 uv, vec2 sheet, float share, vec2 gradX, v
     shift = floor(shift * SnowTexels + 0.5) / SnowTexels;
     vec2 cell;
     vec3 at = SheetPlace(worldPos - shift, uv - vec2(dot(shift, fTangent), dot(shift, fBitangent)), sheet, cell);
-    return textureGrad(uSheetAtlas, at, gradX, gradY);
+    return SampleSheet(at, gradX, gradY);
 }
 
 // The lava's texel at a world position (SheetPlace). gradX/gradY are the undisplaced screen gradients of uv: fract()
@@ -1187,7 +1205,7 @@ vec4 LavaLookup(vec3 worldPos, vec2 uv, vec2 sheet, vec2 gradX, vec2 gradY) {
     vec2 cell;
     vec3 at = SheetPlace(worldPos, uv, sheet, cell);
     vec2 block = mod(cell, sheet.y);
-    vec3 shown = textureGrad(uSheetAtlas, at, gradX, gradY).rgb;
+    vec3 shown = SampleSheet(at, gradX, gradY).rgb;
 
     // The patches: over many blocks the lake runs cooler here and hotter there, and carries more rock in one place
     // than another, so the pattern's repeat does not line up into a grid from above. Whole plates and whole rocks
@@ -1195,7 +1213,7 @@ vec4 LavaLookup(vec3 worldPos, vec2 uv, vec2 sheet, vec2 gradX, vec2 gradY) {
     // (see LavaKey*), read unfiltered, and the change is added to the filtered color so far lava keeps its mips.
     ivec2 size = textureSize(uSheetAtlas, 0).xy;
     ivec2 texel = min(ivec2(fract(uv) * vec2(size)), size - 1);
-    vec4 own = texelFetch(uSheetAtlas, ivec3(texel, int(at.z + 0.5)), 0);
+    vec4 own = SheetTexel(texel, at.z);
     float key = own.a * 255.0;
     if (key > 254.5 || key < LAVA_KEY_BRIGHT - 0.5) return vec4(shown, 1.0);
     vec2 p = cell + (vec2(texel) + 0.5) / vec2(size);
@@ -1208,7 +1226,7 @@ vec4 LavaLookup(vec3 worldPos, vec2 uv, vec2 sheet, vec2 gradX, vec2 gradY) {
     vec3 under = LAVA_RAMP[1];
     for (int i = 0; i < 2; i++) {
         vec2 other = mod(block + (i == 0 ? vec2(2.0, 1.0) : vec2(1.0, 3.0)), sheet.y);
-        vec4 there = texelFetch(uSheetAtlas, ivec3(texel, int(sheet.x + other.y * sheet.y + other.x + 0.5)), 0);
+        vec4 there = SheetTexel(texel, sheet.x + other.y * sheet.y + other.x);
         float thereKey = there.a * 255.0;
         if (thereKey > LAVA_KEY_ROCK - 0.5 && thereKey < 254.5) continue;
         under = thereKey > 254.5 ? there.rgb : LavaPlateAt(there, heat);
@@ -1350,7 +1368,7 @@ float Caustics(vec2 p, vec2 gradX, vec2 gradY) {
     if (sheet.y < 0.5) return 0.0;
     p = (floor(p * SnowTexels) + 0.5 + floor(uTime * vec2(3.0, 1.0))) / SnowTexels;
     vec2 block = mod(floor(p), sheet.y);
-    float net = textureGrad(uSheetAtlas, vec3(fract(p), sheet.x + block.y * sheet.y + block.x), gradX, gradY).a;
+    float net = SampleSheet(vec3(fract(p), sheet.x + block.y * sheet.y + block.x), gradX, gradY).a;
     net = clamp(net * 2.008 - 1.008, 0.0, 1.0);
     return net * (0.6 + 0.9 * net);
 }
@@ -1632,7 +1650,7 @@ void main() {
 #endif
         texColor = isLava ? LavaLookup(sheetAt, sheetUv, sheet, gradX, gradY)
             : inPlace ? FlowingSheet(sheetAt, sheetUv, sheet, isOil ? 0.3 : 1.0, gradX, gradY)
-            : textureGrad(uSheetAtlas, vec3(fract(fTexCoord), sheet.x), gradX, gradY);
+            : SampleSheet(vec3(fract(fTexCoord), sheet.x), gradX, gradY);
         // The waters' tile alpha is no opacity (Caustics, the film): standing in a vessel they are plain opaque liquids
         if (!isWater) texColor.a = 1.0;
     }
