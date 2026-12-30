@@ -370,6 +370,26 @@ def _(i, k):
     ], seed=171, master=[rev(0.1, 0.05, 150)])
 
 
+@group("sizzle", 2, -20)
+def _(i, k):
+    # A lit fuse going under: a small plunge, a wet hiss that is gone in half a second, and the last bubbles over it. Lower and
+    # wetter than the fuse's own dry hiss (nearly all of it over 8 kHz), and a third of the quench's length with none of its
+    # crack: a spark goes out, not a blade. The hiss stays where it is, since a sinking one reads as a zap, and its flutter
+    # is slow and shallow, since a deep fast one with clicks reads as gunfire
+    long = 720
+    return patch("", [
+        L("plunge", noise("pink"), env([(0, 0), (6, 1), (90, 0)]), -8, [lp(900)]),
+        L("hiss", noise(), env([(0, 0), (45, 1), (200, 0.75), (450, 0.32), (long, 0)]), 5,
+          [hp(2400), lp(6500), flutter(24, 4), flutter(7, 3)]),
+        L("wet", noise("pink"), env([(0, 0), (40, 1), (280, 0.45), (long * 0.85, 0)]), -6,
+          [bp({"random": {"rate_hz": 13, "depth": 350}, "base": 1200}, 0.9), flutter(17, 5)]),
+        L("spit", parts("burst", env([(0, 130), (300, 50), (long * 0.9, 5)]), (1800, 6000), (2, 9), jitter=10),
+          env([(0, 0.6), (60, 1), (long * 0.9, 0)]), -12),
+        L("bubbles", parts("bubble", env([(0, 60), (250, 70), (long + 100, 4)]), (380, 1900), (12, 45), chirp=6, jitter=10),
+          env([(0, 0.5), (90, 1), (long + 120, 0)], "linear"), -6),
+    ], seed=1755 + 14 * i, master=[rev(0.14, 0.06, 180)])
+
+
 # ---------------------------------------------------------------- mobs
 @group("mob_hit", 3, -17)
 def _(i, k):

@@ -4000,6 +4000,32 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AStickThrownIntoWaterSizzlesOutForEveryClientAndLiesThereToPickUp()
+    {
+        using var thrower = Connect("Thrower");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(thrower.Server!.Value.Spawn);
+        var dynamite = ContentRegistry.RequireItem("dynamite").Id;
+        GrantAsSurvival(thrower, dynamite, 1);
+        SetCell(arena.Front - Vector3.UnitY, ContentRegistry.RequireBlock("water").Id);
+        DrainAll();
+        foreach (var client in new[] { thrower, watcher }) InboxOf(client).Sounds.Clear();
+
+        var above = arena.Front + new Vector3(0.5f, 0.5f, 0.5f);
+        Assert.True(AwaitResult(thrower, SendWorld(thrower, WorldIntent.Throw(arena.Eye, Vector3.Normalize(above - Vector3.UnitY - arena.Eye), 0.1f))));
+        TickUntil(() => _world.Explosions.Sticks.Count == 0, "the stick never went out");
+        PumpFor(0.2);
+        DrainAll();
+
+        Assert.Contains(_world.Drops, d => d.BlockId == dynamite);
+        foreach (var client in new[] { thrower, watcher })
+        {
+            Assert.Contains(InboxOf(client).Sounds, s => s.Group == SfxLibrary.SizzleGroup);
+            Assert.Empty(InboxOf(client).Blasts);
+        }
+    }
+
+    [Fact]
     public void AnEmberShardsFireReachesEveryClientAndTheServerSpendsExactlyOneShard()
     {
         using var igniter = Connect("Igniter");
