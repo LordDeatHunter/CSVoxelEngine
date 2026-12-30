@@ -52,7 +52,7 @@ where no soil grows: the deep sea floor, bare-rock crests and ravine walls. Earl
 A plain right-click only ever puts things into a barrel, and nothing can be taken out while it is working. An empty bucket
 scoops the liquid out: tannin in any amount, water only a full bucket at a time. Break a barrel with something in it and it
 comes along as a filled barrel: set it down and everything is there again, a half-tanned hide too. A dry barrel keeps up to 10
-[black powder](/game/items/black_powder).
+[black powder](/game/items/black_powder), which explodes when it is lit ([powder barrels](/game/machines)).
 
 ## 5. Cut
 

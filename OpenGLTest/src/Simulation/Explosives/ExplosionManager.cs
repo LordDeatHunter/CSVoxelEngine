@@ -216,7 +216,8 @@ public sealed class ExplosionManager(Random? random = null)
             if (block != null && BlastCrater.IsSubmerged(chunks, x, y, z)) continue;
 
             drops.Remove(drop);
-            if (block != null) Chain(blast, drop.Position, drop.BlockId, block);
+            // Lifted so that the block it becomes stands where the drop lay, and not in the ground
+            if (block != null) Chain(blast, drop.Position + new Vector3(0f, PrimedBlock.HalfExtent, 0f), drop.BlockId, block);
             else
                 _sticksNext.Add(new LitStick(drop.BlockId, item!, drop.Position,
                     BlastImpulse.At(blast.Center, drop.Position, blast.Radius), ChainFuse()) { Owner = blast.Owner });

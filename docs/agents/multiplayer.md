@@ -1191,6 +1191,8 @@ leaves the hand (`ExplosiveMirrors.Predict`) and takes the server's first entry 
 it; a refused throw is taken back (`ThrowAction.DropRefusedThrow`). Each blast goes to the players near enough to feel it as
 `NetMessage.Blasts` (`BlastCodec`: center and radius), from which a client booms, shakes and throws smoke; the hole comes as `BlockChanges`,
 the harm as `PlayerStatus` and the mobs' own entries (`GameServerTests.AStickOnePlayerThrowsBlowsForEveryClientAndHurtsWhoeverStandsNear`).
+A lit powder barrel is a `NetEntityKind.PrimedBlock` entry whose `Yaw` is the reach of its blast (protocol 284): from that and the fuse the
+client draws its powder and what is left of its rope, and sparks, light and hiss are its own (`BarrelServerTests`).
 **Projectiles** (`NetEntityKind.Projectile`: every entry of `World.Projectiles`, the server's draw list of mobs' missiles,
 players' throws and the Skeleton King's shrapnel, with its item, velocity and thrower's player id, `ThrownProjectile.ThrowerId`,
 0 for a mob's) become client mirrors too (`ClientMirror.ApplyNetworkProjectiles`, reconciled by id, `MirrorSetState`; a

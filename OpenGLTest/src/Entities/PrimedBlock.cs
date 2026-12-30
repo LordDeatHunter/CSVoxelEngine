@@ -53,9 +53,11 @@ public sealed class PrimedBlock
     /// <summary>The block that primed, which the cube is drawn as.</summary>
     public ushort BlockId { get; }
 
-    /// <summary>How white it flashes, 0 for a normal textured draw: a blink that fades, a slow one while the fuse is long,
-    /// faster and faster through its last seconds.</summary>
-    public float WhiteFlash
+    /// <summary>How white it flashes, 0 for a normal textured draw.</summary>
+    public float WhiteFlash => ExplosionConfig.PrimedFlash * Blink;
+
+    // A blink that fades, 1..0: a slow one while the fuse is long, faster and faster through its last seconds
+    private float Blink
     {
         get
         {
@@ -63,12 +65,12 @@ public sealed class PrimedBlock
             var left = MathF.Max(0f, FuseRemaining);
             var blinks = left * ExplosionConfig.PrimedBlinksPerSecond
                          + ExplosionConfig.PrimedRushBlinks * (1f - MathF.Exp(-left / ExplosionConfig.PrimedRushSeconds));
-            return ExplosionConfig.PrimedFlash * MathF.Max(0f, 2f * (blinks - MathF.Floor(blinks)) - 1f);
+            return MathF.Max(0f, 2f * (blinks - MathF.Floor(blinks)) - 1f);
         }
     }
 
     /// <summary>Current edge length; the block swells slightly with each flash as the blast nears.</summary>
-    public float Scale => 1f + 0.1f * WhiteFlash * (1f - MathUtils.Clamp01(FuseRemaining / FuseDuration));
+    public float Scale => 1f + 0.1f * Blink * (1f - MathUtils.Clamp01(FuseRemaining / FuseDuration));
 
     /// <summary>How full of powder a barrel is, 0..1 (<see cref="BarrelRules.PowderShare"/>).</summary>
     public float PowderShare => BlockType.ById[BlockId]?.Barrel is { } barrel ? BarrelRules.PowderShare(barrel, Charge.Radius) : 0f;

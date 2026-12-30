@@ -419,7 +419,7 @@ OpenGLTest/
       FieldTraitsConfig.cs     # the pull, lift, bounce, repeat, devour, phase, seek, glow and blind traits' numbers
       SelfCastConfig.cs        # casting on yourself: durations, the air lift, blood and leech trades, warming and cooling,
                                #   storm, hunger, the drop draw, the ping, the spirit, the pane, the zone, the wrap, the glow
-      BarrelConfig.cs          # the barrel: the ml of one source of a world fluid
+      BarrelConfig.cs          # the barrel: the ml of one source of a world fluid, how a part of its powder shrinks its blast
       ArcanaConfig.cs          # the arcana: the recipe keep (crafting loss), aspects shown per thing, orb capacities, the
                                #   ring size, the greater heart's cost and power factors, health per mana, the stat floor,
                                #   a spell name's length
@@ -895,7 +895,7 @@ OpenGLTest/
         CarburizeProfile.cs    # a smeltery's compiled kiln.carburize object: input, carburizer, result, seconds, cap, tuyeres
         TuyereCells.cs         # the shared tuyere rule: validate the cells against a volume, and match a turned bellows cell
         BarrelProfile.cs       # a barrel's compiled `barrel` object: its capacity, stores, inside and filled form
-        BarrelStore.cs         # one thing a barrel keeps dry: its item, cap and surface tile
+        BarrelStore.cs         # one thing a barrel keeps dry: its item, cap, tile, and what it explodes as or how long it burns as a fuse
         BarrelLiquid.cs        # a liquid a barrel can hold: a world fluid or a cold molten material
         BarrelParser.cs        # a block's barrel object -> BarrelProfile, and each barrel's link to its filled form
         DryingProfile.cs       # a drying rack's compiled `drying` object: its capacity, the recipes it bears, how their loads hang, the crumbs' block
@@ -1179,8 +1179,8 @@ OpenGLTest/
                                #   the mirror's animation and BodyEffect (a flyer's pitch and bank)
       LitStick.cs              # a thrown explosive with its fuse lit: tumbles, bounces lightly, rolls to rest; a client's
                                #   copy glides to where the server has it
-      PrimedBlock.cs           # a primed explosive block: a full-size cube that falls under gravity and
-                               #   collides with blocks axis by axis like the player and the item drops (BoxSweep)
+      PrimedBlock.cs           # an explosive block (a powder barrel) with its fuse lit: falls and collides with blocks like
+                               #   the item drops (BoxSweep), blinks faster to the end, knows where its fuse burns
       ThrownProjectile.cs      # a thrown item or a goblin stone in flight: falls under Gravity,
                                #   its damage scaled by the charge, hits a mob or stops on a block
       VantageSeeker.cs         # GL-free vantage seeking: a ranged mob without a line walks around its target to a

@@ -84,6 +84,11 @@ below).
   [saltpeter](/game/items/saltpeter), one [sulfur](/game/items/sulfur) and one [charcoal](/game/items/charcoal). Black
   powder, paper and rope make [dynamite](/game/items/dynamite): a thrown stick explodes three seconds later and hurts
   whoever stands near, the thrower too.
+- **Powder barrels**: right-click black powder into a dry [barrel](/game/blocks/barrel), up to 10, then
+  [rope](/game/blocks/rope) for a fuse, up to 8, each a second. Light it with a fire starter, an ember shard or a fire spell;
+  without rope it explodes at once. The more powder, the larger the blast: one powder is less than a stick of dynamite, a
+  full barrel reaches 10 blocks. Any explosion sets off the powder barrels and dynamite near it. Breaking a barrel is safe,
+  and it keeps its powder and rope.
 - A [trip hammer](/game/blocks/trip_hammer) set on a work station (the anvil, the fleshing beam, the leather table) lands
   the station's hits by itself, three times as fast as a bronze hammer: pick the recipe on the station as usual, or let it
   work the only one its stack offers. Fed by a pipe, a line of ingots becomes plates or chain unattended.

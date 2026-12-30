@@ -3,7 +3,7 @@
   // recipes/barrel soaks in it, or keeps black powder while it is dry (BarrelManager). With anything in it, it comes up as
   // a filled_barrel.
   "name": "Barrel",
-  "description": "Holds water or tannin. Bark turns its water into tannin, and tannin turns salted hides into leather. A dry one keeps black powder. Right-click puts things in, crouch and right-click with an empty hand takes them out.",
+  "description": "Holds water or tannin. Bark turns its water into tannin, and tannin turns salted hides into leather. A dry one keeps black powder, which fire sets off: rope in it is the fuse, a second each. Right-click puts things in, crouch and right-click with an empty hand takes them out.",
   "lore": "Bark is what turns a hide into leather: it gives the water its bite. The way there is raw hide, scraped on a fleshing beam, salted and dried on a rack, and only then into the barrel. Broken off the ground it takes a lid, and everything in it comes along.",
   "model": "block/barrel",
   "hardness": 3,

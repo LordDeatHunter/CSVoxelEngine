@@ -45,7 +45,7 @@ public static class ExplosionConfig
 
     /// <summary>A burning block's look: how white it flashes, the blinks a second of a long fuse, how many more come at its
     /// end and over how many seconds they rush in, and how brightly its spark lights the ground.</summary>
-    public const float PrimedFlash = 0.8f;
+    public const float PrimedFlash = 0.12f;
     public const float PrimedBlinksPerSecond = 1.2f;
     public const float PrimedRushBlinks = 12f;
     public const float PrimedRushSeconds = 1f;

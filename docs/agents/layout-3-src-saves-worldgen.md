@@ -208,7 +208,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         BarrelContents.cs      # what is in one: liquids by the ml, items by kind, the running recipe's progress; immutable
         BarrelFill.cs          # one liquid in it and its ml
         BarrelStack.cs         # one item in it and its count
-        BarrelRules.cs         # GL-free: what goes in and why not, what may leave, the running recipe, the look of a mix
+        BarrelRules.cs         # GL-free: what goes in and why not, what may leave, the running recipe, what its powder goes off as, the look of a mix
+        BarrelFuse.cs          # GL-free: the line the fuse of a powder barrel lies along and where it burns
         BarrelManager.cs       # barrels keyed by cell: putting in, taking out, the filled form when one goes, the sweep, save and wire
         BarrelReadout.cs       # GL-free look-at bars and line of a barrel, the tooltip lines of a carried one
       Building/                # building sites (see "Building sites"): BuildingSite (what is in one), SiteFill (which parts a click
