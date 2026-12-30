@@ -21,7 +21,7 @@ Every path that writes or removes blocks must call the shared hooks: the fluid s
 
 ## Main-thread simulations
 
-The fluid tick, leaf decay, falling blocks, TNT, stations (campfire, quern, kiln, casting), mob managers, drops and tree growth are all owned by `World` and are **main-thread only**.
+The fluid tick, leaf decay, falling blocks, explosions, stations (campfire, quern, kiln, casting), mob managers, drops and tree growth are all owned by `World` and are **main-thread only**.
 
 ## The per-block state byte
 

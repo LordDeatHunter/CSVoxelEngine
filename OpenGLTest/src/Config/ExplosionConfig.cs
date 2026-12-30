@@ -37,6 +37,7 @@ public static class ExplosionConfig
 
     /// <summary>A stick's look: radians per second it turns end over end in the air and, per block rolled, about the
     /// vertical on the ground; how fast it lies down once there; the last seconds of its fuse it flashes through.</summary>
+    public const float StickGroundSeconds = 0.1f;
     public const float StickTumbleRate = 11f;
     public const float StickRollTurn = 2.2f;
     public const float StickSettleRate = 16f;

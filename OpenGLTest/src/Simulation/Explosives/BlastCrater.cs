@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Interaction;
@@ -35,6 +36,9 @@ internal sealed class BlastCrater(Blast blast, ChunkManager chunks, DropManager 
     /// <paramref name="setOff"/> (its cell's center, its id and its charge) instead of being broken, so blasts chain;
     /// a submerged one just clears.
     /// </summary>
+    // Compiled for speed at once, like the loops below: a session's first blast would otherwise walk its thousands of cells
+    // in unoptimized code, a hitch of its own
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void Clear(Action<Vector3, ushort, ExplosiveProfile> setOff)
     {
         var firstDrop = drops.Drops.Count;
@@ -51,6 +55,7 @@ internal sealed class BlastCrater(Blast blast, ChunkManager chunks, DropManager 
         drops.HeapSince(firstDrop, MathF.Max(1f, blast.Radius * ExplosionConfig.LootPileShare));
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void ClearCell(int x, int y, int z, Vector3 center, Action<Vector3, ushort, ExplosiveProfile> setOff)
     {
         var existing = chunks.GetBlockGlobal(x, y, z);
@@ -110,6 +115,7 @@ internal sealed class BlastCrater(Blast blast, ChunkManager chunks, DropManager 
     // could have held up, and the scan runs after all clearing, bottom-up, so a block found
     // against air genuinely lost its support (or was already floating). A popped block's own
     // dependents follow it (a vine hanging below a popped vine cell), wherever they hang.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void PopUnsupported()
     {
         if (_touchedChunks.Count == 0) return;
@@ -128,6 +134,7 @@ internal sealed class BlastCrater(Blast blast, ChunkManager chunks, DropManager 
     /// held up in turn, so a hanging chain falls whole. Air, a block that needs no support, one its site still
     /// locks and a support in an unloaded chunk are left alone.
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void PopIfUnsupported(int x, int y, int z)
     {
         var standing = chunks.GetBlockGlobal(x, y, z);

@@ -276,8 +276,8 @@ items, material names, effect names by bit, tile names by layer), and the client
 (`WireIds.Read`, kept on `NetworkClient.Wire`). Every `PacketReader`/`PacketWriter` a client builds carries that table,
 so `ReadId`/`WriteId`, `ReadMaterial`/`WriteMaterial` and `ReadEffectMask` translate in both directions, the chunk
 payload's palette is translated on decode (`ChunkNetCodec.Decode(payload, wire)`) and a far-LOD mesh's vertex atlas
-layers too (`LodNetCodec.Decode`); the server builds its readers and writers with no table. Only a drop, a primed TNT
-and a falling block carry an id in an `EntityList` entry's item field (`NetEntityCodec.CarriesContentId`); a mob's
+layers too (`LodNetCodec.Decode`); the server builds its readers and writers with no table. Only a drop, a primed block,
+a lit stick and a falling block carry an id in an `EntityList` entry's item field (`NetEntityCodec.CarriesContentId`); a mob's
 look, tier or phase there is plain data. Server content or a material the client lacks refuses the connection, naming
 what is missing; an effect or texture it lacks is only dropped (no bit, layer 0) with a warning. A local id the server
 lacks goes out as `WireIds.NotOnServer` (`ushort.MaxValue`, which the registry never assigns), and the server's
@@ -296,7 +296,7 @@ respawn, or a fight gathering its players), `PlayerList` (id, name, eye, yaw, pi
 accepted), `BlockCorrection` (sequence id, then the authoritative cells around the intent's target),
 `ChunkRequest`/`ChunkData` and `ColumnRequest`/`ColumnTerrain` (the streamed world,
 `ChunkNetCodec`; a column answer is the whole `ColumnTerrain`, `EncodeColumn`), `LodRegionRequest`/`LodRegionBegin`/`LodRegionPage`/`LodRegionComplete`/`LodRegionAck` (one bounded streamed far region, `LodNetCodec` and `LodTransfer`),
-`EntityList` (the live mobs, drops, primed TNT, falling blocks and, since version 74, every airborne projectile, `NetEntity`), `StationState` (the campfires, querns, kilns and
+`EntityList` (the live mobs, drops, primed blocks, lit sticks, falling blocks and, since version 74, every airborne projectile, `NetEntity`), `StationState` (the campfires, querns, kilns and
 cast molds, `StationNetCodec`, then the smithing stations, the towers and, since version 38, the cells of the chests at
 least one player has open, `ChestLids.WriteNet`, which is what swings a chest's lid for everyone, and since version 152 the arcana works: every alembic's input, smelt, how near steam it is (`SteamReach`) and full flag, stir count and gas layers, every orb table's aspect, orbs and whether it is infusing, and the gas pipes' side roles, `ArcanaWorks.WriteNet`), `ArcanaStudy` (message 99, protocol 153: a player's own study, `ArcanaStudyCodec`, sent to its owner at join, after every scan completion and whenever it changed) and `ArcanaRename` (100, client to server: a discovered spell's new name; see "Multiplayer" in `arcana.md` for the scan intents `ScanStart`/`ScanComplete`/`ScanCancel` and the `BookScan`, `BookLower`, `BookPage`, `BookLearned` player actions), `BlockChanges` (a batch of server cell changes, `NetCellChange`)
 and `SoundEvents` (the world sounds made near a player, `SoundEventCodec`; see "World sounds" below), `SpellFx` (message 91, protocol 86: what the spells cast near a player showed, `SpellFxCodec`; see "Spell visuals in multiplayer" in `spells-and-effects.md`), `PickupFx` (message 97, protocol 143: the drops collected near a player, by anyone, each an item, its rarity and position, `PickupFxCodec`, played as the pickup sparkle and sound; see "Pickup sparkle" in `animation.md`), `OwnPickups` (message 107, protocol 175: what the player itself collected or was `/give`n since the last pump, `ServerPlayer.NotePickup`, `PickupNoteCodec`; after the inventory snapshot, it feeds the HUD's bottom-right pickup rows, flying icons and "New:" toast through `DropPickup.ShowOwn`, as in singleplayer)
@@ -325,7 +325,7 @@ Version 4 added the status payload of `PlayerStatus`, the
 `PlayerCorrection` message (id 25), the correction ack in `PlayerState` and the `Respawn` intent.
 Version 5 made a column answer the whole `ColumnTerrain` (heights, water levels and the corner
 climate) instead of the heights alone, so a client derives nothing from worldgen.
-`ProtocolVersion` 6: `EntityList` also carries `NetEntityKind.PrimedTnt` (4;
+`ProtocolVersion` 6: `EntityList` also carries `NetEntityKind.PrimedBlock` (4;
 `ItemId` the block that primed, `Health` the fuse remaining and `Ammo` the whole fuse, both in
 milliseconds) and `NetEntityKind.FallingBlock` (5; `ItemId` the block), and an older client is
 refused at hello. A slime entry's `Ammo` (a goblin's flint) carries the slime's size; the layout
@@ -354,7 +354,7 @@ server checks the front seat and its own clock, `Rides.RamAsked`). On master the
 (`NetEntityKind.TRex` 204; the animal fields only: up, charging and raging ride the posture byte, its stones are projectiles). What a pet carries needs no field of its own: the drop goes out as a
 loose one moving with the pet, and a client tells an unkillable companion from the bond and the entity file. Version 17 lets `EntityList` carry the hell mobs (`NetEntityKind.Hellbrute` 7 and `Cinderwitch` 8, the
 mob fields only: a mirror's layer, and so its pool, follows from where it is first seen); an older client would not
-draw them. Version 82 ends every `EntityList` entry with a mob's regional danger byte (`NetEntity.Danger`, `RegionDanger.Pack`: the tier, the champion flag and its trait, 0 for the rest), which the client applies through `ClientMirror.MirrorDanger` before the health so the mirrored pool is the mob's own. Version 89 ends every entry with the mob's guard byte as well (`NetEntity.Guard`, `MobGuard.NetFlags`: bit 0 up, bit 1 staggered), which a guarding mirror shows through `Mob.MirrorGuard`. Version 147 ends every wild animal entry with its tame bond (`NetEntity.Bond`, a `NetBond`): the `TameBond.NetFlags` byte (0 wild; bits tamed, saddled, staying, ridden) and, when tamed, its owner's player id (`TameBond.SharedOwnerId` for a pet tamed in singleplayer, anybody's; 0 when the owner is offline) and its rider's; the client mirrors it through `Animal.MirrorBond`, which keys the owner as `TameBond.MirrorKey(id)` so the client's own clicks are judged as the server will judge them (see "Taming and mounts" in entities.md). It also adds the `Dismount` intent (`NetIntentKind.Dismount`). The server seats a rider on the replay of its `Use` intent (`Rides.TryMount`: the owner only, within `TamingConfig.MountReachBlocks`) and from then on judges that player's `PlayerState` by the mount's rules instead of `MovementRules` (`Rides.JudgeState` -> `MountMoveRules.Judge`: the mount's pace with `SpeedSlack*` and a `SpeedBurstBlocks` allowance, a body that must not overlap a solid, a ground mount's rise bounded by its jump and its hover by `HoverGraceSeconds`, a flyer's by its climb rate and ceiling), carries the mount to the accepted seat and corrects a refused state back onto it (`PlayerCorrection`, which a riding client applies through `Rides.ApplyCorrection`); states from before the client took its seat are ignored for `SeatSyncSeconds`. The client starts and ends its own ride from the mirrored bond (`Rides.FollowServer`: its id as the rider), predicts the mount and leaves the mirrored entry's position alone while it carries it (`Animal.IsCarriedHere`); every other client pins a riding remote player to its mount's seat (`Rides.PinRemoteRiders`) and poses it from the bond, so rider and mount move as one. `MountServerTests` and `MountMirrorTests` cover it. Version 16 makes a crucible carry one entry per metal (the alloy kiln): a `StationState` kiln entry writes a metal count (at most `CrucibleComponent.MaxMetals`; `StationNetCodec.ReadCrucible` refuses more, a material 0, a repeat or a negative amount) and each metal's id, molten and pending ml, and the `InventoryState` crucible a `Metals` list; an older peer would misread the station frames. Version 13 ends every `EntityList` entry, of every kind, with a status-effect byte mask (`NetEntity.Effects`: a mob's `StatusEffect.Bit`s, 0 for a drop, primed TNT, or falling block) and ends `PlayerStatus` with the player's own effect mask (`PlayerStatusData.EffectMask`); both codecs carry the mask raw and the client drops unknown bits when it mirrors them, and an older peer would misread every frame after the first entry. Version 8 is reserved (an entity kind since removed). Version 64 ends `StationState` with the tanning vats (cell, block id, water, bark, hides, progress, leather; see "Leatherworking"). Version 63 turns the anvil into the work station (anvils, fleshing beams, leather tables): each entry also carries the finished result waiting on it for its collect item (id and count; see "Work stations"). Version 60 adds the `CreativeQuest` inventory intent (the quest id, then an earn byte): the server applies it to a creative player's own quest log (`InventoryIntentRules.ApplyQuest`, `QuestLog.ForceEarn`/`ForceUnearn`) and the changed log goes back as its `QuestState`; an older peer would refuse it as malformed. Version 58 adds the offhand slot: the inventory snapshot carries `InventoryData.Offhand`, `NetInventoryAction.SwapHands` is new, the equip, move and clear intents name the offhand by slot index `Inventory.OffhandIndex`, and each `PlayerList` entry ends with the offhand's held item id and lit flag. Version 57 retires `NetEntityKind` 6. A
+draw them. Version 82 ends every `EntityList` entry with a mob's regional danger byte (`NetEntity.Danger`, `RegionDanger.Pack`: the tier, the champion flag and its trait, 0 for the rest), which the client applies through `ClientMirror.MirrorDanger` before the health so the mirrored pool is the mob's own. Version 89 ends every entry with the mob's guard byte as well (`NetEntity.Guard`, `MobGuard.NetFlags`: bit 0 up, bit 1 staggered), which a guarding mirror shows through `Mob.MirrorGuard`. Version 147 ends every wild animal entry with its tame bond (`NetEntity.Bond`, a `NetBond`): the `TameBond.NetFlags` byte (0 wild; bits tamed, saddled, staying, ridden) and, when tamed, its owner's player id (`TameBond.SharedOwnerId` for a pet tamed in singleplayer, anybody's; 0 when the owner is offline) and its rider's; the client mirrors it through `Animal.MirrorBond`, which keys the owner as `TameBond.MirrorKey(id)` so the client's own clicks are judged as the server will judge them (see "Taming and mounts" in entities.md). It also adds the `Dismount` intent (`NetIntentKind.Dismount`). The server seats a rider on the replay of its `Use` intent (`Rides.TryMount`: the owner only, within `TamingConfig.MountReachBlocks`) and from then on judges that player's `PlayerState` by the mount's rules instead of `MovementRules` (`Rides.JudgeState` -> `MountMoveRules.Judge`: the mount's pace with `SpeedSlack*` and a `SpeedBurstBlocks` allowance, a body that must not overlap a solid, a ground mount's rise bounded by its jump and its hover by `HoverGraceSeconds`, a flyer's by its climb rate and ceiling), carries the mount to the accepted seat and corrects a refused state back onto it (`PlayerCorrection`, which a riding client applies through `Rides.ApplyCorrection`); states from before the client took its seat are ignored for `SeatSyncSeconds`. The client starts and ends its own ride from the mirrored bond (`Rides.FollowServer`: its id as the rider), predicts the mount and leaves the mirrored entry's position alone while it carries it (`Animal.IsCarriedHere`); every other client pins a riding remote player to its mount's seat (`Rides.PinRemoteRiders`) and poses it from the bond, so rider and mount move as one. `MountServerTests` and `MountMirrorTests` cover it. Version 16 makes a crucible carry one entry per metal (the alloy kiln): a `StationState` kiln entry writes a metal count (at most `CrucibleComponent.MaxMetals`; `StationNetCodec.ReadCrucible` refuses more, a material 0, a repeat or a negative amount) and each metal's id, molten and pending ml, and the `InventoryState` crucible a `Metals` list; an older peer would misread the station frames. Version 13 ends every `EntityList` entry, of every kind, with a status-effect byte mask (`NetEntity.Effects`: a mob's `StatusEffect.Bit`s, 0 for a drop, explosive, or falling block) and ends `PlayerStatus` with the player's own effect mask (`PlayerStatusData.EffectMask`); both codecs carry the mask raw and the client drops unknown bits when it mirrors them, and an older peer would misread every frame after the first entry. Version 8 is reserved (an entity kind since removed). Version 64 ends `StationState` with the tanning vats (cell, block id, water, bark, hides, progress, leather; see "Leatherworking"). Version 63 turns the anvil into the work station (anvils, fleshing beams, leather tables): each entry also carries the finished result waiting on it for its collect item (id and count; see "Work stations"). Version 60 adds the `CreativeQuest` inventory intent (the quest id, then an earn byte): the server applies it to a creative player's own quest log (`InventoryIntentRules.ApplyQuest`, `QuestLog.ForceEarn`/`ForceUnearn`) and the changed log goes back as its `QuestState`; an older peer would refuse it as malformed. Version 58 adds the offhand slot: the inventory snapshot carries `InventoryData.Offhand`, `NetInventoryAction.SwapHands` is new, the equip, move and clear intents name the offhand by slot index `Inventory.OffhandIndex`, and each `PlayerList` entry ends with the offhand's held item id and lit flag. Version 57 retires `NetEntityKind` 6. A
 `WorldIntent` is the sequence id, a `NetIntentKind` byte, the eye and the unit aim the action was
 made from, then that kind's fields (`WorldIntent`): `BreakStart`/`BreakComplete(cell)`,
 `Place(hit cell, face normal)`, `Use(cell under the crosshair, optional)`, `Throw(charge 0..1)`,
@@ -529,8 +529,8 @@ whose client heard its own preview bolt land), a block set down or broken (`Bloc
 break nobody predicted, a den dug out, a trampled egg sac or what a blade's swing or a scythe cut, excepts no one), an item use that sounds (`WorldItemUse.DispatchUse`,
 the item's `use.sfx`, excepting the user: an applied use, or a fire starter's strike that did not catch,
 `ItemUseResult.Sounds`), what that strike left at its target (a lit fire's `ignite`, or `ignite_fail` from
-`IItemUseWorld.StrikeFizzled`, excepting no one: only the server's roll knows which), a falling block's landing (its place group), a TNT's
-fuse and blast, a thrown item or arrow striking a block (that block's hit group), a work station's finishing blow
+`IItemUseWorld.StrikeFizzled`, excepting no one: only the server's roll knows which), a falling block's landing (its place group), a primed block's
+fuse, a thrown item or arrow striking a block (that block's hit group), a work station's finishing blow
 (its `workstation.doneSfx`), a multiblock formed by hand (`multiblock_form`, excepting the builder), an item or fuel put
 into a station (`BlockInteractions.SoundInsert`, the item's `insertSfx`, excepting the player whose client predicted it:
 a campfire, a quern, a kiln, a bloomery, a machine, a work station's stack, a spinning wheel, a loom, a salted hide, a tanning vat, a drying rack), a quern's
@@ -562,7 +562,7 @@ eye by `ClientMirror.SyncRemotePlayers`). Another player's cloud boots air jump 
 worn gear grants one (`ServerPlayer.AirJumps`) and not flying, and `ClientMirror.SyncRemotePlayers` hands the started action to
 `AmbientEffects.AirJumpPoof` at their feet (the poof sound and cloud ring); `RemotePlayer.PlayAction` ignores it, so the pose
 the jumper holds goes on. Groups travel by name (`SoundEventCodec`), so a new group needs no protocol bump. The hooks that only
-subscribe an event to a sound (chest lids, door swings, the bell's strokes, the TNT fuse, the slime hops, a tumbleweed breaking on what it rams, the quern, the bellows' return) are wired in one place,
+subscribe an event to a sound (chest lids, door swings, the bell's strokes, a fuse being lit and put out, the slime hops, a tumbleweed breaking on what it rams, the quern, the bellows' return) are wired in one place,
 `Audio/WorldSoundHooks.Wire`.
 
 **Loops** (`WorldSounds.Hold`, `Audio/HeldLoops`): whatever goes on sounding says so again every tick. The loop eases in,
@@ -638,12 +638,12 @@ empty. Then, by kind:
   placed leaf persistent).
 - **Use** — `World.TryUseSelected(InteractionReach, context, out outcome, allowPlace: false)`: the
   right-click chain (campfire, quern, kiln, cast mold, then the held item's `OnUse` — bucket, pile,
-  firestarter on TNT or a kiln; a bare hand presses a multiblock) aimed by the player's ray and spending from its
+  firestarter on an explosive block or a kiln; a bare hand presses a multiblock) aimed by the player's ray and spending from its
   inventory, short of the placement fallback. The item-use tail reads the dispatching player
   (`WorldItemUse._activeContext`), and a chance roll goes through `IItemUseWorld.NextUseRoll`
   (`World.UseRoll`, a test seam). A connected client never rolls: `IItemUseWorld.DefersChance` makes its
   firestarter strike claim the attempt (delay, wear or the ember shard spent, the Use intent) and light or prime nothing itself, so a fire or
-  primed TNT appears only when the server's roll lands, through its station snapshot or entity list. The station
+  primed block appears only when the server's roll lands, through its station snapshot or entity list. The station
   snapshot (`ServerBroadcasts.BroadcastStations`) goes out every entity tick even when the server runs no station,
   so a refused station prediction never lingers on a client. A Use also marks the player's right-click held
   (`PlayerContext.UseHeld`), which a crucible's pour into a mold needs every frame it runs.
@@ -739,7 +739,7 @@ passed) and only while its connection keeps up, since the snapshot holds every s
 write** (the server world's own `ChunkManager.CellWrites` hook, shared by every chunk it makes as `Chunk.WriteHook`, -> `ServerBroadcasts.OnCellWritten`, set in `Start`, cleared in `Stop`; per world, so a client world in the same process is never journaled) and broadcasts the coalesced
 batch as `BlockChanges` each `Pump`, to each client only for the chunks it was sent (`ServerSide/HeldChunks`; a chunk it
 still waits for arrives with them, and a world just loading settles tens of thousands of cells), so its own simulation — explosions, fluid flow, leaf decay,
-felling, tree growth — reaches clients too. It broadcasts the live mobs, drops, primed TNT and
+felling, tree growth — reaches clients too. It broadcasts the live mobs, drops, primed blocks, lit sticks and
 falling blocks every `NetEntitySyncSeconds` (`EntityList`, with stable ids by object identity). Client input is
 validated by `NetValidation`: a `PlayerState` farther than `NetMaxMoveBlocksPerSecond` allows is
 clamped, the authoritative position moving toward it by exactly the allowed distance (so a burst
@@ -1171,20 +1171,26 @@ reconcile. A mob mirror never jumps to a snapshot after its first: `Mob.NetworkS
 facing eased too and a snap past `NetMirrorSnapBlocks`; the sandworm dead-reckons its own head
 (`SmoothsMirror => false`) and lays its set pieces out from the point and yaw it is sent (`SandwormMirror`). Drops are reconciled by network id the same way (`ClientMirror.ApplyNetworkDrops`,
 `ItemDrop.MirrorSetState`/`AnimateMirror` ticked by `ClientMirror.AnimateMirrors`), so a drop keeps its spin clock
-instead of being rebuilt at age 0 every snapshot; primed TNT and falling blocks become **display-only mirrors**, and only in client mode
-(`ApplyNetworkMirrors`, so a singleplayer world can never acquire a cube its `Update` would tick
-and detonate): a primed TNT is reconciled by id (`PrimedTnt.Mirror` / `MirrorSetState`, so its
+instead of being rebuilt at age 0 every snapshot; primed blocks, lit sticks and falling blocks become **display-only mirrors**, and only in client mode
+(`Client/ExplosiveMirrors`, `ClientMirror.ApplyNetworkFalling`, so a singleplayer world can never acquire a cube its `Update` would
+tick and set off): a primed block and a lit stick are reconciled by id (`MirrorSetState`, so the
 strobe clock survives snapshots, the fuse clamped so a bad pair cannot divide the flash by zero),
 falling cubes likewise (`FallingBlock.MirrorSetState`, `FallingBlockManager.ReplaceMirrors`), each taking the
 snapshot's velocity too (protocol 105), and `WorldRenderer.Render` draws both through the usual
-`_tntManager.Primed`/`_falling.Drawn` lists. A client never calls `TntManager.Update` or
+`_explosions`/`_falling.Drawn` lists. A client never calls `ExplosionManager.Update` or
 `FallingBlockManager.Update`, so a mirror never lands or detonates (the cells it leaves arrive as `BlockChanges`, and
 `FallingBlockManager.ShowLanded` keeps a cube in a landed one's cell until the client's mesh holds the block);
-`UpdateClient` burns the TNT fuse down locally and moves both on by their own physics between snapshots
-(`TntManager.AnimateMirrors`, `FallingBlockManager.AnimateMirrors`; over an unloaded chunk a mirror holds still), so
+`UpdateClient` burns the fuses down locally and moves all on by their own physics between snapshots
+(`ExplosionManager.AnimateMirrors`, `FallingBlockManager.AnimateMirrors`; over an unloaded chunk a mirror holds still), so
 the flash keeps its pace and a cube glides instead of stepping at 10 Hz; a mirrored falling cube shoves the client's
 own body aside (`Camera.PushOutOf`, as singleplayer's `Update` does) and still blocks the client's placement
 prediction (`OverlapsAny`).
+**Explosives (protocol 283).** The server owns the throw, the fuse, the blast and its harm. A stick burning is a `NetEntityKind.LitStick` entry
+(`ItemId` the item, `Health` its fuse in milliseconds, `Ammo` the thrower's player id). The thrower's client shows its own the moment it
+leaves the hand (`ExplosiveMirrors.Predict`) and takes the server's first entry with its id for that same stick, gliding to where the server has
+it; a refused throw is taken back (`ThrowAction.DropRefusedThrow`). Each blast goes to the players near enough to feel it as
+`NetMessage.Blasts` (`BlastCodec`: center and radius), from which a client booms, shakes and throws smoke; the hole comes as `BlockChanges`,
+the harm as `PlayerStatus` and the mobs' own entries (`GameServerTests.AStickOnePlayerThrowsBlowsForEveryClientAndHurtsWhoeverStandsNear`).
 **Projectiles** (`NetEntityKind.Projectile`: every entry of `World.Projectiles`, the server's draw list of mobs' missiles,
 players' throws and the Skeleton King's shrapnel, with its item, velocity and thrower's player id, `ThrownProjectile.ThrowerId`,
 0 for a mob's) become client mirrors too (`ClientMirror.ApplyNetworkProjectiles`, reconciled by id, `MirrorSetState`; a
@@ -1210,8 +1216,8 @@ and `NetworkEntitySyncTests.LuresMirrorFromASnapshot...` hold it (see "Fishing" 
 (`CastingManager.FlowingCellOf`: a bool, then the cell). `RemotePlayer.SetTarget` turns that cell into the pour
 animation (`PlayerModel.SetPour`, the stream landing on `PourView.EndOf` of the mirrored cast), so every client sees
 the crucible lowered and tipped and the metal running (`GameServerTests.APourRunsOnTheServerWhileThePourersButtonIsHeldAndTheOtherClientSeesIt`).
-`NetworkEntitySyncTests.PrimedTntAndFallingBlocksMirrorFromASnapshot` locks the mirrors down and
-`GameServerTests.APrimedTntReachesTheClientsEntityList` the broadcast. **Felled trees** (protocol 95) are not entities: the server's `BlockEditor.FellWood` queues each fell
+`NetworkEntitySyncTests.PrimedAndFallingBlocksMirrorFromASnapshot` locks the mirrors down and
+`GameServerTests.APrimedBlockReachesTheClientsEntityList` the broadcast. **Felled trees** (protocol 95) are not entities: the server's `BlockEditor.FellWood` queues each fell
 (`TreeFell`: the felled blocks, the pivot and the tip direction) on `BlockEditor.PendingFells`, and
 `ServerBroadcasts.BroadcastFells` sends it to every client as one `TreeFelled` frame (`TreeFellCodec`) right after
 `DrainCellJournal`, so the cells are already gone there. Each client, the feller's included, runs the same fall as a
@@ -1248,9 +1254,9 @@ intent's sequence id. A server cell value for a predicted cell — a `BlockChang
 `IntentResult`, then applied (the newest one per cell); a correction answering the newest
 prediction applies at once; and an `InventoryState` older than the newest inventory-predicting
 intent is dropped, since the answer to that intent follows and includes it. A client fells
-nothing, topples nothing, primes no TNT, rolls no loot, lets no station hand anything back and
+nothing, topples nothing, lights no explosive, rolls no loot, lets no station hand anything back and
 damages no mob itself (`BlockEditor.RemoveBlock`, `BlockPlacer.PlaceAgainstFace`, `WorldItemUse`'s
-`AfterPlaced` and `SpawnPrimedTnt`, `LeftClickAction.UpdatePunch`/`UpdateSlice` and
+`AfterPlaced` and `SpawnPrimed`, `LeftClickAction.UpdatePunch`/`UpdateSlice` and
 `ThrowAction.UpdateThrown` are guarded by `_clientMode`):
 the server's broadcasts carry every consequence, its mobs' health arrives in `EntityList`, mined
 loot arrives as drops it picks up into the player's server inventory, and a throw flies locally
@@ -1258,7 +1264,7 @@ only as a cosmetic copy. The purely cosmetic leaf particles, mining debris and c
 the station mirrors' quern animation and fire particles, a mirrored pour's fill and cooling (`CastingManager.AnimateMirrors`:
 station snapshots come at the entity cadence, 10 Hz, so a pour runs on at `PourMlPerSecond` for at most
 `MirrorLeadSeconds` past the last one and rises smoothly; the slow processes, smelting and cooking, move a fraction of
-a percent per snapshot and need nothing), the mirrored TNT fuses and the cosmetic throws tick in
+a percent per snapshot and need nothing), the mirrored fuses and the cosmetic throws tick in
 `World.UpdateClient` so nothing hangs in mid-air. `UpdateNetwork` sends `PlayerState` every
 `NetPlayerStateSeconds`, carrying the newest correction it applied (`netCorrectionAck`); chat
 feeds `ChatView`, `TimeSync` calls `World.SetLightingTime` and mirrors the weather that rides after the clock

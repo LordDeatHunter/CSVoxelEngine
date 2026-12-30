@@ -727,7 +727,7 @@ in the fungal glow's palette slot, and decays like leaves) on
 (`glow_fern` teal light 6, `ember_bloom` ember light 5, both `needsSupport`), and `hell_vine` is
 `support: "above"`: each cell is held by the one over it, a solid ceiling or a vine, so a vine cut
 anywhere drops what hangs below, through mining's recursive pop and, with this change, the blast scan
-(`TntManager.PopIfUnsupported` follows a popped block's dependents past the blast box) and leaf decay
+(`BlastCrater.PopIfUnsupported` follows a popped block's dependents past the blast box) and leaf decay
 (`SupportPop.PopAround`, shared with the random tick, recurses), with no new block flag. Every tile is committed art, except the charred and fungal tree tiles, which are placeholders recorded in `USER_TODO.md`.
 `HellFloraTests`; `visual-examples/hell-flora.json` (`VOXEL_TIME=147`) frames the Fungal Grove and the
 Ashlands.

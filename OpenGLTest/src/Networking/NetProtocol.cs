@@ -908,9 +908,9 @@ public static class NetFraming
     /// 280: the machine screen, <see cref="NetMessage.MachineWatch"/> and <see cref="NetMessage.MachineReport"/>.
     /// 281: the inventory snapshot carries the age the player has reached (<c>InventoryData.Age</c>); an older server would
     /// never raise it.
-    /// 282: TNT is gone and explosives are thrown: <see cref="NetEntityKind.LitStick"/> entries for the sticks burning, and
+    /// 283: TNT is gone and explosives are thrown: <see cref="NetEntityKind.LitStick"/> entries for the sticks burning, and
     /// <see cref="NetMessage.Blasts"/>, from which a client shows a blast; an older one would read a stick as a mob.</summary>
-    public const int ProtocolVersion = 282;
+    public const int ProtocolVersion = 283;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

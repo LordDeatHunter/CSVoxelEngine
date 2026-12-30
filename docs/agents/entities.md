@@ -470,7 +470,7 @@ stones never pile up as pickups. The rules:
   first and keeps its sideways speed through a wall hit (`RiggedMob.Walk` also keeps driving the move while
   rising), so a mob flush against a one-block step climbs it instead of bouncing in place (`StepUpTests`).
 The launch velocity comes from **`GoblinAim.TryLaunchVelocity`**, the low arc of the exact ballistic
-solve under `ThrownProjectile.Gravity`. Always pass that constant, never a second gravity. It is an alias of `BodyMotion.Gravity`, the one gravity every loose body (drops, primed TNT, falling blocks, debris, goblins, slimes) falls under. The level
+solve under `ThrownProjectile.Gravity`. Always pass that constant, never a second gravity. It is an alias of `BodyMotion.Gravity`, the one gravity every loose body (drops, primed blocks, lit sticks, falling blocks, debris, goblins, slimes) falls under. The level
 range of a stone is `v²/g` (`GoblinStoneSpeed` 20 against gravity 28 gives about 14.3 blocks). The
 throw band must stay inside it, with margin for a chest-height target and the semi-implicit Euler drop. An out-of-range target still gets a 45-degree maximum-range toss toward it. Every
 goblin number lives under `MobConfig.Goblin*`.

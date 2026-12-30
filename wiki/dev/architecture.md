@@ -27,7 +27,7 @@
 | `Graphics/` | Shaders, buffers and textures, and the Vulkan renderer in `Graphics/Vulkan/`. |
 | `Interaction/` | Raycast, mining, combat, placement and the click actions. |
 | `Rendering/` | The GL passes and their GL-free gates. |
-| `Simulation/` | Main-thread simulations: fluids, gravity, TNT, trees, stations, mob managers. |
+| `Simulation/` | Main-thread simulations: fluids, gravity, explosions, trees, stations, mob managers. |
 | `Railway/` | Track, carts and the abandoned lines. |
 | `Quests/`, `Map/` | The quest book and the map. |
 | `Weather/`, `Farming/` | Weather and crops. |

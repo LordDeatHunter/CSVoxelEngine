@@ -224,8 +224,8 @@ never written and simply regenerates), `lod/` (`LodCellStore`: the far LOD's rec
 creative/flight, health, mana, respawn eye, lighting clock, the full inventory and hotbar (a staff's bound spells by part key, its arcana circles by canonical key and a partly filled orb's gas), the known spell parts by key, the arcana study (`Arcana`: scanned things, learned aspects, discovered spells and their names; see `arcana.md`), the discovered waystones and the quest progress by quest id with the quest book's pan and zoom; no position
 while the spawn has not settled) and `entities.json` (`EntitySaveCodec`: the live mobs
 with health, facing, velocity, ammo, a slime's size and a skeleton's tower floor plus still-pending entries, up to
-`MaxSavedDrops` item drops, nearest first, and what is in flight, `Saves/InFlightSaves`: primed TNT with the fuse it had
-left and falling blocks with their velocity, each resumed once its chunk loads, plus a player's throw in flight and a
+`MaxSavedDrops` item drops, nearest first, and what is in flight, `Saves/InFlightSaves`: primed blocks with the fuse they had
+left and what they go off with, and falling blocks with their velocity, each resumed once its chunk loads, plus a player's throw in flight, a lit stick and a
 falling tree's loot saved as loose drops where they are; also the dire boar's counter, `BoarKills`), `dens.json` (the extra spider
 dens a Dynamic world goes without for its saved chunks, see "Spider dens" in `layers-and-structures.md`) and `stations.json` (`StationSaveCodec`:
 the campfires, querns, kilns and cast molds with their fuel, fire, crucible, cooking and cast progress, the used chests,

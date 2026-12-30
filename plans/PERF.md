@@ -656,7 +656,7 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 
   **Trap**: p99 hides this. A hitch makes so few frames that two of the three "before" plays have a p99 as good as "after": read the
   worst frames. The landing dust (512 chips, a draw each) cost more than the cubes: `entityPass` 1.6-1.7 -> 0.9-1.1 ms at its height.
-  TNT gets the deferral for the gravel it loosens.
+  A blast gets the deferral for the gravel it loosens.
 
 - **Sky storeys** (2026-12-24, sky-layers; shared machine with other sessions' test hosts running, so treat single figures as
   +-15 %). Worldgen (a one-off probe, Dynamic default seed, 40 x 40 columns 6 chunks apart, cy 0-8 then 20-70 per column so
@@ -1578,7 +1578,7 @@ and steps the far key light by under half a texel between renders).
   ~0.35 ms (older figure, not re-measured). Revisit after shadows, world, reflect and clouds.
 - Audited clean: `FluidManager`, `Shader` uniform caching, `MeshBufferPool`, `ChunkDrawBatch` (its
   fence wait is the GPU-bound symptom), `BlockCubeCache`, `ModelBaker`, `Vertex`, the station, drop
-  and TNT managers, `Camera`.
+  and explosion managers, `Camera`.
 - Save and net compression already use `CompressionLevel.Fastest` (`ChunkSaveCodec`,
   `ColumnFileCodec`, `ChunkNetCodec`, `LodNetCodec`).
 

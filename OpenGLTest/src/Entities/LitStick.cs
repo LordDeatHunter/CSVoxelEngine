@@ -31,6 +31,8 @@ public sealed class LitStick
     private float _turn;
     private float _lain;
     private readonly float _heading;
+    // Seconds since it last lay on the ground: one at rest leaves it for a frame now and then
+    private float _airborne = float.MaxValue;
 
     public ushort ItemId { get; }
 
@@ -156,7 +158,8 @@ public sealed class LitStick
         _velocity = BodyMotion.Rebound(_velocity, hitX, hitY, hitZ, ExplosionConfig.StickRestitution,
             ExplosionConfig.StickBounceMinSpeed);
 
-        var rolling = landing && _velocity.Y == 0f;
+        _airborne = landing ? _velocity.Y == 0f ? 0f : float.MaxValue : _airborne + deltaTime;
+        var rolling = _airborne < ExplosionConfig.StickGroundSeconds;
         if (rolling) Roll(ExplosionConfig.StickRollDrag * deltaTime);
         // Each bounce off the ground drags on it at once
         else if (landing) Brake(ExplosionConfig.StickGroundGrip);

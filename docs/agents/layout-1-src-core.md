@@ -150,13 +150,13 @@ OpenGLTest/
       ButtonClickSounds.cs     # GL-free: the two halves of a UI button click, ui_press on the mouse button going down on one and ui_release on it coming up
       ItemUseSounds.cs         # GL-free: the group an item use plays by its action when the item names no use.sfx
       WorldSoundHooks.cs       # subscribes the world's event sources to their sounds (chest lids, door swings, the
-                               #   TNT fuse, slime hops, quern turns, a bellows' return), per side: seen locally or sent by the server
+                               #   a fuse lit or put out, slime hops, quern turns, a bellows' return), per side: seen locally or sent by the server
       WorldSounds.cs           # where a World's components send sounds (SoundEvent): played here, or on a server
                                #   queued for the players in earshot (see "World sounds")
     Chunks/                    # chunk storage and lifecycle, the column cache and column terrain, the light
                                #   query entities read (EntityLight); meshing, world sources and streaming below
       BlockIdMask.cs           # a fixed set of block ids as one flag per id, for the per-entry tests of a sweep over every loaded chunk
-      BoxSweep.cs              # GL-free, state-free solid-box axis sweep every loose body shares (drops, TNT, falling
+      BoxSweep.cs              # GL-free, state-free solid-box axis sweep every loose body shares (drops, explosives, falling
                                #   blocks, projectiles, goblins, slimes, debris): StepSize, OffsetAxis, IsColliding, MoveOnAxis
       BurningFluid.cs          # GL-free burning-fluid (lava) cell test over a box, behind MobLava.BodyInLava and
                                #   PlayerBodyProbe.InLava
@@ -445,7 +445,7 @@ OpenGLTest/
       FireConfig.cs            # block fires: the wood and kindling burn defaults, the fire tick, spread chance, tries and vigor,
                                #   the caps, rain's douse and spread factors, the spark, and the look's budgets (lights, embers, draw reach)
       CharcoalConfig.cs        # the charcoal pile: size and gap limits, smolder, grace and burn times, check cadence, smoke
-      TntConfig.cs             # TNT blasts: the chance a natural cell's loot survives a blast
+      ExplosionConfig.cs       # blasts and lit fuses: loot, chaining, the budget a frame, a stick's flight, look and sound by radius
       MilkingConfig.cs         # milking: the reach, the dry line, the spurts of the stream
       CompanionConfig.cs       # the pet mouse: how far it roams and fetches, whose drops it leaves, catching up, its bait
       TappingConfig.cs         # rubber tapping: the drain rate, the dry line a hole must refill past, the drips, their sound, the spout
@@ -625,13 +625,14 @@ OpenGLTest/
       GlideParser.cs           # a glider's or parachute's equip.glide object -> GlideProfile (mode, speeds, sinks, model), checked against the slot
       FistsParser.cs           # a gloves item's equip.fists object -> FistProfile (bare-fist damage, undead share, block share, onHit), checked against the slot
       PassiveParser.cs         # passive objects (equip.passives, a blade's onHit, equip.fists.onHit) -> GearPassive, with their refusals
+      ExplosiveParser.cs       # a block's or item's explosive object -> ExplosiveProfile (radius, damage, fuse, lit sprite), with its refusals
+      ExplosiveProfile.cs      # what an explosive goes off as
       ThrowModelParser.cs      # an item's throwModel object -> ThrowModel (the flight-only shape and how it turns), with its refusals
       VesselLinkResolver.cs    # resolves the items' liquidForms and emptyForm names to ids once every item is loaded
       TagLoader.cs             # data/tags -> the tag sets; warns on a tool tag no item provides
       TreeSpeciesLoader.cs     # data/trees -> TreeSpeciesRegistry (TreeSpeciesCompiler) and the pixel-rim table
-      Blocks/                  # block-side enums and resolved tables (renderer, break, attack, use, biome tint faces)
-        BlockRenderer.cs, BlockBreakAction.cs,
-          AttackPattern.cs, ItemUseAction.cs  # geometry/break/attack/use enums
+      Blocks/                  # block-side enums and resolved tables (renderer, attack, use, biome tint faces)
+        BlockRenderer.cs, AttackPattern.cs, ItemUseAction.cs  # geometry/attack/use enums
         BlockActivation.cs     # whether a block does something on a right-click, from its data; a held block never places
                                #   against one unless crouched (RightClickAction's use-before-place rule)
         BiomeTintFaces.cs      # a block's resolved biomeTint: palette + per-face base/tinted tiles
@@ -915,7 +916,7 @@ OpenGLTest/
                                #   vendored FastNoiseLite (never reformat)
       AssetRoot.cs             # the assets-directory lookup the server, DevStudio and
                                #   the test fixture share
-      BodyMotion.cs            # GL-free, state-free velocity steps every loose body shares (drops, TNT, falling
+      BodyMotion.cs            # GL-free, state-free velocity steps every loose body shares (drops, explosives, falling
                                #   blocks, projectiles, goblins, slimes, debris): gravity, sinking, floating,
                                #   water drag, bounce, ground scrub, and their numbers
       ColorSpace.cs            # exact sRGB transfer functions
@@ -1100,7 +1101,7 @@ OpenGLTest/
       Net/                     # WireNetCodec and WireSessions (the server's journal pump, a column's wires)
       Saves/                   # ElectricSaveData (stations.json's Electricity) and ElectricSaves
     Entities/                  # mobs (the Mob base and the shared GL-free mob rules; the goblin, the hell mobs and the slime below), item drops, projectiles,
-                               #   primed TNT, falling blocks, damage numbers, the entity animator and clips
+                               #   primed blocks, lit sticks, falling blocks, damage numbers, the entity animator and clips
       AnimationClip.cs         # GL-free Blockbench keyframe clip: per-bone rotation/position/scale
                                #   tracks, linear/catmull-rom/step, loop/once/hold, timeline events
       BossSelection.cs         # GL-free pick of the boss the HUD's boss bar shows and of the one whose music plays: the nearest living IsBoss mob within its
@@ -1171,7 +1172,9 @@ OpenGLTest/
       RiggedMob.cs             # abstract walking or flying mob animated from its clips (Goblin, the realm mobs): the
                                #   EntityAnimator, walk/auto-jump/float physics or Fly, facing, death/spawn/hurt clips,
                                #   the mirror's animation and BodyEffect (a flyer's pitch and bank)
-      PrimedTnt.cs             # a primed TNT block: a full-size cube that falls under gravity and
+      LitStick.cs              # a thrown explosive with its fuse lit: tumbles, bounces lightly, rolls to rest; a client's
+                               #   copy glides to where the server has it
+      PrimedBlock.cs           # a primed explosive block: a full-size cube that falls under gravity and
                                #   collides with blocks axis by axis like the player and the item drops (BoxSweep)
       ThrownProjectile.cs      # a thrown item or a goblin stone in flight: falls under Gravity,
                                #   its damage scaled by the charge, hits a mob or stops on a block

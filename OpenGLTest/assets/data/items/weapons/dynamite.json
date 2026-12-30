@@ -7,6 +7,7 @@
   "description": "Throwing a stick lights it, and it explodes three seconds later. Stand well back. Water puts it out.",
   "lore": "Any blast sets off the sticks lying near it, so think twice about where you drop the spare ones.",
   "texture": "assets/textures/items/weapons/dynamite.png",
+  "display": { "rotation": [-30, 10, 0], "translation": [0, 0, 0], "scale": 0.6 },
   "throwDamage": 0,
   "throwSpeedScale": 0.5,
   "explosive": { "radius": 4, "damage": 70, "fuse": 3, "litTexture": "assets/textures/items/weapons/dynamite_lit.png" }

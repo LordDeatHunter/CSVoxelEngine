@@ -94,7 +94,7 @@ does not map to.
 4. Run the full suite; commit.
 5. Only then tighten naming/structure inside the extracted class.
 
-State-bearing sims (`FluidManager`, `LeafDecayManager`, `TntManager`, stations) share invariants
+State-bearing sims (`FluidManager`, `LeafDecayManager`, `ExplosionManager`, stations) share invariants
 documented in `docs/agents/architecture-and-worldgen.md` (edit-path hooks, threading); read that section before touching them
 and keep every hook call on the same path.
 

@@ -202,7 +202,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SipProfile.cs            # what a vessel of a liquid is drunk by: which liquid, how much a sip takes and heals
       HealItem.cs              # restores health (a bandage): heals the player the use
                                #   runs for by PlayerConfig.BandageHealAmount
-      IgniteItem.cs            # strikes a spark at the aimed block: a dry TNT block primes, a fully built firepit lights
+      IgniteItem.cs            # strikes a spark at the aimed block: a dry explosive block primes, a fully built firepit lights
       IItemUseWorld.cs         # what an Item override may query and change during Item.OnUse
       Item.cs, ItemFactory.cs  # the abstract item; the per-use.action factory building the singletons
       ItemRegistry.cs          # every item by shared id: pure items (vine, branch, flint, ...) plus
@@ -230,7 +230,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   dispatching player (bucket, pile, prime, heal, grow and plant wrappers)
     Juice/                     # game-feel rules: camera shake, kick, FOV and tilt terms, hit-stop,
                                #   damage direction and fringe, the low-health vignette, pops and shatters
-      BlastImpulse.cs          # GL-free TNT blast shove: away from the center, falling to zero at the radius
+      BlastImpulse.cs          # GL-free blast shove: away from the center, falling to zero at the radius
       BreakKick.cs             # GL-free camera nudge of a heavy mining hit: strength from the block's hardness, harder on the breaking hit
       DamageDirection.cs       # GL-free damage direction arc: the last blow's world direction, its fade and
                                #   its screen direction from the view yaw (the vignette pass's third term)
@@ -488,8 +488,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       LodTransfer.cs           # nonce, digest and ordered 64 KiB page exchange
       NetAttacks.cs            # what each NetAttackKind stands for: the attack pattern it needs in hand, the
                                #   sword swing it names, the NetPlayerAction it is rebroadcast as
+      BlastCodec.cs            # the Blasts frame (center and radius per blast), bounds-checked, and which blasts a player is near enough to feel
       NetCellChangeCodec.cs    # one BlockChanges/BlockCorrection cell on the wire (the server writes, the client reads)
-      NetEntity.cs             # NetEntityKind/NetEntity (ItemId: a drop's, TNT's or falling block's id, or a goblin's
+      NetEntity.cs             # NetEntityKind/NetEntity (ItemId: a drop's, explosive's or falling block's id, or a goblin's
                                #   torches or a skeleton's role and outfit) and NetCellChange
       NetBossMark.cs           # the EntityList entry every boss's ground mark shares: number and kind, outline, clock
       NetMagmaMark.cs          # a Magma Elemental's ground mark as an EntityList entry sharing its boss's id
@@ -543,6 +544,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ClientMirror.cs        # World component, client mode: applies the server's cells, entities, stations,
                                #   health and player list (ApplyNetwork*, SyncRemotePlayers)
         ClientPrediction.cs    # GL-free: a client's pending predictions vs the server's answers (sequence ids)
+        ExplosiveMirrors.cs    # the server's primed blocks and lit sticks as a client sees them, and its own throws ahead of the answer
         LureMirror.cs          # the server's fishing lures as a client sees them: reconciled by id, airborne ones flown on
         NetworkClient.cs       # the client: connect + handshake, reader thread, inbound queue, sends
         PlayerLookMirror.cs    # GL-free: the other players' looks by id, until a player list no longer names them
@@ -634,6 +636,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         WireCellState.cs       # the state a cell travels with: an untouched pebble pile as the explicit pile the server counts
     Particles/                 # every particle system (debris, bubbles, fire, leaves,
                                #   splashes, dust) and its renderer; the ParticleRing buffer
+      ExplosiveEffects.cs      # World component: a blast's boom, shake, smoke and sparks by its radius, or queued on a server; the sparks off lit fuses
       AmbientEffects.cs        # World component: the fire cells (campfires, lit kilns, goblin torches), cosmetic
                                #   world effects (steam puffs, lava vents, spring steam, torch flames, bubbles,
                                #   water splashes, blast shake)
@@ -717,7 +720,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       WaterScaldEffects.cs     # the steam and hiss of a mob water hurts (MobWater.Scalds: the magmaborn)
       WaterSplash.cs           # GL-free splash rule (droplets by crossing speed) + Track: a body's droplets off the water top
       Splashes/                # the splash standing where a body fell into any fluid, GL-free
-        BodySplashes.cs        # steps every body's WaterSplashTracker: players, mobs, drops, projectiles, falling cubes, TNT
+        BodySplashes.cs        # steps every body's WaterSplashTracker: players, mobs, drops, projectiles, falling cubes, primed blocks
         FluidSplash.cs         # one splash: size and life by speed and body, how far sheet, fingers and jet have risen
         FluidSplashSystem.cs   # the live splashes: spawned by WaterSplash.Track, aged out, capped
         FluidSplashMesh.cs     # their shape as thrown-fluid quads: the crown, its fingers, the jet's strands, the drops
@@ -1111,7 +1114,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         BoneFall.cs            # detached skeleton bones and equipment, shared by color and shadow passes
         RigMeshes.cs           # one clip-animated kind's rig, part meshes (in its RigSkeleton's order), skin and reach, and
                                #   each part's and held item's matrix (posed, or fallen off: BoneFall)
-        ObjectPasses.cs        # drops, thrown items, primed TNT, falling blocks, mining debris, a collapsing tower's
+        ObjectPasses.cs        # drops, thrown items, primed blocks, lit sticks, falling blocks, mining debris, a collapsing tower's
                                #   thrown blocks (RenderCollapseDebris) and toppling trees
                                #   (Render*/Draw* pairs; the mirror reuses the Draw* cores)
         PlayerFigure.cs        # one character's textures: the painted body (also with its lids down) and each style model's, for its PlayerLook
