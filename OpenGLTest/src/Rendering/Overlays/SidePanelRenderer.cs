@@ -79,7 +79,7 @@ internal sealed class SidePanelRenderer(UIRenderer ui)
         var spin = time * 0.9f;
         var iconCenter = new Vector2(card.Center.X, card.Top + Space.Lg + PreviewSize * 0.4f);
         if (ItemRegistry.IsItem(id))
-            ui.DrawItemIcon(iconCenter, PreviewSize * 0.6f, id, spin);
+            ui.DrawItemIcon(iconCenter, PreviewSize * 0.6f, id, spin, time);
         else
             ui.DrawBlockIconSpinning(iconCenter, PreviewSize * 0.6f, id, spin);
 

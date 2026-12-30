@@ -655,7 +655,7 @@ or an unknown binding 0, so no draw site has to say whether what it draws glows.
 next to its upload: `ItemMeshCache` (the world's sRGB cache only, never the UI's) for an item whose JSON sets
 `emissive`, with its `items_emissive/` mask or a white texel, and `RigMeshes.Build` for an entity whose JSON
 does, with its `entities_emissive/` mask; both forget it before deleting. Because the pick reads unit 0, a
-draw site must bind its texture **before** `SetDrawUniforms`. A **self-lit** draw (`EntityLightSample.SelfLit`,
+draw site must bind its texture **before** `SetDrawUniforms`. For looping item sprites, the cache extrudes each frame once so moving edges match the selected texture and its glow mask. The hand, drop and inventory preview draw the current frame. A **self-lit** draw (`EntityLightSample.SelfLit`,
 whose `Glows` flag is set: the kiln and casting molten pools, the hearth ember beds)
 glows whole instead, through a 1x1 white mask at `PostProcessConfig.SelfLitEmissive`; in the
 plain program the glow color is the texel times the vertex color, so a molten pool glows in its metal's tint.

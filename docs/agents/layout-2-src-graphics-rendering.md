@@ -11,7 +11,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BlockEmissive.cs         # a block's emissive JSON: strength and the optional tile filter (TileMaterials spreads it)
       CutoutMipmap.cs          # GL-free coverage-preserving mip chain for cutout tiles (alpha rescaled per level)
       FluidLayerSprites.cs     # a filled bucket's pixels: the base sprite under a drawn fluid layer recolored to the liquid's ramp, and its glow mask
-      ItemMeshCache.cs         # lazily built extruded-sprite meshes plus their GL textures, one per Item, the held-model mesh of a 3D item (TryGetShape) and the flight model of one that flies as its own shape (TryGetThrown)
+      ItemMeshCache.cs         # lazily built extruded-sprite meshes plus their GL textures, with per-frame meshes for looping sprites, the held-model mesh of a 3D item (TryGetShape) and the flight model of one that flies as its own shape (TryGetThrown)
       GpuMemory.cs             # the GPU's dedicated memory from the NVX or ATI extension (null when neither), read once at startup
       HardwareProbe.cs         # the thin GL adapter: GL renderer and vendor, GpuMemory, cores and RAM -> HardwareInfo
       Mesh.cs                  # an indexed triangle mesh in the shared Vertex layout (ushort or uint indices), with its vertex

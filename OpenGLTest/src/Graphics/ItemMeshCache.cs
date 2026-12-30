@@ -13,7 +13,7 @@ using VoxelEngine.UI;
 namespace VoxelEngine.Graphics;
 
 /// <summary>
-/// Lazily built extruded-sprite meshes plus their GL textures, one per <see cref="Item"/>.
+/// Lazily built extruded-sprite meshes and textures shared by all copies of an item.
 /// Mirrors <see cref="BlockCubeCache"/>: the world drop pass and (later) any other item draw
 /// share one copy. Everything here is created on first sight from the main thread, where GL
 /// calls are legal.
@@ -21,7 +21,8 @@ namespace VoxelEngine.Graphics;
 public class ItemMeshCache : IDisposable
 {
     private readonly GL _gl;
-    private readonly Dictionary<ushort, (Mesh Mesh, Dictionary<int, uint> Textures)> _entries = new();
+    private readonly Dictionary<(ushort Id, int Frame), Mesh> _meshes = new();
+    private readonly Dictionary<(ushort Id, int Frame), uint> _textures = new();
     private readonly Dictionary<ushort, (Mesh Mesh, uint Texture)> _models = new();
     // The flight models of the items that fly as one (Item.ThrowModel)
     private readonly Dictionary<ushort, (Mesh Mesh, uint Texture)> _throwModels = new();
@@ -163,8 +164,8 @@ public class ItemMeshCache : IDisposable
 
     /// <summary>
     /// The extruded mesh plus the texture of one spritesheet frame, for items whose look
-    /// changes over time (the held compass tracks its heading) or with what it holds (<see cref="FluidLayer"/>). Geometry is identical for
-    /// every frame, so one mesh is shared and only the per-frame texture is cached.
+    /// changes over time (the held compass tracks its heading) or with what it holds (<see cref="FluidLayer"/>). A looping sprite may change
+    /// its outline. Clocks, compasses and fluid layers share one mesh across their texture frames.
     /// </summary>
     public bool TryGetFrame(ushort itemId, int frame, out Mesh mesh, out uint texture)
     {
@@ -175,33 +176,25 @@ public class ItemMeshCache : IDisposable
 
         var frames = type.FluidLayer != null ? FluidLayer.FrameCount : type.FrameCount;
         frame = Math.Clamp(frame, 0, Math.Max(0, frames - 1));
-        if (!_entries.TryGetValue(itemId, out var entry))
+        var shape = (itemId, type.Animation == ItemAnimationMode.Loop ? frame : 0);
+        if (_textures.TryGetValue((itemId, frame), out texture))
         {
-            entry = (BuildMesh(type, frame), new Dictionary<int, uint>());
-            _entries[itemId] = entry;
+            mesh = _meshes[shape];
+            return true;
         }
 
-        mesh = entry.Mesh;
-        if (!entry.Textures.TryGetValue(frame, out texture))
-        {
-            texture = BuildTexture(type, frame);
-            entry.Textures[frame] = texture;
-        }
+        var (pixels, width, height) = FramePixels(type, frame);
+        if (!_meshes.TryGetValue(shape, out mesh!))
+            _meshes[shape] = mesh = Primitives.CreateExtrudedSprite(_gl, pixels, width, height);
+        _textures[(itemId, frame)] = texture = BuildTexture(type, frame, pixels, width, height);
         return true;
     }
 
-    private Mesh BuildMesh(Item type, int frame)
+    private uint BuildTexture(Item type, int frame, byte[] pixels, int width, int height)
     {
-        var (pixels, width, height) = FramePixels(type, frame);
-        return Primitives.CreateExtrudedSprite(_gl, pixels, width, height);
-    }
-
-    private uint BuildTexture(Item type, int frame)
-    {
-        var (pixels, width, height) = FramePixels(type, frame);
         var texture = TextureLoader.Upload(_gl, pixels, width, height, IsSrgb);
         // Upload bound and unbound a Texture2DArray on the live active unit; tell whoever is
-        // tracking unit state. Only the texture path needs this - BuildMesh touches no unit.
+        // tracking unit state.
         GlStateChanged?.Invoke();
         // A hot piece has a texture of its own beside its cold one's, which is what tells the world program apart the two
         if (HotMetals.IsHot(type.Id))
@@ -232,8 +225,7 @@ public class ItemMeshCache : IDisposable
         EmissiveTextures.Register(texture, maskTexture, strength);
     }
 
-    // One cell of a spritesheet, or the whole texture for a plain sprite. The mesh it
-    // extrudes is identical for every frame, so callers share it and vary only the texture.
+    // One cell of a spritesheet, or the whole texture for a plain sprite.
     private static (byte[] Pixels, int Width, int Height) FramePixels(Item type, int frame) =>
         type.FluidLayer != null ? FluidLayerSprites.Compose(type, frame) : FramePixels(type, frame, type.TexturePath);
 
@@ -261,16 +253,14 @@ public class ItemMeshCache : IDisposable
 
     public void Dispose()
     {
-        foreach (var (mesh, textures) in _entries.Values)
+        foreach (var mesh in _meshes.Values) mesh.Dispose();
+        _meshes.Clear();
+        foreach (var texture in _textures.Values)
         {
-            mesh.Dispose();
-            foreach (var texture in textures.Values)
-            {
-                EmissiveTextures.Forget(texture);
-                _gl.DeleteTexture(texture);
-            }
+            EmissiveTextures.Forget(texture);
+            _gl.DeleteTexture(texture);
         }
-        _entries.Clear();
+        _textures.Clear();
         foreach (var models in new[] { _models, _throwModels, _lit })
         {
             foreach (var (mesh, texture) in models.Values)

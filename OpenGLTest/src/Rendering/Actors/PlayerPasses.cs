@@ -260,7 +260,7 @@ internal sealed class PlayerPasses : IDisposable
         // A clock or compass in another player's hand shows its own moment too
         var frame = item.FluidLayer != null
             ? LookOf(item, offhand ? (remote.OffhandMolten, remote.OffhandFill) : (remote.HeldMolten, remote.HeldFill))
-            : item.FrameAt(0f, Compass.HeadingFromYaw(remote.Yaw));
+            : item.FrameAt(_owner.Lighting.Time, Compass.HeadingFromYaw(remote.Yaw));
         if (DrawItemSprite(item, frame, model, viewProj, light, inHand: true, remote.Model.BlossomOpen)
             && item.Bow is { } bow)
             DrawBowString(remote.Model, bow, model, remote.Eye, remote.Yaw, remote.Pitch, 0f, viewProj, light);

@@ -959,9 +959,10 @@ public class UIRenderer : IDisposable
     /// A pure item as its extruded world-drop sprite, yawed like the block icons. Only the
     /// preview uses this; rows and hotbar draw the flat sprite.
     /// </summary>
-    public void DrawItemIcon(Vector2 center, float size, ushort itemId, float yaw)
+    public void DrawItemIcon(Vector2 center, float size, ushort itemId, float yaw, float timeSeconds)
     {
-        if (!_itemMeshes.TryGet(itemId, out var mesh, out var texture)) return;
+        var frame = ItemRegistry.TryGet(itemId)?.FrameAt(timeSeconds, 0f) ?? 0;
+        if (!_itemMeshes.TryGetFrame(itemId, frame, out var mesh, out var texture)) return;
 
         _gl.Enable(EnableCap.DepthTest);
         EnsureDepthCleared();

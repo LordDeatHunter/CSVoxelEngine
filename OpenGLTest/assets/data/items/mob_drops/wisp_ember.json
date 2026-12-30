@@ -2,5 +2,6 @@
   // The ember at a fire wisp's heart, dropped by one that was put out: three of them make a wisp charm.
   "name": "Wisp Ember",
   "emissive": 1.5,
+  "spritesheet": { "cols": 6, "rows": 4, "mode": "loop", "fps": 16 },
   "texture": "assets/textures/items/mob_drops/wisp_ember.png"
 }

@@ -88,9 +88,12 @@ internal sealed class ObjectPasses
         foreach (var drop in drops)
         {
             Mesh? mesh;
-            if (ItemRegistry.IsItem(drop.BlockId))
+            if (ItemRegistry.TryGet(drop.BlockId) is { } item and not BlockItem)
             {
-                if (!_owner.ItemMeshes.TryGetShape(drop.BlockId, out mesh, out var itemTexture, FluidLayer.FrameOf(drop.Instance))) continue;
+                var frame = item.Animation == ItemAnimationMode.Loop
+                    ? item.FrameAt(_owner.Lighting.Time, 0f)
+                    : FluidLayer.FrameOf(drop.Instance);
+                if (!_owner.ItemMeshes.TryGetShape(drop.BlockId, out mesh, out var itemTexture, frame)) continue;
                 Units.BindUnit(0, TextureTarget.Texture2DArray, itemTexture);
                 atlasBound = false;
             }
