@@ -13,12 +13,19 @@ internal sealed class RangeColumns(int count)
     /// <summary>The columns whose rock is opened under their top (<see cref="CraggyHollows.Apply"/>).</summary>
     internal CraggyColumn[]? Hollowed { get; private set; }
 
+    /// <summary>The columns on a ledge path or a trail, which a cliff prow leaves its headroom.</summary>
+    internal bool[]? Paths { get; private set; }
+
     /// <summary>The trails' floors, or null.</summary>
     internal TrailRows? Trails { get; private set; }
 
+    /// <summary>Marks a column whose rock belongs to a range: on its body, or in a prow grown out of it.</summary>
+    internal void MarkOnRange(int index) => (OnRange ??= new bool[count])[index] = true;
+
     internal void Add(int index, in CraggyColumn range, bool waterfall)
     {
-        if (range.Fade >= 1f) (OnRange ??= new bool[count])[index] = true;
+        if (range.Fade >= 1f) MarkOnRange(index);
+        if (range.OnLedge || range.TrailFloor != TrailFloor.None) (Paths ??= new bool[count])[index] = true;
         if (waterfall) return;
         if (range.Hollow) (Hollowed ??= new CraggyColumn[count])[index] = range;
         if (range.TrailFloor != TrailFloor.None)

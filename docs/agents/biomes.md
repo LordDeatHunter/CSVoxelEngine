@@ -948,7 +948,7 @@ with `Chance` and tried at up to `SpotTries` (200) spots, the first that holds t
 open stretch (`ForestOpenness` over `MinOpenness`), below the snow, off the Charred province, the plain level within
 `MaxPlainSpread` on a ring `PlainRing` past the rock and within `MaxGroundSpread` under it, dry and uncut. Each rock's box misses every
 other landform (ranges, rock towers, earth pillars, lava rivers, falls, sea cliffs, hot springs, funky terrain, and by
-`LandmarkGap` more the spires, arches, monoliths, anomalies, desert formations and karst islets), so none of them moves.
+`LandmarkGap` more the spires, arches, monoliths, anomalies, desert formations and karst islets) and every cliff prow's box (the prows never ask back), so none of them moves.
 Ruins and towers keep out of the box (`Meets`); trees by their own crown's reach (`TreeFooting`), and ents, boulders, logs and
 hill outcrops by a few blocks, off the rock itself (`IsNear`). Nothing clears the grass round it, so a field may run up to it.
 **Shape** (`LeaningRock`): a ramp climbs the back from the ground to the tip, 44-64 high, never steeper than `MaxStep` a block
@@ -1397,6 +1397,32 @@ no ravine, canyon, cave entrance or funky terrain opens on a range. **Exclusion*
 `RangeSites.IsNear` (wild massifs, craggy and trailed ranges together) or `RangeSites.IsRangeNear` (without the massifs). On
 the default seed about 70 ranges within ±10000 (about 90 where no great range takes a place). `CraggyRangesTests`;
 `visual-examples/craggy-mountains.json` (`VOXEL_TIME=147`).
+
+**Cliff prows** (`WorldGen/Prows/`, tuning `CliffProwConfig`, switch `CliffProw`, noise offsets 831-833, salt `PROW`, Dynamic
+only): large rock extensions growing out of a mountain's or a cliff's wall. The turf top runs on nearly level 42-76 blocks past
+the edge and narrows to a blunt tip, the underside sweeps back down to the cliff foot in one curve, and the hollow under it is
+open to walk. The anomalies' giant overhangs are the small cousin.
+- **Where** (`CliffProwSites`, `CliffProwScan`): one candidate per `CellBlocks` (320) cell. The scan reads `LandHeight` on a
+  `GridStep` grid (the land without any prow, so a verdict never reads its own rock), ranks the wall edges by drop, level land
+  behind and water in front (`WaterScore`), moves the best `EdgeTries` onto the break of the slope and shrinks the reach by
+  `ShrinkStep` until one `Fits`: land behind within `MaxLandUnderRoot`/`MaxLandOverRoot` of the top, `MinProudBeside` over the land at
+  its sides, an open drop ahead (`MinProudBeyond`, `MinProudFarOff`), `MinGapUnderTip` of air under the outer part, no ravine, lake
+  or river through the root, no path raised (below). It gives way to every older landmark (`IsClear`: spires, arches, monoliths,
+  anomalies, desert rocks, mountain passages, sea cliffs, karst, falls, springs, funky terrain; none asks back); ruins, towers, bamboo and mire pits keep out of its box
+  (`CliffProwSites.Meets`), and `GroundPoints.FormsMayReach` knows it.
+- **Shape** (`CliffProw`): `At(along, across)` in the prow's own frame. Behind the edge the top is held to the ground plus a steep
+  curve, so it leaves the land with no notch or step; the thickness runs from the tip's 6-9 blocks to the foot's by `Sweep`, thinner toward
+  the sides, both faces fluted by noise that fades where the rock is thin. The root is at most `MaxRootHalfWidth` wide to a side and the
+  belly hangs lower past `LitDepth` from the open side (`KeelRate`), because skylight only reaches 15 blocks in: the hollow is dim, black
+  only in its deepest corner.
+- **Columns** (`CliffProwColumns.Apply`, in `Compute` right after `CraggyHollows`, only with `waterfalls`): the cells are OR-ed into the
+  funky bands over the column's own ground, sealed (no cave opens in the rock) and covered `BandCover.Turf` (the biome's top on a
+  thin soil, the land's own rock and strata below). A column off the footprint is bit for bit the same. Water under a prow stays, with
+  `WaterHeadroom` over it; a ledge path or trail passes under or through the rock with `PathHeadroom`, and a site that would raise one by more
+  than `MaxPathLift` is turned down (`KeepsPaths`). About a third of the trees stay on the top and none near the tip (`ClearsTree`).
+- **Frequency** (a 12,288-block square round the origin, 151 km2): seed 1337, 75 prows (24 on a range); seed 4242, 95 (33 on a range).
+- Good sites on seed 1337: (-182, -1138) over a river, (1878, -1374) over the sea, (-596, -926) off a snowy range.
+  `visual-examples/cliff-prows.json` (`VOXEL_TIME=147`) films them. Cost: `PERF.md`. Tests: `CliffProwTests`.
 
 **Trailed ranges: great ranges and mountain trails** (`WorldGen/Ranges/Trail*.cs`, `RangeTrail.cs`, `RangeColumns.cs`, tuning
 `TrailRangeConfig`, switch `TrailRange`, Dynamic only). Two more classes of range with the craggy body (`CraggyRanges.FlankOf`,

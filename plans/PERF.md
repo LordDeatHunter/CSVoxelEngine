@@ -394,6 +394,13 @@ column (the forms' band bits over their boxes, the per-column tidy and the `Funk
 Every other column pays one cached site lookup per chunk column. The cell verdict (the kind's builder over up to
 `SpotTries` spots, the other features' `Meets`) averages about 0.4 ms per 160-block cell, once.
 
+#### 2026-12-30 Cliff prows column cost (headless, branch cliff-prows)
+
+Release, single thread, seed 1337, Dynamic, `TerrainGenerator.Compute` warm over five prows' chunk columns and the plain ones up
+to four chunks round them, three passes, medians: prow 2.43 ms (645 samples), neighbor 2.46 ms (2520), so no difference
+above the noise. The site verdict is the cost: about 85 ms per 320-block cell, once per cell, measured with every core
+busy, so roughly 0.2 ms spread over each of its 400 chunk columns.
+
 #### 2026-12-30 Giant leaning rocks column cost (headless, branch leaning-rocks)
 
 Release, single thread, Dynamic, on a machine busy with other sessions: `TerrainGenerator.Compute` warm on a rock's own chunk

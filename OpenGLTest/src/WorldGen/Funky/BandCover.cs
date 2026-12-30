@@ -28,6 +28,10 @@ internal enum BandCover : byte
     /// strongly swept stripes.</summary>
     Swirled,
 
+    /// <summary>The land's turf straight on the rock of the column's own top, whatever the ground under it is (a cliff prow
+    /// over a bare wall, a meadow or a lake); that ground keeps its own rule.</summary>
+    Turf,
+
     /// <summary>A giant leaning rock (<see cref="LeaningRocks.LeaningRockColumns"/>): plain rock with patches of cobble and no
     /// strata, the ground under its overhang keeping the column's own cover.</summary>
     Boulder,
