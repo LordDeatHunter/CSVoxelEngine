@@ -586,8 +586,8 @@ test eight rows at a time (`FrustumLanes`, `ShadowCasterCull.MayShadowReceivers`
 Anything new a pass tests of every chunk belongs in a column there. The fade-in is separate: `ChunkRenderLists.AdvanceFades` moves
 `Chunk.lifetime` of the chunks still fading only, once a frame before `RenderWorld`, on screen or not (the LOD cover waits for it).
 
-**Cave cull.** Every mesh build also records the chunk's face-to-face visibility set (`ChunkVisibility.Compute`, a
-flood fill over its open, non-occluding cells: bit `a * 6 + b` when one open run touches faces a and b; all-air chunks
+**Cave cull.** Every mesh build also records the chunk's face-to-face visibility set (`ChunkVisibility.Compute`, the
+components of its open, non-occluding cells: bit `a * 6 + b` when one open run touches faces a and b; all-air chunks
 see through everything, enclosed ones through nothing), carried by `ChunkMeshData.Visibility` onto `Chunk.Visibility`;
 a remesh that changes it bumps `ChunkRenderLists.VisibilityVersion` (a first mesh moves `MeshVersion` instead).
 `WorldRenderer.Render` calls `ChunkManager.UpdateCaveCull` before the chunk passes, and `ChunkVisibilityGraph` re-walks
