@@ -1144,3 +1144,5 @@ Finished sprites the user set aside for something later, in `tools/spare-sprites
 
 - `goggles.png` (32x32, with `goggles_emissive.png`, its glow mask): black goggles with two round green lenses, first drawn for the
   night vision visor. Not the diving goggles' icon, `OpenGLTest/assets/textures/items/armor/goggles.png`.
+- `shattered_ring.png`, `clockwork_ring.png`, `serpent_ring.png`, `signet_ring.png`, `briar_ring.png`: five 32x32 rings (black stone with lava in its
+  cracks, a brass gear lined with iron, a green snake, gold with a cross on a black face, black thorns with a ruby), rendered in Pixel Composer.
