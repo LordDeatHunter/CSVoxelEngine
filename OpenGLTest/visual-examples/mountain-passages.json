@@ -1,19 +1,13 @@
 {
   // Mountain passages (MountainPassages, Dynamic only) on seed 1337, each through a mountain that runs on past the opening:
   // the forest one at (-116, -808), the wide taiga one at (-3700, 2096), the steppe one at (132, -3868) and the frozen one at
-  // (-1712, -404), from the air on both sides, from the ground and from just inside a mouth; and the map over the steppe one.
+  // (-1712, -404), from the air, from the ground and from just inside a mouth; and the map over the steppe one.
   // From OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/mountain-passages.json.
   "steps": [
     { "op": "creative" },
     { "op": "fly", "on": true },
-    { "op": "teleport", "pos": [-271.3, 121.5, -849.8], "yaw": 15, "pitch": -24 },
-    { "op": "wait", "seconds": 42 },
-    { "op": "teleport", "pos": [-271.3, 121.5, -849.8], "yaw": 15, "pitch": -24 },
-    { "op": "wait", "seconds": 0.6 },
-    { "op": "screenshot", "name": "forest_aerial", "hideHud": true },
-
     { "op": "teleport", "pos": [1.9, 123.6, -748.1], "yaw": -154, "pitch": -25 },
-    { "op": "wait", "seconds": 4 },
+    { "op": "wait", "seconds": 42 },
     { "op": "teleport", "pos": [1.9, 123.6, -748.1], "yaw": -154, "pitch": -25 },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "forest_aerial2", "hideHud": true },

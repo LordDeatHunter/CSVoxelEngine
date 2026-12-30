@@ -318,7 +318,8 @@ Warm `TerrainGenerator.Compute` of the chunk column in the middle of a passage a
 best of 60 passes, seed 1337 Dynamic: at (96, -1940), longer than the final rules allow, 6.3 ms against 3.4 and 3.7, at (-176, -1452) 3.1 against 3.7 and 2.6, at
 (-1724, -392) 2.7 against 2.3 and 3.5. Other sessions kept every core busy, so only the order holds: a passage column costs
 about what a neighbor does, twice as much at worst. The verdict is the real work, once per 512-block cell on a worldgen thread:
-0-1 ms where the cell has no mountain, 80-610 ms warm where it has one (about 0.1-0.6 ms for each of its 1024 chunk columns).
+0-1 ms where the cell has no mountain, 46-193 ms warm where it has one (four such cells). Cold, with everything the land reads
+still to be made, 0.2-2.4 s in those cells, and about 0.17 s on average over 576 cells of each of two seeds (at worst 3.2 s).
 
 #### 2026-12-27 Craggy range column cost (headless, branch craggy-mountains, shared desktop)
 
