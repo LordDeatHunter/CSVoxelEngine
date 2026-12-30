@@ -49,10 +49,22 @@ public static class CliffProwConfig
     /// <summary>Open air (blocks) under the middle of the tip's half, and under any part of it.</summary>
     public const float MinGapUnderTip = 20f;
     public const float MinGapAnywhere = 5f;
-    /// <summary>How far the land beside the prow and beyond its tip lies under its top.</summary>
+    /// <summary>How far the land close beside the inner half, and far beyond the tip, lies under its top.</summary>
     public const float MinProudBeside = 13f;
-    public const float MinProudBeyond = 22f;
     public const float MinProudFarOff = 16f;
+    /// <summary>A prow sticks out into the open: from <see cref="OpenFrom"/> of its reach to the tip, all land within
+    /// <see cref="OpenBlocks"/> of it on both sides and past the tip lies this far under its top, so it stands against sky,
+    /// water or a valley. Looked at every <see cref="OpenStep"/> blocks.</summary>
+    public const float MinOpenDrop = 22f;
+    public const float OpenFrom = 0.5f;
+    public const int OpenBlocks = 60;
+    public const int OpenStep = 12;
+    /// <summary>What a block of that drop is worth in an edge's rank beside the drop of the wall itself, up to the most that
+    /// still counts, and the share of it the coarse grid must show for an edge to be looked at.</summary>
+    public const float OpenScore = 1.5f;
+    public const float MaxOpenScored = 60f;
+    public const float CoarseOpenShare = 0.5f;
+    public const float CoarseReach = 56f;
     /// <summary>How much the land right behind the root may lie under or over the prow's top.</summary>
     public const float MaxLandUnderRoot = 6f;
     public const float MaxLandOverRoot = 11f;
