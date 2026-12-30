@@ -73,7 +73,7 @@ public static class LeaningRockConfig
     public const float FrontBulge = 1.4f;
     public const float FrontBulgeSpacing = 7f;
     // Every column of a side stands up to this much higher or lower than the smooth face
-    public const float ColumnJitter = 2f;
+    public const float ColumnJitter = 1.2f;
     // Flutes: the side stands up to this far in or out in upright strips FluteBlocks wide
     public const float FluteDepth = 0.8f;
     public const int FluteBlocks = 2;

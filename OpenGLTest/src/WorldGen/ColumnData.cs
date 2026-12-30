@@ -143,10 +143,6 @@ public sealed class ColumnData
     internal int CarveTop(int index) =>
         Funky?.Sealed is { } sealedColumns && sealedColumns[index] ? UndergroundTop(index) : Heights[index];
 
-    /// <summary>Whether a giant leaning rock (<see cref="LeaningRocks.LeaningRockColumns"/>) covers the column: one gray stone,
-    /// which the biome's own stone and the cliff strata leave alone.</summary>
-    internal bool IsLeaningRock(int index) => Funky?.Cover is { } cover && cover[index] == BandCover.Boulder;
-
     /// <summary>Whether the column fill makes cell y of column <paramref name="index"/> solid, before any carver or
     /// stamp: at or under the height, except in a funky column's hollows. A stamp that cannot read a neighbor
     /// chunk's cells asks this instead of comparing with <see cref="Heights"/>.</summary>

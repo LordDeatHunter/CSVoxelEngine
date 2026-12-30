@@ -37,8 +37,8 @@ public sealed class LeaningRockTests : IDisposable
             var columns = new Dictionary<(int, int), ColumnData>();
             var cells = new HashSet<(int X, int Y, int Z)>();
             var open = new Queue<(int X, int Y, int Z)>();
-            for (var x = site.MinX; x <= site.MaxX; x++)
-            for (var z = site.MinZ; z <= site.MaxZ; z++)
+            // Only the rocks' own boxes are free of other landforms, not the corners between a pair
+            foreach (var (x, z) in site.Rocks.SelectMany(r => Cells(r.Box)).Distinct())
             {
                 var key = (x >> Chunk.SizeShift, z >> Chunk.SizeShift);
                 if (!columns.TryGetValue(key, out var column))
@@ -66,6 +66,11 @@ public sealed class LeaningRockTests : IDisposable
             Assert.Empty(cells);
         }
     }
+
+    private static IEnumerable<(int X, int Z)> Cells((int MinX, int MinZ, int MaxX, int MaxZ) box) =>
+        from x in Enumerable.Range(box.MinX, box.MaxX - box.MinX + 1)
+        from z in Enumerable.Range(box.MinZ, box.MaxZ - box.MinZ + 1)
+        select (x, z);
 
     [Fact]
     public void TheBackClimbsToTheTipInSingleBlockSteps()

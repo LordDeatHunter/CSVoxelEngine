@@ -12,7 +12,7 @@ namespace VoxelEngine.WorldGen.LeaningRocks;
 /// <see cref="TerrainGenerator.Compute(int, int)"/>, after every pass that cleans the bands, and paints them. The front
 /// overhangs, so the cells go into the funky terrain's per-column bands (<see cref="FunkyColumns"/>) over each column's
 /// ground; every touched column is sealed (no cave or ore pocket opens in the rock), its height raised to the rock's top
-/// and its cover set to <see cref="BandCover.Boulder"/>: plain gray rock with patches of cobble (<see cref="Paint"/>), the
+/// and its cover set to <see cref="BandCover.Boulder"/>: plain gray rock with patches of cobble (<see cref="Stamp"/>), the
 /// ground under the overhang keeping its grass. No cleanup runs (a rock is whole by itself), so a chunk side never splits
 /// one. The identity on every column no rock covers.
 /// </summary>
@@ -64,21 +64,31 @@ internal static class LeaningRockColumns
         return touched ? new FunkyColumns(bandBase, solid, lowest, sealedColumns, cover) : funky;
     }
 
-    /// <summary>Turns the cobble patches of one column of a chunk (after the fill laid the band as bare rock) to cobble:
-    /// a coarse lattice field over a threshold that rises with the height, so most lie near the foot.</summary>
-    internal static void Paint(ushort[] blocks, int x, int z, int worldX, int worldZ, int lowerBoundY, int bandBase,
-        UInt128 solid)
+    /// <summary>
+    /// Lays the rock of every leaning column of the chunk at world origin (<paramref name="worldX0"/>,
+    /// <paramref name="lowerBoundY"/>, <paramref name="worldZ0"/>) over what the ores, the cave palette and the biome
+    /// stones made of it: plain stone, and cobble where a coarse lattice field passes a threshold that rises with the
+    /// height, so most lies near the foot. The ground cell under the rock keeps its own block.
+    /// </summary>
+    internal static void Stamp(ushort[] blocks, ColumnData column, int worldX0, int lowerBoundY, int worldZ0)
     {
-        var from = Math.Max(lowerBoundY, bandBase);
-        var to = Math.Min(lowerBoundY + Chunk.Size - 1, FunkyColumns.TopOf(bandBase, solid));
-        for (var y = from; y <= to; y++)
+        if (column.Funky is not { Cover: { } cover } funky || column.MaxHeight < lowerBoundY) return;
+        for (var i = 0; i < Count; i++)
         {
-            var index = Chunk.Idx(x, y - lowerBoundY, z);
-            if (blocks[index] != TerrainGenerator.RockBlock) continue;
-            var threshold = MathUtils.Lerp(LeaningRockConfig.CobbleFoot, LeaningRockConfig.CobbleHigh,
-                MathF.Min(1f, (y - bandBase) / LeaningRockConfig.CobbleFade));
-            if (ValueLattice.Sample(worldX, y, worldZ, LeaningRockConfig.CobbleSpacing, CobbleSalt) > threshold)
-                blocks[index] = Cobble;
+            if (cover[i] != BandCover.Boulder) continue;
+            var x = i >> Chunk.SizeShift;
+            var z = i & Chunk.SizeMask;
+            var bandBase = funky.Base[i];
+            var from = Math.Max(lowerBoundY, bandBase + 1);
+            var to = Math.Min(lowerBoundY + Chunk.Size - 1, column.Heights[i]);
+            for (var y = from; y <= to; y++)
+            {
+                if (!FunkyColumns.IsSolid(bandBase, funky.Solid[i], y)) continue;
+                var threshold = MathUtils.Lerp(LeaningRockConfig.CobbleFoot, LeaningRockConfig.CobbleHigh,
+                    MathF.Min(1f, (y - bandBase) / LeaningRockConfig.CobbleFade));
+                blocks[Chunk.Idx(x, y - lowerBoundY, z)] = ValueLattice.Sample(worldX0 + x, y, worldZ0 + z,
+                    LeaningRockConfig.CobbleSpacing, CobbleSalt) > threshold ? Cobble : TerrainGenerator.RockBlock;
+            }
         }
     }
 }

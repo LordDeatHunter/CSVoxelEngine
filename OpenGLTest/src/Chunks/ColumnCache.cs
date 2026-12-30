@@ -1,5 +1,4 @@
 using System;
-using VoxelEngine.WorldGen.LeaningRocks;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.DesertRocks;
@@ -296,9 +295,6 @@ public static class ColumnCache
             if (funky.Cover?[funkyIndex] is { } paint && DesertRockStrata.Paints(paint))
                 DesertRockStrata.Paint(blocks, x, z, worldX, worldZ, lowerBoundY, funky.Base[funkyIndex],
                     funky.Solid[funkyIndex], paint);
-            else if (funky.Cover?[funkyIndex] == BandCover.Boulder)
-                LeaningRockColumns.Paint(blocks, x, z, worldX, worldZ, lowerBoundY, funky.Base[funkyIndex],
-                    funky.Solid[funkyIndex]);
             return;
         }
 

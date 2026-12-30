@@ -118,8 +118,7 @@ internal static class LeaningRockSites
             for (var k = 0; k < LeaningRockConfig.CompanionTries; k++)
             {
                 if (Companion(main, cx, cz, angle, SplitMix64.Mix(spot + 2 + (ulong)k)) is not { } lesser) continue;
-                var pair = new LeaningRockSite([main, lesser]);
-                if (Clear(pair)) return pair;
+                if (Clear(new LeaningRockSite([lesser]))) return new LeaningRockSite([main, lesser]);
             }
             return alone;
         }

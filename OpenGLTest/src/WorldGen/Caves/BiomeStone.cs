@@ -80,7 +80,6 @@ internal static class BiomeStone
             var i = (x << Chunk.SizeShift) | z;
             var height = column.Heights[i];
             if (!RuleOf(column.Biomes[i], height, out var palette, out var bottom)) continue;
-            if (column.IsLeaningRock(i)) continue;
             // An exposed arid wall wears the strata bands (TerrainStrata stamps it later)
             if (TerrainStrata.OwnsColumn(column, i, worldX0 + x, worldZ0 + z)) continue;
             var from = Math.Max(bottom, worldY0);

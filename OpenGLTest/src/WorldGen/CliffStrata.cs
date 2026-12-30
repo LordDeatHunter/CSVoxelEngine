@@ -114,7 +114,6 @@ internal static class CliffStrata
             var biome = column.Biomes[columnIndex];
             var craggy = column.Craggy?[columnIndex] == true;
             if (!Bands(biome) && !craggy) continue;
-            if (column.IsLeaningRock(columnIndex)) continue;
             var height = column.Heights[columnIndex];
             if (height <= lowerBoundY) continue;
 

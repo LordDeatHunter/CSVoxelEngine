@@ -43,6 +43,8 @@ Also done: the craggy ranges, the common mountains with ledge paths and hollows,
 "Craggy ranges", invariant 26).
 Also done: the great ranges, twice as high and through the clouds, and the mountain trails, carved and extruding (§6
 "Trailed ranges", invariant 27).
+Also done: the giant leaning rocks, bare gray wedges alone on the open grasslands (`WorldGen/LeaningRocks/`, documented under
+"Giant leaning rocks" in `docs/agents/biomes.md`, §11).
 Last updated 2026-12-30.
 
 ## In progress
@@ -53,7 +55,7 @@ Nothing.
 
 ### Terrain features (asked for 2026-12-30, from reference screenshots)
 
-All four are Dynamic only and pure functions of position and seed, and must show in the far LOD and on the map.
+All are Dynamic only and pure functions of position and seed, and must show in the far LOD and on the map.
 
 - [ ] **`TF-1` Wheat fields** - P2, S-M. Broad, near-solid golden fields of wild wheat on flat open grassland, tens of blocks
   across and reaching to the foot of the hills. Mostly wheat, broken by patches of a second, deeper yellow plant and by green
@@ -62,13 +64,6 @@ All four are Dynamic only and pure functions of position and seed, and must show
   one answer), and how a field reads in the far LOD, where single plants are not drawn.
   **Hook:** a field mask beside `WildCropGenerator` (biome and flatness gates, the `wild_wheat` block), before the flowers and
   foliage.
-- [ ] **`TF-2` Giant leaning rocks** - P2, M. Huge single chunks of bare gray rock standing alone on flat plains, seen from far
-  away: a wedge like a shark fin, its back a long, even ramp from the ground up to a sharp tip, its front steep and
-  overhanging its own foot. Faces stepped in tall vertical columns, with patches of cobble. One large rock, often with a
-  smaller one near it leaning the same way. Far bigger than the big boulders and hill outcrops, and unlike the monoliths
-  (upright, bedded towers) and spires (grassy horns) in outline. Goes well with `TF-1`: a field should run right up to one.
-  **Hook:** a site grid like `MonolithSites` and a wedge `ISolidShape` in `WorldGen/Shapes/`, or a new monolith kind if the
-  site rules fit.
 - [ ] **`TF-3` Cliff prows** - P2, M-L. Large rock extensions growing out of a mountain or cliff: the grassy top runs on nearly
   level, far out past the wall, and narrows to a blunt tip over the valley or a lake, while the underside sweeps back down to
   the cliff foot in one long curve, leaving a deep shaded hollow you can stand under. It must read as part of the mountain,
@@ -1615,6 +1610,10 @@ unchanged); 23 of 300 random chunk columns changed.
   edge. Legacy worlds are untouched (`LegacySkyIdentityTests`). The giant tier, the bigger sizes, the keels and the pockets that
   followed re-lay the same chunks once more: the great, middle and small islands keep their rolled places, but not their size, and
   those a giant or a bigger neighbor crowds move or go.
+* **Giant leaning rocks appear in old land (2026-12-30).** Existing Dynamic seeds regenerate their unmodified chunks with the
+  rocks (`LeaningRockSites`, hashed sites with salt 0x4C45414E, faces from `ValueLattice` fields, no new noise), so seams appear
+  at the edge of edited chunks there; ruins and towers whose box meets a site, and trees, boulders, logs, outcrops and ents
+  against a rock, move or go. No other landform moves.
 * **Rock monoliths re-lay their sites (2026-12-23).** Existing Dynamic seeds regenerate their unmodified chunks with the
   monolith groups (`MonolithSites`, hashed sites with salt 0x4D4F4E4F, no new noise), so seams appear at the edge of
   edited chunks there; an anomaly within its `LandmarkGap` of a group moves to another spot or cell, and ruins and towers
