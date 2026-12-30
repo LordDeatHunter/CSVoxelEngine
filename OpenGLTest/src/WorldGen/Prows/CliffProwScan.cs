@@ -6,7 +6,8 @@ namespace VoxelEngine.WorldGen.Prows;
 
 /// <summary>
 /// Finds the wall a cell's cliff prow grows from. The cell's land is read on a coarse grid; every point that could be the
-/// edge of a wall is scored by how deep and how steeply the land falls away in front of it and how evenly it runs on behind,
+/// edge of a wall is scored by how deep and how steeply the land falls away in front of it, how open the land lies round a prow
+/// standing there and how evenly it runs on behind,
 /// the best few are moved onto the true edge, and the first a prow fits on (<see cref="Fits"/>) with nothing else in its way
 /// (<see cref="CliffProwSites.IsClear"/>) is kept, shortened where a rolled reach finds too little room.
 /// </summary>
@@ -47,7 +48,8 @@ internal static class CliffProwScan
         }
     }
 
-    private const int Pad = 5;
+    // Room for the open land past the tip of a prow at the cell's edge
+    private const int Pad = 8;
 
     /// <summary>The uncached verdict of a cell, or null where no wall in it carries a prow.</summary>
     internal static CliffProw? Find(int gx, int gz)
@@ -116,13 +118,32 @@ internal static class CliffProwScan
             if (far < CliffProwConfig.MinDrop) continue;
             var behind = MathF.Abs(grid.At(x - 12f * cos, z - 12f * sin) - here)
                          + 0.5f * MathF.Abs(grid.At(x - 26f * cos, z - 26f * sin) - here);
-            var score = near + mid + 0.5f * far - 1.6f * behind;
+            var open = CoarseOpenDrop(grid, x, z, sin, cos, here);
+            if (open < CliffProwConfig.CoarseOpenShare * CliffProwConfig.MinOpenDrop) continue;
+            var score = near + mid + 0.5f * far - 1.6f * behind
+                        + CliffProwConfig.OpenScore * MathF.Min(open, CliffProwConfig.MaxOpenScored);
             if (here - far < WorldGenerationConfig.SeaLevel
                 || TerrainGenerator.SurfaceWaterWeight(x + 50f * cos, z + 50f * sin) > WorldGenerationConfig.WaterBodyThreshold)
                 score += CliffProwConfig.WaterScore;
             if (best is not { } b || score > b.Score) best = new Edge(x, z, angle, score);
         }
         return best;
+    }
+
+    // The least drop from an edge to the land round the outer half of a middling prow there, read off the grid
+    private static float CoarseOpenDrop(in Grid grid, float x, float z, float sin, float cos, float top)
+    {
+        const float reach = CliffProwConfig.CoarseReach;
+        const float wide = CliffProwConfig.OpenBlocks;
+        var least = float.MaxValue;
+        foreach (var (along, across) in (ReadOnlySpan<(float, float)>)
+                 [
+                     (CliffProwConfig.OpenFrom * reach, wide), (CliffProwConfig.OpenFrom * reach, 0.6f * wide),
+                     (reach, wide), (reach, 0.5f * wide), (reach + 0.7f * wide, 0.7f * wide), (reach + wide, 0f)
+                 ])
+        foreach (var side in (ReadOnlySpan<float>)[-across, across])
+            least = MathF.Min(least, DropTo(top, grid.At(x + along * cos - side * sin, z + along * sin + side * cos)));
+        return least;
     }
 
     // The point along the edge's heading, near its grid point, where even land breaks off into the wall
@@ -171,8 +192,8 @@ internal static class CliffProwScan
     }
 
     /// <summary>
-    /// Whether the land carries the prow: land that runs on level behind its root, a real drop beside, under and beyond it,
-    /// no climate whose ground could not lie on it, and no path under its rock.
+    /// Whether the land carries the prow: land that runs on level behind its root, a real drop beside and under it, open land
+    /// all round its outer half, no climate whose ground could not lie on it, and no path under its rock.
     /// </summary>
     internal static bool Fits(CliffProw prow)
     {
@@ -183,12 +204,11 @@ internal static class CliffProwScan
             var over = Land(prow, -5f, across * shape.RootHalfWidth) - shape.Top;
             if (over < -CliffProwConfig.MaxLandUnderRoot || over > CliffProwConfig.MaxLandOverRoot) return false;
         }
-        // Standing proud of the land beside it, and open beyond the tip
+        // Standing proud of the land close beside it and far beyond the tip
         foreach (var side in (ReadOnlySpan<int>)[-1, 1])
             if (shape.Top - Land(prow, 0.4f * shape.Reach, side * (prow.HalfWidthAt(0.4f * shape.Reach) + 8f))
                 < CliffProwConfig.MinProudBeside) return false;
-        if (shape.Top - Land(prow, 1.35f * shape.Reach, 0f) < CliffProwConfig.MinProudBeyond
-            || shape.Top - Land(prow, 2.2f * shape.Reach, 0f) < CliffProwConfig.MinProudFarOff) return false;
+        if (shape.Top - Land(prow, 2.2f * shape.Reach, 0f) < CliffProwConfig.MinProudFarOff || !StandsInTheOpen(prow)) return false;
         // The rock at the root is whole: no ravine, canyon, lake or river cuts it
         foreach (var along in (ReadOnlySpan<float>)[-8f, 2f, 0.2f * shape.Reach])
         {
@@ -197,6 +217,31 @@ internal static class CliffProwScan
         }
         return HasRoom(prow) && KeepsPaths(prow);
     }
+
+    // All land round the outer half, on both sides and in a fan past the tip, well under the top (see MinOpenDrop)
+    private static bool StandsInTheOpen(CliffProw prow)
+    {
+        var shape = prow.Shape;
+        // From the far end in: a neighboring wall shows there first
+        for (var off = CliffProwConfig.OpenBlocks; off > 0; off -= CliffProwConfig.OpenStep)
+        {
+            foreach (var share in (ReadOnlySpan<float>)[0f, 0.35f, 0.7f, 1f])
+            {
+                var along = MathUtils.Lerp(CliffProwConfig.OpenFrom, 1f, share) * shape.Reach;
+                var across = MathF.Max(prow.HalfWidthAt(along), shape.TipHalfWidth) + off;
+                if (!IsUnder(-across) || !IsUnder(across)) return false;
+
+                bool IsUnder(float side) => DropTo(shape.Top, Land(prow, along, side)) >= CliffProwConfig.MinOpenDrop;
+            }
+            foreach (var turn in (ReadOnlySpan<float>)[-0.9f, -0.4f, 0f, 0.4f, 0.9f])
+                if (DropTo(shape.Top, Land(prow, shape.Reach + off, turn * (shape.TipHalfWidth + off))) < CliffProwConfig.MinOpenDrop)
+                    return false;
+        }
+        return true;
+    }
+
+    // Down to the land, or to the sea over it
+    private static float DropTo(float top, float land) => top - MathF.Max(land, WorldGenerationConfig.SeaLevel);
 
     private static float Land(CliffProw prow, float along, float across)
     {

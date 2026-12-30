@@ -1403,10 +1403,12 @@ only): large rock extensions growing out of a mountain's or a cliff's wall. The 
 the edge and narrows to a blunt tip, the underside sweeps back down to the cliff foot in one curve, and the hollow under it is
 open to walk. The anomalies' giant overhangs are the small cousin.
 - **Where** (`CliffProwSites`, `CliffProwScan`): one candidate per `CellBlocks` (320) cell. The scan reads `LandHeight` on a
-  `GridStep` grid (the land without any prow, so a verdict never reads its own rock), ranks the wall edges by drop, level land
+  `GridStep` grid (the land without any prow, so a verdict never reads its own rock), ranks the wall edges by drop, the open land round a prow there (`OpenScore`), level land
   behind and water in front (`WaterScore`), moves the best `EdgeTries` onto the break of the slope and shrinks the reach by
   `ShrinkStep` until one `Fits`: land behind within `MaxLandUnderRoot`/`MaxLandOverRoot` of the top, `MinProudBeside` over the land at
-  its sides, an open drop ahead (`MinProudBeyond`, `MinProudFarOff`), `MinGapUnderTip` of air under the outer part, no ravine, lake
+  its sides, an open drop far ahead (`MinProudFarOff`), **out in the open** (`StandsInTheOpen`: from half its reach to the tip, all land
+  within `OpenBlocks`, 60, on both sides and in a fan past the tip lies `MinOpenDrop`, 22, or more under the top, so it shows against sky,
+  water or a valley instead of reading as a ledge in a bay), `MinGapUnderTip` of air under the outer part, no ravine, lake
   or river through the root, no path raised (below). It gives way to every older landmark (`IsClear`: spires, arches, monoliths,
   anomalies, desert rocks, mountain passages, sea cliffs, karst, falls, springs, funky terrain; none asks back); ruins, towers, bamboo and mire pits keep out of its box
   (`CliffProwSites.Meets`), and `GroundPoints.FormsMayReach` knows it.
@@ -1420,8 +1422,9 @@ open to walk. The anomalies' giant overhangs are the small cousin.
   thin soil, the land's own rock and strata below). A column off the footprint is bit for bit the same. Water under a prow stays, with
   `WaterHeadroom` over it; a ledge path or trail passes under or through the rock with `PathHeadroom`, and a site that would raise one by more
   than `MaxPathLift` is turned down (`KeepsPaths`). About a third of the trees stay on the top and none near the tip (`ClearsTree`).
-- **Frequency** (a 12,288-block square round the origin, 151 km2): seed 1337, 75 prows (24 on a range); seed 4242, 95 (33 on a range).
-- Good sites on seed 1337: (-182, -1138) over a river, (1878, -1374) over the sea, (-596, -926) off a snowy range.
+- **Frequency** (a 12,288-block square round the origin, 151 km2): seed 1337, 69 prows (23 on a range); seed 4242, 71 (30 on a range).
+  The least drop from the top to anything within 60 blocks of the outer half: median 35 and 38, worst 13 and 19 (between the samples).
+- Good sites on seed 1337: (4447, 556) off a forest cliff over a swamp, (-4135, 1517) off a snowy range, (-2148, 1878) over a frozen sea.
   `visual-examples/cliff-prows.json` (`VOXEL_TIME=147`) films them. Cost: `PERF.md`. Tests: `CliffProwTests`.
 
 **Trailed ranges: great ranges and mountain trails** (`WorldGen/Ranges/Trail*.cs`, `RangeTrail.cs`, `RangeColumns.cs`, tuning
