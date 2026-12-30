@@ -76,8 +76,9 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
             DrawWorkStation(cell, state, now, frustum, viewProj, ref atlasBound);
         _hitPulses.Sweep(now);
 
+        // One whose block is gone may be listed until the server's next snapshot: a lit barrel draws its own contents
         foreach (var (cell, state) in smithing.Barrels.View())
-            if (StationPasses.InView(frustum, cell))
+            if (StationPasses.InView(frustum, cell) && chunks.GetBlockGlobal((int)cell.X, (int)cell.Y, (int)cell.Z) == state.BlockId)
                 stations.Barrels.Draw(cell, state, viewProj, ref atlasBound);
 
         foreach (var (cell, rack) in smithing.Racks.View())

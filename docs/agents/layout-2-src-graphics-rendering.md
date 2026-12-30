@@ -637,7 +637,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         WireCellState.cs       # the state a cell travels with: an untouched pebble pile as the explicit pile the server counts
     Particles/                 # every particle system (debris, bubbles, fire, leaves,
                                #   splashes, dust) and its renderer; the ParticleRing buffer
-      ExplosiveEffects.cs      # World component: a blast's boom, shake, smoke and sparks by its radius, or queued on a server; the sparks off lit fuses
+      ExplosiveEffects.cs      # World component: a blast's boom, shake, smoke and sparks by its radius, or queued on a server; the sparks off lit fuses, the hiss of burning blocks
       AmbientEffects.cs        # World component: the fire cells (campfires, lit kilns, goblin torches), cosmetic
                                #   world effects (steam puffs, lava vents, spring steam, torch flames, bubbles,
                                #   water splashes, blast shake)
@@ -1125,7 +1125,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the player rig and its meshes; the held sprite through HeldItemPose and DrawItemSprite,
                                #   and the assumed blade (SliceTrailSystem.AssumedBlade) while a remote player swings
         CharredStickPass.cs    # the campfires' charred sticks and the pieces a burnt-through one crumbles into
-        BarrelPass.cs          # what stands in an open barrel: its liquids, what soaks in them, the powder's surface
+        BarrelPass.cs          # what stands in an open barrel: its liquids, what soaks in them, the powder's surface and its fuse, burning on a lit one
+        CordSweep.cs           # GL-free: the faces of a square cord swept along a bent line
         DryingRackPass.cs      # what hangs on a drying rack: the pieces, the cheese's rope sling, the crumbs of salt
         SmithingPasses.cs      # the works' draws: a bloomery's charge in the throat, fuel bed, blooms and
                                #   heat glow (BloomeryLayout), the stack and waiting results on a work station (anvil,

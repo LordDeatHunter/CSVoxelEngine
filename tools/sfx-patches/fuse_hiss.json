@@ -1,0 +1,112 @@
+{
+  "name": "fuse_hiss",
+  "seed": 172,
+  "duration": 4000,
+  "layers": [
+    {
+      "id": "hiss",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 3000,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 40,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "spit",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": {
+          "random": {
+            "rate_hz": 3,
+            "depth": 40
+          },
+          "base": 62
+        },
+        "hz": [
+          2500,
+          9000
+        ],
+        "decay_ms": [
+          1,
+          5
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -8,
+      "fx": []
+    },
+    {
+      "id": "flare",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 4,
+              "depth": 700
+            },
+            "base": 2300
+          },
+          "q": 0.9,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 6,
+              "depth": 7
+            },
+            "base": -4
+          }
+        }
+      ]
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.1,
+        "decay_ms": 150,
+        "mix": 0.05,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -26,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

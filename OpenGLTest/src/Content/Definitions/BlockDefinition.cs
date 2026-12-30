@@ -874,9 +874,16 @@ public sealed class BlockDefinition
         /// <summary>The most of it the barrel holds, 1..255; required.</summary>
         public int? Count { get; set; }
 
-        /// <summary>The tile its surface is drawn with, rising to the brim as it fills (a powder); omitted, the item lies on
-        /// the floor.</summary>
+        /// <summary>The tile its surface is drawn with, rising to the brim as it fills (a powder), or the tile of a fuse's
+        /// cord; omitted, the item lies on the floor.</summary>
         public string? Fill { get; set; }
+
+        /// <summary>What a full store of it goes off as, <c>radius</c> and <c>damage</c> only; less of it makes a smaller
+        /// blast. At most one store of a barrel has it.</summary>
+        public ExplosiveDefinition? Explosive { get; set; }
+
+        /// <summary>Makes it the fuse of the explosive store: the seconds each one burns.</summary>
+        public float? Fuse { get; set; }
     }
 
     /// <summary>The <c>barrel.inside</c> object, in 0..16 model units.</summary>

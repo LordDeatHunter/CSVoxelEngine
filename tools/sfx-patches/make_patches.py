@@ -370,6 +370,17 @@ def _(i, k):
     ], seed=171, master=[rev(0.1, 0.05, 150)])
 
 
+@group("fuse_hiss", 1, -26)
+def _(i, k):
+    # A length of fuse burning down: the hiss of the fuse clip going on, spitting unevenly
+    p = patch("", [L("hiss", noise(), None, 0, [hp(3000), {"type": "gain", "db": {"random": {"rate_hz": 40, "depth": 5}, "base": 0}}]),
+                   L("spit", parts("click", {"random": {"rate_hz": 3, "depth": 40}, "base": 62}, (2500, 9000), (1, 5)), None, -8),
+                   L("flare", noise("pink"), None, -8, [bp({"random": {"rate_hz": 4, "depth": 700}, "base": 2300}, 0.9), {"type": "gain", "db": {"random": {"rate_hz": 6, "depth": 7}, "base": -4}}])],
+              seed=172, master=[rev(0.1, 0.05, 150)], duration=4000)
+    p["master"]["loop"] = True
+    return p
+
+
 @group("sizzle", 2, -20)
 def _(i, k):
     # A lit fuse going under: a small plunge, a wet hiss that is gone in half a second, and the last bubbles over it. Lower and

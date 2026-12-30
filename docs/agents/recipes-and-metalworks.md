@@ -1347,7 +1347,7 @@ recipe across all folders.
 
 **Barrel** (`barrel`, five oak planks; `src/Simulation/Barrels/`, declared by the `barrel` object in `content-blocks-items.md`).
 It holds up to its `capacityMl` of liquid by the ml with what soaks in it, or keeps the items of its `stores` dry (10
-`black_powder`; several stores lie side by side).
+`black_powder` and the rope of its fuse; several stores lie side by side).
 - **Contents** are one value, `BarrelContents` (immutable: liquids by the ml, items by kind, the running recipe's progress),
   the same in the placed barrel (`BarrelManager`), on a carried one's `ItemStack`, in the save and on the wire. A liquid
   is a world fluid or a cold molten material (`BarrelLiquid`); a barrel takes only those some barrel recipe names.
@@ -1366,14 +1366,24 @@ It holds up to its `capacityMl` of liquid by the ml with what soaks in it, or ke
   `filledFormOf`): an instance item (`BlockType.KeepsContents`) carrying the contents (`BarrelManager.NotifyBlockRemoved`,
   `DropRemoved` for the paths that roll loot), in creative too. Setting it down places the `barrel` and hands them back
   (`BlockPlacer.TransferPlaced`). An empty barrel is the plain stacking block. The tooltip lists what is in one
-  (`BarrelReadout.Lines`). Lighting the powder is not built: `BarrelContents.CountOf` tells how much of it lies in one.
+  (`BarrelReadout.Lines`).
+- **Powder explodes.** The store with an `explosive` is the charge and the one with a `fuse` its fuse, a second a rope; rope
+  only goes in once there is powder. `BarrelRules.ChargeOf` makes the `ExplosiveProfile`: a full barrel's radius (10) and
+  damage (240) times the share of powder to `BarrelConfig.BlastRadiusPower` and `BlastDamagePower`, so 1 powder is a smaller
+  blast than a stick of dynamite, 2 about the same and 10 far larger. Fire or a blast lights it, breaking it never does; it
+  burns as a `PrimedBlock` (see "Explosions" in `architecture-and-worldgen.md`), which cannot be broken, emptied or picked up,
+  and goes off at once without rope. One lit by a blast takes the short chain fuse.
+- **The fuse is drawn** along `BarrelFuse` (GL-free): out of the powder, over the rim and once around the staves, longer with
+  every rope, swept as a cord by `CordSweep`. On a lit one it burns back from its end, where `PrimedBlock.Spark` is, and the
+  radius of the charge tells how high the powder stands (`BarrelRules.PowderShare`), which is all a client is sent.
 - It ticks with the works (`SmithingStations.Barrels`), saves as `Barrels` in `stations.json` (`BarrelSaveCodec`, which a carried
   one's `ToolData.Barrel` uses too) and rides the `StationState` frame after the work stations (protocol 282). A save's
   `tanning_vat` loads as a barrel (`SaveNames`, `BarrelSaveCodec.FromVat`): its bark is tannin, its batch comes out tanned.
 - `BarrelPass` draws what is in it: the liquid at its height, the made one fading in over the one it soaks in (which is
   stained its color), the soaking things afloat, the powder rising with its count. The look-at bars are `BarrelReadout`.
   The models and tiles are `tools/generate-barrel-art.py`'s.
-- `BarrelTests`, `BarrelWorldTests`, the loopback `BarrelServerTests`, `FluidPipeTests`; `visual-examples/barrel.json`.
+- `BarrelTests`, `BarrelWorldTests`, the loopback `BarrelServerTests`, `FluidPipeTests`; `visual-examples/barrel.json`,
+  `powder-barrel.json`.
 
 **Drying rack** (`branch_drying_rack`, five branches and a rope, capacity 3; `windcedar_drying_rack`, three windcedar planks, capacity
 6; `src/Simulation/Drying/`, declared by the `drying` object in `content-blocks-items.md`; the igloos' `drying_rack` is only a

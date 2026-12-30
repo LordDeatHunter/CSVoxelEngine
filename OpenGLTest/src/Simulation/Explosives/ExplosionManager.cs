@@ -9,14 +9,15 @@ using VoxelEngine.Juice;
 using VoxelEngine.Particles;
 using VoxelEngine.Particles.Crumble;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Barrels;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 
 namespace VoxelEngine.Simulation.Explosives;
 
 /// <summary>
-/// Owns everything with a lit fuse: the primed blocks (<see cref="PrimedBlock"/>, any block with an
-/// <see cref="ExplosiveProfile"/> that fire or a blast reached) and the thrown sticks (<see cref="LitStick"/>). It burns
+/// Owns everything with a lit fuse: the primed blocks (<see cref="PrimedBlock"/>, any block that explodes,
+/// <see cref="ChargeAt"/>, once fire or a blast reached it) and the thrown sticks (<see cref="LitStick"/>). It burns
 /// the fuses down and sets off the blasts, each with its charge's own radius and damage: a <see cref="BlastCrater"/> of
 /// blocks, a shove for everything loose (<see cref="BlastImpulse"/>) and a short fuse for every other explosive in reach,
 /// standing, burning or lying as a drop, so blasts chain. The world hurts and shoves the bodies in reach and shows each
@@ -56,19 +57,33 @@ public sealed class ExplosionManager(Random? random = null)
     /// <summary>Shows the blocks a blast takes falling apart; null (a bare simulation) shows nothing.</summary>
     internal BlockCrumbles? Crumbles { get; set; }
 
+    /// <summary>The barrels, which explode by the powder in them; null (a bare simulation) for none.</summary>
+    internal BarrelManager? Barrels { get; set; }
+
+    /// <summary>What the block <paramref name="blockId"/> in <paramref name="cell"/> goes off as when fire or a blast reaches
+    /// it: its own charge (<see cref="BlockType.Explosive"/>) or that of the powder in a barrel. Null for what never does.</summary>
+    internal ExplosiveProfile? ChargeAt(ushort blockId, Vector3 cell)
+    {
+        var type = BlockType.ById[blockId];
+        return type?.Explosive ?? (type?.Barrel != null ? Barrels?.ChargeAt(cell) : null);
+    }
+
     /// <summary>
     /// Lights the explosive block that stood in <paramref name="cell"/> (the caller has cleared it), which burns
-    /// <paramref name="fuseSeconds"/>, or its charge's own fuse when null. <paramref name="charge"/> is what goes off, the
-    /// block's own (<see cref="BlockType.Explosive"/>) when null; one that is no explosive at all lights nothing.
+    /// <paramref name="fuseSeconds"/>, or its charge's own fuse when null. <paramref name="charge"/> is what goes off, that of
+    /// the block there (<see cref="ChargeAt"/>) when null; one that is no explosive at all lights nothing. A barrel's powder
+    /// and fuse burn with it.
     /// </summary>
     public void Prime(Vector3 cell, ushort blockId, float? fuseSeconds = null, ExplosiveProfile? charge = null,
         PlayerHealth? owner = null)
     {
-        charge ??= BlockType.ById[blockId]?.Explosive;
+        charge ??= ChargeAt(blockId, cell);
         if (charge == null) return;
+        Barrels?.Burn(cell);
         var at = cell + new Vector3(0.5f);
-        _primed.Add(new PrimedBlock(at, blockId, charge, fuseSeconds ?? charge.FuseSeconds, owner));
-        Lit?.Invoke(at, 0);
+        var fuse = fuseSeconds ?? charge.FuseSeconds;
+        _primed.Add(new PrimedBlock(at, blockId, charge, fuse, fuse, owner));
+        if (fuse > 0f) Lit?.Invoke(at, 0);
     }
 
     /// <summary>Takes a stick that just left a hand, already lit.</summary>
@@ -154,11 +169,10 @@ public sealed class ExplosionManager(Random? random = null)
     {
         _blasts.Add(blast);
         var crater = new BlastCrater(blast, chunks, drops, _random);
-        crater.Clear((at, id, charge) =>
+        crater.Clear(ChargeAt, (at, id, charge) =>
         {
-            var chained = new PrimedBlock(at, id, charge, ChainFuse(), blast.Owner);
-            chained.Push(BlastImpulse.At(blast.Center, at, blast.Radius));
-            _primedNext.Add(chained);
+            Barrels?.Burn(at);
+            Chain(blast, at, id, charge);
         });
         LightDrops(blast, chunks, drops);
 
@@ -177,6 +191,15 @@ public sealed class ExplosionManager(Random? random = null)
         crater.Settle(fluids, falling, leaves, leafDecay, Crumbles);
     }
 
+    // An explosive block the blast lit, flung away by it on a short fuse, whatever its own is
+    private void Chain(in Blast blast, Vector3 at, ushort id, ExplosiveProfile charge)
+    {
+        var fuse = ChainFuse();
+        var chained = new PrimedBlock(at, id, charge, fuse, fuse, blast.Owner);
+        chained.Push(BlastImpulse.At(blast.Center, at, blast.Radius));
+        _primedNext.Add(chained);
+    }
+
     // An explosive lying loose and dry in the blast is lit by it, a whole pile as one
     private void LightDrops(in Blast blast, ChunkManager chunks, DropManager drops)
     {
@@ -185,21 +208,19 @@ public sealed class ExplosionManager(Random? random = null)
             var drop = drops.Drops[i];
             if (drop.IsCarried || !Reaches(blast, drop.Position)) continue;
             var item = ItemRegistry.TryGet(drop.BlockId)?.Explosive;
-            var block = BlockType.ById[drop.BlockId]?.Explosive;
+            var block = BlockType.ById[drop.BlockId]?.Explosive ?? BarrelManager.ChargeOf(drop.Instance);
             if (item == null && block == null) continue;
             var (x, y, z) = drop.Position.BlockCell();
             if (BlockType.IsFluid(chunks.GetBlockGlobal(x, y, z))) continue;
+            // A wet block this very blast broke lies in its emptied cell, as wet as it stood
+            if (block != null && BlastCrater.IsSubmerged(chunks, x, y, z)) continue;
 
             drops.Remove(drop);
-            var push = BlastImpulse.At(blast.Center, drop.Position, blast.Radius);
-            if (item != null)
-                _sticksNext.Add(new LitStick(drop.BlockId, item, drop.Position, push, ChainFuse()) { Owner = blast.Owner });
+            // Lifted so that the block it becomes stands where the drop lay, and not in the ground
+            if (block != null) Chain(blast, drop.Position + new Vector3(0f, PrimedBlock.HalfExtent, 0f), drop.BlockId, block);
             else
-            {
-                var primed = new PrimedBlock(drop.Position, drop.BlockId, block!, ChainFuse(), blast.Owner);
-                primed.Push(push);
-                _primedNext.Add(primed);
-            }
+                _sticksNext.Add(new LitStick(drop.BlockId, item!, drop.Position,
+                    BlastImpulse.At(blast.Center, drop.Position, blast.Radius), ChainFuse()) { Owner = blast.Owner });
         }
     }
 

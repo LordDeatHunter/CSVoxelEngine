@@ -912,8 +912,10 @@ public static class NetFraming
     /// running recipe, <see cref="Simulation.Barrels.BarrelManager"/>), and a carried barrel's contents ride in the inventory
     /// snapshot; an older peer would misread every station after them.
     /// 283: TNT is gone and explosives are thrown: <see cref="NetEntityKind.LitStick"/> entries for the sticks burning, and
-    /// <see cref="NetMessage.Blasts"/>, from which a client shows a blast; an older one would read a stick as a mob.</summary>
-    public const int ProtocolVersion = 283;
+    /// <see cref="NetMessage.Blasts"/>, from which a client shows a blast; an older one would read a stick as a mob.
+    /// 284: a <see cref="NetEntityKind.PrimedBlock"/> entry carries the reach of its blast in its yaw field, by which a client
+    /// draws a lit barrel as full as it is; an older server would have every one drawn empty.</summary>
+    public const int ProtocolVersion = 284;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

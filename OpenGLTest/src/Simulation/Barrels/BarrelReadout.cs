@@ -18,7 +18,8 @@ public static class BarrelReadout
             bars.Add(new StationBar($"{liquid.DisplayName} {ml}/{profile.CapacityMl} ml", ml / (float)profile.CapacityMl, StationBarKind.Fuel));
         foreach (var (id, count) in contents.Items)
             if (profile.StoreOf(id) is { } store)
-                bars.Add(new StationBar($"{Inventory.DisplayName(id)} {count}/{store.Cap}", count / (float)store.Cap, StationBarKind.Fuel));
+                bars.Add(new StationBar(store.FuseSeconds > 0f ? $"Fuse {Seconds(count * store.FuseSeconds)}" : $"{Inventory.DisplayName(id)} {count}/{store.Cap}",
+                    count / (float)store.Cap, StationBarKind.Fuel));
         if (BarrelRules.Running(contents) is { } recipe)
             bars.Add(new StationBar(recipe.Working, contents.Progress, StationBarKind.Progress));
         return bars.Count == 0 ? null : bars;
@@ -28,6 +29,7 @@ public static class BarrelReadout
     public static string? Detail(BarrelManager.BarrelState? state)
     {
         if (state is not { Contents: var contents, Profile: { } profile }) return null;
+        if (BarrelRules.ChargeOf(contents, profile) is { FuseSeconds: 0f }) return NoFuse;
         foreach (var (id, count) in contents.Items)
         {
             if (profile.StoreOf(id) != null) continue;
@@ -40,13 +42,21 @@ public static class BarrelReadout
         return null;
     }
 
-    /// <summary>One line per liquid and per item, for the tooltip of a carried barrel.</summary>
-    public static IEnumerable<string> Lines(BarrelContents contents)
+    private const string NoFuse = "No fuse: explodes at once when lit";
+
+    private static string Seconds(float seconds) => $"{seconds:0.#} s";
+
+    /// <summary>One line per liquid and per item and one for the fuse of its powder, for the tooltip of a carried
+    /// <paramref name="barrel"/>.</summary>
+    public static IEnumerable<string> Lines(BarrelContents contents, BarrelProfile barrel)
     {
         foreach (var (liquid, ml) in contents.Liquids) yield return $"{ml} ml {liquid.DisplayName}";
         var running = contents.Progress > 0f ? BarrelRules.Running(contents) : null;
         foreach (var (id, count) in contents.Items)
-            yield return $"{count} {Inventory.DisplayName(id)}"
-                         + (running?.InputId == id ? $", {running.Working.ToLowerInvariant()} {(int)(contents.Progress * 100f)}%" : "");
+            if (barrel.StoreOf(id) is not { FuseSeconds: > 0f })
+                yield return $"{count} {Inventory.DisplayName(id)}"
+                             + (running?.InputId == id ? $", {running.Working.ToLowerInvariant()} {(int)(contents.Progress * 100f)}%" : "");
+        if (BarrelRules.ChargeOf(contents, barrel) is { } charge)
+            yield return charge.FuseSeconds > 0f ? $"Fuse {Seconds(charge.FuseSeconds)}" : NoFuse;
     }
 }

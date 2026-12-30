@@ -3,14 +3,18 @@
   // recipes/barrel soaks in it, or keeps black powder while it is dry (BarrelManager). With anything in it, it comes up as
   // a filled_barrel.
   "name": "Barrel",
-  "description": "Holds water or tannin. Bark turns its water into tannin, and tannin turns salted hides into leather. A dry one keeps black powder. Right-click puts things in, crouch and right-click with an empty hand takes them out.",
+  "description": "Holds water or tannin. Bark turns its water into tannin, and tannin turns salted hides into leather. A dry one keeps black powder, which fire sets off: rope in it is the fuse, a second each. Right-click puts things in, crouch and right-click with an empty hand takes them out.",
   "lore": "Bark is what turns a hide into leather: it gives the water its bite. The way there is raw hide, scraped on a fleshing beam, salted and dried on a rack, and only then into the barrel. Broken off the ground it takes a lid, and everything in it comes along.",
   "model": "block/barrel",
   "hardness": 3,
   "sfx": "hit_wood",
   "barrel": {
     "capacityMl": 1000,
-    "stores": [{ "item": "item/black_powder", "count": 10, "fill": "barrel_powder" }],
+    // Rope in the powder is its fuse, a second each: fire sets it off, and how much powder there is decides how large a blast
+    "stores": [
+      { "item": "item/black_powder", "count": 10, "fill": "barrel_powder", "explosive": { "radius": 10, "damage": 240 } },
+      { "item": "block/rope", "count": 8, "fill": "barrel_fuse", "fuse": 1 }
+    ],
     "inside": { "width": 10.4, "floor": 1, "brim": 14 }
   },
   "castsAO": false,

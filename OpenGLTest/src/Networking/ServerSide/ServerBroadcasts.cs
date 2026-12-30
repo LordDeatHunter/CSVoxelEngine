@@ -234,12 +234,12 @@ internal sealed class ServerBroadcasts
                     : VoxelEngine.UI.InventoryPanel.InventorySaveCodec.ExportInstance(drop.Instance, new List<string>())));
         }
 
-        // The fuse travels in milliseconds in the two int fields, so the client's flash and swell
-        // follow the server's fuse
+        // The fuse travels in milliseconds in the two int fields, so the client's flash and swell follow the server's
+        // fuse, and the reach of the charge in the yaw field, which tells it how full a barrel is
         for (var i = 0; i < primed.Count; i++)
         {
             var block = primed[i];
-            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.PrimedBlock, IdFor(block), block.Position, 0f,
+            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.PrimedBlock, IdFor(block), block.Position, block.Charge.Radius,
                 (int)MathF.Round(block.FuseRemaining * 1000f), (int)MathF.Round(block.FuseDuration * 1000f), block.BlockId,
                 block.Velocity));
         }

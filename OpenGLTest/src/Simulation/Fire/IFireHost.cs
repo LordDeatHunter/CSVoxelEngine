@@ -18,6 +18,9 @@ public interface IFireHost
     /// instead of its loot.</summary>
     void BurnAway(int x, int y, int z, ushort id, byte state, BurnProfile profile);
 
-    /// <summary>Lights the fuse of the primable block at the cell; false when it did not prime.</summary>
+    /// <summary>Whether the block <paramref name="id"/> at the cell goes off when a flame reaches it.</summary>
+    bool Explodes(int x, int y, int z, ushort id);
+
+    /// <summary>Lights the fuse of the block at the cell that <see cref="Explodes"/>; false when it did not prime.</summary>
     bool Prime(int x, int y, int z, ushort id);
 }

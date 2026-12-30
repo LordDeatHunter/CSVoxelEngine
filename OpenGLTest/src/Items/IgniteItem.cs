@@ -148,7 +148,7 @@ public class IgniteItem : Item
             return Target.None;
 
         // A wet fuse never catches: a tool may still wear itself out on it, but a shard is never wasted there
-        if (CanLightExplosives && world.IsExplosive(hitId))
+        if (CanLightExplosives && world.IsExplosive(hx, hy, hz))
             return SpendsItself && world.IsCellSubmerged(hx, hy, hz) ? Target.None : Target.Explosive;
         if (CanLightKiln && world.CanIgniteKiln(hx, hy, hz))
             return Target.Kiln;

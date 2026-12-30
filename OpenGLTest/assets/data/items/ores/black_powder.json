@@ -1,8 +1,9 @@
 {
   // Black powder: saltpeter, sulfur and charcoal stamped together in a stamp mill (recipes/crush/black_powder.json, a
-  // machine-only crush). It fills dynamite (recipes/dynamite.json). The sprite is final art.
+  // machine-only crush). It fills dynamite (recipes/dynamite.json) and explodes in a barrel (blocks/storage/barrel.json).
+  // The sprite is final art.
   "name": "Black Powder",
-  "description": "Saltpeter, sulfur and charcoal stamped together in a stamp mill. It fills dynamite.",
+  "description": "Saltpeter, sulfur and charcoal stamped together in a stamp mill. It fills dynamite, or a dry barrel, which explodes when it is lit.",
   "lore": "Three harmless things, most of it saltpeter, stamped together until none of them is harmless.",
   "texture": "assets/textures/items/ores/black_powder.png"
 }

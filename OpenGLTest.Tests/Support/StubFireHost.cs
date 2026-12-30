@@ -24,6 +24,8 @@ internal sealed class StubFireHost : IFireHost
         Chunks?.ChunkAt(x, y, z)?.SetBlockRaw(x & Chunk.SizeMask, y & Chunk.SizeMask, z & Chunk.SizeMask, 0, 0);
     }
 
+    public bool Explodes(int x, int y, int z, ushort id) => BlockType.ById[id]?.Explosive != null;
+
     public bool Prime(int x, int y, int z, ushort id)
     {
         Primed.Add((x, y, z));

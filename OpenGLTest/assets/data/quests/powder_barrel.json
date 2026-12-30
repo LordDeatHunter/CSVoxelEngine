@@ -1,0 +1,13 @@
+{
+  "title": "The Whole Barrel",
+  "description": "Right-click black powder into a dry barrel, up to ten, then rope: each is a second of fuse, up to eight. Light it with a fire starter and run. Without rope it explodes at once. The more powder, the larger the blast: a full barrel reaches ten blocks, and any explosion sets off the powder barrels and dynamite near it. Breaking one is safe, and it keeps its powder and rope.",
+  "icon": "barrel",
+  "page": "machines",
+  "pos": [13.5, -1.5],
+  "parents": ["dynamite"],
+  "requirements": [
+    { "type": "obtain", "item": "item/black_powder", "count": 10 },
+    { "type": "obtain", "item": "block/rope", "count": 2 },
+    { "type": "place", "block": "block/barrel" }
+  ]
+}

@@ -43,6 +43,17 @@ public static class ExplosionConfig
     public const float StickSettleRate = 16f;
     public const float StickFlashSeconds = 1f;
 
+    /// <summary>A burning block's look: how white it flashes, the blinks a second of a long fuse, how many more come at its
+    /// end and over how many seconds they rush in, and how brightly its spark lights the ground.</summary>
+    public const float PrimedFlash = 0.12f;
+    public const float PrimedBlinksPerSecond = 1.2f;
+    public const float PrimedRushBlinks = 12f;
+    public const float PrimedRushSeconds = 1f;
+    public const float PrimedLight = 0.9f;
+
+    /// <summary>How far the hiss of a burning block is heard, in blocks.</summary>
+    public const float PrimedHissRangeBlocks = 24f;
+
     /// <summary>How fast a client's copy of a stick closes the gap to where the server has it, per second, and the gap past
     /// which it jumps there instead.</summary>
     public const float StickCatchUpRate = 9f;

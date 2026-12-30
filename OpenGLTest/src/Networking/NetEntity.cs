@@ -217,7 +217,8 @@ public enum NetEntityKind : byte
 /// damage it ever took in <see cref="Ammo"/> (a client floats the difference between two snapshots) and its newest push in
 /// <see cref="ItemId"/> (<c>TrainingDummy.NetSway</c>).
 /// A primed block uses <see cref="ItemId"/> (the block that primed), <see cref="Health"/> (the fuse
-/// remaining, in milliseconds) and <see cref="Ammo"/> (the whole fuse, in milliseconds); a lit stick uses
+/// remaining, in milliseconds), <see cref="Ammo"/> (the whole fuse, in milliseconds) and <see cref="Yaw"/> (how far its blast
+/// reaches, by which a client knows how full a barrel is); a lit stick uses
 /// <see cref="ItemId"/>, <see cref="Velocity"/>, <see cref="Health"/> (its fuse, in milliseconds) and <see cref="Ammo"/> (its
 /// thrower's player id, 0 for nobody's, so that player's client takes it for the one it threw); a falling
 /// block uses <see cref="ItemId"/> (the block that toppled). A projectile (a mob's missile, a player's throw, the Skeleton

@@ -23,6 +23,7 @@ OAK = ["#583e27", "#694c30", "#7b5b39", "#8b6840", "#9e794c", "#ac8656"]
 WET = ["#2f2118", "#3d2b1d", "#4c3624", "#5c432c", "#6d5035"]
 IRON = ["#343a45", "#414956", "#505a67", "#606b78", "#737e8b", "#8994a1"]
 POWDER = ["#0c0c10", "#17181d", "#24262d", "#353840", "#4c505b"]
+ROPE = ["#3a2914", "#584022", "#806236", "#b08e54", "#d6b87a", "#ecd6a0"]
 
 # Half the distance between two opposite sides, in model units
 ENDS, BELLY, HOOP, INNER = 6.2, 7.0, 7.3, 5.2
@@ -182,12 +183,24 @@ def write_model(name, comment, content):
     (MODELS / f"{name}.json").write_bytes("\n".join(lines).replace("\n", "\r\n").encode())
 
 
+def fuse(x, y, marks=streaks(31, 18, (1, 2))):
+    """Rope twisted out of three strands, four texels to a cord, side by side all over the tile: the cord of a barrel's fuse
+    wears one of them. Each strand is lit on its upper side and lies in the shade of the next; one of the three is darker,
+    rubbed with powder."""
+    along = (y + x % 4) % 12
+    level = (1, 4, 3, 2)[along % 4]
+    if along // 4 == 1:
+        level -= 1
+    level += (0, 1, 0, -1)[x % 4] + max(0, marks.get((y, x), 0))
+    return ROPE[max(0, min(5, level))]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--preview", type=Path, help="folder for an enlarged sheet of the tiles")
     args = parser.parse_args()
     tiles = [save("barrel_side", side), save("barrel_hoop", hoop), save("barrel_inside", inside), save("barrel_top", rim),
-             save("barrel_boards", boards), save("barrel_powder", powder())]
+             save("barrel_boards", boards), save("barrel_powder", powder()), save("barrel_fuse", fuse)]
     made = "Written by tools/generate-barrel-art.py."
     write_model("barrel", ["An open barrel: three rings of eight staves with a hoop over each step, and a floor of boards inside.", made], model(False))
     write_model("barrel_filled", ["The barrel with its lid nailed on, as it is carried with something in it.", made], model(True))

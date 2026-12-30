@@ -170,7 +170,7 @@ internal sealed class StubItemUseWorld : IItemUseWorld
 
     public bool Submerged { get; set; }
 
-    public bool IsExplosive(ushort id) => false;
+    public bool IsExplosive(int x, int y, int z) => false;
 
     public bool IsCellSubmerged(int x, int y, int z) => Submerged;
 
