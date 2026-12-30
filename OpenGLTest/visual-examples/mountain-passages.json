@@ -1,0 +1,134 @@
+{
+  // Mountain passages (MountainPassages, Dynamic only) on seed 1337: the wide taiga one at (-3308, -1652), the steppe one at
+  // (-5048, 3644), the small forest one at (-3712, -1784) and the frozen one at (-1736, -428), each from the air, from far
+  // off (the far LOD), from the ground, from just inside a mouth and back from the other side; then the map over the last.
+  // From OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/mountain-passages.json.
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-3272.3, 65.6, -1732.5], "yaw": 113, "pitch": -23 },
+    { "op": "wait", "seconds": 26 },
+    { "op": "teleport", "pos": [-3272.3, 65.6, -1732.5], "yaw": 113, "pitch": -23 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "taiga_aerial", "hideHud": true },
+
+    { "op": "teleport", "pos": [-3201.0, 91.9, -1993.5], "yaw": 107, "pitch": -11 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-3201.0, 91.9, -1993.5], "yaw": 107, "pitch": -11 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "taiga_far", "hideHud": true },
+
+    { "op": "teleport", "pos": [-3304.0, 20.5, -1702.2], "yaw": 89, "pitch": 8 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [-3304.0, 20.5, -1702.2], "yaw": 89, "pitch": 8 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "taiga_ground", "hideHud": true },
+
+    { "op": "teleport", "pos": [-3301.5, 22.9, -1673.1], "yaw": 107, "pitch": 0 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [-3301.5, 22.9, -1673.1], "yaw": 107, "pitch": 0 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "taiga_inside", "hideHud": true },
+
+    { "op": "teleport", "pos": [-3314.2, 25.2, -1616.5], "yaw": -76, "pitch": 3 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [-3314.2, 25.2, -1616.5], "yaw": -76, "pitch": 3 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "taiga_backout", "hideHud": true },
+
+    { "op": "teleport", "pos": [-4978.7, 64.1, 3585.9], "yaw": 141, "pitch": -23 },
+    { "op": "wait", "seconds": 26 },
+    { "op": "teleport", "pos": [-4978.7, 64.1, 3585.9], "yaw": 141, "pitch": -23 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "steppe_aerial", "hideHud": true },
+
+    { "op": "teleport", "pos": [-4802.4, 92.0, 3380.7], "yaw": 133, "pitch": -11 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-4802.4, 92.0, 3380.7], "yaw": 133, "pitch": -11 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "steppe_far", "hideHud": true },
+
+    { "op": "teleport", "pos": [-5020.3, 20.6, 3599.7], "yaw": 119, "pitch": 10 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [-5020.3, 20.6, 3599.7], "yaw": 119, "pitch": 10 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "steppe_ground", "hideHud": true },
+
+    { "op": "teleport", "pos": [-5032.7, 24.1, 3625.4], "yaw": 129, "pitch": 3 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [-5032.7, 24.1, 3625.4], "yaw": 129, "pitch": 3 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "steppe_inside", "hideHud": true },
+
+    { "op": "teleport", "pos": [-5063.9, 29.3, 3669.5], "yaw": -55, "pitch": 0 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [-5063.9, 29.3, 3669.5], "yaw": -55, "pitch": 0 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "steppe_backout", "hideHud": true },
+
+    { "op": "teleport", "pos": [-3744.5, 73.4, -1843.8], "yaw": 60, "pitch": -21 },
+    { "op": "wait", "seconds": 26 },
+    { "op": "teleport", "pos": [-3744.5, 73.4, -1843.8], "yaw": 60, "pitch": -21 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "forest_aerial", "hideHud": true },
+
+    { "op": "teleport", "pos": [-3935.0, 113.3, -2036.1], "yaw": 49, "pitch": -12 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-3935.0, 113.3, -2036.1], "yaw": 49, "pitch": -12 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "forest_far", "hideHud": true },
+
+    { "op": "teleport", "pos": [-3741.6, 41.9, -1807.9], "yaw": 41, "pitch": 3 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [-3741.6, 41.9, -1807.9], "yaw": 41, "pitch": 3 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "forest_ground", "hideHud": true },
+
+    { "op": "teleport", "pos": [-3712.9, 45.6, -1783.0], "yaw": 37, "pitch": 1 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [-3712.9, 45.6, -1783.0], "yaw": 37, "pitch": 1 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "forest_inside", "hideHud": true },
+
+    { "op": "teleport", "pos": [-3675.5, 48.5, -1758.9], "yaw": -148, "pitch": -5 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [-3675.5, 48.5, -1758.9], "yaw": -148, "pitch": -5 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "forest_backout", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1788.9, 63.6, -466.4], "yaw": 32, "pitch": -21 },
+    { "op": "wait", "seconds": 26 },
+    { "op": "teleport", "pos": [-1788.9, 63.6, -466.4], "yaw": 32, "pitch": -21 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "frozen_aerial", "hideHud": true },
+
+    { "op": "teleport", "pos": [-2048.5, 90.1, -542.7], "yaw": 20, "pitch": -11 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-2048.5, 90.1, -542.7], "yaw": 20, "pitch": -11 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "frozen_far", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1774.8, 18.7, -437.6], "yaw": 16, "pitch": 3 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [-1774.8, 18.7, -437.6], "yaw": 16, "pitch": 3 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "frozen_ground", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1732.9, 19.8, -423.4], "yaw": 5, "pitch": -3 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [-1732.9, 19.8, -423.4], "yaw": 5, "pitch": -3 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "frozen_inside", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1664.0, 20.6, -420.1], "yaw": 180, "pitch": 3 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [-1664.0, 20.6, -420.1], "yaw": 180, "pitch": 3 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "frozen_backout", "hideHud": true },
+
+    { "op": "map", "action": "open" },
+    { "op": "map", "action": "zoom", "factor": 3.0 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "map" }
+  ]
+}
