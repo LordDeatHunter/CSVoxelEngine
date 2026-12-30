@@ -1,10 +1,13 @@
 using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using VoxelEngine.Config;
 using VoxelEngine.Data;
 using VoxelEngine.Effects.Flora;
 using VoxelEngine.Rendering;
+using VoxelEngine.Rendering.Geometry;
 
 namespace VoxelEngine.Chunks.Meshing;
 
@@ -28,8 +31,6 @@ public readonly struct ChunkOccupancy
     internal const float Origin = -4f;
 
     private const int RestPart = FaceBucketEnds.Count;
-    private const int IndicesPerQuad = 6;
-
     // How far a box is grown for the float steps between here and the shader's own cut of the bounds, in blocks
     private const float Slack = 1f / 256f;
 
@@ -58,37 +59,39 @@ public readonly struct ChunkOccupancy
     internal static Vector3 Corner(uint packed) =>
         new Vector3(packed & 255, packed >> 8 & 255, packed >> 16 & 255) * Unit + new Vector3(Origin);
 
-    /// <summary>The occupancy of the camera range, the first <paramref name="cameraCount"/> of
-    /// <paramref name="indices"/>, whose solid part's buckets end at <paramref name="solidEnds"/>.</summary>
-    internal static ChunkOccupancy Of(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint> indices, int cameraCount,
-        in FaceBucketEnds solidEnds)
+    /// <summary>The occupancy of the camera range, the first <paramref name="cameraCount"/> indices of a mesh of
+    /// <paramref name="vertices"/> (indexed by the <see cref="QuadIndices"/> pattern, so a quad is its own four
+    /// vertices), whose solid part's buckets end at <paramref name="solidEnds"/>.</summary>
+    internal static ChunkOccupancy Of(ReadOnlySpan<Vertex> vertices, int cameraCount, in FaceBucketEnds solidEnds)
     {
         if (cameraCount == 0) return default;
 
-        var low = new Vector3(float.MaxValue);
-        var high = new Vector3(float.MinValue);
-        for (var i = 0; i < cameraCount; i += IndicesPerQuad)
+        var quads = MemoryMarshal.Cast<Vertex, Quad>(vertices)[..(cameraCount / QuadIndices.IndicesPerQuad)];
+        var low = Vector128.Create(float.MaxValue);
+        var high = Vector128.Create(float.MinValue);
+        foreach (ref readonly var quad in quads)
         {
-            QuadBox(vertices, indices.Slice(i, IndicesPerQuad), out var a, out var b);
-            low = Vector3.Min(low, a);
-            high = Vector3.Max(high, b);
+            QuadBox(in quad, out var a, out var b);
+            low = Vector128.MinNative(low, a);
+            high = Vector128.MaxNative(high, b);
         }
 
-        var packedMin = Pack(low, up: false);
-        var packedMax = Pack(high, up: true);
+        var packedMin = Pack(low.AsVector3(), up: false);
+        var packedMax = Pack(high.AsVector3(), up: true);
         var min = Corner(packedMin);
-        var perBlock = new Vector3(Grid) / (Corner(packedMax) - min);
+        var origin = min.AsVector128();
+        var perBlock = (new Vector3(Grid) / (Corner(packedMax) - min)).AsVector128();
 
         var masks = new Masks();
         var start = 0;
         for (var part = 0; part <= RestPart; part++)
         {
-            var end = part < RestPart ? solidEnds[part] : cameraCount;
+            var end = part < RestPart ? solidEnds[part] / QuadIndices.IndicesPerQuad : quads.Length;
             var mask = 0ul;
-            for (var i = start; i < end; i += IndicesPerQuad)
+            for (var q = start; q < end; q++)
             {
-                QuadBox(vertices, indices.Slice(i, IndicesPerQuad), out var a, out var b);
-                mask |= Boxes((a - min) * perBlock, (b - min) * perBlock);
+                QuadBox(in quads[q], out var a, out var b);
+                mask |= Boxes((a - origin) * perBlock, (b - origin) * perBlock);
             }
 
             masks[part] = mask;
@@ -113,34 +116,83 @@ public readonly struct ChunkOccupancy
         return first + count > start ? mask | _masks[RestPart] : mask;
     }
 
-    // The box a quad can be drawn in, the wind's reach and a passing body's push included
-    private static void QuadBox(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint> quad, out Vector3 min, out Vector3 max)
+    [InlineArray(QuadIndices.VerticesPerQuad)]
+    private struct Quad
     {
-        min = new Vector3(float.MaxValue);
-        max = new Vector3(float.MinValue);
-        foreach (var index in quad)
+        private Vertex _vertex;
+    }
+
+    // The box a quad can be drawn in, the wind's reach and a passing body's push included
+    private static void QuadBox(in Quad quad, out Vector128<float> min, out Vector128<float> max)
+    {
+        var sways = quad[0].IsSwaying;
+        if (sways && (quad[0].IsRooted || quad[1].IsRooted || quad[2].IsRooted || quad[3].IsRooted)
+            || quad[1].IsSwaying != sways || quad[2].IsSwaying != sways || quad[3].IsSwaying != sways)
         {
-            ref readonly var vertex = ref vertices[(int)index];
+            PushedBox(in quad, out min, out max);
+            return;
+        }
+
+        // Every vertex reaches equally far, so the corners' own box grown by it is the box of the grown corners
+        var (a, b, c, d) = (Position(in quad[0]), Position(in quad[1]), Position(in quad[2]), Position(in quad[3]));
+        var reach = Vector128.Create(sways ? ShadowCasterCull.SwayReachBlocks + Slack : Slack);
+        min = Vector128.MinNative(Vector128.MinNative(a, b), Vector128.MinNative(c, d)) - reach;
+        max = Vector128.MaxNative(Vector128.MaxNative(a, b), Vector128.MaxNative(c, d)) + reach;
+    }
+
+    // The box of a quad whose corners move differently far
+    private static void PushedBox(in Quad quad, out Vector128<float> min, out Vector128<float> max)
+    {
+        var low = new Vector3(float.MaxValue);
+        var high = new Vector3(float.MinValue);
+        foreach (ref readonly var vertex in quad)
+        {
             var reach = new Vector3(vertex.IsSwaying ? ShadowCasterCull.SwayReachBlocks + Slack : Slack);
             var (pushedLow, pushedHigh) = FloraPush.ReachOf(vertex);
-            min = Vector3.Min(min, vertex.Position - reach + pushedLow);
-            max = Vector3.Max(max, vertex.Position + reach + pushedHigh);
+            low = Vector3.Min(low, vertex.Position - reach + pushedLow);
+            high = Vector3.Max(high, vertex.Position + reach + pushedHigh);
         }
+        min = low.AsVector128();
+        max = high.AsVector128();
     }
+
+    // Four floats at once are a vertex's position and its color, which must not reach the arithmetic (it may read as
+    // a denormal, which is slow)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static Vector128<float> Position(in Vertex vertex) =>
+        Vector128.LoadUnsafe(ref Unsafe.As<Vertex, float>(ref Unsafe.AsRef(in vertex))).WithElement(3, 0f);
 
     // The grid boxes from a to b, both in boxes from the bounds' low corner
-    private static ulong Boxes(Vector3 a, Vector3 b)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ulong Boxes(Vector128<float> a, Vector128<float> b)
     {
-        int x0 = Slot(a.X), x1 = Slot(b.X), y0 = Slot(a.Y), y1 = Slot(b.Y), z0 = Slot(a.Z), z1 = Slot(b.Z);
-        var mask = 0ul;
-        for (var x = x0; x <= x1; x++)
-        for (var y = y0; y <= y1; y++)
-        for (var z = z0; z <= z1; z++)
-            mask |= 1ul << (x * Grid + y) * Grid + z;
-        return mask;
+        var from = Slots(a);
+        var to = Slots(b);
+        return Runs[from[0] * Grid + to[0]].X & Runs[from[1] * Grid + to[1]].Y & Runs[from[2] * Grid + to[2]].Z;
     }
 
-    private static int Slot(float at) => Math.Clamp((int)MathF.Floor(at), 0, Grid - 1);
+    private static Vector128<int> Slots(Vector128<float> at) => Vector128.Min(Vector128.Max(
+        Vector128.ConvertToInt32Native(Vector128.Floor(at)), Vector128<int>.Zero), Vector128.Create(Grid - 1));
+
+    // Per run of boxes along an axis (from * Grid + to), every box of the grid inside it, for each axis
+    private static readonly (ulong X, ulong Y, ulong Z)[] Runs = BuildRuns();
+
+    private static (ulong X, ulong Y, ulong Z)[] BuildRuns()
+    {
+        var runs = new (ulong X, ulong Y, ulong Z)[Grid * Grid];
+        for (var box = 0; box < Grid * Grid * Grid; box++)
+        for (var from = 0; from < Grid; from++)
+        for (var to = from; to < Grid; to++)
+        {
+            ref var run = ref runs[from * Grid + to];
+            if (Within(box / (Grid * Grid))) run.X |= 1ul << box;
+            if (Within(box / Grid % Grid)) run.Y |= 1ul << box;
+            if (Within(box % Grid)) run.Z |= 1ul << box;
+
+            bool Within(int at) => at >= from && at <= to;
+        }
+        return runs;
+    }
 
     // Rounded outward, so the bounds hold every point of the box they came from
     private static uint Pack(Vector3 corner, bool up)
