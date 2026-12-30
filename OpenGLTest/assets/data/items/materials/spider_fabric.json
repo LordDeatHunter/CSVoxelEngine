@@ -1,0 +1,7 @@
+{
+  // Silk cloth woven from spider yarn on a loom (recipes/weave/spider_yarn.json); it counts as fabric (tags/fabric.json).
+  "name": "Spider Fabric",
+  "description": "Smooth, tough cloth woven from spider silk. It does for any work that takes fabric.",
+  "texture": "assets/textures/items/materials/spider_fabric.png",
+  "insertSfx": "insert_soft"
+}

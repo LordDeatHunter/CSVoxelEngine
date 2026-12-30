@@ -140,8 +140,10 @@ is one path for all: each station's manager only lists what it gives up (`TakeIn
 `StationTakeOutTests`, `visual-examples/station-takeout.json`.
 
 **Spinning and weaving.** Cotton becomes cloth on two one-block wooden stations, each made at a workbench from oak planks, a
-`wooden_gear` and a shaft or two: the `spinning_wheel` spins two cotton, cloud wool or spider silk into a `yarn` in two turns
-(`recipes/spin/<input>.json`), the `loom` weaves four yarn into a `fabric` in four (`recipes/weave/<input>.json`); both folders
+`wooden_gear` and a shaft or two: the `spinning_wheel` spins two cotton or cloud wool into a `yarn` in two turns
+(`recipes/spin/<input>.json`), the `loom` weaves four yarn into a `fabric` in four (`recipes/weave/<input>.json`). Silk keeps to itself: two `spider_silk`
+make a `spider_yarn`, one rare `royal_silk` two `royal_yarn` (four turns), and four of either their own `spider_fabric` or
+`royal_fabric` (six turns). Both folders
 share the quern's schema with an `inputCount` and a required `turns`. They are the quern's own registry under another kind
 (`handStation` on the block, `BlockType.HandStation`, `HandStationKind`; `QuernManager`), so a right-click, a shaft's end, the
 pipes, the save, the wire (version 244: a quern's row carries its kind, how many of its input it holds and the turns done) and
@@ -149,12 +151,16 @@ the draw (`PowerConfig.QuernDraw`) are one code path. What differs: a click puts
 counts only once all of them are in, and nothing is rolled: the last turn throws the product out. Pipes work their Fiber
 and Output ports ("Item pipes and the wrench" below), so chest, pipe, wheel, pipe, loom, pipe, chest with a spinning shaft
 against both stations makes cloth by itself. Broken, a station drops what it
-holds. The material and the progress show on the model through parts that grow ("Machine motion" in `animation.md`). Both are
+holds. The material and the progress show on the model through parts that grow ("Machine motion" in `animation.md`). A recipe's
+optional `model` (`block/spinning_wheel_spider_silk`) brings its own look: only the model's `load` and `unit` parts are drawn, in
+place of the station's parts of the same name (`CrushRecipe.BakedModel`, `PowerPartPasses`), so a new fiber is a recipe, a model
+with the wheel as its `parent` and a tile. Without one the station shows its own cotton and yarn. Both are
 plain early stations, not steps of the machine ladder, and nothing on the way to them takes yarn or fabric
-(`ProgressionReachabilityTests`). Yarn stands in for spider silk through the `thread` tag (the bow, the fishing rod, rope, the
-grippy gloves); it binds the straw mat, and fabric goes into the low table, the sky quilt, the windmill's sails and
+(`ProgressionReachabilityTests`). Every yarn stands in for spider silk through the `thread` tag (the bow, the fishing rod, rope, the
+grippy gloves). Recipes take the tags `yarn` and `fabric`, never one kind, unless they mean the silk; the royal ones are listed last, so
+a craft spends them last. Yarn binds the straw mat, and fabric goes into the low table, the sky quilt, the windmill's sails and
 `bandage_from_fabric` (five from one, against four by hand from the cotton in it and six from a cutter).
-`SpinningAndWeavingTests`; `visual-examples/cotton-yarn.json`.
+`SpinningAndWeavingTests`; `visual-examples/cotton-yarn.json`, `silk-textiles.json` (every fiber and yarn on its station).
 
 **A campfire's sticks** (`CampfireManager`, tuning `CampfireConfig`): the top stick of a lit pile burns for `BurnSeconds`,
 charring from bark to black as it goes. Burnt through, it leaves the cell at once and crumbles for `CrumbleSeconds`; its ash

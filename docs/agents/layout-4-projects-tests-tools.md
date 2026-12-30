@@ -300,6 +300,7 @@ tools/                                # asset generators: models, animation clip
   player_shoe_kit.py                  # the shoes' and socks' lofts, texel painting by position, texture packing, .bbmodel writing and fit
                                       #   check; writes nothing
   generate-trinket-art.py             # placeholder sprites of the least-used-material trinkets, weapons, quill arrow (and its model's skin) and quill; USER_TODO.md
+  generate-silk-textiles.py           # the silk yarns and fabrics, and the fiber, warp and cloth tiles of silk and cloud wool on the wheel and the loom
   generate-spring-boots-art.py        # placeholder spring boots art: the items/armor/spring_boots.png icon and the worn model
   generate-workbench-upgrade-art.py   # the King's Jaw icon, the workbench_saw, workbench_wirecutter and workbench_side_jaw models (the plain bench
                                       #   halves plus elements) and their five workbench_* tiles; USER_TODO.md

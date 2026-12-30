@@ -1,7 +1,8 @@
 {
-  // Spider silk doubled up into yarn, for the loom
+  // Spider silk doubled up into a yarn of its own, for the loom
   "input": "item/spider_silk",
   "inputCount": 2,
   "turns": 2,
-  "result": "item/yarn"
+  "result": "item/spider_yarn",
+  "model": "block/spinning_wheel_spider_silk"
 }

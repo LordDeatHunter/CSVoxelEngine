@@ -1,0 +1,8 @@
+{
+  // Royal silk is rare and runs long: one skein draws out into two spools, but slowly
+  "input": "item/royal_silk",
+  "turns": 4,
+  "result": "item/royal_yarn",
+  "count": 2,
+  "model": "block/spinning_wheel_royal_silk"
+}

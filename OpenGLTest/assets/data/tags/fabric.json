@@ -1,0 +1,4 @@
+{
+  // Every cloth a loom makes (recipes/weave), the plain one first and the rare one last: a craft spends them in this order.
+  "items": ["item/fabric", "item/spider_fabric", "item/royal_fabric"]
+}

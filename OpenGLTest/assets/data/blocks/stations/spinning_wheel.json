@@ -2,10 +2,10 @@
   // A spinning wheel: spins fiber into yarn (recipes/spin), a hand-turned station that works by the quern's rules
   // (QuernManager). It is set down with its front to the player, and a shaft's end against any side drives it; its own axle
   // comes out at the back. The lint on the distaff and the yarn on the spindle are parts of the model that grow with what it
-  // holds and has done. Lint and yarn placeholder tiles (USER_TODO.md).
+  // holds and has done; a recipe may bring its own (its "model"). Lint and yarn placeholder tiles (USER_TODO.md).
   "name": "Spinning Wheel",
-  "description": "Right-click with cotton to put it on, then right-click to turn the wheel and spin it into yarn. Crouch and right-click to take the cotton back.",
-  "lore": "Two bolls to a ball of yarn, two turns of the wheel to spin it. Cloud wool and spider silk spin just as well. A spinning shaft against it turns it for you, and an item pipe keeps it fed.",
+  "description": "Right-click with cotton, cloud wool or silk to put it on, then right-click to turn the wheel and spin it into yarn. Crouch and right-click to take the fiber back.",
+  "lore": "Two bolls to a ball of yarn, two turns of the wheel to spin it. Cloud wool spins just as well, and silk makes a yarn of its own. A spinning shaft against it turns it for you, and an item pipe keeps it fed.",
   "model": "block/spinning_wheel",
   "facing": "horizontal",
   "facingFromLook": true,

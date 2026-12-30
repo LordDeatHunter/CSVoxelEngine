@@ -1,0 +1,8 @@
+{
+  // Silk thread on a wooden spool, spun from spider silk on a spinning wheel (recipes/spin/spider_silk.json); it counts as yarn
+  // (tags/yarn.json) and as thread (tags/thread.json), and a loom weaves it into spider fabric.
+  "name": "Spider Yarn",
+  "description": "Strings and binds wherever yarn does, and weaves into spider fabric on a loom.",
+  "texture": "assets/textures/items/materials/spider_yarn.png",
+  "insertSfx": "insert_soft"
+}

@@ -1,0 +1,5 @@
+{
+  // A loom strung with royal yarn (recipes/weave/royal_yarn.json "model"): only its warp and cloth are drawn from here
+  "parent": "block/loom",
+  "textures": { "warp": "royal_yarn_warp", "cloth": "royal_cloth" }
+}

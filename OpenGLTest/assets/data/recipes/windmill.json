@@ -9,7 +9,7 @@
     { "item": "block/shaft", "count": 2 },
     { "item": "block/oak_planks", "count": 24 },
     { "item": "item/bronze_plate", "count": 10 },
-    { "item": "item/fabric", "count": 4 },
+    { "tag": "fabric", "count": 4 },
     { "item": "item/lead_plate", "count": 4 }
   ]
 }

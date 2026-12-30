@@ -1,0 +1,5 @@
+{
+  // Royal silk hangs from the distaff as spider silk does (recipes/spin/royal_silk.json "model")
+  "parent": "block/spinning_wheel_spider_silk",
+  "textures": { "lint": "royal_lint", "tie": "royal_yarn_warp", "yarn": "royal_yarn_warp" }
+}

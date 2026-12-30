@@ -1,0 +1,8 @@
+{
+  // Woven as plain yarn is
+  "input": "item/spider_yarn",
+  "inputCount": 4,
+  "turns": 4,
+  "result": "item/spider_fabric",
+  "model": "block/loom_spider_yarn"
+}

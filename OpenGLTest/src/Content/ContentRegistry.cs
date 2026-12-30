@@ -471,6 +471,8 @@ public static class ContentRegistry
             }
         }
 
+        ModelBakeSteps.BakeRecipeModels();
+
         // A molten pool is drawn as one tinted atlas tile, so its slice resolves with the blocks'.
         foreach (var material in MoltenMaterialsList)
         {

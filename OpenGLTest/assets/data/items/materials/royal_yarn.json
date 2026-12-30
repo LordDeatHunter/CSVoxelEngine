@@ -1,0 +1,9 @@
+{
+  // Silk thread on a wooden spool, spun from the broodmother's royal silk on a spinning wheel (recipes/spin/royal_silk.json); it counts as yarn
+  // (tags/yarn.json) and as thread (tags/thread.json), and a loom weaves it into royal fabric.
+  "name": "Royal Yarn",
+  "description": "Strings and binds wherever yarn does, and weaves into royal fabric on a loom.",
+  "texture": "assets/textures/items/materials/royal_yarn.png",
+  "insertSfx": "insert_soft",
+  "rarity": "uncommon"
+}

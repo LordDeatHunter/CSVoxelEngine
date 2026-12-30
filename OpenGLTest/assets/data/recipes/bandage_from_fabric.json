@@ -3,6 +3,6 @@
   "result": "item/bandage",
   "count": 5,
   "ingredients": [
-    { "item": "item/fabric", "count": 1 }
+    { "tag": "fabric", "count": 1 }
   ]
 }

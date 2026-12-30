@@ -1,0 +1,5 @@
+{
+  // A loom strung with spider yarn (recipes/weave/spider_yarn.json "model"): only its warp and cloth are drawn from here
+  "parent": "block/loom",
+  "textures": { "warp": "spider_yarn_warp", "cloth": "spider_cloth" }
+}

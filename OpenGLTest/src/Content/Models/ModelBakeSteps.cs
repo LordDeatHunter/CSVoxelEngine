@@ -20,6 +20,28 @@ internal static class ModelBakeSteps
     private static readonly string[] ParentTextureVariables =
         ["all", "end", "side", "top", "bottom", "north", "south", "west", "east", "up", "down"];
 
+    /// <summary>Bakes the models the spin and weave recipes name for what the station shows of them
+    /// (<see cref="Recipes.CrushRecipe.Model"/>). One without a part that shows a load would draw nothing, so it is refused.</summary>
+    internal static void BakeRecipeModels()
+    {
+        foreach (var recipe in ContentRegistry.SpinRecipes.Concat(ContentRegistry.WeaveRecipes))
+        {
+            if (recipe.Model is not { } model) continue;
+            try
+            {
+                recipe.BakedModel = ModelBaker.Bake(model);
+            }
+            catch (Exception e) when (e is not InvalidOperationException)
+            {
+                throw new InvalidOperationException(
+                    $"Failed to bake the model of recipe '{recipe.Name}' ('{model.Source}'): {e.Message}", e);
+            }
+            if (!Array.Exists(recipe.BakedModel.Parts, p => p.ShowsLoad))
+                throw new InvalidOperationException(
+                    $"Recipe '{recipe.Name}' names model '{model.Source}', which has no part driven by \"load\" or \"unit\".");
+        }
+    }
+
     /// <summary>
     /// Turns each validated <c>biomeTint</c> into the block's <see cref="BiomeTintFaces"/>. The
     /// tint rides the plain cube-face emitters only, so the block must bake greedy and be opaque

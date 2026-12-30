@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using VoxelEngine.Content.Models;
 
 namespace VoxelEngine.Content.Recipes;
 
@@ -12,7 +13,8 @@ public sealed class CrushRecipe
 {
     public CrushRecipe(string name, ushort inputId, ushort resultId, int resultCount,
         IReadOnlyList<(ushort Id, int Count)>? byproducts = null, string? sfx = null,
-        IReadOnlyList<(ushort Id, int Count)>? ingredients = null, bool machineOnly = false, int turns = 0)
+        IReadOnlyList<(ushort Id, int Count)>? ingredients = null, bool machineOnly = false, int turns = 0,
+        BlockModel? model = null)
     {
         Sfx = sfx;
         Name = name;
@@ -23,6 +25,7 @@ public sealed class CrushRecipe
         Ingredients = ingredients ?? [(inputId, 1)];
         MachineOnly = machineOnly;
         Turns = turns;
+        Model = model;
     }
 
     /// <summary>Everything one unit takes, each with its count; the first is <see cref="InputId"/>. One entry of one for
@@ -35,6 +38,13 @@ public sealed class CrushRecipe
     /// <summary>How many whole turns of a spinning wheel or a loom one unit takes; 0 for every other recipe (a quern's
     /// turn crushes by a roll instead).</summary>
     public int Turns { get; }
+
+    /// <summary>The model that shows this recipe's material on its spinning wheel or loom, or null for the station's own.</summary>
+    internal BlockModel? Model { get; }
+
+    /// <summary><see cref="Model"/> baked (<see cref="ContentRegistry.BakeModels"/>): only the parts that show a load
+    /// (<see cref="ModelPart.ShowsLoad"/>) are drawn, in place of the station's parts of the same name.</summary>
+    internal BakedModel? BakedModel { get; set; }
 
     /// <summary>Further ids one crush throws out beside the result, each with its count; empty for most.</summary>
     public IReadOnlyList<(ushort Id, int Count)> Byproducts { get; }

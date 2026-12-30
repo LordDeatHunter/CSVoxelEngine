@@ -1,4 +1,4 @@
 {
-  // What a recipe strings or stitches with: spider silk, or yarn off a spinning wheel (recipes/spin).
-  "items": ["item/spider_silk", "item/yarn"]
+  // What a recipe strings or stitches with: spider silk, or any yarn off a spinning wheel (tags/yarn.json), the rare one last.
+  "items": ["item/spider_silk", "item/yarn", "item/spider_yarn", "item/royal_yarn"]
 }

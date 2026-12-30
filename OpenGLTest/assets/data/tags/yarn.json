@@ -1,0 +1,4 @@
+{
+  // Every yarn a spinning wheel makes (recipes/spin), the plain one first and the rare one last: a craft spends them in this order.
+  "items": ["item/yarn", "item/spider_yarn", "item/royal_yarn"]
+}

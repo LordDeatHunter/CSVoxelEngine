@@ -1,0 +1,8 @@
+{
+  // Silk cloth woven from royal yarn on a loom (recipes/weave/royal_yarn.json); it counts as fabric (tags/fabric.json).
+  "name": "Royal Fabric",
+  "description": "Heavy, shining cloth woven from a broodmother's silk. It does for any work that takes fabric.",
+  "texture": "assets/textures/items/materials/royal_fabric.png",
+  "insertSfx": "insert_soft",
+  "rarity": "uncommon"
+}

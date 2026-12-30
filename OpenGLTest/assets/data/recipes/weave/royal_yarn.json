@@ -1,0 +1,8 @@
+{
+  // The finest thread takes the most passes of the shuttle
+  "input": "item/royal_yarn",
+  "inputCount": 4,
+  "turns": 6,
+  "result": "item/royal_fabric",
+  "model": "block/loom_royal_yarn"
+}

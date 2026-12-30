@@ -1,0 +1,69 @@
+{
+  // Cloud wool on a spinning wheel's distaff (recipes/spin/cloud_wool.json "model"): a fat bank of puffs. Only the parts
+  // that show the load are drawn from here, on the wheel's own housing.
+  "parent": "block/spinning_wheel",
+  "textures": { "lint": "cloud_lint" },
+  "elements": [
+    {
+      "from": [1, 8.25, 2.25], "to": [5, 11.5, 6.25],
+      "part": "lint",
+      "faces": {
+        "north": { "texture": "#lint" },
+        "south": { "texture": "#lint" },
+        "west": { "texture": "#lint" },
+        "east": { "texture": "#lint" },
+        "up": { "texture": "#lint" },
+        "down": { "texture": "#lint" }
+      }
+    },
+    {
+      "from": [1.5, 7.25, 2.75], "to": [4.5, 13.75, 5.75],
+      "rotation": { "origin": [3, 10, 4.25], "axis": "y", "angle": 45 },
+      "part": "lint",
+      "faces": {
+        "north": { "texture": "#lint" },
+        "south": { "texture": "#lint" },
+        "west": { "texture": "#lint" },
+        "east": { "texture": "#lint" },
+        "up": { "texture": "#lint" },
+        "down": { "texture": "#lint" }
+      }
+    },
+    {
+      "from": [0.5, 9.25, 3], "to": [3.25, 12.5, 5.25],
+      "part": "lint",
+      "faces": {
+        "north": { "texture": "#lint" },
+        "south": { "texture": "#lint" },
+        "west": { "texture": "#lint" },
+        "east": { "texture": "#lint" },
+        "up": { "texture": "#lint" },
+        "down": { "texture": "#lint" }
+      }
+    },
+    {
+      "from": [2.5, 7.5, 1.75], "to": [5.5, 10.25, 4.5],
+      "part": "lint",
+      "faces": {
+        "north": { "texture": "#lint" },
+        "south": { "texture": "#lint" },
+        "west": { "texture": "#lint" },
+        "east": { "texture": "#lint" },
+        "up": { "texture": "#lint" },
+        "down": { "texture": "#lint" }
+      }
+    },
+    {
+      "from": [11.5, 6, 3.5], "to": [13.5, 8, 5.5],
+      "part": "yarn",
+      "faces": {
+        "north": { "texture": "#yarn" },
+        "south": { "texture": "#yarn" },
+        "west": { "texture": "#yarn" },
+        "east": { "texture": "#yarn" },
+        "up": { "texture": "#yarn" },
+        "down": { "texture": "#yarn" }
+      }
+    }
+  ]
+}

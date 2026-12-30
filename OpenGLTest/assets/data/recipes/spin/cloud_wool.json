@@ -3,5 +3,6 @@
   "input": "item/cloud_wool",
   "inputCount": 2,
   "turns": 2,
-  "result": "item/yarn"
+  "result": "item/yarn",
+  "model": "block/spinning_wheel_cloud_wool"
 }

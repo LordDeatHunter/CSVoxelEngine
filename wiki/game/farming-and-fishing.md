@@ -49,8 +49,10 @@ Grind the grain into [flour](/game/items/flour) in a [quern](/game/blocks/quern)
 ## Cotton to cloth
 
 1. **Spin.** Right-click a [spinning wheel](/game/blocks/spinning_wheel) with two cotton to put them on, then right-click to
-   turn it. Two turns make a ball of [yarn](/game/items/yarn). Cloud wool and spider silk spin as well.
+   turn it. Two turns make a ball of [yarn](/game/items/yarn). Cloud wool spins as well, and silk makes a yarn of its own:
+   two spider silk a [spider yarn](/game/items/spider_yarn), one royal silk two [royal yarn](/game/items/royal_yarn).
 2. **Weave.** String a [loom](/game/blocks/loom) with four yarn and turn it four times for a [fabric](/game/items/fabric).
+   Spider and royal yarn weave into [spider](/game/items/spider_fabric) and [royal fabric](/game/items/royal_fabric), which do wherever fabric does.
 
 Yarn does whatever spider silk does in a bow, a fishing rod, rope and grippy gloves. Fabric makes bandages, quilts and a
 windmill's sails. A spinning shaft against either station turns it for you, and

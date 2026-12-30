@@ -1,0 +1,96 @@
+{
+  // Spider silk on a spinning wheel's distaff (recipes/spin/spider_silk.json "model"): a long hank tied at the neck, its
+  // end spread. Only the parts that show the load are drawn from here, on the wheel's own housing.
+  "parent": "block/spinning_wheel",
+  // Hangs lower than cotton sits, so it grows from its own foot
+  "parts": { "lint": { "motion": "grow", "axis": "y", "origin": [3, 5, 4.25], "drive": "load" } },
+  "textures": { "lint": "spider_lint", "tie": "spider_yarn_warp", "yarn": "spider_yarn_warp" },
+  "elements": [
+    {
+      "from": [2, 11.5, 3.25], "to": [4, 14.25, 5.25],
+      "part": "lint",
+      "faces": {
+        "north": { "texture": "#lint" },
+        "south": { "texture": "#lint" },
+        "west": { "texture": "#lint" },
+        "east": { "texture": "#lint" },
+        "up": { "texture": "#lint" },
+        "down": { "texture": "#lint" }
+      }
+    },
+    {
+      "from": [1.75, 11.875, 3], "to": [4.25, 13.5, 5.5],
+      "rotation": { "origin": [3, 10, 4.25], "axis": "y", "angle": 45 },
+      "part": "lint",
+      "faces": {
+        "north": { "texture": "#lint" },
+        "south": { "texture": "#lint" },
+        "west": { "texture": "#lint" },
+        "east": { "texture": "#lint" },
+        "up": { "texture": "#lint" },
+        "down": { "texture": "#lint" }
+      }
+    },
+    {
+      "from": [2.125, 10.75, 3.375], "to": [3.875, 11.5, 5.125],
+      "part": "lint",
+      "faces": {
+        "north": { "texture": "#tie" },
+        "south": { "texture": "#tie" },
+        "west": { "texture": "#tie" },
+        "east": { "texture": "#tie" },
+        "up": { "texture": "#tie" },
+        "down": { "texture": "#tie" }
+      }
+    },
+    {
+      "from": [1.75, 8.5, 3], "to": [4.25, 10.75, 5.5],
+      "part": "lint",
+      "faces": {
+        "north": { "texture": "#lint" },
+        "south": { "texture": "#lint" },
+        "west": { "texture": "#lint" },
+        "east": { "texture": "#lint" },
+        "up": { "texture": "#lint" },
+        "down": { "texture": "#lint" }
+      }
+    },
+    {
+      "from": [1.5, 6, 2.75], "to": [4.5, 9.25, 5.75],
+      "rotation": { "origin": [3, 10, 4.25], "axis": "y", "angle": 45 },
+      "part": "lint",
+      "faces": {
+        "north": { "texture": "#lint" },
+        "south": { "texture": "#lint" },
+        "west": { "texture": "#lint" },
+        "east": { "texture": "#lint" },
+        "up": { "texture": "#lint" },
+        "down": { "texture": "#lint" }
+      }
+    },
+    {
+      "from": [1.25, 5, 2.5], "to": [4.75, 7.75, 6],
+      "part": "lint",
+      "faces": {
+        "north": { "texture": "#lint" },
+        "south": { "texture": "#lint" },
+        "west": { "texture": "#lint" },
+        "east": { "texture": "#lint" },
+        "up": { "texture": "#lint" },
+        "down": { "texture": "#lint" }
+      }
+    },
+    {
+      "from": [11.5, 6, 3.5], "to": [13.5, 8, 5.5],
+      "part": "yarn",
+      "faces": {
+        "north": { "texture": "#yarn" },
+        "south": { "texture": "#yarn" },
+        "west": { "texture": "#yarn" },
+        "east": { "texture": "#yarn" },
+        "up": { "texture": "#yarn" },
+        "down": { "texture": "#yarn" }
+      }
+    }
+  ]
+}

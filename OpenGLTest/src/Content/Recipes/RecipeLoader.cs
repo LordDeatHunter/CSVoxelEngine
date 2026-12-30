@@ -71,8 +71,8 @@ internal static class RecipeLoader
     }
 
     /// <summary>Loads quern (<c>recipes/crush</c>), water quench (<c>recipes/quench</c>), sawmill (<c>recipes/saw</c>), ore
-    /// washer (<c>recipes/wash</c>), spring coiler (<c>recipes/coil</c>) or cutter (<c>recipes/cutter</c>) recipes, which share
-    /// one schema, into <paramref name="target"/>; <paramref name="kind"/> names them in errors.</summary>
+    /// washer (<c>recipes/wash</c>), spring coiler (<c>recipes/coil</c>), cutter (<c>recipes/cutter</c>), spinning wheel
+    /// (<c>recipes/spin</c>) or loom (<c>recipes/weave</c>) recipes, which share one schema, into <paramref name="target"/>; <paramref name="kind"/> names them in errors.</summary>
     internal static void LoadCrushRecipes(string folder, List<CrushRecipe> target, string kind)
     {
         if (!Directory.Exists(folder)) return;
@@ -437,8 +437,11 @@ internal static class RecipeLoader
         if (turned ? definition.Turns is null or < 1 or > MaxStationTurns : definition.Turns != null)
             throw new InvalidOperationException($"{kind} recipe '{path}' has turns {definition.Turns}; "
                 + $"a spin or a weave recipe takes 1..{MaxStationTurns} and no other has any.");
+        if (definition.Model != null && !turned)
+            throw new InvalidOperationException($"{kind} recipe '{path}' names a model; only a spin or a weave recipe may.");
         return new CrushRecipe(name, inputId, resultId, resultCount, byproducts, ResolveSfx(definition.Sfx, path, kind),
-            ingredients, machineOnly, definition.Turns ?? 0);
+            ingredients, machineOnly, definition.Turns ?? 0,
+            definition.Model == null ? null : ContentRegistry.ModelFiles!.Resolve(definition.Model));
     }
 
     // A crush recipe's ingredients: its one input once, or its mix (crush recipes only), each id once with a count

@@ -18,6 +18,11 @@ public sealed class CrushRecipeDefinition
     /// name it.</summary>
     public int? Turns { get; set; }
 
+    /// <summary>The model whose growing parts the station shows while it works this recipe (its fiber and yarn, its warp
+    /// and cloth), e.g. <c>block/spinning_wheel_spider_silk</c>; spinning wheel and loom recipes only, omitted means the
+    /// station's own.</summary>
+    public string? Model { get; set; }
+
     /// <summary>A mix in place of <see cref="Input"/>: every ingredient with its count one unit takes, the first the
     /// main one (black powder: saltpeter, sulfur and charcoal). Crush recipes only, and only with
     /// <see cref="MachineOnly"/>: a quern grinds one thing at a time.</summary>
