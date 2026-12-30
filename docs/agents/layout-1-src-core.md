@@ -371,6 +371,8 @@ OpenGLTest/
                                #   exponent and spacing, lobing, warp, crags, terraces, fade, bare and snow-shed slopes, tarn
       CraggyRangeConfig.cs     # the craggy ranges: seed offsets and salt, cell and chance, body, cross section, ribs, ledge
                                #   paths, hollows, bare slope and green tops
+      CliffProwConfig.cs       # the cliff prows: cells and edge search, the land a site needs, reach, root, tip, sweep, keel,
+                               #   roughness, trees, path and water headroom
       TrailRangeConfig.cs      # the great and mid ranges: salts, cells and chances, bodies, summit ceiling, trail walk and grades,
                                #   carved and extruding stretches, roof, rim, snow line and cloud gap
       PassageConfig.cs         # the mountain passages: cell, scan, what a crossing must be, size, arch, broken walls, seal, turf

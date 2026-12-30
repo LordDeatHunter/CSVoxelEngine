@@ -17,6 +17,7 @@ using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Monoliths;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Passages;
+using VoxelEngine.WorldGen.Prows;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Shrines;
 using VoxelEngine.WorldGen.Ranges;
@@ -307,8 +308,14 @@ public static class TerrainGenerator
         LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: true,
             out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _, out _, out _);
 
+    /// <summary><see cref="LandHeight(float, float, out Biome, out float, out float, out float)"/> with the mountain range
+    /// standing over the column: what a cliff prow (<see cref="CliffProwScan"/>) reads its wall and its paths from.</summary>
+    internal static float LandHeight(float worldX, float worldZ, out CraggyColumn range) =>
+        LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: true,
+            out _, out _, out _, out _, out _, out _, out _, out _, out range, out _);
+
     /// <summary>
-    /// <see cref="LandHeight"/> without the river valleys (<see cref="WaterBodies.WithRiverValley"/>): what a
+    /// <see cref="LandHeight(float, float, out Biome, out float, out float, out float)"/> without the river valleys (<see cref="WaterBodies.WithRiverValley"/>): what a
     /// great lake measures its site on, so its verdict never reads a valley, which reads the verdicts
     /// (<see cref="GreatLakes.RiverValleyShield"/>). The valley yields wherever that verdict holds, so there
     /// this is the exact value <see cref="Compute"/> carves into.
@@ -1111,6 +1118,9 @@ public static class TerrainGenerator
         // And the craggy ranges' hollows, after every pass that cleans or folds into the bands: they only take rock out from
         // under heights the height term already gave
         funky = CraggyHollows.Apply(chunkX, chunkZ, ranges.Hollowed, heights, funky);
+        // And the cliff prows, over the walls and hollows they grow from; their verdicts ask the waterfalls', which measure
+        // the probe columns (waterfalls false)
+        if (waterfalls) funky = CliffProwColumns.Apply(chunkX, chunkZ, ranges, heights, bed, waterLevel, funky);
         // Last, the desert sinkholes drop the columns they open to the sky, so the sun lights their shafts; their
         // verdicts measure the probe columns (waterfalls false), which skip this step and so cannot recurse
         if (waterfalls) DesertSinkholes.LowerColumns(chunkX, chunkZ, heights);

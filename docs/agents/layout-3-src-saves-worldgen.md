@@ -1483,7 +1483,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   cover-based fill of a funky column (FillColumn)
         FunkyColumns.cs        # one chunk column's funky cells: each column's band base and UInt128 solid mask, and
                                #   the sealed columns (a mega arch's) no carver reaches into, and each band's cover
-        BandCover.cs           # what a band wears in place of its column's rule: default, earth (grass on dirt), bare rock
+        BandCover.cs           # what a band wears in place of its column's rule: default, earth (grass on dirt), bare rock,
+                               #   turf (the biome's top over the land's rock)
         FunkyCleanup.cs        # the per-chunk-column 3D pass: drops small floating masses, fills hollows deeper
                                #   than the alcove depth (seam-safe: never decides across a chunk side)
         FunkyDrips.cs          # hashed stone drips under overhang undersides that keep the walk-under headroom
@@ -1503,6 +1504,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         MonolithSites.cs       # the cached group verdict per cell: roll, spot tries, land gates, the forms'
                                #   footprints, Clear (landmarks, falls, small water, funky terrain, the sea)
         MonolithColumns.cs     # Compute's hook: the forms' cells OR-ed into sealed funky bands, heights raised
+      Prows/                   # the cliff prows (see Biomes, "Cliff prows"; Dynamic only)
+        CliffProw.cs           # one prow: its shape record, frame, outline, top and belly per column, the tree gate
+        CliffProwSites.cs      # the cached verdict per cell: SiteAt, Gather, Meets, ClearsTree, IsClear (other landmarks)
+        CliffProwScan.cs       # where a cell's prow stands: the wall edges ranked, the land and paths it must fit
+        CliffProwColumns.cs    # Compute's hook: the rock OR-ed into sealed funky bands, paths and water kept open
       LeaningRocks/            # the giant leaning rocks (see Biomes, "Giant leaning rocks"; Dynamic only)
         LeaningRock.cs         # one wedge: back ramp, crest, sides (flutes, plates), leaning front; one run per column,
                                #   carved once with loose chips dropped; Bits, IsNear
@@ -1607,7 +1613,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         CraggyHollows.cs       # the band pass that opens the hollows under the ledges and the rooms over carved trails, always
                                #   below a solid roof
         RangeSites.cs          # the hashed mountains as one: IsNear, IsRangeNear, the craggy or trailed Sample, ShedsSnow
-        RangeColumns.cs        # what the ranges leave in one chunk column: on a range, hollowed, trail floors
+        RangeColumns.cs        # what the ranges leave in one chunk column: on a range, hollowed, trail floors, paths
         TrailRanges.cs         # the great and mid ranges: Sample, IsNear, TakesPlaceOf, HasTrailIn, snow line, cloud gap
         TrailRangeTier.cs      # one class of trailed range: its lattice, size, ceiling, teeth
         TrailRangeLattice.cs   # a class's hashed cells: cached bodies and sites, per-thread window, At, IsNear, Crowds

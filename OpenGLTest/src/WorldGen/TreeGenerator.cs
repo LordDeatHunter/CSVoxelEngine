@@ -324,6 +324,9 @@ public static class TreeGenerator
         // Nor on a wild massif's bare faces and risers
         if (WildMassifs.ClearsTree(x, z))
             return false;
+        // A cliff prow's top is an open meadow
+        if (Prows.CliffProwSites.ClearsTree(x, z, own / density))
+            return false;
         // Nor in front of a mountain passage's mouth
         if (Passages.MountainPassages.ClearsTree(x, z))
             return false;

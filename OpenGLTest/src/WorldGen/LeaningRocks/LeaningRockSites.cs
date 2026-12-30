@@ -8,6 +8,7 @@ using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Karst;
 using VoxelEngine.WorldGen.Monoliths;
+using VoxelEngine.WorldGen.Prows;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Uplands;
@@ -213,6 +214,8 @@ internal static class LeaningRockSites
         if (SpireSites.Meets(gMinX, gMinZ, gMaxX, gMaxZ) || MegaArchSites.Meets(gMinX, gMinZ, gMaxX, gMaxZ)) return false;
         if (MonolithSites.Meets(gMinX, gMinZ, gMaxX, gMaxZ) || AnomalySites.Meets(gMinX, gMinZ, gMaxX, gMaxZ)) return false;
         if (DesertRockSites.Meets(gMinX, gMinZ, gMaxX, gMaxZ)) return false;
+        // One way only: the prows never ask the rocks
+        if (CliffProwSites.Meets(minX, minZ, maxX, maxZ)) return false;
         if (KarstIslets.Gather(gMinX, gMinZ, gMaxX, gMaxZ, [])) return false;
         return !FunkyTerrain.Reshapes(minX, minZ, maxX, maxZ, LeaningRockConfig.FunkySampleBlocks);
     }

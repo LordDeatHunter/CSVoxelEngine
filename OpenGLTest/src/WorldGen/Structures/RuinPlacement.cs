@@ -6,6 +6,7 @@ using VoxelEngine.WorldGen.LeaningRocks;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Monoliths;
+using VoxelEngine.WorldGen.Prows;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Arches;
@@ -92,6 +93,8 @@ public static class RuinPlacement
         if (AnomalySites.Meets(x - half, z - half, x + half, z + half)) return false;
         // Nor on or beside a rock monolith
         if (MonolithSites.Meets(x - half, z - half, x + half, z + half)) return false;
+        // Nor on or under a cliff prow
+        if (CliffProwSites.Meets(x - half, z - half, x + half, z + half)) return false;
         // Nor on or in a mountain passage
         if (Passages.MountainPassages.Meets(x - half, z - half, x + half, z + half)) return false;
         // Nor on or under a giant leaning rock
