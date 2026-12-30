@@ -43,7 +43,7 @@ Also done: the craggy ranges, the common mountains with ledge paths and hollows,
 "Craggy ranges", invariant 26).
 Also done: the great ranges, twice as high and through the clouds, and the mountain trails, carved and extruding (§6
 "Trailed ranges", invariant 27).
-Last updated 2026-12-27.
+Last updated 2026-12-30.
 
 ## In progress
 
@@ -51,7 +51,39 @@ Nothing.
 
 ## Open
 
-Nothing.
+### Terrain features (asked for 2026-12-30, from reference screenshots)
+
+All four are Dynamic only and pure functions of position and seed, and must show in the far LOD and on the map.
+
+- [ ] **`TF-1` Wheat fields** - P2, S-M. Broad, near-solid golden fields of wild wheat on flat open grassland, tens of blocks
+  across and reaching to the foot of the hills. Mostly wheat, broken by patches of a second, deeper yellow plant and by green
+  tall grass, with ragged edges that thin out into the grass. Today's `wild_wheat` only grows in small clumps on the steppe;
+  those stay. Settle first: whether a whole field of wheat this easy to gather makes farming pointless (a low drop chance is
+  one answer), and how a field reads in the far LOD, where single plants are not drawn.
+  **Hook:** a field mask beside `WildCropGenerator` (biome and flatness gates, the `wild_wheat` block), before the flowers and
+  foliage.
+- [ ] **`TF-2` Giant leaning rocks** - P2, M. Huge single chunks of bare gray rock standing alone on flat plains, seen from far
+  away: a wedge like a shark fin, its back a long, even ramp from the ground up to a sharp tip, its front steep and
+  overhanging its own foot. Faces stepped in tall vertical columns, with patches of cobble. One large rock, often with a
+  smaller one near it leaning the same way. Far bigger than the big boulders and hill outcrops, and unlike the monoliths
+  (upright, bedded towers) and spires (grassy horns) in outline. Goes well with `TF-1`: a field should run right up to one.
+  **Hook:** a site grid like `MonolithSites` and a wedge `ISolidShape` in `WorldGen/Shapes/`, or a new monolith kind if the
+  site rules fit.
+- [ ] **`TF-3` Cliff prows** - P2, M-L. Large rock extensions growing out of a mountain or cliff: the grassy top runs on nearly
+  level, far out past the wall, and narrows to a blunt tip over the valley or a lake, while the underside sweeps back down to
+  the cliff foot in one long curve, leaving a deep shaded hollow you can stand under. It must read as part of the mountain,
+  the same rock and the same turf with no seam at the root. The anomalies' giant overhangs are the small cousin (a plate 24-40
+  long and 4-7 thick stuck in a hill); a prow is several times that and thick at the root.
+  **Hook:** a band pass in `TerrainGenerator.Compute` like `CraggyHollows`, sited on the steep walls of `CraggyRanges`,
+  `TrailRanges`, `WildMassifs` and `LiftedLand`; site verdicts must not read a height with their own term in it.
+- [ ] **`TF-4` Mountain passages** - P2, L. Wide open passages straight through a mountain, daylight at both ends: usually where
+  a range is thin, also through the middle of a mountain. Room-sized to huge, a rough arched roof under a grassy bridge of
+  rock, a floor at the level of the land outside, so you can simply walk through. Floor turf where light reaches, and in some
+  a river running along one side with a grassy bank. Not a cave: no dark winding tunnel, and nothing sealed.
+  **Hook:** `Shapes/RockBore` with `Through` (today only the desert's wave rock and cave rocks use it) is the starting shape; cut it as
+  a band pass beside `CraggyHollows`, picking the crossing by measuring a range's width at floor height along its crest.
+  Keep a minimum roof, keep clear of ledge paths and trails, and seal the walls from the carvers. The river kind is a second
+  step: rivers now sink a range to nothing where they cross (`CraggyRanges`' gate), so the roof has to be kept over the channel.
 
 ## Reference
 
