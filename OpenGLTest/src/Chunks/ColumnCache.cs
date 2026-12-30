@@ -276,6 +276,12 @@ public static class ColumnCache
                 case BandCover.Bare or BandCover.Layered or BandCover.Swirled:
                     soilDepth = 0;
                     break;
+                // A leaning rock is bare, but the ground its front hangs over keeps the column's own cover
+                case BandCover.Boulder:
+                    (dryTop, drySoil) = (TerrainGenerator.RockBlock, TerrainGenerator.RockBlock);
+                    if (FunkyColumns.CoverAbove(funky.Base[funkyIndex], funky.Solid[funkyIndex], funky.Base[funkyIndex]) > 0)
+                        soilDepth = 0;
+                    break;
                 // A craggy range's ledge keeps the column's own ground; the hollow under it is bare
                 case BandCover.CapOnly:
                     capOnly = true;

@@ -4,6 +4,7 @@ using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
+using VoxelEngine.WorldGen.LeaningRocks;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Uplands;
@@ -150,6 +151,7 @@ public static class EntSites
                && !(WorldFeatureConfig.HotSpringsEnabled && HotSpringGenerator.Meets(minX, minZ, maxX, maxZ))
                && !HillOutcrops.IsNear(x, z)
                && !BigBoulders.IsNear(x, z)
+               && !LeaningRockSites.IsNear(x, z, reach)
                && !CenoteGenerator.IsNear(x, z);
     }
 }

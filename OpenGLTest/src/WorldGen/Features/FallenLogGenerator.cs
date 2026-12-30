@@ -1,6 +1,7 @@
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.WorldGen.LeaningRocks;
 using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Structures;
@@ -120,7 +121,9 @@ public static class FallenLogGenerator
         int endX = alongX ? startX + length - 1 : startX, endZ = alongX ? startZ : startZ + length - 1;
         if (HillOutcrops.IsNear(startX, startZ) || HillOutcrops.IsNear(endX, endZ)
             || BigBoulders.IsNear(startX, startZ) || BigBoulders.IsNear(endX, endZ)
-            || Ents.EntSites.IsNear(startX, startZ) || Ents.EntSites.IsNear(endX, endZ))
+            || Ents.EntSites.IsNear(startX, startZ) || Ents.EntSites.IsNear(endX, endZ)
+            || LeaningRockSites.IsNear(startX, startZ, LeaningRockConfig.ScatterClearance)
+            || LeaningRockSites.IsNear(endX, endZ, LeaningRockConfig.ScatterClearance))
             return false;
 
         var biome = TerrainGenerator.FloraBiomeAt(startX, startZ);

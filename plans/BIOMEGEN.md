@@ -45,6 +45,8 @@ Also done: the great ranges, twice as high and through the clouds, and the mount
 "Trailed ranges", invariant 27).
 Also done: the cliff prows, turf-topped rock shelves reaching 42-76 blocks out of a wall over a hollow (`WorldGen/Prows/`,
 documented under "Cliff prows" in `docs/agents/biomes.md`, §11).
+Also done: the giant leaning rocks, bare gray wedges alone on the open grasslands (`WorldGen/LeaningRocks/`, documented under
+"Giant leaning rocks" in `docs/agents/biomes.md`, §11).
 Also done: the wild wheat fields ("Wheat fields" in `docs/agents/biomes.md`, noise offsets 811-813, salt `WHET`).
 Last updated 2026-12-30.
 
@@ -56,15 +58,8 @@ Nothing.
 
 ### Terrain features (asked for 2026-12-30, from reference screenshots)
 
-All four are Dynamic only and pure functions of position and seed, and must show in the far LOD and on the map.
+All are Dynamic only and pure functions of position and seed, and must show in the far LOD and on the map.
 
-- [ ] **`TF-2` Giant leaning rocks** - P2, M. Huge single chunks of bare gray rock standing alone on flat plains, seen from far
-  away: a wedge like a shark fin, its back a long, even ramp from the ground up to a sharp tip, its front steep and
-  overhanging its own foot. Faces stepped in tall vertical columns, with patches of cobble. One large rock, often with a
-  smaller one near it leaning the same way. Far bigger than the big boulders and hill outcrops, and unlike the monoliths
-  (upright, bedded towers) and spires (grassy horns) in outline. Goes well with the wheat fields, which run right up to one by themselves.
-  **Hook:** a site grid like `MonolithSites` and a wedge `ISolidShape` in `WorldGen/Shapes/`, or a new monolith kind if the
-  site rules fit.
 - [ ] **`TF-4` Mountain passages** - P2, L. Wide open passages straight through a mountain, daylight at both ends: usually where
   a range is thin, also through the middle of a mountain. Room-sized to huge, a rough arched roof under a grassy bridge of
   rock, a floor at the level of the land outside, so you can simply walk through. Floor turf where light reaches, and in some
@@ -1608,6 +1603,10 @@ unchanged); 23 of 300 random chunk columns changed.
   edge. Legacy worlds are untouched (`LegacySkyIdentityTests`). The giant tier, the bigger sizes, the keels and the pockets that
   followed re-lay the same chunks once more: the great, middle and small islands keep their rolled places, but not their size, and
   those a giant or a bigger neighbor crowds move or go.
+* **Giant leaning rocks appear in old land (2026-12-30).** Existing Dynamic seeds regenerate their unmodified chunks with the
+  rocks (`LeaningRockSites`, hashed sites with salt 0x4C45414E, faces from `ValueLattice` fields, no new noise), so seams appear
+  at the edge of edited chunks there; ruins and towers whose box meets a site, and trees, boulders, logs, outcrops and ents
+  against a rock, move or go. No other landform moves.
 * **Rock monoliths re-lay their sites (2026-12-23).** Existing Dynamic seeds regenerate their unmodified chunks with the
   monolith groups (`MonolithSites`, hashed sites with salt 0x4D4F4E4F, no new noise), so seams appear at the edge of
   edited chunks there; an anomaly within its `LandmarkGap` of a group moves to another spot or cell, and ruins and towers

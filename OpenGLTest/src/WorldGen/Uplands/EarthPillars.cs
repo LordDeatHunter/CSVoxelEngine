@@ -126,6 +126,25 @@ internal static class EarthPillars
         return NearField(centerX, centerZ, size / 2 * 1.5f);
     }
 
+    /// <summary>Whether any pillar can reach within <paramref name="distance"/> of (x, z).</summary>
+    internal static bool IsNear(int x, int z, float distance)
+    {
+        if (UplandsConfig.EarthPillarsEnabled <= 0f || WorldSeed.Profile != WorldGenProfile.Dynamic) return false;
+        if (!NearField(x, z, distance)) return false;
+        TerrainSites.CellRange(x, UplandsConfig.EarthPillarCellBlocks, Reach + distance, out var minX, out var maxX);
+        TerrainSites.CellRange(z, UplandsConfig.EarthPillarCellBlocks, Reach + distance, out var minZ, out var maxZ);
+        var clear = Reach + distance;
+        for (var gx = minX; gx <= maxX; gx++)
+        for (var gz = minZ; gz <= maxZ; gz++)
+        {
+            var site = SiteAt(gx, gz);
+            if (!site.Exists) continue;
+            float dx = x - site.CenterX, dz = z - site.CenterZ;
+            if (dx * dx + dz * dz <= clear * clear) return true;
+        }
+        return false;
+    }
+
     /// <summary>The cached verdict of pillar cell (gx, gz).</summary>
     internal static PillarSite SiteAt(int gx, int gz) => Cache.GetOrAdd((gx, gz), BuildSiteFor);
 

@@ -356,6 +356,7 @@ OpenGLTest/
                                #   bridges, mushroom rocks, hollow hills)
       MonolithConfig.cs        # the rock monoliths: cells, chance, spot tries, spawn clearing, landmark gap, footprint,
                                #   ceiling and snow margin, group sizes, tower, fin and dome sizes, the sculpting
+      LeaningRockConfig.cs     # the giant leaning rocks: cells, spot tries, flatness, the wedge's sizes, faces, cobble, companion
       DesertRockConfig.cs      # the desert rock formations: cells, chance, spot tries, desert weight, clearances, the
                                #   kind weights and each kind's sizes, the hollows' roof, the strata warps and region
       FunkyTerrainConfig.cs    # the funky terrain: mask frequency and thresholds, reach, lift, upper and lower
