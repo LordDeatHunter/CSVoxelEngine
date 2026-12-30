@@ -70,7 +70,7 @@ A [quern](/game/blocks/quern) with the end of a spinning block (a shaft, a wheel
 
 A machine joins a shaft end to end like another shaft, and also takes a shaft's end against any of its sides. Right-click
 an input into it to load a stack, right-click with anything else to take the stack back. Crouch and right-click any
-machine or station, a quern, loom, kiln or tanning vat too, to take out everything you put in that is not finished yet; what
+machine or station, a quern, loom, kiln or barrel too, to take out everything you put in that is not finished yet; what
 does not fit in your inventory drops at your feet. While the network turns it works
 one unit at a time, as fast as its speed, and throws the result out on top (or into the chests and pipes around it, see
 below).
@@ -150,7 +150,7 @@ cycles through them:
 | Campfire | Food, Cooked |
 | Quern | Grind, Output |
 | Spinning wheel, loom | Fiber, Output |
-| Tanning vat | Hides, Tannin, Leather |
+| Barrel | Hides, Bark, Leather |
 | Anvil, fleshing beam, leather table | Stack |
 | Cast mold, casting basin | Cast |
 
@@ -163,8 +163,8 @@ machine, the wrench's **RECIPE** button opens a grid of what it can make: pick o
 fits what it holds.
 
 [Fluid pipes](/game/blocks/fluid_pipe) never join item pipes. A pulling end in a fluid source scoops it and a
-[fluid outlet](/game/blocks/fluid_outlet) pours it out below, or a pipe into a dry
-[tanning vat](/game/blocks/tanning_vat) fills it. A fluid pipe pulling from a smeltery pours its molten metal straight into
+[fluid outlet](/game/blocks/fluid_outlet) pours it out below, or a pipe into an empty
+[barrel](/game/blocks/barrel) fills it. Pulling from a barrel, it carries the tannin into another one. A fluid pipe pulling from a smeltery pours its molten metal straight into
 the molds at its other ends, no faucet needed.
 
 [Gas pipes](/game/blocks/gas_pipe) carry steam from a boiler to an alembic and gas from an alembic to an orb table (see

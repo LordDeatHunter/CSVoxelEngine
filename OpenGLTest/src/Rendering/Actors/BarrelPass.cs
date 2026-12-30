@@ -26,7 +26,9 @@ internal sealed class BarrelPass(GL gl, RenderManager owner, StationPasses stati
     // One surface over another, so far apart that neither flickers through
     private const float SurfaceGap = 0.002f;
 
-    private readonly Dictionary<(ushort Tile, float Width), Mesh> _surfaces = [];
+    private const int StainSteps = 8;
+
+    private readonly Dictionary<(ushort Tile, Rgba Color, float Width), Mesh> _surfaces = [];
 
     /// <summary>Draws what is in the barrel standing in the cell.</summary>
     internal void Draw(Vector3 cell, BarrelManager.BarrelState state, Matrix4x4 viewProj, ref bool atlasBound)
@@ -57,34 +59,52 @@ internal sealed class BarrelPass(GL gl, RenderManager owner, StationPasses stati
     private static float HeightAt(BarrelProfile profile, float fill01) =>
         profile.FloorY + (profile.BrimY - profile.FloorY) * Math.Clamp(fill01, 0f, 1f);
 
-    // Each liquid over the ones before it, as opaque as its share of them all: the surface goes from one's look to the other's
+    // Each liquid over the ones before it, as opaque as its share of them all. One that another takes over is stained its
+    // color first: blue under a half clear brown would read as purple
     private void DrawLiquids(Vector3 cell, in BarrelContents contents, BarrelProfile profile, float height, EntityLightSample light,
         Matrix4x4 viewProj, ref bool atlasBound)
     {
-        var shown = 0f;
-        foreach (var fill in contents.Liquids)
-            DrawLiquid(fill.Liquid, contents, ref shown, ref atlasBound);
-        if (BarrelRules.Running(contents) is { ResultId: 0 } making && contents.MlOf(making.ResultLiquid) == 0)
-            DrawLiquid(making.ResultLiquid, contents, ref shown, ref atlasBound);
+        var liquids = new List<BarrelLiquid>(contents.Liquids.Count + 1);
+        foreach (var fill in contents.Liquids) liquids.Add(fill.Liquid);
+        if (BarrelRules.Running(contents) is { ResultId: 0 } making && !liquids.Contains(making.ResultLiquid)) liquids.Add(making.ResultLiquid);
 
-        void DrawLiquid(BarrelLiquid liquid, in BarrelContents of, ref float under, ref bool bound)
+        var under = 0f;
+        for (var i = 0; i < liquids.Count; i++)
         {
-            var share = BarrelRules.Look01(of, liquid);
-            if (share <= 0f) return;
+            var share = BarrelRules.Look01(contents, liquids[i]);
+            if (share <= 0f) continue;
             var lift = under > 0f ? SurfaceGap : 0f;
             under += share;
-            var molten = liquid.Molten;
-            DrawSurface(molten?.Tile ?? TextureAtlas.TileOf("water_still"), molten?.Color ?? Rgba.White, cell, profile.Width,
-                height + lift, share / under, light, viewProj, ref bound);
+            var over = i + 1 < liquids.Count ? liquids[i + 1] : default;
+            var tint = Tint(liquids[i]) * Stain(over, BarrelRules.Look01(contents, over));
+            DrawSurface(liquids[i].Molten?.Tile ?? TextureAtlas.TileOf("water_still"), Rgba.FromFloat(tint.X, tint.Y, tint.Z), cell,
+                profile.Width, height + lift, share / under, light, viewProj, ref atlasBound);
         }
+    }
+
+    // The tint is authored in sRGB and multiplies the decoded tile, so decode it too
+    private static Vector3 Tint(BarrelLiquid liquid)
+    {
+        if (liquid.Molten is not { } molten) return Vector3.One;
+        var color = molten.Color.ToVector4();
+        return ColorSpace.SrgbToLinear(new Vector3(color.X, color.Y, color.Z));
+    }
+
+    // In steps, as every tint is a mesh of its own
+    private static Vector3 Stain(BarrelLiquid by, float share)
+    {
+        if (by.Molten is not { Ramp: { Count: > 0 } ramp }) return Vector3.One;
+        var color = ramp[^1].ToVector4();
+        var hue = ColorSpace.SrgbToLinear(new Vector3(color.X, color.Y, color.Z) / MathF.Max(color.X, MathF.Max(color.Y, color.Z)));
+        return Vector3.Lerp(Vector3.One, hue, MathF.Ceiling(MathF.Min(1f, 2f * share) * StainSteps) / StainSteps);
     }
 
     private void DrawSurface(ushort tile, Rgba color, Vector3 cell, float width, float height, float alpha, EntityLightSample light,
         Matrix4x4 viewProj, ref bool atlasBound)
     {
         stations.BindAtlas(ref atlasBound);
-        if (!_surfaces.TryGetValue((tile, width), out var mesh))
-            _surfaces[(tile, width)] = mesh = Primitives.CreateFlatOctagon(gl, width, color, tile);
+        if (!_surfaces.TryGetValue((tile, color, width), out var mesh))
+            _surfaces[(tile, color, width)] = mesh = Primitives.CreateFlatOctagon(gl, width, color, tile);
         var model = Matrix4x4.CreateTranslation(cell + new Vector3(0.5f, height, 0.5f));
         owner.SetDrawUniforms(model, model * viewProj, alpha, light);
         mesh.Render();

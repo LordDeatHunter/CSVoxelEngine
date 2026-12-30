@@ -991,7 +991,7 @@ two shots of the pool 2.5 s apart (`pulse_a`, `pulse_b`).
 
 **Fluid sheets.** Every fluid's tile is an animated `spritesheet` (`cols`, `rows`, `frames`, `fps`, `span`), declared by its block
 (`data/blocks/fluids/`, `restoring_water.json`) or, for a liquid that only stands in vessels, by its molten material
-(`data/molten/{milk,latex,creosote}.json`); a fluid that shares a tile (`skyfall`) declares nothing. `tools/generate-fluid-textures.py`
+(`data/molten/{milk,latex,creosote,tannin}.json`); a fluid that shares a tile (`skyfall`) declares nothing. `tools/generate-fluid-textures.py`
 paints all but lava's (`SHEETS`: layout and palette of each) and a declaration must match what it prints. It writes `restoring_water` to
 `blocks/garden/` and the other sheets to `blocks/fluids/`. Oil, deep mud and creosote use the Pixel Composer
 field in `tools/arcana-fx-src/vapor.png` for motion, crossfaded across the loop and both tile edges. The block atlas and its material and emissive twins hold only the first frame of each
