@@ -38,9 +38,9 @@ public static class PassageConfig
     public const float MinRelief = 40f;
     public const float MinPeak = 28f;
     /// <summary>Headings tried through every point of the grid.</summary>
-    public const int Headings = 8;
+    public const int Headings = 12;
     /// <summary>Crossings judged on the exact land, best first, before the cell gives up.</summary>
-    public const int Tries = 60;
+    public const int Tries = 100;
     /// <summary>Crossings closer (blocks) than this to one that failed are not judged.</summary>
     public const float TrySpacing = 10f;
     /// <summary>How far (blocks) the grid may miss the exact land before a crossing is dropped by the grid alone.</summary>
@@ -61,14 +61,23 @@ public static class PassageConfig
     /// <summary>The longest way under rock as a multiple of its height: past it the daylight of the mouths is lost.</summary>
     public const float MaxLengthShare = 2.8f;
     /// <summary>The longest cutting that leads to a mouth (blocks).</summary>
-    public const float MaxApproach = 52f;
+    public const float MaxApproach = 72f;
+    /// <summary>What makes the rock a mountain and not a lone block: how far (blocks) its crest runs on past the opening on
+    /// one side at least, and how far it is followed.</summary>
+    public const float HostRun = 80f;
+    public const float HostReach = 160f;
+    /// <summary>What a block of the crest's run on its shorter side is worth against a block of the way's length, up to
+    /// <see cref="HostRun"/> of them: a passage with mountain on both hands is the better one.</summary>
+    public const float HostWorth = 0.6f;
+    /// <summary>Share of the cells that take a lone block too, where they find no mountain that is better.</summary>
+    public const float LoneShare = 0.12f;
     /// <summary>How far apart (blocks) the levels of the two feet may be, and the steepest floor between them.</summary>
-    public const float MaxLevelGap = 10f;
+    public const float MaxLevelGap = 12f;
     public const float MaxFloorGrade = 0.16f;
     /// <summary>The land in front of a mouth: how far (blocks) it is read, and how much it may fall or rise there.</summary>
     public const float ForecourtBlocks = 22f;
-    public const float ForecourtDrop = 9f;
-    public const float ForecourtRise = 7f;
+    public const float ForecourtDrop = 11f;
+    public const float ForecourtRise = 8f;
     /// <summary>Blocks kept clear round the opening of water that stands over the floor, of trails and of other forms.</summary>
     public const int WaterGap = 8;
     public const int FormGap = 16;

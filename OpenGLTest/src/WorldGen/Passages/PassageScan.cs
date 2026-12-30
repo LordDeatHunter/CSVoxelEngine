@@ -39,8 +39,9 @@ internal sealed class PassageScan
     /// <summary>The land at a world position of the cell, by the grid.</summary>
     internal float LandAt(float x, float z) => HeightAt((x - _originX) / Step, (z - _originZ) / Step);
 
-    /// <summary>The lines worth judging in the cell, best first.</summary>
-    internal List<PassageLine> Lines(ulong hash)
+    /// <summary>The lines worth judging in the cell, best first: over a mountain, or over a lone block too where
+    /// <paramref name="lone"/>.</summary>
+    internal List<PassageLine> Lines(ulong hash, bool lone)
     {
         var lines = new List<PassageLine>();
         var heart = SplitMix64.Unit(hash, 1) < PassageConfig.HeartShare;
@@ -53,9 +54,12 @@ internal sealed class PassageScan
             var angle = (k + luck - 0.5f) * MathF.PI / PassageConfig.Headings;
             var (sin, cos) = MathF.SinCos(angle);
             if (!TryCross(i, j, cos, sin, out var toA, out var toB, out var peak, out var under)) continue;
+            var host = HostOf(i, j, cos, sin, toA, toB);
+            if (!lone && !host.IsMountain) continue;
             var length = heart ? 1.5f * MathF.Abs(under - wanted) : under;
             lines.Add(new PassageLine(_originX + i * Step, _originZ + j * Step, cos, sin, toA, toB,
-                length - PassageConfig.PeakWorth * MathF.Min(peak, 70f) + PassageConfig.Luck * luck));
+                length - PassageConfig.PeakWorth * MathF.Min(peak, 70f) + PassageConfig.Luck * luck
+                - PassageConfig.HostWorth * MathF.Min(host.Shorter, PassageConfig.HostRun)));
         }
         lines.Sort(static (a, b) => a.Score.CompareTo(b.Score));
         return lines;
@@ -111,6 +115,16 @@ internal sealed class PassageScan
             else if (under > 0f && t < toB - PassageConfig.MaxApproach) return false;
         }
         return under >= PassageConfig.MinRoofed && under <= PassageConfig.MaxRoofed;
+    }
+
+    // How far the rock over a line runs on to its sides, for the smallest passage it could take
+    private PassageHost HostOf(int i, int j, float dirX, float dirZ, float toA, float toB)
+    {
+        var x = _originX + i * Step;
+        var z = _originZ + j * Step;
+        var smallest = new MountainPassage(x, z, dirX, dirZ, -toA, -Step, Step, toB, LandAt(x - dirX * toA, z - dirZ * toA),
+            LandAt(x + dirX * toB, z + dirZ * toB), PassageConfig.MinHalfWidth, PassageConfig.MinHeight, 0f, 0);
+        return PassageHost.Of(smallest, LandAt);
     }
 
     private const int MostFeet = 5;

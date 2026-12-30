@@ -32,10 +32,11 @@ internal static class PassageFinder
         var failed = new List<(float X, float Z)>();
         var scan = PassageScan.Of(cell.X, cell.Z);
         if (scan is null) return null;
-        foreach (var line in scan.Lines(hash))
+        var lone = SplitMix64.Unit(hash, 3) < PassageConfig.LoneShare;
+        foreach (var line in scan.Lines(hash, lone))
         {
             if (IsBeside(failed, line)) continue;
-            if (Judge(scan, line, SplitMix64.Mix(hash + (ulong)failed.Count * 0x9E3779B97F4A7C15UL)) is { } site) return site;
+            if (Judge(scan, line, lone, SplitMix64.Mix(hash + (ulong)failed.Count * 0x9E3779B97F4A7C15UL)) is { } site) return site;
             failed.Add((line.X, line.Z));
             if (failed.Count >= PassageConfig.Tries) return null;
         }
@@ -56,7 +57,7 @@ internal static class PassageFinder
 
     private static float LandAt(float x, float z) => TerrainGenerator.LandHeightAt(x, z);
 
-    private static MountainPassage? Judge(PassageScan scan, in PassageLine line, ulong hash)
+    private static MountainPassage? Judge(PassageScan scan, in PassageLine line, bool lone, ulong hash)
     {
         // The feet on the exact land, a block of grid closer or farther than the scan saw them
         if (!TryFoot(line, -1f, line.ToA, out var footA, out var floorA)
@@ -73,8 +74,12 @@ internal static class PassageFinder
         // The rolled size if the mountain carries it, a smaller one otherwise
         MountainPassage? site = null;
         for (; site is null && height >= PassageConfig.MinHeight; height *= 0.8f)
+        {
             site = WithMouths(scan, new MountainPassage(line.X, line.Z, line.DirX, line.DirZ, -footA, 0f, 0f, footB, floorA, floorB,
                 Math.Clamp(height * widthShare, PassageConfig.MinHalfWidth, PassageConfig.MaxHalfWidth), height, bend, hash));
+            // Under a mountain's crest, not through a block that ends beside the opening
+            if (!lone && site is not null && !PassageHost.Of(site, LandAt).IsMountain) site = null;
+        }
         if (site is null || !OffTheSpawn(site)) return null;
         return HasForecourt(site, -footA, -1f) && HasForecourt(site, footB, 1f) && IsUndisturbed(site) && IsClear(site)
             ? site : null;
