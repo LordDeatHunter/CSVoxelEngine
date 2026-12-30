@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Monoliths;
+using VoxelEngine.WorldGen.Prows;
 using VoxelEngine.WorldGen.Shapes;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Structures;
@@ -192,6 +193,7 @@ public static class BambooGroves
                || SurfaceStructureFootprints.Meets(minX, minZ, maxX, maxZ)
                || WaterfallSites.Meets(minX, minZ, maxX, maxZ) || SpireFalls.Meets(minX, minZ, maxX, maxZ)
                || SpireSites.Meets(minX, minZ, maxX, maxZ) || MegaArchSites.Meets(minX, minZ, maxX, maxZ)
-               || AnomalySites.Meets(minX, minZ, maxX, maxZ) || MonolithSites.Meets(minX, minZ, maxX, maxZ);
+               || AnomalySites.Meets(minX, minZ, maxX, maxZ) || MonolithSites.Meets(minX, minZ, maxX, maxZ)
+               || CliffProwSites.Meets(minX, minZ, maxX, maxZ);
     }
 }

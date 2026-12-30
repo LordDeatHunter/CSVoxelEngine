@@ -324,6 +324,9 @@ public static class TreeGenerator
         // Nor on a wild massif's bare faces and risers
         if (WildMassifs.ClearsTree(x, z))
             return false;
+        // A cliff prow's top is an open meadow
+        if (Prows.CliffProwSites.ClearsTree(x, z, own / density))
+            return false;
         // No trunk stands on a hill outcrop's rock or close round it (Dynamic)
         if (HillOutcrops.IsNear(x, z))
             return false;

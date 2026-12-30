@@ -27,4 +27,8 @@ internal enum BandCover : byte
     /// <summary>A wave rock's sandstone (<see cref="DesertRocks.DesertRockStrata"/>): bare through, then painted in thin,
     /// strongly swept stripes.</summary>
     Swirled,
+
+    /// <summary>The land's turf straight on the rock of the column's own top, whatever the ground under it is (a cliff prow
+    /// over a bare wall, a meadow or a lake); that ground keeps its own rule.</summary>
+    Turf,
 }

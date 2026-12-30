@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Prows;
 using VoxelEngine.WorldGen.Ranges;
 using Xunit;
 
@@ -62,7 +63,7 @@ public sealed class CraggyRangesTests
             foreach (var site in Sites().Take(6))
             foreach (var (x, z) in Columns(site, 23))
             {
-                // The body alone: water, a ravine's rim or a waterfall has its own say in the column on the foot
+                // The body alone: water, a ravine's rim, a waterfall or a cliff prow has its own say in the column on the foot
                 var column = At(x, z);
                 if (column.Fade < 1f || TerrainGenerator.IsWaterColumn(x, z, GroundAt(x, z))) continue;
                 var land = TerrainGenerator.LandHeight(x, z, out _, out _, out _, out _);
@@ -75,6 +76,7 @@ public sealed class CraggyRangesTests
                     var nx = side == 0 ? x | Chunk.SizeMask : x;
                     var nz = side == 1 ? z | Chunk.SizeMask : z;
                     if (At(nx, nz) is { Fade: >= 1f } edge
+                        && !CliffProwSites.Meets(nx, nz, nx, nz)
                         && TerrainGenerator.LandHeight(nx, nz, out _, out _, out _, out _) == edge.Target
                         && !TerrainGenerator.IsWaterColumn(nx, nz, GroundAt(nx, nz)))
                         Assert.InRange(GroundAt(nx, nz), (int)edge.Target - 1, (int)edge.Target + 1);

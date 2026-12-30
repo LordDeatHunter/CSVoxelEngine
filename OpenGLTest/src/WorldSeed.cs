@@ -150,6 +150,7 @@ public static class WorldSeed
         RockTowers.Reseed();
         WildMassifs.Reseed();
         CraggyRanges.Reseed();
+        WorldGen.Prows.CliffProw.Reseed();
         TrailRanges.Reseed();
         SeaCliffs.Reseed();
         NoiseCaves.Reseed();
@@ -269,5 +270,6 @@ public static class WorldSeed
         MonolithSites.ResetCache();
         AnomalySites.ResetCache();
         DesertRockSites.ResetCache();
+        WorldGen.Prows.CliffProwSites.ResetCache();
     }
 }

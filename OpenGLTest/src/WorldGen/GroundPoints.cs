@@ -7,6 +7,7 @@ using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Karst;
 using VoxelEngine.WorldGen.Monoliths;
+using VoxelEngine.WorldGen.Prows;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Water;
@@ -93,7 +94,7 @@ internal static class GroundPoints
     private static bool FormsMayReach(int x, int z) =>
         SpireSites.Meets(x, z, x, z) || MegaArchSites.Meets(x, z, x, z) || MonolithSites.Meets(x, z, x, z)
         || ScorchForms.Meets(x, z, x, z) || AnomalySites.Meets(x, z, x, z) || DesertRockSites.Meets(x, z, x, z)
-        || KarstIsletAt(x, z) || DesertSinkholes.MayLower(x, z);
+        || KarstIsletAt(x, z) || DesertSinkholes.MayLower(x, z) || CliffProwSites.Meets(x, z, x, z);
 
     private static bool KarstIsletAt(int x, int z)
     {

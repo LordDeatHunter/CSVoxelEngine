@@ -280,6 +280,12 @@ public static class ColumnCache
                 case BandCover.CapOnly:
                     capOnly = true;
                     break;
+                // A cliff prow is turfed over a bare wall and over the sea alike
+                case BandCover.Turf:
+                    drySoil = TerrainGenerator.RockBlock;
+                    if (biome == Biome.Ocean) dryTop = TerrainGenerator.SurfaceBlock;
+                    if (soilDepth == 0) (soilDepth, capOnly) = (1, true);
+                    break;
                 default:
                     if (funky.Sealed?[funkyIndex] == true) drySoil = TerrainGenerator.RockBlock;
                     break;
