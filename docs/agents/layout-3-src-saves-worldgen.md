@@ -60,6 +60,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       QuestSaveData.cs, QuestViewData.cs, QuestPageView.cs  # quest progress by id (completed, counts) and what the quest book
                                #   remembers: the open page, each page's pan and zoom, the seen quests, the equipped one
       SaveNames.cs             # block/ and item/ namespaced content names, so saves never store raw ids
+      BarrelSaveCodec.cs       # what is in a barrel by content name, placed or carried; an older save's tanning vat as one
       StationSaveCodec.cs      # reads/writes stations.json
       StationSaveReader.cs     # marks rejected station JSON for preservation before replacement
       ArcanaWorksSaveData.cs   # stations.json's arcana works: alembics (input, progress, gas layers), orb tables, gas pipe roles
@@ -203,6 +204,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   CrucibleCharge (the pieces a pending charge stands for: the kiln's drawn pile, and the
                                #   unmelted charge dropped when a vessel leaves the hearth), PourView (where a pour's stream
                                #   lands and whether the local player's held pour shows)
+      Barrels/                 # the barrel, namespace VoxelEngine.Simulation.Barrels (see "Barrel")
+        BarrelContents.cs      # what is in one: liquids by the ml, items by kind, the running recipe's progress; immutable
+        BarrelFill.cs          # one liquid in it and its ml
+        BarrelStack.cs         # one item in it and its count
+        BarrelRules.cs         # GL-free: what goes in and why not, what may leave, the running recipe, the look of a mix
+        BarrelManager.cs       # barrels keyed by cell: putting in, taking out, the filled form when one goes, the sweep, save and wire
+        BarrelReadout.cs       # GL-free look-at bars and line of a barrel, the tooltip lines of a carried one
       Building/                # building sites (see "Building sites"): BuildingSite (what is in one), SiteFill (which parts a click
                                #   moves), BuildingSiteManager (all of them: save, snapshot, sweep), BuildingSiteData (saved),
                                #   SiteInteraction (set down, fill, finish; World component)
@@ -262,7 +270,6 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         RackPeg.cs             # what hangs on one peg, for how long and the salt in it
         RackState.cs           # one rack: its block, profile and pegs; hanging, salting and taking a piece, what each peg holds now
         RackUse.cs             # what a right-click did to the hand
-      Leatherwork/             # the tanning vat, namespace VoxelEngine.Simulation.Leatherwork (see "Leatherworking")
       Logistics/               # item movement (P-20): SideRole (disabled, input, output, both), SideRoles (six side roles per
                                #   cell with a store's defaults, saved and on the station snapshot), PipeNetworks (the pipe
                                #   walk both kinds share: the pipes of a kind, a network's ends, PipeEnd), PipeManager (the item
@@ -270,11 +277,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   the pipes), StationOutput (a quern's, work station's or stump's product to its pipes first),
                                #   PipeSweep (the sweep clock and gone-pipe cleanup every pipe kind shares),
                                #   FluidPipeManager (the fluid pipes: one source a transfer to
-                               #   outlets and vats; a smeltery's molten metal poured into molds), see "Machine side roles", "Item pipes and the wrench", "Fluid pipes"
-        TanningRules.cs        # GL-free: a batch tans with water and a tannin unit per input, pauses without, and finishes
-                               #   into the result while spending the tannin and the water
-        TanningVatManager.cs   # vats keyed by cell: the right-click (water, bark, hides in; leather or an unstarted batch
-                               #   out), the tanning tick, the sweep, save and wire
+                               #   outlets and barrels, tannin from barrel to barrel; a smeltery's molten metal poured into molds), see "Machine side roles", "Item pipes and the wrench", "Fluid pipes"
       Smithing/                # the iron works, namespace VoxelEngine.Simulation.Smithing (see "The bloomery and the anvil")
         BellowsProbe.cs        # GL-free: the bellows cell a landing body came down on (its middle, then its footprint corners)
         BellowsSquash.cs       # display only: how far each bellows is pressed down by the player feet sunk into it, and
@@ -285,8 +288,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         CokeOvenManager.cs     # coke ovens keyed by anchor: fuel, load, products, creosote, the integrity sweep
         CokeOvenSnapshots.cs   # their save rows and their part of the station snapshot
         CokeOvenState.cs       # one oven's contents and the batch rules
-        SmithingReadout.cs     # GL-free look-at status lines of a bloomery, a coke oven, a work station and a tanning vat
-        SmithingStations.cs    # the bloomeries, coke ovens, work stations and vats as one unit (World.Smithing): update, save, wire, and
+        SmithingReadout.cs     # GL-free look-at status lines of a bloomery, a coke oven, and a work station
+        SmithingStations.cs    # the bloomeries, coke ovens, work stations and barrels as one unit (World.Smithing): update, save, wire, and
                                #   Select (a recipe pick)
       WorkStations/            # the work station, namespace VoxelEngine.Simulation.WorkStations (see "Work stations")
         WorkStationManager.cs  # anvils, fleshing beams and leather tables keyed by cell: a stack of one input (stack, take
@@ -720,7 +723,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         TapReadout.cs          # the bars under a tap hole: the latex it has left or that it is dry, and with an extractor in
                                #   hand the offhand vessel's fill
         StationBars.cs         # GL-free builders of the bars: campfire fuel + cook slots, kiln, bloomery, work station,
-                               #   tanning vat, quern, mold
+                               #   quern, mold
         ArcanaWorksReadout.cs  # GL-free: the look-at label over an alembic (input, gases, why it stopped) or an orb table
         ScreenshotPaths.cs     # where F2's capture lands and what it is called
         StaffSlotIndicator.cs  # GL-free, cached label of the held staff's selected spell slot (StaffSlotText), drawn by

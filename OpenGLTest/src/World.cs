@@ -854,7 +854,8 @@ public class World
             if (!serverMode)
                 WormEffects = new SandwormEffects(this, _debris, _chunkManager, Ambient.Heave, Ambient.Sprites);
             _dropManager.InstanceLoot = (id, cell) => Lanterns.DropRemoved(id, cell, _dropManager)
-                                                        || Electricity!.Batteries.DropRemoved(id, cell, _dropManager);
+                                                        || Electricity!.Batteries.DropRemoved(id, cell, _dropManager)
+                                                        || _smithing.Barrels.DropRemoved(id, cell, _dropManager);
             _dropManager.UpgradeLoot = (id, cell, state, upgrade) => Interactions?.Upgrades.TakeLoot(id, cell, state, upgrade);
             Crumbles = new BlockCrumbles(_chunkManager, _debris, () => Camera.Position, serverMode);
             Explosions.Crumbles = Crumbles;
@@ -1701,7 +1702,7 @@ public class World
     /// <summary>Where a station that throws its product out as it finishes sends it: its pipes first, then the ground.</summary>
     public StationOutput StationOutput { get; }
 
-    /// <summary>The fluid pipes (plans/TODO.md P-20) that carry fluid sources to outlets and vats.</summary>
+    /// <summary>The fluid pipes (plans/TODO.md P-20) that carry fluid sources to outlets and barrels.</summary>
     public FluidPipeManager FluidPipes { get; }
 
     /// <summary>
@@ -1975,7 +1976,7 @@ public class World
         _querns.Update((float)deltaTime, _chunkManager, _dropManager, Power);
         Machines.Update((float)deltaTime, _chunkManager, Power, _dropManager, _chests, Pipes, PumpBellowsAt);
         Pipes.Update((float)deltaTime, _chunkManager, _chests, Machines, _dropManager);
-        FluidPipes.Update((float)deltaTime, _chunkManager, _smithing.Vats, ((IItemUseWorld)ItemUse).ScoopFluidCell,
+        FluidPipes.Update((float)deltaTime, _chunkManager, _smithing.Barrels, ((IItemUseWorld)ItemUse).ScoopFluidCell,
             ((IItemUseWorld)ItemUse).PourFluidCell);
         Works.Update((float)deltaTime, _chunkManager, SteamAtAlembic, Interactions.Arcana.Outlet);
         Stumps.Update((float)deltaTime, _chunkManager, _dropManager);

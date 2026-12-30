@@ -1,5 +1,5 @@
 // The Forest Ent's table: its heartwood as a cudgel, always (one ent a site, and a slain one never comes back), then the
-// tree it was: a good load of oak logs, boards and bark (the tanning vat's tannin) and acorns to plant. It is fought before
+// tree it was: a good load of oak logs, boards and bark (tannin for a barrel) and acorns to plant. It is fought before
 // the tower, by a player just settling into copper, so nothing here is past what an oak gives (ForestEntLootTests).
 {
   "pools": [

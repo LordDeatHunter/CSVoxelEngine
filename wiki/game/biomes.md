@@ -183,7 +183,7 @@ Deeper still, about 90 to 180 blocks down, lies the **underground jungle**: one 
 The caves are **dressed**: cobwebs gather in batches in cave corners, vines hang from the shallow ceilings under forest,
 savanna and jungle, the shallow caves under grassy land are lined with dirt and mossy cobblestone over grass and ferns,
 and under frozen land some caves are glazed in ice, their still pools frozen over. Clay pots and urns stand about (a blade
-smashes them), and crates and provision barrels have to be mined open. Under the desert, steppe and savanna,
+smashes them), and crates and provision crates have to be mined open. Under the desert, steppe and savanna,
 [saltpeter](/game/blocks/saltpeter_crust) crusts the walls, and magnetite pebbles lie on deep floors.
 
 Thick webs and egg sacs mean a [spider den](/game/places#spider-dens), and planks and lanterns an

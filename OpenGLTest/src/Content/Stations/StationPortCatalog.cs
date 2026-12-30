@@ -7,7 +7,7 @@ namespace VoxelEngine.Content.Stations;
 /// <summary>
 /// Which <see cref="StationPort"/>s each station block has, by what its block says it is (plans/TODO.md P-20), GL-free:
 /// a kiln its fuel and melt (and its bake chamber and carburizer when its profile has them), a bloomery its ore, fuel and
-/// blooms, a coke oven its load, fuel and products, a kiln and a bloomery the metal their fire heats (a kiln that bakes heats it in its bake chamber), a campfire its grill, a quern its crushable, a tanning vat its hides, tannin and leather, a cast mold or basin
+/// blooms, a coke oven its load, fuel and products, a kiln and a bloomery the metal their fire heats (a kiln that bakes heats it in its bake chamber), a campfire its grill, a quern its crushable, a barrel its hides, bark and leather, a cast mold or basin
 /// its cast, a work station its stack (and its second input, when its recipes take one), an alembic (either half) its
 /// cauldron, an orb table its empty orbs and its filled ones. A quern, a work station and a stump also have a
 /// <see cref="StationPort.Product"/>:
@@ -70,7 +70,7 @@ public static class StationPortCatalog
         if (type.Renderer == BlockRenderer.BranchPile) return [StationPort.Food, StationPort.Cooked];
         if (type.HandStation is { } hand)
             return [hand == HandStationKind.Grind ? StationPort.Grind : StationPort.Fiber, StationPort.Product];
-        if (type.Tanning != null) return [StationPort.Hides, StationPort.Tannin, StationPort.Tanned];
+        if (type.Barrel != null) return [StationPort.Hides, StationPort.Bark, StationPort.Tanned];
         // A station whose recipes take a second input has a port for it, listed last so the saved port indices of the
         // other two keep their meaning
         if (type.WorkStation is { } station)

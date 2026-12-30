@@ -1,5 +1,5 @@
 {
-  // A broken provision barrel: a plank or two of its staves and the food that kept
+  // A broken provision crate: a plank or two of its slats and the food that kept
   "pools": [
     { "rolls": { "min": 1, "max": 2 }, "entries": [ { "item": "item/plank" } ] },
     {

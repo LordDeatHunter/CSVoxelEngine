@@ -908,6 +908,9 @@ public static class NetFraming
     /// 280: the machine screen, <see cref="NetMessage.MachineWatch"/> and <see cref="NetMessage.MachineReport"/>.
     /// 281: the inventory snapshot carries the age the player has reached (<c>InventoryData.Age</c>); an older server would
     /// never raise it.
+    /// 282: the station snapshot carries barrels where the tanning vats were (their liquids by the ml, their items and the
+    /// running recipe, <see cref="Simulation.Barrels.BarrelManager"/>), and a carried barrel's contents ride in the inventory
+    /// snapshot; an older peer would misread every station after them.
     /// 283: TNT is gone and explosives are thrown: <see cref="NetEntityKind.LitStick"/> entries for the sticks burning, and
     /// <see cref="NetMessage.Blasts"/>, from which a client shows a blast; an older one would read a stick as a mob.</summary>
     public const int ProtocolVersion = 283;

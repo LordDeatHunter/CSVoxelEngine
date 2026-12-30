@@ -7,5 +7,5 @@
   "use": { "action": "pickup_fluid", "fluid": "block/water", "result": "item/water_bucket" },
   // A liquid that is no world fluid fills it by the ml: it turns into that liquid's bucket (a vessel by the ml,
   // LiquidVessels), and back into this one once poured empty. "hot" is every molten metal without a form of its own
-  "liquidForms": { "latex": "item/latex_bucket", "milk": "item/milk_bucket", "hot": "item/molten_bucket" }
+  "liquidForms": { "latex": "item/latex_bucket", "milk": "item/milk_bucket", "tannin": "item/tannin_bucket", "hot": "item/molten_bucket" }
 }

@@ -1,0 +1,11 @@
+{
+  "title": "Bark and Water",
+  "description": "Build a barrel, fill it with a bucket of water and drop bark in: the water turns into tannin. A wooden bucket will do: join three planks with a couple of vines.",
+  "icon": "barrel",
+  "page": "metalworks",
+  "pos": [14, 14.5],
+  "parents": ["bark"],
+  "requirements": [
+    { "type": "craft", "item": "barrel" }
+  ]
+}

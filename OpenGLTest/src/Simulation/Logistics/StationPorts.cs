@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
@@ -85,10 +86,7 @@ public sealed class StationPorts(
                 works?.OrbTables.TakeFilled((x, y, z), output);
                 break;
             case StationPort.Tanned:
-                // Only a tanned batch: an empty hand on a vat that holds none would take an unstarted batch back out
-                if (smithing.Vats.StateAt(x, y, z) is { Leather: > 0 }
-                    && smithing.Vats.TryUse(anchor, 0, 0, out var use))
-                    for (var i = 0; i < use.GiveCount; i++) output.Add(use.GiveId);
+                smithing.Barrels.TryTakeFinished(anchor, output);
                 break;
         }
         return output.Count > before;
@@ -127,13 +125,10 @@ public sealed class StationPorts(
                 return campfires.TryPlaceFood(x, y, z, id);
             case StationPort.Grind or StationPort.Fiber:
                 return querns.TryInsert(x, y, z, id);
-            case StationPort.Hides or StationPort.Tannin:
-            {
-                // Only the one item the port names: anything else would collect or take the batch back out
-                if (smithing.Vats.StateAt(x, y, z)?.Profile is not { } profile) return false;
-                var wanted = port == StationPort.Hides ? profile.BathFor(id) != null : id == profile.TanninId;
-                return wanted && smithing.Vats.TryUse(anchor, id, 0, out _);
-            }
+            case StationPort.Hides:
+                return ContentRegistry.BarrelRecipeForInput(id) is { ResultId: not 0 } && smithing.Barrels.TryInsert(anchor, id);
+            case StationPort.Bark:
+                return ContentRegistry.BarrelRecipeForInput(id) is { ResultId: 0 } && smithing.Barrels.TryInsert(anchor, id);
             case StationPort.Stack:
                 return smithing.WorkStations.TryStack(anchor, id);
             case StationPort.Smelt:

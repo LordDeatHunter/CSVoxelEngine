@@ -125,13 +125,13 @@ after a crouched orb vent). A crouched right-click takes every input out of the 
 drops what does not fit at the player's feet; the work done on them is lost and what is finished stays for a plain click. It
 is one path for all: each station's manager only lists what it gives up (`TakeInputs`, `TryTake`).
 - **What comes out:** a quern's, wheel's or loom's material, a machine's stacks (`MachineKinds.HoldsInput`), a work station's
-  stack and second input, a vat's batch and tannin (the water stays), what still dries on a rack or cooks on a campfire, a
+  stack and second input, everything in a barrel but its liquid (the finished leather too, and nothing while a recipe runs), what still dries on a rack or cooks on a campfire, a
   stump's log, an alembic's input, a bloomery's ore, fuel and heating metal, a coke oven's load (lit or not) and fuel, and a
   kiln's, stove's, boiler's or smeltery's unburnt solid fuel, unbaked and heating inputs, carburizer blooms and coke, and
   unmelted charge. A vessel stays in the hearth with its molten metal and the part of a piece that is melting
   (`CrucibleCharge.TakeUnmelted` with `keepSlivers`), and the fire burning now burns out.
 - **What is in hand** does not matter unless its own crouched click works that station (`HasClickOfItsOwn`): a fire starter, a
-  vessel at a furnace, a vat, a rack or a stump, a retort to fit, fuel and charge at a coke oven (all that fits goes in), a bake input that also
+  vessel at a furnace, a rack or a stump, anything at all at a barrel (only an empty hand takes out of one), a retort to fit, fuel and charge at a coke oven (all that fits goes in), a bake input that also
   burns at a kiln, and a work station's tool with a recipe to pick. Before it in the chain come a held block (it is placed,
   or fills a coke oven), a connector or wire, the wrench and an orb table's screen; a workbench holds no inputs, so its crouched
   click still opens the tool window.
@@ -239,8 +239,8 @@ track drive, the item and fluid pipes (4 for eight), and the fluid outlet (2); s
 the steam engine, the assembler, the sawmill and the mechanical bellows.
 The plates replaced the raw crushed iron, the rings and the cobblestone those recipes took. The chest upgrade kits
 (`<metal>_chest_kit`) take plates of their own metal too. Not machines, so without
-plates: the shaft, the anvil, quern, campfire, hand bellows, faucet, workbench, potter's and leather tables, tanning
-vat, the wrench and the bucket. `ProgressionReachabilityTests` holds the rules: every machine (told by its block data:
+plates: the shaft, the anvil, quern, campfire, hand bellows, faucet, workbench, potter's and leather tables,
+barrel, the wrench and the bucket. `ProgressionReachabilityTests` holds the rules: every machine (told by its block data:
 a power block other than the shaft, a pipe or outlet, an arcana work, a boiler, or the block such a structure is
 stacked from) takes a plate, nothing on the way to a plate takes one, the first power's plates are of a metal open
 from the start, and the trip hammer stands by the iron stage. Sprites (one
@@ -351,8 +351,8 @@ and has no block: `assets/data/molten/<name>.json` declares a `MoltenMaterial` a
 then. `ContentRegistry.MoltenMaterialByName` / `MoltenMaterialById` are the lookups.
 
 **Cold liquids.** An optional `"hot": false` (default true, `MoltenMaterial.Hot`) makes a material a cold liquid:
-`latex` (milky, drained from rubber trees, see "Rubber trees and tapping" in `trees.md`) and `milk` (see "Milking" in
-`entities.md`) are the shipped ones. It neither
+`latex` (milky, drained from rubber trees, see "Rubber trees and tapping" in `trees.md`), `milk` (see "Milking" in
+`entities.md`), `creosote` and `tannin` (see "Barrel") are the shipped ones. It neither
 glows nor hisses: its pool, pour stream and cast are lit by the world like any surface (`StationPasses.LiquidLight`).
 No melt recipe makes it, so it never comes out of a kiln, smeltery, faucet or alloy furnace, and a cold cast is exempt
 from the melt-back rule: a rubber bar never melts back (`MetalworksRecipeTests`). It rides in any vessel, the latex
@@ -1169,8 +1169,8 @@ Items move at once, nothing travels inside a pipe. **Stations** are containers t
 **ports** by what its block is (`StationPortCatalog`, GL-free, `StationPort`; a multiblock part has its anchor's): a kiln
 (the mud brick kiln, the alloy furnace) its Fuel and Melt and, by its profile, Bake/Baked,
 Carburizer/Steel and Heat/Heated (cold metal in, hot metal out), a bloomery Ore, Fuel, Bloom and Heat/Heated, a coke oven Load, Fuel and
-Charred (no port takes a bucket of liquid, since nobody could take the empty one back), a campfire Food and Cooked, a quern Grind and Output, a spinning wheel and a loom Fiber and Output, a tanning vat
-Hides, Tannin and Leather, a work station Stack and Output (and Extra, the second input beside the stack, when a recipe
+Charred (no port takes a bucket of liquid, since nobody could take the empty one back), a campfire Food and Cooked, a quern Grind and Output, a spinning wheel and a loom Fiber and Output, a barrel
+Hides (what it soaks into an item), Bark (what turns its water) and Leather (black powder is not piped), a work station Stack and Output (and Extra, the second input beside the stack, when a recipe
 of its folder takes one; appended last, since ports save by index), a stump Output, a cast mold or basin Cast, an
 alembic Smelt, an orb table Orbs and Filled.
 `Simulation/Logistics/StationPorts` (built by `World` over the station managers) works them by each station's own one-unit
@@ -1215,14 +1215,15 @@ pipes' roles save as `StationSaveData.PipeRoles`. `item_pipe` (eight from three 
 
 **Fluid pipes** (`Simulation/Logistics/FluidPipeManager`, `World.FluidPipes`, plans/TODO.md P-20) are the `fluid` pipe kind,
 which never joins an item pipe (both walk their networks through `PipeNetworks`). A fluid pipe reaches into fluid cells,
-fluid outlets (a block with the `fluidOutlet` flag, `BlockType.IsFluidOutlet`), tanning vats, ore washers and any cell
+fluid outlets (a block with the `fluidOutlet` flag, `BlockType.IsFluidOutlet`), barrels, ore washers and any cell
 of a boiler (`PipeShape.IsPort`; the washer and the boiler only drink from it, see `FluidPipeManager.SuppliesWater`).
 Every `PipeConfig.FluidTransferSeconds` a network moves one source: a pulling end (a side the wrench set to pull or both;
 `FluidPipeManager.Ports`, default deliver, its own store on the station snapshot and saved as
 `StationSaveData.FluidPipeRoles`, protocol 116) in a fluid source scoops it, and the first delivering end that takes it
-(`FluidPipeManager.Takes`: an outlet over air or that fluid flowing, a dry vat whose water item pours that fluid) gets
-it: an outlet pours it into the cell under it, a vat fills with it as its water (`TanningVatManager.TryUse` with its water
-item, so the vat rides the station snapshot as before). The scoop and the pour are the bucket's own edit paths
+(`FluidPipeManager.Takes`: an outlet over air or that fluid flowing, a barrel with room for a whole source of it) gets
+it: an outlet pours it into the cell under it, a barrel holds 1000 ml more (`BarrelConfig.SourceMl`).
+What a barrel's recipe made (tannin) runs from a barrel at a pulling end into the barrels at delivering ends by the ml
+(`FluidPipeManager.MoveBetweenBarrels`, `PipeConfig.LiquidMlPerTransfer` a transfer); its water stays, since it only moves by the source. The scoop and the pour are the bucket's own edit paths
 (`IItemUseWorld.ScoopFluidCell`/`PourFluidCell`, which run the fluid, leaf-decay and edit hooks), so every client sees the
 cells change. `fluid_pipe` (eight from three iron plates and a fireclay ball) and `fluid_outlet` (a fluid pipe and an
 iron plate) are made at the workbench. `FluidPipeTests`, the fluid wrench case in `GameServerTests`;
@@ -1306,7 +1307,7 @@ recipe across all folders.
   (`visual-examples/clay-shaping.json`). `SmithingReadout` names the pick, its hits and its cost against the pool.
   Nothing new rides the wire or the save: the pool is the stack.
 - `GameServerTests.ARemotePlayersSecondInputBesideTheAnvilsStackReachesEveryClient`, `IronWorksWorldTests`,
-  `LeatherWorksWorldTests`, `PotteryWorldTests` (the table's right-clicks and the empty hand's held left button),
+  `BarrelWorldTests`, `PotteryWorldTests` (the table's right-clicks and the empty hand's held left button),
   `GameServerTests.AHammerHitIsJudgedByTheHammersGapOnTheServer`,
   `GameServerTests.APottersTableIsFilledPickedAndShapedBareHandedOnTheServerAndItsPoolReachesTheClient`;
   `visual-examples/potters-table.json` (`VOXEL_TIME=147`) films the table, its list and a raw mold shaped on it.
@@ -1323,30 +1324,17 @@ recipe across all folders.
   the station its tag works: `LeftClickAction` checks the station tool before the blades), and each `scraped_hide` (or
   `scraped_centipede_hide`) pops off the beam as it is done.
 - **Salt and dry** on a **drying rack** (see "Drying rack"), one salt a hide: the scraped hide becomes the `salted_hide` (or
-  `salted_centipede_hide`) the vat takes. The branch rack holds one, the windcedar rack two.
+  `salted_centipede_hide`) the barrel takes. The branch rack holds one, the windcedar rack two.
 - **Salt** comes from **rock salt** (`rock_salt`, any pickaxe, drops 1-3 salt), which `WorldGen/Features/RockSaltGenerator`
   lays in the top `WorldGenerationConfig.RockSaltDepth` cells of bare surface stone: the deep sea floor (an ocean column
   below the gravel band) and every soil-stripped column (`DirtDepth` 0: bare-rock crests, ravine walls), in patches of a
   2D noise (seed offset 189, `RockSaltFrequency`/`RockSaltThreshold`), replacing stone only so a carved cave stays open.
   It runs after the cave ores and before the water (`Stage.RockSalt`).
   Highlands start far from spawn, so early salt comes from the sea. `RockSaltTests`.
-- **Tan** in the **tanning vat** (`tanning_vat`, a hooped tub of wooden staves), declared by a `tanning` object
-  `{"input", "result", "count", "tannin", "water", "capacity", "seconds", "liquid", "baths"}` (`TanningProfile`,
-  `BlockType.Tanning`, `BlockSchemaParser.ParseTanning`): the top-level input is the first bath, and `baths` adds more,
-  each `{"input", "result", "count", "tannin", "seconds"}` (`TanningBath`, a tannin share 1-4 a hide; the salted centipede
-  hide's is two bark and twice the time into `centipede_leather`). A batch is one bath kind (`VatState.InputId`, saved as
-  `VatData.Input`, an older save's batch the first bath, and sent after the bark, protocol 154). Right-click (`BlockInteractions.TryVatInteract` ->
-  `TanningVatManager.TryUse`): a water bucket, iron or wooden (`TanningProfile.Fills`), fills a dry vat and turns back into its bucket, **bark** adds a tannin unit up
-  to the capacity (a full batch of the thirstiest bath's share, `BarkCap`), salted hides of the batch's kind join it while
-  nothing tans or waits, and anything else collects the leather or
-  takes back a batch that has not started. The batch tans (`TanningRules`) only with water and its bath's bark share per
-  hide, pausing without them and never losing progress, and after its bath's `seconds` every hide becomes `count` leather
-  while its bark and the water are spent. Bark is split off with the planks when an axe splits a log on a stump (`loot/log_split.json`,
-  `hollow_log_split.json`) and burns as a little fuel. The vat ticks with the works (`SmithingStations.Vats`), saves as
-  `Vats` in `stations.json`, rides the `StationState` frame after the work stations (protocol **64**) and drops its
-  batch, bark and leather when broken. `SmithingPasses` draws its water (`StationPasses.VatLiquid`, the still-water tile,
-  brown once a batch tans), the hides floating in it and the leather on its floor; its look-at line is
-  `SmithingReadout.Vat` and its bar `StationBars.Vat`.
+- **Tan** in a **barrel** of tannin (see "Barrel"): bark turns its water into tannin, and 500 ml of that turn a salted hide
+  into two leather (a salted centipede hide takes a full barrel and twice the time into two `centipede_leather`). Bark is
+  split off with the planks when an axe splits a log on a stump (`loot/log_split.json`, `hollow_log_split.json`) and burns
+  as a little fuel.
 - **Cut** on the **leather table** (`leather_table`, a stitched mat over a drawer), a work station with
   `{"tool": "knife", "recipes": "cut"}`: leather stacks on it, the knife's right-click lists the patterns
   (`recipes/cut/leather_<piece>.json`, and `centipede_<piece>.json` from centipede leather) and its strokes cut the pick.
@@ -1355,8 +1343,37 @@ recipe across all folders.
   about iron's) keeps leather's speed and swings quicker (a 2-piece move speed bonus, attack speed at 3), gives max
   health like the metal sets do (tunic and full set, a little under iron's) and is fully warm (`warmth`, see "Climate
   protection" in `player-systems.md`); centipede leather also lines the steel armor (see "Chain armor").
-- `TanningVatTests` (one bath kind a batch, its own bark share and time, its kind's save and wire), `LeatherWorksWorldTests`;
-  `IronChainTests.EveryWorkRecipeIsReachableFromTheRawWorld` covers every station folder.
+- `IronChainTests.EveryWorkRecipeIsReachableFromTheRawWorld` covers every station folder.
+
+**Barrel** (`barrel`, five oak planks; `src/Simulation/Barrels/`, declared by the `barrel` object in `content-blocks-items.md`).
+It holds up to its `capacityMl` of liquid by the ml with what soaks in it, or keeps the items of its `stores` dry (10
+`black_powder`; several stores lie side by side).
+- **Contents** are one value, `BarrelContents` (immutable: liquids by the ml, items by kind, the running recipe's progress),
+  the same in the placed barrel (`BarrelManager`), on a carried one's `ItemStack`, in the save and on the wire. A liquid
+  is a world fluid or a cold molten material (`BarrelLiquid`); a barrel takes only those some barrel recipe names.
+- **Recipes** (`recipes/barrel/<name>.json`, `BarrelRecipeLoader`, `BarrelRecipe`): `{"liquid", "liquidMl", "input", "seconds",
+  "working", "verb"}` and either `"resultLiquid"` (with an optional `"resultMl"`) or `"result"` (with an optional
+  `"count"`), all per unit of input, one recipe an input. Shipped: `tannin` (250 ml water and a bark, 25 s), `leather`
+  and `centipede_leather`. The rules are `BarrelRules`: every unit in the barrel soaks in one run, which starts by itself
+  once there is liquid for all of them; a unit that joins later sets the run back by its share; a run keeps its liquid
+  and its units until it is done. `StepWays` lists them for the steps to a recipe.
+- **Right-click only puts in** (`Interaction/Stations/BarrelInteraction`): a bucket of water or tannin pours, an input or a
+  store's item goes in one a click (as many as fit while crouched), an empty bucket scoops, tannin before water. **Water
+  moves by the whole bucket only** (`BarrelConfig.SourceMl`: 1000 ml of room to pour, 1000 ml free to scoop), so a part of a
+  barrel never becomes a full water bucket; bark uses up a smaller rest. Tannin moves by the ml. A refused click is
+  claimed and says why in a toast. The crouched empty hand takes the items out unless a run has begun (`StationTakeOut`).
+- **A barrel is never spilled.** Whatever takes its block away leaves its **filled form** (`filled_barrel`, a lidded barrel,
+  `filledFormOf`): an instance item (`BlockType.KeepsContents`) carrying the contents (`BarrelManager.NotifyBlockRemoved`,
+  `DropRemoved` for the paths that roll loot), in creative too. Setting it down places the `barrel` and hands them back
+  (`BlockPlacer.TransferPlaced`). An empty barrel is the plain stacking block. The tooltip lists what is in one
+  (`BarrelReadout.Lines`). Lighting the powder is not built: `BarrelContents.CountOf` tells how much of it lies in one.
+- It ticks with the works (`SmithingStations.Barrels`), saves as `Barrels` in `stations.json` (`BarrelSaveCodec`, which a carried
+  one's `ToolData.Barrel` uses too) and rides the `StationState` frame after the work stations (protocol 282). A save's
+  `tanning_vat` loads as a barrel (`SaveNames`, `BarrelSaveCodec.FromVat`): its bark is tannin, its batch comes out tanned.
+- `BarrelPass` draws what is in it: the liquid at its height, the made one fading in over the one it soaks in (which is
+  stained its color), the soaking things afloat, the powder rising with its count. The look-at bars are `BarrelReadout`.
+  The models and tiles are `tools/generate-barrel-art.py`'s.
+- `BarrelTests`, `BarrelWorldTests`, the loopback `BarrelServerTests`, `FluidPipeTests`; `visual-examples/barrel.json`.
 
 **Drying rack** (`branch_drying_rack`, five branches and a rope, capacity 3; `windcedar_drying_rack`, three windcedar planks, capacity
 6; `src/Simulation/Drying/`, declared by the `drying` object in `content-blocks-items.md`; the igloos' `drying_rack` is only a
@@ -1373,12 +1390,12 @@ clock (`DryingRules.Step`) while the rack stands **in the open** (`DryingRules.A
 within `DryingConfig.RoofSearch` cells over it (`Roofs.IsOpen`, which `FireRules.OpenToSky` shares) and no rain or snow falling
 on it, which never happens above the clouds. A pause loses nothing. The rack ticks with the works
 (`SmithingStations.Racks`, given the world's weather), saves as `Racks` in `stations.json`, rides the `StationState` frame after
-the vats and drops what hangs on it when its block goes. A save without `Catalyst` is from before racks took salt and held one
+the barrels and drops what hangs on it when its block goes. A save without `Catalyst` is from before racks took salt and held one
 kind: what hung then counts as salted, dries and comes off, however mixed, and only nothing more goes on until the rack is empty.
 `DryingRackPass` draws the load as its `hangs` entry says: a sprite by the stem (`SpritePose.HungByTheStem`), a block (the cheese)
 at its own size in a rope sling between the poles, with crumbs for the salt rubbed in, and the result once dry. The look-at line and
 bar are `DryingReadout` ("Salt 2 of 6", what keeps it from drying). Tests: `DryingRackTests`, the loopback `DryingRackServerTests`;
-`visual-examples/dairy-racks.json`, `hide-drying.json` (the branch rack, a hide from the beam to the rack to the vat).
+`visual-examples/dairy-racks.json`, `hide-drying.json` (the branch rack, a hide from the beam to the rack to the barrel).
 
 **The alloy furnace** (`alloy_furnace` / `alloy_furnace_part`, `multiblock.size` 3) is the second
 kiln and the **smeltery** (PR-5): a 3x3x3 hollow shell of `alloy_bricks` (two fire bricks each,
@@ -1473,11 +1490,11 @@ The right-click chain in `RightClickAction.TryUseSelected` runs `TryCookOrCollec
 `TryKilnInteract` -> `TryCastInteract` -> `TryToggleOpenable` -> `TryOpenChest` -> `TryOpenSpellTable` -> `TryOpenWaystone` -> `TryUseAltar` (all on `BlockInteractions`) -> a held spell staff's cast (which never places) -> the item's own `use` action or block placement, and the
 first one that claims the click wins (`TryUseSelected(maxDistance, out RightClickOutcome)` hands back which). **Use before
 place:** a block in hand never places against a block that does something on a right-click (`Content/Blocks/BlockActivation.HasRightClickActivation`,
-read from the block's data: a chest, waystone, spell table, door or trapdoor, work station, tanning vat, kiln, bloomery or
+read from the block's data: a chest, waystone, spell table, door or trapdoor, work station, barrel, kiln, bloomery or
 machine structure, crank, clutch, machine, crucible stand, faucet, quern, ingot pile, cast mold or lantern; plus a lit
 campfire, `BlockInteractions.AimsAtActivatable`). Its interaction runs as for an empty hand (a waystone, spell table or
 altar opens, a smeltery opens its metal list, an ingot pile hands an ingot over, a faucet pours), and a click it refuses
-(an empty work station, a vat or a mold with nothing to give) is spent as `RightClickOutcome.Spent`: no swing, nothing
+(an empty work station, a barrel or a mold with nothing to give) is spent as `RightClickOutcome.Spent`: no swing, nothing
 placed, in either hand. A client predicts the same chain, so it raises a `Use` intent there and never a `Place`
 (`TowerAltarWorldTests`, `WaystoneServerTests`). A crouched
 click with a block in hand (`PlayerContext.IsSneaking` and a `BlockItem`) skips every block interaction after the lantern's

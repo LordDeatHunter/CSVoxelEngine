@@ -1,5 +1,5 @@
 {
-  // A scraped hide cured with salt on a drying rack: what the tanning vat tans into leather.
+  // A scraped hide cured with salt on a drying rack: what a barrel of tannin tans into leather.
   "name": "Salted Hide",
   "insertSfx": "insert_soft",
   "texture": "assets/textures/items/mob_drops/salted_hide.png"

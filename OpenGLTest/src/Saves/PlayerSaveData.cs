@@ -184,6 +184,10 @@ public sealed class PlayerSaveData
 
         public Simulation.Lanterns.LanternData? Lantern { get; set; }
 
+        /// <summary>What is in a carried barrel; only written for one, and left out of the JSON when null.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public StationSaveData.BarrelContentsData? Barrel { get; set; }
+
         /// <summary>The bait on a fishing rod's hook (<c>RodBait</c>) by name; only written for a baited rod.</summary>
         public StackData? Bait { get; set; }
 

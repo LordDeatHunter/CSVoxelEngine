@@ -1,5 +1,5 @@
 {
-  // The branch drying rack and a hide's way to the vat (docs/agents/recipes-and-metalworks.md, "Leatherworking", "Drying rack"):
+  // The branch drying rack and a hide's way to the barrel (docs/agents/recipes-and-metalworks.md, "Leatherworking", "Drying rack"):
   // VOXEL_TIME=147, under a minute, on a flat test world (ground 13); once more with VOXEL_RENDERER=vulkan. Shots land in
   // visual/hide-drying/. racks, racks_back: branch racks bare, with tea, a venison, a scraped hide and a cured one, then
   // windcedar racks with two hides and three venison; side: a branch rack from its end. scraped: a hide scraped on the beam pops

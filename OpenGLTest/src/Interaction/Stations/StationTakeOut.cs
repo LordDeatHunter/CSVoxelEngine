@@ -15,7 +15,7 @@ namespace VoxelEngine.Interaction.Stations;
 
 /// <summary>
 /// The crouched right-click that takes every input back out of a station: the material of a quern, a spinning wheel or a
-/// loom, the stacks in a machine, the stack and second input on a work station, a vat's batch and tannin, what still dries
+/// loom, the stacks in a machine, the stack and second input on a work station, everything in a barrel but its liquid (the finished leather too: a plain click only puts things in there), what still dries
 /// on a rack (with the salt of what has not started) or cooks on a campfire, the log on a stump, what waits in an alembic, and the charge and unburnt fuel of a
 /// kiln, a smeltery, a bloomery or a coke oven. The work done on them is lost; what is finished stays for a plain click. It
 /// goes into the inventory, and what does not fit drops at the player's feet. Whatever is in hand, except a thing whose own
@@ -66,7 +66,7 @@ internal sealed class StationTakeOut(World world, ChunkManager chunks)
         if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _) || BlockType.ById[id] is not { } found) return false;
         type = found;
         return type.Kiln != null || type.Bloomery != null || type.CokeOven != null || type.HandStation != null
-               || type.WorkStation != null || type.Tanning != null || type.Drying != null || type.IsStump
+               || type.WorkStation != null || type.Barrel != null || type.Drying != null || type.IsStump
                || type.Renderer == BlockRenderer.BranchPile || type.ArcanaWork?.Kind == ArcanaWorkKind.Alembic
                || MachineKinds.HoldsInput(MachineOf(type));
     }
@@ -91,7 +91,8 @@ internal sealed class StationTakeOut(World world, ChunkManager chunks)
         if (type.WorkStation is { } station)
             return Mining.IsStationTool(held, station)
                    && world.Smithing.WorkStations.StateAt(cell.X, cell.Y, cell.Z)?.OfferedHere.Count > 1;
-        return vessel && (type.Tanning != null || type.Drying != null || type.IsStump);
+        // A barrel gives its things to an empty hand only: a hide, bark or powder in hand goes in
+        return type.Barrel != null || (vessel && (type.Drying != null || type.IsStump));
     }
 
     private void TakeInputs(BlockType type, (int X, int Y, int Z) cell, List<ushort> output)
@@ -103,7 +104,7 @@ internal sealed class StationTakeOut(World world, ChunkManager chunks)
         else if (type.CokeOven != null) world.Smithing.CokeOvens.TakeInputs(at, output);
         else if (type.HandStation != null) world.Querns.TakeInputs(x, y, z, output);
         else if (type.WorkStation != null) world.Smithing.WorkStations.TakeInputs(at, output);
-        else if (type.Tanning != null) world.Smithing.Vats.TakeInputs(at, output);
+        else if (type.Barrel != null) world.Smithing.Barrels.TakeItems(at, output);
         else if (type.Drying != null) world.Smithing.Racks.TakeInputs(at, output);
         else if (type.Renderer == BlockRenderer.BranchPile) world.Campfires.TakeInputs(x, y, z, output);
         else if (type.IsStump)

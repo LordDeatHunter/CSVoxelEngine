@@ -5,7 +5,6 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Power;
-using VoxelEngine.Simulation.Leatherwork;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.UI.InventoryPanel;
@@ -197,12 +196,6 @@ public static class StationBars
         }
         return bars;
     }
-
-    /// <summary>The bar of a tanning vat whose batch has started: how far it has tanned.</summary>
-    public static List<StationBar>? Vat(TanningVatManager.VatState? state) =>
-        state is { Progress: > 0f, Bath: { } bath }
-            ? [new StationBar("Tanning", TanningRules.Progress01(state, bath), StationBarKind.Progress)]
-            : null;
 
     /// <summary>The bar of a work station with a recipe picked: how far it has been worked.</summary>
     public static List<StationBar>? WorkStation(WorkStationManager.State? state) =>

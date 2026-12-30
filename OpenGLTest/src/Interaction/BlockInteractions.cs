@@ -16,7 +16,6 @@ using VoxelEngine.Quests;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Leatherwork;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Simulation.Power;
 using VoxelEngine.Simulation.WorkStations;
@@ -65,6 +64,7 @@ internal sealed class BlockInteractions
         Upgrades = new StationUpgradeInteraction(world, chunkManager, WriteCellState);
         Fittings = new StationFittingInteraction(world, chunkManager, kilns, () => Edits);
         CokeOvens = new CokeOvenInteraction(world, chunkManager, GiveAll);
+        Barrels = new BarrelInteraction(world, chunkManager);
         TakeOut = new StationTakeOut(world, chunkManager);
         SideConfig = new SideConfigInteraction(world, chunkManager, WriteCellState);
         Arcana = new ArcanaWorksInteraction(world, chunkManager);
@@ -104,6 +104,9 @@ internal sealed class BlockInteractions
 
     /// <summary>Loading, feeding, emptying and tapping a coke oven.</summary>
     internal CokeOvenInteraction CokeOvens { get; }
+
+    /// <summary>Filling and scooping a barrel and putting things into it.</summary>
+    internal BarrelInteraction Barrels { get; }
 
     /// <summary>The crouched click that takes a station's inputs back out.</summary>
     internal StationTakeOut TakeOut { get; }
@@ -633,41 +636,6 @@ internal sealed class BlockInteractions
     }
 
     /// <summary>
-    /// Right-click on a tanning vat (<see cref="TanningVatManager.TryUse"/>): water, tannin or an input in hand goes in
-    /// (a water bucket hands back its emptied bucket), anything else collects the tanned result or takes back a batch
-    /// that has not started. On a click the vat refuses the click falls through unclaimed (a held block is spent there by
-    /// the chain, never placed against the vat).
-    /// Returns whether the click belonged to the vat.
-    /// </summary>
-    internal bool TryVatInteract(float maxDistance, PlayerContext player)
-    {
-        if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
-        var cell = new Vector3((int)hit.X, (int)hit.Y, (int)hit.Z);
-        if (!_chunkManager.TryGetCell((int)cell.X, (int)cell.Y, (int)cell.Z, out var id, out _)
-            || BlockType.ById[id]?.Tanning == null)
-            return false;
-        var vats = _world.Smithing.Vats;
-        vats.Ensure(cell, id);
-
-        var inventory = player.Inventory;
-        var held = inventory.HeldItem;
-        if (!vats.TryUse(cell, held?.Id ?? 0, held?.UseResultId ?? 0, out var use)) return false;
-        if (use.Consume) SoundInsert(held, cell, player);
-        // A held tool (the water bucket) turns into what it hands back, as pouring it out anywhere does
-        var tool = inventory.SelectedToolInstance;
-        if (use.Consume && tool > 0 && use.GiveId != 0)
-        {
-            if (!player.IsCreative)
-                inventory.MorphTool(tool, use.GiveId);
-            return true;
-        }
-        if (use.Consume && !player.IsCreative)
-            inventory.ConsumeSelected();
-        Give(inventory, use.GiveId, use.GiveCount, cell);
-        return true;
-    }
-
-    /// <summary>
     /// Right-click on a drying rack (<see cref="Simulation.Drying.DryingRackManager.TryUse"/>): a thing it dries is hung up, its
     /// salt is rubbed in, the dry ones come off into the inventory. On a click the rack refuses the click falls through unclaimed. Returns whether
     /// the click belonged to the rack.
@@ -741,7 +709,7 @@ internal sealed class BlockInteractions
         return TryTrackWorkStationAt(cell, out profile);
     }
 
-    /// <summary>Makes sure the station the cell belongs to is tracked (a kiln, a bloomery, a coke oven, a tanning vat, a quern, a spinning wheel, a loom or a work station,
+    /// <summary>Makes sure the station the cell belongs to is tracked (a kiln, a bloomery, a coke oven, a barrel, a quern, a spinning wheel, a loom or a work station,
     /// each tracked on its first use otherwise), so a pipe can work its ports before anyone touched it.</summary>
     internal void TrackStationAt((int X, int Y, int Z) cell)
     {
@@ -750,8 +718,8 @@ internal sealed class BlockInteractions
         var at = new Vector3(cell.X, cell.Y, cell.Z);
         if (TryTrackWorkStationAt(at, out _)) return;
         if (!_chunkManager.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _)) return;
-        if (BlockType.ById[id]?.Tanning != null)
-            _world.Smithing.Vats.Ensure(at, id);
+        if (BlockType.ById[id]?.Barrel != null)
+            _world.Smithing.Barrels.Ensure(at, id);
         else if (BlockType.ById[id]?.HandStation is { } hand)
             _querns.Ensure(cell.X, cell.Y, cell.Z, hand);
         else if (BlockType.ById[id]?.ArcanaWork is { } work)

@@ -116,6 +116,9 @@ public static class ContentRegistry
 
     /// <summary>The coke oven's recipes (<c>recipes/dry_burn</c>), one an input.</summary>
     internal static readonly List<DryBurnRecipe> DryBurnRecipesList = [];
+
+    /// <summary>The barrel's recipes (<c>recipes/barrel</c>), one an input.</summary>
+    internal static readonly List<BarrelRecipe> BarrelRecipesList = [];
     internal static readonly List<MoltenMaterial> MoltenMaterialsList = [];
     internal static readonly List<MeltRecipe> MeltRecipes = [];
     internal static readonly List<CastRecipe> CastRecipes = [];
@@ -199,6 +202,7 @@ public static class ContentRegistry
         BlockFamilyExpander.ResolveLoot(families);
         BlockLoader.LoadBlocks(blockFiles, made);
         BlockFamilyExpander.Publish(families);
+        BarrelParser.LinkFilledForms();
         PublishBlockItems();
         TagLoader.LoadTags(Path.Combine(assetsRoot, "data", "tags"));
         StageFieldRules.ValidateStageWork();
@@ -226,6 +230,7 @@ public static class ContentRegistry
         RecipeLoader.LoadAlloyRecipes(Path.Combine(assetsRoot, "data", "recipes", "alloy"));
         VesselLinkResolver.Resolve();
         DryBurnLoader.ResolveLiquids();
+        BarrelRecipeLoader.Load(Path.Combine(assetsRoot, "data", "recipes", "barrel"));
         RecipeLoader.LoadWorkRecipes(Path.Combine(assetsRoot, "data", "recipes"));
         MeltSalvage.AddRecipes();
         EntityLoader.LoadEntities(assetsRoot);
@@ -594,6 +599,25 @@ public static class ContentRegistry
         return null;
     }
 
+    /// <summary>Every recipe of the barrel.</summary>
+    public static IReadOnlyList<BarrelRecipe> BarrelRecipes => BarrelRecipesList;
+
+    /// <summary>The barrel's recipe taking this id, or null when nothing in a barrel soaks it.</summary>
+    public static BarrelRecipe? BarrelRecipeForInput(ushort id)
+    {
+        foreach (var recipe in BarrelRecipesList)
+            if (recipe.InputId == id) return recipe;
+        return null;
+    }
+
+    /// <summary>Whether a barrel holds <paramref name="liquid"/>: some barrel recipe takes or makes it.</summary>
+    public static bool IsBarrelLiquid(BarrelLiquid liquid)
+    {
+        foreach (var recipe in BarrelRecipesList)
+            if (recipe.Liquid == liquid || (recipe.ResultMl > 0 && recipe.ResultLiquid == liquid)) return true;
+        return false;
+    }
+
     /// <summary>The item that stands for a molten material in a list (a smeltery's metal cards): the one that melts into
     /// it named <c>*_ingot</c>, else the first that melts into it, else 0.</summary>
     public static ushort IconOfMaterial(byte materialId)
@@ -755,6 +779,7 @@ public static class ContentRegistry
         SpinRecipes.Clear();
         WeaveRecipes.Clear();
         DryBurnRecipesList.Clear();
+        BarrelRecipesList.Clear();
         MoltenMaterialsList.Clear();
         MeltRecipes.Clear();
         CastRecipes.Clear();

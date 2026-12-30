@@ -1,0 +1,11 @@
+{
+  // Tannin: the water of a barrel after bark has steeped in it (recipes/barrel/tannin.json), and what tans a hide. A cold
+  // liquid like milk: it lives in barrels and rides in a bucket by the ml.
+  "name": "Tannin",
+  "texture": "tannin_still",
+  // The animation: tools/generate-fluid-textures.py draws it
+  "spritesheet": { "texture": "tannin_still", "cols": 6, "rows": 4, "frames": 24, "fps": 5, "span": 1 },
+  "color": [255, 255, 255],
+  "ramp": [[74, 33, 17], [132, 66, 26], [160, 88, 36], [189, 116, 52]],
+  "hot": false
+}

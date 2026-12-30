@@ -1,0 +1,21 @@
+{
+  // Burns as wood; what it holds drops first
+  "flammable": { "spills": true },
+  // An open-slatted crate of food under a linen cloth (loot/provision_crate.json: bread, fruit, cooked meat, salt and
+  // flour). The wooden crate's rules and model in its own tiles (tools/generate-provision-crate.py).
+  "name": "Provision Crate",
+  "model": { "parent": "block/crate", "textures": {"side": "crate_provision_side", "front": "crate_provision_front", "top": "crate_provision_top", "inside": "crate_provision_inside"} },
+  "facing": "horizontal",
+  "hardness": 6,
+  "sfx": "hit_wood",
+  "breakSfx": "crate_pry",
+  "castsAO": false,
+  "hasItem": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 1, 0.9375] },
+  "open": {
+    "sfx": "crate_lid",
+    "model": { "parent": "block/crate_ajar", "textures": {"side": "crate_provision_side", "front": "crate_provision_front", "top": "crate_provision_top", "inside": "crate_provision_inside"} },
+    "hitbox": { "min": [0.010039, 0, 0.010039], "max": [0.989961, 1, 0.989961] }
+  }
+}

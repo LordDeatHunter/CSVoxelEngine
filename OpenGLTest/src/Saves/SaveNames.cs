@@ -39,6 +39,9 @@ public static class SaveNames
         ["crystal_block"] = "sapphire_crystal",
         ["amethyst_ore"] = "amethyst_crystal",
         ["jade_ore"] = "jade_crystal",
+        ["tanning_vat"] = "barrel",
+        // Barrels became a station the player makes; the natural ones are crates now (saved facing 0 is north)
+        ["provision_barrel"] = "provision_crate",
     };
 
     // Items that were renamed, by the name older saves still hold: a stack saved under one resolves to the item's
@@ -69,6 +72,7 @@ public static class SaveNames
         ["arcana_codex"] = "codex_arcana",
         ["masters_tuyere"] = "trex_windpipe",
         ["tnt"] = "dynamite",
+        ["tanning_vat"] = "barrel",
     };
 
     /// <summary>The id of today for a quest an older save holds under a former one, or null for an id never renamed.</summary>

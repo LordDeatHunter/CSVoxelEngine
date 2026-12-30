@@ -9,6 +9,7 @@ using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Items;
 using VoxelEngine.Map.Waypoints;
 using VoxelEngine.Player.Look;
+using VoxelEngine.Saves;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus.Character;
 using VoxelEngine.WorldGen.Garden.Statues;
@@ -156,6 +157,9 @@ public sealed class VisualStep
 
     /// <summary>Units of ore a <c>bloomery</c> step loads.</summary>
     public int Ore { get; init; }
+
+    /// <summary>What a <c>barrel</c> step fills its barrel with; null leaves it empty.</summary>
+    public StationSaveData.BarrelContentsData? Barrel { get; init; }
 
     /// <summary>Whether a <c>kiln</c> step stands an empty crucible in the hearth.</summary>
     public bool Crucible { get; init; }
@@ -629,16 +633,15 @@ public sealed class VisualScenario
                 Select = element.TryGetProperty("select", out var select) ? select.GetString() : null,
             },
             "hammer" => new VisualStep { Op = "hammer", Pos = ReadPos(element, index, "hammer") },
-            // A tanning vat: "water" (bool), "bark" and "hides" (counts), "progress" (0..1 of a batch) and "leather"
-            "vat" => new VisualStep
+            // A barrel: "contents" as a save writes them, {"liquids": {"water": 750}, "items": [{"name": "item/bark", "count": 2}],
+            // "progress": 0.4}; without any it is empty
+            "barrel" => new VisualStep
             {
-                Op = "vat",
-                Pos = ReadPos(element, index, "vat"),
-                On = element.TryGetProperty("water", out var water) && water.ValueKind == JsonValueKind.True,
-                Ore = ReadInt(element, "bark"),
-                Count = ReadInt(element, "hides"),
-                Heat = element.TryGetProperty("progress", out var progress) && progress.TryGetSingle(out var p) ? p : 0f,
-                Fuel = ReadInt(element, "leather"),
+                Op = "barrel",
+                Pos = ReadPos(element, index, "barrel"),
+                Barrel = element.TryGetProperty("contents", out var inside)
+                    ? inside.Deserialize<StationSaveData.BarrelContentsData>(PlayerSaveCodec.Options)
+                    : null,
             },
             // A drying rack ("block"): "count" of "item" (what it dries first without one) hung on it, the first "dry" of them
             // already dry, and "salt" units rubbed into the others, one piece after another
@@ -822,7 +825,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, vat, forge, stationtools, orbtable, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, waypoint, compass, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, barrel, forge, stationtools, orbtable, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, waypoint, compass, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
         };
     }
 

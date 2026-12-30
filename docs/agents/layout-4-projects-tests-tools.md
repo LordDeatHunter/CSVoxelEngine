@@ -145,8 +145,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window), only 
   Saves/                       # every save codec, old saves, in-flight writes, the world store and names
   Settings/                    # the renderer choice
   Simulation/                  # the main-thread simulations: fluids, gravity, fire, leaf decay, random ticks, drops, kilns, casting,
-                               #   managers of mobs; a folder per feature: Arcana/, Building/, Caves/, Charcoal/, Chests/, Dens/, Drying/,
-                               #   Dungeons/, Ents/, Fire/, Fishing/, Fluids/, Garden/, Igloos/, Leatherwork/, Logistics/, Maps/,
+                               #   managers of mobs; a folder per feature: Arcana/, Barrels/, Building/, Caves/, Charcoal/, Chests/, Dens/, Drying/,
+                               #   Dungeons/, Ents/, Fire/, Fishing/, Fluids/, Garden/, Igloos/, Logistics/, Maps/,
                                #   Museum/, Power/, Pyramids/, Scenes/, Shrines/, Smithing/, Swarms/, Tower/, Weathering/
   UI/                          # the inventory's moves and rooms, settings, menus, the guide's discoveries, waystones, waypoints
   VisualTest/                  # every shipped visual scenario parses
@@ -206,6 +206,8 @@ tools/                                # asset generators: models, animation clip
                                       #   shared clips) and palette skins on the hell script's machinery;
                                       #   --check
   texture_folders.py                  # imported by the generators: a flat textures/blocks|items/<name>.png path reaches the file in its group
+  generate-barrel-art.py              # the barrel's models (open, lidded) and tiles (staves, hoop, inside, rim, boards, powder)
+  generate-provision-crate.py         # the provision crate's four tiles (slats, food, linen cloth)
   generate-chest-textures.py          # chest skins, embedded wooden skin and six matching block tiles per variant; --check
   generate-chest-models.py            # the upgrade ladder's chests, each a model of its own: .bbmodel, skin, static twin, tiles, kit sprite
   chest_upgrade_designs.py            # the seven chests it writes, as boxes and materials
@@ -225,7 +227,7 @@ tools/                                # asset generators: models, animation clip
   generate-garden-puzzle-art.py       # Lost Garden buds, flowers, puzzle stones, plants, glow masks and icon sheet (supports --check)
   generate-garden-channel-art.py      # tiles and block models for the root channels, spring, basin and planter (supports --check)
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
-  generate-fluid-textures.py          # every other fluid's spritesheet (water, restoring water, oil, mires, milk, latex, creosote) and water's caustic net
+  generate-fluid-textures.py          # every other fluid's spritesheet (water, restoring water, oil, mires, milk, latex, creosote, tannin) and water's caustic net
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
   generate-lava-bubble-texture.py     # the skin of the lava's bubbles (particles/lava_bubble.png): variants by shade, alpha the tear rank
   generate-electric-models.py         # their block models: connector, pole, dynamo, motor, furnace, batteries, lamps; USER_TODO.md

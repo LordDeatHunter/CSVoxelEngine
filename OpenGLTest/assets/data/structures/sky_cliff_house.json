@@ -17,7 +17,7 @@
     "h": {"block": "sky_quilt_pillow", "facing": "north"},
     "i": {"block": "sky_heirloom_chest", "facing": "south"},
     "j": {"block": "wooden_crate", "facing": "south"},
-    "k": "provision_barrel",
+    "k": {"block": "provision_crate", "facing": "south"},
     "l": {"block": "sky_quilt", "facing": "north"},
     "m": {"block": "straw_mat", "facing": "west"},
     "n": "kettle_hearth",

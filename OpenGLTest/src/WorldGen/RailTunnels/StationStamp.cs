@@ -11,7 +11,7 @@ namespace VoxelEngine.WorldGen.RailTunnels;
 /// <summary>
 /// A station room's share of a chunk (<see cref="StationLayout"/> for its shape): the room dug with its shell kept dry
 /// and its floor whole, the platform raised along its near side, timber posts down both walls under beams across the
-/// roof, hanging and standing lanterns, crates, barrels and ore crates of the station's depth along the platform's back
+/// roof, hanging and standing lanterns, crates and ore crates of the station's depth along the platform's back
 /// with one station chest, a buffer stop at the end of any track no line leaves from, and at a terminus a rich ore face
 /// in the walls past its buffer. A pure function of the station and the cell.
 /// </summary>
@@ -29,7 +29,7 @@ internal static class StationStamp
     // there)
     private const int PostStep = 6;
 
-    private static readonly ushort Buffer, WoodenCrate, ToolCrate, Barrel;
+    private static readonly ushort Buffer, WoodenCrate, ToolCrate, ProvisionCrate;
 
     // Each metal's ore crate and the ore block a vein of it shows
     private static readonly Dictionary<ushort, ushort> OreOfCrate;
@@ -41,7 +41,7 @@ internal static class StationStamp
         Buffer = Block("buffer_stop");
         WoodenCrate = Block("wooden_crate");
         ToolCrate = Block("tool_crate");
-        Barrel = Block("provision_barrel");
+        ProvisionCrate = Block("provision_crate");
         CoalOre = Block("coal_ore");
         OreOfCrate = new Dictionary<ushort, ushort>
         {
@@ -156,7 +156,7 @@ internal static class StationStamp
         }
     }
 
-    // Crates, barrels and ore crates along the platform's back, and one station chest
+    // Crates and ore crates along the platform's back, and one station chest
     private static void Goods(ref RailTarget chunk, RailNode node)
     {
         var bed = node.BedY;
@@ -180,7 +180,7 @@ internal static class StationStamp
             var (id, state) = roll < 0.45f ? (OutpostCrates.OresAt(bed, SplitMix64.Unit(hash, 2)), (byte)((hash >> 24) & 1))
                 : roll < 0.6f ? (OutpostCrates.Coal, (byte)0)
                 : roll < 0.8f ? (WoodenCrate, facing)
-                : roll < 0.92f ? (Barrel, (byte)0)
+                : roll < 0.92f ? (ProvisionCrate, facing)
                 : (ToolCrate, facing);
             chunk.Dress(x, bed + 1, z, id, state);
         }

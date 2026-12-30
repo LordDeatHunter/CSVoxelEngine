@@ -51,7 +51,7 @@ internal static class WoodenPlatforms
             for (var u = u1 - 1; u <= u1 + 3; u++) kit.Put(u, 4, crane, Beam, kit.AlongU);
             var down = 2 + (int)(kit.Roll(6) * 5f);
             if (kit.At(u1 + 3, 4, crane) == Beam && kit.IsOpen(u1 + 3, 3 - down, crane) && kit.Hang(u1 + 3, crane, 3, 4 - down, Rope))
-                PlatformGoods.PutStore(kit, u1 + 3, 3 - down, crane, kit.Roll(7) < 0.5f ? Crate : Barrel);
+                PlatformGoods.PutStore(kit, u1 + 3, 3 - down, crane, kit.Roll(7) < 0.5f ? Crate : Provisions);
             kit.Put(u1 + 1, 3, crane, Lantern);
         }
 

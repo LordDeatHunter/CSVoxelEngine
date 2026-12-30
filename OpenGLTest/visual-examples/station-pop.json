@@ -1,6 +1,6 @@
 {
   // A multi-part, multi-tile block being mined must pop as the model the chunk draws (PopBoxEmitter.PopModel), not as
-  // its hitboxes wearing one tile: a fleshing beam keeps its plank legs, a tanning vat its open tub. Run from
+  // its hitboxes wearing one tile: a fleshing beam keeps its plank legs, a barrel its staves and open top. Run from
   // OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/station-pop.json. The desert patch of chest-hit.json.
   "steps": [
     { "op": "fly", "on": true },
@@ -10,7 +10,7 @@
     { "op": "teleport", "pos": [157.5, 19.5, 277.5], "yaw": -90, "pitch": -89 },
     { "op": "wait", "seconds": 0.2 },
     { "op": "place" },
-    { "op": "give", "block": "tanning_vat", "count": 1 },
+    { "op": "give", "block": "barrel", "count": 1 },
     { "op": "teleport", "pos": [154.5, 19.5, 277.5], "yaw": -90, "pitch": -89 },
     { "op": "wait", "seconds": 0.2 },
     { "op": "place" },
@@ -22,8 +22,8 @@
     { "op": "screenshot", "name": "beam_pop", "hideHud": true },
     { "op": "teleport", "pos": [154.5, 14.0, 279.6], "yaw": -90, "pitch": -30 },
     { "op": "wait", "seconds": 1 },
-    { "op": "screenshot", "name": "vat_rest", "hideHud": true },
+    { "op": "screenshot", "name": "barrel_rest", "hideHud": true },
     { "op": "mine", "seconds": 0.35 },
-    { "op": "screenshot", "name": "vat_pop", "hideHud": true }
+    { "op": "screenshot", "name": "barrel_pop", "hideHud": true }
   ]
 }

@@ -13,7 +13,7 @@
     "C": {"block": "outpost_chest", "facing": "south"},
     "O": "ore_crate_coal",
     "W": {"block": "wooden_crate", "facing": "south"},
-    "B": "provision_barrel"
+    "B": {"block": "provision_crate", "facing": "west"}
   },
   "layers": [
     [
