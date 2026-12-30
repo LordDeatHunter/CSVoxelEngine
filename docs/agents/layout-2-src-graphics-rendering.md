@@ -16,6 +16,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       HardwareProbe.cs         # the thin GL adapter: GL renderer and vendor, GpuMemory, cores and RAM -> HardwareInfo
       Mesh.cs                  # an indexed triangle mesh in the shared Vertex layout (ushort or uint indices), with its vertex
                                #   bounds (BoundsMin/BoundsMax) for the entity draw culls
+      MeshVertexArray.cs       # the one vertex array all meshes draw with, pointed at a mesh's buffers per draw
       Shader.cs                # a compiled GL program from vertex/fragment sources, with
                                #   an optional defines prefix (the CHUNK_DRAW variants); CreateCompute builds a
                                #   compute program (the Hi-Z build and cull)

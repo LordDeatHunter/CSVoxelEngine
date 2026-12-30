@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
@@ -136,6 +137,44 @@ internal static unsafe class BufferCalls
     }
 
     [UnmanagedCallersOnly]
+    private static void EnableVertexArrayAttrib(uint array, uint index) => Change(array, index, (ref a) => a.Enabled = true);
+
+    [UnmanagedCallersOnly]
+    private static void VertexArrayAttribBinding(uint array, uint index, uint binding) => Change(array, index, (ref a) => a.Binding = binding);
+
+    [UnmanagedCallersOnly]
+    private static void VertexArrayAttribFormat(uint array, uint index, int size, GLEnum type, byte normalized, uint relative) =>
+        Change(array, index, (ref a) => a = a with { Size = size, Type = type, Normalized = normalized != 0, Integer = false, Relative = relative });
+
+    [UnmanagedCallersOnly]
+    private static void VertexArrayAttribIFormat(uint array, uint index, int size, GLEnum type, uint relative) =>
+        Change(array, index, (ref a) => a = a with { Size = size, Type = type, Normalized = false, Integer = true, Relative = relative });
+
+    // Called for every mesh drawn, so an array read from this one binding keeps its layouts when only the buffer changes
+    [UnmanagedCallersOnly]
+    private static void VertexArrayVertexBuffer(uint array, uint binding, uint name, nint offset, int stride)
+    {
+        var target = Bindings.Arrays[array];
+        var buffer = Vk.Buffers.Find(name);
+        var (moved, reshaped) = (false, false);
+        foreach (ref var attribute in target.Attributes.AsSpan())
+        {
+            if (!attribute.Enabled) continue;
+            if (attribute.Binding != binding)
+            {
+                reshaped = true;
+                continue;
+            }
+            var start = (ulong)offset + attribute.Relative;
+            moved |= attribute.Buffer != buffer;
+            reshaped |= attribute.Buffer == null || buffer == null || attribute.Stride != (uint)stride || attribute.Offset != start;
+            (attribute.Buffer, attribute.Stride, attribute.Offset) = (buffer, (uint)stride, start);
+        }
+        if (reshaped) Vk.Recorder.ArrayChanged(target);
+        else if (moved) Vk.Recorder.VerticesChanged(target);
+    }
+
+    [UnmanagedCallersOnly]
     private static void EnableVertexAttribArray(uint index) => Change((int)index, (ref a) => a.Enabled = true);
 
     [UnmanagedCallersOnly]
@@ -156,6 +195,7 @@ internal static unsafe class BufferCalls
         Change(index, (ref a) => a = a with
         {
             Buffer = buffer, Size = size, Type = type, Normalized = normalized, Integer = integer, Stride = (uint)stride, Offset = (ulong)offset,
+            Binding = (uint)index, Relative = 0,
         });
     }
 
@@ -164,6 +204,13 @@ internal static unsafe class BufferCalls
     private static void Change(int index, AttributeChange change)
     {
         if (Vk.Recorder.Array is not { } array) throw new VulkanException("a vertex attribute was set with no vertex array bound");
+        Change(array, index, change);
+    }
+
+    private static void Change(uint array, uint index, AttributeChange change) => Change(Bindings.Arrays[array], (int)index, change);
+
+    private static void Change(GlVertexArray array, int index, AttributeChange change)
+    {
         change(ref array.Attributes[index]);
         Vk.Recorder.ArrayChanged(array);
     }

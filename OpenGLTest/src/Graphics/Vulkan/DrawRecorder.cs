@@ -131,6 +131,12 @@ internal sealed unsafe class DrawRecorder : IDisposable
         if (array == _array) _dirty |= Dirty.Vertices | Dirty.Indices | Dirty.Pipeline;
     }
 
+    /// <summary>The array reads the same layout from another buffer.</summary>
+    internal void VerticesChanged(GlVertexArray array)
+    {
+        if (array == _array) _dirty |= Dirty.Vertices;
+    }
+
     internal void IndicesChanged(GlVertexArray array)
     {
         if (array == _array) _dirty |= Dirty.Indices;
