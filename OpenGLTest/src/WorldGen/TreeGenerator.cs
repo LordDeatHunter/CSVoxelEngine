@@ -324,6 +324,9 @@ public static class TreeGenerator
         // Nor on a wild massif's bare faces and risers
         if (WildMassifs.ClearsTree(x, z))
             return false;
+        // Nor in front of a mountain passage's mouth
+        if (Passages.MountainPassages.ClearsTree(x, z))
+            return false;
         // No trunk stands on a hill outcrop's rock or close round it (Dynamic)
         if (HillOutcrops.IsNear(x, z))
             return false;

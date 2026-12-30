@@ -201,6 +201,8 @@ internal static class LeaningRockSites
         var (cx, cz) = (0.5f * (minX + maxX), 0.5f * (minZ + maxZ));
         var half = 0.5f * MathF.Sqrt((float)(maxX - minX) * (maxX - minX) + (float)(maxZ - minZ) * (maxZ - minZ));
         if (FeatureExclusion.Intersects(minX, minZ, maxX, maxZ)) return false;
+        // One way only: a passage's verdict never asks for a rock
+        if (Passages.MountainPassages.Meets(minX, minZ, maxX, maxZ)) return false;
         if (RangeSites.IsNear(cx, cz, half) || RockTowers.IsNear(cx, cz, half)) return false;
         if (EarthPillars.IsNear((int)cx, (int)cz, half)) return false;
         if (WaterfallSites.NearLavaRivers(cx, cz) || WaterfallSites.Meets(minX, minZ, maxX, maxZ)) return false;

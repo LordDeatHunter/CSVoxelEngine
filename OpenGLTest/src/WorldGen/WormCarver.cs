@@ -303,7 +303,7 @@ public static class WormCarver
 
     // Whether the ground stands WormSurfaceMargin over the top of a worm's node: what every step of a walk asks, so it
     // must not generate the column under each one
-    private static bool HasCover(Vector3 pos, float radius) => GroundPoints.IsAtLeast(MathUtils.FloorToInt(pos.X),
+    private static bool HasCover(Vector3 pos, float radius) => GroundPoints.Covers(MathUtils.FloorToInt(pos.X),
         MathUtils.FloorToInt(pos.Z), (int)Math.Ceiling((double)(pos.Y + radius) + WorldGenerationConfig.WormSurfaceMargin));
 
     // Whether a column lies in an entrance zone. The noise alone rules most columns out

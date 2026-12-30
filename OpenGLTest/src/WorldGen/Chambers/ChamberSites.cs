@@ -183,7 +183,7 @@ internal static class ChamberSites
             return ChamberCandidate.None;
         // The jungle's tubes own the rock under it down to their depth
         if (TerrainGenerator.BiomeAt(x, z) == Biome.Jungle
-            && !GroundPoints.IsAtLeast((int)x, (int)z, (int)MathF.Ceiling(top) + WorldGenerationConfig.JungleTubeMaxDepth + 8))
+            && !GroundPoints.Covers((int)x, (int)z, (int)MathF.Ceiling(top) + WorldGenerationConfig.JungleTubeMaxDepth + 8))
             return ChamberCandidate.None;
         return rolled;
     }
@@ -192,11 +192,11 @@ internal static class ChamberSites
     private static bool Covered(float x, float z, float reach, float top)
     {
         var ground = (int)MathF.Ceiling(top) + ChamberConfig.MinCover;
-        if (!GroundPoints.IsAtLeast((int)x, (int)z, ground)) return false;
+        if (!GroundPoints.Covers((int)x, (int)z, ground)) return false;
         for (var i = 0; i < 8; i++)
         {
             var (sin, cos) = MathF.SinCos(i * MathF.PI / 4f);
-            if (!GroundPoints.IsAtLeast((int)(x + cos * reach), (int)(z + sin * reach), ground)) return false;
+            if (!GroundPoints.Covers((int)(x + cos * reach), (int)(z + sin * reach), ground)) return false;
         }
         return true;
     }
@@ -218,7 +218,7 @@ internal static class ChamberSites
         var roof = MathF.Max(a.FloorY, b.FloorY) + 2f * ChamberConfig.ArchMaxHeight;
         var mx = (int)((a.X + b.X) * 0.5f);
         var mz = (int)((a.Z + b.Z) * 0.5f);
-        return GroundPoints.IsAtLeast(mx, mz, (int)MathF.Ceiling(roof) + ChamberConfig.MinCover);
+        return GroundPoints.Covers(mx, mz, (int)MathF.Ceiling(roof) + ChamberConfig.MinCover);
     }
 
     /// <summary>The neighbor of <paramref name="cell"/> nearest in 3D among those it may join, or false.</summary>

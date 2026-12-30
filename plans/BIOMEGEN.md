@@ -43,6 +43,8 @@ Also done: the craggy ranges, the common mountains with ledge paths and hollows,
 "Craggy ranges", invariant 26).
 Also done: the great ranges, twice as high and through the clouds, and the mountain trails, carved and extruding (§6
 "Trailed ranges", invariant 27).
+Also done: the mountain passages, wide open ways through a mountain at the level of the land outside (`WorldGen/Passages/`,
+documented under "Mountain passages" in `docs/agents/biomes.md`, invariant 28).
 Also done: the giant leaning rocks, bare gray wedges alone on the open grasslands (`WorldGen/LeaningRocks/`, documented under
 "Giant leaning rocks" in `docs/agents/biomes.md`, §11).
 Also done: the wild wheat fields ("Wheat fields" in `docs/agents/biomes.md`, noise offsets 811-813, salt `WHET`).
@@ -65,14 +67,13 @@ All are Dynamic only and pure functions of position and seed, and must show in t
   long and 4-7 thick stuck in a hill); a prow is several times that and thick at the root.
   **Hook:** a band pass in `TerrainGenerator.Compute` like `CraggyHollows`, sited on the steep walls of `CraggyRanges`,
   `TrailRanges`, `WildMassifs` and `LiftedLand`; site verdicts must not read a height with their own term in it.
-- [ ] **`TF-4` Mountain passages** - P2, L. Wide open passages straight through a mountain, daylight at both ends: usually where
-  a range is thin, also through the middle of a mountain. Room-sized to huge, a rough arched roof under a grassy bridge of
-  rock, a floor at the level of the land outside, so you can simply walk through. Floor turf where light reaches, and in some
-  a river running along one side with a grassy bank. Not a cave: no dark winding tunnel, and nothing sealed.
-  **Hook:** `Shapes/RockBore` with `Through` (today only the desert's wave rock and cave rocks use it) is the starting shape; cut it as
-  a band pass beside `CraggyHollows`, picking the crossing by measuring a range's width at floor height along its crest.
-  Keep a minimum roof, keep clear of ledge paths and trails, and seal the walls from the carvers. The river kind is a second
-  step: rivers now sink a range to nothing where they cross (`CraggyRanges`' gate), so the roof has to be kept over the channel.
+- [ ] **`TF-4` River passages** - P3, L. The dry mountain passages are built (`WorldGen/Passages/`); this is their second kind: a
+  river running along one side of the floor with a grassy bank beside it, daylight at both ends.
+  **Blocker:** there is no rock over a river to cut. Every range's one gate (`WaterBodies.RiverClearance` in `CraggyRanges`)
+  and the river valley term (`WaterBodies.WithRiverValley`) take the land down to the floodplain across the channel, so a
+  crossing is an open gap before a passage is looked for. It needs either a gate that a chosen crossing holds back (the site
+  must then be known before the land height, while today's verdict reads the finished land) or a roof added over the channel
+  as a form of its own, like the mega arches' decks, joined to the walls on both sides.
 
 ## Reference
 
@@ -1288,6 +1289,11 @@ Grep `Biome\.` to confirm; at time of writing:
    summit by single steps with room over it, whatever else worldgen lays there. Only a great range stands over the relief
    ceiling, and it stays under the sky's cloud sea; a craggy range without one in its place is bit for bit the same. The
    verdicts ask in one direction: craggy spots, great, craggy, mid (`TrailRangesTests`).
+28. **A passage is walked straight through and its roof holds.** From foot to foot the floor changes by single steps with room
+   over it, whatever chunk it crosses, and every roofed column keeps `PassageConfig.MinRoof` rows of whole rock. Off a passage's
+   columns and in a Legacy world nothing changes. The verdict reads the finished land, the water and the other features'
+   verdicts, none of which reads a passage: only what is placed later (structures, dens, outposts, trees, boulders,
+   outcrops, ent sites) may ask `MountainPassages` (`MountainPassagesTests`).
 
 ---------------------------------------------------------------------------------------------------
 

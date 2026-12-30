@@ -128,7 +128,7 @@ public static class OutpostSites
         var radiusUp = radiusX * OutpostConfig.HeightShare;
         var below = (int)MathF.Round(radiusUp * OutpostConfig.FloorShare);
 
-        var top = GroundPoints.HeightAt(x, z) - OutpostConfig.Cover - (int)MathF.Ceiling(radiusUp);
+        var top = Passages.MountainPassages.CoverTop(x, z, GroundPoints.HeightAt(x, z)) - OutpostConfig.Cover - (int)MathF.Ceiling(radiusUp);
         var bottom = Math.Max(WorldGenerationConfig.BarrierTopY + OutpostConfig.BarrierMargin + below,
             top - OutpostConfig.DepthRange);
         if (top < bottom) return null;

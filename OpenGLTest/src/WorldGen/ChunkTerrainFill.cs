@@ -22,6 +22,7 @@ using VoxelEngine.WorldGen.LeaningRocks;
 using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
+using VoxelEngine.WorldGen.Passages;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.RailTunnels;
 using VoxelEngine.WorldGen.Ranges;
@@ -616,6 +617,10 @@ internal static class ChunkTerrainFill
         // The mountain trails' floors, over the strata's bands and before the snow and the surface scatter
         if (column.Trails is { } trails && Admits(stampGates, TrailPaving.WriteBand(trails), lowerBoundY))
             TrailPaving.Stamp(blocks, column, trails, worldX0, lowerBoundY, worldZ0);
+
+        // The mountain passages' ground, walls and roof, for the same reasons
+        if (column.Passages is { } passages && Admits(stampGates, PassageDressing.WriteBand(passages), lowerBoundY))
+            PassageDressing.Stamp(blocks, column, passages, worldX0, lowerBoundY, worldZ0);
 
         // The hill outcrops' rock, after every deep and palette pass (the strata and the cave palettes would recolor its
         // stone) and before the snow and the surface scatter, whose plants then grow only on the grass beside it
