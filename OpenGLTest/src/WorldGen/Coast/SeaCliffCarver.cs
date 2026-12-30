@@ -68,7 +68,9 @@ internal static class SeaCliffCarver
             var distance = cliffs.FaceDistance[i];
             var lean = float.IsNaN(distance) ? 0f : Lean(sites, count, wx, wz, strength);
             var bump = _bumpNoise.GetNoise(wx, wz);
-            var rock = cliffs.Cold[i] ? stone : pale;
+            // A cliff prow of charred land stays the dark rock of the wall it grows from
+            var plain = cliffs.Cold[i] || column.Biomes[i] == Biome.Charred && column.IsProw(i);
+            var rock = plain ? stone : pale;
             var rubbleTop = RubbleTop(height, strength, distance, bump);
 
             for (var ly = 0; ly < Size; ly++)
@@ -99,7 +101,7 @@ internal static class SeaCliffCarver
                     blocks[idx] = OceanHabitatBlocks.GlowMoss;
                     continue;
                 }
-                if (strength > 0f && !cliffs.Cold[i] && blocks[idx] == stone) blocks[idx] = BandRock(wx, y, wz, pale, stone);
+                if (strength > 0f && !plain && blocks[idx] == stone) blocks[idx] = BandRock(wx, y, wz, pale, stone);
             }
         }
     }

@@ -1422,12 +1422,18 @@ open to walk. The anomalies' giant overhangs are the small cousin.
   belly hangs lower past `LitDepth` from the open side (`KeelRate`), because skylight only reaches 15 blocks in: the hollow is dim, black
   only in its deepest corner.
 - **Columns** (`CliffProwColumns.Apply`, in `Compute` right after `CraggyHollows`, only with `waterfalls`): the cells are OR-ed into the
-  funky bands over the column's own ground, sealed (no cave opens in the rock) and covered `BandCover.Turf` (the biome's top on a
-  thin soil, the land's own rock and strata below). A column off the footprint is bit for bit the same. Water under a prow stays, with
+  funky bands over the column's own ground and sealed (no cave opens in the rock). A column off the footprint is bit for bit the same. Water under a prow stays, with
   `WaterHeadroom` over it; a ledge path or trail passes under or through the rock with `PathHeadroom`, and a site that would raise one by more
   than `MaxPathLift` is turned down (`KeepsPaths`). About a third of the trees stay on the top and none near the tip (`ClearsTree`).
-- **Frequency** (a 12,288-block square round the origin, 151 km2): seed 1337, 69 prows (23 on a range); seed 4242, 71 (30 on a range).
-  The least drop from the top to anything within 60 blocks of the outer half: median 35 and 38, worst 13 and 19 (between the samples).
+- **Dress**: a prow wears the land it grows from, never what lies under it. `CliffProwShape.Land` is the biome most of the land behind
+  the root is (a shore counts as its land), and every column of the prow takes it in `ColumnData.Biomes`, so the cover
+  (`BandCover.Turf`: grass, permafrost, charred stone, jungle mud), the rock (`BiomeStone`, down to the belly: frost stone in frozen land
+  and taiga, charred stone with none of the sea cliffs' pale bands in charred land), the plants and the snow follow from it; the ground or sea bed below keeps its own (`FunkyColumns.Ground`, read by
+  `ColumnData.GroundBiome`). In steppe and savanna the prow shows the rock layers (`BandCover.LayeredTurf`, `TerrainStrata`) only where the
+  wall beside its root is bare (`GrowsFromBareWall`). The snow pass also covers a prow's top on a chunk's last row, which it skips on
+  other land: a level top would show it as a bare stripe.
+- **Frequency** (a 12,288-block square round the origin, 151 km2): seed 1337, 69 prows (22 on a range); seed 4242, 69 (27 on a range).
+  The least drop from the top to anything within 60 blocks of the outer half: median about 35 and 38, worst 13 and 19 (between the samples).
 - Good sites on seed 1337: (4447, 556) off a forest cliff over a swamp, (-4135, 1517) off a snowy range, (-2148, 1878) over a frozen sea.
   `visual-examples/cliff-prows.json` (`VOXEL_TIME=147`) films them. Cost: `PERF.md`. Tests: `CliffProwTests`.
 

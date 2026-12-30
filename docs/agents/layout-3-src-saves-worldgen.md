@@ -1507,7 +1507,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Prows/                   # the cliff prows (see Biomes, "Cliff prows"; Dynamic only)
         CliffProw.cs           # one prow: its shape record, frame, outline, top and belly per column, the tree gate
         CliffProwSites.cs      # the cached verdict per cell: SiteAt, Gather, Meets, ClearsTree, IsClear (other landmarks)
-        CliffProwScan.cs       # where a cell's prow stands: the wall edges ranked, the land and paths it must fit
+        CliffProwScan.cs       # where a cell's prow stands: the wall edges ranked, the land and paths it must fit, the land it wears
         CliffProwColumns.cs    # Compute's hook: the rock OR-ed into sealed funky bands, paths and water kept open
       LeaningRocks/            # the giant leaning rocks (see Biomes, "Giant leaning rocks"; Dynamic only)
         LeaningRock.cs         # one wedge: back ramp, crest, sides (flutes, plates), leaning front; one run per column,
