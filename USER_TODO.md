@@ -349,9 +349,6 @@ fixed five-shade ramp by luminance rank).
   Keep it the same sheet as the other two maps. Its pin is the pyramid map icon below.
 - [ ] **Den map** — `items/tools/den_map.png` (the tower map's parchment, read from `tower_map.png`, with a small purple spider and
   the red X under it) and its pin `ui/map/den.png` (32x32, a spider from above in the den emblem's purples), both. The pin is drawn at half size, so keep it bold.
-- [ ] **Sandworm dagger** — `items/weapons/fang_dagger.png` (32x32): a hooked fang with
-  barbs and venom on it, two fangs for a guard, a leather grip. A replacement lies on the same diagonal, tip top right, or moves
-  `blade.grip` and `edge` in `fang_dagger.json` with it. Then.
 
 ### Progression overhaul (frostburn, centipede gear, chains, station parts, chest rings, frost and desert finds)
 
