@@ -10,7 +10,7 @@ namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms;
 /// </summary>
 internal static class PlatformGoods
 {
-    private static readonly ushort[] Stores = [Barrel, Crate, Pot, Barrel, Urn, Crate, Pot, ToolCrate];
+    private static readonly ushort[] Stores = [Provisions, Crate, Pot, Provisions, Urn, Crate, Pot, ToolCrate];
 
     /// <summary>A rail on the edge cells of a rectangle, gone in places and open where a lane leaves it.</summary>
     internal static void Rail(PlatformKit kit, int u0, int u1, int v0, int v1, ushort rail, int row = 1)
@@ -23,7 +23,7 @@ internal static class PlatformGoods
         }
     }
 
-    /// <summary>Barrels, crates and pots against the rail, now and then one on another.</summary>
+    /// <summary>Crates and pots against the rail, now and then one on another.</summary>
     internal static void Stow(PlatformKit kit, int count, int row = 1)
     {
         foreach (var (u, v) in Spots(kit, row, 3))
@@ -31,15 +31,15 @@ internal static class PlatformGoods
             if (count-- <= 0) return;
             var store = Stores[(int)(kit.RollAt(u, row, v, 4) * Stores.Length)];
             PutStore(kit, u, row, v, store);
-            if (store == Barrel || store == Crate)
+            if (store == Provisions || store == Crate)
                 if (kit.RollAt(u, row, v, 5) < 0.35f && kit.IsOpen(u, row + 1, v))
                     PutStore(kit, u, row + 1, v, kit.RollAt(u, row, v, 6) < 0.5f ? Pot : Crate);
         }
     }
 
-    /// <summary>A crate or tool crate turned as it was dropped; the others have no front.</summary>
+    /// <summary>A crate turned as it was dropped; pots and urns have no front.</summary>
     internal static void PutStore(PlatformKit kit, int u, int row, int v, ushort store) =>
-        kit.Put(u, row, v, store, store == Crate || store == ToolCrate ? (byte)(kit.RollAt(u, row, v, 7) * 4f) : (byte)0);
+        kit.Put(u, row, v, store, store == Provisions || store == Crate || store == ToolCrate ? (byte)(kit.RollAt(u, row, v, 7) * 4f) : (byte)0);
 
     /// <summary>One bench of stairs against the rail, its back to it.</summary>
     internal static void Bench(PlatformKit kit, ushort stairs)

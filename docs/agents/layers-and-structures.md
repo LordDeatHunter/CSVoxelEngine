@@ -189,11 +189,11 @@ nearest the center (`HallHolds`: `HallOreChance` of the floor cells beside a pro
 never on the lanes that cross it), in a gallery's bays (`GallerySide`: `GalleryOreChance` of the steps right after a
 timber frame, on one side lane and only on solid floor, never a bridge's deck, so two lanes stay clear), and wherever a
 hut's template stands one: a template names `ore_crate_coal` for "an ore crate here" and `MatchOres` turns it into the
-site's after the hut is stamped (`outpost_store` holds two beside a wooden crate stack and a provision barrel; the
+site's after the hut is stamped (`outpost_store` holds two beside a wooden crate stack and a provision crate; the
 smithy holds a tool crate and the hut a wooden crate). Over three seeds an outpost holds 4 to 12 ore crates, about 15 to
 50 raw ore chunks in all (a stray one none). The collapsed mineshaft's rooms hold a few
-crates too (`mineshaft_vein` a coal and a tin crate at its face, `mineshaft_landing` a wooden crate and a barrel), and
-the goblin hideout's store a crate and a barrel.
+crates too (`mineshaft_vein` a coal and a tin crate at its face, `mineshaft_landing` a wooden crate and a provision
+crate), and the goblin hideout's store one of each.
 `/locate outpost` (`StructureLocator.TryFindOutpost`, within `LocateRings` cells) names the nearest hall and links a
 teleport onto its floor's center. `OutpostTests` (a pure site under its cover, every post standing on something, every
 rope and lantern held, the cracks opening off the hall and never crossing a gallery's lane, none in a Legacy world), the
@@ -236,7 +236,7 @@ switch `RailTunnels`, Dynamic worlds only). Everything is a pure function of pos
   `RailTarget` keeps the cart's lane clear: no dressing writes into the cells a span needs.
 - **Stations** (`StationStamp`). A hall `HalfLength` x `HalfDepth` with a plank platform beside the track, posts and
   beams, lanterns, and goods along the back wall: ore crates of the depth's ores (`OutpostCrates.OresAt`), coal, wooden
-  crates, provision barrels, a tool crate and one `outpost_chest` (`loot/outpost`). Unused ports get buffer stops; a
+  crates, provision crates, a tool crate and one `outpost_chest` (`loot/outpost`). Unused ports get buffer stops; a
   terminus (a lone station with one link) ends in a buffer at a face of ore blocks and ore crates (`VeinShare`).
 
 `/locate railway` (`StructureLocator.TryFindRailway`, within `LocateRings` cells) names the nearest built station and

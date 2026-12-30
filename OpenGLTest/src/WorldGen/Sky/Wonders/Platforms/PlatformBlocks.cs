@@ -27,7 +27,7 @@ internal static class PlatformBlocks
     internal static readonly ushort Brazier = Id("brazier"), Bell = Id("bronze_bell"), TeaTable = Id("tea_table"), LowTable = Id("low_table"),
         Mat = Id("straw_mat"), Quilt = Id("sky_quilt"), Pillow = Id("sky_quilt_pillow");
 
-    internal static readonly ushort Barrel = Id("provision_barrel"), Crate = Id("wooden_crate"), ToolCrate = Id("tool_crate"), Pot = Id("clay_pot"),
+    internal static readonly ushort Provisions = Id("provision_crate"), Crate = Id("wooden_crate"), ToolCrate = Id("tool_crate"), Pot = Id("clay_pot"),
         Urn = Id("clay_urn");
 
     internal static readonly ushort HomeChest = Id("sky_home_chest"), TeaChest = Id("sky_tea_chest"), HeirloomChest = Id("sky_heirloom_chest");

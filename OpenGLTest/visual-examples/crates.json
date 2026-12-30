@@ -3,7 +3,7 @@
   //   VOXEL_TIME=1494 VOXEL_SCRIPT=visual-examples/crates.json
   // Shots land in visual/crates/. Night, so the first three are lit by torches alone: every crate in a row on a stone
   // slab in the sky (row_all, then row_left and row_right closer: the wooden crate shut and with its lid askew, the
-  // tool crate likewise, the reinforced crate, the provision barrel, two stacks; in front the seven ore crates heaped
+  // tool crate likewise, the reinforced crate, the provision crate shut and with its lid askew, two stacks; in front the seven ore crates heaped
   // and three filled to the rim). Then a cave floor crate of each kind by a held torch (the spots CrateSpotTests
   // prints for the default seed) and the hall of the outpost at (-56, -82, 48) with its ore crates, four ways round.
   "steps": [
@@ -247,10 +247,11 @@
     { "op": "setblock", "pos": [-4, 120, -5], "block": "block/tool_crate", "state": 1 },
     { "op": "setblock", "pos": [-2, 120, -5], "block": "block/tool_crate", "state": 5 },
     { "op": "setblock", "pos": [1, 120, -5], "block": "block/reinforced_crate", "state": 1 },
-    { "op": "setblock", "pos": [3, 120, -5], "block": "block/provision_barrel" },
+    { "op": "setblock", "pos": [2, 120, -5], "block": "block/provision_crate", "state": 1 },
+    { "op": "setblock", "pos": [3, 120, -5], "block": "block/provision_crate", "state": 5 },
     { "op": "setblock", "pos": [5, 120, -5], "block": "block/wooden_crate", "state": 1 },
     { "op": "setblock", "pos": [5, 121, -5], "block": "block/tool_crate", "state": 5 },
-    { "op": "setblock", "pos": [7, 120, -5], "block": "block/provision_barrel" },
+    { "op": "setblock", "pos": [7, 120, -5], "block": "block/provision_crate", "state": 1 },
     { "op": "setblock", "pos": [7, 121, -5], "block": "block/wooden_crate", "state": 1 },
     { "op": "setblock", "pos": [-9, 120, -3], "block": "block/ore_crate_copper" },
     { "op": "setblock", "pos": [-7, 120, -3], "block": "block/ore_crate_tin" },
@@ -283,7 +284,7 @@
     { "op": "screenshot", "name": "cave_wooden", "hideHud": true },
     { "op": "teleport", "pos": [42.5, -24.38, -27.5], "yaw": 180, "pitch": -12 },
     { "op": "wait", "seconds": 14 },
-    { "op": "screenshot", "name": "cave_barrel", "hideHud": true },
+    { "op": "screenshot", "name": "cave_provision", "hideHud": true },
     { "op": "teleport", "pos": [-16.5, -23.38, 36.5], "yaw": 180, "pitch": -12 },
     { "op": "wait", "seconds": 14 },
     { "op": "screenshot", "name": "cave_tool", "hideHud": true },

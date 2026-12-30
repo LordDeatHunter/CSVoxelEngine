@@ -15,7 +15,7 @@
     "f": "cobbled_skystone",
     "g": {"block": "sky_quilt_pillow", "facing": "north"},
     "h": {"block": "sky_home_chest", "facing": "south"},
-    "i": "provision_barrel",
+    "i": {"block": "provision_crate", "facing": "south"},
     "j": "clay_urn",
     "k": "clay_pot",
     "l": {"block": "mud_brick_kiln", "facing": "south", "cell": [0, 0, 0]},

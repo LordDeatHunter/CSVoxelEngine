@@ -1050,12 +1050,11 @@ climate tint would turn cold up on the islands.
 **Crates** are worldgen-only blocks that are mined open for their loot (`hasItem: false`, `sfx: hit_wood`, `breakSfx: crate_pry`, planks'
 hardness, no `cutBySwings`, so a punch or a blade's swing does not shatter them the way it does a pot; an axe is the
 quick tool). Breaking one spills its table and a plank or two, never the crate. The `wooden_crate` (supplies),
-`tool_crate` (fittings and spares, nothing above copper, tin and lead) and `reinforced_crate` (iron-banded, more than
+`provision_crate` (food, open slats under a linen cloth, `tools/generate-provision-crate.py`), `tool_crate` (fittings and spares, nothing above copper, tin and lead) and `reinforced_crate` (iron-banded, more than
 twice as hard, cast metal and now and then uncommon gear) share `models/block/crate.json`, a 14 px wide, full-height
-box that stacks, each in its own tiles; they are `facing: horizontal` (the stenciled face) and the first two carry an
+box that stacks, each in its own tiles; they are `facing: horizontal` (the stenciled face) and all but the reinforced one carry an
 `open` state drawn with `crate_ajar.json` (the lid turned 22.5 degrees), so a generated crate can stand with its lid
-askew and a right-click knocks it either way (`open.sfx`, `crate_lid`); nothing is stored. The `provision_barrel` (food) is round in plan
-(`models/block/barrel.json`) and has no facing. The seven **ore crates** (`ore_crate_<copper|tin|lead|iron|silver|gold|coal>`)
+askew and a right-click knocks it either way (`open.sfx`, `crate_lid`); nothing is stored. The seven **ore crates** (`ore_crate_<copper|tin|lead|iron|silver|gold|coal>`)
 share `models/block/ore_crate.json` and name only their heap tile (`ore_heap_<metal>`); their two `stages` are the
 state byte (0 heaped, 1 filled to the rim, `ore_crate_low.json`), and their loot tables pick the handful by the loot
 pool's `state` (a heaped copper, tin or coal crate 4-6 chunks, lead and iron 3-5, silver 2-4, gold 2-3; to the rim

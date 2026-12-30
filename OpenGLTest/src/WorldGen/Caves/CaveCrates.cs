@@ -24,7 +24,7 @@ public static class CaveCrates
     private const ulong Salt = 0xC4A7E5UL;
 
     // The weight table's columns
-    private const int Wooden = 0, Barrel = 1, Tool = 2, Reinforced = 3;
+    private const int Wooden = 0, Provision = 1, Tool = 2, Reinforced = 3;
 
     // Weights per depth tier (shallow, middle, deep) in the columns' order: supplies near the surface, tools and
     // banded crates deeper down
@@ -33,14 +33,14 @@ public static class CaveCrates
     // The eight cells round a cell, clockwise from north: the even ones share a face with it
     private static readonly (int X, int Z)[] Ring = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)];
 
-    /// <summary>The crates the pass stands, in the weight table's order: the wooden crate, the provision barrel, the
+    /// <summary>The crates the pass stands, in the weight table's order: the wooden crate, the provision crate, the
     /// tool crate and the reinforced crate. Resolved once in the static constructor.</summary>
     public static readonly ushort[] Kinds;
 
     static CaveCrates()
     {
         ushort Block(string name) => ContentRegistry.RequireBlock(name).Id;
-        Kinds = [Block("wooden_crate"), Block("provision_barrel"), Block("tool_crate"), Block("reinforced_crate")];
+        Kinds = [Block("wooden_crate"), Block("provision_crate"), Block("tool_crate"), Block("reinforced_crate")];
     }
 
     /// <summary>Stands the crates of the chunk at world origin (worldX0, worldY0, worldZ0). <paramref name="caves"/>
@@ -88,7 +88,7 @@ public static class CaveCrates
 
     /// <summary>
     /// Which crate stands <paramref name="depth"/> blocks under its column's top in a <paramref name="cave"/> cell,
-    /// for a 0..1 <paramref name="roll"/>: supplies and barrels near the surface, tool and reinforced crates a
+    /// for a 0..1 <paramref name="roll"/>: supplies and provisions near the surface, tool and reinforced crates a
     /// growing share from <see cref="CrateConfig.MidDepth"/> and <see cref="CrateConfig.DeepDepth"/> down. The damp
     /// and the cold caves (fungal, jungle, frozen) keep more provisions, the desert's more plain crates, and a crystal
     /// cave more of the banded ones.
@@ -99,7 +99,7 @@ public static class CaveCrates
         DepthWeights[depth >= CrateConfig.DeepDepth ? 2 : depth >= CrateConfig.MidDepth ? 1 : 0].CopyTo(weights);
         switch (cave)
         {
-            case CaveBiome.Fungal or CaveBiome.JungleEcho or CaveBiome.UnderJungle or CaveBiome.FrozenEcho: weights[Barrel] *= 2; break;
+            case CaveBiome.Fungal or CaveBiome.JungleEcho or CaveBiome.UnderJungle or CaveBiome.FrozenEcho: weights[Provision] *= 2; break;
             case CaveBiome.DesertEcho: weights[Wooden] *= 2; break;
             case CaveBiome.Crystal: weights[Reinforced] *= 2; break;
         }
@@ -157,11 +157,9 @@ public static class CaveCrates
         return walled && LeavesTheWayOpen(blocks, x, y, z);
     }
 
-    // The state byte of a crate: a hashed facing for the ones that turn (a barrel is round and keeps 0), and the
-    // open bit for some of those whose lid can lie askew
+    // The state byte of a crate: a hashed facing, and the open bit for some of those whose lid can lie askew
     private static byte StateFor(ushort kind, ulong hash, bool mayStandOpen)
     {
-        if (kind == Kinds[Barrel]) return 0;
         var cellState = (byte)((hash >> 20) & 3);
         if (mayStandOpen && BlockType.OpenableById[kind] && SplitMix64.Unit(hash, 3) < CrateConfig.AjarChance)
             cellState |= DoorState.OpenBit;
