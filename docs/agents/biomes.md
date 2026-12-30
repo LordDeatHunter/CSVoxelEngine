@@ -941,6 +941,32 @@ stands at (-7092, -3198), about 915 blocks west, a savanna pair. **Cost**: foldi
 lookup per chunk column (`PERF.md`). `visual-examples/rock-monoliths.json` (`VOXEL_SEED=304621033`, `VOXEL_TIME=147`)
 films six groups from a distance, from the ground and over the crown. Tests: `MonolithTests`.
 
+**Giant leaning rocks** (`WorldGen/LeaningRocks/`, tuning `LeaningRockConfig`, switch `LeaningRocks`, Dynamic only): huge
+single wedges of bare gray rock standing alone on open grassland like a shark's fin, more than half of them with a
+smaller one beside them leaning the same way. **Where** (`LeaningRockSites`, salt `LEAN`): one candidate per `CellBlocks` (384) cell, rolled
+with `Chance` and tried at up to `SpotTries` (200) spots, the first that holds the large rock kept: steppe, savanna or a forest's
+open stretch (`ForestOpenness` over `MinOpenness`), below the snow, off the Charred province, the plain level within
+`MaxPlainSpread` on a ring `PlainRing` past the rock and within `MaxGroundSpread` under it, dry and uncut. Each rock's box misses every
+other landform (ranges, rock towers, earth pillars, lava rivers, falls, sea cliffs, hot springs, funky terrain, and by
+`LandmarkGap` more the spires, arches, monoliths, anomalies, desert formations and karst islets), so none of them moves.
+Ruins and towers keep out of the box (`Meets`); trees by their own crown's reach (`TreeFooting`), and ents, boulders, logs and
+hill outcrops by a few blocks, off the rock itself (`IsNear`). Nothing clears the grass round it, so a field may run up to it.
+**Shape** (`LeaningRock`): a ramp climbs the back from the ground to the tip, 44-64 high, never steeper than `MaxStep` a block
+(so the level crest up it is walked in single-block steps, tail to tip); the sides fall steeply from the crest, each with its
+own reach, which makes the plan a teardrop; the front leans out `MinOverhang..MaxOverhang` of the height over its own foot and
+draws back at the sides into a prow. The sides are a height per column, so they step in tall vertical columns, swelled by a
+lattice field, fluted in two-block strips and squared off into flat plates where a second field runs high. Each column is one
+run of cells; `Carve` works them all out on the first read and drops any chip not joined to the rock. **Columns**
+(`LeaningRockColumns.Apply`, in `Compute` after the karst islets and every cleanup, only with `waterfalls`, never in the probe):
+the runs are OR-ed into the funky bands, sealed, with the cover `BandCover.Boulder`: bare rock, while the ground
+under the overhang keeps its own grass. `LeaningRockColumns.Stamp`, in `ChunkTerrainFill` (and `DistantTerrainFill`) after the ores, the cave palette, the
+biome stones and the strata, then lays every cell of the rock as plain stone with cobble patches (most near the foot), so it is
+one gray stone in every biome and holds no ore. Skylight, the map and the
+far LOD read the real columns, and clients receive the cells like any chunk. **Frequency** (a 12,288-block square round the
+origin, 151 km2): seed 1337, 49 sites, 28 of
+them pairs (38 on the steppe, 5 savanna, 6 forest clearings); seed 304621033, 21 sites, 14 pairs (13, 5, 3).
+**Cost**: `PERF.md`. `visual-examples/leaning-rocks.json` (`VOXEL_TIME=147`). Tests: `LeaningRockTests`.
+
 **Desert rock formations** (`WorldGen/DesertRocks/`, shapes in `WorldGen/Shapes/`, tuning `DesertRockConfig`, Dynamic
 only). Classic desert rock scattered over the open desert: **buttes** (a wide, low `LayeredRock` base of stepped 2-block
 beds, each rolling a set-back of up to 12 %, under a sheer, squarish tower that barely tapers and rounds only at its
@@ -1156,24 +1182,25 @@ lifted land: it only raises, is the land itself elsewhere, and where shelves ove
 The verdict reads `TerrainGenerator.ShelfFreeLandHeight`. On sloping ground the wall can stand up to `MaxWall`.
 `visual-examples/craggy-mountains.json` (`shelf_*`).
 
-**Mountain passages** (`WorldGen/Passages/`, tuning `PassageConfig`, switch `Passage`, Dynamic only). Wide open ways straight
-through a mountain, daylight at both ends, under a rough arch of rock with the mountain's own turf on it. **Where**: one
-verdict per `CellBlocks` cell (`PassageFinder`, cached, salt `PASS`). `PassageScan` reads the finished land on a coarse grid
-and lists the lines that go from level ground over a mountain to level ground of about the same height; the shortest way under
-the most rock scores best, so thin places win, and `HeartShare` of the cells look for a long way through the middle. Up to
-`Tries` of them are screened on the grid and then judged on the exact land: the size is rolled and shrunk until the land
-carries the roof from wall to wall, both mouths open on a forecourt at floor level, and the footprint holds no water, cut,
-trail, funk, sea, desert, wetland or Charred land and keeps off every form that folds rock into columns. The verdict reads
-nothing that reads a passage; what is placed later keeps off through `MountainPassages.Meets` (structures, boulders, outcrops,
-ent sites), `CoverTop` (dens, outposts, and through `GroundPoints.Covers` the chambers, worms and rail tunnels) and `ClearsTree`. **Shape** (`MountainPassage.At`): a bowed axis, a
-superellipse arch, walls and roof broken into upright columns of `ColumnBlocks`, rubble banked at the walls, mouths flared.
-**Cut** (`PassageColumns`, the end of `Compute`, only with `waterfalls`): a cutting in front of a mouth lowers the heights; the
-way under the rock keeps its height and is opened in the column's band, at least `MinRoof` rows under the top. Way and walls
-are sealed from the carvers and the band reaches `SealDepth` rows under the floor. **Dressing** (`PassageDressing`, beside the
-trail paving): turf as far in as `TurfFull`, gone by `TurfEnd` into earth, gravel and mossy stone, grass and ferns, glow
-mushrooms deep in; stone and cobble columns on the walls; permafrost and frost stone in frozen land. Counted over a
-12,288-block square: 24 on seed 1337 and 34 on seed 4242, 11 to 27 blocks high, 15 to 46 wide and 14 to 46 long.
-`MountainPassagesTests`; `visual-examples/mountain-passages.json` (`VOXEL_TIME=147`).
+**Mountain passages** (`WorldGen/Passages/`, tuning `PassageConfig`, switch `Passage`, Dynamic only). Wide open ways
+straight through a mountain, daylight at both ends, under a rough arch of rock with the mountain's own turf on it.
+**Where**: one verdict per `CellBlocks` cell (`PassageFinder`, cached, salt `PASS`). `PassageScan` reads the finished land
+on a coarse grid and lists the lines that go from level ground over a mountain to level ground of about the same height; the
+shortest way under the most rock scores best, so thin places win, and `HeartShare` of the cells look for a long way through
+the middle. Up to `Tries` of them are screened on the grid and then judged on the exact land: the size is rolled and shrunk
+until the land carries the roof from wall to wall, both mouths open on a forecourt at floor level, and the footprint holds
+no water, cut, trail, funk, sea, desert, wetland or Charred land and keeps off every form that folds rock into columns. The
+verdict reads nothing that reads a passage; what is placed later keeps off through `MountainPassages.Meets` (structures,
+boulders, outcrops, leaning rocks, ent sites), `CoverTop` (dens, outposts, and through `GroundPoints.Covers` the chambers,
+worms and rail tunnels) and `ClearsTree`. **Shape** (`MountainPassage.At`): a bowed axis, a superellipse arch, walls and
+roof broken into upright columns of `ColumnBlocks`, rubble banked at the walls, mouths flared. **Cut** (`PassageColumns`,
+the end of `Compute`, only with `waterfalls`): a cutting in front of a mouth lowers the heights; the way under the rock
+keeps its height and is opened in the column's band, at least `MinRoof` rows under the top. Way and walls are sealed from
+the carvers and the band reaches `SealDepth` rows under the floor. **Dressing** (`PassageDressing`, beside the trail
+paving): turf as far in as `TurfFull`, gone by `TurfEnd` into earth, gravel and mossy stone, grass and ferns, glow mushrooms
+deep in; stone and cobble columns on the walls; permafrost and frost stone in frozen land. Counted over a 12,288-block
+square: 24 on seed 1337 and 34 on seed 4242, 11 to 27 blocks high, 15 to 46 wide and 14 to 46 long. `MountainPassagesTests`;
+`visual-examples/mountain-passages.json` (`VOXEL_TIME=147`).
 
 **Karst islets** (`WorldGen/Karst/`, tuning `KarstConfig`, Dynamic only), after Ha Long Bay: clusters of sheer rock islets
 with green tops standing apart from the shore. **Where** (`KarstIslets`, verdicts cached per cell, reset by
@@ -1734,7 +1761,8 @@ Dynamic only): broad, near-solid golden fields on flat open grassland. **Sites**
 reads no carving or rock form, and never a tree). **Outline**: that disc pulled inward by a noise (offset 811), its last
 `FrayBlocks` thinning out into the grass. **Columns** (`Stamp`, `Stage.WheatFields`, right after the wild crops, whose clumps
 stay, and before the flowers and foliage, which fill the gaps): grass with air above in the steppe or forest, off beaches,
-water and `FeatureExclusion`, whose ground steps at most `MaxStep` within `SlopeReach` blocks (one more halves the share), so a
+water and `FeatureExclusion`, whose ground steps at most `MaxStep` within `SlopeReach` blocks (one more halves the share; a leaning rock counts as
+the ground under it, so a field runs right up to one), so a
 field stops at the foot of a hill and grows round boulders, ruins and rocks. Mostly `field_wheat`, with patches of `goldenrod`
 (812) and of `tall_grass` (813). A field keeps only `TreeKeep` of its trees (`WheatFields.ClearsTree` in
 `TreeGenerator.TryGetSite`). **Balance**: `field_wheat` drops one wheat in fifty plants (`loot/field_wheat`), to a hand and a scythe

@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.LeaningRocks;
 
 namespace VoxelEngine.WorldGen.Features;
 
@@ -142,8 +143,8 @@ internal static class WheatFields
     {
         const int reach = WheatFieldConfig.SlopeReach;
         var step = Math.Max(
-            Math.Max(Math.Abs(TreeGenerator.HeightAt(x + reach, z) - height), Math.Abs(TreeGenerator.HeightAt(x - reach, z) - height)),
-            Math.Max(Math.Abs(TreeGenerator.HeightAt(x, z + reach) - height), Math.Abs(TreeGenerator.HeightAt(x, z - reach) - height)));
+            Math.Max(Math.Abs(LeaningRockColumns.GroundAt(x + reach, z) - height), Math.Abs(LeaningRockColumns.GroundAt(x - reach, z) - height)),
+            Math.Max(Math.Abs(LeaningRockColumns.GroundAt(x, z + reach) - height), Math.Abs(LeaningRockColumns.GroundAt(x, z - reach) - height)));
         return step <= WheatFieldConfig.MaxStep ? 1f : step == WheatFieldConfig.MaxStep + 1 ? 0.5f : 0f;
     }
 

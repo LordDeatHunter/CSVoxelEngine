@@ -394,6 +394,14 @@ column (the forms' band bits over their boxes, the per-column tidy and the `Funk
 Every other column pays one cached site lookup per chunk column. The cell verdict (the kind's builder over up to
 `SpotTries` spots, the other features' `Meets`) averages about 0.4 ms per 160-block cell, once.
 
+#### 2026-12-30 Giant leaning rocks column cost (headless, branch leaning-rocks)
+
+Release, single thread, Dynamic, on a machine busy with other sessions: `TerrainGenerator.Compute` warm on a rock's own chunk
+column against a plain one 7 chunks off, up to 40 sites: seed 1337 2.54 against 2.68 ms, seed 304621033 3.24 against 4.03 ms,
+so no difference shows. `LeaningRockColumns.Apply` alone is 0.02-0.08 ms a chunk column on a site. Carving a rock's runs, once
+a rock, takes 3-5 ms. The verdict of a 384-block cell (144 chunk columns), once and every other feature's cold verdicts
+included, averages 21-27 ms of CPU; the slowest cells, open land where all 200 spots fail late, take 0.3-0.6 s warm.
+
 #### 2026-12-23 Rock monoliths column cost (headless, branch rock-monoliths)
 
 Release, single thread, seeds 304621033 and 1337, Dynamic, a throwaway timing test: `MonolithColumns.Apply` over every

@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.LeaningRocks;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
@@ -1105,6 +1106,8 @@ public static class TerrainGenerator
         // whose verdicts measure the probe columns (waterfalls false), which skip this step and so cannot recurse
         if (waterfalls)
             funky = KarstIsletColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, dirtDepth, biomes, funky);
+        // And the giant leaning rocks, which keep clear of all of those; the probe columns skip them for the same reason
+        if (waterfalls) funky = LeaningRockColumns.Apply(chunkX, chunkZ, heights, funky);
         // And the craggy ranges' hollows, after every pass that cleans or folds into the bands: they only take rock out from
         // under heights the height term already gave
         funky = CraggyHollows.Apply(chunkX, chunkZ, ranges.Hollowed, heights, funky);

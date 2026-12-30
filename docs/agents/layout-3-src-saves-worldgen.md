@@ -1503,6 +1503,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         MonolithSites.cs       # the cached group verdict per cell: roll, spot tries, land gates, the forms'
                                #   footprints, Clear (landmarks, falls, small water, funky terrain, the sea)
         MonolithColumns.cs     # Compute's hook: the forms' cells OR-ed into sealed funky bands, heights raised
+      LeaningRocks/            # the giant leaning rocks (see Biomes, "Giant leaning rocks"; Dynamic only)
+        LeaningRock.cs         # one wedge: back ramp, crest, sides (flutes, plates), leaning front; one run per column,
+                               #   carved once with loose chips dropped; Bits, IsNear
+        LeaningRockSite.cs     # one accepted site: the large rock and its companion, joint box
+        LeaningRockSites.cs    # the cached verdict per cell: spot tries, open flat grassland, companion, Clear
+        LeaningRockColumns.cs  # Compute's hook: the runs OR-ed into sealed funky bands; Stamp lays its stone and cobble last
       Arches/                  # the mega arches (see Biomes, "Mega arches"; Dynamic only)
         MegaArch.cs            # one accepted arch: its legs (SweptForms), the roof slab over them along its row
                                #   (vaults, top profile, leg joints), Contains, Bits, RoofSpan, span crowns, midpoints, box
