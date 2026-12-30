@@ -53,8 +53,8 @@ public sealed class CliffProwTests : IDisposable
                 for (var y = 0; y < sizeY; y++)
                     solid[x, y, z] = banded ? FunkyColumns.IsSolid(column.Funky!.Base[i], column.Funky.Solid[i], low + y)
                         : low + y <= column.Heights[i];
-                if (banded && column.Funky!.Cover?[i] == BandCover.Turf
-                    && FunkyColumns.SolidBelow(column.Funky.Base[i], column.Funky.Solid[i], column.Heights[i]) != int.MaxValue)
+                if (column.IsProw(i)
+                    && FunkyColumns.SolidBelow(column.Funky!.Base[i], column.Funky.Solid[i], column.Heights[i]) != int.MaxValue)
                     overAir++;
             }
             Assert.True(overAir > prow.Shape.Reach, $"the prow at ({prow.Shape.X}, {prow.Shape.Z}) hangs over nothing");

@@ -70,7 +70,7 @@ internal static class DistantTerrainFill
         {
             var i = (x << SizeShift) | z;
             ColumnCache.GenerateColumn(blocks, cx, cz, x, z, column.Heights[i], column.Bed[i], column.DirtDepth[i], y0,
-                column.Oasis[i] ? Biome.Forest : column.Biomes[i], column);
+                column.GroundBiome(i), column);
         }
 
         if (WorldGenerationConfig.WaterEnabled) ChunkTerrainFill.FillWater(blocks, column, x0, y0, z0);

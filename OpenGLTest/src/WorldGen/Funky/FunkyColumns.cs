@@ -32,14 +32,21 @@ public sealed class FunkyColumns
     /// </summary>
     internal readonly BandCover[]? Cover;
 
+    /// <summary>
+    /// The biome of the ground under each column's band where the band belongs to another land (a cliff prow's, whose land is
+    /// the column's own in <see cref="ColumnData.Biomes"/>), or null when no band does.
+    /// </summary>
+    internal readonly Biome[]? Ground;
+
     internal FunkyColumns(int[] bandBase, UInt128[] solid, int lowestBase, bool[]? sealedColumns = null,
-        BandCover[]? cover = null)
+        BandCover[]? cover = null, Biome[]? ground = null)
     {
         Base = bandBase;
         Solid = solid;
         LowestBase = lowestBase;
         Sealed = sealedColumns;
         Cover = cover;
+        Ground = ground;
     }
 
     /// <summary>The highest solid cell of a band (bit 0 must be set).</summary>

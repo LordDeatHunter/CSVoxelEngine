@@ -1120,7 +1120,7 @@ public static class TerrainGenerator
         funky = CraggyHollows.Apply(chunkX, chunkZ, ranges.Hollowed, heights, funky);
         // And the cliff prows, over the walls and hollows they grow from; their verdicts ask the waterfalls', which measure
         // the probe columns (waterfalls false)
-        if (waterfalls) funky = CliffProwColumns.Apply(chunkX, chunkZ, ranges, heights, bed, waterLevel, funky);
+        if (waterfalls) funky = CliffProwColumns.Apply(chunkX, chunkZ, ranges, heights, bed, waterLevel, biomes, funky);
         // Last, the desert sinkholes drop the columns they open to the sky, so the sun lights their shafts; their
         // verdicts measure the probe columns (waterfalls false), which skip this step and so cannot recurse
         if (waterfalls) DesertSinkholes.LowerColumns(chunkX, chunkZ, heights);
