@@ -98,8 +98,8 @@ internal sealed class PassageScan
         foreach (var footA in feetA[..a])
         foreach (var footB in feetB[..b])
         {
-            // The same crossing is found from every point along it: the one in its middle speaks for it
-            if (MathF.Abs(footA.To - footB.To) > 1.5f * Step
+            // The same crossing is found from every point along it: those near its middle speak for it
+            if (MathF.Abs(footA.To - footB.To) > 2.5f * Step
                 || MathF.Abs(footA.Level - footB.Level) > PassageConfig.MaxLevelGap
                 || toA > 0f && footA.To + footB.To >= toA + toB) continue;
             (toA, toB, level) = (footA.To, footB.To, MathF.Max(footA.Level, footB.Level));

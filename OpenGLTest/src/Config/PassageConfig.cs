@@ -38,11 +38,11 @@ public static class PassageConfig
     public const float MinRelief = 40f;
     public const float MinPeak = 28f;
     /// <summary>Headings tried through every point of the grid.</summary>
-    public const int Headings = 12;
+    public const int Headings = 20;
     /// <summary>Crossings judged on the exact land, best first, before the cell gives up.</summary>
-    public const int Tries = 100;
+    public const int Tries = 160;
     /// <summary>Crossings closer (blocks) than this to one that failed are not judged.</summary>
-    public const float TrySpacing = 10f;
+    public const float TrySpacing = 8f;
     /// <summary>How far (blocks) the grid may miss the exact land before a crossing is dropped by the grid alone.</summary>
     public const float ScanSlack = 5f;
     /// <summary>What a block of the crossing's rise is worth against a block of its length, and how much luck moves the
@@ -63,7 +63,7 @@ public static class PassageConfig
     /// <summary>The longest cutting that leads to a mouth (blocks).</summary>
     public const float MaxApproach = 72f;
     /// <summary>What makes the rock a mountain and not a lone block: how far (blocks) its crest runs on past the opening on
-    /// one side at least, and how far it is followed.</summary>
+    /// one side at least (on both, where a rock tower carries it), and how far it is followed.</summary>
     public const float HostRun = 80f;
     public const float HostReach = 160f;
     /// <summary>What a block of the crest's run on its shorter side is worth against a block of the way's length, up to
@@ -71,6 +71,8 @@ public static class PassageConfig
     public const float HostWorth = 0.6f;
     /// <summary>Share of the cells that take a lone block too, where they find no mountain that is better.</summary>
     public const float LoneShare = 0.12f;
+    /// <summary>How far (blocks) the land outside a mouth may dip under the floor's level.</summary>
+    public const float MaxDip = 4f;
     /// <summary>How far apart (blocks) the levels of the two feet may be, and the steepest floor between them.</summary>
     public const float MaxLevelGap = 12f;
     public const float MaxFloorGrade = 0.16f;

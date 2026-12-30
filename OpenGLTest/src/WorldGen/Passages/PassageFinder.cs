@@ -81,7 +81,8 @@ internal static class PassageFinder
             if (!lone && site is not null && !PassageHost.Of(site, LandAt).IsMountain) site = null;
         }
         if (site is null || !OffTheSpawn(site)) return null;
-        return HasForecourt(site, -footA, -1f) && HasForecourt(site, footB, 1f) && IsUndisturbed(site) && IsClear(site)
+        return HasForecourt(site, -footA, -1f) && HasForecourt(site, footB, 1f) && IsWalkable(site)
+               && IsUndisturbed(site) && IsClear(site)
             ? site : null;
     }
 
@@ -139,6 +140,8 @@ internal static class PassageFinder
         return true;
     }
 
+    private static bool IsWet(float x, float z) => WaterBodies.WaterLevelAt(x, z) != WaterBodies.NoWater;
+
     // Open, dry land in front of a mouth at about the floor's level, so the daylight comes in and one walks straight out
     private static bool HasForecourt(MountainPassage site, float foot, float outward)
     {
@@ -147,8 +150,29 @@ internal static class PassageFinder
         for (var side = -1; side <= 1; side++)
         {
             var (x, z) = site.PointAt(foot + outward * run, side * 0.8f * site.HalfWidth);
+            if (IsWet(x, z)) return false;
             var over = LandAt(x, z) - level;
             if (over > PassageConfig.ForecourtRise + (side == 0 ? 0f : 3f) || over < -PassageConfig.ForecourtDrop) return false;
+        }
+        return true;
+    }
+
+    // Whether the whole way is walked by single steps: outside the mouths the land may lie under the floor, and is not filled
+    private static bool IsWalkable(MountainPassage site)
+    {
+        var last = int.MinValue;
+        for (var along = site.FootA; along <= site.FootB; along += 0.5f)
+        {
+            var (fx, fz) = site.PointAt(along);
+            var x = (int)MathF.Floor(fx);
+            var z = (int)MathF.Floor(fz);
+            var ground = (int)LandAt(x, z);
+            var cell = site.At(x, z, ground);
+            if (cell.Part == PassagePart.Wall || TerrainGenerator.CutDepthAt(x, z) > 0 || IsWet(x, z)) return false;
+            if (cell.Part != PassagePart.None) ground = cell.Floor;
+            if (site.FloorAt(along) - ground > PassageConfig.MaxDip || last != int.MinValue && Math.Abs(ground - last) > 1)
+                return false;
+            last = ground;
         }
         return true;
     }

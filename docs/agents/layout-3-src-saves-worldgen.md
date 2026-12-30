@@ -1589,6 +1589,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   CoverTop, ClearsTree)
         PassageFinder.cs       # the verdict: the scan's crossings judged on the exact land, sized to the mountain, kept clear
         PassageScan.cs         # the coarse land grid of a cell and the lines across its mountains, best first; PassageLine
+        PassageHost.cs         # how far the rock over a passage runs on along its crest: a mountain or a lone block
         MountainPassage.cs     # one passage: bowed axis, mouths, feet, floor, arch; At says what it makes of a column
         PassageCell.cs         # what a passage makes of one column
         PassagePart.cs         # none, wall, open cutting or roofed way
