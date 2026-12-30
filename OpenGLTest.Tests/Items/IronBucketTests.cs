@@ -78,12 +78,14 @@ public sealed class IronBucketTests
     }
 
     [Fact]
-    public void TheWoodenBucketTakesMilkAloneOfThem()
+    public void TheWoodenBucketTakesOnlyTheLiquidsItHasAFormForAndNoMetal()
     {
         var wooden = ContentRegistry.RequireItem("wooden_bucket");
-        var milk = ContentRegistry.MoltenMaterialByName("milk")!.Id;
         Assert.All(ContentRegistry.MoltenMaterials, m => Assert.Equal(
-            m.Id == milk ? VesselVerdict.Takes : VesselVerdict.NoContainer, LiquidVessels.Judge(wooden, null, m.Id, out _, out _)));
+            wooden.LiquidForms.ContainsKey(m.Id) ? VesselVerdict.Takes : VesselVerdict.NoContainer,
+            LiquidVessels.Judge(wooden, null, m.Id, out _, out _)));
+        Assert.Contains(ContentRegistry.MoltenMaterialByName("milk")!.Id, wooden.LiquidForms.Keys);
+        Assert.DoesNotContain(Copper, wooden.LiquidForms.Keys);
     }
 
     [Fact]
