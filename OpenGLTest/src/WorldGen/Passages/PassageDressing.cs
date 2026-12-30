@@ -10,8 +10,8 @@ namespace VoxelEngine.WorldGen.Passages;
 /// Dresses the mountain passages (<see cref="PassageCells"/>): turf on the way as far in as the daylight reaches, thinning
 /// into gravel, earth and mossy stone toward the middle, grass and ferns on it, a few glowing mushrooms in the dark of a
 /// long one; rubble along the walls; and the walls, the roof and the sides of the cuttings in upright columns of stone and
-/// cobble. Cold land has permafrost and frost stone in its place. Replaces only the plain rock and the soil the passage was
-/// cut from, so an ore keeps its cell.
+/// cobble. Cold land has permafrost and frost stone in its place. On walls and roof only plain rock is dressed, so an ore keeps
+/// its cell; the ground of the way is laid whole.
 /// </summary>
 internal static class PassageDressing
 {
@@ -34,7 +34,7 @@ internal static class PassageDressing
     private const int StretchRows = 9;
 
     /// <summary>Every row <see cref="Stamp"/> can write.</summary>
-    internal static StampBand WriteBand(PassageCells cells) => new(cells.Lowest - SoilRows, cells.Highest + 1);
+    internal static StampBand WriteBand(PassageCells cells) => new(cells.Lowest - StretchRows, cells.Highest + 1);
 
     internal static void Stamp(ushort[] blocks, ColumnData column, PassageCells cells, int worldX0, int worldY0, int worldZ0)
     {

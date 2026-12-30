@@ -96,11 +96,11 @@ public static class PassageConfig
     public const float MouthReach = 16f;
     /// <summary>The roof's curve: 2 is a round arch, more is squarer.</summary>
     public const float ArchPower = 2.7f;
-    /// <summary>Size (blocks) of the upright columns the rock breaks into, how far one stands out of a wall and hangs from
-    /// the roof.</summary>
+    /// <summary>Size (blocks) of the upright columns the rock breaks into, how far one stands out of a wall, and
+    /// how far one hangs from the roof of the highest passage (a lower one's hang less).</summary>
     public const int ColumnBlocks = 4;
     public const float WallRelief = 3.2f;
-    public const float RoofRelief = 5f;
+    public const float RoofRelief = 8f;
     /// <summary>How much farther in (blocks) one column of a mouth's face may stand than another.</summary>
     public const float LipRelief = 4.5f;
     /// <summary>Broken rock banked against the walls (blocks) and how far out it reaches.</summary>

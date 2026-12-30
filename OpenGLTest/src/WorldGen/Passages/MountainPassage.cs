@@ -137,7 +137,7 @@ internal sealed record MountainPassage(float X, float Z, float DirX, float DirZ,
         var t = off / half;
         var arch = MathF.Pow(1f - MathF.Pow(t, PassageConfig.ArchPower), 1f / PassageConfig.ArchPower);
         var top = floor + Height * (1f + PassageConfig.MouthFlare * FlareAt(along)) * arch
-                  - PassageConfig.RoofRelief * SplitMix64.Unit(rock, 6);
+                  - PassageConfig.RoofRelief * (Height / PassageConfig.MaxHeight) * SplitMix64.Unit(rock, 6);
         var rubble = (int)MathF.Round(bank);
         var foot = ground + rubble;
         // Never thinner than the least roof, whatever the land over it does

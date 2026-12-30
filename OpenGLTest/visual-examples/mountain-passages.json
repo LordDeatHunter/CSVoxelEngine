@@ -1,7 +1,7 @@
 {
   // Mountain passages (MountainPassages, Dynamic only) on seed 1337: the wide taiga one at (-3308, -1652), the steppe one at
   // (-5048, 3644), the small forest one at (-3712, -1784) and the frozen one at (-1736, -428), each from the air, from far
-  // off (the far LOD), from the ground, from just inside a mouth and back from the other side; then the map over the last.
+  // off (the far LOD), from the ground, from just inside a mouth and back from the other side; and the map over the steppe one.
   // From OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/mountain-passages.json.
   "steps": [
     { "op": "creative" },
@@ -12,9 +12,9 @@
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "taiga_aerial", "hideHud": true },
 
-    { "op": "teleport", "pos": [-3201.0, 91.9, -1993.5], "yaw": 107, "pitch": -11 },
+    { "op": "teleport", "pos": [-3402.5, 112, -1201.5], "yaw": -78, "pitch": -10 },
     { "op": "wait", "seconds": 30 },
-    { "op": "teleport", "pos": [-3201.0, 91.9, -1993.5], "yaw": 107, "pitch": -11 },
+    { "op": "teleport", "pos": [-3402.5, 112, -1201.5], "yaw": -78, "pitch": -10 },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "taiga_far", "hideHud": true },
 
@@ -42,9 +42,9 @@
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "steppe_aerial", "hideHud": true },
 
-    { "op": "teleport", "pos": [-4802.4, 92.0, 3380.7], "yaw": 133, "pitch": -11 },
+    { "op": "teleport", "pos": [-4762.5, 109, 3261.5], "yaw": 127, "pitch": -10 },
     { "op": "wait", "seconds": 30 },
-    { "op": "teleport", "pos": [-4802.4, 92.0, 3380.7], "yaw": 133, "pitch": -11 },
+    { "op": "teleport", "pos": [-4762.5, 109, 3261.5], "yaw": 127, "pitch": -10 },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "steppe_far", "hideHud": true },
 
@@ -65,6 +65,12 @@
     { "op": "teleport", "pos": [-5063.9, 29.3, 3669.5], "yaw": -55, "pitch": 0 },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "steppe_backout", "hideHud": true },
+
+    { "op": "map", "action": "open" },
+    { "op": "map", "action": "zoom", "factor": 3.0 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "steppe_map" },
+    { "op": "map", "action": "close" },
 
     { "op": "teleport", "pos": [-3744.5, 73.4, -1843.8], "yaw": 60, "pitch": -21 },
     { "op": "wait", "seconds": 26 },
@@ -102,9 +108,9 @@
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "frozen_aerial", "hideHud": true },
 
-    { "op": "teleport", "pos": [-2048.5, 90.1, -542.7], "yaw": 20, "pitch": -11 },
+    { "op": "teleport", "pos": [-2174.5, 126, -529.5], "yaw": 14, "pitch": -12 },
     { "op": "wait", "seconds": 30 },
-    { "op": "teleport", "pos": [-2048.5, 90.1, -542.7], "yaw": 20, "pitch": -11 },
+    { "op": "teleport", "pos": [-2174.5, 126, -529.5], "yaw": 14, "pitch": -12 },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "frozen_far", "hideHud": true },
 
@@ -124,11 +130,6 @@
     { "op": "wait", "seconds": 2 },
     { "op": "teleport", "pos": [-1664.0, 20.6, -420.1], "yaw": 180, "pitch": 3 },
     { "op": "wait", "seconds": 0.6 },
-    { "op": "screenshot", "name": "frozen_backout", "hideHud": true },
-
-    { "op": "map", "action": "open" },
-    { "op": "map", "action": "zoom", "factor": 3.0 },
-    { "op": "wait", "seconds": 4 },
-    { "op": "screenshot", "name": "map" }
+    { "op": "screenshot", "name": "frozen_backout", "hideHud": true }
   ]
 }
