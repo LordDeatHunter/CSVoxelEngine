@@ -36,7 +36,7 @@ internal static class WorldSoundHooks
 
         if (clientMode) return;
         explosions.Lit = (at, by) => sounds.PlayAt(SfxLibrary.FuseGroup, at, by);
-        explosions.Doused = at => sounds.PlayAt(SfxLibrary.IgniteFailGroup, at);
+        explosions.Doused = at => sounds.PlayAt(SfxLibrary.SizzleGroup, at);
         querns.PlaySound = (group, at) => sounds.PlayAt(group, at);
         if (slimes != null) slimes.PlaySound = (group, at) => sounds.PlayAt(group, at);
         if (wildlife != null) wildlife.PlaySound = (group, at) => sounds.PlayAt(group, at);
