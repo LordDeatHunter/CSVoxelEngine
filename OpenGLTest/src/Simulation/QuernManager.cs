@@ -40,7 +40,8 @@ public sealed class QuernManager
     /// <summary>Seconds of one full plate rotation at speed 1: a hand's turn, or a shaft's at that speed.</summary>
     public const float FullRotationSeconds = 1f / PowerConfig.RevolutionsPerSecond;
 
-    // How long the grind sounds: a top that goes on turning grinds again only once the last grind is over
+    // How long the quern's grind sounds: a top that goes on turning grinds again only once the last grind is over. The sounds of
+    // the wheel and the loom are one turn at speed 1 long (tools/sfx-patches) and follow each other at that
     private const float GrindSeconds = 2f;
 
     // The share of its distance to the server's angle a client's driven top makes up a snapshot
@@ -189,7 +190,7 @@ public sealed class QuernManager
 
     private void Grind((int X, int Y, int Z) key, QuernState state)
     {
-        state.GrindLeft = GrindSeconds;
+        state.GrindLeft = state.Kind == HandStationKind.Grind ? GrindSeconds : FullRotationSeconds;
         SoundAt(state.Kind switch
         {
             HandStationKind.Spin => SfxLibrary.WheelTurnGroup,

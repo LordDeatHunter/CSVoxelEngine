@@ -1177,7 +1177,7 @@ def stone_body(tune=1.0, mix=0.9):
 
 @group("quern_grind", 2, -22)
 def _(i, k):
-    # One turn of the top stone, two seconds like the rotation itself (QuernManager.FullRotationSeconds), so a driven
+    # One turn of the top stone, two seconds as the game waits between two of them (QuernManager.GrindSeconds), so a driven
     # quern's turns run on from one into the next. After CC0 millstones, mortars and stone rubbed on stone (freesound
     # 868058-868060, 846425, 846434, 844329, 578490): the grind is not noise but grains, twenty and more onsets a
     # second of stone catching and letting go (sfxer's `friction`), ringing the stones at 300 Hz-2 kHz (centroid
@@ -1218,6 +1218,108 @@ def _(i, k):
         L("sift", noise(), env([(0, 0), (80, 1), (420, 0)], "linear"), -15, [bp(3600, 0.5), flutter(70, 8)], start=30),
         pebble(120 + 20 * i, 0.2, -8), pebble(235, 0.15, -11), pebble(330 - 25 * i, 0.24, -12), pebble(430, 0.17, -16),
     ], seed=571 + i, master=[rev(0.12, 0.06, 180)])
+
+
+# ---------------------------------------------------------------- spinning wheel, loom
+# Both turn sounds are one rotation at speed 1 long (QuernManager.FullRotationSeconds, 4/3 s) and play once a turn there, with
+# everything periodic a whole number of times in them, so a driven station's turns run on from one into the next
+TURN_MS = 1333
+
+
+def sticks(id, seed, times, gain, low=420, high=3600, peak=950, ring=(5, 19), ms=14):
+    """Dry wood on wood at each of `times`: a tick of noise through short partials in no ratio to each other (see `scattered`).
+    A `modal` wood body rings on one low note, which many times in a row is a drum or a drip."""
+    r = random.Random(seed)
+    return hits(id, noise(), times, gain, env([(0, 0), (0.6, 1), (4, 0.35), (ms, 0)]),
+                [hp(low * 0.7), lp(high * 1.3), ringing(scattered(r, 22, low, high, ring, peak, 3.0), 0.88)])
+
+
+@group("wheel_turn", 3, -23)
+def _(i, k):
+    # A light wooden wheel on a dry axle: the whirr of the flyer and the air off the spokes, swelling with the treadle, the
+    # axle's creak as the crank comes over, and the treadle's two soft knocks. The flyer is a flutter in the noise: struck one
+    # by one, its beats are a machine gun
+    turn = env([(0, 0), (60, 0.75), (330, 1), (640, 0.7), (980, 1), (1270, 0.7), (1330, 0)], "linear")
+    wobble = lambda hz, depth, shape="sine": {"type": "gain", "db": {"lfo": {"hz": hz, "depth": -depth, "shape": shape}, "base": 0}}
+    wood = lambda size: {"type": "resonator", "modes": scattered(random.Random(1840 + i), 16, 380, 2600, (6, 26), size, 2.5), "mix": 0.85}
+    return patch("", [
+        L("whirr", noise("pink"), turn, -5, [bp(620 + 50 * k, 1.1), wobble(27, 7), wobble(6, 4)]),
+        L("spokes", noise("pink"), turn, -13, [bp(1500 + 120 * k, 0.8), wobble(9, 9)]),
+        L("axle", {"type": "friction", "rate_hz": {"random": {"rate_hz": 7, "depth": 70}, "base": 150}, "roughness": 1,
+                   "grain_ms": [0.2, 1.4], "cascade": 0.6, "gain_jitter_db": 12},
+          env([(0, 0), (180, 0.15), (330, 1), (520, 0.2), (800, 0.15), (960, 0.8), (1130, 0.15), (1325, 0)], "linear"), 5, [hp(300), wood(800), lp(3000)]),
+        creak("crank", 230 + 25 * i, 270, 3, 34, 88, (420, 1500)),
+        creak("crank_back", 850 + 20 * i, 240, 0, 30, 76, (380, 1300)),
+        # The squeak: grains alone are rustling cloth. A buzz that catches and slips, too rough to hold its note
+        *[L(f"squeak{at}", {"type": "osc", "shape": "saw", "hz": {"random": {"rate_hz": 55, "depth": 34}, "base": hz + 24 * k},
+                            "pitch_semitones": env([(0, -3), (ms * 0.5, 2), (ms, -1)], "linear")},
+            env([(0, 0), (ms * 0.25, 0.7), (ms * 0.55, 1), (ms, 0)], "linear"), gain,
+            [wood(900), bp(1150, 0.7), flutter(48, 10)], start=at)
+          for at, ms, hz, gain in ((250 + 25 * i, 210, 290, -5), (875 + 20 * i, 170, 235, -9))],
+        sticks("treadle", 1850 + i, [(12, 0), (31, -7), (680, -2), (704, -9)], -3, 260, 1900, 520),
+    ], seed=1801 + i, master=[rev(0.1, 0.05, 160)], duration=TURN_MS)
+
+
+@group("wheel_done", 2, -20)
+def _(i, k):
+    # The yarn off the spindle: the wheel runs out in a few slowing ticks, the thread is snapped, and the ball is brushed into
+    # the hand
+    snap = 400 + 25 * i
+    return patch("", [
+        sticks("run_out", 1860 + i, [(0, 0), (62, -2), (140, -4), (245, -7)], -6, 700, 4200, 1500, (3, 12), 9),
+        L("snap", noise(), env([(0, 1), (2, 0.4), (13, 0)]), -3, [bp(3300 + 250 * k, 0.7)], start=snap),
+        L("fibers", parts("burst", env([(0, 420), (110, 0)]), (1800, 6800), (2, 9), q=2), env([(0, 1), (130, 0)]), -4, start=snap),
+        L("ball", noise("pink"), env([(0, 0), (14, 1), (90, 0)]), -2, [bp(620 + 40 * k, 0.6), lp(2600)], start=snap + 130),
+        L("brush", noise("pink"), env([(0, 0), (70, 1), (150, 0.4), (210, 0.8), (330, 0)], "smooth"), 0,
+          [bp({"random": {"rate_hz": 18, "depth": 600}, "base": 2300}, 0.6), flutter(50, 6)], start=snap + 140),
+    ], seed=1811 + i, master=[rev(0.08, 0.04, 130)])
+
+
+@group("loom_turn", 3, -21)
+def _(i, k):
+    # One pick of the shuttle: the treadle's click and creak lift the threads, the shuttle runs across its race and is caught with
+    # a clack, and the batten beats the thread home, sticks a few milliseconds apart and the reed's rattle, with little under
+    # 300 Hz (weight there is a drum)
+    catch, beat = 385 + 12 * i, 700 + 14 * i
+    return patch("", [
+        sticks("treadle", 1870 + i, [(4, 0), (58, -6)], -9, 320, 2400, 700),
+        creak("lift", 40, 220, -5, 30, 70, (380, 1400)),
+        L("shed", parts("click", env([(0, 170), (150, 0)]), (1500, 4600), (0.6, 3)), env([(0, 1), (160, 0)]), -11, start=70),
+        L("shuttle", noise("pink"), env([(0, 0), (60, 0.8), (170, 1), (200, 0)], "linear"), 0,
+          [bp(env([(0, 1000), (200, 2300 + 150 * k)]), 1.2), flutter(38, 7)], start=catch - 198),
+        sticks("catch", 1880 + i, [(catch, 0), (catch + 13, -6)], -2, 600, 4200, 1350),
+        sticks("batten", 1890 + i, [(beat, 0), (beat + 8, -2), (beat + 21, -5), (beat + 43, -10)], 3, 380, 3800, 850, (7, 26), 20),
+        L("reed", noise("pink"), env([(0, 1), (12, 0.4), (60, 0)]), -2, [bp(1800 + 120 * k, 0.6)], start=beat),
+        sticks("frame", 1900 + i, [(beat + 96, 0), (beat + 141, -4), (beat + 214, -9)], -7, 700, 4000, 1500, (4, 15)),
+        creak("settle", beat + 190, 240, -10, 26, 52, (340, 1200)),
+    ], seed=1821 + i, master=[rev(0.1, 0.05, 150)], duration=TURN_MS)
+
+
+@group("loom_done", 2, -20)
+def _(i, k):
+    # The cloth cut off the beam and shaken out: two snips of shears, each a scrape that closes on a dry click, then two flaps
+    # of cloth: a rustle all the way through with a soft crack at its top. Smooth swells of noise alone are wind
+    def snip(at, gain):
+        return [
+            L(f"slide{at}", {"type": "friction", "rate_hz": env([(0, 500), (80, 1400)]), "roughness": 0.7, "grain_ms": [0.05, 0.25],
+                             "cascade": 0.3, "gain_jitter_db": 8}, env([(0, 0), (20, 0.6), (78, 1), (88, 0)], "linear"), gain - 2,
+              [hp(2200), ringing(scattered(random.Random(1910 + i), 14, 2600, 9000, (4, 14), 4800, 2.0), 0.7)], start=at),
+            hits(f"close{at}", noise(), [(at + 84, 0), (at + 91, -6)], gain - 1, env([(0, 1), (3, 0.3), (12, 0)]),
+                 [hp(1500), ringing(scattered(random.Random(1920 + i), 16, 1900, 8000, (5, 22), 3600, 2.5), 0.85)]),
+        ]
+
+    def flap(at, ms, gain):
+        top = round(at + ms * 0.4)
+        return [
+            L(f"rustle{at}", parts("burst", env([(0, 160), (ms * 0.4, 620), (ms, 60)], "linear"), (700, 5200), (3, 15), q=1.6, jitter=14),
+              env([(0, 0), (ms * 0.35, 1), (ms, 0)], "linear"), gain, start=at),
+            L(f"air{at}", noise("pink"), env([(0, 0), (ms * 0.38, 1), (ms * 0.7, 0)], "exp"), gain - 5, [bp(900 + 80 * k, 0.7), flutter(45, 9)], start=at),
+            hits(f"crack{at}", noise("pink"), [(top, 0), (top + 27, -5), (top + 61, -8)], gain, env([(0, 0), (2, 1), (30, 0)]), [bp(1250 + 90 * k, 0.5), lp(5200)]),
+        ]
+
+    first = 310 + 20 * i
+    return patch("", snip(0, 0) + snip(142 + 12 * i, -1) + flap(first, 210, 0) + flap(first + 215, 260, -3),
+                 seed=1831 + i, master=[rev(0.1, 0.05, 160)])
 
 
 # ---------------------------------------------------------------- bellows return, multiblock

@@ -67,9 +67,9 @@ new sound sits in the mix without a per-group volume:
 | player death, player hurt | -15, -16 |
 | block break, mob hit and death, a shield's block, a blade's parry | -17, -17, -17, -18 |
 | a multiblock forming, an anvil hit and its finishing blow | -17, -17, -18 |
-| pickups, chimes, station and waystone cues, a finished hide, a jellyfish's bounce, a fuse put out by water | -18 to -20 |
+| pickups, chimes, station and waystone cues, a finished hide, a yarn or a cloth done, a jellyfish's bounce, a fuse put out by water | -18 to -20 |
 | block place, landings (`land_*`, played at 0.3 to 1 of this by the fall), a quern's product | -19 to -20 |
-| a body leaving the water, an item put into a station (`insert_*`), a quern's turn | -21 to -23 |
+| a body leaving the water, an item put into a station (`insert_*`), a quern's, a spinning wheel's and a loom's turn | -21 to -23 |
 | duck hit and death, duck quacks | -18, -21 |
 | item uses, a fire starter's strike and fizzle, plops, plants and other soft sounds, salt, a bellows' return | -21 to -25 |
 | a mob's idle call, a rope's creak | -21 to -24 |
@@ -133,9 +133,13 @@ real stone on stone has twenty and more and next to nothing above 2 kHz), and it
 
 ## Timed clips
 
-`quern_grind` is exactly one turn of the top stone long (`QuernManager.FullRotationSeconds`, 2 s, set by the patch's
-`duration`), since a driven quern plays it once per turn and the turns must run on from one into the next. Change
-the two together. Its judder is a whole number of beats a turn (6 Hz, twelve rasps), so chained turns stay in step.
+`quern_grind` is exactly as long as the game waits before it plays the next one on a driven quern
+(`QuernManager.GrindSeconds`, 2 s, set by the patch's `duration`), so the grinds run on from one into the next. Change
+the two together. Its judder is a whole number of beats a clip (6 Hz, twelve rasps), so chained grinds stay in step.
+
+`wheel_turn` and `loom_turn` are one turn at speed 1 long (`QuernManager.FullRotationSeconds`, 4/3 s; `TURN_MS` in
+`make_patches.py`) and follow each other the same way. A loom's batten is dry sticks a few milliseconds apart: one large
+wooden body with weight under it is what `judge` calls a drum.
 
 ## References
 

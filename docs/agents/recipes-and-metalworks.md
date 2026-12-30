@@ -160,7 +160,8 @@ plain early stations, not steps of the machine ladder, and nothing on the way to
 grippy gloves). Recipes take the tags `yarn` and `fabric`, never one kind, unless they mean the silk; the royal ones are listed last, so
 a craft spends them last. Yarn binds the straw mat, and fabric goes into the low table, the sky quilt, the windmill's sails and
 `bandage_from_fabric` (five from one, against four by hand from the cotton in it and six from a cutter).
-`SpinningAndWeavingTests`; `visual-examples/cotton-yarn.json`, `silk-textiles.json` (every fiber and yarn on its station).
+Each has a turn sound one turn at speed 1 long, played once a turn (`wheel_turn`, `loom_turn`), and one for its product
+(`wheel_done`, `loom_done`). `SpinningAndWeavingTests`; `visual-examples/cotton-yarn.json`, `silk-textiles.json` (every fiber and yarn on its station).
 
 **A campfire's sticks** (`CampfireManager`, tuning `CampfireConfig`): the top stick of a lit pile burns for `BurnSeconds`,
 charring from bark to black as it goes. Burnt through, it leaves the cell at once and crumbles for `CrumbleSeconds`; its ash
