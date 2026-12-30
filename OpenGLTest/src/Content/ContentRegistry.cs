@@ -302,6 +302,7 @@ public static class ContentRegistry
             type.Top = baked.FaceTiles[4];
             type.Bottom = baked.FaceTiles[5];
             type.Side = baked.FaceTiles[0];
+            type.FarTop = definition.FarTop is { } farTop ? TextureAtlas.TileOf(farTop) : null;
 
             // A cutout block must never hide a neighbor's face, whatever the author wrote:
             // a face culled behind one shows through the texture's holes as an X-ray.
