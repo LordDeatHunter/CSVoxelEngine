@@ -280,6 +280,7 @@ tools/                                # asset generators: models, animation clip
   generate-jungle-shrine-art.py       # strangler root, jungle waystone tiles, offering bowl and door bolt models and map icon; USER_TODO.md
   generate-wasp-art.py                # the giant wasp's model and clips, the stinger, paper and honey icons, the nest tiles and
                                       #   the four shaped nest block models, the honeyed icon; USER_TODO.md
+  generate-wheat-field-art.py         # field_wheat, goldenrod and their far tiles seen from above (wheat_field_top, goldenrod_field_top)
   generate-tamed-map-icon.py          # placeholder tamed animal map icon (ui/map/tamed.png, a paw print); USER_TODO.md; --check
   generate-water-wheel-model.py       # the water wheel's 3x3 model (two rims, spokes, paddles) from existing tiles
   generate-waypoint-icons.py          # placeholder waypoint, death and spawn icons (ui/map/) and the flat pencil, X, share, list and grid glyphs

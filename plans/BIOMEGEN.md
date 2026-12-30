@@ -45,6 +45,7 @@ Also done: the great ranges, twice as high and through the clouds, and the mount
 "Trailed ranges", invariant 27).
 Also done: the giant leaning rocks, bare gray wedges alone on the open grasslands (`WorldGen/LeaningRocks/`, documented under
 "Giant leaning rocks" in `docs/agents/biomes.md`, §11).
+Also done: the wild wheat fields ("Wheat fields" in `docs/agents/biomes.md`, noise offsets 811-813, salt `WHET`).
 Last updated 2026-12-30.
 
 ## In progress
@@ -57,13 +58,6 @@ Nothing.
 
 All are Dynamic only and pure functions of position and seed, and must show in the far LOD and on the map.
 
-- [ ] **`TF-1` Wheat fields** - P2, S-M. Broad, near-solid golden fields of wild wheat on flat open grassland, tens of blocks
-  across and reaching to the foot of the hills. Mostly wheat, broken by patches of a second, deeper yellow plant and by green
-  tall grass, with ragged edges that thin out into the grass. Today's `wild_wheat` only grows in small clumps on the steppe;
-  those stay. Settle first: whether a whole field of wheat this easy to gather makes farming pointless (a low drop chance is
-  one answer), and how a field reads in the far LOD, where single plants are not drawn.
-  **Hook:** a field mask beside `WildCropGenerator` (biome and flatness gates, the `wild_wheat` block), before the flowers and
-  foliage.
 - [ ] **`TF-3` Cliff prows** - P2, M-L. Large rock extensions growing out of a mountain or cliff: the grassy top runs on nearly
   level, far out past the wall, and narrows to a blunt tip over the valley or a lake, while the underside sweeps back down to
   the cliff foot in one long curve, leaving a deep shaded hollow you can stand under. It must read as part of the mountain,
@@ -800,6 +794,7 @@ block (`assets/data/blocks/soil/permafrost.json`, `hit_rock`, hand-diggable, dro
   ground); palm = desert oases only.
 * Flowers: open Forest or Steppe (`FlowerGenerator.IsOpenMeadow`, `ForestOpenness >= MeadowMinOpenness`).
 * Grass tufts: Forest, Steppe, Savanna (`FoliageGenerator.TryGetGrassTuft`), density by wetness.
+* Wheat fields (Dynamic): flat open Steppe and Forest (`WheatFields`, the column's own biome read again in the stamp).
 * Dead shrubs: sparse patches on desert sand and on Frozen permafrost (`FoliageGenerator.TryGetDeadShrub`;
   `Stamp` pairs each ground with its biome, sand only in a Desert column and permafrost only in a Frozen
   one). A tundra shrub replaces the snow cell the snow pass laid over permafrost (see §11).

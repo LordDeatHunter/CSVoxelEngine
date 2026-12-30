@@ -185,6 +185,7 @@ public static class WorldSeed
         FoliageGenerator.Reseed();
         MeadowGrass.Reseed();
         MeadowFlowers.Reseed();
+        WheatFields.Reseed();
         JungleMud.Reseed();
         JungleRivers.Reseed();
         RiverCountryFlora.Reseed();
@@ -252,6 +253,7 @@ public static class WorldSeed
         CraggyRanges.ResetCache();
         HillOutcrops.ResetCache();
         BigBoulders.ResetCache();
+        WheatFields.ResetCache();
         LiftedLand.ResetCache();
         FootShelves.ResetCache();
         KarstIslets.ResetCache();

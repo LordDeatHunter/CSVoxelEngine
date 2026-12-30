@@ -104,7 +104,7 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   and a map step longer than `RevealCutSeconds` (the HUD was hidden) switch at once, and so does the [M] screen, which
   ends a change under way. `visual-examples/minimap-layers.json` (`VOXEL_TIME=147`).
 - **Colors.** `MapColumnScanner` walks each column down to the first solid or fluid cell (plants and other clear blocks
-  are seen through; snow is a `MapCellKind.Cover`, painted at any depth on the ground and on treetops alike; all-air and unloaded chunks are skipped whole), painting `MapColors`: the alpha-weighted mean of the
+  are seen through; snow is a `MapCellKind.Cover`, painted at any depth on the ground and on treetops alike, and so is a plant with a `farTop` (the wheat fields); all-air and unloaded chunks are skipped whole), painting `MapColors`: the alpha-weighted mean of the
   block's top tile (`TextureAtlas.TileMeanLinear`), times the column's biome tint for a tinted top as the mesh does.
   Fluid darkens with its depth, a cave floor with its depth under the slice top, a slice starting in rock is
   `RockColor`, and every texel is lit or shaded by its height against its northern neighbor (the relief).

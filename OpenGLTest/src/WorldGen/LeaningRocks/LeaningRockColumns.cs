@@ -64,6 +64,15 @@ internal static class LeaningRockColumns
         return touched ? new FunkyColumns(bandBase, solid, lowest, sealedColumns, cover) : funky;
     }
 
+    /// <summary>The finished height of world column (<paramref name="x"/>, <paramref name="z"/>), or the ground a leaning
+    /// rock stands on there, so what asks for level land grows right up to the rock.</summary>
+    internal static int GroundAt(int x, int z)
+    {
+        var column = ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
+        var i = ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
+        return column.Funky is { Cover: { } cover } funky && cover[i] == BandCover.Boulder ? funky.Base[i] : column.Heights[i];
+    }
+
     /// <summary>
     /// Lays the rock of every leaning column of the chunk at world origin (<paramref name="worldX0"/>,
     /// <paramref name="lowerBoundY"/>, <paramref name="worldZ0"/>) over what the ores, the cave palette and the biome

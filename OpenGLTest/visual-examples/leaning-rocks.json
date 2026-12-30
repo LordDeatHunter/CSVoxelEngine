@@ -1,6 +1,6 @@
 {
   // The giant leaning rocks (docs/agents/biomes.md "Giant leaning rocks") on the default seed: one on the
-  // steppe from its side, under its overhanging front, on the map and from 330 blocks off, a steppe pair, the crest of the
+  // steppe from its side, under its overhanging front, on the map and from 330 blocks off, a steppe pair, one in a wheat field, the crest of the
   // one nearest the spawn, and a savanna pair. Dynamic. Run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/leaning-rocks.json
  "steps": [
@@ -174,6 +174,39 @@
   {
    "op": "screenshot",
    "name": "b-steppe-pair-side",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    4374.5,
+    18,
+    4084.5
+   ],
+   "yaw": 99,
+   "pitch": 8
+  },
+  {
+   "op": "wait",
+   "seconds": 26
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    4374.5,
+    18,
+    4084.5
+   ],
+   "yaw": 99,
+   "pitch": 8
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "b-wheat-round-rock",
    "hideHud": true
   },
   {

@@ -3,6 +3,6 @@
   "items": ["block/tall_grass", "block/sky_tall_grass", "block/fern", "block/tall_fern", "block/tall_fern_top",
             "block/frost_fern", "block/glow_fern", "block/fan_palm", "block/fan_palm_top",
             "block/bush", "block/dead_shrub",
-            "block/wild_wheat", "block/wild_barley", "block/wild_millet",
+            "block/wild_wheat", "block/field_wheat", "block/wild_barley", "block/wild_millet",
             "block/cobweb", "block/garden_thorns", "block/garden_poison_thorns"]
 }

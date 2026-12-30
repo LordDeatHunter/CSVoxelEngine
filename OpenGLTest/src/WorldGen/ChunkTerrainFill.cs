@@ -675,6 +675,11 @@ internal static class ChunkTerrainFill
             WildCropGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.WildCrops);
 
+        // After the small clumps, which stay as they are, and before the flowers and foliage, which fill a field's gaps
+        if (Admits(stampGates, WheatFields.WriteBand(column), lowerBoundY))
+            WheatFields.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
+        timer?.Mark(Stage.WheatFields);
+
         if (WorldFeatureConfig.DesertFloraEnabled
             && Admits(stampGates, DesertFloraGenerator.WriteBand(column), lowerBoundY))
             DesertFloraGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);

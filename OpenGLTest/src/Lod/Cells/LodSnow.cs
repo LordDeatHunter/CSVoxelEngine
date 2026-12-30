@@ -7,7 +7,7 @@ namespace VoxelEngine.Lod.Cells;
 /// <summary>
 /// Snow as far cells show it: a layer of it is far thinner than a cell, so the block it lies on turns to snow and the layer
 /// itself to air. The land keeps its height and goes white (<see cref="LodCellRules"/> takes what is left as solid). Any
-/// block the map calls a cover (<see cref="MapCellKind.Cover"/>) counts. GL-free and thread-safe.
+/// block the map calls a cover (<see cref="MapCellKind.Cover"/>) counts, so a wheat field colors its ground the same way. GL-free and thread-safe.
 /// </summary>
 internal static class LodSnow
 {
