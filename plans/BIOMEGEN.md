@@ -1587,7 +1587,7 @@ unchanged); 23 of 300 random chunk columns changed.
   sites now fail their gates), so an existing Dynamic world shows seams at edited chunks under an arch again. The
   arch vines grow down like any hanging vine (random ticks) and can reach the water after a while; a flat top reads as
   a level wall from the side.
-* **Cliff prows (2026-12-30)** add rock over the ground of about 75-95 sites per 151 km2 of a Dynamic world, so seams appear at
+* **Cliff prows (2026-12-30)** add rock over the ground of about 70 sites per 151 km2 of a Dynamic world, so seams appear at
   the edge of edited chunks there; trees, ruins and towers under one move or go.
 * **The frozen wasteland re-lays the Frozen land (2026-12-20).** Existing Dynamic seeds regenerate their unmodified
   Frozen chunks with the new shape (noise offsets 881-893, salts `FROB`, `FRCR`, `FRBR`, `FRJT`), so seams appear at the

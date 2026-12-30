@@ -400,6 +400,8 @@ Release, single thread, seed 1337, Dynamic, `TerrainGenerator.Compute` warm over
 to four chunks round them, three passes, medians: prow 2.43 ms (645 samples), neighbor 2.46 ms (2520), so no difference
 above the noise. The site verdict is the cost: about 85 ms per 320-block cell, once per cell, measured with every core
 busy, so roughly 0.2 ms spread over each of its 400 chunk columns.
+The openness rule added later that day costs nothing measurable: over 144 cells on one thread the scan took 45.6 ms a cell cold and 8.7
+warm with it (`LandHeight` at 6.1 us) against 51.5 and 17.7 without (at 12.0 us, the machine busier).
 
 #### 2026-12-30 Giant leaning rocks column cost (headless, branch leaning-rocks)
 
