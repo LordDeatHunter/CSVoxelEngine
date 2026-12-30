@@ -185,6 +185,14 @@
       "growth": 8,
       "air": 4
     },
+    "field_wheat": {
+      "growth": 8,
+      "air": 4
+    },
+    "goldenrod": {
+      "growth": 8,
+      "light": 4
+    },
     "wild_barley": {
       "growth": 8,
       "earth": 4

@@ -416,6 +416,14 @@ internal static class BlockFieldRules
         return replaceable;
     }
 
+    /// <summary>A solid block or a fluid is drawn from afar as it is, so a <c>farTop</c> on one could never show.</summary>
+    internal static void ValidateFarTop(BlockDefinition definition, bool fluid, bool solid, string path)
+    {
+        if (definition.FarTop != null && (fluid || solid))
+            throw new InvalidOperationException(
+                $"Block '{path}' sets farTop but is solid or a fluid; only a plant that covers its ground takes one.");
+    }
+
     /// <summary>Movement speed, friction, pebble weight and footstep dust, with the fluid exclusions.</summary>
     internal static GroundTraits ParseGroundTraits(BlockDefinition definition, bool fluid, string path)
     {

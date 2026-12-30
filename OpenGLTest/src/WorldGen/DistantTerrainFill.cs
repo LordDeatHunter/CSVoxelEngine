@@ -19,7 +19,7 @@ namespace VoxelEngine.WorldGen;
 /// <summary>
 /// A generated chunk as it looks from kilometers away: the real terrain columns, water, rock bands, snow, falls, towers,
 /// pyramids and sky, by the very stamps <see cref="ChunkTerrainFill"/> runs and in its order, without what a cell a whole
-/// chunk wide cannot show: the caves and everything in them, the ores, the ground cover and the small scenery. Trees stand
+/// chunk wide cannot show: the caves and everything in them, the ores, the ground cover (but the wheat fields) and the small scenery. Trees stand
 /// where they root in typical shapes of their species (<see cref="DistantTrees"/>). A pure function of world position like
 /// the real fill, at about a tenth of its cost; its blocks only ever become far-LOD cells, never a playable chunk.
 /// </summary>
@@ -43,6 +43,9 @@ internal static class DistantTerrainFill
             if (SnowGenerator.GroundWriteBand(column).Reaches(y0)) SnowGenerator.StampGround(blocks, column, x0, y0, z0);
             SnowGenerator.StampCanopy(blocks, column, x0, z0);
         }
+
+        // The one ground cover broad enough to color the land from afar
+        if (WheatFields.WriteBand(column).Reaches(y0)) WheatFields.Stamp(blocks, column, x0, y0, z0);
 
         if (WorldSeed.Profile == WorldGenProfile.Dynamic && WaterfallStamp.WriteBand(x0, z0).Reaches(y0))
             WaterfallStamp.Stamp(blocks, ref state, x0, y0, z0);

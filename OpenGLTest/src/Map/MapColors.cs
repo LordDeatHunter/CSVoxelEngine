@@ -11,7 +11,7 @@ using VoxelEngine.Graphics;
 namespace VoxelEngine.Map;
 
 /// <summary>How the map treats a block: seen through, a solid top, a fluid it looks down into, or a thin cover lying on
-/// the ground (snow), painted like a top but never taken for rock.</summary>
+/// the ground (snow, a wheat field), painted like a top but never taken for rock.</summary>
 public enum MapCellKind : byte
 {
     Clear,
@@ -26,7 +26,8 @@ public enum MapCellKind : byte
 /// the scanner multiplies in the column's tint as the mesh does. A burning fluid (lava) takes the color the world shader
 /// shows it in (<see cref="LavaGlow.ShownLinear"/>), not its stored tile's. Air and everything neither solid nor fluid (plants,
 /// torches) is <see cref="MapCellKind.Clear"/>: the map shows the ground under it. A block that piles up in layers until
-/// it is solid (<see cref="BlockType.StackSolidStateById"/>, snow) is a <see cref="MapCellKind.Cover"/> at any depth. Rebuilt whenever the block
+/// it is solid (<see cref="BlockType.StackSolidStateById"/>, snow) is a <see cref="MapCellKind.Cover"/> at any depth, and so is a plant
+/// dense enough to hide its ground (<see cref="BlockType.FarTop"/>, a wheat field), in its own far tile's color. Rebuilt whenever the block
 /// registry or the atlas is replaced (a new content load), so tests and the game always read the live content. GL-free.
 /// </summary>
 public static class MapColors
@@ -82,11 +83,11 @@ public static class MapColors
             if (blocks[id] is not { } type || id == BlockType.Air) continue;
             kind[id] = BlockType.IsFluid((ushort)id) ? MapCellKind.Fluid
                 : BlockType.IsSolid((ushort)id) ? MapCellKind.Solid
-                : BlockType.StackSolidStateById[id] != 0 ? MapCellKind.Cover
+                : BlockType.StackSolidStateById[id] != 0 || type.FarTop != null ? MapCellKind.Cover
                 : MapCellKind.Clear;
             if (kind[id] == MapCellKind.Clear) continue;
 
-            var tile = type.FaceTiles.Length > 4 ? type.FaceTiles[4] : BiomeTintFaces.NoTile;
+            var tile = type.FarTop ?? (type.FaceTiles.Length > 4 ? type.FaceTiles[4] : BiomeTintFaces.NoTile);
             if (type.BiomeTint is { } tint && tint.Tinted[4] != BiomeTintFaces.NoTile)
             {
                 tile = tint.Tinted[4];
