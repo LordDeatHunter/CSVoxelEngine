@@ -43,6 +43,8 @@ Also done: the craggy ranges, the common mountains with ledge paths and hollows,
 "Craggy ranges", invariant 26).
 Also done: the great ranges, twice as high and through the clouds, and the mountain trails, carved and extruding (§6
 "Trailed ranges", invariant 27).
+Also done: the cliff prows, turf-topped rock shelves reaching 42-76 blocks out of a wall over a hollow (`WorldGen/Prows/`,
+documented under "Cliff prows" in `docs/agents/biomes.md`, §11).
 Last updated 2026-12-30.
 
 ## In progress
@@ -69,13 +71,6 @@ All four are Dynamic only and pure functions of position and seed, and must show
   (upright, bedded towers) and spires (grassy horns) in outline. Goes well with `TF-1`: a field should run right up to one.
   **Hook:** a site grid like `MonolithSites` and a wedge `ISolidShape` in `WorldGen/Shapes/`, or a new monolith kind if the
   site rules fit.
-- [ ] **`TF-3` Cliff prows** - P2, M-L. Large rock extensions growing out of a mountain or cliff: the grassy top runs on nearly
-  level, far out past the wall, and narrows to a blunt tip over the valley or a lake, while the underside sweeps back down to
-  the cliff foot in one long curve, leaving a deep shaded hollow you can stand under. It must read as part of the mountain,
-  the same rock and the same turf with no seam at the root. The anomalies' giant overhangs are the small cousin (a plate 24-40
-  long and 4-7 thick stuck in a hill); a prow is several times that and thick at the root.
-  **Hook:** a band pass in `TerrainGenerator.Compute` like `CraggyHollows`, sited on the steep walls of `CraggyRanges`,
-  `TrailRanges`, `WildMassifs` and `LiftedLand`; site verdicts must not read a height with their own term in it.
 - [ ] **`TF-4` Mountain passages** - P2, L. Wide open passages straight through a mountain, daylight at both ends: usually where
   a range is thin, also through the middle of a mountain. Room-sized to huge, a rough arched roof under a grassy bridge of
   rock, a floor at the level of the land outside, so you can simply walk through. Floor turf where light reaches, and in some
@@ -173,6 +168,7 @@ down, which matters for ramp thresholds).
 | `DesertLifeNoise` | 613 | 1/520 | 2 | Dynamic desert life zones (`Desert/DesertZones`): dead sand vs plain vs lively, red ground, ridge fade |
 | `FrostTerrain` noises | 881..889 | 1/670 (zones), 1/56, 1/29, 1/161..1/32 (spikes), 1/83, 1/222, 1/133 | 1..2 | Dynamic frozen wasteland only (zones, plains swell, heave ridges, three spike octaves, spike warp, envelope, massif lump); block salt `FROB` |
 | `FrostCracks` noises | 890..893 | 1/17 (warp), 1/56 (mask), 1/33 (depth, width) | 1 | Dynamic frozen plains' cracks only; cell salts `FRCR`, `FRBR`, width jitter `FRJT` |
+| `CliffProw` noises | 831..833 | 1/26, 1/7, 1/22 | 1 | Dynamic cliff prows' outline, flutes and top only; site salt `PROW` |
 | `ScorchRelief` noises | 401..410 | 1/52..1/400 | 1..2 | Dynamic shattered scorchlands only (fissures coarse and fine, their warp, plateau tilt, ridges, dunes, scars and their mask, fissure lava); district salt `SCHD`, crater, sinkhole and form salts in `ScorchCraters`/`ScorchSinkholes`/`ScorchForms` |
 
 The range ridge itself is the older `MountainNoise` (3 octaves at `MountainFrequency`) under
@@ -1595,6 +1591,8 @@ unchanged); 23 of 300 random chunk columns changed.
   sites now fail their gates), so an existing Dynamic world shows seams at edited chunks under an arch again. The
   arch vines grow down like any hanging vine (random ticks) and can reach the water after a while; a flat top reads as
   a level wall from the side.
+* **Cliff prows (2026-12-30)** add rock over the ground of about 80-105 sites per 151 km2 of a Dynamic world, so seams appear at
+  the edge of edited chunks there; trees, ruins and towers under one move or go.
 * **The frozen wasteland re-lays the Frozen land (2026-12-20).** Existing Dynamic seeds regenerate their unmodified
   Frozen chunks with the new shape (noise offsets 881-893, salts `FROB`, `FRCR`, `FRBR`, `FRJT`), so seams appear at the
   edge of edited chunks there; hashed sites whose rims read frozen land (massifs, lakes) can move within a few blocks
