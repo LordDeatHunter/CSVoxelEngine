@@ -139,7 +139,8 @@ internal static class HillOutcrops
         var clear = UplandsConfig.HillOutcropSpawnClearRadius + Reach;
         if ((long)x * x + (long)z * z < (long)clear * clear) return OutcropSite.None;
         if (TerrainGenerator.BiomeAt(x, z) is not (Biome.Forest or Biome.Taiga or Biome.Steppe)) return OutcropSite.None;
-        if (FeatureExclusion.IntersectsDisc(x, z, Reach)) return OutcropSite.None;
+        if (FeatureExclusion.IntersectsDisc(x, z, Reach)
+            || Passages.MountainPassages.Meets(x - Reach, z - Reach, x + Reach, z + Reach)) return OutcropSite.None;
         // A rock shaped for a slope would hang off a lifted block's steep wall
         if (LiftedLand.CrossesRim(x, z, Reach)) return OutcropSite.None;
         // Nor on a craggy range, whose ledges it would block

@@ -7,6 +7,7 @@ using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Karst;
 using VoxelEngine.WorldGen.Monoliths;
+using VoxelEngine.WorldGen.Passages;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Water;
@@ -61,12 +62,17 @@ internal static class GroundPoints
         return (LowestCache.GetOrAdd((x, z), BuildLowestFor) >= y && !MayBeCutUnder(x, z, y)) || HeightAt(x, z) >= y;
     }
 
+    /// <summary>Whether solid ground covers row <paramref name="y"/> of world column (<paramref name="x"/>,
+    /// <paramref name="z"/>): <see cref="IsAtLeast"/>, but the rock over a mountain passage that runs by covers nothing under
+    /// it (<see cref="MountainPassages.CoverTop"/>). What every underground site and tunnel asks.</summary>
+    internal static bool Covers(int x, int z, int y) => IsAtLeast(x, z, y) && y <= MountainPassages.CoverTop(x, z, y);
+
     // Whether one of the cuts ComputeLowest leaves out could take column (x, z) under row y. A waterfall's slot is cut a
     // little under its water, which stands at the sea level or over it
     private static bool MayBeCutUnder(int x, int z, int y) =>
         (y > WorldGenerationConfig.SeaLevel - BigWaterConfig.WaterfallSlotDepth
          && (WaterfallSites.TryGetAt(x, z, out _) || SpireFalls.TryGetAt(x, z, out _)))
-        || AnomalySites.Meets(x, z, x, z) || DesertSinkholes.MayLower(x, z);
+        || AnomalySites.Meets(x, z, x, z) || DesertSinkholes.MayLower(x, z) || MountainPassages.Meets(x, z, x, z);
 
     /// <summary>The generated ground height of world column (<paramref name="x"/>, <paramref name="z"/>).</summary>
     internal static int HeightAt(int x, int z) =>
@@ -93,7 +99,7 @@ internal static class GroundPoints
     private static bool FormsMayReach(int x, int z) =>
         SpireSites.Meets(x, z, x, z) || MegaArchSites.Meets(x, z, x, z) || MonolithSites.Meets(x, z, x, z)
         || ScorchForms.Meets(x, z, x, z) || AnomalySites.Meets(x, z, x, z) || DesertRockSites.Meets(x, z, x, z)
-        || KarstIsletAt(x, z) || DesertSinkholes.MayLower(x, z);
+        || KarstIsletAt(x, z) || DesertSinkholes.MayLower(x, z) || MountainPassages.Meets(x, z, x, z);
 
     private static bool KarstIsletAt(int x, int z)
     {

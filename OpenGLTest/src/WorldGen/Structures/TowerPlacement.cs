@@ -141,6 +141,7 @@ public static class TowerPlacement
         if (AnomalySites.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
         if (MonolithSites.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
         if (DesertRockSites.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
+        if (Passages.MountainPassages.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
 
         var floors = Math.Clamp(
             WorldGenerationConfig.TowerMinFloors

@@ -253,6 +253,7 @@ public static class WorldSeed
         BigBoulders.ResetCache();
         LiftedLand.ResetCache();
         FootShelves.ResetCache();
+        WorldGen.Passages.MountainPassages.ResetCache();
         KarstIslets.ResetCache();
         VolcanoSites.ResetCache();
         CaveLavaLakes.ResetCache();

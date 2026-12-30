@@ -147,6 +147,7 @@ public static class EntSites
                && !WaterfallSites.Meets(minX, minZ, maxX, maxZ)
                && !SpireFalls.Meets(minX, minZ, maxX, maxZ)
                && !MegaArchSites.Meets(minX, minZ, maxX, maxZ)
+               && !Passages.MountainPassages.Meets(minX, minZ, maxX, maxZ)
                && !(WorldFeatureConfig.HotSpringsEnabled && HotSpringGenerator.Meets(minX, minZ, maxX, maxZ))
                && !HillOutcrops.IsNear(x, z)
                && !BigBoulders.IsNear(x, z)

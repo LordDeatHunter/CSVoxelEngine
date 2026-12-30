@@ -15,6 +15,7 @@ using VoxelEngine.WorldGen.Frost;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Monoliths;
 using VoxelEngine.WorldGen.Ocean;
+using VoxelEngine.WorldGen.Passages;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Shrines;
 using VoxelEngine.WorldGen.Ranges;
@@ -1110,13 +1111,16 @@ public static class TerrainGenerator
         // Last, the desert sinkholes drop the columns they open to the sky, so the sun lights their shafts; their
         // verdicts measure the probe columns (waterfalls false), which skip this step and so cannot recurse
         if (waterfalls) DesertSinkholes.LowerColumns(chunkX, chunkZ, heights);
+        // And the mountain passages, whose verdicts measure the land and never a computed column
+        PassageCells? passages = null;
+        if (waterfalls) funky = PassageColumns.Apply(chunkX, chunkZ, heights, entrance, funky, out passages);
 
         var seaCliffs = WorldSeed.Profile == WorldGenProfile.Dynamic
             ? SeaCliffColumns.Build(chunkX, chunkZ, cliffStrength, cliffOcean) : null;
 
         return new ColumnData(heights, dirtDepth, entrance, intensity, biomes, bed, waterLevel,
             cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore, seaCliffs, scorchCover, cornerSkyFrost,
-            oilPool, ranges.OnRange) { Trails = ranges.Trails, RiverGround = riverGround };
+            oilPool, ranges.OnRange) { Trails = ranges.Trails, RiverGround = riverGround, Passages = passages };
     }
 
     /// <summary>
