@@ -50,6 +50,9 @@ public static class SfxLibrary
     /// <summary>Group played where the fuse of an explosive is lit.</summary>
     public const string FuseGroup = "fuse";
 
+    /// <summary>Group played where water puts a lit fuse out.</summary>
+    public const string SizzleGroup = "sizzle";
+
     /// <summary>Group played where an explosion goes off.</summary>
     public const string ExplosionGroup = "explosion";
 
