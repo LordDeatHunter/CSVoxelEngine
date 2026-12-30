@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Ranges;
+using VoxelEngine.WorldGen.Water;
 
 namespace VoxelEngine.WorldGen.Prows;
 
@@ -90,7 +92,7 @@ internal static class CliffProwScan
                  reach >= CliffProwConfig.MinReach; reach *= CliffProwConfig.ShrinkStep)
             {
                 if (Build(x, z, edges[k].Angle, reach, roll) is not { } prow || !Fits(prow)) continue;
-                if (CliffProwSites.IsClear(prow)) return prow;
+                if (CliffProwSites.IsClear(prow)) return Dressed(prow);
                 break;
             }
         }
@@ -176,7 +178,46 @@ internal static class CliffProwScan
             Roll(roll, 3, CliffProwConfig.MinRise, CliffProwConfig.MaxRise),
             Roll(roll, 4, -CliffProwConfig.MaxBend, CliffProwConfig.MaxBend), foot,
             Roll(roll, 5, CliffProwConfig.MinTipThickness, CliffProwConfig.MaxTipThickness),
-            Roll(roll, 6, CliffProwConfig.MinSweep, CliffProwConfig.MaxSweep), range.Fade >= 1f));
+            Roll(roll, 6, CliffProwConfig.MinSweep, CliffProwConfig.MaxSweep), range.Fade >= 1f, Biome.Forest, false));
+    }
+
+    // The prow with the land it grows from read off the ground there
+    private static CliffProw Dressed(CliffProw prow)
+    {
+        var land = LandBehind(prow);
+        var layered = !prow.Shape.OnRange && TerrainStrata.IsArid(land) && GrowsFromBareWall(prow);
+        return new CliffProw(prow.Shape with { Land = land, Layered = layered });
+    }
+
+    // Whether most of the wall on both sides of the root is bare rock
+    private static bool GrowsFromBareWall(CliffProw prow)
+    {
+        var probe = new WaterfallProbe();
+        var bare = 0;
+        for (var along = 0f; along <= 12f; along += 4f)
+        foreach (var off in (ReadOnlySpan<float>)[5f, 11f, 17f])
+        foreach (var side in (ReadOnlySpan<int>)[-1, 1])
+        {
+            var (x, z) = prow.At(along, side * (prow.HalfWidthAt(along) + off));
+            bare += probe.IsBare((int)MathF.Floor(x), (int)MathF.Floor(z)) ? 1 : -1;
+        }
+        return bare > 0;
+    }
+
+    // The biome most of the land behind the root is, a shore counted as the land it belongs to
+    private static Biome LandBehind(CliffProw prow)
+    {
+        Span<int> counts = stackalloc int[Enum.GetValues<Biome>().Length];
+        var most = 0;
+        foreach (var along in (ReadOnlySpan<float>)[-4f, -10f, -17f, -24f])
+        foreach (var share in (ReadOnlySpan<float>)[0f, -0.6f, 0.6f])
+        {
+            var (x, z) = prow.At(along, share * prow.Shape.RootHalfWidth);
+            var biome = TerrainGenerator.BiomeAt(x, z);
+            if (biome is Biome.Ocean or Biome.Beach) biome = CoastShores.LandBiomeAt(x, z);
+            if (++counts[(int)biome] > counts[most] || most == (int)biome) most = (int)biome;
+        }
+        return (Biome)most;
     }
 
     // Whether the land behind an edge wears turf, on ordinary land or on a range

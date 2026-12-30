@@ -2,9 +2,12 @@ using System;
 
 namespace VoxelEngine.WorldGen.Prows;
 
-/// <summary>What a prow was rolled and measured to: its root at the wall's edge, its heading, and its shape in blocks.</summary>
+/// <summary>What a prow was rolled and measured to: its root at the wall's edge, its heading, its shape in blocks, and the land
+/// it grows from, whose ground and rock it wears out over whatever lies under it
+/// (<c>Layered</c> where that rock is an arid wall's bare layers).</summary>
 internal readonly record struct CliffProwShape(float X, float Z, float Angle, float Top, float Reach, float RootHalfWidth,
-    float TipHalfWidth, float Rise, float Bend, float FootDepth, float TipThickness, float Sweep, bool OnRange);
+    float TipHalfWidth, float Rise, float Bend, float FootDepth, float TipThickness, float Sweep, bool OnRange,
+    Biome Land, bool Layered);
 
 /// <summary>
 /// One cliff prow: a tongue of rock from the edge of a wall out over the drop. Its top runs on from the root's level, its

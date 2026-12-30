@@ -10,7 +10,9 @@ namespace VoxelEngine.WorldGen.Prows;
 /// Folds the cliff prows (<see cref="CliffProwSites"/>) into one chunk column at the end of
 /// <see cref="TerrainGenerator.Compute(int, int)"/>, after the craggy ranges' hollows: each covered column gains the prow's
 /// run of rock in its band (<see cref="FunkyColumns"/>), over the ground or the hollow already there, is sealed (no cave
-/// opens in it) and raised to the prow's top, which wears the land's turf (<see cref="BandCover.Turf"/>). A ledge path keeps
+/// opens in it) and raised to the prow's top. It counts as the land the prow grows from (<see cref="CliffProwShape.Land"/>), whose cover
+/// (<see cref="BandCover.Turf"/>), rock and snow it wears, while the ground under it keeps its own
+/// (<see cref="FunkyColumns.Ground"/>). A ledge path keeps
 /// its headroom where the rock comes down over it, and water keeps its bed, its level and the air over it. No cleanup runs:
 /// a prow is whole, so a chunk side never splits it. The identity on every chunk column no prow reaches.
 /// </summary>
@@ -21,7 +23,7 @@ internal static class CliffProwColumns
     [ThreadStatic] private static List<CliffProw>? t_prows;
 
     internal static FunkyColumns? Apply(int chunkX, int chunkZ, RangeColumns ranges, int[] heights, int[] bed,
-        int[] waterLevel, FunkyColumns? funky)
+        int[] waterLevel, Biome[] biomes, FunkyColumns? funky)
     {
         if (!CliffProwSites.Active) return funky;
         var worldX0 = chunkX * Chunk.Size;
@@ -34,6 +36,7 @@ internal static class CliffProwColumns
         var solid = funky?.Solid ?? new UInt128[Count];
         var sealedColumns = funky?.Sealed ?? new bool[Count];
         var cover = funky?.Cover ?? new BandCover[Count];
+        var groundBiomes = (Biome[])biomes.Clone();
         var touched = false;
         for (var i = 0; i < Count; i++)
         {
@@ -57,7 +60,8 @@ internal static class CliffProwColumns
                 solid[i] |= ((UInt128.One << rows) - UInt128.One) << (bottom - bandBase[i]);
                 heights[i] = Math.Max(heights[i], FunkyColumns.TopOf(bandBase[i], solid[i]));
                 sealedColumns[i] = true;
-                cover[i] = BandCover.Turf;
+                cover[i] = prow.Shape.Layered ? BandCover.LayeredTurf : BandCover.Turf;
+                biomes[i] = prow.Shape.Land;
                 if (prow.Shape.OnRange) ranges.MarkOnRange(i);
                 touched = true;
             }
@@ -67,7 +71,7 @@ internal static class CliffProwColumns
         var lowest = int.MaxValue;
         for (var i = 0; i < Count; i++)
             if (solid[i] != UInt128.Zero) lowest = Math.Min(lowest, bandBase[i]);
-        return new FunkyColumns(bandBase, solid, lowest, sealedColumns, cover);
+        return new FunkyColumns(bandBase, solid, lowest, sealedColumns, cover, groundBiomes);
     }
 
     /// <summary>Lifts a run of rock clear of what passes under it: a path's headroom, or the air over water. False when too

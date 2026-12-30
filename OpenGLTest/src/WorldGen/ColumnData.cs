@@ -154,6 +154,13 @@ public sealed class ColumnData
                || FunkyColumns.IsSolid(Funky.Base[index], Funky.Solid[index], y);
     }
 
+    /// <summary>Whether a column's top is a cliff prow's (<see cref="Prows.CliffProwColumns"/>).</summary>
+    internal bool IsProw(int index) => Funky?.Cover?[index] is BandCover.Turf or BandCover.LayeredTurf;
+
+    /// <summary>The biome whose ground the fill lays in a column: an oasis ring's grass (its stored biome stays the
+    /// desert's, <see cref="OasisGenerator"/>), and under a cliff prow the ground's own.</summary>
+    internal Biome GroundBiome(int index) => Oasis[index] ? Biome.Forest : Funky?.Ground?[index] ?? Biomes[index];
+
     /// <summary>The columns standing on a craggy range (<see cref="CraggyRanges"/>), whose rock faces wear its own
     /// bands (<see cref="CliffStrata"/>); null when none does. Only <see cref="TerrainGenerator.Compute(int, int)"/> fills
     /// it.</summary>

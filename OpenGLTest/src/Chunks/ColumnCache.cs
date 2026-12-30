@@ -286,10 +286,12 @@ public static class ColumnCache
                 case BandCover.CapOnly:
                     capOnly = true;
                     break;
-                // A cliff prow is turfed over a bare wall and over the sea alike
-                case BandCover.Turf:
+                // A cliff prow wears its own land's cover over a bare wall and over the sea alike
+                case BandCover.Turf or BandCover.LayeredTurf:
+                    var land = column.Biomes[funkyIndex];
+                    CoastShores.LandCover(land, out dryTop, out _);
+                    if (land == Biome.Jungle && JungleMud.IsMud(worldX, worldZ)) dryTop = JungleMud.MudBlock;
                     drySoil = TerrainGenerator.RockBlock;
-                    if (biome == Biome.Ocean) dryTop = TerrainGenerator.SurfaceBlock;
                     if (soilDepth == 0) (soilDepth, capOnly) = (1, true);
                     break;
                 default:

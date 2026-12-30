@@ -19,6 +19,10 @@ namespace VoxelEngine.WorldGen.Caves;
 /// </summary>
 internal static class BiomeStone
 {
+    // A cliff prow is its land's stone down to its belly, like the wall it grows from
+    private static int BottomOf(ColumnData column, int index, int bottom) =>
+        column.IsProw(index) ? Math.Min(bottom, column.Funky!.Base[index]) : bottom;
+
     /// <summary>How deep under its column's top the shallow rule reaches: the echo's deepest cover.</summary>
     public const int ShallowDepth = WorldGenerationConfig.CaveEchoCoverBlocks + WorldGenerationConfig.CaveEchoCoverJitterBlocks;
 
@@ -63,7 +67,7 @@ internal static class BiomeStone
         {
             var height = column.Heights[i];
             if (!RuleOf(column.Biomes[i], height, out _, out var bottom)) continue;
-            min = Math.Min(min, bottom);
+            min = Math.Min(min, BottomOf(column, i, bottom));
             max = Math.Max(max, height);
         }
         return new StampBand(min, max);
@@ -82,7 +86,7 @@ internal static class BiomeStone
             if (!RuleOf(column.Biomes[i], height, out var palette, out var bottom)) continue;
             // An exposed arid wall wears the strata bands (TerrainStrata stamps it later)
             if (TerrainStrata.OwnsColumn(column, i, worldX0 + x, worldZ0 + z)) continue;
-            var from = Math.Max(bottom, worldY0);
+            var from = Math.Max(BottomOf(column, i, bottom), worldY0);
             var to = Math.Min(height, chunkTop);
             for (var wy = from; wy <= to; wy++)
             {

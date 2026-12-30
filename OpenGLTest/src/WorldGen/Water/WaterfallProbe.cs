@@ -37,6 +37,13 @@ internal sealed class WaterfallProbe
         return column.Bed[i] >= column.WaterLevel[i];
     }
 
+    /// <summary>Whether the column (x, z) is bare rock with no soil.</summary>
+    internal bool IsBare(int x, int z)
+    {
+        var (column, i) = At(x, z);
+        return column.DirtDepth[i] == 0;
+    }
+
     /// <summary>The column's final ground height.</summary>
     internal int Height(int x, int z)
     {

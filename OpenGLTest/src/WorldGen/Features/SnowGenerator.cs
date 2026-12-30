@@ -242,9 +242,14 @@ public static class SnowGenerator
             else
             {
                 surfaceLy = height - worldY0;
-                if ((uint)surfaceLy >= Chunk.Size) continue;
-                var ground = blocks[Chunk.Idx(x, surfaceLy, z)];
-                if (ground == BlockType.Air || BlockType.IsFluid(ground) || BlockType.MireOf(ground) != null) continue;
+                // The ground of the chunk below is out of reach, but a cliff prow's level top is always solid, and would show the
+                // row left out as a bare stripe
+                if (surfaceLy != -1 || !column.IsProw(local))
+                {
+                    if ((uint)surfaceLy >= Chunk.Size) continue;
+                    var ground = blocks[Chunk.Idx(x, surfaceLy, z)];
+                    if (ground == BlockType.Air || BlockType.IsFluid(ground) || BlockType.MireOf(ground) != null) continue;
+                }
                 var groundSnowLy = surfaceLy + 1;
                 if ((uint)groundSnowLy >= Chunk.Size) continue;
                 if (blocks[Chunk.Idx(x, groundSnowLy, z)] != BlockType.Air) continue;
