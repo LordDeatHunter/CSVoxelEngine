@@ -1,6 +1,6 @@
 {
-  // A centipede hide scraped clean and cured with salt on a drying rack: the tanning vat tans it into centipede leather, on twice the
-  // bark and a longer bath than a plain hide (blocks/stations/tanning_vat.json "baths").
+  // A centipede hide scraped clean and cured with salt on a drying rack: a barrel tans it into centipede leather, on twice the
+  // tannin and in a longer bath than a plain hide (recipes/barrel/centipede_leather.json).
   "name": "Salted Centipede Hide",
   "insertSfx": "insert_soft",
   "texture": "assets/textures/items/mob_drops/salted_centipede_hide.png"

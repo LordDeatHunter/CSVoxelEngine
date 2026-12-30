@@ -1,6 +1,7 @@
+using System.Linq;
 using System.Numerics;
+using VoxelEngine.Simulation.Barrels;
 using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Leatherwork;
 using VoxelEngine.Simulation.Logistics;
 using Xunit;
 
@@ -21,12 +22,12 @@ public sealed class FluidPipeTests
         public required ChunkManager Chunks;
         public required Chunk Chunk;
         public readonly FluidPipeManager Pipes = new();
-        public readonly TanningVatManager Vats = new();
+        public readonly BarrelManager Barrels = new();
 
         public void Run(float seconds)
         {
             for (var t = 0f; t < seconds; t += 0.1f)
-                Pipes.Update(0.1f, Chunks, Vats, Scoop, Pour);
+                Pipes.Update(0.1f, Chunks, Barrels, Scoop, Pour);
         }
 
         private bool Scoop(Vector3 cell)
@@ -55,15 +56,36 @@ public sealed class FluidPipeTests
     }
 
     [Fact]
-    public void ADryVatFillsWithTheWaterAPipeBringsIt()
+    public void AnEmptyBarrelFillsWithTheWaterAPipeBringsIt()
     {
         var rig = WaterToOutlet();
-        var vat = ContentRegistry.RequireBlock("tanning_vat").Id;
-        rig.Chunk.SetBlockRaw(5, 4, 4, vat, 0);
+        var barrel = ContentRegistry.RequireBlock("barrel");
+        rig.Chunk.SetBlockRaw(5, 4, 4, barrel.Id, 0);
         rig.Pipes.Ports.Set((3, 4, 4), West, SideRole.Input);
 
         rig.Run(PipeConfig.FluidTransferSeconds + 0.2f);
-        Assert.True(rig.Vats.StateAt(5, 4, 4)?.Water);
+        Assert.Equal(barrel.Barrel!.CapacityMl, rig.Barrels.StateAt(5, 4, 4)?.Contents.LiquidMl);
         Assert.Equal(0, rig.Chunks.GetBlockGlobal(2, 4, 4));
+    }
+
+    [Fact]
+    public void WhatARecipeMadeRunsFromBarrelToBarrelAndNoneOfItIsLost()
+    {
+        var rig = WaterToOutlet();
+        var barrel = ContentRegistry.RequireBlock("barrel");
+        var steep = ContentRegistry.BarrelRecipes.First(r => r.ResultId == 0);
+        rig.Chunk.SetBlockRaw(2, 4, 4, barrel.Id, 0);
+        rig.Chunk.SetBlockRaw(5, 4, 4, barrel.Id, 0);
+        var full = barrel.Barrel!.CapacityMl;
+        // Water stays behind, and the other barrel has room for only part of the rest
+        rig.Barrels.Ensure(new Vector3(2, 4, 4), barrel.Id).Contents =
+            new BarrelContents([new BarrelFill(steep.Liquid, 100), new BarrelFill(steep.ResultLiquid, full - 100)], []);
+        rig.Barrels.Ensure(new Vector3(5, 4, 4), barrel.Id).Contents = new BarrelContents([new BarrelFill(steep.ResultLiquid, 250)], []);
+        rig.Pipes.Ports.Set((3, 4, 4), West, SideRole.Input);
+
+        rig.Run(PipeConfig.FluidTransferSeconds * (full / PipeConfig.LiquidMlPerTransfer + 2));
+        var (from, to) = (rig.Barrels.StateAt(2, 4, 4)!.Contents, rig.Barrels.StateAt(5, 4, 4)!.Contents);
+        Assert.Equal((100, 150), (from.MlOf(steep.Liquid), from.MlOf(steep.ResultLiquid)));
+        Assert.Equal((0, full), (to.MlOf(steep.Liquid), to.MlOf(steep.ResultLiquid)));
     }
 }

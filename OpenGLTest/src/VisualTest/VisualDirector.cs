@@ -17,6 +17,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Player;
+using VoxelEngine.Saves;
 using VoxelEngine.Settings;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Drying;
@@ -490,9 +491,9 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
-            case "vat":
-                BuildVat(step);
-                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} vat at {step.Pos}");
+            case "barrel":
+                BuildBarrel(step);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} barrel at {step.Pos}");
                 Advance();
                 break;
 
@@ -1069,25 +1070,18 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         state.Hits = Math.Clamp(step.Hits, 0, state.Selected!.Hits - 1);
     }
 
-    // A tanning vat at the step's cell holding the step's water, bark, hides, batch progress and leather
-    private void BuildVat(VisualStep step)
+    // A barrel at the step's cell with the step's contents in it, as a save would name them
+    private void BuildBarrel(VisualStep step)
     {
-        var type = ContentRegistry.RequireBlock("tanning_vat");
+        var type = ContentRegistry.RequireBlock("barrel");
         var cell = step.Pos!.Value;
         var chunks = world.GetChunkManager();
         var chunk = chunks.ChunkAt((int)cell.X, (int)cell.Y, (int)cell.Z)
             ?? throw new InvalidOperationException($"Step {_step + 1} builds at {cell}, which is not in a loaded chunk.");
         chunk.PlaceBlockAt(cell, type.Id, chunks, 0);
-        var vats = world.Smithing.Vats;
-        vats.Ensure(cell, type.Id);
-        var state = vats.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
-        var profile = type.Tanning!;
-        state.Water = step.On;
-        state.Bark = Math.Clamp(step.Ore, 0, profile.BarkCap);
-        state.Hides = Math.Clamp(step.Count, 0, profile.Capacity);
-        state.Leather = Math.Clamp(step.Fuel, 0, profile.ResultCap);
-        state.InputId = state.Hides + state.Leather > 0 ? profile.First.InputId : (ushort)0;
-        state.Progress = Math.Clamp(step.Heat, 0f, 0.99f) * profile.First.Seconds;
+        var unknown = new List<string>();
+        world.Smithing.Barrels.Ensure(cell, type.Id).Contents = BarrelSaveCodec.Import(step.Barrel, type.Barrel!, unknown);
+        if (unknown.Count > 0) throw new InvalidOperationException($"Step {_step + 1} fills a barrel with {string.Join(", ", unknown)}, which no barrel holds.");
     }
 
     // A drying rack at the step's cell with the step's count of its "metal" (or its first recipe's input) hung on it, the first

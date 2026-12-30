@@ -55,7 +55,7 @@ the other while still being faster together.
   Tame/breed farm animals (`F-2`), produce **meat** (food), **leather** (`P-39`) and **wool**
   (clothing/bedding). The missing Act I food source.
 - [ ] **`P-39` · Leatherworking & clothing** — P2, M.
-  Hides, the tanning vat, the leather table and leather armor (the first defense layer before metal) shipped
+  Hides, the barrel (tannin), the leather table and leather armor (the first defense layer before metal) shipped
   (`recipes-and-metalworks.md`). Open: cloth clothing and warmth, which needs the cold of `F-5`.
 - [ ] **`P-45` · Food spoilage & preservation** — P3, M. *(taste call; can be dropped)*
   Aging food, salt/smoking/drying, an ice box. Vintage Story depth; only worth it if survival
@@ -81,7 +81,7 @@ the other while still being faster together.
 
 - [ ] **`P-20` · Logistics: belts / pipes / carts** — P2, L.
   Move items and fluids between machines. Machines pull from and push to the chests against them by per-side roles, item
-  pipes carry items between them, fluid pipes carry fluid sources to outlets and vats, and the wrench sets each side (recipes-and-metalworks.md "Machine side roles", "Item
+  pipes carry items between them, fluid pipes carry fluid sources to outlets and barrels, and the wrench sets each side (recipes-and-metalworks.md "Machine side roles", "Item
   pipes and the wrench", "Fluid pipes"); item pipes feed and empty every station with an inventory through its named
   ports. Left: belts, and carts (moving collision, `F-10`).
 - [ ] **`P-21` · Machine chains & processing** — P2, L.

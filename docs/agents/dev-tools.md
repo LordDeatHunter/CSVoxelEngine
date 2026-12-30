@@ -84,7 +84,8 @@ singleplayer. `tickspeed` (`{ "op": "tickspeed", "scale": 30 }`) runs the random
 faster (`RandomTickManager.Speed`, `DryingRackManager.Speed`; 0 holds them still, 1 is play), so a snowfall or a melt can be filmed in seconds;
 `visual-examples/snowfall.json` (`VOXEL_TIME=147`) uses it with `/weather snow` to film a village spot before, during and
 after a snowfall and a torch and a lava pool melting the frozen plain's snow. `guiscale` (`{ "op": "guiscale", "scale": 0.5 }`, 0 = Auto, else one of `GameSettings.GuiScales`) sets the
-GUI scale for this run, never saved. `rack` (`{ "op": "rack", "pos": [x, y, z], "block": "windcedar_drying_rack", "item":
+GUI scale for this run, never saved. `barrel` (`{ "op": "barrel", "pos": [x, y, z], "contents": { "liquids": { "water": 750 }, "items":
+[{ "name": "item/bark", "count": 2 }], "progress": 0.4 } }`) sets down a barrel holding that, as a save writes it. `rack` (`{ "op": "rack", "pos": [x, y, z], "block": "windcedar_drying_rack", "item":
 "item/raw_venison", "count": 2, "dry": 0, "salt": 2 }`) sets down a drying rack with a load: `count` of `item` (the rack's first
 recipe without one), the first `dry` of them done, `salt` units rubbed into the rest one after another. `tame` (`{ "op": "tame", "entity": "camel", "saddle": true, "chests": true, "wild": true, "pos": [x, y, z] }`) tames the animal of that
 kind nearest the camera (only an untamed one with `"wild"`) as a lucky feeding would, owned by the singleplayer

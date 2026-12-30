@@ -15,7 +15,7 @@ namespace VoxelEngine.Tests.Content;
 /// upgrade, the work stations with their tool, second input and collect item, quenching, the quern, the spring coiler
 /// and the cutter, the kiln's bake,
 /// melting and alloying, tapping a tree's sap into a vessel, casting, the bloomery, the smeltery's carburizer, the
-/// tanning vat's baths) and every loot table
+/// barrel's recipes) and every loot table
 /// that drops one, each table at the zone of the ladder it is found in (0 spawn ... 8 the sky). A furnace built around a found part (the multiblock and carburizer
 /// fittings) opens only once that part is reached. Every item a recipe makes is reachable; copper, tin and lead are
 /// open from the start; the furnace that alloys bronze waits for the tower along the intended road (bronze found
@@ -204,13 +204,13 @@ public sealed class ProgressionReachabilityTests
             .Concat(ContentRegistry.HandStationRecipes(HandStationKind.Weave)).Select(r => r.ResultId));
         made.UnionWith(ContentRegistry.BakeRecipes.Select(r => r.ResultId));
         made.UnionWith(ContentRegistry.DryBurnRecipes.Select(r => r.ResultId));
+        made.UnionWith(ContentRegistry.BarrelRecipes.Where(r => r.ResultId != 0).Select(r => r.ResultId));
         made.UnionWith(ItemRegistry.All.Where(i => i.LiquidId != 0).Select(i => i.Id));
         made.UnionWith(ContentRegistry.CastRecipesList.Select(r => r.ResultId));
         foreach (var type in BlockType.Types.Values)
         {
             if (type.Bloomery is { } bloomery) made.Add(bloomery.BloomId);
             if (type.Kiln?.Carburize is { } carburize) made.Add(carburize.ResultId);
-            if (type.Tanning is { } tanning) made.UnionWith(tanning.Baths.Select(b => b.ResultId));
             if (type.Drying is { } drying) made.UnionWith(drying.Recipes.Select(r => r.ResultId));
             if (type.Multiblock != null) made.Add(type.Id);
             if (type.StageWork is { GivesId: not 0 } work) made.Add(work.GivesId);
@@ -349,9 +349,14 @@ public sealed class ProgressionReachabilityTests
                 if (type.Kiln?.Carburize is { } carburize)
                     grew |= Offer(carburize.ResultId, Max(Z(type.Id), Z(carburize.InputId), Z(carburize.CarburizerId),
                         Z(carburize.Fitting?.ItemId ?? 0), Z(bellows), AnyOf(fuel)));
-                if (type.Tanning is { } tanning)
-                    foreach (var bath in tanning.Baths)
-                        grew |= Offer(bath.ResultId, Max(Z(type.Id), Z(bath.InputId), Z(tanning.TanninId), Z(tanning.WaterId)));
+                if (type.Barrel != null)
+                    foreach (var soak in ContentRegistry.BarrelRecipes)
+                    {
+                        var liquid = soak.Liquid.MaterialId != 0 ? M(soak.Liquid.MaterialId)
+                            : AnyOf(ItemRegistry.All.Where(i => i.UseAction == ItemUseAction.PlaceFluid && i.UseFluidId == soak.Liquid.FluidId).Select(i => i.Id));
+                        var at = Max(Z(type.Id), Z(soak.InputId), liquid);
+                        grew |= soak.ResultId != 0 ? Offer(soak.ResultId, at) : OfferMolten(soak.ResultLiquid.MaterialId, at);
+                    }
                 if (type.Drying is { } drying)
                     foreach (var dries in drying.Recipes)
                         grew |= Offer(dries.ResultId, Max(Z(type.Id), Z(dries.InputId), Z(dries.CatalystId)));

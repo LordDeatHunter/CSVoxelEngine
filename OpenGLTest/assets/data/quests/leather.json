@@ -1,11 +1,11 @@
 {
   "title": "Tanned",
-  "description": "Put bark and salted hides into the filled vat and wait: each hide comes out as leather. An empty hand collects it.",
+  "description": "Put salted hides into a barrel of tannin and wait: half a barrel turns one hide into two leather. Crouch and right-click with an empty hand to take it out.",
   "icon": "item/leather",
   "page": "metalworks",
   "pos": [17, 12.5],
   "gateways": { "arcana": [0, 0] },
-  "parents": ["salted_hide", "tanning_vat"],
+  "parents": ["salted_hide", "barrel"],
   "requirements": [
     { "type": "obtain", "item": "item/leather", "count": 4 }
   ]

@@ -219,6 +219,9 @@ internal sealed class BlockEditor
                 _world.Signs.NotifyBlockRemoved(blockPos.BlockCell());
             if (BlockType.ById[brokenId]?.HandStation != null)
                 _querns.NotifyBlockRemoved((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z, stationDrops);
+            // A barrel keeps everything in it, however it goes and even in creative: what it holds is not loot
+            if (BlockType.ById[brokenId]?.Barrel != null)
+                _world.Smithing.Barrels.NotifyBlockRemoved(blockPos, stationDrops);
             // A broken chest spills what it holds (a ruin chest nobody opened rolls its loot first)
             if (BlockType.ById[brokenId]?.Chest is { } chest)
                 _world.Chests.NotifyBlockRemoved((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z, chest, brokenState,

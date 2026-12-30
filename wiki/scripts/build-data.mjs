@@ -208,6 +208,15 @@ for (const { id, file } of listJson(path.join(rdir, 'dry'))) {
   const ingredients = recipeInputs({ ingredients: [{ item: d.input, tag: d.tag, count: 1 }, ...(d.catalyst ? [d.catalyst] : [])] }, R)
   recipes.push({ kind: 'dry', id, count: 1, seconds: d.seconds, weight: d.weight, outputs: [R(d.result)], inputs: ingredients.map((i) => i.ref), ingredients })
 }
+// The barrel: all per unit of what soaks in it. The liquid is a world fluid or a molten material, made or used up by the ml
+for (const { id, file } of listJson(path.join(rdir, 'barrel'))) {
+  const d = readJson(file)
+  const liquid = (name) => (moltens[name] ? 'fluid/' : 'block/') + name
+  recipes.push({
+    kind: 'barrel', id, count: d.count ?? 1, seconds: d.seconds, ml: d.liquidMl, resultMl: d.resultLiquid ? d.resultMl ?? d.liquidMl : null,
+    outputs: [d.resultLiquid ? liquid(d.resultLiquid) : R(d.result)], inputs: [R(d.input), liquid(d.liquid)]
+  })
+}
 // What a right-click on water wets (flour)
 for (const { id, file } of listJson(path.join(rdir, 'quench'))) {
   const d = readJson(file)
@@ -681,6 +690,7 @@ const kindText = {
   bake: ['Baking', 'Load the item into the bake chamber of a lit [kiln](/game/structures/mud_brick_kiln) and it bakes while the fire burns. The chamber also bakes everything a [campfire](#campfire-cooking) does.'],
   dry_burn: ['Dry burning', 'Only in a [coke oven](/game/structures/coke_oven): load up to sixteen charges of one kind over a fire and they char together. A batch takes 40 seconds and then the time below for each charge.'],
   dry: ['Drying', 'Hang one kind of thing on a [branch drying rack](/game/blocks/branch_drying_rack), which bears a weight of 3, or a [windcedar one](/game/blocks/windcedar_drying_rack), which bears 6, and rub the salt into each piece. It dries under the open sky while no rain falls on it.'],
+  barrel: ['Barrel', 'Fill a [barrel](/game/blocks/barrel) with the liquid and right-click the item into it. Everything in it soaks in one go, as long as there is liquid for all of it; crouch and right-click with an empty hand to take the result out (see [leatherworking](/game/leatherworking)).'],
   melt: ['Melting', 'Put the item in a crucible inside a lit kiln, or straight into a lit [alloy furnace](/game/structures/alloy_furnace).'],
   cast: ['Casting', 'Pour molten metal from a crucible, or from the alloy furnace through a [faucet](/game/blocks/faucet), into a fired mold.'],
   alloy: ['Alloys', 'Only made in the [alloy furnace](/game/structures/alloy_furnace), on its own: whenever its molten metals make a full set of the parts, they become the same total amount of the result. A metal can be part of several alloys; the one with the most full sets goes first.'],

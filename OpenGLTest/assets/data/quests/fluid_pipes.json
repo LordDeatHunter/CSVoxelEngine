@@ -1,6 +1,6 @@
 {
   "title": "Waterworks",
-  "description": "Fluid pipes scoop fluid sources and pour them out of outlets or into tanning vats. They also carry a smeltery's molten metal into molds.",
+  "description": "Fluid pipes scoop fluid sources and pour them out of outlets or into barrels. They also carry tannin from barrel to barrel and a smeltery's molten metal into molds.",
   "icon": "fluid_pipe",
   "page": "machines",
   "pos": [15.5, 2.5],

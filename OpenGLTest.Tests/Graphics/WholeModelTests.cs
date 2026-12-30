@@ -23,7 +23,7 @@ public sealed class WholeModelTests
     public void MachineAndStationFacesKeepTheBlockTextureScale()
     {
         var stations = Baked().Where(t => t.Power != null || t.Multiblock != null || t.IsBellows ||
-            t.HandStation != null || t.WorkStation != null || t.Tanning != null || t.IsFaucet ||
+            t.HandStation != null || t.WorkStation != null || t.Barrel != null || t.IsFaucet ||
             t.SpellBuilder || t.SideHalfId != 0);
         Assert.NotEmpty(stations);
         foreach (var station in stations)

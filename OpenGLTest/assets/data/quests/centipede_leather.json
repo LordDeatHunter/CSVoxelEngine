@@ -1,10 +1,10 @@
 {
   "title": "Plated Hide",
-  "description": "Giant centipedes in the jungle's caves always leave a hide. Scrape it, salt and dry it on a rack, tan it on twice the bark for twice as long, and cut the light centipede set on the leather table. Steel armor is lined with it.",
+  "description": "Giant centipedes in the jungle's caves always leave a hide. Scrape it, salt and dry it on a rack, tan it in a full barrel of tannin for twice as long, and cut the light centipede set on the leather table. Steel armor is lined with it.",
   "icon": "item/centipede_leather",
   "page": "metalworks",
   "pos": [14, 16.5],
-  "parents": ["tanning_vat"],
+  "parents": ["barrel"],
   "requirements": [
     { "type": "obtain", "item": "item/centipede_leather" },
     { "type": "craft", "item": "item/centipede_tunic" }

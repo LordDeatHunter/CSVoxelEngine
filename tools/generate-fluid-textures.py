@@ -1,6 +1,6 @@
 """Generates the animated tiles of every fluid but the lava (tools/generate-lava-texture.py): the
 spritesheets of water, restoring water and oil, of the mires (tar, quicksand, deep mud) and of the
-liquids that live in vessels (milk, latex, creosote).
+liquids that live in vessels (milk, latex, creosote, tannin).
 
 Each sheet uses periodic waves or cells on a torus, so a frame tiles on all four sides, and every
 motion is a whole number of turns per loop, so the last frame runs into the first. Every pixel is
@@ -17,8 +17,9 @@ one color of a short palette. Each fluid moves its own way:
   milk             soft curls
   latex            thick lobes with a wet shine
   creosote         merging beads with glints of amber
+  tannin           threads of bark color that wind through clear amber
 
-Oil, mud and creosote use the Pixel Composer field in arcana-fx-src/vapor.png for surface drift.
+Oil, mud, creosote and tannin use the Pixel Composer field in arcana-fx-src/vapor.png for surface drift.
 
 Water's alpha is that net (test-fragment.glsl, Caustics), restoring water's how much of the texel
 covers the water's own look (128 nothing, 255 all of it); in a vessel the shader draws either opaque,
@@ -354,6 +355,25 @@ def creosote(size, frames):
         yield picture
 
 
+def tannin(size, frames):
+    x, y = grid(size)
+    slow, wind, deep = Waves(91, size, 1, 4), Waves(92, size, 1, 3), Waves(93, size, 1, 4)
+    for frame in range(frames):
+        turn = frame / frames
+        drift = surface(turn, size)
+        bx = x + 5.0 * slow.at(x, y, turn) + 1.6 * drift.T
+        by = y + 5.0 * slow.at(y, x, turn) + 2.2 * drift
+        body = deep.at(bx, by, turn)
+        picture = 1 + steps(body, (-0.30, 0.34))
+        # What the bark gives off: thin dark threads, frayed where the clear amber shows between them
+        thread = np.abs(np.sin(TAU * (bx - by) / size + 1.7 * wind.at(bx, by, turn)))
+        picture[(thread < 0.20) & (body < 0.55)] = 0
+        lit_edge = (thread > 0.24) & (thread < 0.40) & (body > -0.15)
+        picture[lit_edge] = 4
+        picture[lit_edge & (drift > 0.10) & (body > 0.18)] = 5
+        yield picture
+
+
 # Each sheet: its painter, blocks a frame spans, frames, columns, frames per second (the JSON's `spritesheet`), and its
 # palette with each color's alpha
 SHEETS = {
@@ -366,6 +386,7 @@ SHEETS = {
     "milk_still": (milk, 1, 24, 6, 6, [("#b2bfd2", 255), ("#d2dbea", 255), ("#e8eef3", 255), ("#fffff9", 255)]),
     "latex_still": (latex, 1, 24, 6, 4, [("#afa38b", 255), ("#d0c4ac", 255), ("#e6dfca", 255), ("#fdf9eb", 255)]),
     "creosote_still": (creosote, 1, 24, 6, 5, [("#1c1217", 255), ("#2e1c1b", 255), ("#47281b", 255), ("#60351e", 255), ("#814a24", 255), ("#ae7133", 255), ("#e8b260", 255)]),
+    "tannin_still": (tannin, 1, 24, 6, 5, [("#4a2111", 255), ("#672f14", 255), ("#84421a", 255), ("#a05824", 255), ("#bd7434", 255), ("#dda055", 255)]),
 }
 
 

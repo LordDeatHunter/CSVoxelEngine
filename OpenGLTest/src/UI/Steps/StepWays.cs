@@ -172,10 +172,16 @@ public static class StepWays
             if (recipe.CatalystId != 0) takes.Add(Of(recipe.CatalystId, recipe.CatalystCount));
             yield return new StepWay(StepKind.Make, takes, [(recipe.ResultId, 1)], "Dry", $"on {A(rack.DisplayName)}", rack.Id);
         }
-        foreach (var vat in BlockType.Types.Values.Where(type => type.Tanning != null))
-            foreach (var bath in vat.Tanning!.Baths)
-                yield return new StepWay(StepKind.Make, [Of(bath.InputId, 1), Of(vat.Tanning.TanninId, bath.TanninPerInput)],
-                    [(bath.ResultId, bath.ResultPerInput)], "Tan", $"in {A(vat.DisplayName)} filled with water", vat.Id);
+        if (Block(type => type.Barrel != null) is not { } barrel) yield break;
+        foreach (var recipe in ContentRegistry.BarrelRecipes)
+        {
+            List<StepWay.Input> takes = [Of(recipe.InputId, 1)];
+            var world = recipe.Liquid.FluidId != 0;
+            if (!world) takes.Add(new StepWay.Input([Molten(recipe.Liquid.MaterialId)], recipe.LiquidMl));
+            yield return new StepWay(StepKind.Make, takes,
+                [recipe.ResultId != 0 ? (recipe.ResultId, recipe.ResultCount) : (Molten(recipe.ResultLiquid.MaterialId), recipe.ResultMl)],
+                recipe.Verb, $"in {A(barrel.DisplayName)}" + (world ? $" filled with {recipe.Liquid.DisplayName}" : ""), barrel.Id);
+        }
     }
 
     private static IEnumerable<StepWay> Metals()

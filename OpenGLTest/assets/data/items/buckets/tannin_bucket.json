@@ -1,0 +1,10 @@
+{
+  // The iron bucket holding tannin, by the ml (iron_bucket.json liquidForms). It goes into barrels only.
+  "name": "Tannin Bucket",
+  "description": "Holds tannin, water that bark has steeped in. Right-click a barrel to pour it in. Crouch and right-click to set it down.",
+  "standsAs": "block/bucket_stand_tannin",
+  "hangsInHand": true,
+  "texture": "assets/textures/items/buckets/iron_bucket.png",
+  "fluidLayer": { "liquid": "tannin" },
+  "crucible": { "capacityMl": 1000, "heatproof": false, "handle": true, "emptyForm": "item/iron_bucket" }
+}

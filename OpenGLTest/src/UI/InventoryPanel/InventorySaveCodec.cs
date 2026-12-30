@@ -8,6 +8,7 @@ using VoxelEngine.Electricity;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Magic.Arcana;
+using VoxelEngine.Simulation.Barrels;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Lanterns;
 using VoxelEngine.Saves;
@@ -39,7 +40,7 @@ public static class InventorySaveCodec
         typeof(DurabilityComponent), typeof(CrucibleComponent), typeof(DisplayNameComponent),
         typeof(CooldownComponent), typeof(StaffComponent), typeof(ModifiersComponent), typeof(LanternComponent),
         typeof(RodBait), typeof(StaffCirclesComponent), typeof(OrbFillComponent), typeof(WaystoneScrollComponent),
-        typeof(ChargeComponent),
+        typeof(ChargeComponent), typeof(BarrelContents),
     ];
 
     /// <inheritdoc cref="Inventory.Export"/>
@@ -139,6 +140,7 @@ public static class InventorySaveCodec
             tool.Rolled = ExportRolled(stack.Get<ModifiersComponent>());
         if (LanternState.Of(stack) is { } lantern) tool.Lantern = LanternCodec.Export(lantern);
         if (stack.Has<ChargeComponent>()) tool.Charge = stack.Get<ChargeComponent>().Kilojoules;
+        if (stack.Has<BarrelContents>()) tool.Barrel = BarrelSaveCodec.Export(stack.Get<BarrelContents>());
         if (RodBait.Of(stack) is { IsBaited: true } bait && SaveNames.NameOf(bait.BaitId) is { } baitName)
             tool.Bait = new PlayerSaveData.StackData { Name = baitName, Count = bait.Count };
         tool.CustomName = stack.Get<DisplayNameComponent>().CustomName;
@@ -171,6 +173,8 @@ public static class InventorySaveCodec
         if (lantern != null) stack.Set(new LanternComponent(lantern));
         if (BatteryCharges.ProfileOf(id) is { } battery && tool.Charge is { } charge)
             stack.Set(BatteryCharges.Fit(charge, battery));
+        if (BlockType.ById[id] is { FilledFormOf: not 0 and var barrel } && tool.Barrel is { } inside)
+            stack.Set(BarrelSaveCodec.Import(inside, BlockType.ById[barrel]!.Barrel!, dropped));
         if (item.MaxDurability > 0 && tool.UsesLeft is { } usesLeft)
             stack.Set(new DurabilityComponent(Math.Clamp(usesLeft, 0, item.MaxDurability),
                 item.MaxDurability));

@@ -129,6 +129,13 @@ internal sealed class BlockPlacer
             if (!player.IsCreative && battery != null) inventory.RemoveTool(battery.InstanceId);
             return;
         }
+        if (BlockType.ById[inventory.SelectedBlockId] is { FilledFormOf: not 0 and var barrel })
+        {
+            var carried = inventory.GetToolStack(inventory.SelectedToolInstance);
+            _world.Smithing.Barrels.Place(_placePopPosition, barrel, carried);
+            if (!player.IsCreative && carried != null) inventory.RemoveTool(carried.InstanceId);
+            return;
+        }
         if (!player.IsCreative) inventory.ConsumeSelected();
     }
 
@@ -212,6 +219,8 @@ internal sealed class BlockPlacer
     {
         // A lantern with fuel in it goes up already burning
         var placedId = Simulation.Lanterns.LanternState.Held(player.Inventory) is { HasFuel: true } ? BlockType.LitId(blockId) : blockId;
+        // A filled barrel is set down as the barrel it is, and its contents follow (TransferPlaced)
+        if (BlockType.ById[blockId] is { FilledFormOf: not 0 and var barrel }) placedId = barrel;
         if (!PlaceBlockAtFace(hitPos, hitNormal, placedId, state: 0, player.ViewDirection, out var placePos)) return false;
 
         // The selected block counts, before any wall mount renamed it (a torch, not a wall torch)

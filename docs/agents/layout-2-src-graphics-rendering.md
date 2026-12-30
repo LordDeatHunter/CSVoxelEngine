@@ -162,6 +162,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   a copy with a toast; opens the window, takes a tool off, wears one, hands a break its loot
         NearStationTools.cs    # GL-free: the tools a crafter's recipes would wear, one per upgrade in reach (NearStationTool)
         NearStationTool.cs     # one of them: its station's cell, the upgrade, the crafts it has left
+        BarrelInteraction.cs   # BlockInteractions component: pouring into a barrel, scooping out of it and putting things in
         CokeOvenInteraction.cs # BlockInteractions component: loading, feeding, emptying and tapping a coke oven
         StationFittingInteraction.cs # BlockInteractions component: builds a shell around its found part (a bare hand
                                #   shows the hint), fits a smeltery's retort
@@ -1121,11 +1122,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the player rig and its meshes; the held sprite through HeldItemPose and DrawItemSprite,
                                #   and the assumed blade (SliceTrailSystem.AssumedBlade) while a remote player swings
         CharredStickPass.cs    # the campfires' charred sticks and the pieces a burnt-through one crumbles into
+        BarrelPass.cs          # what stands in an open barrel: its liquids, what soaks in them, the powder's surface
         DryingRackPass.cs      # what hangs on a drying rack: the pieces, the cheese's rope sling, the crumbs of salt
         SmithingPasses.cs      # the works' draws: a bloomery's charge in the throat, fuel bed, blooms and
                                #   heat glow (BloomeryLayout), the stack and waiting results on a work station (anvil,
-                               #   fleshing beam, leather table), a pool station's lump becoming its piece (ClayShaping), a tanning vat's liquid, hides and leather; uses
-                               #   StationPasses' meshes, ember quad and vat liquids
+                               #   fleshing beam, leather table), a pool station's lump becoming its piece (ClayShaping); uses
+                               #   StationPasses' meshes and ember quad
         PoolBowl.cs            # the inside of a crucible or bucket a molten pool is drawn in
         StationPasses.cs       # the station passes ride inside entityPass: RenderCampfireCooking,
                                #   RenderQuerns (the input lying on the runner stone and turning with

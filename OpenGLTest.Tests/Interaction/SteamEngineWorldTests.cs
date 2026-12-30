@@ -3,7 +3,7 @@ using System.Numerics;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Leatherwork;
+using VoxelEngine.Simulation.Barrels;
 using VoxelEngine.Simulation.Logistics;
 using VoxelEngine.Simulation.Power;
 using Xunit;
@@ -117,10 +117,10 @@ public sealed class SteamEngineWorldTests : IDisposable
         Assert.True(Speed() > 0f, "a boiler watered by a fluid pipe steamed no engine");
 
         // A few transfers later the source is still there: the boiler drinks nothing
-        var vats = new TanningVatManager();
+        var barrels = new BarrelManager();
         var use = (IItemUseWorld)world.ItemUse;
         for (var i = 0; i < 4; i++)
-            world.FluidPipes.Update(PipeConfig.FluidTransferSeconds, _world.Manager, vats, use.ScoopFluidCell,
+            world.FluidPipes.Update(PipeConfig.FluidTransferSeconds, _world.Manager, barrels, use.ScoopFluidCell,
                 use.PourFluidCell);
         Assert.True(BlockType.IsFluid(_world.IdAt(water, y, z)) && FluidState.IsSource(_world.StateAt(water, y, z)),
             "the piped boiler used its water up");

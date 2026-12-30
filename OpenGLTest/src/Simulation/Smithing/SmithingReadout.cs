@@ -2,7 +2,6 @@ using System;
 using VoxelEngine.Config;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Recipes;
-using VoxelEngine.Simulation.Leatherwork;
 using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -42,25 +41,6 @@ public static class SmithingReadout
         if (state.ResultCount > 0) return $"{Inventory.DisplayName(state.ResultId)} x{state.ResultCount} - empty hand collects";
         if (state.Charges == 0) return "Load coal or wood above, fuel below";
         return state.Fuel == 0 ? "Needs fuel in the firebox" : "Strike to light";
-    }
-
-    /// <summary>The status line of a tanning vat: the waiting result, the batch's progress or what it lacks, or what
-    /// it holds while no batch is in; null when it holds nothing.</summary>
-    public static string? Vat(TanningVatManager.VatState state)
-    {
-        if (state.Profile is not { } profile || state.Bath is not { } bath || state.IsEmpty) return null;
-        if (state.Leather > 0)
-            return $"{Inventory.DisplayName(bath.ResultId)} x{state.Leather} - empty hand collects";
-        var water = state.Water ? "water" : "no water";
-        var stock = $"{Inventory.DisplayName(profile.TanninId)} {state.Bark}   {water}";
-        if (state.Hides == 0) return $"{stock}   (add {Inventory.DisplayName(profile.First.InputId)})";
-        var batch = $"{Inventory.DisplayName(bath.InputId)} x{state.Hides}";
-        if (TanningRules.CanTan(state))
-            return $"Tanning {batch} {(int)(TanningRules.Progress01(state, bath) * 100f)}%";
-        var lacking = !state.Water
-            ? "needs water"
-            : $"needs {Inventory.DisplayName(profile.TanninId)} {state.Bark}/{TanningRules.TanninNeeded(state, bath)}";
-        return $"{batch}   {lacking}";
     }
 
     /// <summary>The status line of a work station (the recipe being worked and its hits, the stack's input and size), or null when nothing lies on it. A pool station always has

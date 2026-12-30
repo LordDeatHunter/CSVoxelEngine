@@ -419,6 +419,7 @@ OpenGLTest/
       FieldTraitsConfig.cs     # the pull, lift, bounce, repeat, devour, phase, seek, glow and blind traits' numbers
       SelfCastConfig.cs        # casting on yourself: durations, the air lift, blood and leech trades, warming and cooling,
                                #   storm, hunger, the drop draw, the ping, the spirit, the pane, the zone, the wrap, the glow
+      BarrelConfig.cs          # the barrel: the ml of one source of a world fluid
       ArcanaConfig.cs          # the arcana: the recipe keep (crafting loss), aspects shown per thing, orb capacities, the
                                #   ring size, the greater heart's cost and power factors, health per mana, the stat floor,
                                #   a spell name's length
@@ -677,6 +678,7 @@ OpenGLTest/
         OneOrManyConverter.cs  # reads a field holding one object or an array of them as an array (a blade's onHit)
         AlloyRecipeDefinition.cs # JSON shape of assets/data/recipes/alloy/<name>.json: result + parts
         CastRecipeDefinition.cs # (fired mold, material) -> result + cooling
+        BarrelRecipeDefinition.cs # JSON shape of assets/data/recipes/barrel/<name>.json
         DryBurnRecipeDefinition.cs # JSON shape of assets/data/recipes/dry_burn/<name>.json
         DryingRecipeDefinition.cs # JSON shape of assets/data/recipes/dry/<name>.json
         CookRecipeDefinition.cs # JSON shape of assets/data/recipes/cook/<name>.json
@@ -739,6 +741,8 @@ OpenGLTest/
       Recipes/                 # compiled craft, cook, crush, melt, cast, alloy and forge recipes
         AlloyRecipe.cs         # one alloy: a set of molten parts (material, ml) -> the same ml of the result
         CastRecipe.cs          # (fired mold, material) -> result + cooling
+        BarrelRecipe.cs        # one compiled barrel recipe: its liquid, input, result or made liquid, seconds
+        BarrelRecipeLoader.cs  # loads recipes/barrel
         DryBurnLoader.cs       # loads recipes/dry_burn into the coke oven's recipes and ties the ovens to their liquid
         DryingLoader.cs        # loads recipes/dry and gives every drying rack the recipes it can bear
         DryBurnRecipe.cs       # one compiled dry-burn recipe: a charge, its product, seconds and ml of liquid
@@ -889,9 +893,10 @@ OpenGLTest/
         StationFuel.cs         # the shared fuel rule: burns, and belongs to the structure's fuels tag if it names one
         CarburizeProfile.cs    # a smeltery's compiled kiln.carburize object: input, carburizer, result, seconds, cap, tuyeres
         TuyereCells.cs         # the shared tuyere rule: validate the cells against a volume, and match a turned bellows cell
-        TanningProfile.cs      # a tanning vat's compiled `tanning` object: its baths, tannin and water items, capacity,
-                               #   liquid height; the first bath, a hide's bath, the bark cap
-        TanningBath.cs         # one bath of a tanning vat: the salted hide, its leather and count, tannin share, seconds
+        BarrelProfile.cs       # a barrel's compiled `barrel` object: its capacity, stores, inside and filled form
+        BarrelStore.cs         # one thing a barrel keeps dry: its item, cap and surface tile
+        BarrelLiquid.cs        # a liquid a barrel can hold: a world fluid or a cold molten material
+        BarrelParser.cs        # a block's barrel object -> BarrelProfile, and each barrel's link to its filled form
         DryingProfile.cs       # a drying rack's compiled `drying` object: its capacity, the recipes it bears, how their loads hang, the crumbs' block
         DryingHang.cs          # how a load of so many pieces hangs on a rack: its size, pegs by facing and turns
         DryingRecipe.cs        # one thing drying racks dry: input, result, seconds, weight, its catalyst

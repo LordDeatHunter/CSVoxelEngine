@@ -1,0 +1,11 @@
+{
+  // Tougher than a hide: twice the tannin and twice as long for the higher-grade leather
+  "liquid": "tannin",
+  "liquidMl": 1000,
+  "input": "item/salted_centipede_hide",
+  "result": "item/centipede_leather",
+  "count": 2,
+  "seconds": 150,
+  "working": "Tanning",
+  "verb": "Tan"
+}

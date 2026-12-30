@@ -1,0 +1,10 @@
+{
+  "liquid": "tannin",
+  "liquidMl": 500,
+  "input": "item/salted_hide",
+  "result": "item/leather",
+  "count": 2,
+  "seconds": 75,
+  "working": "Tanning",
+  "verb": "Tan"
+}

@@ -39,15 +39,20 @@ where no soil grows: the deep sea floor, bare-rock crests and ravine walls. Earl
 
 ## 4. Tan
 
-*Quests: Tannin, Into the Vat, Tanned*
+*Quests: Tannin, Bark and Water, Tanned*
 
-- Build a [tanning vat](/game/blocks/tanning_vat) (five oak planks) and fill it with a
+- Build a [barrel](/game/blocks/barrel) (five oak planks) and fill it with a
   [water bucket](/game/items/water_bucket); a [wooden one](/game/items/wooden_water_bucket) does as well as iron.
-- Split logs on a stump with an axe: the [bark](/game/items/bark) comes off with the planks. The vat takes one piece of
-  bark per hide.
-- Right-click bark and up to four salted hides into the filled vat. The batch tans for a little over a minute, pausing
-  (never losing progress) while it lacks water or bark, and every hide comes out as two [leather](/game/items/leather).
-  Collect it with an empty hand.
+- Split logs on a stump with an axe: the [bark](/game/items/bark) comes off with the planks. Right-click it into the
+  barrel. One piece turns 250 ml of water into tannin, so four turn a full barrel, all in the same half a minute.
+- Right-click salted hides into the tannin. Each takes 500 ml, so a full barrel tans two at once, in a little over a
+  minute. Every hide comes out as two [leather](/game/items/leather).
+- Crouch and right-click with an empty hand to take the leather out.
+
+A plain right-click only ever puts things into a barrel, and nothing can be taken out while it is working. An empty bucket
+scoops the liquid out: tannin in any amount, water only a full bucket at a time. Break a barrel with something in it and it
+comes along as a filled barrel: set it down and everything is there again, a half-tanned hide too. A dry barrel keeps up to 10
+[black powder](/game/items/black_powder).
 
 ## 5. Cut
 
@@ -70,9 +75,8 @@ stack it, right-click it with the knife to pick a pattern, then strike it with t
 
 The giant centipedes of the jungle's caves always leave one to three [centipede hides](/game/items/centipede_hide). They
 go through the same steps: the beam scrapes one in more strokes, a salted one dries in three and a half minutes into a
-[salted centipede hide](/game/items/salted_centipede_hide), and the vat tans a batch of them (one kind of hide per
-batch) on two pieces of bark a hide for twice as long, into two [centipede leather](/game/items/centipede_leather)
-each. The leather table cuts the centipede set from it:
+[salted centipede hide](/game/items/salted_centipede_hide), and a full barrel of tannin turns one into two
+[centipede leather](/game/items/centipede_leather) in twice the time. The leather table cuts the centipede set from it:
 
 | Piece | Centipede leather |
 |---|---|

@@ -679,8 +679,8 @@ public sealed record BlockType
     public ushort[] LampLevels { get; internal set; } = [];
 
     /// <summary>Whether the block is held as separate instances, each with contents of its own (a lantern's fuel, a
-    /// battery's charge), rather than as a counted stack.</summary>
-    public bool KeepsContents => Lantern || Electric is { Kind: ElectricKind.Battery };
+    /// battery's charge, what is in a filled barrel), rather than as a counted stack.</summary>
+    public bool KeepsContents => Lantern || Electric is { Kind: ElectricKind.Battery } || FilledFormOf != 0;
 
     /// <summary>The bloomery profile of this multiblock anchor (its <c>bloomery</c> object), or null when it is not a
     /// bloomery. Only ever set on a <see cref="BlockRenderer.Multiblock"/> block.</summary>
@@ -698,9 +698,13 @@ public sealed record BlockType
     /// state-bit order; empty for a block that takes none. A two-cell station's side half reads its main half's.</summary>
     public StationUpgrade[] Upgrades { get; init; } = [];
 
-    /// <summary>The tanning vat profile of this block (its <c>tanning</c> object), or null when it is no vat
-    /// (<see cref="Simulation.Leatherwork.TanningVatManager"/>).</summary>
-    public TanningProfile? Tanning { get; init; }
+    /// <summary>The barrel profile of this block (its <c>barrel</c> object), or null when it is no barrel
+    /// (<see cref="Simulation.Barrels.BarrelManager"/>).</summary>
+    public BarrelProfile? Barrel { get; init; }
+
+    /// <summary>The barrel this block's item is with something in it (<c>filledFormOf</c>), which is what setting it down
+    /// places; 0 for any other block.</summary>
+    public ushort FilledFormOf { get; init; }
 
     /// <summary>The drying rack profile of this block (its <c>drying</c> object), or null when it is no rack
     /// (<see cref="Simulation.Drying.DryingRackManager"/>).</summary>

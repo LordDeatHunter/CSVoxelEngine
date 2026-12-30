@@ -1,6 +1,6 @@
 {
   // What an axe splits a log into on a stump: sixteen planks (eight of which craft an oak planks block) and its bark, the
-  // tanning vat's tannin
+  // barrel's tannin
   "pools": [
     {
       "rolls": 1,
