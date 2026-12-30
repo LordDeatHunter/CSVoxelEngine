@@ -35,6 +35,7 @@ using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Anomalies;
+using VoxelEngine.WorldGen.LeaningRocks;
 using VoxelEngine.WorldGen.Monoliths;
 using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Spires;
@@ -269,6 +270,7 @@ public static class WorldSeed
         ScorchSinkholes.ResetCache();
         ScorchForms.ResetCache();
         MonolithSites.ResetCache();
+        LeaningRockSites.ResetCache();
         AnomalySites.ResetCache();
         DesertRockSites.ResetCache();
     }

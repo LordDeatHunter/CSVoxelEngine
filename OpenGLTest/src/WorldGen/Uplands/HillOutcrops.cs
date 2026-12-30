@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.LeaningRocks;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Water;
@@ -144,6 +145,7 @@ internal static class HillOutcrops
         if (LiftedLand.CrossesRim(x, z, Reach)) return OutcropSite.None;
         // Nor on a craggy range, whose ledges it would block
         if (RangeSites.IsRangeNear(x, z, Reach)) return OutcropSite.None;
+        if (LeaningRockSites.IsNear(x, z, LeaningRockConfig.ScatterClearance)) return OutcropSite.None;
 
         var groundY = HeightAt(x, z);
         if (TerrainGenerator.IsWaterColumn(x, z, groundY)) return OutcropSite.None;

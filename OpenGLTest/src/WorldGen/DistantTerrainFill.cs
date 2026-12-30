@@ -4,6 +4,7 @@ using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.LeaningRocks;
 using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Shrines;
@@ -79,6 +80,7 @@ internal static class DistantTerrainFill
             BiomeStone.Stamp(blocks, column, x0, y0, z0);
         ScorchColumns.StampMaterials(blocks, x0, y0, z0);
         if (WorldSeed.Profile == WorldGenProfile.Dynamic) TerrainStrata.Stamp(blocks, column, null, x0, y0, z0);
+        LeaningRockColumns.Stamp(blocks, column, x0, y0, z0);
         if (VolcanoStamp.WriteBand().Reaches(y0)) VolcanoStamp.Stamp(blocks, ref state, column, x0, y0, z0);
     }
 }

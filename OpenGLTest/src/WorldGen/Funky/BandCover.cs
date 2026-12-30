@@ -27,4 +27,8 @@ internal enum BandCover : byte
     /// <summary>A wave rock's sandstone (<see cref="DesertRocks.DesertRockStrata"/>): bare through, then painted in thin,
     /// strongly swept stripes.</summary>
     Swirled,
+
+    /// <summary>A giant leaning rock (<see cref="LeaningRocks.LeaningRockColumns"/>): plain rock with patches of cobble and no
+    /// strata, the ground under its overhang keeping the column's own cover.</summary>
+    Boulder,
 }
