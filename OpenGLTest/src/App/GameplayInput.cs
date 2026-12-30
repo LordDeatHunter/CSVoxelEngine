@@ -319,9 +319,11 @@ internal sealed class GameplayInput
         session.SendInventoryIntent(InventoryIntent.SwapHands());
     }
 
-    /// <summary>Throws the held item: a server intent while connected, a local throw otherwise.</summary>
+    /// <summary>Throws the held item: a server intent while connected, a local throw otherwise. An empty
+    /// hand throws nothing, so it sends nothing and makes no sound.</summary>
     private void RequestThrowSelected(bool wholeStack)
     {
+        if (ActiveWorld!.Inventory.SelectedCount <= 0) return;
         if (!session.SendInventoryIntent(InventoryIntent.Drop(wholeStack)))
             ActiveWorld!.Throws.ThrowSelected(wholeStack);
     }
