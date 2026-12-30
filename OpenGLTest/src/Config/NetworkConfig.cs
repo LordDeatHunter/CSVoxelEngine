@@ -33,6 +33,9 @@ public static class NetworkConfig
     // The most drop pickups the server queues between two broadcasts (one per pump), and the most one PickupFx
     // frame may carry; a busier pump drops the rest (they are only sparkles and sounds).
     public const int NetPickupFxPerBroadcast = 64;
+    // The most blasts the server queues between two broadcasts (one per pump), and the most one Blasts frame may carry; the
+    // rest are not seen or heard (what they did still is).
+    public const int NetBlastsPerBroadcast = 32;
     // How near a player must be to a collected drop to be sent its sparkle, in blocks: past this it is a speck.
     public const float NetPickupFxRangeBlocks = 48f;
     // The largest speed the server accepts from a client (blocks/s) before clamping a state toward

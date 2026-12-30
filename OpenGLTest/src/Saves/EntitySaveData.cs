@@ -9,7 +9,7 @@ namespace VoxelEngine.Saves;
 
 /// <summary>
 /// The JSON shape of a world's <c>entities.json</c> (<see cref="EntitySaveCodec"/>): the live
-/// mobs, the item drops lying in the world and the primed TNT and falling blocks in flight when it was saved (a
+/// mobs, the item drops lying in the world and the primed blocks and falling blocks in flight when it was saved (a
 /// player's throw in flight and a felled tree's loot travel as drops, see <see cref="InFlightSaves"/>). Every field is optional, so an
 /// older or hand-edited file degrades field by field instead of failing the load; vectors travel
 /// as <c>float[3]</c>.
@@ -23,7 +23,7 @@ public sealed class EntitySaveData
 {
     public List<MobData>? Mobs { get; set; }
     public List<DropData>? Drops { get; set; }
-    public List<PrimedTntData>? PrimedTnt { get; set; }
+    public List<PrimedBlockData>? PrimedBlocks { get; set; }
     public List<FallingBlockData>? FallingBlocks { get; set; }
 
     /// <summary>The boars players killed since a dire boar last died (<see cref="Simulation.MinibossOdds"/>); null for none,
@@ -34,8 +34,8 @@ public sealed class EntitySaveData
     /// in a save from before they were counted.</summary>
     public int? DinosaurKills { get; set; }
 
-    /// <summary>One primed TNT cube mid-fuse: it resumes burning where it was.</summary>
-    public sealed class PrimedTntData
+    /// <summary>One primed block mid-fuse: it resumes burning where it was.</summary>
+    public sealed class PrimedBlockData
     {
         /// <summary>A <see cref="SaveNames"/> name of the block that primed.</summary>
         public string? Block { get; set; }
@@ -46,6 +46,10 @@ public sealed class EntitySaveData
         /// <summary>The whole fuse and the seconds left on it.</summary>
         public float? Fuse { get; set; }
         public float? FuseLeft { get; set; }
+
+        /// <summary>How far its blast reaches and what it deals at the center; null for what the block itself says.</summary>
+        public float? Radius { get; set; }
+        public int? Damage { get; set; }
     }
 
     /// <summary>One block falling (or sliding) as a cube: it resumes its fall and lands as a block.</summary>

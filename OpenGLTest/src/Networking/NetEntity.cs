@@ -11,7 +11,7 @@ public enum NetEntityKind : byte
     Slime = 1,
     Goblin = 2,
     Drop = 3,
-    PrimedTnt = 4,
+    PrimedBlock = 4,
     FallingBlock = 5,
     Hellbrute = 7,
     Cinderwitch = 8,
@@ -178,6 +178,9 @@ public enum NetEntityKind : byte
 
     // One mark of a pharaoh's fight, sharing its boss's id (NetPharaohMark)
     PharaohMark = 95,
+
+    // A thrown explosive with its fuse lit (Entities.LitStick)
+    LitStick = 96,
 }
 
 /// <summary>
@@ -213,8 +216,10 @@ public enum NetEntityKind : byte
 /// A training dummy, whose pool is always full, puts the number on its sign in tenths in <see cref="Health"/>, all the
 /// damage it ever took in <see cref="Ammo"/> (a client floats the difference between two snapshots) and its newest push in
 /// <see cref="ItemId"/> (<c>TrainingDummy.NetSway</c>).
-/// A primed TNT uses <see cref="ItemId"/> (the block that primed), <see cref="Health"/> (the fuse
-/// remaining, in milliseconds) and <see cref="Ammo"/> (the whole fuse, in milliseconds); a falling
+/// A primed block uses <see cref="ItemId"/> (the block that primed), <see cref="Health"/> (the fuse
+/// remaining, in milliseconds) and <see cref="Ammo"/> (the whole fuse, in milliseconds); a lit stick uses
+/// <see cref="ItemId"/>, <see cref="Velocity"/>, <see cref="Health"/> (its fuse, in milliseconds) and <see cref="Ammo"/> (its
+/// thrower's player id, 0 for nobody's, so that player's client takes it for the one it threw); a falling
 /// block uses <see cref="ItemId"/> (the block that toppled). A projectile (a mob's missile, a player's throw, the Skeleton
 /// King's shrapnel) uses <see cref="ItemId"/> (the item it is drawn as), <see cref="Velocity"/> (which a client flies it on
 /// along between snapshots), <see cref="Health"/> (<see cref="PackShot"/>) and <see cref="Ammo"/> (its thrower's
@@ -267,7 +272,7 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
     public const float DpsMax = 1e8f;
 
     /// <summary>Whether <paramref name="kind"/> is a mob (a slime, a goblin, a hell, sky, cave or tower mob or a wild
-    /// animal), the only kinds the client's mob reconcile spawns; drops, primed TNT and falling blocks are mirrored apart.</summary>
+    /// animal), the only kinds the client's mob reconcile spawns; drops, falling blocks and whatever burns a fuse are mirrored apart.</summary>
     public static bool IsMob(NetEntityKind kind) =>
         kind is NetEntityKind.Slime or NetEntityKind.Goblin or NetEntityKind.GoblinChieftain or NetEntityKind.Hellbrute or NetEntityKind.Cinderwitch
             or NetEntityKind.Galeraptor or NetEntityKind.Cloudgolem or NetEntityKind.Sandworm or NetEntityKind.Skeleton

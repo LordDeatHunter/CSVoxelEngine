@@ -27,6 +27,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Player.Climate;
 using VoxelEngine.Player.Glide;
 using VoxelEngine.Player.Grapple;
+using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
@@ -39,7 +40,7 @@ namespace VoxelEngine.Networking.Client;
 
 /// <summary>
 /// The multiplayer client's mirror of its server: applies the server's cell changes, its entity
-/// snapshots (mobs and drops, plus the primed TNT and falling cubes it mirrors for display only),
+/// snapshots (mobs and drops, plus the falling cubes, primed blocks and lit sticks it mirrors for display only),
 /// its station snapshots and the player's health, and keeps the remote player set in step with the
 /// player list. Owned by <see cref="World"/>; main thread only.
 /// </summary>
@@ -48,7 +49,6 @@ internal sealed class ClientMirror
     private readonly World _world;
     private readonly ChunkManager _chunkManager;
     private readonly DropManager _dropManager;
-    private readonly TntManager _tntManager;
     private readonly FallingBlockManager _falling;
     private readonly SlimeManager? _slimes;
     private readonly GoblinManager? _goblins;
@@ -76,7 +76,7 @@ internal sealed class ClientMirror
     private MobStrikes Strikes => _world.Strikes;
     private LocalPlayer LocalPlayer => _world.LocalPlayer;
 
-    internal ClientMirror(World world, ChunkManager chunkManager, DropManager dropManager, TntManager tntManager,
+    internal ClientMirror(World world, ChunkManager chunkManager, DropManager dropManager, ExplosionManager explosions,
         FallingBlockManager falling, SlimeManager? slimes, GoblinManager? goblins, HellMobManager? hellMobs,
         SkyMobManager? skyMobs, WildlifeManager? wildlife, CaveMobManager? caveMobs, SkeletonManager? skeletons, SkeletonKingManager? kings, SandwormManager? sandworms,
         GardenBossManager? gardenBosses,
@@ -87,7 +87,7 @@ internal sealed class ClientMirror
         _world = world;
         _chunkManager = chunkManager;
         _dropManager = dropManager;
-        _tntManager = tntManager;
+        Explosives = new ExplosiveMirrors(explosions);
         _falling = falling;
         _slimes = slimes;
         _goblins = goblins;
@@ -125,16 +125,14 @@ internal sealed class ClientMirror
     // Multiplayer client: the cells of a block-change batch that are lava hardening, for the steam
     private readonly List<Vector3> _netHardened = [];
 
-    // Multiplayer client: the server's primed TNT by network id (display-only mirrors, so a cube
-    // keeps its strobe clock across snapshots), its reconcile scratch, and the falling cubes of the
-    // newest snapshot, rebuilt wholesale.
-    private readonly Dictionary<int, PrimedTnt> _netTnt = [];
+    /// <summary>The server's primed blocks and lit sticks, this client's own throws among them.</summary>
+    internal ExplosiveMirrors Explosives { get; }
+
     // The mirrored drops by network id, kept across snapshots so each keeps its spin and glides
     private readonly Dictionary<int, ItemDrop> _netDrops = [];
     private readonly HashSet<int> _netDropsSeen = [];
     private readonly List<int> _netDropRemovals = [];
-    private readonly HashSet<int> _netTntSeen = [];
-    private readonly List<int> _netTntRemovals = [];
+    // Multiplayer client: the falling cubes of the newest snapshot, rebuilt wholesale
     private readonly List<(Vector3 Center, ushort BlockId)> _netFalling = [];
     // The mirrored falling cubes by network id, kept across snapshots so each glides on between them
     private readonly Dictionary<int, FallingBlock> _netFallingCubes = [];
@@ -276,9 +274,8 @@ internal sealed class ClientMirror
     /// Reconciles the client's mobs and drops with a server snapshot: mobs are spawned, updated or
     /// removed by network id, drops are rebuilt wholesale. Only a client calls this; it never ticks
     /// the mob AI, so the entities it holds are server state drawn in place. In a client world the
-    /// snapshot's primed TNT and falling blocks become display-only mirrors too (TNT by network id,
-    /// falling cubes wholesale); any other world ignores them, since its own Update would tick and
-    /// detonate them.
+    /// snapshot's falling cubes, primed blocks and lit sticks become display-only mirrors too; any other world ignores
+    /// them, since its own Update would tick them and set them off.
     /// </summary>
     /// <param name="selfId">This client's own player id, whose throws it draws itself and so skips here.</param>
     internal void ApplyNetworkEntities(IReadOnlyList<NetEntity> entities, int selfId = 0)
@@ -359,7 +356,8 @@ internal sealed class ClientMirror
 
         if (_clientMode)
         {
-            ApplyNetworkMirrors(entities);
+            ApplyNetworkFalling(entities);
+            Explosives.Apply(entities, selfId);
             ApplyNetworkProjectiles(entities, selfId);
             Lures.Apply(entities);
         }
@@ -429,14 +427,12 @@ internal sealed class ClientMirror
     }
 
     /// <summary>
-    /// A client's primed TNT and falling cubes from a server snapshot, each kept by network id: one already mirrored
-    /// takes the new position, velocity and (a TNT) fuse (its strobe clock carries on), a new one is mirrored where it
-    /// was reported, an unlisted one goes. Between snapshots both glide on by their own physics
-    /// (<see cref="World.UpdateClient"/>), but neither lands nor detonates here.
+    /// A client's falling cubes from a server snapshot, each kept by network id: one already mirrored takes the new
+    /// position and velocity, a new one is mirrored where it was reported, an unlisted one goes. Between snapshots they
+    /// glide on by their own physics (<see cref="World.UpdateClient"/>), but never land here.
     /// </summary>
-    private void ApplyNetworkMirrors(IReadOnlyList<NetEntity> entities)
+    private void ApplyNetworkFalling(IReadOnlyList<NetEntity> entities)
     {
-        _netTntSeen.Clear();
         // The last snapshot's cubes stay known for one more, so a cube's cell write is recognized
         // whichever of its EntityList and BlockChanges arrives first
         _netFallingPrevious.Clear();
@@ -445,28 +441,13 @@ internal sealed class ClientMirror
         _netFallingSeen.Clear();
         foreach (var netEntity in entities)
         {
-            if (netEntity.Kind == NetEntityKind.FallingBlock)
-            {
-                var blockId = BlockTables.RequireAssigned(netEntity.ItemId);
-                _netFalling.Add((netEntity.Position, blockId));
-                _netFallingSeen.Add(netEntity.Id);
-                if (!_netFallingCubes.TryGetValue(netEntity.Id, out var cube) || cube.BlockId != blockId)
-                    _netFallingCubes[netEntity.Id] = cube = new FallingBlock(netEntity.Position, blockId);
-                cube.MirrorSetState(netEntity.Position, netEntity.Velocity);
-                continue;
-            }
-            if (netEntity.Kind != NetEntityKind.PrimedTnt)
-                continue;
-
-            // Milliseconds on the wire; a fuse is never shorter than what is left of it, so a bad
-            // pair cannot divide the flash by zero
-            var duration = Math.Max(netEntity.Ammo, 1) / 1000f;
-            var remaining = Math.Clamp(netEntity.Health, 0, Math.Max(netEntity.Ammo, 1)) / 1000f;
-            _netTntSeen.Add(netEntity.Id);
-            if (!_netTnt.TryGetValue(netEntity.Id, out var existing))
-                _netTnt[netEntity.Id] = existing = VoxelEngine.Entities.PrimedTnt.Mirror(netEntity.Position,
-                    BlockTables.RequireAssigned(netEntity.ItemId), duration, remaining);
-            existing.MirrorSetState(netEntity.Position, remaining, netEntity.Velocity);
+            if (netEntity.Kind != NetEntityKind.FallingBlock) continue;
+            var blockId = BlockTables.RequireAssigned(netEntity.ItemId);
+            _netFalling.Add((netEntity.Position, blockId));
+            _netFallingSeen.Add(netEntity.Id);
+            if (!_netFallingCubes.TryGetValue(netEntity.Id, out var cube) || cube.BlockId != blockId)
+                _netFallingCubes[netEntity.Id] = cube = new FallingBlock(netEntity.Position, blockId);
+            cube.MirrorSetState(netEntity.Position, netEntity.Velocity);
         }
 
         _netFallingRemovals.Clear();
@@ -475,20 +456,6 @@ internal sealed class ClientMirror
         foreach (var id in _netFallingRemovals)
             _netFallingCubes.Remove(id);
 
-        _netTntRemovals.Clear();
-        foreach (var id in _netTnt.Keys.Where(id => !_netTntSeen.Contains(id)))
-            _netTntRemovals.Add(id);
-
-        foreach (var id in _netTntRemovals)
-        {
-            // The server drops a cube only when it detonates, so a mirror leaving the snapshot with
-            // its locally burnt fuse spent is a blast: shake the camera at its last position
-            if (_netTnt.Remove(id, out var gone)
-                && gone.FuseRemaining <= JuiceConfig.BlastMirrorFuseSlackSeconds)
-                Ambient.ShakeForBlast(gone.Position);
-        }
-
-        _tntManager.ReplaceMirrors(_netTnt.Values);
         _falling.ReplaceMirrors(_netFallingCubes.Values);
     }
 

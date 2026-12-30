@@ -1,0 +1,58 @@
+// Dynamite: run with VOXEL_SCRIPT=visual-examples/dynamite.json VOXEL_TIME=147 from OpenGLTest/ (and once more with
+// VOXEL_RENDERER=vulkan). Shots land in visual/dynamite/. The stick in hand and in the slot; one flying past up close, then
+// lying lit; a throw at a stone wall with a goblin and a slime before it: in the air, after its bounce, at rest as the fuse
+// ends, the blast, the hole; and one that lands in water, which goes out.
+{
+  "testWorld": {
+    "floor": {"top": 63, "block": "grass", "fill": "dirt", "thickness": 10},
+    "shapes": [
+      {"shape": "box", "block": "stone", "min": [-6, 64, -16], "max": [6, 69, -12]},
+      {"shape": "box", "block": "oak_planks", "min": [-3, 64, -11], "max": [-3, 65, -9]},
+      {"shape": "box", "block": "water", "min": [38, 63, -8], "max": [42, 63, -4]}
+    ]
+  },
+  "steps": [
+    {"op": "creative"},
+    {"op": "fly"},
+    {"op": "teleport", "pos": [0.5, 65.62, 0.5], "yaw": -90, "pitch": -4},
+    {"op": "wait", "seconds": 5},
+    {"op": "give", "block": "item/dynamite", "count": 8},
+    {"op": "wait", "seconds": 0.8},
+    {"op": "screenshot", "name": "held"},
+    {"op": "launch", "block": "item/dynamite", "pos": [-1.2, 65.8, -1.4], "velocity": [4, 0.5, 0], "gravity": 0},
+    {"op": "wait", "seconds": 0.3},
+    {"op": "screenshot", "name": "flight-near", "hideHud": true},
+    {"op": "teleport", "pos": [20.5, 65.62, 0.5], "yaw": -90, "pitch": -40},
+    {"op": "wait", "seconds": 4},
+    {"op": "launch", "block": "item/dynamite", "pos": [20.3, 64.6, -1.4], "velocity": [0, 0, 0]},
+    {"op": "wait", "seconds": 1},
+    {"op": "screenshot", "name": "lying-near", "hideHud": true},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "teleport", "pos": [0.5, 65.62, 0.5], "yaw": -90, "pitch": -4},
+    {"op": "wait", "seconds": 3},
+    {"op": "spawn", "entity": "goblin", "pos": [2.5, 64, -8.5]},
+    {"op": "spawn", "entity": "slime", "pos": [-1.0, 64.3, -8.5]},
+    {"op": "launch", "block": "item/dynamite", "pos": [0.6, 65.5, -0.6], "velocity": [0, 4, -10]},
+    {"op": "wait", "seconds": 0.2},
+    {"op": "screenshot", "name": "throw-air", "hideHud": true},
+    {"op": "wait", "seconds": 0.4},
+    {"op": "screenshot", "name": "throw-bounce", "hideHud": true},
+    {"op": "wait", "seconds": 2.1},
+    {"op": "screenshot", "name": "throw-rest", "hideHud": true},
+    {"op": "wait", "seconds": 0.33},
+    {"op": "screenshot", "name": "blast-a", "hideHud": true},
+    {"op": "wait", "seconds": 0.1},
+    {"op": "screenshot", "name": "blast-b", "hideHud": true},
+    {"op": "wait", "seconds": 0.25},
+    {"op": "screenshot", "name": "blast-c", "hideHud": true},
+    {"op": "wait", "seconds": 2.5},
+    {"op": "screenshot", "name": "blast-after", "hideHud": true},
+    {"op": "teleport", "pos": [40.5, 67.5, 1.5], "yaw": -90, "pitch": -30},
+    {"op": "wait", "seconds": 2},
+    {"op": "launch", "block": "item/dynamite", "pos": [40.5, 66, -5.5], "velocity": [0, 0, 0]},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "doused", "hideHud": true},
+    {"op": "wait", "seconds": 2.5},
+    {"op": "screenshot", "name": "doused-later", "hideHud": true}
+  ]
+}

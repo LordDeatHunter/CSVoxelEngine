@@ -1,0 +1,12 @@
+{
+  // Dynamite: black powder rolled in paper, a rope for the fuse. Two a craft, so a cave's worth of rock is a stamp mill run
+  // away.
+  "result": "item/dynamite",
+  "station": "block/workbench",
+  "count": 2,
+  "ingredients": [
+    { "item": "item/black_powder", "count": 4 },
+    { "item": "item/papyrus_paper", "count": 2 },
+    { "item": "block/rope", "count": 1 }
+  ]
+}

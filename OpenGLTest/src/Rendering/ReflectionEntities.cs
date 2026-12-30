@@ -4,6 +4,7 @@ using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Explosives;
 
 namespace VoxelEngine.Rendering;
 
@@ -17,7 +18,7 @@ namespace VoxelEngine.Rendering;
 public readonly record struct ReflectionEntities(
     IReadOnlyList<ItemDrop> Drops,
     IReadOnlyList<ThrownProjectile> Thrown,
-    IReadOnlyList<PrimedTnt> Primed,
+    ExplosionManager Explosions,
     IReadOnlyList<FallingBlock> Falling,
     IReadOnlyList<Slime> Slimes,
     IReadOnlyList<Goblin> Goblins,

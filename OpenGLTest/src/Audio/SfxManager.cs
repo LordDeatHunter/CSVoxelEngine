@@ -168,13 +168,14 @@ public sealed class SfxManager : IDisposable
     /// Plays a random clip of <paramref name="group"/> in 3D at <paramref name="position"/>, as heard
     /// from the listener (<see cref="SetListener"/>): its direction (left or right, in front or
     /// behind, above or below) from OpenAL, its loudness falling off with distance
-    /// (<see cref="SoundFalloff"/>) times <paramref name="volume"/>; nothing out of range. <paramref name="pitch"/>
+    /// (<see cref="SoundFalloff"/>) times <paramref name="volume"/>; nothing past <paramref name="range"/> blocks. <paramref name="pitch"/>
     /// is 1 as recorded, higher is faster too.
     /// </summary>
-    public void PlayAt(string group, Vector3 position, float volume = 1f, float pitch = 1f)
+    public void PlayAt(string group, Vector3 position, float volume = 1f, float pitch = 1f,
+        float range = AudioConfig.SfxRangeBlocks)
     {
         if (_disposed || _voices == null || !_groups.TryGetValue(group, out var entry)) return;
-        var gain = SoundFalloff.Gain(Vector3.Distance(_listener, position)) * GameSettings.SfxVolume
+        var gain = SoundFalloff.Gain(Vector3.Distance(_listener, position), range) * GameSettings.SfxVolume
                    * MathUtils.Clamp01(volume);
         if (gain <= 0f) return;
         _voices.Play(entry.Buffers[PickIndex(entry.Buffers.Length, _random)], position, gain, pitch);

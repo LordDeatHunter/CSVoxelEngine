@@ -29,7 +29,7 @@ public sealed class UnbreakableFlagTests
         "multiblock",
         "multiblock-part",
         "upper-half",
-        "prime-tnt",
+        "explosive",
     };
 
     private static BlockDefinition Illegal(string kind) => kind switch
@@ -46,7 +46,7 @@ public sealed class UnbreakableFlagTests
         "multiblock" => new BlockDefinition { Unbreakable = true, Renderer = "multiblock" },
         "multiblock-part" => new BlockDefinition { Unbreakable = true, Renderer = "multiblock_part" },
         "upper-half" => new BlockDefinition { Unbreakable = true, UpperHalf = "oak_door_upper" },
-        "prime-tnt" => new BlockDefinition { Unbreakable = true, OnBreak = "prime_tnt" },
+        "explosive" => new BlockDefinition { Unbreakable = true, Explosive = new ExplosiveDefinition() },
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 

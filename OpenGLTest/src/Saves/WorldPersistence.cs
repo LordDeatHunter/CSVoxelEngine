@@ -217,7 +217,7 @@ internal sealed class WorldPersistence
     // and ordinary entries expire after EntityRestoreTimeoutSeconds; owned instance drops keep waiting
     private readonly List<EntitySaveData.MobData> _pendingMobs = [];
     private readonly List<EntitySaveData.DropData> _pendingDrops = [];
-    // The primed TNT, falling blocks, throws and felled trees in flight (saved, and resumed once their chunks load)
+    // The primed blocks, falling blocks, throws and felled trees in flight (saved, and resumed once their chunks load)
     private readonly InFlightSaves _inFlight;
     private double _entityRestoreTimer;
 
@@ -259,7 +259,7 @@ internal sealed class WorldPersistence
         _entityRestoreTimer += deltaTime;
         List<string>? dropped = null;
         if (_inFlight.RestorePending(_chunkManager, _entityRestoreTimer >= SaveConfig.EntityRestoreTimeoutSeconds) is > 0 and var lost)
-            (dropped ??= []).Add($"{lost} primed TNT or falling block(s)");
+            (dropped ??= []).Add($"{lost} primed blocks or falling block(s)");
 
         for (var i = _pendingMobs.Count - 1; i >= 0; i--)
         {

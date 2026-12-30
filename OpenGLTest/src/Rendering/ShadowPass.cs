@@ -99,7 +99,7 @@ internal sealed class ShadowPass
 
     /// <summary>
     /// Depth-only passes that fill both shadow cascades. The near pass renders every caster
-    /// inside the near light box: opaque chunk meshes, primed TNT, falling blocks, slimes,
+    /// inside the near light box: opaque chunk meshes, primed blocks, falling blocks, slimes,
     /// goblins (<paramref name="goblins"/>), the chests (<paramref name="chestChunks"/>, posed by <paramref name="chestLids"/>), toppling trees and the player. The far pass then renders only the opaque chunk casters
     /// inside the far box - entities are sub-texel at that range - plus every non-buried LOD
     /// region (<paramref name="lodRegions"/>) it holds, drawn with opaque foliage so the LOD
@@ -117,7 +117,7 @@ internal sealed class ShadowPass
     /// <paramref name="chunks"/> describes <see cref="ChunkManager.Renderable"/>, a superset of the
     /// casters: water-only and buried chunks are in it and are skipped here (<see cref="ChunkCullTable.MayCast"/>). The chunk casters that
     /// survive the culls are drawn with a single <c>glMultiDrawElementsIndirect</c> per cascade
-    /// through <see cref="ChunkDrawBatch"/> (<see cref="DrawChunkCasters"/>); TNT, falling
+    /// through <see cref="ChunkDrawBatch"/> (<see cref="DrawChunkCasters"/>); primed blocks, falling
     /// blocks and trees keep the plain program. It times itself as the <c>shadowNear</c> and
     /// <c>shadowFar</c> profiler rows (CPU and GPU), split where the far cascade starts, because
     /// TIME_ELAPSED ranges cannot nest; both brackets wrap the whole body after the one early
@@ -125,7 +125,7 @@ internal sealed class ShadowPass
     /// frame that reuses the cached map.
     /// </summary>
     internal void RenderShadows(Camera camera, ChunkCullTable chunks,
-        IReadOnlyList<PrimedTnt> primed, IReadOnlyList<FallingBlock> falling, IEnumerable<TopplingTree> trees,
+        IReadOnlyList<PrimedBlock> primed, IReadOnlyList<FallingBlock> falling, IEnumerable<TopplingTree> trees,
         PlayerModel? player = null, IReadOnlyList<Slime>? slimes = null,
         IReadOnlyList<LodRegion>? lodRegions = null, IReadOnlyList<Goblin>? goblins = null,
         IReadOnlyList<RiggedMob>? hellMobs = null,
@@ -185,13 +185,13 @@ internal sealed class ShadowPass
         DrawChunkCasters(chunks, frustum, _nearCull, camera.RenderEye, _owner.NearShadow.ViewProj);
         _owner.ShadowShader.Use();
 
-        foreach (var tnt in primed)
+        foreach (var block in primed)
         {
-            var mesh = _owner.BlockCubes.Get(tnt.BlockId);
+            var mesh = _owner.BlockCubes.Get(block.BlockId);
             if (mesh == null) continue;
 
-            var model = Matrix4x4.CreateScale(tnt.Scale)
-                        * Matrix4x4.CreateTranslation(tnt.Position);
+            var model = Matrix4x4.CreateScale(block.Scale)
+                        * Matrix4x4.CreateTranslation(block.Position);
             _owner.ShadowShader.SetUniform("uModel", model);
             _owner.ShadowShader.SetUniform("uLightMVP", model * _owner.NearShadow.ViewProj);
             mesh.Render();

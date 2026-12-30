@@ -1187,8 +1187,9 @@ public sealed record BlockType
     /// <summary>The block a hoe turns this one into (<c>tillsTo</c>: dirt and grass into farmland), or 0.</summary>
     public ushort TillsToId { get; internal set; }
 
-    /// <summary>What happens when the block is destroyed.</summary>
-    public BlockBreakAction OnBreak { get; init; } = BlockBreakAction.Drop;
+    /// <summary>What goes off when fire or another blast lights the block (JSON <c>explosive</c>), or null for a block that
+    /// is no explosive.</summary>
+    public ExplosiveProfile? Explosive { get; init; }
 
     /// <summary>
     /// Selection boxes in cell-local 0..1 space, from the block's <c>"hitbox"</c> JSON.

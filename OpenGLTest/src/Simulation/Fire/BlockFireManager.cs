@@ -269,7 +269,7 @@ public sealed class BlockFireManager : IBurningCells
             var (dx, dy, dz) = FireRules.PickReach(random.NextSingle());
             int tx = x + dx, ty = y + dy, tz = z + dz;
             if (!chunks.TryGetCell(tx, ty, tz, out var target, out _) || target == 0) continue;
-            var fuse = !from.Tame && BlockType.ById[target] is { OnBreak: BlockBreakAction.PrimeTnt };
+            var fuse = !from.Tame && BlockType.ById[target] is { Explosive: not null };
             if (!fuse && (!FireRules.Takes(BlockType.BurnById[target], from.Tame) || IsBurning(tx, ty, tz))) continue;
             // Over a gap only: a full block between the two stops the flame
             if (Math.Max(Math.Abs(dx), Math.Max(Math.Abs(dy), Math.Abs(dz))) > 1

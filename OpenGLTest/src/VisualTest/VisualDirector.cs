@@ -154,9 +154,9 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
             case "prime":
                 // A firestarter strike that never misses: the strike's chance roll would make a
-                // blast scenario flaky. Where no TNT stands it lights the kiln, bloomery or log pile there instead, and
+                // blast scenario flaky. Where no explosive block stands it lights the kiln, bloomery or log pile there instead, and
                 // any other block is struck itself on its top (it catches fire if it burns, BlockFireManager.Strike)
-                if (!world.ItemUse.PrimeTnt(step.Pos!.Value) && !world.ItemUse.IgniteAt(step.Pos!.Value)
+                if (!world.ItemUse.Prime(step.Pos!.Value) && !world.ItemUse.IgniteAt(step.Pos!.Value)
                     && !world.Fires.Strike(world.GetChunkManager(), world.FireHost, (int)MathF.Floor(step.Pos.Value.X),
                         (int)MathF.Floor(step.Pos.Value.Y), (int)MathF.Floor(step.Pos.Value.Z),
                         Simulation.Fire.FireRules.FaceOf(Vector3.UnitY), Random.Shared))

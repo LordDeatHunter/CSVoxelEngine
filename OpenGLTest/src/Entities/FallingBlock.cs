@@ -11,7 +11,7 @@ namespace VoxelEngine.Entities;
 /// <summary>
 /// A gravity-affected block (sand, gravel) in flight: a full-size cube that falls under
 /// gravity and collides with blocks axis by axis like the player, the item drops and primed
-/// TNT, sinking slowly through water instead of floating. Once it rests it reports
+/// blocks, sinking slowly through water instead of floating. Once it rests it reports
 /// <see cref="IsSettled"/>, and its owner writes it back as a block.
 /// </summary>
 public class FallingBlock

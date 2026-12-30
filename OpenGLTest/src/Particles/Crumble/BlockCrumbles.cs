@@ -13,7 +13,7 @@ using VoxelEngine.Simulation;
 namespace VoxelEngine.Particles.Crumble;
 
 /// <summary>
-/// A block that breaks falls apart: every path that breaks one (<see cref="Interaction.BlockEditor.RemoveBlock"/>, a TNT
+/// A block that breaks falls apart: every path that breaks one (<see cref="Interaction.BlockEditor.RemoveBlock"/>, a
 /// blast) reports it here before or as its cell clears, and the pieces cut from it (<see cref="BlockPieces"/>) tumble off,
 /// away from whoever broke it. Leaves, plants and what has no body to cut keep the small chips of
 /// <see cref="BlockDebrisSystem.Burst"/>. A server shows nothing: it only notes the cells (<see cref="TakeBroken"/>), whose
@@ -114,7 +114,12 @@ internal sealed class BlockCrumbles(ChunkManager chunks, BlockDebrisSystem debri
         {
             var center = Vector3.Zero;
             foreach (var (cell, _, _) in _blast) center += cell + new Vector3(0.5f);
-            Blast(_blast, center / _blast.Count, TntManager.BlastRadius);
+            center /= _blast.Count;
+            // As wide as the crowd itself lies
+            var spread = 0f;
+            foreach (var (cell, _, _) in _blast)
+                spread = MathF.Max(spread, Vector3.DistanceSquared(cell + new Vector3(0.5f), center));
+            Blast(_blast, center, MathF.Sqrt(spread) + 0.5f);
             return;
         }
         foreach (var (cell, id, state) in _blast)
@@ -136,7 +141,7 @@ internal sealed class BlockCrumbles(ChunkManager chunks, BlockDebrisSystem debri
     }
 
     // Breaks a block nobody sees, once the eye's column is there: a session's first break would otherwise compile the
-    // whole path in its frame, which a TNT blast shows as a hitch. Grass and glass between them take every branch of it
+    // whole path in its frame, which a blast shows as a hitch. Grass and glass between them take every branch of it
     private void WarmUp()
     {
         var id = ContentRegistry.RequireBlock(_warmUpsLeft % 2 == 0 ? "grass" : "glass").Id;

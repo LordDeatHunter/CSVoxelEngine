@@ -81,7 +81,7 @@ internal static class StepSources
 
     private static bool IsNatural(BlockType block, IReadOnlySet<int> crafted) =>
         block is { Fluid: false, Unbreakable: false, Multiblock: null, MultiblockAnchorId: 0, Chest: null, SubmergedInId: 0 }
-        && block.OnBreak == BlockBreakAction.Drop
+        && block.Explosive == null
         && (ContentRegistry.IsInTag(EarthTag, block.Id) || !crafted.Contains(block.Id) && !crafted.Contains(BlockType.PickId(block.Id)))
         && !IsNamed(block, StepWays.CharredBlock) && !IsNamed(block, StepWays.CampfireBlock);
 

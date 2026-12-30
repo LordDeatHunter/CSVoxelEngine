@@ -3,7 +3,7 @@ using VoxelEngine.UI.InventoryPanel;
 namespace VoxelEngine.Items;
 
 /// <summary>
-/// Strikes a spark at the aimed block: a dry TNT block primes, a fully built firepit, a fueled kiln or a covered
+/// Strikes a spark at the aimed block: a dry explosive is lit, a fully built firepit, a fueled kiln or a covered
 /// log pile lights, and any other block is struck itself: one that burns catches fire, one that does not gets a small
 /// flame on the struck face that goes out by itself (<c>BlockFireManager.Strike</c>).
 /// Every attempt spends one durability and starts the item's use delay, and is heard: the strike itself from the
@@ -14,7 +14,7 @@ namespace VoxelEngine.Items;
 /// instead (<see cref="SpendsItself"/>): it stacks, always catches and spends one unit per fire (the small flame on a
 /// block that does not burn costs it nothing).
 /// The targets are separate virtuals so a per-item class can narrow them (a spark that
-/// lights piles but never primes TNT overrides <see cref="CanPrimeTnt"/> to false).
+/// lights piles but never lights an explosive overrides <see cref="CanLightExplosives"/> to false).
 /// </summary>
 public class IgniteItem : Item
 {
@@ -22,8 +22,8 @@ public class IgniteItem : Item
     {
     }
 
-    /// <summary>Whether this item may prime TNT blocks.</summary>
-    protected virtual bool CanPrimeTnt => true;
+    /// <summary>Whether this item may light explosive blocks.</summary>
+    protected virtual bool CanLightExplosives => true;
 
     /// <summary>Whether this item may light firepit piles.</summary>
     protected virtual bool CanLightPile => true;
@@ -42,7 +42,7 @@ public class IgniteItem : Item
     private enum Target
     {
         None,
-        Tnt,
+        Explosive,
         Kiln,
         Pile,
         Block,
@@ -68,7 +68,7 @@ public class IgniteItem : Item
 
         switch (target)
         {
-            case Target.Tnt:
+            case Target.Explosive:
             {
                 var primed = !world.IsCellSubmerged(hx, hy, hz)
                     && world.NextUseRoll() < UseChance;
@@ -77,7 +77,7 @@ public class IgniteItem : Item
                     var cell = new System.Numerics.Vector3(hx, hy, hz);
                     if (world.RemoveCellForPrime(cell))
                     {
-                        world.SpawnPrimedTnt(cell, hitId);
+                        world.SpawnPrimed(cell, hitId);
                         world.ScheduleFluidAround(cell);
                     }
                     else
@@ -128,7 +128,7 @@ public class IgniteItem : Item
         return ItemUseResult.Failed;
     }
 
-    // The aimed cell and what a strike there would act on: a dry TNT block, a fueled kiln (or a bloomery with ore and
+    // The aimed cell and what a strike there would act on: a dry explosive, a fueled kiln (or a bloomery with ore and
     // fuel) from any of its cells, or a full, unlit branch pile. Anything else (an unfinished pile, a kiln that is not
     // ready) is struck as the block it is. A block already burning is no target at all, so a strike against it spends
     // neither durability nor the use delay
@@ -147,9 +147,9 @@ public class IgniteItem : Item
         if (!world.TryGetCell(hx, hy, hz, out hitId, out var hitState))
             return Target.None;
 
-        // Wet TNT never catches: a tool may still wear itself out on it, but a shard is never wasted there
-        if (CanPrimeTnt && world.IsPrimedTntBlock(hitId))
-            return SpendsItself && world.IsCellSubmerged(hx, hy, hz) ? Target.None : Target.Tnt;
+        // A wet fuse never catches: a tool may still wear itself out on it, but a shard is never wasted there
+        if (CanLightExplosives && world.IsExplosive(hitId))
+            return SpendsItself && world.IsCellSubmerged(hx, hy, hz) ? Target.None : Target.Explosive;
         if (CanLightKiln && world.CanIgniteKiln(hx, hy, hz))
             return Target.Kiln;
 
@@ -161,7 +161,7 @@ public class IgniteItem : Item
     }
 
     // A connected client's strike: the server rolls the spark, so this side lights and primes nothing itself (the
-    // server's station snapshot or primed TNT shows what caught) and only claims the attempt, which wears the tool
+    // server's station snapshot or primed block shows what caught) and only claims the attempt, which wears the tool
     // (or spends the shard) and sends the Use the server replays
     private ItemUseResult DeferredStrike(IItemUseWorld world, bool fire)
     {

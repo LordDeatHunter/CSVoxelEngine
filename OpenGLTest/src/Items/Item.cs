@@ -295,6 +295,10 @@ public abstract class Item
     /// a throw that is charged.</summary>
     public ThrowBolt? ThrowBolt { get; internal init; }
 
+    /// <summary>What goes off when the item has been thrown and its fuse has burnt down (JSON <c>explosive</c>), or null for
+    /// an item that is no explosive. It flies as a <see cref="Entities.LitStick"/>.</summary>
+    public ExplosiveProfile? Explosive { get; internal init; }
+
     /// <summary>How strongly the item's sprite (or held model) glows in the world; 0 for one that does not.
     /// <see cref="VoxelEngine.Graphics.ItemMeshCache"/> registers its textures with
     /// <see cref="VoxelEngine.Rendering.EmissiveTextures"/>.</summary>
@@ -596,6 +600,7 @@ public abstract class Item
         ThrowChargeNeeded = spec.ThrowChargeNeeded;
         ThrowSpeedScale = spec.ThrowSpeedScale;
         ThrowBolt = spec.ThrowBolt;
+        Explosive = spec.Explosive;
         Emissive = spec.Emissive;
         EmissiveMaskPath = spec.EmissiveMaskPath;
         FlightTrail = spec.FlightTrail ?? [];

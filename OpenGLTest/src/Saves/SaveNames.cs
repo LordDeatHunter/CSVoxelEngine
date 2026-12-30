@@ -55,12 +55,20 @@ public static class SaveNames
         ["masters_tuyere"] = "trex_windpipe",
     };
 
+    // Blocks that are gone for an item, by the name older saves still hold: a stack of one is a stack of the item, while a
+    // placed one loads as air
+    private static readonly Dictionary<string, string> BlocksNowItems = new(StringComparer.Ordinal)
+    {
+        ["tnt"] = "dynamite",
+    };
+
     // Quests that were renamed, by the id older saves still hold: crafting either book counts as crafting today's
     private static readonly Dictionary<string, string> RenamedQuests = new(StringComparer.Ordinal)
     {
         ["arcanum"] = "codex_arcana",
         ["arcana_codex"] = "codex_arcana",
         ["masters_tuyere"] = "trex_windpipe",
+        ["tnt"] = "dynamite",
     };
 
     /// <summary>The id of today for a quest an older save holds under a former one, or null for an id never renamed.</summary>
@@ -90,7 +98,11 @@ public static class SaveNames
         id = 0;
         if (string.IsNullOrEmpty(name)) return false;
         if (name.StartsWith(BlockPrefix, StringComparison.Ordinal))
-            return TryResolveBlock(name[BlockPrefix.Length..], out id);
+        {
+            var block = name[BlockPrefix.Length..];
+            return TryResolveBlock(block, out id)
+                   || (BlocksNowItems.TryGetValue(block, out var now) && ContentRegistry.TryResolveItem(now, out id));
+        }
         if (!name.StartsWith(ItemPrefix, StringComparison.Ordinal)) return false;
         var item = name[ItemPrefix.Length..];
         // The formerly sprite-only raw vessel is now its own placeable block.

@@ -13,6 +13,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Sky;
+using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.Simulation.Weathering;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
@@ -94,7 +95,7 @@ namespace VoxelEngine;
 
 /// <summary>
 /// The world's composition root. It owns the camera, the chunk manager and its generation and
-/// far-LOD workers, the simulations (drops, TNT, falling blocks, the mob managers, fluids, leaf
+/// far-LOD workers, the simulations (drops, explosives, falling blocks, the mob managers, fluids, leaf
 /// decay, saplings and the stations) and the per-job components it builds in its constructor:
 /// <see cref="LocalPlayer"/>, <see cref="Strikes"/>, <see cref="Ambient"/>, <see cref="Edits"/>,
 /// <see cref="LeftClick"/>, <see cref="Placer"/>, <see cref="Throws"/>,
@@ -117,7 +118,6 @@ public class World
     private readonly ChunkGenerationWorker _generationWorker;
     private readonly LodManager _lodManager;
     private readonly DropManager _dropManager = new();
-    private readonly TntManager _tntManager = new();
     private readonly FallingBlockManager _falling = new();
     private readonly SlimeManager? _slimes;
     private readonly GoblinManager? _goblins;
@@ -564,8 +564,12 @@ public class World
     /// <summary>Live item drops lying in (or flying through) the world.</summary>
     public IReadOnlyList<ItemDrop> Drops => _dropManager.Drops;
 
-    /// <summary>Live primed TNT, feeding the renderer's dynamic point lights.</summary>
-    public IReadOnlyList<PrimedTnt> PrimedTnt => _tntManager.Primed;
+    /// <summary>Whatever has a fuse burning, a client's copies of the server's included.</summary>
+    public ExplosionManager Explosions { get; } = new();
+
+    /// <summary>How the blasts and lit fuses look and sound; on a server, the blasts to send.</summary>
+    internal ExplosiveEffects ExplosiveEffects { get; }
+    private readonly BlastHarm _blastHarm;
 
     /// <summary>Live falling sand/gravel cubes.</summary>
     public IReadOnlyList<FallingBlock> Falling => _falling.Falling;
@@ -845,7 +849,7 @@ public class World
             Shrapnel = new BoneShrapnel(this, _chunkManager, _debris, serverMode);
             Swarms = new SwarmManager(this, _chunkManager, clientMode);
             Ambient = new AmbientEffects(this, _chunkManager, _fire, _torchFire, _bubbles, _debris, _dropManager,
-                _falling, _tntManager, _mobs, _projectiles, serverMode, _campfires, _kilns, _goblins);
+                _falling, Explosions, _mobs, _projectiles, serverMode, _campfires, _kilns, _goblins);
             if (!serverMode) _fallSpray = new FallSpray(_chunkManager, _fire, Sounds);
             if (!serverMode)
                 WormEffects = new SandwormEffects(this, _debris, _chunkManager, Ambient.Heave, Ambient.Sprites);
@@ -853,7 +857,10 @@ public class World
                                                         || Electricity!.Batteries.DropRemoved(id, cell, _dropManager);
             _dropManager.UpgradeLoot = (id, cell, state, upgrade) => Interactions?.Upgrades.TakeLoot(id, cell, state, upgrade);
             Crumbles = new BlockCrumbles(_chunkManager, _debris, () => Camera.Position, serverMode);
-            _tntManager.Crumbles = Crumbles;
+            Explosions.Crumbles = Crumbles;
+            Explosions.Bodies = _mobs;
+            ExplosiveEffects = new ExplosiveEffects(this, _fire, _debris, serverMode);
+            _blastHarm = new BlastHarm(this, serverMode);
             Edits = new BlockEditor(this, _chunkManager, _debris, _dropManager, _campfires, _querns, _kilns, _casting,
                 _fluidManager, _leafDecay, _leaves, _falling, _toppling, clientMode, serverMode);
             if (!clientMode)
@@ -947,7 +954,7 @@ public class World
             Interactions = new BlockInteractions(this, _chunkManager, _dropManager, _campfires, _querns, _kilns,
                 _casting, _fluidManager, _leafDecay);
             ItemUse = new WorldItemUse(this, _chunkManager, _dropManager, _fluidManager, _leafDecay, _falling,
-                _tntManager, _campfires, _kilns, _health, _hotbarPops, _debris, clientMode, serverMode);
+                Explosions, _campfires, _kilns, _health, _hotbarPops, _debris, clientMode, serverMode);
             Scans = new Magic.Book.BookScans(this);
             RightClick = new RightClickAction(this, clientMode);
             Rides = new Player.Riding.Rides(this, clientMode, serverMode);
@@ -957,11 +964,11 @@ public class World
             if (_wildlife != null) _wildlife.RiderStrike = Rides.StrikeForRider;
             Caster = new SpellCaster(this, clientMode);
             StaffTips = new Magic.Tip.StaffTips(this);
-            ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, _tntManager, _falling, _slimes, _goblins, _hellMobs,
+            ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, Explosions, _falling, _slimes, _goblins, _hellMobs,
                 _skyMobs, _wildlife, _caveMobs, _skeletons, _kings, _sandworms, _gardenBosses, _campfires, _querns, _kilns, _casting, _debris, _health, _remotePlayers, clientMode, serverMode);
             Persistence = new WorldPersistence(this, saveStore, _chunkManager, _dropManager, _slimes, _goblins, _hellMobs, _skyMobs, _wildlife, _caveMobs, _skeletons,
                 _kings, _sandworms, _health, serverMode, savedPlayer, savedEntities, _campfires, _querns, _kilns, _casting, savedStations,
-                new InFlightSaves(_tntManager, _falling, Throws.Thrown, _toppling));
+                new InFlightSaves(Explosions, _falling, Throws.Thrown, _toppling));
             // A tamed animal out of every player's play is set aside whole, never faded (a client mirrors only)
             if (!clientMode && _wildlife != null)
             {
@@ -994,9 +1001,9 @@ public class World
             Circles.Flourish.Shown = _ => Sounds.Play(SfxLibrary.QuestCompleteGroup);
             // The ambient calls are each side's own; a slime's hop is the simulation's, so a client hears the server's
             _voices = serverMode ? null : new WorldVoices(this);
-            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, BellSwings, _tntManager, _slimes, _wildlife, _querns,
+            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, BellSwings, Explosions, _slimes, _wildlife, _querns,
                 _smithing.Bellows);
-            Renderer = new WorldRenderer(this, _window, _chunkManager, _lodManager, _dropManager, _tntManager, _falling,
+            Renderer = new WorldRenderer(this, _window, _chunkManager, _lodManager, _dropManager, Explosions, _falling,
                 _goblins, _campfires, _querns, _kilns, _casting, _toppling, _projectiles, _remotePlayers, _debris,
                 _leaves, _fire, _lavaFire, _torchFire, _bubbles, _sliceTrails, _health, _hotbarName, _hotbarPops);
 
@@ -1742,10 +1749,10 @@ public class World
 
         // The purely cosmetic systems a client's own edits still feed (mining debris, leaf bursts
         // and the ambient leaf fall) run locally, or what WorldRenderer.Render draws would hang in
-        // mid-air. Falling blocks and TNT are never created on a client (see BlockEditor.RemoveBlock),
-        // so their ticks stay the server's: the falling cubes and primed TNT drawn here are the
+        // mid-air. Falling blocks and primed blocks are never created on a client (see BlockEditor.RemoveBlock),
+        // so their ticks stay the server's: the falling cubes and primed blocks drawn here are the
         // server's, mirrored from its EntityList
-        // (ClientMirror.ApplyNetworkMirrors), and only the TNT fuse burns down locally so the flash
+        // (ClientMirror.ApplyNetworkMirrors), and only the fuses burn down locally so the flash
         // keeps its pace between snapshots. The station mirrors only animate (a quern top turning
         // between snapshots) and feed the fire particles; the server runs the stations and its
         // StationState snapshots replace them. A throw this client released flies as a cosmetic
@@ -1786,9 +1793,10 @@ public class World
         ForestEntManager?.AnimateMirrors((float)deltaTime, _debris);
         _sandworms?.AnimateMirrors((float)deltaTime, _chunkManager);
         Dummies.AnimateMirrors((float)deltaTime);
-        // The server's primed TNT and falling cubes glide on between its snapshots, and a falling cube shoves this
+        // The server's primed blocks, lit sticks and falling cubes glide on between its snapshots, and a falling cube shoves this
         // client's own body aside as in singleplayer
-        _tntManager.AnimateMirrors((float)deltaTime, _chunkManager);
+        Explosions.AnimateMirrors((float)deltaTime, _chunkManager);
+        ExplosiveEffects.UpdateFuses((float)deltaTime, Explosions.Sticks);
         _falling.AnimateMirrors((float)deltaTime, _chunkManager);
         foreach (var block in _falling.Falling)
             Camera.PushOutOf(block.Position, FallingBlock.HalfExtent, _chunkManager);
@@ -1933,20 +1941,18 @@ public class World
 
         Pickup.Update(deltaTime);
 
-        _tntManager.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager, _falling, _leaves, _leafDecay);
+        Explosions.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager, _falling, _leaves, _leafDecay);
         CharcoalPiles.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager, _leafDecay, _falling);
         // The fire's own tick of the burning blocks: each burns through, spreads or is rained out
         Fires.Update((float)deltaTime, _chunkManager, FireHost, WeatheringInputs.Of(this), Random.Shared);
-        // Every blast this frame shoves the players and mobs in range and shakes the local camera by its
-        // distance; a server's camera is nobody
-        foreach (var blast in _tntManager.Blasts)
+        // Every blast this frame hurts and shoves the players and mobs in range, and is shown (a server sends it on)
+        foreach (var blast in Explosions.Blasts)
         {
-            Sounds.PlayAt(SfxLibrary.ExplosionGroup, blast);
-            Director.PushFromBlast(blast);
-            MakeNoise(blast, TRexConfig.BlastNoiseBlocks);
-            if (!_serverMode)
-                Ambient.ShakeForBlast(blast);
+            ExplosiveEffects.Show(blast);
+            _blastHarm.Strike(blast);
+            MakeNoise(blast.Center, TRexConfig.BlastNoiseBlocks * MathF.Max(1f, blast.Size));
         }
+        ExplosiveEffects.UpdateFuses((float)deltaTime, Explosions.Sticks);
         _falling.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager);
         // A cube that settled thuds like the block set down, and throws a skirt of its own chips (cosmetic, so never
         // on a server)

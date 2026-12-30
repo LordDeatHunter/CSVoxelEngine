@@ -869,7 +869,7 @@ public class Inventory
     public int KnownCount => _known.Count;
 
     /// <summary>
-    /// Marks an id discovered without crediting it: the player mined that block (a break by TNT or any other
+    /// Marks an id discovered without crediting it: the player mined that block (a break by a blast or any other
     /// non-player cause never calls this) or studied the thing with the Codex Arcana. A hot metal piece makes its cold form
     /// known too. False when it was already known.
     /// </summary>

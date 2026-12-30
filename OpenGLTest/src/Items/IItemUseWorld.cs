@@ -110,17 +110,17 @@ public interface IItemUseWorld
     /// near (<see cref="Audio.SfxLibrary.IgniteFailGroup"/>). Nothing on a client, whose server rolls the spark.</summary>
     void StrikeFizzled(int x, int y, int z);
 
-    /// <summary>Whether this block id primes into TNT instead of dropping.</summary>
-    bool IsPrimedTntBlock(ushort id);
+    /// <summary>Whether this block is an explosive that a spark lights (<see cref="BlockType.Explosive"/>).</summary>
+    bool IsExplosive(ushort id);
 
-    /// <summary>Whether a TNT cell touches fluid and must refuse to prime.</summary>
+    /// <summary>Whether an explosive's cell touches fluid, so its fuse is wet and does not catch.</summary>
     bool IsCellSubmerged(int x, int y, int z);
 
-    /// <summary>Clears the cell a primed TNT vacates.</summary>
+    /// <summary>Clears the cell a primed block vacates.</summary>
     bool RemoveCellForPrime(Vector3 cell);
 
     /// <summary>Spawns the live primed cube.</summary>
-    void SpawnPrimedTnt(Vector3 cell, ushort blockId);
+    void SpawnPrimed(Vector3 cell, ushort blockId);
 
     /// <summary>Neighbors of an edit recompute their fluid levels.</summary>
     void ScheduleFluidAround(Vector3 cell);

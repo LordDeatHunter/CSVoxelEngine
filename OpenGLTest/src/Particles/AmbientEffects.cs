@@ -24,6 +24,7 @@ using VoxelEngine.Particles.Sprites;
 using VoxelEngine.Particles.Swarms;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.Weather;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
@@ -52,7 +53,6 @@ internal sealed class AmbientEffects
     private readonly BlockDebrisSystem _debris;
     private readonly DropManager _dropManager;
     private readonly FallingBlockManager _falling;
-    private readonly TntManager _tntManager;
     private readonly List<Mob> _mobs;
     private readonly List<ThrownProjectile> _projectiles;
     private readonly bool _serverMode;
@@ -94,7 +94,7 @@ internal sealed class AmbientEffects
 
     internal AmbientEffects(World world, ChunkManager chunkManager, FireParticleSystem fire, FireParticleSystem torchFire,
         BubbleParticleSystem bubbles, BlockDebrisSystem debris, DropManager dropManager, FallingBlockManager falling,
-        TntManager tntManager, List<Mob> mobs, List<ThrownProjectile> projectiles, bool serverMode,
+        ExplosionManager explosions, List<Mob> mobs, List<ThrownProjectile> projectiles, bool serverMode,
         CampfireManager campfires, KilnManager kilns, GoblinManager? goblins)
     {
         _world = world;
@@ -105,7 +105,6 @@ internal sealed class AmbientEffects
         _debris = debris;
         _dropManager = dropManager;
         _falling = falling;
-        _tntManager = tntManager;
         _mobs = mobs;
         _projectiles = projectiles;
         _serverMode = serverMode;
@@ -138,7 +137,7 @@ internal sealed class AmbientEffects
             _foam = new WaterFoam(chunkManager, SpriteBrightness,
                 () => _world.EyeCaveBiome == CaveBiome.UnderJungle ? SkyConfig.UnderJungleWaterGlowColor : null);
             _scalds = new WaterScaldEffects(world, chunkManager, fire);
-            _splashes = new BodySplashes(world, chunkManager, debris, Ripples, dropManager, falling, tntManager, mobs, projectiles);
+            _splashes = new BodySplashes(world, chunkManager, debris, Ripples, dropManager, falling, explosions, mobs, projectiles);
             _mires = new MireEffects(chunkManager, world.Sounds, debris);
             _mireBubbles = new MireBubbles(chunkManager, world.Sounds, Sprites);
             LavaBubbles = new LavaBubbleSystem(chunkManager, world.Sounds);
@@ -597,12 +596,6 @@ internal sealed class AmbientEffects
     }
 
     private float _kingChipDebt;
-
-    /// <summary>Shakes the local camera for a TNT blast at <paramref name="center"/>, by its distance
-    /// (<see cref="ShakeFalloff"/>). Cosmetic: singleplayer and a client.</summary>
-    internal void ShakeForBlast(Vector3 center) =>
-        Camera.AddShake(ShakeFalloff.Trauma(JuiceConfig.BlastShakeStrength, TntManager.BlastRadius,
-            JuiceConfig.BlastShakeRangeBlocks, Vector3.Distance(Camera.Position, center)));
 
     /// <summary>The live water ripples every splash crossing starts (<see cref="UpdateSplashes"/>), shaded
     /// by the water itself (<see cref="RippleField"/>).</summary>

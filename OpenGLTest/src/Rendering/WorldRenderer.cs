@@ -23,6 +23,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Rendering.Actors;
 using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Maps;
 using VoxelEngine.UI.Building;
@@ -60,7 +61,7 @@ internal sealed class WorldRenderer
     private readonly ChunkManager _chunkManager;
     private readonly LodManager _lodManager;
     private readonly DropManager _dropManager;
-    private readonly TntManager _tntManager;
+    private readonly ExplosionManager _explosions;
     private readonly FallingBlockManager _falling;
     private readonly GoblinManager? _goblins;
     private readonly CampfireManager _campfires;
@@ -188,7 +189,7 @@ internal sealed class WorldRenderer
     private BlockEditor Edits => _world.Edits;
 
     internal WorldRenderer(World world, IWindow? window, ChunkManager chunkManager, LodManager lodManager,
-        DropManager dropManager, TntManager tntManager, FallingBlockManager falling, GoblinManager? goblins,
+        DropManager dropManager, ExplosionManager explosions, FallingBlockManager falling, GoblinManager? goblins,
         CampfireManager campfires, QuernManager querns, KilnManager kilns, CastingManager casting,
         List<TopplingTree> toppling, List<ThrownProjectile> projectiles, List<RemotePlayer> remotePlayers,
         BlockDebrisSystem debris, LeafParticleSystem leaves, FireParticleSystem fire, FireParticleSystem lavaFire,
@@ -200,7 +201,7 @@ internal sealed class WorldRenderer
         _chunkManager = chunkManager;
         _lodManager = lodManager;
         _dropManager = dropManager;
-        _tntManager = tntManager;
+        _explosions = explosions;
         _falling = falling;
         _goblins = goblins;
         _campfires = campfires;
@@ -258,7 +259,7 @@ internal sealed class WorldRenderer
         renderManager.EntOaks.Update(_world.ForestEnts, _chunkManager);
         if (_chunkManager.CaveCull.SeesSky)
             renderManager.Players.LocalLash = _world.Whips.Local;
-            renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _tntManager.Primed, _falling.Drawn, _toppling, Player, Slimes,
+            renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _explosions.Primed, _falling.Drawn, _toppling, Player, Slimes,
                 _lodManager.RegionList, goblins: Goblins, hellMobs: _world.HellMobs,
                 skyMobs: _world.SkyMobs, sandworms: _world.Sandworms, skeletons: _world.Skeletons,
                 skeletonKings: _world.SkeletonKings, caveMobs: _world.CaveMobs, gardenBosses: _world.GardenBosses, forestEnts: _world.ForestEnts,
@@ -273,7 +274,7 @@ internal sealed class WorldRenderer
         renderManager.Terrain.CullWater(Camera, _chunkManager.TranslucentRenderable, _lodManager.RegionList,
             _chunkManager.CaveCull);
         renderManager.Reflection.RenderReflection(Camera, _chunkManager.CullTable, _lodManager.RegionList,
-            new ReflectionEntities(_dropManager.Drops, _projectiles, _tntManager.Primed, _falling.Drawn, Slimes, Goblins,
+            new ReflectionEntities(_dropManager.Drops, _projectiles, _explosions, _falling.Drawn, Slimes, Goblins,
                 _toppling, Player, RiggedKinds()));
         renderManager.GpuTimer.EndGpuPass(ProfileSection.Reflection);
         FrameProfiler.End(ProfileSection.Reflection);
@@ -353,7 +354,7 @@ internal sealed class WorldRenderer
         renderManager.Garden.Render(Camera, _world.GardenEffects);
         renderManager.Channels.Render(Camera, _world.ChannelEffects, (float)Now);
         renderManager.SealSlab.Render(Camera, _world.ChamberSeals);
-        renderManager.Objects.RenderPrimedTnt(Camera, _tntManager.Primed);
+        renderManager.Objects.RenderExplosives(Camera, _explosions);
         renderManager.Objects.RenderFallingBlocks(Camera, _falling.Drawn);
         renderManager.Mobs.RenderMobs(Camera, Slimes, Goblins, RiggedKinds(), _world.Sandworms);
         renderManager.EntOaks.Render(Camera);

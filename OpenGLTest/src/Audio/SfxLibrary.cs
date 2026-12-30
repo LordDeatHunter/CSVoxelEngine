@@ -47,10 +47,10 @@ public static class SfxLibrary
     /// <summary>Group played where a fire starter's strike did not catch: the sparks fizzle out.</summary>
     public const string IgniteFailGroup = "ignite_fail";
 
-    /// <summary>Group played where a TNT fuse is lit.</summary>
+    /// <summary>Group played where the fuse of an explosive is lit.</summary>
     public const string FuseGroup = "fuse";
 
-    /// <summary>Group played where TNT blasts.</summary>
+    /// <summary>Group played where an explosion goes off.</summary>
     public const string ExplosionGroup = "explosion";
 
     /// <summary>Group played where a bell is struck.</summary>

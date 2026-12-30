@@ -57,7 +57,7 @@ public class RenderManager : IDisposable
     // The pooled chunk-draw variants of the two world programs: the same GLSL sources compiled
     // a second time with #define CHUNK_DRAW, so their vertex stage reads its per-draw origin and
     // fade alpha out of the ChunkInfo SSBO at uDrawBase + gl_DrawID instead of uModel/uMVP/uAlpha.
-    // Every chunk pass runs through these; entities, LOD, drops, TNT and block pops keep the
+    // Every chunk pass runs through these; entities, LOD, drops, primed blocks and block pops keep the
     // plain programs and SetDrawUniforms.
     private const string ChunkDrawDefines = "#define CHUNK_DRAW";
     // The opaque chunk, LOD and mirror passes' variant: no fluid quad is ever in their meshes (FluidEmitter and the LOD
@@ -317,7 +317,7 @@ public class RenderManager : IDisposable
     public static Vector3 GroundAmbientOf(Vector3 skyAmbient) => skyAmbient * GroundBounceTintLinear;
 
     // World-shader uniform locations, resolved once in LoadResources. The first four are the
-    // only uniforms a world draw still touches, so the per-draw cost is three (four for TNT,
+    // only uniforms a world draw still touches, so the per-draw cost is three (four for a primed block,
     // five for a flashing slime) glUniform calls with no dictionary lookup in between; the arrays feed ApplyFrameUniforms.
     private int _locModel;
     private int _locMvp;
@@ -386,7 +386,7 @@ public class RenderManager : IDisposable
     internal SmithingPasses Smithing { get; private set; }
 
     /// <summary>The loose-object draws of the entity pass: the item drops, thrown items, primed
-    /// TNT, falling blocks, mining debris and toppling trees; the water mirror reuses their
+    /// explosives, falling blocks, mining debris and toppling trees; the water mirror reuses their
     /// Draw* cores.</summary>
     internal ObjectPasses Objects { get; }
 
@@ -635,7 +635,7 @@ public class RenderManager : IDisposable
         InitWorldProgram(worldShader);
         // The gold tint's floor: a plain-program uniform (chunks never take the tint), set once
         worldShader.SetUniform("uGoldFloor", ChestConfig.FilterGoldFloor);
-        // uFlash is only ever non-zero for a primed-TNT draw, which never goes through a chunk program. The opaque
+        // uFlash is only ever non-zero for a primed-block draw, which never goes through a chunk program. The opaque
         // passes punch the leaf tiles' holes; the translucent one blends glass's faint interior instead of discarding
         // it away. All set once: nothing else on these programs ever writes them.
         InitChunkProgram(_opaqueChunks.Shader, LightingConfig.AlphaCutoff);
@@ -1207,7 +1207,7 @@ public class RenderManager : IDisposable
     /// by then: <see cref="FrameLighting.SetLighting"/> (including <c>_nearShadow.ViewProj</c>) runs before
     /// <see cref="BeginFrame"/>, and nothing in a world pass writes these fields.
     /// <c>uFlash</c>/<c>uHitFlash</c>/<c>uStatusTint</c>/<c>uChampionAura</c>/<c>uGold</c>/<c>uLitShare</c> are entity-only
-    /// (primed TNT / hurt, status-affected or champion mobs, chests under a magnifying glass), so they are reset on the plain program alone.
+    /// (primed blocks / hurt, status-affected or champion mobs, chests under a magnifying glass), so they are reset on the plain program alone.
     /// Leaves <c>worldShader</c> bound, which is what every caller assumes.
     /// </summary>
     internal void ApplyFrameUniforms()
@@ -1226,7 +1226,7 @@ public class RenderManager : IDisposable
     }
 
     /// <summary><see cref="InitWorldProgram"/> for a CHUNK_DRAW variant, plus the two uniforms only a chunk program
-    /// holds for good: no TNT flash, and its pass's cutout.</summary>
+    /// holds for good: no fuse flash, and its pass's cutout.</summary>
     private void InitChunkProgram(Shader program, float alphaCutoff)
     {
         InitWorldProgram(program);

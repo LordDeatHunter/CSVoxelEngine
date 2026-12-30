@@ -8,7 +8,7 @@ namespace VoxelEngine.Entities.Slimes;
 /// <summary>
 /// A slime: a gel cube that hops toward the player and only hurts on contact while it is off the
 /// ground. Grounded contact is harmless — the player shoves it instead. It falls and collides
-/// axis by axis like the falling cubes and primed TNT, sinks slowly through water, faces the
+/// axis by axis like the falling cubes and primed blocks, sinks slowly through water, faces the
 /// player, and squashes on landing / stretches in the air. Its <see cref="Size"/> scales the body,
 /// health, contact damage and loot (<see cref="SlimeSize"/>). Main thread only.
 /// </summary>

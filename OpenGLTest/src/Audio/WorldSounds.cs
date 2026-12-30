@@ -38,9 +38,11 @@ public sealed class WorldSounds
     /// the players near it on a server, leaving out the player <paramref name="exceptPlayerId"/> whose own
     /// client already played it, at <paramref name="volume"/> (0..1) of the clip's level. A server holds at most
     /// <see cref="NetworkConfig.NetSoundEventsPerBroadcast"/> between broadcasts and drops the rest.
-    /// <paramref name="pitch"/> is heard where the sound is played, never sent: a server's sounds are played as recorded.
+    /// <paramref name="pitch"/> and <paramref name="range"/> (how far it carries, in blocks) are heard where the sound is
+    /// played, never sent: a server's sounds are played as recorded and carry as far as any.
     /// </summary>
-    public void PlayAt(string group, Vector3 position, int exceptPlayerId = 0, float volume = 1f, float pitch = 1f)
+    public void PlayAt(string group, Vector3 position, int exceptPlayerId = 0, float volume = 1f, float pitch = 1f,
+        float range = AudioConfig.SfxRangeBlocks)
     {
         if (volume <= 0f) return;
         if (_pending != null)
@@ -49,7 +51,7 @@ public sealed class WorldSounds
                 _pending.Add(new SoundEvent(group, position, exceptPlayerId, MathUtils.Clamp01(volume)));
             return;
         }
-        _sfx?.PlayAt(group, position, volume, pitch);
+        _sfx?.PlayAt(group, position, volume, pitch, range);
     }
 
     /// <summary>The local player's own sound (a swing, a pickup), centered at <paramref name="volume"/> and

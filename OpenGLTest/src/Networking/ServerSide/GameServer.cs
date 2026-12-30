@@ -258,6 +258,7 @@ public sealed class GameServer : IDisposable
         _broadcasts.DrainCellJournal();
         _broadcasts.BroadcastFells();
         _broadcasts.BroadcastFires();
+        _broadcasts.BroadcastBlasts();
         _broadcasts.BroadcastSounds();
         _broadcasts.BroadcastSpellFx();
         _broadcasts.BroadcastSpellBodies();

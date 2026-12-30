@@ -14,6 +14,7 @@ using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Maps;
@@ -41,7 +42,7 @@ internal sealed class WorldItemUse : IItemUseWorld
     private readonly FluidManager _fluidManager;
     private readonly LeafDecayManager _leafDecay;
     private readonly FallingBlockManager _falling;
-    private readonly TntManager _tntManager;
+    private readonly ExplosionManager _explosions;
     private readonly CampfireManager _campfires;
     private readonly KilnManager _kilns;
     private readonly PlayerHealth _health;
@@ -62,7 +63,7 @@ internal sealed class WorldItemUse : IItemUseWorld
 
     internal WorldItemUse(World world, ChunkManager chunkManager, DropManager dropManager,
         FluidManager fluidManager, LeafDecayManager leafDecay, FallingBlockManager falling,
-        TntManager tntManager, CampfireManager campfires, KilnManager kilns,
+        ExplosionManager explosions, CampfireManager campfires, KilnManager kilns,
         PlayerHealth health, HotbarPickupPop hotbarPops, BlockDebrisSystem debris, bool clientMode,
         bool serverMode)
     {
@@ -72,7 +73,7 @@ internal sealed class WorldItemUse : IItemUseWorld
         _fluidManager = fluidManager;
         _leafDecay = leafDecay;
         _falling = falling;
-        _tntManager = tntManager;
+        _explosions = explosions;
         _campfires = campfires;
         _kilns = kilns;
         _health = health;
@@ -102,9 +103,6 @@ internal sealed class WorldItemUse : IItemUseWorld
     internal WaystoneScrolls Scrolls { get; }
     private Inventory ActiveInventory => ActiveContext.Inventory;
 
-    /// <summary>Primes the primable block (TNT) in <paramref name="cell"/> the way a firestarter strike
-    /// does, minus its chance roll; used by the scenario <c>prime</c> op and a spell's prime impact.
-    /// False when the cell holds nothing primable.</summary>
     /// <summary>Lights the kiln, bloomery or log pile at <paramref name="cell"/> as a fire starter's strike that landed
     /// would (the scenario <c>prime</c> step). False when nothing there lights.</summary>
     internal bool IgniteAt(Vector3 cell)
@@ -113,18 +111,21 @@ internal sealed class WorldItemUse : IItemUseWorld
         return use.IgniteKiln(MathUtils.FloorToInt(cell.X), MathUtils.FloorToInt(cell.Y), MathUtils.FloorToInt(cell.Z));
     }
 
-    internal bool PrimeTnt(Vector3 cell)
+    /// <summary>Lights the explosive block in <paramref name="cell"/> the way a firestarter strike
+    /// does, minus its chance roll; used by the scenario <c>prime</c> op, a spell's prime impact and a spreading fire.
+    /// False when the cell holds none.</summary>
+    internal bool Prime(Vector3 cell)
     {
         var x = MathUtils.FloorToInt(cell.X);
         var y = MathUtils.FloorToInt(cell.Y);
         var z = MathUtils.FloorToInt(cell.Z);
         IItemUseWorld use = this;
-        if (!_chunkManager.TryGetCell(x, y, z, out var id, out _) || !use.IsPrimedTntBlock(id))
+        if (!_chunkManager.TryGetCell(x, y, z, out var id, out _) || !use.IsExplosive(id))
             return false;
         var at = new Vector3(x, y, z);
         if (!use.RemoveCellForPrime(at))
             return false;
-        use.SpawnPrimedTnt(at, id);
+        use.SpawnPrimed(at, id);
         use.ScheduleFluidAround(at);
         return true;
     }
@@ -348,11 +349,11 @@ internal sealed class WorldItemUse : IItemUseWorld
             || _world.CharcoalPiles.Ignite(_chunkManager, (x, y, z)),
             x, y, z);
 
-    bool IItemUseWorld.IsPrimedTntBlock(ushort id) =>
-        BlockType.ById[id]?.OnBreak == BlockBreakAction.PrimeTnt;
+    bool IItemUseWorld.IsExplosive(ushort id) =>
+        BlockType.ById[id]?.Explosive != null;
 
     bool IItemUseWorld.IsCellSubmerged(int x, int y, int z) =>
-        TntManager.IsSubmerged(_chunkManager, x, y, z);
+        BlastCrater.IsSubmerged(_chunkManager, x, y, z);
 
     bool IItemUseWorld.RemoveCellForPrime(Vector3 cell)
     {
@@ -364,13 +365,13 @@ internal sealed class WorldItemUse : IItemUseWorld
         return true;
     }
 
-    void IItemUseWorld.SpawnPrimedTnt(Vector3 cell, ushort blockId)
+    void IItemUseWorld.SpawnPrimed(Vector3 cell, ushort blockId)
     {
-        // A client simulates no TNT: the removed cell was forwarded, and anything the server
+        // A client burns no fuse: the removed cell was forwarded, and anything the server
         // makes of it arrives in its broadcast. A local fuse would blow a crater only this
         // client sees.
         if (_clientMode) return;
-        _tntManager.Spawn(cell, blockId, TntManager.PlayerFuseSeconds);
+        _explosions.Prime(cell, blockId);
     }
 
     void IItemUseWorld.ScheduleFluidAround(Vector3 cell) => _fluidManager.ScheduleAround(cell);

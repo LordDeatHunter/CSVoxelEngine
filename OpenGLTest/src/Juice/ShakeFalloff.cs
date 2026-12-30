@@ -3,7 +3,7 @@ using VoxelEngine.Player;
 namespace VoxelEngine.Juice;
 
 /// <summary>
-/// How hard a world event (a TNT blast, a felled tree hitting the ground) shakes a camera standing
+/// How hard a world event (a blast, a felled tree hitting the ground) shakes a camera standing
 /// some distance away, GL-free: the event's full <c>strength</c> inside its own
 /// <c>nearRadius</c>, then falling off as <c>nearRadius / distance</c>, and eased on to exactly zero
 /// at <c>range</c>, so a far event never jolts the view. Never grows with distance. The result is

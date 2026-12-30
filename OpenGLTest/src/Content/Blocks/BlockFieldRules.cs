@@ -188,7 +188,7 @@ internal static class BlockFieldRules
     /// path the unbreakable guards do not cover: the fluid tick (fluid), toppling (falls), support
     /// and flow pops (needsSupport), placement takeover (replaceableByPlacement), burning and
     /// thawing (flammable, meltsTo), felling, decay and growth (tree wood), multiblock convert and
-    /// revert (multiblock renderers), two-cell removal (upperHalf, sideHalf) and priming (prime_tnt).
+    /// revert (multiblock renderers), two-cell removal (upperHalf, sideHalf) and blasts (explosive).
     /// A <c>siteLocked</c> block may need support when it is also <c>flowResistant</c>: every support pop asks
     /// <c>ChunkManager.IsUnbreakableAt</c>, and no flow washes it away.
     /// </summary>
@@ -210,7 +210,7 @@ internal static class BlockFieldRules
         // A site-locked pair is locked as one (ChunkManager.IsUnbreakableAt); an unbreakable one has no such guard
         else if (definition.UpperHalf != null && (definition.Unbreakable ?? false)) field = "upperHalf";
         else if (definition.SideHalf != null && (definition.Unbreakable ?? false)) field = "sideHalf";
-        else if (definition.OnBreak == "prime_tnt") field = "onBreak \"prime_tnt\"";
+        else if (definition.Explosive != null) field = "explosive";
         if (field != null)
             throw new InvalidOperationException(
                 $"Block '{path}' sets unbreakable or siteLocked with {field}; that path would remove the block anyway.");
@@ -235,16 +235,6 @@ internal static class BlockFieldRules
             throw new InvalidOperationException(
                 $"Block '{path}' sets coversSky with {field}; only an opaque, plain full cell can shade the cells under it.");
     }
-
-    /// <summary>What mining the block does: roll its loot, or prime TNT.</summary>
-    internal static BlockBreakAction ParseOnBreak(BlockDefinition definition, string path) =>
-        definition.OnBreak switch
-        {
-            null or "drop" => BlockBreakAction.Drop,
-            "prime_tnt" => BlockBreakAction.PrimeTnt,
-            _ => throw new InvalidOperationException(
-                $"Block '{path}' has unknown onBreak '{definition.OnBreak}'; expected drop or prime_tnt."),
-        };
 
     /// <summary>
     /// Tree wood carries its thickness and parent direction in the state byte; its wood object

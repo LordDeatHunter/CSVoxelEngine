@@ -4,7 +4,7 @@ using VoxelEngine.Config;
 namespace VoxelEngine.Player;
 
 /// <summary>
-/// How worn armor changes a blow (GL-free). A mob's blow loses armor's points flat; a blow from the surroundings (a
+/// How worn armor changes a blow (GL-free). A mob's blow or a blast loses armor's points flat; a blow from the surroundings (a
 /// fall, a falling block, lava, a cactus) loses only a share of itself, <see cref="MaxShare"/> of it at most and rising with armor up to
 /// that at <see cref="PlayerConfig.ArmorShareFullAt"/>, so the world stays dangerous in any armor. Either way a blow never
 /// drops below its source's minimum (nor below itself: a 1-point hit stays 1). Drowning, suffocation, magic damage over time and the
@@ -22,7 +22,7 @@ public static class ArmorRules
     /// <summary>The least a blow from <paramref name="source"/> keeps through armor.</summary>
     public static int MinDamage(DamageSource source) => source switch
     {
-        DamageSource.Mob => PlayerConfig.ArmorMinDamageMob,
+        DamageSource.Mob or DamageSource.Explosion => PlayerConfig.ArmorMinDamageMob,
         DamageSource.Fall or DamageSource.FallingBlock => PlayerConfig.ArmorMinDamageFall,
         DamageSource.Lava => PlayerConfig.ArmorMinDamageLava,
         DamageSource.Cactus => PlayerConfig.ArmorMinDamageCactus,
@@ -30,7 +30,7 @@ public static class ArmorRules
     };
 
     /// <summary>The most of a blow from the surroundings armor can take off, as a share of the blow; 0 for a source armor
-    /// reduces flat (a mob's blow) or not at all.</summary>
+    /// reduces flat (a mob's blow, a blast) or not at all.</summary>
     public static float MaxShare(DamageSource source) => source switch
     {
         DamageSource.Fall or DamageSource.FallingBlock => PlayerConfig.ArmorMaxShareFall,

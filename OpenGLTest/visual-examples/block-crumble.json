@@ -1,6 +1,6 @@
 {
   // Blocks coming apart in chunky pieces (BlockCrumbles): each block of the row broken by hand and shot at rest and
-  // about 0.05, 0.2, 0.5 and 0.9 s into the break, then one dug out of a floor, then a TNT blast among walls. Run from
+  // about 0.05, 0.2, 0.5 and 0.9 s into the break, then one dug out of a floor, then a dynamite blast among walls. Run from
   // OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/block-crumble.json, and again with
   // VOXEL_RENDERER=vulkan. The swing after each break lets the button go, so the next one breaks at once.
   "testWorld": {
@@ -18,8 +18,7 @@
       {"shape": "box", "block": "stone", "min": [57, 62, -7], "max": [63, 63, -1]},
       {"shape": "box", "block": "oak_planks", "min": [77, 64, -12], "max": [83, 66, -12]},
       {"shape": "box", "block": "stone", "min": [77, 64, -11], "max": [77, 66, -7]},
-      {"shape": "box", "block": "glass", "min": [83, 64, -11], "max": [83, 66, -7]},
-      {"shape": "box", "block": "tnt", "min": [80, 64, -9], "max": [80, 64, -9]}
+      {"shape": "box", "block": "glass", "min": [83, 64, -11], "max": [83, 66, -7]}
     ]
   },
   "steps": [
@@ -149,16 +148,16 @@
     {"op": "teleport", "pos": [80.5, 69.5, 4.5], "yaw": -90, "pitch": -20},
     {"op": "wait", "seconds": 1.5},
     {"op": "teleport", "pos": [80.5, 69.5, 4.5], "yaw": -90, "pitch": -20},
-    {"op": "screenshot", "name": "tnt-rest", "hideHud": true},
-    {"op": "prime", "pos": [80, 64, -9]},
+    {"op": "screenshot", "name": "blast-rest", "hideHud": true},
+    {"op": "launch", "block": "item/dynamite", "pos": [80.5, 64.2, -8.5], "velocity": [0, 0, 0]},
     {"op": "wait", "seconds": 2.98},
     {"op": "wait", "seconds": 0.05},
-    {"op": "screenshot", "name": "tnt-0.05", "hideHud": true},
+    {"op": "screenshot", "name": "blast-0.05", "hideHud": true},
     {"op": "wait", "seconds": 0.15},
-    {"op": "screenshot", "name": "tnt-0.15", "hideHud": true},
+    {"op": "screenshot", "name": "blast-0.15", "hideHud": true},
     {"op": "wait", "seconds": 0.3},
-    {"op": "screenshot", "name": "tnt-0.3", "hideHud": true},
+    {"op": "screenshot", "name": "blast-0.3", "hideHud": true},
     {"op": "wait", "seconds": 0.4},
-    {"op": "screenshot", "name": "tnt-0.4", "hideHud": true}
+    {"op": "screenshot", "name": "blast-0.4", "hideHud": true}
   ]
 }

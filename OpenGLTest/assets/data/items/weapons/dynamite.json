@@ -1,0 +1,13 @@
+{
+  // Black powder rolled in paper. Throwing one lights it (explosive): it bounces, rolls and goes off "fuse" seconds after it
+  // left the hand; water puts it out and leaves it to pick up. "damage" is what the blast deals at its center, falling to
+  // nothing "radius" blocks out. Lit it is drawn as litTexture, whose spark glows by items_emissive/dynamite_lit.png.
+  // Final art (tools/generate-dynamite-art.py).
+  "name": "Dynamite",
+  "description": "Throwing a stick lights it, and it explodes three seconds later. Stand well back. Water puts it out.",
+  "lore": "Any blast sets off the sticks lying near it, so think twice about where you drop the spare ones.",
+  "texture": "assets/textures/items/weapons/dynamite.png",
+  "throwDamage": 0,
+  "throwSpeedScale": 0.5,
+  "explosive": { "radius": 4, "damage": 70, "fuse": 3, "litTexture": "assets/textures/items/weapons/dynamite_lit.png" }
+}

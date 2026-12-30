@@ -47,6 +47,7 @@ using VoxelEngine.Player.Ledge;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Dens;
+using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.Simulation.Weathering;
 using VoxelEngine.Simulation.Dungeons;
 using VoxelEngine.Simulation.Fishing;
@@ -148,6 +149,9 @@ public sealed class GameServerTests : IDisposable
         /// <summary>The newest <see cref="NetMessage.EntityList"/> received, decoded.</summary>
         public List<NetEntity>? Entities;
 
+        /// <summary>Every blast received, as the client reads them.</summary>
+        public readonly List<Blast> Blasts = [];
+
         /// <summary>Each listed player's movement flags from the newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
         public readonly Dictionary<string, NetPlayerFlags> ListedFlags = new();
 
@@ -236,6 +240,13 @@ public sealed class GameServerTests : IDisposable
                         var seq = reader.ReadInt();
                         foreach (var cell in ReadCells(reader))
                             Corrections.Add((seq, cell));
+                        break;
+                    }
+                    case NetMessage.Blasts:
+                    {
+                        List<Blast> felt = [];
+                        BlastCodec.Read(reader, felt);
+                        Blasts.AddRange(felt);
                         break;
                     }
                     case NetMessage.BlockChanges:
@@ -3952,33 +3963,40 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
-    public void TntOnePlayerPrimesDetonatesForEveryClient()
+    public void AStickOnePlayerThrowsBlowsForEveryClientAndHurtsWhoeverStandsNear()
     {
-        using var igniter = Connect("Igniter");
+        using var thrower = Connect("Thrower");
         using var watcher = Connect("Watcher");
-        var arena = PrepareArena(igniter.Server!.Value.Spawn);
-        var tnt = ContentRegistry.RequireBlock("tnt").Id;
-        SetCell(arena.Front, tnt);
-        GrantAsSurvival(igniter, ContentRegistry.RequireItem("firestarter").Id, 1);
-        // The spark always catches, so the test is not a dice roll
-        _world.UseRoll = static () => 0f;
+        var arena = PrepareArena(thrower.Server!.Value.Spawn);
+        var dynamite = ContentRegistry.RequireItem("dynamite").Id;
+        GrantAsSurvival(thrower, dynamite, 2);
+        SendState(watcher, arena.Eye + new Vector3(0f, 0f, 20f), NetPlayerFlags.None);
 
-        var seq = SendWorld(igniter, WorldIntent.Use(arena.Eye, arena.AimAtFront, arena.Front));
-        Assert.True(AwaitResult(igniter, seq));
-        Assert.Equal(0, CellAt(arena.Front).Id);
-        Assert.NotEmpty(_world.PrimedTnt);
+        Assert.True(AwaitResult(thrower, SendWorld(thrower, WorldIntent.Throw(arena.Eye, -Vector3.UnitY, 0.1f))));
+        Assert.Equal(1, PlayerOf(thrower).Inventory.CountFor(dynamite));
+        var stick = Assert.Single(_world.Explosions.Sticks);
 
-        // The fuse burns down on the server and the blast's cells reach the other client
-        var floor = arena.FloorAhead;
+        // Both hear of it burning, with whose it is, then of the blast and the hole it left
+        var inbox = InboxOf(watcher);
+        NetEntity? carried = null;
         var sw = Stopwatch.StartNew();
-        while (!InboxOf(watcher).Broadcast.Exists(c => c.X == (int)floor.X && c.Y == (int)floor.Y
-                   && c.Z == (int)floor.Z && c.Id == 0) && sw.Elapsed.TotalSeconds < 30)
-            Tick(0.1);
-        Assert.Contains(InboxOf(watcher).Broadcast, c => c.X == (int)arena.Front.X && c.Y == (int)arena.Front.Y
-            && c.Z == (int)arena.Front.Z && c.Id == 0);
-        Assert.Contains(InboxOf(watcher).Broadcast, c => c.X == (int)floor.X && c.Y == (int)floor.Y
-            && c.Z == (int)floor.Z && c.Id == 0);
-        Assert.Equal(0, CellAt(floor).Id);
+        while (inbox.Blasts.Count == 0 && sw.Elapsed.TotalSeconds < 30)
+        {
+            Tick(0.05);
+            if (inbox.Entities?.Find(e => e.Kind == NetEntityKind.LitStick) is { Kind: NetEntityKind.LitStick } found)
+                carried ??= found;
+        }
+        Assert.Equal((dynamite, PlayerOf(thrower).Id), (carried!.Value.ItemId, carried.Value.Ammo));
+        Assert.Equal(stick.Charge.Radius, Assert.Single(inbox.Blasts).Radius);
+        PumpFor(0.2);
+        DrainAll();
+        Assert.Single(InboxOf(thrower).Blasts);
+        Assert.Contains(inbox.Broadcast, c => c.Y < arena.Y && c.Id == 0);
+        Assert.Empty(_world.Explosions.Sticks);
+
+        // The thrower stood in it; the watcher was out of its reach
+        Assert.True(PlayerOf(thrower).Health < PlayerHealth.MaxHealth);
+        Assert.Equal(PlayerHealth.MaxHealth, PlayerOf(watcher).Health);
     }
 
     [Fact]
@@ -4016,8 +4034,7 @@ public sealed class GameServerTests : IDisposable
         using var igniter = Connect("Igniter");
         using var watcher = Connect("Watcher");
         var arena = PrepareArena(igniter.Server!.Value.Spawn);
-        var tnt = ContentRegistry.RequireBlock("tnt").Id;
-        SetCell(arena.Front, tnt);
+        SetCell(arena.Front, TestExplosives.Block);
         GrantAsSurvival(igniter, ContentRegistry.RequireItem("firestarter").Id, 1);
         var strike = ContentRegistry.RequireItem("firestarter").UseSfx!;
         DrainAll();
@@ -4031,8 +4048,8 @@ public sealed class GameServerTests : IDisposable
         PumpFor(0.2);
         DrainAll();
 
-        Assert.Equal(tnt, CellAt(arena.Front).Id);
-        Assert.Empty(_world.PrimedTnt);
+        Assert.Equal(TestExplosives.Block, CellAt(arena.Front).Id);
+        Assert.Empty(_world.Explosions.Primed);
         // The striker's own client already played the strike it predicted; the fizzle is news to it too
         Assert.Equal([SfxLibrary.IgniteFailGroup], InboxOf(igniter).Sounds.Select(s => s.Group));
         Assert.Equal(new[] { strike, SfxLibrary.IgniteFailGroup }.Order(),
@@ -4040,19 +4057,18 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
-    public void APrimedTntReachesTheClientsEntityList()
+    public void APrimedBlockReachesTheClientsEntityList()
     {
         using var igniter = Connect("Igniter");
         using var watcher = Connect("Watcher");
         var arena = PrepareArena(igniter.Server!.Value.Spawn);
-        var tnt = ContentRegistry.RequireBlock("tnt").Id;
-        SetCell(arena.Front, tnt);
+        SetCell(arena.Front, TestExplosives.Block);
         GrantAsSurvival(igniter, ContentRegistry.RequireItem("firestarter").Id, 1);
         _world.UseRoll = static () => 0f;
 
         var seq = SendWorld(igniter, WorldIntent.Use(arena.Eye, arena.AimAtFront, arena.Front));
         Assert.True(AwaitResult(igniter, seq));
-        var primed = Assert.Single(_world.PrimedTnt);
+        var primed = Assert.Single(_world.Explosions.Primed);
 
         // The next entity broadcast carries the cube to the client that did not light it, with the
         // block that primed and the fuse the server runs, in milliseconds
@@ -4064,14 +4080,14 @@ public sealed class GameServerTests : IDisposable
             _server.Pump(0.01);
             Thread.Sleep(5);
             DrainAll();
-            if (inbox.Entities?.Find(e => e.Kind == NetEntityKind.PrimedTnt) is { Kind: NetEntityKind.PrimedTnt } found)
+            if (inbox.Entities?.Find(e => e.Kind == NetEntityKind.PrimedBlock) is { Kind: NetEntityKind.PrimedBlock } found)
                 carried = found;
         }
 
         Assert.NotNull(carried);
         var entry = carried!.Value;
         Assert.Equal(primed.BlockId, entry.ItemId);
-        Assert.Equal(tnt, entry.ItemId);
+        Assert.Equal(TestExplosives.Block, entry.ItemId);
         Assert.Equal((int)MathF.Round(primed.FuseDuration * 1000f), entry.Ammo);
         Assert.InRange(entry.Health, 1, entry.Ammo);
         Assert.True(Vector3.Distance(primed.Position, entry.Position) < 1f,
@@ -4079,15 +4095,15 @@ public sealed class GameServerTests : IDisposable
 
         // Once the fuse has burnt out on the server, the broadcasts stop listing it
         sw.Restart();
-        while (_world.PrimedTnt.Count > 0 && sw.Elapsed.TotalSeconds < 30)
+        while (_world.Explosions.Primed.Count > 0 && sw.Elapsed.TotalSeconds < 30)
             Tick(0.1);
-        Assert.Empty(_world.PrimedTnt);
+        Assert.Empty(_world.Explosions.Primed);
         // Pump past any snapshot still in flight from before the blast
         sw.Restart();
         while (sw.Elapsed.TotalSeconds < 0.5)
             Tick(0.05);
         Assert.NotNull(inbox.Entities);
-        Assert.DoesNotContain(inbox.Entities!, e => e.Kind == NetEntityKind.PrimedTnt);
+        Assert.DoesNotContain(inbox.Entities!, e => e.Kind == NetEntityKind.PrimedBlock);
     }
 
     [Fact]

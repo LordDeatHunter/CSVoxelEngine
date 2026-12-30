@@ -142,9 +142,7 @@ public sealed class LanternTests : IDisposable
         Assert.True(World.TryPlaceSelectedBlockAt(_test.Player.Context, new Vector3(4, _test.Top, 4), Vector3.UnitY));
         var drops = new DropManager();
         drops.InstanceLoot = (id, cell) => World.Lanterns.DropRemoved(id, cell, drops);
-        var tnt = new TntManager();
-        tnt.Spawn(new Vector3(4, _test.Top + 1, 4), ContentRegistry.RequireBlock("tnt").Id, 0f);
-        tnt.Update(.0001f, _test.Manager, drops, new FluidManager(), new FallingBlockManager());
+        TestExplosives.Blast(new Vector3(4, _test.Top + 1, 4), _test.Manager, drops);
         World.Lanterns.Update(.1f, _test.Manager, drops);
         var drop = Assert.Single(drops.Drops, d => d.BlockId == Lantern);
         Assert.Equal(state.Remaining, LanternState.Of(drop.Instance)!.Remaining);

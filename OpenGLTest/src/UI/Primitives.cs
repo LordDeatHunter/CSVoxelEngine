@@ -142,7 +142,7 @@ public static class Primitives
 
     /// <summary>
     /// A block's baked model as a standalone mesh, centered on the origin, so drops,
-    /// primed TNT and inventory icons all show the same shape the world does. Faces are
+    /// primed blocks and inventory icons all show the same shape the world does. Faces are
     /// shaded as fully unoccluded (AO 3) — nothing stands beside a floating copy of a block.
     /// </summary>
     public static Mesh CreateBlockModel(GL gl, BakedModel model, float size = 1f) =>

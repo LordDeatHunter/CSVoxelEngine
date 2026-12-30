@@ -320,6 +320,7 @@ internal static class ItemLoader
                 ShotDamage: shotDamage,
                 ThrowSpeedScale: throwSpeedScale,
                 ThrowBolt: ThrowBoltParser.Parse(definition, path),
+                Explosive: ExplosiveParser.ParseItem(definition, path),
                 Emissive: emissive,
                 EmissiveMaskPath: emissiveMask,
                 FlightTrail: ParseFlightTrail(definition.FlightTrail, path),

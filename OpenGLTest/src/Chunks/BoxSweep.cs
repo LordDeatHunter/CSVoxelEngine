@@ -5,7 +5,7 @@ using VoxelEngine.Content.Shapes;
 namespace VoxelEngine.Chunks;
 
 /// <summary>
-/// The GL-free, state-free axis sweep every loose body shares: item drops, primed TNT, falling
+/// The GL-free, state-free axis sweep every loose body shares: item drops, primed blocks, falling
 /// blocks, thrown projectiles, goblins, slimes and mining debris. A box, given by its center and
 /// half extents, moves one axis at a time in <see cref="StepSize"/> steps and stops before the
 /// first step that would overlap a solid cell. Solid, not merely non-air

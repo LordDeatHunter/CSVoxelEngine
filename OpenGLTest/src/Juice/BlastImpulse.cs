@@ -1,15 +1,15 @@
 using System.Numerics;
-using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Explosives;
 
 namespace VoxelEngine.Juice;
 
 /// <summary>
-/// The shove a TNT blast gives a loose thing in range, GL-free: a velocity change in blocks per
+/// The shove a blast gives a loose thing in range, GL-free: a velocity change in blocks per
 /// second pointing away from the blast center (tipped up by <see cref="JuiceConfig.BlastPushUpBias"/>,
 /// so things are tossed rather than skated along the ground), strongest at the center, where it is
 /// <see cref="JuiceConfig.BlastPushMaxSpeed"/>, and falling linearly to zero at the radius.
-/// It never grows with distance and is zero outside the radius. <see cref="TntManager"/> applies it
-/// to the drops, falling blocks and other primed TNT, and <see cref="World"/> to the players and mobs.
+/// It never grows with distance and is zero outside the radius. <see cref="ExplosionManager"/> applies it
+/// to the drops, falling blocks and whatever else is burning, and <see cref="BlastHarm"/> to the players and mobs.
 /// </summary>
 public static class BlastImpulse
 {

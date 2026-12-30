@@ -13,6 +13,7 @@ using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Atmosphere;
 using VoxelEngine.Settings;
+using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.Weather;
@@ -169,8 +170,8 @@ internal sealed class FrameLighting
     private static readonly Vector3 MurkAmbientTintLinear = ColorSpace.SrgbToLinear(MurkAmbientTint);
 
     // Point-light hues (sRGB-authored, decoded once); SetLighting scales them as linear intensities
-    private static readonly Vector3 TntLightColor = ColorSpace.SrgbToLinear(new Vector3(1f, 0.45f, 0.15f));
-    private static readonly Vector3 TntFlashColor = ColorSpace.SrgbToLinear(new Vector3(1f, 0.9f, 0.8f));
+    private static readonly Vector3 FuseLightColor = ColorSpace.SrgbToLinear(new Vector3(1f, 0.45f, 0.15f));
+    private static readonly Vector3 FuseFlashColor = ColorSpace.SrgbToLinear(new Vector3(1f, 0.9f, 0.8f));
     internal static readonly Vector3 CampfireLightColor = ColorSpace.SrgbToLinear(new Vector3(1f, 0.5f, 0.15f));
     private double _prevTime;
     private float _underwaterT;
@@ -204,7 +205,7 @@ internal sealed class FrameLighting
     private readonly Vector3[] _pointPos = new Vector3[LightingConfig.MaxPointLights];
     private readonly Vector3[] _pointColors = new Vector3[LightingConfig.MaxPointLights];
     private int _pointCount;
-    /// <summary>Index of the first fire point light; the TNT strobes fill the slots before it.</summary>
+    /// <summary>Index of the first fire point light; the explosive strobes fill the slots before it.</summary>
     private int _fireLightStart;
     // The lights above that may light something the current view draws (CullPointLights): what the world shaders get
     private readonly Vector3[] _viewPointPos = new Vector3[LightingConfig.MaxPointLights];
@@ -320,6 +321,16 @@ internal sealed class FrameLighting
             out _viewFireLightStart);
     }
 
+    // One burning fuse's point light, whitening with its flash; nothing once the lights are full. Linear intensities: the
+    // hues are the old sRGB ones decoded
+    private void AddFuseLight(Vector3 position, float strength, float flash)
+    {
+        if (_pointCount >= LightingConfig.MaxPointLights) return;
+        _pointPos[_pointCount] = position;
+        _pointColors[_pointCount] = FuseLightColor * strength + FuseFlashColor * (flash * 3f);
+        _pointCount++;
+    }
+
     /// <summary>
     /// Advances the day/night cycle and pushes the resulting sun, sky and point-light
     /// state into the per-frame fields. Called once per frame before <see cref="RenderManager.BeginFrame"/>,
@@ -334,7 +345,7 @@ internal sealed class FrameLighting
     /// weather (<c>World.WeatherNow</c>; clear when null), which the open air around the eye eases toward
     /// (<see cref="EyeAtmosphere"/>).
     /// </summary>
-    internal void SetLighting(double time, Camera? camera, IReadOnlyList<PrimedTnt>? primed, bool underwater, ushort eyeFluid,
+    internal void SetLighting(double time, Camera? camera, ExplosionManager? explosions, bool underwater, ushort eyeFluid,
         IReadOnlyList<FireLight>? campfires = null, CaveBiome eyeCaveBiome = CaveBiome.Plain, byte eyeCaveGlow = 0,
         Biome eyeSurfaceBiome = Biome.Forest, WeatherState? weather = null)
     {
@@ -494,19 +505,16 @@ internal sealed class FrameLighting
         // Fog melts the far terrain (and the LOD edge) into the sky, day and night
         _fogColor = _skyColor;
 
-        // Primed TNT strobes feed the dynamic point lights; lamp glow is baked voxel light
+        // Whatever burns a fuse feeds the dynamic point lights; lamp glow is baked voxel light
         _pointCount = 0;
-        if (primed != null)
+        if (explosions != null)
         {
-            foreach (var tnt in primed)
-            {
-                if (_pointCount >= LightingConfig.MaxPointLights) break;
-                _pointPos[_pointCount] = tnt.Position;
-                var flash = tnt.WhiteFlash;
-                // Linear intensities: the hues are the old sRGB ones decoded, the gains retuned
-                _pointColors[_pointCount] = TntLightColor * 1.4f + TntFlashColor * (flash * 3f);
-                _pointCount++;
-            }
+            foreach (var block in explosions.Primed)
+                AddFuseLight(block.Position, 1.4f, block.WhiteFlash);
+            // A spark flickers twice as fast as a fire, each on its own phase
+            for (var i = 0; i < explosions.Sticks.Count; i++)
+                AddFuseLight(explosions.Sticks[i].Spark, ExplosionConfig.StickLight * LightFlicker.Campfire(_time * 2f, i * 1.7f),
+                    explosions.Sticks[i].WhiteFlash * 0.5f);
         }
         // Lit campfires each add a warm flickering point light above the pile, each on its own
         // phase hashed from its cell so neighboring fires do not pulse in unison

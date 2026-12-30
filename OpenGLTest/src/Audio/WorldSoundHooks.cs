@@ -3,6 +3,7 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Bells;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Doors;
+using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.Simulation.Smithing;
 
 namespace VoxelEngine.Audio;
@@ -17,7 +18,7 @@ namespace VoxelEngine.Audio;
 internal static class WorldSoundHooks
 {
     internal static void Wire(WorldSounds sounds, bool serverMode, bool clientMode, ChestLids lids, DoorSwings doors,
-        BellSwings bells, TntManager tnt, SlimeManager? slimes, WildlifeManager? wildlife, QuernManager querns, BellowsSquash bellows)
+        BellSwings bells, ExplosionManager explosions, SlimeManager? slimes, WildlifeManager? wildlife, QuernManager querns, BellowsSquash bellows)
     {
         if (!serverMode)
         {
@@ -34,7 +35,8 @@ internal static class WorldSoundHooks
         }
 
         if (clientMode) return;
-        tnt.Lit = at => sounds.PlayAt(SfxLibrary.FuseGroup, at);
+        explosions.Lit = (at, by) => sounds.PlayAt(SfxLibrary.FuseGroup, at, by);
+        explosions.Doused = at => sounds.PlayAt(SfxLibrary.IgniteFailGroup, at);
         querns.PlaySound = (group, at) => sounds.PlayAt(group, at);
         if (slimes != null) slimes.PlaySound = (group, at) => sounds.PlayAt(group, at);
         if (wildlife != null) wildlife.PlaySound = (group, at) => sounds.PlayAt(group, at);
