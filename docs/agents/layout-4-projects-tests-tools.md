@@ -229,7 +229,7 @@ tools/                                # asset generators: models, animation clip
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
   generate-lava-bubble-texture.py     # the skin of the lava's bubbles (particles/lava_bubble.png): variants by shade, alpha the tear rank
   generate-electric-models.py         # their block models: connector, pole, dynamo, motor, furnace, batteries, lamps; USER_TODO.md
-  generate-railway-art.py             # the railway's placeholder art: track and cart skins, item sprites, drive and buffer
+  generate-railway-art.py             # the railway's placeholder art: track and cart skins, drive and buffer
                                       #   tiles, the track piece and minecart bbmodels (see USER_TODO.md)
   generate-pyramid-map-icon.py        # the pyramid's map mark icon (ui/map/pyramid.png); USER_TODO.md
   generate-swarm-art.py               # the locust and scarab .bbmodels of the called swarms and the plague bow's sprite; USER_TODO.md

@@ -74,7 +74,7 @@
 - [ ] **Javelin model** — `models/item/javelin.bbmodel` (the first 3D item, built in Blockbench over MCP: nine cubes, a generated 32x32 skin embedded). Reshape the blocky stone head and repaint the skin; keep it upright (tip +Y), centered on the origin, cubes unrotated.
 - [ ] **Leaf fringe tiles** — `blocks/<species>_leaves_fringe_textureless.png` (oak, spruce, baobab, stone pine, mahogany) and `blocks/trees/sky_oak_leaves_fringe.png` are cut from the leaf tiles (the leaf texels kept inside ~26 seeded jagged clumps). Draw real sparse leaf-clump tiles (32x32, seamless, roughly a third covered, the tinted ones gray at a mean near 98).
 - [ ] **Hanging grass** — `blocks/soil/grass_side_long_textureless.png` (the bottom middle tile of your `grass_top_textureless.png` sheet with six more rows of turf and its blades shifted sideways) and `blocks/soil/sky_grass_side_long_textureless.png` (its palette swap). Draw a real one if you like (32x32, gray at a mean near 98, cutout, only the top 18 rows used, seamless sideways).
-- [ ] **Railway** — `tools/generate-railway-art.py` draws the track piece's skins `textures/railway/track_new.png` and `track_old.png` (iron rails on oak sleepers; rusty rails on gray wood), the minecart's 128x128 skin `textures/railway/minecart.png`, the item sprites `items/tools/rail.png`, `items/tools/minecart.png` and `items/tools/chest_minecart.png`, the tiles `blocks/machines/track_drive_side.png`/`_top.png` and `blocks/machines/buffer_stop_side.png`/`_top.png`, and writes the models `models/railway/track_piece.bbmodel` (one half-block piece: a sleeper and two rail bars, stretched along the curve; group `Piece`) and `models/railway/minecart.bbmodel` (groups `Body`, `Wheels`, `Chest`). Draw real ones (32x32 tiles and sprites in the iron plates' palette, small fixed palettes) and remodel the cart in Blockbench; keep the group names, the piece centered on the origin along +X.
+- [ ] **Railway** — `tools/generate-railway-art.py` draws the track piece's skins `textures/railway/track_new.png` and `track_old.png` (iron rails on oak sleepers; rusty rails on gray wood), the minecart's 128x128 skin `textures/railway/minecart.png`, the tiles `blocks/machines/track_drive_side.png`/`_top.png` and `blocks/machines/buffer_stop_side.png`/`_top.png`, and writes the models `models/railway/track_piece.bbmodel` (one half-block piece: a sleeper and two rail bars, stretched along the curve; group `Piece`) and `models/railway/minecart.bbmodel` (groups `Body`, `Wheels`, `Chest`). Draw real ones (32x32 tiles in the iron plates' palette, small fixed palettes) and remodel the cart in Blockbench; keep the group names, the piece centered on the origin along +X.
 - [ ] **Sawdust** — `items/materials/sawdust.png` is a generated placeholder (four colors).
 - [ ] **Armor models** — Review the individual wearable models and skeleton outfits in `assets/models/armor/`.
 
@@ -199,11 +199,8 @@ transparency around the shape.
 - [ ] **Bucket liquid colors** — your three `bucket_fluid` sprites are recolored at load. The four shades of each liquid are
   numbers, not art: `ramp` in `data/molten/*.json` (the metals, glass, latex) and in `lava_bucket.json` and
   `oil_bucket.json`. The metals' are first guesses: tune to taste.
-- [ ] **Magnifying glass** — `items/tools/magnifying_glass.png` (32x32: a copper rim around teal glass on a wooden handle pointing
-  down and left). Redraw.
-- [ ] **Papyrus and waystone scroll** — `blocks/plants/papyrus_plant.png` and `blocks/plants/papyrus_plant_picked.png` (cutout cross tiles,
-  rooted at the bottom edge: the grown stand and its cut stubs), `items/materials/papyrus.png`, `items/materials/papyrus_paper.png` and
-  `items/tools/waystone_scroll.png` (that paper rolled up, a waystone's cyan rune on its band), all 32x32. Redraw them.
+- [ ] **Papyrus** — `blocks/plants/papyrus_plant.png` and `blocks/plants/papyrus_plant_picked.png` (cutout cross tiles,
+  rooted at the bottom edge: the grown stand and its cut stubs), `items/materials/papyrus.png` and `items/materials/papyrus_paper.png`, all 32x32. Redraw them.
 - [ ] **Windwalker's Pendant** — `items/accessories/windwalkers_pendant.png` (the sky citadel's relic, 32x32, 8 colors: a crystal
   teardrop in a silver cap on a chain), made by `tools/generate-citadel-relic-sprite.py`. Redraw.
 - [ ] **Saint's Knucklebone** — `items/accessories/saints_knucklebone.png` (the catacombs' relic, 32x32, 10 colors: a gold-bound

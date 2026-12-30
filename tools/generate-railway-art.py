@@ -1,9 +1,9 @@
 """Generates the railway's placeholder art: the track piece and minecart models (Blockbench .bbmodel, built from boxes)
-with their skins, the rail, minecart and chest minecart item sprites, and the drive and buffer stop block tiles.
+with their skins, and the drive and buffer stop block tiles.
 
 Every texture keeps to small fixed palettes with separated ramps (the iron ramp of the metal plate sprites, the oak
 planks' wood ramp, a rust ramp and a weathered wood ramp for the old track), no blends and no single white pixels, at
-native resolution: block tiles 32x32, item sprites 32x32, skins at two texels per model pixel (32 per block).
+native resolution: block tiles 32x32, skins at two texels per model pixel (32 per block).
 
 Run from the repo root: python tools/generate-railway-art.py
 """
@@ -206,41 +206,6 @@ def minecart():
     return [("Body", body), ("Wheels", wheels), ("Chest", chest)]
 
 
-# --- Item sprites (32x32) ---
-
-def rail_sprite():
-    """Two short rails on three sleepers, seen from above at an angle."""
-    img = Image.new("RGBA", (32, 32), CLEAR)
-    for i, y in enumerate((7, 15, 23)):
-        planks(img, 4, y, 24, 4, OAK, 20 + i, along_x=True)
-    for x in (9, 20):
-        fill(img, x, 3, x + 3, 29, IRON[3])
-        fill(img, x, 3, x + 1, 29, IRON[5])
-        fill(img, x + 2, 3, x + 3, 29, IRON[1])
-        img.putpixel((x + 1, 3), IRON[6])
-    return img
-
-
-def cart_sprite(with_chest):
-    img = Image.new("RGBA", (32, 32), CLEAR)
-    top = 10 if not with_chest else 13
-    if with_chest:
-        planks(img, 9, 5, 14, 9, OAK, 31, along_x=True)
-        fill(img, 9, 8, 23, 9, IRON[2])
-        fill(img, 15, 9, 17, 11, IRON[5])
-    fill(img, 4, top, 28, top + 13, IRON[2])
-    fill(img, 5, top + 1, 27, top + 12, IRON[3])
-    fill(img, 5, top + 1, 27, top + 2, IRON[5])
-    fill(img, 4, top, 28, top + 1, IRON[1])
-    for x in range(7, 26, 6):
-        img.putpixel((x, top + 4), IRON[5])
-        img.putpixel((x, top + 5), IRON[1])
-    for x in (8, 21):
-        fill(img, x, top + 12, x + 4, top + 16, IRON[1])
-        fill(img, x + 1, top + 13, x + 3, top + 15, IRON[4])
-    return img
-
-
 # --- Block tiles (32x32) ---
 
 def drive_tiles():
@@ -292,9 +257,6 @@ def main():
     skin = cart_skin()
     save(skin, "textures", "railway", "minecart.png")
     save_json(bbmodel("minecart", minecart(), (64, 64), skin), "models", "railway", "minecart.bbmodel")
-    save(rail_sprite(), "textures", "items", "rail.png")
-    save(cart_sprite(False), "textures", "items", "minecart.png")
-    save(cart_sprite(True), "textures", "items", "chest_minecart.png")
     side, top = drive_tiles()
     save(side, "textures", "blocks", "track_drive_side.png")
     save(top, "textures", "blocks", "track_drive_top.png")
