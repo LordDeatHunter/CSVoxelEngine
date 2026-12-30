@@ -45,6 +45,7 @@ Also done: the great ranges, twice as high and through the clouds, and the mount
 "Trailed ranges", invariant 27).
 Also done: the cliff prows, turf-topped rock shelves reaching 42-76 blocks out of a wall over a hollow (`WorldGen/Prows/`,
 documented under "Cliff prows" in `docs/agents/biomes.md`, §11).
+Also done: the wild wheat fields ("Wheat fields" in `docs/agents/biomes.md`, noise offsets 811-813, salt `WHET`).
 Last updated 2026-12-30.
 
 ## In progress
@@ -57,18 +58,11 @@ Nothing.
 
 All four are Dynamic only and pure functions of position and seed, and must show in the far LOD and on the map.
 
-- [ ] **`TF-1` Wheat fields** - P2, S-M. Broad, near-solid golden fields of wild wheat on flat open grassland, tens of blocks
-  across and reaching to the foot of the hills. Mostly wheat, broken by patches of a second, deeper yellow plant and by green
-  tall grass, with ragged edges that thin out into the grass. Today's `wild_wheat` only grows in small clumps on the steppe;
-  those stay. Settle first: whether a whole field of wheat this easy to gather makes farming pointless (a low drop chance is
-  one answer), and how a field reads in the far LOD, where single plants are not drawn.
-  **Hook:** a field mask beside `WildCropGenerator` (biome and flatness gates, the `wild_wheat` block), before the flowers and
-  foliage.
 - [ ] **`TF-2` Giant leaning rocks** - P2, M. Huge single chunks of bare gray rock standing alone on flat plains, seen from far
   away: a wedge like a shark fin, its back a long, even ramp from the ground up to a sharp tip, its front steep and
   overhanging its own foot. Faces stepped in tall vertical columns, with patches of cobble. One large rock, often with a
   smaller one near it leaning the same way. Far bigger than the big boulders and hill outcrops, and unlike the monoliths
-  (upright, bedded towers) and spires (grassy horns) in outline. Goes well with `TF-1`: a field should run right up to one.
+  (upright, bedded towers) and spires (grassy horns) in outline. Goes well with the wheat fields, which run right up to one by themselves.
   **Hook:** a site grid like `MonolithSites` and a wedge `ISolidShape` in `WorldGen/Shapes/`, or a new monolith kind if the
   site rules fit.
 - [ ] **`TF-4` Mountain passages** - P2, L. Wide open passages straight through a mountain, daylight at both ends: usually where
@@ -801,6 +795,7 @@ block (`assets/data/blocks/soil/permafrost.json`, `hit_rock`, hand-diggable, dro
   ground); palm = desert oases only.
 * Flowers: open Forest or Steppe (`FlowerGenerator.IsOpenMeadow`, `ForestOpenness >= MeadowMinOpenness`).
 * Grass tufts: Forest, Steppe, Savanna (`FoliageGenerator.TryGetGrassTuft`), density by wetness.
+* Wheat fields (Dynamic): flat open Steppe and Forest (`WheatFields`, the column's own biome read again in the stamp).
 * Dead shrubs: sparse patches on desert sand and on Frozen permafrost (`FoliageGenerator.TryGetDeadShrub`;
   `Stamp` pairs each ground with its biome, sand only in a Desert column and permafrost only in a Frozen
   one). A tundra shrub replaces the snow cell the snow pass laid over permafrost (see §11).

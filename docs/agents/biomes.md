@@ -1733,6 +1733,22 @@ reseed; a later clumped plant needs only its own spec and gate. Its seeds farm i
 shared `WorldFeatureConfig.WildCrop*` shape, its own salt) gated by the undithered biome at the clump's center, stamped
 right after the cotton on dry grass with air above, off beaches and water columns. Breaking one drops the plant
 (`wheat`, `barley`) that crafts into its seeds (see "**Farming**" in `content-blocks-items.md`); `WildCropTests`.
+**Wheat fields** (`WorldGen/Features/WheatFields.cs`, `WheatFieldSite.cs`, tuning `WheatFieldConfig`, switch `WheatFields`,
+Dynamic only): broad, near-solid golden fields on flat open grassland. **Sites**: at most one per `CellBlocks` (384) cell
+(salt `WHET`, `Chance`), at the first of `SpotTries` rolled spots, off the spawn clearing, where the center and at least
+`MinOpenShare` of `SamplePoints` points spread over the disc (`MinRadius..MaxRadius`, 52-108) are steppe, or forest with
+`ForestOpenness` over `MinForestOpenness`, dry, and within `MaxSampleRise` of the center's height (`LandHeightAt`, so a verdict
+reads no carving or rock form, and never a tree). **Outline**: that disc pulled inward by a noise (offset 811), its last
+`FrayBlocks` thinning out into the grass. **Columns** (`Stamp`, `Stage.WheatFields`, right after the wild crops, whose clumps
+stay, and before the flowers and foliage, which fill the gaps): grass with air above in the steppe or forest, off beaches,
+water and `FeatureExclusion`, whose ground steps at most `MaxStep` within `SlopeReach` blocks (one more halves the share), so a
+field stops at the foot of a hill and grows round boulders, ruins and rocks. Mostly `field_wheat`, with patches of `goldenrod`
+(812) and of `tall_grass` (813). A field keeps only `TreeKeep` of its trees (`WheatFields.ClearsTree` in
+`TreeGenerator.TryGetSite`). **Balance**: `field_wheat` drops one wheat in fifty plants (`loot/field_wheat`), to a hand and a scythe
+alike, so a cleared field of 2,000-5,000 wheat gives about 40-100, while a `wild_wheat` clump always drops. **From afar** both
+plants carry `farTop` (see `content-blocks-items.md`), so the far LOD and the map show the field, and `DistantTerrainFill`
+stamps it for the outermost ring. **Frequency** (a 12,288-block square round the origin): 52 fields on seed 1337, 51 on seed
+424242. `visual-examples/wheat-fields.json`; `WheatFieldTests`.
 How a tree is grown, stamped, felled and decays is in `### Trees`. Mob spawning (`MobSpawner`,
 shared by slimes and goblins) takes a column whose biome spawns mobs (`MobSpawner.SpawnsMobs`:
 every land biome, so only the ocean spawns nothing; a supplied column's stored biome, a generated column's undithered

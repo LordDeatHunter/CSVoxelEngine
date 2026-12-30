@@ -1,7 +1,8 @@
 {
   // The cliff prows (docs/agents/biomes.md "Cliff prows"): three sites on the default seed, a prow off a snowy range at
   // (-596, -926), one over the sea at (1878, -1374) and a forest range's over a river at (-182, -1138), each from the
-  // side, from under it and along its top, the last two from far off too (the far LOD), then the map. Dynamic. Run from OpenGLTest/ with
+  // side, from under it and along its top, the last two from far off too (the far LOD), then the map. Dynamic.
+  // Run from OpenGLTest/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cliff-prows.json
   "steps": [
     {"op": "fly"},
@@ -24,11 +25,6 @@
     {"op": "teleport", "pos": [-606.0, 146.3, -952.0], "yaw": 84, "pitch": -10},
     {"op": "wait", "seconds": 0.5},
     {"op": "screenshot", "name": "s1_top", "hideHud": true},
-    {"op": "teleport", "pos": [1743.5, 45.0, -911.5], "yaw": -76, "pitch": -1},
-    {"op": "wait", "seconds": 60},
-    {"op": "teleport", "pos": [1743.5, 45.0, -911.5], "yaw": -76, "pitch": -1},
-    {"op": "wait", "seconds": 0.5},
-    {"op": "screenshot", "name": "s2_far", "hideHud": true},
     {"op": "teleport", "pos": [1772.1, 57.5, -1402.4], "yaw": 28, "pitch": -11},
     {"op": "wait", "seconds": 26},
     {"op": "teleport", "pos": [1772.1, 57.5, -1402.4], "yaw": 28, "pitch": -11},
@@ -44,11 +40,11 @@
     {"op": "teleport", "pos": [1888.9, 82.0, -1399.1], "yaw": 129, "pitch": -15},
     {"op": "wait", "seconds": 0.5},
     {"op": "screenshot", "name": "s2_top", "hideHud": true},
-    {"op": "teleport", "pos": [-479.5, 170.0, -841.5], "yaw": -45, "pitch": -9},
+    {"op": "teleport", "pos": [1934.5, 45.0, -964.5], "yaw": -102, "pitch": -1},
     {"op": "wait", "seconds": 60},
-    {"op": "teleport", "pos": [-479.5, 170.0, -841.5], "yaw": -45, "pitch": -9},
+    {"op": "teleport", "pos": [1934.5, 45.0, -964.5], "yaw": -102, "pitch": -1},
     {"op": "wait", "seconds": 0.5},
-    {"op": "screenshot", "name": "s3_far", "hideHud": true},
+    {"op": "screenshot", "name": "s2_far", "hideHud": true},
     {"op": "teleport", "pos": [-272.5, 104.8, -1181.9], "yaw": 35, "pitch": -12},
     {"op": "wait", "seconds": 26},
     {"op": "teleport", "pos": [-272.5, 104.8, -1181.9], "yaw": 35, "pitch": -12},
@@ -64,6 +60,11 @@
     {"op": "teleport", "pos": [-170.8, 118.8, -1163.3], "yaw": 127, "pitch": -13},
     {"op": "wait", "seconds": 0.5},
     {"op": "screenshot", "name": "s3_top", "hideHud": true},
+    {"op": "teleport", "pos": [-474.5, 165.0, -1384.5], "yaw": 43.5, "pitch": -12},
+    {"op": "wait", "seconds": 60},
+    {"op": "teleport", "pos": [-474.5, 165.0, -1384.5], "yaw": 43.5, "pitch": -12},
+    {"op": "wait", "seconds": 0.5},
+    {"op": "screenshot", "name": "s3_far", "hideHud": true},
     {"op": "map", "action": "open"},
     {"op": "wait", "seconds": 3},
     {"op": "map", "action": "zoom", "factor": 2},

@@ -1715,6 +1715,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   rare lowland tablelands (treads and smoothstep risers, badlands in the desert)
         CottonGenerator.cs     # wild cotton clumps in the savanna (PlantClumps + a climate gate)
         WildCropGenerator.cs   # Dynamic wild wheat (steppe) and wild barley (forest) clumps, one PlantClumpSpec per crop
+        WheatFields.cs         # Dynamic wild wheat fields: site verdicts, ragged outline, goldenrod and grass patches, the stamp
+        WheatFieldSite.cs      # one accepted field: its center and nominal radius
         DesertWellGenerator.cs # the desert's ring-and-roof well, dug into sand over sandstone
         FallenLogGenerator.cs  # a rare 3-5 cell hollow log of the biome's tree species lying on the floor
         FlowerGenerator.cs     # meadow flowers on warm, open grass

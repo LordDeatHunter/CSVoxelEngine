@@ -336,6 +336,9 @@ public static class TreeGenerator
         // ... nor in the crown of a sleeping forest ent, which stands there as a tree of its own (Dynamic)
         if (Ents.EntSites.IsNear(x, z))
             return false;
+        // A wild wheat field is open land with hardly a tree in it (Dynamic)
+        if (WheatFields.ClearsTree(x, z, own / density))
+            return false;
 
         if (!WinsSpacing(x, z, own, rules.Spacing))
             return false;

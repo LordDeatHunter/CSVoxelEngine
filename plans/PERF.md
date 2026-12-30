@@ -152,6 +152,14 @@ Traps:
 
 ### Measured baselines
 
+#### 2026-12-30 Wheat fields (branch wheat-fields, a busy shared desktop, rough)
+
+A field adds nothing to a column's `Compute`; it is a stamp. Headless, seeds 1337 and 424242, a throwaway timing test:
+`WheatFields.Stamp` costs 0.12-0.4 ms a chunk column inside a field, a chunk without one a cached cell lookup, and a cell's
+verdict about 5 ms cold, once per 384-block cell. Standing in the field at (275, 9, -3052), 1080p, one run each with the
+fields on and off (`VOXEL_WORLDGEN_OFF=wheatfields`), the world still streaming in: GPU frame about 15.4 ms against 14.2 ms.
+The difference is small because the same ground grows nearly as much meadow grass without a field.
+
 #### 2026-12-28 The jungle's river country (branch jungle-surface, a busy shared desktop, rough)
 
 Seed 1337, Dynamic, Release, headless, process CPU time, one build with the feature on and off (`VOXEL_WORLDGEN_OFF=RiverCountry`), two

@@ -1056,6 +1056,10 @@ public sealed record BlockType
     /// be taken over; see <see cref="IsReplaceableByPlacement"/>.</summary>
     public bool ReplaceableByPlacement { get; init; }
 
+    /// <summary>The atlas tile this plant covers its ground with in the far LOD and on the map
+    /// (<see cref="Content.Definitions.BlockDefinition.FarTop"/>), or null; settled with the models.</summary>
+    public ushort? FarTop { get; internal set; }
+
     /// <summary>Whether the block is gravity-affected: it topples into a falling entity when
     /// the cell below it stops being solid, and a placed one falls immediately.</summary>
     public bool Falls { get; init; }

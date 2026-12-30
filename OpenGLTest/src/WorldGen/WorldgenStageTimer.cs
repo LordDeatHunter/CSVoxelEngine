@@ -156,6 +156,8 @@ internal sealed class WorldgenStageTimer
         Cotton,
         /// <summary>WildCropGenerator.Stamp.</summary>
         WildCrops,
+        /// <summary>WheatFields.Stamp, the wild wheat fields (Dynamic only).</summary>
+        WheatFields,
         /// <summary>DesertFloraGenerator.Stamp.</summary>
         DesertFlora,
         /// <summary>BeachProps.Stamp, the wide beaches' shells, driftwood and grass (Dynamic only).</summary>

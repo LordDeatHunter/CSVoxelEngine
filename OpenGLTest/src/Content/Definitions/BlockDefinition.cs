@@ -559,6 +559,13 @@ public sealed class BlockDefinition
     /// </summary>
     public bool? ReplaceableByPlacement { get; set; }
 
+    /// <summary>
+    /// The full tile a dense plant shows from far off, as seen from above: in the far LOD and on the map it covers the
+    /// ground it stands on, the way snow does, with this tile on top (a wheat field stays golden). Only on a block that is
+    /// neither solid nor a fluid; omitted, such a block is not drawn there at all.
+    /// </summary>
+    public string? FarTop { get; set; }
+
     /// <summary>Marks the block as gravity-affected (sand, gravel): it topples into a falling
     /// entity when the cell below it stops being solid. Never combines with
     /// <see cref="Fluid"/> or <see cref="NeedsSupport"/>.</summary>
