@@ -149,6 +149,12 @@ public static class AudioConfig
     public const float VoiceCrowdDamping = 0.8f;
     public const float VoiceCrowdMax = 3f;
     public const float VoiceCrowdForgetSeconds = 0.35f;
+
+    // --- A flyer's wings (WingBeats): the pitch of a dash is reached at this many times its cruise speed. The player riding
+    // one hears it this much softer, and only this share of the change in pitch ---
+    public const float WingDashSpeedFactor = 1.7f;
+    public const float WingRiddenVolume = 0.35f;
+    public const float WingRiddenPitchShare = 0.4f;
     // Whether 3D audio (OpenAL Soft's HRTF: in front, behind, above, below over headphones) is on by
     // default; the Audio settings tab toggles it live
     public const bool Hrtf = true;

@@ -4,8 +4,9 @@
   "lore": "Smoke makes them drowsy: with a campfire burning under it, a nest can be taken down in peace.",
   "hitSfx": "wasp_hit",
   "deathSfx": "wasp_death",
-  // The buzz of its wings is held by WaspBuzz, which knows its anger and its speed
   "voice": {
+    // About its nest, and harsher after somebody: heard well before it stings
+    "wings": { "sfx": "wasp_buzz", "chaseSfx": "wasp_buzz_angry", "range": 36, "volume": 0.9, "chaseVolume": 1, "pitch": [0.94, 1.3] },
     "clips": { "sting": { "sfx": "wasp_sting", "event": "impact", "at": -0.05 } }
   },
   // The guard of a paper nest (GiantWasp, WaspConfig, WaspNests): it minds nobody until it or its nest is hurt, then circles

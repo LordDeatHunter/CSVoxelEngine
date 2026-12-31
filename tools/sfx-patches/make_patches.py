@@ -3998,14 +3998,14 @@ def hum_of_wings(layers, seed):
     return p
 
 
-@group("wasp_buzz", 1, -24)
+@group("wasp_buzz", 1, -22)
 def _(i, k):
     # About its nest: a deep, lazy drone that swells and sinks as it turns
     return hum_of_wings([wings("fore", 148, 0, 0.06, 2600, pan=-0.15), wings("hind", 151, -4, 0.07, 2000, pan=0.15),
                          L("air", noise("pink"), None, -9, [bp(1100, 0.7), flutter(70, 8), flutter(2.4, 3)])], 2201)
 
 
-@group("wasp_buzz_angry", 1, -21)
+@group("wasp_buzz_angry", 1, -19)
 def _(i, k):
     # After somebody: faster, harsher, and it surges
     return hum_of_wings([{**layer, "fx": layer["fx"] + [flutter(5, 4)]} for layer in (
@@ -4042,6 +4042,16 @@ def _(i, k):
                       L("crack", parts("burst", env([(0, 900), (180, 0)]), (900, 5200), (1, 11), q=2), env([(0, 1), (210, 0)]), 3), recorded("wet", f"squish_{6 + i}", 8, -1, 2, 380, [hp(220), lp(5000)], 0, 1),
                       thud(230, 80, -3, "drop", drop), L("limbs", parts("burst", env([(0, 300), (160, 0)]), (900, 4200), (1, 8), q=2), env([(0, 1), (190, 0)]), -2, start=drop)],
                  seed=2216 + i, master=[shaper(3), hp(100), rev(0.18, 0.08, 300)])
+
+
+@group("dragonfly_wings", 1, -23)
+def _(i, k):
+    # Four wings of dry film as long as an arm: separate beats, some thirty a second, each a papery slap of air, the hind pair
+    # a little out of step with the fore. Nothing in it holds a note, which is what keeps it from being the wasp
+    beat = lambda id, hz, color, fx, gain, pan: L(id, noise(color), {"lfo": {"hz": hz, "depth": 0.5, "shape": "saw"}, "base": 0.5}, gain, fx, pan=pan)
+    return machine([beat("fore", 30, "pink", [bp(620, 0.6), lp(3400), flutter(9, 4)], 0, -0.2), beat("hind", 27.5, "pink", [bp(460, 0.6), lp(2800), flutter(7, 4)], -3, 0.2),
+                    beat("film", 30, "white", [bp(2300, 0.7), lp(4200), flutter(14, 7)], -15, 0),
+                    L("rustle", parts("burst", 60, (900, 3200), (2, 8), q=0.9, reg=0.6, jitter=9), None, -12, [hp(300), lp(3800)])], 5321, 5200)
 
 
 # ---------------------------------------------------------------- the attacks of the common mobs, by family

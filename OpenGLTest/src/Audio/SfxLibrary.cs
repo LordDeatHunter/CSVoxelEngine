@@ -303,11 +303,6 @@ public static class SfxLibrary
     /// about.</summary>
     public const string LocustBuzzGroup = "locust_buzz";
 
-    /// <summary>The loops of a giant wasp's wings (<see cref="Entities.Wildlife.WaspBuzz"/>): about its nest, and after
-    /// somebody.</summary>
-    public const string WaspBuzzGroup = "wasp_buzz";
-    public const string WaspAngryBuzzGroup = "wasp_buzz_angry";
-
     /// <summary>A dead garden boss coming down.</summary>
     public const string GardenFallGroup = "garden_fall";
 

@@ -23,13 +23,25 @@ internal static class VoiceParser
         var hum = voice.Hum is { } loop && Known(loop.Sfx, "hum", path) is { } humSfx
             ? new VoiceHum(humSfx, Range(loop.Range, "hum", path), Volume(loop.Volume, "hum", path))
             : null;
+        var wings = voice.Wings is { } beat ? WingsOf(beat, path) : null;
         var sounds = new List<ClipSound>();
         foreach (var (name, played) in voice.Clips ?? [])
             foreach (var clip in played)
                 if (Known(clip.Sfx, $"clips.{name}", path) is { } sfx)
                     sounds.Add(new ClipSound(name, SecondsOf(name, clip, clips, path), sfx, Volume(clip.Volume, $"clips.{name}", path),
                         Pitch(clip.Pitch, $"clips.{name}", path)));
-        return new EntityVoice(idle, hum, sounds);
+        return new EntityVoice(idle, hum, wings, sounds);
+    }
+
+    private static VoiceWings? WingsOf(VoiceDefinition.WingsDefinition beat, string path)
+    {
+        if (Known(beat.Sfx, "wings", path) is not { } sfx) return null;
+        if (beat.Pitch is not [var hover, var dash])
+            throw new InvalidOperationException($"Entity '{path}' needs voice.wings.pitch as [hovering, dashing].");
+        var volume = Volume(beat.Volume, "wings", path);
+        return new VoiceWings(sfx, beat.ChaseSfx == null ? sfx : Known(beat.ChaseSfx, "wings", path) ?? sfx, Range(beat.Range, "wings", path),
+            volume, beat.ChaseVolume == null ? volume : Volume(beat.ChaseVolume, "wings", path), Pitch(hover, "wings", path),
+            Pitch(dash, "wings", path));
     }
 
     private static float SecondsOf(string name, VoiceDefinition.ClipDefinition sound, IReadOnlyList<AnimationClip> clips, string path)
