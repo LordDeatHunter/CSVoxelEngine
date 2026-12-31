@@ -133,6 +133,7 @@ procedure for applying them lives in the **`code-cleanup` skill**
 - **Known flaky tests.** Re-run a failure alone, by class filter, before treating it as real
   (the workflow's verifier reads this list):
   - `GenerationalCacheTests.EveryKeyAlwaysReturnsItsOwnValueUnderFourThreads`
+  - `GameServerTests.AGardenBosssFightReachesTheClientWhoseMirrorShowsTheSameStateClipAndMarks` (Antlered One, under load: 4 of 27 runs on 2026-12-31)
 - **Resuming an interrupted run.** `resumeFromRunId` only works in the same session and only
   with byte-identical args. In a new session, relaunch the workflow: with no args it picks the
   "In progress" task up again.
