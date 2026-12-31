@@ -1824,6 +1824,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ITreeSpace.cs, VirtualTreeSpace.cs,
           WorldTreeSpace.cs, TreeCellReader.cs  # what a tree may grow
                                                 #   into: worldgen heightmap view, live-world view, world reads
+        CellSet.cs             # the cells a batch's trees occupy, as bits in 16³ bricks
+        GrowthGround.cs        # the generated ground (or water) height under a growing tree, the last columns kept
         WoodState.cs, LeafState.cs  # the wood and leaf meanings of the per-block state byte
         TreeGraph.cs, TreeGrower.cs  # the node graph; Pulse / GrowToMaturity / GrowSteps / GrowFurther
         TreeSpecies.cs, TreeSpeciesCompiler.cs,

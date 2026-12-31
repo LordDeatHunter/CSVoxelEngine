@@ -96,7 +96,8 @@ internal static class TreeBatches
                       ?? throw new InvalidOperationException($"No tree species grows at ({key.X}, {key.Z}).");
             baseY = TreeGenerator.HeightAt(key.X, key.Z) + 1;
         }
-        var space = SpaceFor(species, new VirtualTreeSpace(GrowthGround));
+        var ground = new GrowthGround();
+        var space = SpaceFor(species, new VirtualTreeSpace(ground.WaterHeight), ground);
         var graph = TreeGrower.GrowToMaturity(species, key.X, baseY, key.Z, space);
         var cells = TreeRasterizer.Rasterize(graph, species, space, out var woodCount).ToArray();
         var shape = TreeShape.Build(species, key.X, baseY, key.Z, cells, woodCount);
@@ -113,29 +114,10 @@ internal static class TreeBatches
     /// <summary>Trees grown (solo or in a batch) on the calling thread so far; a test seam.</summary>
     internal static long GrowsOnThisThread => _growsOnThread;
 
-    // The ground a tree grows over: the terrain heightmap, raised to the water level in a column
-    // ChunkTerrainFill.FillWater floods (the same Bed < level rule), so no limb or leaf is planned into a
-    // cell the stamp would then find full of water -- a drowned parent would leave the rest of
-    // the limb floating above the surface. A static delegate field, built once, so a miss
-    // allocates no delegate. Pure: reads only the deterministic column data.
-    private static readonly Func<int, int, int> GrowthGround = static (x, z) =>
-    {
-        var column = ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
-        var li = ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
-        var height = column.Heights[li];
-        var level = column.WaterLevel[li];
-        return WorldGenerationConfig.WaterEnabled && column.Bed[li] < level ? Math.Max(height, level) : height;
-    };
-
     // A species that overgrows water (a wading mangrove) grows over the water's floor, so its roots reach down through
-    // the water to the ground under it; every other species over GrowthGround's water-raised ground
-    private static VirtualTreeSpace SpaceFor(TreeSpecies species, VirtualTreeSpace space) =>
-        species.OvergrowsWater ? space.WithGround(FloorGround) : space;
-
-    // The terrain heightmap alone: the water's floor in a flooded column
-    private static readonly Func<int, int, int> FloorGround = static (x, z) =>
-        ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift)
-            .Heights[((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask)];
+    // the water to the ground under it; every other species over the water-raised ground
+    private static VirtualTreeSpace SpaceFor(TreeSpecies species, VirtualTreeSpace space, GrowthGround ground) =>
+        species.OvergrowsWater ? space.WithGround(ground.FloorHeight) : space;
 
     /// <summary>Lifetime shape-cache misses, for the profiler's console line.</summary>
     internal static long ShapeCacheMisses => ShapeCache.Misses;
@@ -202,7 +184,7 @@ internal static class TreeBatches
     };
 
     // The occupied cells of the batch this thread is building; no batch build runs inside another
-    [ThreadStatic] private static HashSet<long>? t_occupied;
+    [ThreadStatic] private static CellSet? t_occupied;
 
     private static TreeBatch BuildBatch(int cellX, int cellZ)
     {
@@ -221,7 +203,8 @@ internal static class TreeBatches
         trunks.Sort(TrunkOrder);
 
         // The solo build's water-raised ground, so a batch tree sees the same terrain
-        var space = VirtualTreeSpace.Over(GrowthGround, t_occupied ??= []);
+        var ground = new GrowthGround();
+        var space = VirtualTreeSpace.Over(ground.WaterHeight, t_occupied ??= new CellSet());
 
         // Neighbor obstacles: the SOLO shapes of the neighbor cells' trunks, never their
         // batches (that would recurse and make the result depend on which cell was asked
@@ -249,7 +232,7 @@ internal static class TreeBatches
             var t = trunks[i];
             // One AddGrow per tree, so `grows` and `grow ms/tree` keep their meaning
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
-            var own = SpaceFor(t.Species, space);
+            var own = SpaceFor(t.Species, space, ground);
             var graph = TreeGrower.GrowToMaturity(t.Species, t.X, t.BaseY, t.Z, own);
             var cells = TreeRasterizer.Rasterize(graph, t.Species, own, out var woodCount).ToArray();
             space.OccupyAll(cells);

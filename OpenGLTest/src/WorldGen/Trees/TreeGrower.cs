@@ -49,6 +49,7 @@ public static class TreeGrower
         var incoming = TreeDirections.Up;
         var turns = 0;
         Span<float> w = stackalloc float[TreeDirections.Count];
+        Span<int> children = stackalloc int[TreeDirections.Count];
 
         while (energy > 0)
         {
@@ -61,9 +62,10 @@ public static class TreeGrower
             }
             var signal = new GrowthSignal(graph, species, space, node, nx, ny, nz, incoming, energy, turns);
 
-            FillBaseWeights(in signal, w);
+            graph.ChildrenOf(node, children);
+            FillBaseWeights(in signal, children, w);
             species.Logic.AdjustWeights(in signal, w);
-            MaskBlocked(in signal, w);
+            MaskBlocked(in signal, children, w);
 
             var dir = PickWeighted(w, rng);
             if (dir < 0)
@@ -78,7 +80,7 @@ public static class TreeGrower
                 energy = Math.Clamp(species.Logic.EnergyAfterTurn(in signal, dir, energy), 0, energy);
             }
 
-            var child = graph.ChildIn(node, dir);
+            var child = children[dir];
             if (child >= 0)
             {
                 node = child;
@@ -99,7 +101,7 @@ public static class TreeGrower
     /// diameter (Dynamic Trees' probabilityForBlock), and no forks off the trunk below
     /// <see cref="TreeSpecies.LowestBranchHeight"/>.
     /// </summary>
-    private static void FillBaseWeights(in GrowthSignal s, Span<float> w)
+    private static void FillBaseWeights(in GrowthSignal s, ReadOnlySpan<int> children, Span<float> w)
     {
         for (var d = 0; d < TreeDirections.Up; d++)
             w[d] = 1f;
@@ -109,9 +111,8 @@ public static class TreeGrower
 
         for (var d = 0; d < TreeDirections.Count; d++)
         {
-            var child = s.Graph.ChildIn(s.Node, d);
-            if (child >= 0)
-                w[d] += s.Graph[child].PipePx * FollowScale;
+            if (children[d] >= 0)
+                w[d] += s.Graph[children[d]].PipePx * FollowScale;
         }
 
         if (s.IsInTrunk && s.Height < s.Species.LowestBranchHeight)
@@ -127,7 +128,7 @@ public static class TreeGrower
     /// over the root's feature levels; features grow downward), straight back, and every new cell the
     /// graph already holds or the space reports blocked. Negative weights clamp to 0.
     /// </summary>
-    private static void MaskBlocked(in GrowthSignal s, Span<float> w)
+    private static void MaskBlocked(in GrowthSignal s, ReadOnlySpan<int> children, Span<float> w)
     {
         if (!s.Species.Logic.MayDescend)
             w[TreeDirections.Down] = 0f;
@@ -140,7 +141,7 @@ public static class TreeGrower
                 w[d] = 0f;
                 continue;
             }
-            if (s.Graph.ChildIn(s.Node, d) >= 0)
+            if (children[d] >= 0)
                 continue;
 
             var x = s.NodeX + TreeDirections.Dx[d];

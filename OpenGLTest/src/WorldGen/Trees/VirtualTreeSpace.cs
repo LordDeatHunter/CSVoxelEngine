@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Trees.Shape;
 
@@ -18,7 +17,7 @@ public sealed class VirtualTreeSpace : ITreeSpace
     private readonly Func<int, int, int, bool>? _carvedAt;
 
     // Membership only, never iterated, so no order can leak into growth output.
-    private readonly HashSet<long> _occupied;
+    private readonly CellSet _occupied;
 
     /// <param name="heightAt">(x, z) -> the column's top solid block; cells at or below it are terrain.</param>
     /// <param name="carvedAt">(x, y, z) -> whether a terrain cell was emptied by caves; null means none.</param>
@@ -26,18 +25,18 @@ public sealed class VirtualTreeSpace : ITreeSpace
     {
         _heightAt = heightAt ?? throw new ArgumentNullException(nameof(heightAt));
         _carvedAt = carvedAt;
-        _occupied = new HashSet<long>();
+        _occupied = new CellSet();
     }
 
     /// <summary>A space with no carved cells whose occupied set is <paramref name="scratch"/>, emptied first: a tree cell
     /// batch occupies up to a hundred thousand cells, so its worker keeps one set for all its batches.</summary>
-    internal static VirtualTreeSpace Over(Func<int, int, int> heightAt, HashSet<long> scratch)
+    internal static VirtualTreeSpace Over(Func<int, int, int> heightAt, CellSet scratch)
     {
         scratch.Clear();
         return new VirtualTreeSpace(heightAt, null, scratch);
     }
 
-    private VirtualTreeSpace(Func<int, int, int> heightAt, Func<int, int, int, bool>? carvedAt, HashSet<long> occupied)
+    private VirtualTreeSpace(Func<int, int, int> heightAt, Func<int, int, int, bool>? carvedAt, CellSet occupied)
     {
         _heightAt = heightAt;
         _carvedAt = carvedAt;
@@ -66,12 +65,12 @@ public sealed class VirtualTreeSpace : ITreeSpace
     /// <inheritdoc />
     public bool IsFree(int x, int y, int z)
     {
-        if (_occupied.Contains(CellKey.Pack(x, y, z))) return false;
+        if (_occupied.Contains(x, y, z)) return false;
         return y > _heightAt(x, z) || (_carvedAt != null && _carvedAt(x, y, z));
     }
 
     /// <summary>Marks the cell as taken (by another tree), so it is no longer free.</summary>
-    public void Occupy(int x, int y, int z) => _occupied.Add(CellKey.Pack(x, y, z));
+    public void Occupy(int x, int y, int z) => _occupied.Add(x, y, z);
 
     /// <summary>
     /// Marks every cell as taken: a finished tree's cells become obstacles for the next tree of a
@@ -84,7 +83,7 @@ public sealed class VirtualTreeSpace : ITreeSpace
     }
 
     /// <summary>Whether <see cref="Occupy"/> took the cell.</summary>
-    public bool IsOccupied(int x, int y, int z) => _occupied.Contains(CellKey.Pack(x, y, z));
+    public bool IsOccupied(int x, int y, int z) => _occupied.Contains(x, y, z);
 
     /// <summary>How many distinct cells are occupied.</summary>
     public int OccupiedCount => _occupied.Count;
