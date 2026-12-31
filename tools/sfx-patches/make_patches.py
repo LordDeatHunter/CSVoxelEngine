@@ -4142,6 +4142,59 @@ def _(i, k):
                       dry_leaves("feathers", 150, 330, 380, -11, (900, 4200))], seed=5191 + i, master=[hp(90), rev(0.18, 0.07, 320)])
 
 
+@group("bone_swing", 3, -21)
+def _(i, k):
+    # A dry arm and what it holds brought round: joints catch up with the swing a moment late, loosely
+    r = random.Random(5200 + i)
+    joints = [recorded(f"joint{n}", f"skeleton_hit_{(1, 6, 7, 2)[r.randrange(4)]}", at, -8 + 3 * r.random(), -5 - 2 * n, 110, [hp(130), lp(2600)], 6, 1) for n, at in enumerate((20, 96 + 10 * i, 225 + 14 * i, 290 + 9 * i))]
+    return patch("", joints + [recorded("rattle", f"skeleton_rattle_{1 + i}", 0, -7 + k, -4, 360, [hp(150), lp(2800)], 40), swing("arm", 40, 270, 340, 1150 + 90 * k, 0), swing("blade", 90, 190, 900, 2300, -9)],
+                 seed=5201 + i, master=[hp(110), rev(0.18, 0.07, 320)])
+
+
+@group("bow_draw", 3, -23)
+def _(i, k):
+    # A mob's bow bent: the string dragged back over the wood in catches that come faster, a creak at full draw
+    return patch("", [creak("limbs", 0, 470, 0, 22, 74, (240, 1300)), creak("string", 60, 400, -6, 46, 110, (700, 2800)), breath("sleeve", 0, 420, 420, 900, -9, 0.7, (17, 6), 0.7),
+                      recorded("nock", f"hit_wood_{1 + i}", 0, 5, -7, 60, [hp(300), lp(4200)], (56, 45, 52)[i], 1), thud(270 + 15 * k, 60, -9, "grip", 6)], seed=5211 + i, master=[hp(130), rev(0.13, 0.05, 220)])
+
+
+@group("heavy_swing", 3, -20)
+def _(i, k):
+    # A fist or a blade as heavy as a man: slow to start, broad, and gone past with its own weight
+    return patch("", [swing("mass", 0, 440, 170, 560 + 45 * k, 0, 0.7), swing("air", 70, 320, 420, 1250 + 80 * k, -4), L("push", noise("brown"), env([(0, 0), (210, 1), (430, 0)], "linear"), -4, [hp(60), lp(260, slope=24), flutter(15, 5)]),
+                      breath("trail", 230, 330, 700, 1100, -12, 0.7, (27, 8), 0.2)], seed=5221 + i, master=[hp(60), rev(0.18, 0.07, 320)])
+
+
+@group("brute_grunt", 3, -21)
+def _(i, k):
+    # The effort of something big before its blow lands: breath in, then a grunt pressed out of the chest
+    return patch("", [breath("in", 0, 170, 300, 760, -8, 0.8, (24, 6), 0.6), recorded("grunt", f"dire_boar_ambient_{(1, 4, 3)[i]}", 120, -9 + k, 0, 430, [hp(75), lp(2600), shaper(5)]), recorded("chest", f"dire_boar_ambient_{(5, 2, 1)[i]}", 140, -14 + k, -3, 460, [hp(60), lp(1300), shaper(5)]),
+                      breath("out", 290, 330, 320, 700, -9, 0.7, (29, 9), 0.25)], seed=5231 + i, master=[hp(60), rev(0.18, 0.07, 340)])
+
+
+@group("goblin_effort", 3, -21)
+def _(i, k):
+    # A small wiry thing putting its shoulder into it: its own recorded yelp, shorter and lower, through the teeth
+    return patch("", [recorded("yip", f"goblin_hit_{(2, 4, 2)[i]}", 0, (-3, -6, -7)[i], -2, 230, [hp(130), lp(2600), shaper(4)]), recorded("chest", f"boar_ambient_{(1, 4, 2)[i]}", 0, 1 - k, -3, 230, [hp(130), lp(1900), shaper(4)]), breath("teeth", 20, 230, 700, 1700, -10, 0.7, (38, 8), 0.3), swing("arm", 110, 210, 450, 1450 + 100 * k, -2),
+                      recorded("sleeve", f"hit_plant_{1 + i}", 90, -4, -13, 200, [hp(300), lp(3200)])], seed=5241 + i, master=[hp(130), rev(0.14, 0.06, 240)])
+
+
+@group("guard_raise", 3, -23)
+def _(i, k):
+    # Arms or a shield brought up and braced: the weight of them through the air, two dull contacts, the feet set
+    return patch("", [swing("up", 0, 170, 280, 850 + 60 * k, -2), recorded("brace", f"hit_wood_{1 + i}", 105, -7 + k, 0, 130, [hp(120), lp(2400)], (56, 45, 52)[i], 1), thud(200 + 14 * k, 110, 1, "set", 105), recorded("grip", f"skeleton_hit_{(6, 1, 7)[i]}", 150 + 9 * i, -5, -8, 90, [hp(200), lp(3000)], 6, 1),
+                      recorded("feet", f"step_dirt_{1 + i}", 130, -5, 0, 230, [hp(90), lp(3000)])], seed=5291 + i, master=[hp(80), rev(0.15, 0.06, 260)])
+
+
+@group("guard_break", 3, -19)
+def _(i, k):
+    # The guard knocked open: a crack through it, the arms flung wide, and a heavy step back to stay up
+    step = 330 + 25 * i
+    return patch("", [recorded("crack", f"hit_wood_{1 + i}", 0, -6 + k, 1, 200, [hp(110), lp(3800), shaper(6)], (56, 45, 52)[i], 1), splinter("split", 5, 130, 150, -4, (500, 3400)), thud(170 + 12 * k, 170, 2), recorded("bone", f"skeleton_hit_{(2, 3, 6)[i]}", 12, -7, -3, 170, [hp(150), lp(3200)], (5, 18, 6)[i], 1),
+                      swing("arms", 60, 330, 230, 760, -3), recorded("grunt", f"dire_boar_ambient_{(4, 3, 1)[i]}", 90, -9, -7, 380, [hp(80), lp(2000), shaper(4)]), thud(150 + 10 * k, 150, -3, "step", step), recorded("scuff", f"step_gravel_{1 + i}", step, -6, 0, 260, [hp(90), lp(2800)])],
+                 seed=5301 + i, master=[hp(65), shaper(4), rev(0.19, 0.08, 360)])
+
+
 # ---------------------------------------------------------------- electric machines
 def mains(id, hz, gain, top, wobble=0.004):
     """The hum of iron in a changing field: a hundred times a second and its overtones, never quite steady."""

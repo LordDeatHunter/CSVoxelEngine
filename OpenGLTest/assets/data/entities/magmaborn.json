@@ -4,6 +4,13 @@
   "lore": "Molten rock with a shape. Being wet through, standing in water and any water spell all hurt it, so a bucket is worth more here than a better blade.",
   "hitSfx": "rock_mob_hit",
   "deathSfx": "rock_mob_death",
+  "voice": {
+    "clips": {
+      "melee": [{ "sfx": "brute_grunt", "pitch": 0.8 }, { "sfx": "heavy_swing", "event": "impact", "at": -0.24, "pitch": 0.85 }],
+      "guard": { "sfx": "guard_raise", "pitch": 0.8 },
+      "guard_break": { "sfx": "guard_break", "pitch": 0.8 }
+    }
+  },
   // The magma-touched deep's burning brute (CB-4). The base pool at depth tier 0;
   // CaveDifficulty scales it with the tier the mob spawned at
   "immune": ["bleeding"],

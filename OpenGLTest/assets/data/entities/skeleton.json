@@ -3,6 +3,12 @@
   "description": "A lanky archer of the battle towers.",
   "hitSfx": "skeleton_hit",
   "deathSfx": "skeleton_death",
+  "voice": {
+    "clips": {
+      "melee": { "sfx": "bone_swing", "event": "impact", "at": -0.17 },
+      "shoot": [{ "sfx": "bow_draw", "event": "release", "at": -0.5 }, { "sfx": "bow_shoot", "event": "release", "volume": 0.8 }]
+    }
+  },
   // The ranged half of the tower's skeletons (skeleton_warrior.json is the melee half): lanky and tall, a bow in
   // hand. The base pool on the tower's first floor; TowerDifficulty scales it with the floor tier
   "blood": "none",
