@@ -116,7 +116,7 @@ public sealed class ArcanaWorksServerTests : IDisposable
             using var reader = new PacketReader(_stations[watcher]!);
             Assert.Equal(NetMessage.StationState, reader.Message);
             mirror.ClientMirror.ApplyNetworkStations(reader);
-            return read(mirror.Works);
+            return read(mirror.Stations.Works);
         }
         finally
         {
@@ -145,8 +145,8 @@ public sealed class ArcanaWorksServerTests : IDisposable
         SetCell((table.Item1 - 1, table.Item2, table.Item3 + 1), Block("gas_pipe"));
         SetCell((table.Item1, table.Item2, table.Item3 + 1), Block("gas_pipe"));
         var gas = new ArcanaOrb(ArcanaRegistry.Catalog.Base[0], 1);
-        _world.Works.Alembics.Ensure(alembic, Block("alembic")).Gas.Add(gas, OrbItem.Capacity(1) * 3);
-        OrbTableState State() => _world.Works.OrbTables.StateAt(table)!;
+        _world.Stations.Works.Alembics.Ensure(alembic, Block("alembic")).Gas.Add(gas, OrbItem.Capacity(1) * 3);
+        OrbTableState State() => _world.Stations.Works.OrbTables.StateAt(table)!;
 
         // Orbs the player does not carry never reach the table; the ones they carry do
         var empty = InventoryOrbLedger.IdOf(OrbItem.Empty(1))!.Value;
@@ -154,7 +154,7 @@ public sealed class ArcanaWorksServerTests : IDisposable
         player.Inventory.Add(empty, 3);
         Press(second, other, table, OrbTableMove.PutEmpties(empty, 2));
         Press(first, player, table, OrbTableMove.PutEmpties(empty, 2));
-        TickUntil(() => _world.Works.OrbTables.StateAt(table) is { EmptyCount: > 0 }, "the server never took the orbs");
+        TickUntil(() => _world.Stations.Works.OrbTables.StateAt(table) is { EmptyCount: > 0 }, "the server never took the orbs");
         Assert.Equal((2, 1), (State().EmptyCount, player.Inventory.CountFor(empty)));
 
         // A pick through a table out of reach, or of a block that is none, changes nothing
@@ -163,8 +163,8 @@ public sealed class ArcanaWorksServerTests : IDisposable
         Press(first, player, alembic, OrbTableMove.Pick(gas.Aspect));
         Press(first, player, table, OrbTableMove.Pick(gas.Aspect));
         TickUntil(() => State().Aspect == gas.Aspect, "the server never picked the gas");
-        Assert.Null(_world.Works.OrbTables.StateAt(far));
-        Assert.Null(_world.Works.OrbTables.StateAt(alembic));
+        Assert.Null(_world.Stations.Works.OrbTables.StateAt(far));
+        Assert.Null(_world.Stations.Works.OrbTables.StateAt(alembic));
 
         // Both press INFUSE at once: one orb is filled
         Press(first, player, table, OrbTableMove.Infuse(true));
@@ -181,7 +181,7 @@ public sealed class ArcanaWorksServerTests : IDisposable
         Press(second, other, table, OrbTableMove.TakePartial());
         TickUntil(() => State().FillingTier == 0, "the orb never came off");
         Assert.Equal(held, Assert.Single(other.Inventory.Tools).Get<OrbFillComponent>());
-        Assert.Equal(OrbItem.Capacity(1) * 3, _world.Works.Alembics.StateAt(alembic)!.Gas.AmountOf(gas) + held.Amount);
+        Assert.Equal(OrbItem.Capacity(1) * 3, _world.Stations.Works.Alembics.StateAt(alembic)!.Gas.AmountOf(gas) + held.Amount);
 
         // The empties left go back whole
         Press(first, player, table, OrbTableMove.TakeEmpties(0));

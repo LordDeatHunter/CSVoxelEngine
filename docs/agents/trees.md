@@ -393,7 +393,7 @@ contact point already inside a solid cell in the standing pose (the hillside bes
 branch beside the crown; a block's side-face points sit on the neighboring cell's boundary) is marked
 embedded and touches nothing until it has left the solid; a split-off piece keeps its parent's marks.
 
-**Reactive growth** (`World.TryGrowTree(species, x, yHint, z, steps)`, refused while loading or
+**Reactive growth** (`World.Trees.TryGrowTree(species, x, yHint, z, steps)`, refused while loading or
 for an unknown species; the `grow` scenario op calls it). `TreeGrowthWriter` (`Simulation/`, GL-free,
 main thread; `TreeGrowthResult`/`TreeGrowthStatus` Grew / Planted / NoGround / NotGrowable) scans
 the target column for the species' root and rebuilds the tree with `TreeGraph.FromWorld` (a

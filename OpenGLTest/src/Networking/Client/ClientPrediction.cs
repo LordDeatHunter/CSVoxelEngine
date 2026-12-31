@@ -6,7 +6,7 @@ namespace VoxelEngine.Networking.Client;
 /// A multiplayer client's bookkeeping of what it predicted and the server has not answered yet, so
 /// a stale server message never overwrites a newer prediction. Every intent the client sends takes
 /// the next sequence id (<see cref="Commit"/>); the cells its local action changed
-/// (<see cref="Stage"/>, fed by <see cref="World.BlockEdited"/>) are tagged with that id, and an
+/// (<see cref="Stage"/>, fed by <see cref="ClientIntents.BlockEdited"/>) are tagged with that id, and an
 /// intent whose prediction changed the inventory marks the inventory pending until a snapshot
 /// answering it arrives.
 /// <list type="bullet">

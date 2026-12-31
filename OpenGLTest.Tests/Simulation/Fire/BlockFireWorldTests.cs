@@ -52,7 +52,7 @@ public sealed class BlockFireWorldTests : IDisposable
         Fires.SpreadEnabled = false;
         var flint = ContentRegistry.RequireItem("flint").Id;
         _world.Set(6, Y, 6, Id("wooden_chest"));
-        var chest = _world.World.Chests.Open(_world.Manager, 6, Y, 6)!;
+        var chest = _world.World.Stations.Chests.Open(_world.Manager, 6, Y, 6)!;
         Assert.Equal(7, ChestTransfer.Place(chest, flint, 7));
         var random = new Random(1);
         Assert.True(Strike(6, Y, 6, random));
@@ -61,7 +61,7 @@ public sealed class BlockFireWorldTests : IDisposable
 
         Assert.Equal(BlockType.Air, _world.IdAt(6, Y, 6));
         Assert.Equal(7, _world.World.Drops.CountOf(flint));
-        Assert.Null(_world.World.Chests.Peek(6, Y, 6));
+        Assert.Null(_world.World.Stations.Chests.Peek(6, Y, 6));
     }
 
     [Fact]

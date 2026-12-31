@@ -22,10 +22,10 @@ internal sealed class BellInteraction(World world, ChunkManager chunks, Action<V
         var cell = hit.BlockCell();
         if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out var state) || BlockType.ById[id] is not { IsBell: true })
             return false;
-        if (world.IsClientMode || !world.BellSwings.CanRing(cell)) return true;
+        if (world.IsClientMode || !world.Openables.BellSwings.CanRing(cell)) return true;
 
         var struck = BellState.Struck(state, player.Forward);
-        world.BellSwings.Start(cell, id, struck);
+        world.Openables.BellSwings.Start(cell, id, struck);
         writeState(new Vector3(cell.X, cell.Y, cell.Z), struck);
         return true;
     }

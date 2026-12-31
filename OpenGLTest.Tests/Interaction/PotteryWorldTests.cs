@@ -35,7 +35,7 @@ public sealed class PotteryWorldTests : IDisposable
         ContentRegistry.WorkRecipes.Where(r => r.Station == Table.WorkStation!.Recipes).ToArray();
 
     private WorkStationManager.State Pool =>
-        _world.World.Smithing.WorkStations.StateAt((int)_cell.X, (int)_cell.Y, (int)_cell.Z)!;
+        _world.World.Stations.Smithing.WorkStations.StateAt((int)_cell.X, (int)_cell.Y, (int)_cell.Z)!;
 
     private static void EmptyHand(Inventory inventory)
     {
@@ -93,7 +93,7 @@ public sealed class PotteryWorldTests : IDisposable
         EmptyHand(inventory);
         player.Context.RemoteSneaking = true;
         Assert.False(interactions.TryOpenWorkList(World.InteractionReach, player.Context, out _));
-        Assert.True(_world.World.TryUseSelected(World.InteractionReach, player.Context, out _));
+        Assert.True(_world.World.RightClick.TryUseSelected(World.InteractionReach, player.Context, out _));
         Assert.Equal(0, Pool.InputCount);
         Assert.Equal(2 + recipe.InputCount, inventory.CountFor(material));
     }

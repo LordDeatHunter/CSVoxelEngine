@@ -13,10 +13,10 @@ public static class ClimateSurroundings
 {
     /// <summary>The night, precipitation and storm of <paramref name="world"/>'s clock and weather now.</summary>
     public static ClimateSky SkyOf(World world) =>
-        new(DayCycle.SunDirection(world.LightingTime).Y < 0f, world.WeatherNow.Precipitation, world.WeatherNow.Storm);
+        new(DayCycle.SunDirection(world.Clock.LightingTime).Y < 0f, world.WeatherNow.Precipitation, world.WeatherNow.Storm);
 
     /// <summary>The lit fire cells of <paramref name="world"/>, each list live (read, never kept).</summary>
     public static IReadOnlyList<IReadOnlyList<Vector3>> FiresOf(World world) =>
-        [world.Campfires.LitCells, world.Kilns.LitCells, world.Smithing.Bloomeries.LitCells, world.Smithing.CokeOvens.LitCells,
+        [world.Stations.Campfires.LitCells, world.Stations.Kilns.LitCells, world.Stations.Smithing.Bloomeries.LitCells, world.Stations.Smithing.CokeOvens.LitCells,
             world.Fires.HeatCells];
 }

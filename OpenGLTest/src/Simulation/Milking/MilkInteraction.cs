@@ -58,13 +58,13 @@ internal sealed class MilkInteraction(World world, bool clientMode)
         if (milk.IsDry) return Refuse(player, MilkText.Dry(animal.LabelName));
         LastAnimal = animal;
         if (!clientMode)
-            world.Milkings.Start(player, animal, vessel, inventory.OffhandActive, player.Camera == null ? player : null);
+            world.Stations.Milkings.Start(player, animal, vessel, inventory.OffhandActive, player.Camera == null ? player : null);
         return MilkClick.Started;
     }
 
     private MilkClick Refuse(PlayerContext player, string warning)
     {
-        if (player.Camera != null) world.Toast.Show(warning);
+        if (player.Camera != null) world.Hud.Toast.Show(warning);
         return MilkClick.Refused;
     }
 }

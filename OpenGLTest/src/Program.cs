@@ -206,9 +206,9 @@ public static class Program
                 windowManager.Window, inputManager.InputContext, sfx,
                 spawn: testWorld?.SpawnEye(Camera.EyeHeight),
                 worldSource: testWorld);
-            if (testWorld != null) devWorld.NaturalMobSpawns = testWorld.Layout.NaturalMobs;
+            if (testWorld != null) devWorld.Populations.Caps.NaturalSpawns = testWorld.Layout.NaturalMobs;
             world = devWorld;
-            devWorld.TimeOffset = timeOffset ?? 0.0;
+            devWorld.Clock.TimeOffset = timeOffset ?? 0.0;
             devWorld.Player.Rig = renderManager.Players.PlayerRig;
             // Entity draws sample their light from the live chunks from here on
             renderManager.LightSource = devWorld.GetChunkManager();
@@ -435,7 +435,7 @@ public static class Program
         world = opened;
         // Set after construction so a new world starts at the same time of day however long the menu was
         // open; a saved clock still overrides it when loading finishes.
-        opened.SetLightingTime(timeOffset ?? DayCycle.NewWorldTime);
+        opened.Clock.SetLightingTime(timeOffset ?? DayCycle.NewWorldTime);
         // A fresh camera only learns the aspect from a resize event, which may never come
         var fb = windowManager.Window.FramebufferSize;
         if (fb.Y > 0)
@@ -589,7 +589,7 @@ public static class Program
                 var loading = world;
                 loading.Update((float)deltaTime, session.Client == null ? inputManager.Keyboard : null);
                 var ready = loading.IsLoaded && session.UpdateJoinGate(loading, deltaTime);
-                loadingView.Update(MathF.Min(loading.LoadProgress, session.JoinProgress), false, (float)deltaTime);
+                loadingView.Update(MathF.Min(loading.Streaming.LoadProgress, session.JoinProgress), false, (float)deltaTime);
                 if (ready)
                 {
                     screen = AppScreen.Playing;
@@ -686,10 +686,10 @@ public static class Program
             renderManager.WaitForFrameSlot();
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.Lighting);
         using (TraceRecorder.Zone("light.set"))
-            renderManager.Lighting.SetLighting(world.LightingTime, world.Camera, world.Explosions,
-                world.Camera.IsEyeInWater, world.Camera.EyeFluid, world.FireCells, eyeCaveBiome: world.EyeCaveBiome,
+            renderManager.Lighting.SetLighting(world.Clock.LightingTime, world.Camera, world.Explosions,
+                world.Camera.IsEyeInWater, world.Camera.EyeFluid, world.FireCells, eyeCaveBiome: world.LocalPlayer.EyeCaveBiome,
                 eyeCaveGlow: world.LocalPlayer.EyeCaveGlow,
-                eyeSurfaceBiome: world.EyeSurfaceBiome, weather: world.WeatherNow);
+                eyeSurfaceBiome: world.LocalPlayer.EyeSurfaceBiome, weather: world.WeatherNow);
         using (TraceRecorder.Zone("light.audio"))
         {
             ambience?.Update(renderManager.Lighting, deltaTime, world);
@@ -707,8 +707,8 @@ public static class Program
             renderManager.Shores.Update(world);
             renderManager.LavaStirs.Pack(world.Ambient.LavaStirs.Stirs, world.Camera.RenderEye);
             renderManager.FloraPush.Update(world, (float)deltaTime);
-            renderManager.StruckForcefield = world.DomeEffects?.Film ?? ForcefieldHit.None;
-            renderManager.TremblingTower = world.DomeEffects?.Tremor.Shown ?? TowerTremble.None;
+            renderManager.StruckForcefield = world.Shows?.DomeEffects.Film ?? ForcefieldHit.None;
+            renderManager.TremblingTower = world.Shows?.DomeEffects.Tremor.Shown ?? TowerTremble.None;
         }
 
         using (TraceRecorder.Zone("light.beginFrame"))

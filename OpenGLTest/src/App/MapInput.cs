@@ -157,14 +157,14 @@ internal sealed class MapInput
         var (x, z) = MapLayout.BlockAt(point, View.Center, View.Zoom, renderManager.Ui.ScreenSize);
         if (session.Client != null)
         {
-            w.RaiseIntent(WorldIntent.MapTeleport(w.Camera.AimEye, w.Camera.LastAimDirection, x, z));
+            w.Intents.RaiseIntent(WorldIntent.MapTeleport(w.Camera.AimEye, w.Camera.LastAimDirection, x, z));
         }
         else
         {
             var self = new LocalCommandPlayer(w, () => chatView.LocalName);
             if (!self.TryTeleport(MapTeleport.FeetOver(x, z, self.Feet), out var refusal))
             {
-                w.Toast.Show(refusal);
+                w.Hud.Toast.Show(refusal);
                 return;
             }
         }

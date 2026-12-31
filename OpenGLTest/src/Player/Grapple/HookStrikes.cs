@@ -28,7 +28,7 @@ internal static class HookStrikes
         }
         world.Strikes.SpawnHitSparks(mob, player.Eye);
         var line = hook.Tip - GrappleRules.Hand(player.Eye);
-        world.RaiseIntent(WorldIntent.HookStrike(player.Eye,
+        world.Intents.RaiseIntent(WorldIntent.HookStrike(player.Eye,
             line.LengthSquared() > 1e-4f ? Vector3.Normalize(line) : hook.Direction));
     }
 

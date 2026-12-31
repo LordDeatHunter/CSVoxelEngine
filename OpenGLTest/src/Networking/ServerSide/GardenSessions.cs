@@ -15,13 +15,13 @@ internal sealed class GardenSessions
     internal GardenSessions(ServerState state)
     {
         _state = state;
-        var gardens = state.World.Gardens;
+        var gardens = state.World.Landmarks.Gardens;
         gardens.Shown += Tell;
     }
 
     private void Tell(GardenShow show)
     {
-        if (_state.World.Gardens.Find(show.Garden) is not { } record) return;
+        if (_state.World.Landmarks.Gardens.Find(show.Garden) is not { } record) return;
         var middle = new Vector2(record.Site.CenterX, record.Site.CenterZ);
         using var writer = new PacketWriter(NetMessage.GardenShow);
         GardenNetCodec.WriteShow(writer, show);

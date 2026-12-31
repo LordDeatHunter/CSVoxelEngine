@@ -35,7 +35,7 @@ public sealed class SignTests : IDisposable
         }
     }
 
-    private SignManager Signs => _world.World.Signs;
+    private SignManager Signs => _world.World.Stations.Signs;
 
     // A sign standing on the plateau, and the middle of its board
     private ((int X, int Y, int Z) Cell, Vector3 Board) StandingSign()

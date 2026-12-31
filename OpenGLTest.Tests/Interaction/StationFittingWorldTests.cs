@@ -43,7 +43,7 @@ public sealed class StationFittingWorldTests : IDisposable
         return anchor;
     }
 
-    private bool Use() => _world!.World.TryUseSelected(World.InteractionReach, _world.Player.Context, out _);
+    private bool Use() => _world!.World.RightClick.TryUseSelected(World.InteractionReach, _world.Player.Context, out _);
 
     private static void EmptyHand(Inventory inventory)
     {
@@ -105,7 +105,7 @@ public sealed class StationFittingWorldTests : IDisposable
             Assert.True(inventory.PickBlock(crucible));
             Assert.True(Use());
         }
-        var state = _world.World.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z);
+        var state = _world.World.Stations.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z);
         Assert.NotNull(state);
         Assert.False(state!.Carburizer.Fitted);
 

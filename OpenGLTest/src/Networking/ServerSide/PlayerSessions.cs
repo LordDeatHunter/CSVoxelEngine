@@ -64,7 +64,7 @@ internal sealed class PlayerSessions
         // A returning player gets back their inventory and modes, and starts where they left
         var restored = player.Restore(ServerPlayerSaves.Load(_state.World.SaveStore, client.Name), _state.IsOperator(client.Name));
         // A tower conquered while this player was away leaves their map
-        PlaceMarking.ForgetConquered(player.Inventory.TowerMarks, _state.World.Towers);
+        PlaceMarking.ForgetConquered(player.Inventory.TowerMarks, _state.World.Landmarks.Towers);
         var spawn = restored ? player.Position : joinSpawn;
         // A player with no saved respawn eye comes back where it first stood, like singleplayer's
         // first settled position; the teleport starts its fall tracking there
@@ -229,11 +229,11 @@ internal sealed class PlayerSessions
     }
 
     /// <summary>The lily pads <paramref name="player"/>'s accepted move from <paramref name="previousEye"/> swam through
-    /// break (<see cref="World.BreakSwumPads"/>); the cell edits reach every client like any break.</summary>
+    /// break (<see cref="Interaction.Players.PlayerActions.BreakSwumPads"/>); the cell edits reach every client like any break.</summary>
     private void BreakSwumPads(ServerPlayer player, Vector3 previousEye, ChunkManager chunks)
     {
         if (player.IsDead || player.Flying || !PlayerBodyProbe.IsKnown(player.Position, chunks)) return;
-        _state.World.BreakSwumPads(player.Context, previousEye, player.Position, PlayerBodyProbe.InWater(player.Position, chunks),
+        _state.World.Actions.BreakSwumPads(player.Context, previousEye, player.Position, PlayerBodyProbe.InWater(player.Position, chunks),
             ((NetPlayerFlags)player.Flags & NetPlayerFlags.Sprinting) != 0);
     }
 
@@ -244,8 +244,8 @@ internal sealed class PlayerSessions
     {
         if (landedDrop <= 0f) return;
         var feet = player.Position with { Y = player.Position.Y - Camera.EyeHeight };
-        _state.World.PressBellows(feet, PlayerPhysics.PlayerRadius, landedDrop);
-        _state.World.TrampleEggSacs(player.Context, feet, landedDrop);
+        _state.World.Stations.PressBellows(feet, PlayerPhysics.PlayerRadius, landedDrop);
+        _state.World.Landmarks.TrampleEggSacs(player.Context, feet, landedDrop);
         LandingSfx.Sound(_state.World.Sounds, _state.World.GetChunkManager(), _state.World.Mobs, feet,
             PlayerPhysics.PlayerRadius, landedDrop, exceptPlayerId: player.Id);
     }
@@ -311,7 +311,7 @@ internal sealed class PlayerSessions
         writer.Write(client.Id);
         writer.Write(_worldName);
         writer.Write(_seed);
-        writer.Write(_state.World.LightingTime);
+        writer.Write(_state.World.Clock.LightingTime);
         writer.Write(spawn);
         WireIds.WriteTables(writer);
         client.Send(writer.ToArray());
@@ -472,7 +472,7 @@ internal sealed class PlayerSessions
         foreach (var player in _state.PlayerList)
         {
             ApplyStaleGravity(player, deltaTime, chunks, platforms);
-            player.TickStatus((float)deltaTime, chunks, _state.World.Campfires, climateSky, climateFires, _state.World.Fires);
+            player.TickStatus((float)deltaTime, chunks, _state.World.Stations.Campfires, climateSky, climateFires, _state.World.Fires);
             // A held break swings on for the others at its hit pace (its client sends only the start and the end)
             if (player.Breaking.TakeSwing(_state.Elapsed))
             {
@@ -591,7 +591,7 @@ internal sealed class PlayerSessions
             writer.WriteMaterial(offhand.MostMoltenMaterial);
             WriteFill(writer, offhand01);
             // The mold its crucible is pouring into, which the others see it bring the crucible down over and pour into
-            var pour = _state.World.Casting.FlowingCellOf(player.Context);
+            var pour = _state.World.Stations.Casting.FlowingCellOf(player.Context);
             writer.Write(pour.HasValue);
             if (pour is { } cell)
                 StationNetCodec.WriteCell(writer, cell.X, cell.Y, cell.Z);
@@ -612,7 +612,7 @@ internal sealed class PlayerSessions
             // The glider it holds open, which the others draw over it (0 for none)
             writer.WriteId(player.Glide.IsOpen ? player.WornGlider?.Id ?? 0 : (ushort)0);
             // The tap hole its sap extractor drains, which the others see it hold the tool to and latex drip from
-            var tap = _state.World.Taps.FlowingHoleOf(player.Context);
+            var tap = _state.World.Stations.Taps.FlowingHoleOf(player.Context);
             writer.Write(tap.HasValue);
             if (tap is { } hole)
             {
@@ -620,7 +620,7 @@ internal sealed class PlayerSessions
                 writer.Write((byte)hole.Face);
             }
             // The animal it is milking, under the id the entity broadcast gave it (0 for none)
-            writer.Write(EntityIdOf?.Invoke(_state.World.Milkings.FlowingAnimalOf(player.Context)) ?? 0);
+            writer.Write(EntityIdOf?.Invoke(_state.World.Stations.Milkings.FlowingAnimalOf(player.Context)) ?? 0);
         }
         _state.Broadcast(writer.ToArray());
     }

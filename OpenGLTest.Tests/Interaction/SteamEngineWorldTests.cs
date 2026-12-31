@@ -57,14 +57,14 @@ public sealed class SteamEngineWorldTests : IDisposable
 
     private float Speed()
     {
-        _world.World.Power.Update(PowerConfig.SweepSeconds, _world.Manager, authoritative: true);
-        return _world.World.Power.SpeedAt(_shaft);
+        _world.World.Stations.Power.Update(PowerConfig.SweepSeconds, _world.Manager, authoritative: true);
+        return _world.World.Stations.Power.SpeedAt(_shaft);
     }
 
     private void Light()
     {
-        Assert.True(_world.World.Kilns.TryAddFuel(_anchor, ContentRegistry.RequireItem("coal")));
-        Assert.True(_world.World.Kilns.Ignite(_anchor));
+        Assert.True(_world.World.Stations.Kilns.TryAddFuel(_anchor, ContentRegistry.RequireItem("coal")));
+        Assert.True(_world.World.Stations.Kilns.Ignite(_anchor));
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public sealed class SteamEngineWorldTests : IDisposable
         // Water against its west side: it steams
         _world.Set((int)_anchor.X - 1, y, z, ContentRegistry.RequireBlock("water").Id, FluidState.Source);
         Assert.True(Speed() > 0f, "a lit, watered boiler steamed no engine");
-        Assert.True(world.Power.NetworkAt((_shaft.X - 1, y, z))!.Capacity >= Engine.Power!.Capacity);
+        Assert.True(world.Stations.Power.NetworkAt((_shaft.X - 1, y, z))!.Capacity >= Engine.Power!.Capacity);
         foreach (var source in BlockType.Types.Values)
             if (source.Power is { IsSource: true } power && source.Id != Engine.Id)
                 Assert.True(Engine.Power.Capacity > power.Capacity, $"{source.Name} carries as much as the steam engine");
@@ -120,7 +120,7 @@ public sealed class SteamEngineWorldTests : IDisposable
         var barrels = new BarrelManager();
         var use = (IItemUseWorld)world.ItemUse;
         for (var i = 0; i < 4; i++)
-            world.FluidPipes.Update(PipeConfig.FluidTransferSeconds, _world.Manager, barrels, use.ScoopFluidCell,
+            world.Stations.FluidPipes.Update(PipeConfig.FluidTransferSeconds, _world.Manager, barrels, use.ScoopFluidCell,
                 use.PourFluidCell);
         Assert.True(BlockType.IsFluid(_world.IdAt(water, y, z)) && FluidState.IsSource(_world.StateAt(water, y, z)),
             "the piped boiler used its water up");

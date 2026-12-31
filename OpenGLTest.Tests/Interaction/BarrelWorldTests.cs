@@ -30,7 +30,7 @@ public sealed class BarrelWorldTests : IDisposable
 
     private static BlockType Barrel => ContentRegistry.RequireBlock("barrel");
 
-    private BarrelManager.BarrelState State => _world.World.Smithing.Barrels.StateAt(_cell.X, _cell.Y, _cell.Z)!;
+    private BarrelManager.BarrelState State => _world.World.Stations.Smithing.Barrels.StateAt(_cell.X, _cell.Y, _cell.Z)!;
 
     private bool Click(ushort held)
     {
@@ -63,7 +63,7 @@ public sealed class BarrelWorldTests : IDisposable
         Assert.Equal(0, inventory.CountFor(bucket.Id));
 
         for (var t = 0f; t <= steep.Seconds + 1f; t += 0.5f)
-            _world.World.Smithing.Update(0.5f, _world.Manager, _world.World.DropSpawner);
+            _world.World.Stations.Smithing.Update(0.5f, _world.Manager, _world.World.DropSpawner);
         Assert.Equal(units * steep.ResultMl, State.Contents.MlOf(steep.ResultLiquid));
 
         Assert.True(Click(bucket.UseResultId));
@@ -79,7 +79,7 @@ public sealed class BarrelWorldTests : IDisposable
     [Fact]
     public void ABlastSetsOffAPowderBarrelOnTheShortFuseWhateverItsRope()
     {
-        var barrels = _world.World.Smithing.Barrels;
+        var barrels = _world.World.Stations.Smithing.Barrels;
         var profile = Barrel.Barrel!;
         var first = new Vector3(_cell.X, _cell.Y, _cell.Z);
         var second = first + new Vector3(2f, 0f, 0f);
@@ -122,7 +122,7 @@ public sealed class BarrelWorldTests : IDisposable
             : new BarrelContents([new BarrelFill(steep.Liquid, 2 * steep.LiquidMl), new BarrelFill(steep.ResultLiquid, steep.ResultMl)],
                 [new BarrelStack(steep.InputId, 1)], 0.4f);
         _world.Set(_cell.X, _cell.Y, _cell.Z, Barrel.Id);
-        _world.World.Smithing.Barrels.Ensure(new Vector3(_cell.X, _cell.Y, _cell.Z), Barrel.Id).Contents = contents;
+        _world.World.Stations.Smithing.Barrels.Ensure(new Vector3(_cell.X, _cell.Y, _cell.Z), Barrel.Id).Contents = contents;
 
         _world.Player.Creative = creative;
         Assert.True(_world.Break(_cell.X, _cell.Y, _cell.Z));
@@ -140,7 +140,7 @@ public sealed class BarrelWorldTests : IDisposable
         // Through the pack's own save, too
         inventory.Import(JsonSerializer.Deserialize<PlayerSaveData.InventoryData>(JsonSerializer.Serialize(inventory.Export()))!);
         Assert.True(inventory.PickBlock(filled));
-        Assert.True(_world.World.TryPlaceSelectedBlockAt(_world.Player.Context, new Vector3(_cell.X, _cell.Y - 1, _cell.Z), Vector3.UnitY));
+        Assert.True(_world.World.Actions.TryPlaceSelectedBlockAt(_world.Player.Context, new Vector3(_cell.X, _cell.Y - 1, _cell.Z), Vector3.UnitY));
         Assert.Equal(Barrel.Id, _world.IdAt(_cell.X, _cell.Y, _cell.Z));
         Assert.Equal(contents, State.Contents);
         Assert.Equal(0, inventory.CountFor(filled));
@@ -150,7 +150,7 @@ public sealed class BarrelWorldTests : IDisposable
     public void OnlyTheCrouchedEmptyHandTakesItemsOutAndNeverFromARun()
     {
         _world.Set(_cell.X, _cell.Y, _cell.Z, Barrel.Id);
-        var barrels = _world.World.Smithing.Barrels;
+        var barrels = _world.World.Stations.Smithing.Barrels;
         var at = new Vector3(_cell.X, _cell.Y, _cell.Z);
         var tan = ContentRegistry.BarrelRecipes.First(r => r.ResultId != 0);
         barrels.Ensure(at, Barrel.Id).Contents = new BarrelContents([new BarrelFill(tan.Liquid, tan.LiquidMl)], [new BarrelStack(tan.InputId, 1)], 0.1f);

@@ -22,7 +22,7 @@ internal sealed class FireMobSounds(World world)
     internal void Tick()
     {
         _spare.Clear();
-        foreach (var animal in world.Wildlife)
+        foreach (var animal in world.Populations.Wildlife)
             if (animal is Scorchback { IsDying: false, IsBall: true } ball) Roll(ball);
         (_lunging, _spare) = (_spare, _lunging);
         foreach (var bolt in _bolts.Take()) world.Sounds.PlayAt(SfxLibrary.FireboltImpactGroup, bolt.Position);

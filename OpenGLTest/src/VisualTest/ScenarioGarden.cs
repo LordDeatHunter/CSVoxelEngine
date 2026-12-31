@@ -73,20 +73,20 @@ internal static class ScenarioGarden
     /// solve is of <paramref name="kind"/>, in the nearest garden that has one.</summary>
     internal static void Play(World world, string play, string place, int floor, int index, string? kind)
     {
-        if (world.Gardens.Scenes == null) throw new InvalidOperationException("The gardenplay step needs the side that runs the world.");
+        if (world.Landmarks.Gardens.Scenes == null) throw new InvalidOperationException("The gardenplay step needs the side that runs the world.");
         var site = Nearest(world.Camera.Position, play == "solve" ? s => HasPuzzle(s, kind, floor) : null);
-        var record = world.Gardens.Track(site);
+        var record = world.Landmarks.Gardens.Track(site);
         switch (play)
         {
             case "key":
                 var giver = site.Layout.Spaces.FirstOrDefault(s => s.Floor == floor && record.Progress.IsKeyWaiting(s.Index))
                             ?? throw new InvalidOperationException($"The gardenplay step found no key waiting on floor {floor}.");
-                world.Gardens.TakeKey(record, giver.Index);
+                world.Landmarks.Gardens.TakeKey(record, giver.Index);
                 break;
             case "click":
                 var (u, y, v) = FindGate(site, place, floor, index).GateCells.ElementAt(MiddleCell);
                 var (x, z) = site.ToWorld(u, v);
-                world.Gardens.UseGate(x, y, z);
+                world.Landmarks.Gardens.UseGate(x, y, z);
                 break;
             case "solve":
                 Solve(world, record, PuzzleOf(site, kind, floor));
@@ -105,7 +105,7 @@ internal static class ScenarioGarden
         switch (room.Kind)
         {
             case RootChannels:
-                RunWater(world.Puzzles, record, room);
+                RunWater(world.Landmarks.Puzzles, record, room);
                 break;
             case StatueGifts:
                 GiveAll(world, record.Site, room);
@@ -122,9 +122,9 @@ internal static class ScenarioGarden
         {
             var (u, y, v) = room.Pieces[i][0];
             var (x, z) = site.ToWorld(u, v);
-            if (!world.Statues.TryFind((x, y, z), out var statue)) continue;
-            world.Statues.SetHeld(statue, (ushort)room.Answer[i]);
-            world.Statues.NoteUsed(new StatueUse(statue, world.LocalPlayer.LocalContext(), statue.HeldId));
+            if (!world.Landmarks.Statues.TryFind((x, y, z), out var statue)) continue;
+            world.Landmarks.Statues.SetHeld(statue, (ushort)room.Answer[i]);
+            world.Landmarks.Statues.NoteUsed(new StatueUse(statue, world.LocalPlayer.LocalContext(), statue.HeldId));
         }
     }
 

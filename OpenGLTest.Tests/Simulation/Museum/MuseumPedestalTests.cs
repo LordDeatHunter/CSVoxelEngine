@@ -42,7 +42,7 @@ public sealed class MuseumPedestalTests : IDisposable
 
     private static FossilSkeleton Raptor => FossilRegistry.All.First(skeleton => skeleton.PedestalId == Small.Id);
 
-    private MuseumPedestals Pedestals => _world.World.Pedestals;
+    private MuseumPedestals Pedestals => _world.World.Stations.Pedestals;
 
     private Pedestal Standing => Assert.Single(Pedestals.Standing);
 

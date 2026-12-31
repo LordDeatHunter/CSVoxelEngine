@@ -22,7 +22,7 @@ internal sealed class OrbTableInteraction(World world, ChunkManager chunks)
     // How far past the click's own reach a press on the open screen still counts, as on the other station screens
     private const float ScreenSlack = 1f;
 
-    private OrbTableManager Tables => world.Works.OrbTables;
+    private OrbTableManager Tables => world.Stations.Works.OrbTables;
 
     /// <summary>Whether the table at <paramref name="cell"/> stands and an eye there reaches it: what keeps its screen
     /// open.</summary>
@@ -72,11 +72,11 @@ internal sealed class OrbTableInteraction(World world, ChunkManager chunks)
                 return true;
             case OrbTableAction.Infuse:
                 var running = Tables.StateAt(cell) is { Infusing: true };
-                if (!world.Works.TryInfuse(chunks, cell, true)) return false;
+                if (!world.Stations.Works.TryInfuse(chunks, cell, true)) return false;
                 if (!running) world.Sounds.PlayAt(SfxLibrary.OrbInfuseGroup, TopOf(cell));
                 return true;
             case OrbTableAction.Stop:
-                return world.Works.TryInfuse(chunks, cell, false);
+                return world.Stations.Works.TryInfuse(chunks, cell, false);
             case OrbTableAction.PutEmpties:
                 return PutEmpties(cell, player, move.Id, move.Value);
             case OrbTableAction.PutPartial:

@@ -17,7 +17,7 @@ namespace VoxelEngine.Interaction;
 /// What a landed hit does to a mob: its damage and shove, the pale hit sparks off its body and the
 /// floating damage number and sound over it. Every strike path (punch, slice, thrown items) and the client's
 /// snapshot health drops go through it. Owned by <see cref="World"/>, whose
-/// <see cref="World.DamageNumbers"/> pool it fills; main thread only.
+/// <see cref="UI.Hud.Passing.HudState.DamageNumbers"/> pool it fills; main thread only.
 /// </summary>
 internal sealed class MobStrikes
 {
@@ -27,7 +27,7 @@ internal sealed class MobStrikes
     private readonly bool _serverMode;
     private double _lastHeldGlance = double.NegativeInfinity;
 
-    private DamageNumberPool DamageNumbers => _world.DamageNumbers;
+    private DamageNumberPool DamageNumbers => _world.Hud.DamageNumbers;
 
     internal MobStrikes(World world, BlockDebrisSystem debris, WorldSounds sounds, bool serverMode)
     {
@@ -97,11 +97,11 @@ internal sealed class MobStrikes
         {
             (mob as Entities.Wildlife.Animal)?.Resent(from);
             // No world only in a headless check of one blow, where nobody listens
-            _world?.MakeNoise(mob.Position, TRexConfig.FightNoiseBlocks);
+            _world?.Populations.MakeNoise(mob.Position, TRexConfig.FightNoiseBlocks);
             // The killing blow credits the striker's quests
             if (wasAlive && mob.IsDead)
             {
-                mob.KillerQuests = _world.QuestsOf(striker);
+                mob.KillerQuests = _world.Accounts.QuestsOf(striker);
                 mob.KillerQuests?.OnKilled(mob.Type.Name);
             }
             // A dummy is no fight: the striker keeps regenerating
@@ -148,7 +148,7 @@ internal sealed class MobStrikes
         if (mob.HitsTaken == hits) return;
         if (wasAlive && mob.IsDead)
         {
-            mob.KillerQuests = _world.QuestsOf(owner);
+            mob.KillerQuests = _world.Accounts.QuestsOf(owner);
             mob.KillerQuests?.OnKilled(mob.Type.Name);
         }
         if (!mob.IsFixture) owner?.NoteCombat();
@@ -190,8 +190,8 @@ internal sealed class MobStrikes
         if (mob is RiggedMob rigged) rigged.Rouse();
         if (held)
         {
-            if (_world.Now - _lastHeldGlance < JuiceConfig.HeldGlanceGapSeconds) return;
-            _lastHeldGlance = _world.Now;
+            if (_world.Clock.Now - _lastHeldGlance < JuiceConfig.HeldGlanceGapSeconds) return;
+            _lastHeldGlance = _world.Clock.Now;
         }
         ShowBlock(mob, from);
     }

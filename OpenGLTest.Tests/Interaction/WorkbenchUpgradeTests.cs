@@ -166,7 +166,7 @@ public sealed class WorkbenchUpgradeTests : IDisposable
         var inventory = _world.Player.Inventory;
         var tool = new ItemStack(0, First.ItemId);
         tool.Damage(UsesOf(tool) - 2);
-        _world.World.StationTools.Put((x, _y, 6), First, tool);
+        _world.World.Stations.StationTools.Put((x, _y, 6), First, tool);
         var recipe = RecipeFor(First);
         foreach (var ingredient in recipe.Ingredients) inventory.Add(ingredient.Id, ingredient.Count * 3);
         _world.World.Interactions.Upgrades.RefreshNear(inventory, _world.Player.Position);

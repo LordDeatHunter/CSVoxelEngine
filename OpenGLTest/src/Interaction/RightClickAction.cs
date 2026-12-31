@@ -194,16 +194,16 @@ internal sealed class RightClickAction
         if (!claimed || !_clientMode) return claimed;
 
         if (outcome == RightClickOutcome.Place)
-            _world.RaiseIntent(WorldIntent.Place(Camera.AimEye, Camera.LastAimDirection, Placer.LastPlaceHit, Placer.LastPlaceNormal));
+            _world.Intents.RaiseIntent(WorldIntent.Place(Camera.AimEye, Camera.LastAimDirection, Placer.LastPlaceHit, Placer.LastPlaceNormal));
         else if (outcome == RightClickOutcome.Wire)
         {
-            if (_world.Electricity.Clicks.TakeIntent() is { } wire) _world.RaiseIntent(wire);
+            if (_world.Electricity.Clicks.TakeIntent() is { } wire) _world.Intents.RaiseIntent(wire);
         }
         else if (outcome == RightClickOutcome.Cast)
-            _world.RaiseIntent(WorldIntent.Cast(Camera.AimEye, Camera.LastAimDirection, _castSlot, _castOnSelf));
+            _world.Intents.RaiseIntent(WorldIntent.Cast(Camera.AimEye, Camera.LastAimDirection, _castSlot, _castOnSelf));
         else
         {
-            _world.RaiseIntent(WorldIntent.Use(Camera.AimEye, Camera.LastAimDirection,
+            _world.Intents.RaiseIntent(WorldIntent.Use(Camera.AimEye, Camera.LastAimDirection,
                 LeftClick.HasSelectedBlock ? LeftClick.SelectedBlockPosition : null));
             // The server holds the button from this Use on, so letting go has to reach it too
             _useIntentThisHold = true;
@@ -263,7 +263,7 @@ internal sealed class RightClickAction
             var channeled = local.Channel.IsHeld;
             local.Channel.Stop();
             if (_clientMode && (_useIntentThisHold || channeled))
-                _world.RaiseIntent(WorldIntent.UseRelease(Camera.AimEye, Camera.LastAimDirection));
+                _world.Intents.RaiseIntent(WorldIntent.UseRelease(Camera.AimEye, Camera.LastAimDirection));
             _useIntentThisHold = false;
         }
         local.UseHeld = held;
@@ -370,7 +370,7 @@ internal sealed class RightClickAction
 
         // A piece of a Lost Garden's puzzle or a jungle shrine's bowl, before the crouched placement: a sneaking click turns
         // a dial, or passes a stone, the other way
-        if (_world.Puzzles.TryUse(player, maxDistance) || _world.Shrines.TryUse(player, maxDistance, _world.GetChunkManager()))
+        if (_world.Landmarks.Puzzles.TryUse(player, maxDistance) || _world.Landmarks.Shrines.TryUse(player, maxDistance, _world.GetChunkManager()))
         {
             LocalPlayer.PunchSwing();
             _puzzleTouched = true;
@@ -497,7 +497,7 @@ internal sealed class RightClickAction
         if (Interactions.TryOpenChest(maxDistance, player, out var chestCell))
         {
             // A magnifying glass searches from a chest as from anywhere else, and opens only one its search found
-            if (ChestFilter.IsGlass(player.Inventory.HeldItem) && !(local && _world.ChestFilter.IsMatch(chestCell.BlockCell())))
+            if (ChestFilter.IsGlass(player.Inventory.HeldItem) && !(local && _world.Openables.ChestFilter.IsMatch(chestCell.BlockCell())))
             {
                 outcome = RightClickOutcome.ChestFilter;
                 return true;
@@ -565,7 +565,7 @@ internal sealed class RightClickAction
         if (Interactions.TryUseAltar(maxDistance, player, out var altarCell))
         {
             LastAltarCell = altarCell;
-            LastAltarVerdict = _world.UseAltar(altarCell);
+            LastAltarVerdict = _world.Landmarks.UseAltar(altarCell);
             outcome = RightClickOutcome.Altar;
             return true;
         }
@@ -597,10 +597,10 @@ internal sealed class RightClickAction
                 outcome = RightClickOutcome.CastCharge;
                 return true;
             }
-            var verdict = Circles.CastFor(player, slot, Circles.LocalPacing, _world.Now, 0, onSelf: onSelf);
+            var verdict = Circles.CastFor(player, slot, Circles.LocalPacing, _world.Clock.Now, 0, onSelf: onSelf);
             if (verdict != CastVerdict.Cast)
             {
-                Refusals.Refused(verdict, _world.Toast);
+                Refusals.Refused(verdict, _world.Hud.Toast);
                 return false;
             }
             _castSlot = slot;
@@ -704,7 +704,7 @@ internal sealed class RightClickAction
         _useOffhand = holder.OffhandActive;
         Player.StartUseCharge(item.UsePose, holder.OffhandActive, id);
         if (_clientMode)
-            _world.RaiseIntent(WorldIntent.UseCharge(Camera.AimEye, Camera.LastAimDirection, _useOffhand));
+            _world.Intents.RaiseIntent(WorldIntent.UseCharge(Camera.AimEye, Camera.LastAimDirection, _useOffhand));
         return true;
     }
 
@@ -759,7 +759,7 @@ internal sealed class RightClickAction
         IsUseCharging = false;
         Player.CancelUseCharge();
         if (lowered && _clientMode)
-            _world.RaiseIntent(WorldIntent.Shoot(Camera.AimEye, Camera.LastAimDirection, 0f, _useOffhand));
+            _world.Intents.RaiseIntent(WorldIntent.Shoot(Camera.AimEye, Camera.LastAimDirection, 0f, _useOffhand));
     }
 
     /// <summary>
@@ -782,7 +782,7 @@ internal sealed class RightClickAction
         var context = LocalPlayer.LocalContext();
         context.ViewDirection = AimSpread.Stray(Camera.LastAimDirection, Camera.Velocity, Random.Shared);
         var shot = _world.Throws.ShootFor(context, charge01, _useOffhand);
-        _world.RaiseIntent(WorldIntent.Shoot(Camera.AimEye, context.ViewDirection, shot ? charge01 : 0f, _useOffhand));
+        _world.Intents.RaiseIntent(WorldIntent.Shoot(Camera.AimEye, context.ViewDirection, shot ? charge01 : 0f, _useOffhand));
         if (!shot) return;
         Camera.NotifyPlayerAction();
         _world.Sounds.Play(SfxLibrary.BowShootGroup);

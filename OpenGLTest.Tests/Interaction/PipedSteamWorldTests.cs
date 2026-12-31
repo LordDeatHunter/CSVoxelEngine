@@ -35,7 +35,7 @@ public sealed class PipedSteamWorldTests : IDisposable
         TestContent.EnsureLoaded();
         WorldSeed.Apply(WorldSeed.Default);
         _world = new SupportTestWorld();
-        _outlet = new RecordingArcanaOutlet(_world.World.Pipes.Ports);
+        _outlet = new RecordingArcanaOutlet(_world.World.Stations.Pipes.Ports);
         _anchor = new Vector3(3, _world.Top + 1, 2);
         _world.Load(9, _world.Top + 3, 6);
         var boiler = ContentRegistry.RequireBlock("boiler");
@@ -61,18 +61,18 @@ public sealed class PipedSteamWorldTests : IDisposable
 
     private static ushort Block(string name) => ContentRegistry.RequireBlock(name).Id;
 
-    private ArcanaWorks Works => _world.World.Works;
+    private ArcanaWorks Works => _world.World.Stations.Works;
 
     private void Light()
     {
-        Assert.True(_world.World.Kilns.TryAddFuel(_anchor, ContentRegistry.RequireItem("coal")));
-        Assert.True(_world.World.Kilns.Ignite(_anchor));
+        Assert.True(_world.World.Stations.Kilns.TryAddFuel(_anchor, ContentRegistry.RequireItem("coal")));
+        Assert.True(_world.World.Stations.Kilns.Ignite(_anchor));
     }
 
     // One tick of the works, and how near steam the alembic was in it
     private SteamReach Tick(float seconds = 0.05f)
     {
-        Works.Update(seconds, _world.Manager, _world.World.SteamAtAlembic, _outlet);
+        Works.Update(seconds, _world.Manager, _world.World.Stations.SteamAtAlembic, _outlet);
         return Works.Alembics.StateAt(_alembic)!.Steam;
     }
 
@@ -108,7 +108,7 @@ public sealed class PipedSteamWorldTests : IDisposable
         Assert.Equal(SteamReach.Steams, Tick());
 
         // The fire out
-        _world.World.Kilns.StateAt((int)_anchor.X, (int)_anchor.Y, (int)_anchor.Z)!.Lit = false;
+        _world.World.Stations.Kilns.StateAt((int)_anchor.X, (int)_anchor.Y, (int)_anchor.Z)!.Lit = false;
         Assert.Equal(SteamReach.Unlit, Tick());
     }
 

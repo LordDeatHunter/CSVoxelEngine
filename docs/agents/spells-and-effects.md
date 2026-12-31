@@ -144,7 +144,7 @@ falling cube overlaps, and stops at `MaxBlockWritesPerPulse` per body and `MaxBl
 all. Each write is `Chunk.SetBlockRaw` (saved, journaled to clients on a server) followed by every
 edit-path hook: `UnmarkPlayerPlaced`, an asynchronous `MarkLightDirty`, `FluidManager.ScheduleAround`,
 `LeafDecayManager.ScheduleAround`, `FallingBlockManager.TryTopple` above (the far LOD re-reads the chunk through `Chunk.MarkModified`). No loot, no
-`World.BlockEdited`.
+`World.Intents.BlockEdited`.
 
 **Visuals.** An affected mob is tinted by `uStatusTint` (a `vec4` in `test-fragment.glsl` mixed into
 the albedo before the hit flash at `StatusEffectConfig.MobTintStrength`, zero by default and reset every

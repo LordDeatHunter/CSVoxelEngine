@@ -27,7 +27,7 @@ internal sealed class MetalLadle(World world, KilnManager kilns)
         if (held is not ({ CrucibleHandle: true } or { LiquidForms.Count: > 0 })) return false;
         // Only the player's own screen hears of it
         if (player.Camera != null)
-            world.Toast.Show(verdict switch
+            world.Hud.Toast.Show(verdict switch
             {
                 VesselVerdict.Full => "The bucket is full",
                 VesselVerdict.HoldsOther => "The bucket holds something else",

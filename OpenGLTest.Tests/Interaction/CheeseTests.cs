@@ -49,7 +49,7 @@ public sealed class CheeseTests : IDisposable
         var player = _world.Player;
         var target = new Vector3(X + 0.35f, _y + 0.35f, Z + 0.65f);
         player.Aim(player.Context.Eye, Vector3.Normalize(target - player.Context.Eye));
-        return _world.World.TryUseSelected(World.InteractionReach, player.Context, out _);
+        return _world.World.RightClick.TryUseSelected(World.InteractionReach, player.Context, out _);
     }
 
     [Theory]

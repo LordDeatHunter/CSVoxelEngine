@@ -40,7 +40,7 @@ internal sealed class WhipLashes
                 camera.AimEye, world.LeftClick.Whip.AimWith(held!, held!.Whip!), out var lash);
             if (SoundOf(cue, lash) is { } sound) world.Sounds.Play(sound.Group, sound.Volume, lash.Whip.SoundPitch);
         }
-        foreach (var remote in world.RemotePlayers)
+        foreach (var remote in world.Others.Players)
         {
             var item = ItemRegistry.TryGet(remote.HeldId);
             if (remote.IsDead || !Shown(remote.Model, item)) continue;

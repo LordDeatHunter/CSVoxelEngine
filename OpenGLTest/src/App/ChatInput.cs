@@ -141,7 +141,7 @@ internal sealed class ChatInput
         _playerNames.Clear();
         _playerNames.Add($"{chatView.LocalName} (you)");
         if (ActiveWorld == null) return _playerNames;
-        foreach (var remote in ActiveWorld.RemotePlayers)
+        foreach (var remote in ActiveWorld.Others.Players)
             _playerNames.Add(remote.Name);
         return _playerNames;
     }

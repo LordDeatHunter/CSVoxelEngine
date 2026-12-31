@@ -50,8 +50,8 @@ internal sealed class LocalPlayer
     private Camera Camera => _world.Camera;
     private PlayerModel Player => _world.Player;
     private Inventory Inventory => _world.Inventory;
-    private HudToast Toast => _world.Toast;
-    private double LightingTime => _world.LightingTime;
+    private HudToast Toast => _world.Hud.Toast;
+    private double LightingTime => _world.Clock.LightingTime;
 
     /// <summary>The local player hit <paramref name="mob"/> with something it threw or shot.</summary>
     internal void NoteStruck(Mob mob) => _health.NoteStruck(mob);
@@ -372,9 +372,9 @@ internal sealed class LocalPlayer
         // The bellows under any player's feet squash, and the ones just left swell back (display only)
         _playerFeet.Clear();
         _playerFeet.Add(camPos with { Y = camPos.Y - Camera.EyeHeight });
-        foreach (var remote in _world.RemotePlayers)
+        foreach (var remote in _world.Others.Players)
             _playerFeet.Add(remote.Eye with { Y = remote.Eye.Y - Camera.EyeHeight });
-        _world.Smithing.Bellows.Update((float)deltaTime, chunkManager, _playerFeet, PlayerPhysics.PlayerRadius);
+        _world.Stations.Smithing.Bellows.Update((float)deltaTime, chunkManager, _playerFeet, PlayerPhysics.PlayerRadius);
         var horizontalSpeed = 0f;
         var headingForward = 0f;
         var headingSide = 0f;
@@ -408,7 +408,7 @@ internal sealed class LocalPlayer
         Player.NockedAmmoId = heldBow != null ? BowShot.AmmoIn(heldBow, Inventory) : (ushort)0;
         // A held right-click pouring a crucible into a mold brings it down and tips it there (PourPose)
         var pouring = Simulation.Crucibles.PourView.LocalPouring(_world.RightClick.PourHoldCell,
-            _world.LeftClick.HasSelectedBlock ? _world.LeftClick.SelectedBlockPosition : null, _world.Casting, Inventory,
+            _world.LeftClick.HasSelectedBlock ? _world.LeftClick.SelectedBlockPosition : null, _world.Stations.Casting, Inventory,
             out var pourEnd);
         Player.SetPour(pouring, pourEnd);
         // A held right-click tapping a rubber tree holds the sap extractor to the hole (ReachPose)
@@ -510,17 +510,17 @@ internal sealed class LocalPlayer
             Player.Eating.EmitBites(Player, _heldId, _offhandId, Camera.Position, Camera.PlayerYaw, Camera.Pitch,
                 Player.FirstPersonBack * (1f - Camera.ShoulderBlend), _debris, _world.Sounds, local: true);
             Player.Wrap.Emit(Player, Camera.Position, Camera.PlayerYaw, Camera.Pitch,
-                Player.FirstPersonBack * (1f - Camera.ShoulderBlend), _world.Fire, _world.Sounds, local: true,
+                Player.FirstPersonBack * (1f - Camera.ShoulderBlend), _world.Particles.Fire, _world.Sounds, local: true,
                 viewerLook: Camera.ShoulderBlend < 0.5f ? Camera.Forward : null);
-            foreach (var remote in _world.RemotePlayers)
+            foreach (var remote in _world.Others.Players)
             {
                 remote.Model.Eating.EmitBites(remote.Model, remote.HeldId, remote.OffhandId, remote.Eye, remote.Yaw,
                     remote.Pitch, 0f, _debris, _world.Sounds, local: false);
-                remote.Model.Wrap.Emit(remote.Model, remote.Eye, remote.Yaw, remote.Pitch, 0f, _world.Fire, _world.Sounds,
+                remote.Model.Wrap.Emit(remote.Model, remote.Eye, remote.Yaw, remote.Pitch, 0f, _world.Particles.Fire, _world.Sounds,
                     local: false);
             }
             _dust.UpdatePlayer(Camera, Player.WalkPhase, horizontalSpeed, chunkManager, _debris);
-            _world.Footsteps.UpdatePlayer(Camera, Player.WalkPhase, horizontalSpeed, chunkManager, _world.Sounds);
+            _world.Particles.Footsteps.UpdatePlayer(Camera, Player.WalkPhase, horizontalSpeed, chunkManager, _world.Sounds);
         }
     }
 
@@ -772,7 +772,7 @@ internal sealed class LocalPlayer
             _hasRespawnEye = true;
         }
 
-        _world.BreakSwumPads(LocalContext(), _padPreviousEye ?? Camera.Position, Camera.Position,
+        _world.Actions.BreakSwumPads(LocalContext(), _padPreviousEye ?? Camera.Position, Camera.Position,
             PlayerBodyProbe.InWater(Camera.Position, chunkManager) && !Camera.IsFlying, Camera.IsSprinting);
         _padPreviousEye = Camera.Position;
 
@@ -793,8 +793,8 @@ internal sealed class LocalPlayer
         // A landing on a bellows works the bloomery beside it, more the farther the body fell
         if (_fall.LandedDrop > 0f && !Camera.IsInWater)
         {
-            _world.PressBellows(Camera.Position with { Y = feet }, PlayerPhysics.PlayerRadius, _fall.LandedDrop);
-            _world.TrampleEggSacs(LocalContext(), Camera.Position with { Y = feet }, _fall.LandedDrop);
+            _world.Stations.PressBellows(Camera.Position with { Y = feet }, PlayerPhysics.PlayerRadius, _fall.LandedDrop);
+            _world.Landmarks.TrampleEggSacs(LocalContext(), Camera.Position with { Y = feet }, _fall.LandedDrop);
             // The landing is heard by what it came down on, louder the farther the fall (a server's players hear
             // each other's from their accepted states)
             LandingSfx.Sound(_world.Sounds, chunkManager, _world.Mobs, Camera.Position with { Y = feet },
@@ -807,7 +807,7 @@ internal sealed class LocalPlayer
         if (_health.UpdateHotGround(deltaTime, HotGround.Under(Camera.Position, chunkManager),
                 Camera.IsCreative || Camera.IsFlying || Camera.Ride != null || Camera.Seat != null))
             Toast.Show(HotGround.Warning);
-        _health.UpdateCampfire(PlayerBodyProbe.OnLitCampfire(Camera.Position, _world.Campfires)
+        _health.UpdateCampfire(PlayerBodyProbe.OnLitCampfire(Camera.Position, _world.Stations.Campfires)
                                || PlayerBodyProbe.InBlockFire(Camera.Position, _world.Fires),
             Camera.IsCreative || Camera.IsFlying);
         _health.UpdateBreath(deltaTime, PlayerBodyProbe.CannotBreathe(Camera.Position, chunkManager),
@@ -879,4 +879,19 @@ internal sealed class LocalPlayer
         Arrival.BeginAt(home - new Vector3(0f, Camera.EyeHeight, 0f));
         Log.WriteLine("Respawned");
     }
+
+    /// <summary>Scenario seam: applies a status effect to the local player's own pool, refused while
+    /// the camera is immune (creative, flying) or the player is dead (see
+    /// <see cref="StatusEffects.Apply(PlayerHealth, bool, string, float)"/>).</summary>
+    internal bool ApplyPlayerEffect(string effectName, float durationScale) =>
+        StatusEffects.Apply(_health, Camera.IsImmune, effectName, durationScale);
+
+    /// <summary>Current HP, 0-100, drawn as 10 hearts in the HUD.</summary>
+    public int Health => _health.Health;
+
+    /// <summary>The air under water as a share of a full lung, 0..1; the HUD's bubbles.</summary>
+    public float AirShare => _health.Breath.Fraction;
+
+    /// <summary>The local player's mana pool (what a waystone trip needs over half of).</summary>
+    public PlayerMana Mana => _health.Mana;
 }

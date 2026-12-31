@@ -101,7 +101,7 @@ internal sealed class StationFittingInteraction(World world, ChunkManager chunks
     private void Hint(PlayerContext player, string text)
     {
         if (player.Camera != null)
-            world.Toast.Show(text);
+            world.Hud.Toast.Show(text);
     }
 
     // The part sounds going in like an item put into a station, for everyone near but the player whose own client
