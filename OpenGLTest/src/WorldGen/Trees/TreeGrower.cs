@@ -8,8 +8,8 @@ namespace VoxelEngine.WorldGen.Trees;
 /// The headless growth engine (Dynamic Trees style). A <see cref="Pulse(TreeGraph, TreeSpecies,
 /// ITreeSpace, SplitMix64, int)"/> walks one signal up from the root, choosing a direction per
 /// step from weighted faces the species' <see cref="IGrowthLogic"/> reshapes, follows an existing
-/// child or grows exactly one new face-adjacent node into a free cell, and re-thickens the path
-/// back down with the pipe model. <see cref="GrowToMaturity(TreeSpecies, int, int, int,
+/// child or grows exactly one new face-adjacent node into a free cell, and brings the path's
+/// pipe values up to date on the way back down. <see cref="GrowToMaturity(TreeSpecies, int, int, int,
 /// ITreeSpace, int)"/> seeds the stream from the root cell, the world seed and the species and
 /// runs the pulses, the final thickening and the species' features. Pure: no static mutable
 /// state, every random draw comes from the <see cref="SplitMix64"/> passed in.
@@ -89,7 +89,7 @@ public static class TreeGrower
             }
 
             graph.AddChild(node, dir, species.TipPx);
-            ThickenPath(graph, species, node);
+            SwellPath(graph, species, node);
             return true;
         }
         return false;
@@ -226,10 +226,21 @@ public static class TreeGrower
         if (n.IsFeature)
             return;
 
-        var floor = n.FloorPx;
+        float tip = species.TipPx;
+        var pipe = PipeOf(graph, species, in n, out var maxChildThick);
+        var h01 = Math.Clamp((float)(n.Y - graph.RootY) / Math.Max(1, graph.MaxY - graph.RootY), 0f, 1f);
+        var thick = MathF.Min(species.MaxPx, MathF.Max(tip, pipe * Girth(species, h01)));
+        thick = MathF.Max(thick, maxChildThick);
+        thick = MathF.Max(thick, n.FloorPx);
+        graph.SetThickness(i, pipe, thick);
+    }
+
+    // A node's pipe value from its children's, and the thickest of them
+    private static float PipeOf(TreeGraph graph, TreeSpecies species, in TreeGraph.Node n, out float maxChildThick)
+    {
         var sumPipe = 0f;
         var maxChildPipe = 0f;
-        var maxChildThick = 0f;
+        maxChildThick = 0f;
         var nonFeatureChildren = 0;
         for (var c = n.FirstChild; c >= 0; c = graph[c].NextSibling)
         {
@@ -246,21 +257,21 @@ public static class TreeGrower
         // (sum p^e)^(1/e) is never below the largest child's p for e >= 1, but the float round
         // trip through a non-integer exponent can land an ulp under it; the clamp keeps the
         // parent >= child invariant exact.
-        var pipe = nonFeatureChildren == 0
+        return nonFeatureChildren == 0
             ? tip
             : MathF.Max(MathF.Max(tip, maxChildPipe), MathF.Pow(sumPipe, 1f / species.PipeExponent));
-        var h01 = Math.Clamp((float)(n.Y - graph.RootY) / Math.Max(1, graph.MaxY - graph.RootY), 0f, 1f);
-        var thick = MathF.Min(species.MaxPx, MathF.Max(tip, pipe * Girth(species, h01)));
-        thick = MathF.Max(thick, maxChildThick);
-        thick = MathF.Max(thick, floor);
-        graph.SetThickness(i, pipe, thick);
     }
 
-    /// <summary>Recomputes <paramref name="from"/> and every node up its parent chain to the root.</summary>
-    public static void ThickenPath(TreeGraph graph, TreeSpecies species, int from)
+    // The pipe values alone of from and every node up its parent chain: they steer the next pulse, while the displayed
+    // diameters are read only after the Thicken that closes every grow
+    private static void SwellPath(TreeGraph graph, TreeSpecies species, int from)
     {
         for (var i = from; i >= 0; i = graph[i].Parent)
-            Recompute(graph, species, i);
+        {
+            ref readonly var n = ref graph[i];
+            if (!n.IsFeature)
+                graph.SetThickness(i, PipeOf(graph, species, in n, out _), n.ThicknessPx);
+        }
     }
 
     /// <summary>
