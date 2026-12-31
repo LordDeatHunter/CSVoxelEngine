@@ -19,8 +19,8 @@ Rarer mountains break the pattern:
 
 - **Extreme ranges** are long chains of sheer, jagged summits that rise out of the land within a few dozen blocks.
 - **Wild massifs** carry one to three horn-shaped peaks with a saddle between them, sometimes with a small lake in it, in any land biome.
-- **Alpine regions** are whole mountain countries, more than a kilometer across and many kilometers apart: long parallel ridges with a
-  steep green meadow on one side and a sheer fluted wall on the other, rows of tilted slabs along the crests, deep valleys, and a
+- **Alpine regions** are whole mountain countries, more than a kilometer across and many kilometers apart: broad parallel ridges that
+  climb from wooded foothills over long green meadows to the rock, with bands of cliff on one side, wide valleys between them, and a
   horn or two over everything. A trail climbs from a valley to a crest. Some of the tallest lone ranges carry such high meadows too.
 - **Rock towers** stand up abruptly out of gentle land, and **rock monoliths** are their biggest cousins: one to three huge freestanding towers, fins or domes.
 

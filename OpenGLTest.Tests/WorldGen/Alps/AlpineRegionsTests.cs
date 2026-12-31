@@ -56,6 +56,29 @@ public sealed class AlpineRegionsTests
         });
     }
 
+    // A mountain with a body, not a fin: wider than it is tall, and still thick halfway up
+    [Fact]
+    public void AHornIsWiderThanItIsTall()
+    {
+        WithDynamic(() =>
+        {
+            foreach (var site in SomeSites())
+            {
+                var horn = site.Horns[0];
+                float RiseAt(float across)
+                {
+                    var (x, z) = AlpineShape.WorldPoint(site, horn.Along, horn.Across + across);
+                    return AlpineShape.SmoothAt(site, AlpineRegions.SpotOn(site, x, z)).Rise;
+                }
+
+                var top = RiseAt(0f);
+                int WidthAt(float share) => Enumerable.Range(-400, 801).Count(across => RiseAt(across) > share * top);
+                Assert.True(WidthAt(0.05f) > 1.5f * top);
+                Assert.True(WidthAt(0.5f) > 0.6f * top);
+            }
+        });
+    }
+
     [Fact]
     public void ATrailIsWalkedToItsTopByStepsOfOneBlock()
     {

@@ -1475,30 +1475,38 @@ the climate and the spawns); **mid** ranges are craggy-sized. About one range in
 `TrailRangesTests`; `visual-examples/great-ranges.json` (`VOXEL_TIME=147`).
 
 **Alpine regions** (`WorldGen/Alps/`, tuning `AlpineConfig`, switch `Alpine`, Dynamic only). Whole mountain countries after the Swiss
-Alpstein: about three long parallel ridges `RidgeSpacing` apart, deep walkable valleys between them and one to three horns over
-the rest. A region is 1040 to 1440 blocks along its ridges and 820 to 1020 across, at most one a `CellBlocks` (5000) cell; about a
-third of the cells hold one on the default seed, so roughly one every 8 to 9 km, the nearest at (-1322, 3091) and (-2533, -1788).
+Alpstein: three broad parallel ridges `RidgeSpacing` (505) apart, wide valleys between them and one to three horns over the rest. A
+region is 1400 to 1800 blocks along its ridges and 1600 to 1740 across, at most one a `CellBlocks` (5000) cell; about a fifth of the
+cells hold one on the default seed, so roughly one every 11 km, the nearest at (-2213, 2401) and (-2807, -2169).
 - **Where** (`AlpineVerdict`, `AlpineRegions.HeldAt`). In forest, steppe, savanna, jungle and taiga; toward the sea, a desert, a
-  marsh, scorched or frozen land and the extreme ranges the rim draws in, and `MinHeldShare` of the region must be left. The spot
+  marsh, scorched or frozen land and the extreme ranges the rim draws in, `MinHeldShare` of the region must be left, and a
+  horn needs its whole foot. Of a few such spots the one whose ridges stand most nearly whole wins. The spot
   must keep off the lakes, massifs, towers and ranges that `IsNear` can answer for without a height, so the verdict never asks in
   a circle: it reads `WildFreeLandHeight` and no other landform's settled site. Everything else keeps off a region through
   `RangeSites.IsNear`. Rivers run dry at its rim (`RiverKept`), and river levels are measured without it (`ValleyFreeLandHeight`).
-- **Shape** (`AlpineShape`). Each ridge has a grassy ramp on one side, the same side all over the region, and a sheer wall with ribs
-  and gullies on the other, on a talus of loose stone and turf; `RampGrade` keeps a ramp near one block a step. The crest sags in
-  saddles and carries a row of teeth. A horn is three uneven facets with ribs from tip to foot and a shoulder, straight on a bent
-  ridge; it stands under the trailed ranges' ceiling (`CeilingHeight` 286). The valley floors roll gently on their own
-  (`ValleyRoll`), over `RiverLowEnd`. At the rim all of it eases into the land over `RimFade`, bit for bit the land outside.
+- **Shape** (`AlpineShape`). Mountains with a body, wider than they are tall and still thick at half height. Every flank follows an
+  `AlpineProfile` in shares of the mountain's own rise, so a lower one is narrower and never steeper: foothills first, then the
+  long grass slope, then rock, steepest at the top. A ridge is grass to its crest on one side, the same side all over the region,
+  and ends in cliff bands on the other; a horn's foot lies about 1.1 to 1.25 times its rise from its axis, more along its ridge
+  (`HornStretch`), and a shoulder leans on it. Spurs and combes swell every flank (`SpurShare`) and bodies melt into each other
+  (`Join`). A ridge sinks toward land that carries no region (`AlpineRidge.Kept`), so it always has room for its whole width and
+  is never cut into a wall. Tips stand under the trailed ranges' ceiling (`CeilingHeight` 286). The valley floors roll gently
+  on their own (`ValleyRoll`), over `RiverLowEnd`. At the rim all of it eases into the land over `RimFade`, bit for bit the land
+  outside.
+- **Rock** (`AlpineFlank`). It stands in sheer bands about `BandSpacing` high with ledges between them, cut by ribs and gullies, and
+  every band gives out somewhere along the face, so no side is one wall from summit to valley. The lower ledges are green, and
+  rubble fans out of the gullies onto the slope below.
 - **Dress** (`AlpineTurf`, laid out along the contour and down from the crest, so it follows the slope): tongues of turf between
   ribs of rock that close up toward the crest, slanting rows of tilted slabs (fins), pale streaks and stones. `CraggySurface.Turf`,
   `Pale`, `Loose` and `Bare` in `ColumnData.Alpine`; the turf is the block `alpine_turf`, green on its sides too, which neither
   spreads nor withers. `AlpineSkin` (from `CliffStrata`) seals the faces: no cave, ore or foreign stone shows, ribs are limestone
-  and gullies stone, and turf hangs down a step. `AlpineFlora` adds tufts and patches of buttercup, cornflower and poppy; trees
-  stand thinly on the valley floors only, no vine grows on the walls.
-- **Snow** lies only in shaded gullies and under the walls (`HoldsSnow`), also in the taiga, where the region stays green.
+  and gullies stone, and turf hangs down a step. `AlpineFlora` adds tufts and patches of buttercup, cornflower and poppy; woods
+  with clearings stand on the lower slopes up to `TreeTopRise`, hardly a tree on the valley floors, no vine on the walls.
+- **Snow** lies only in gullies and on ledges of the rock (`HoldsSnow`), also in the taiga, where the region stays green.
 - **The way up.** Every region has an open trail (`AlpineTrailFace` for the walk, `AlpineTrailCut` for the ground) from a valley to
   a crest, traced and paved like the ranges' (`TrailTracer`, `TrailPaving`). Mountain goats spawn there by their height rule.
 
-`AlpineRegionsTests`; `visual-examples/alpine-ranges.json` (`VOXEL_TIME=147`). Cost: `PERF.md`.
+`AlpineRegionsTests`; `visual-examples/alpine-ranges.json` (`VOXEL_TIME=100`). Cost: `PERF.md`.
 
 Dynamic deserts add a low-frequency erg field only where desert weight is positive. In its
 support, wind-aligned dunes have a long gentle stoss rise and a shorter steep slip face;

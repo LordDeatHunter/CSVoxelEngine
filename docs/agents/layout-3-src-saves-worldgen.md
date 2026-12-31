@@ -1619,7 +1619,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   tint, river, cloud, funk and tree hooks
         AlpineVerdict.cs       # where a region may stand, its ridges, horns and trails
         AlpineSite.cs          # one region: frame, rim, floor; AlpineRidge, AlpineHorn, AlpineSpot
-        AlpineShape.cs         # the face at a spot: ramp, wall, talus, horn, valley floor
+        AlpineShape.cs         # the bodies at a spot: ridges, horns, their spurs and joins, valley floor
+        AlpineProfile.cs       # the cross section of a flank: foothills, long slope, rock
+        AlpineFlank.cs         # the dress of a flank: cliff bands and ledges, ribs, rubble fans, slope
         AlpineTurf.cs          # the high turf's dress on a slope: tongues, ribs, fins, streaks, flower patches
         AlpineSkin.cs          # the sound rock and hanging turf of an alpine face, laid with the cliff strata
         AlpineFlora.cs         # the tufts and flowers on the turf
