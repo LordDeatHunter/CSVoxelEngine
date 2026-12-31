@@ -74,8 +74,11 @@ new sound sits in the mix without a per-group volume:
 | item uses, a fire starter's strike and fizzle, plops, plants and other soft sounds, salt, a bellows' return | -21 to -25 |
 | a mob's idle call, a rope's creak | -21 to -24 |
 | world loops (fire, reel, hums, a wasp; an angry one) | -23 to -25 (-21) |
+| thunder overhead, far off | -15, -20 |
+| beds: open wind, cave draft | -21, -24 |
 | panel open and close | -24 |
 | interface clicks, button press and release | -26, -28 |
+| footsteps (`step_*`) | -34 to -36 |
 
 Frequent groups have 2-4 variants; rare one-off cues have one.
 

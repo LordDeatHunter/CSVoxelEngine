@@ -206,8 +206,6 @@ each other, so an entry may be mandatory for every player.
   The slime block bounces a landing body (`bounce`). Open: launch pads and fans.
 - [ ] **`F-10` · Boats** — P3, L.
   A boat: moving collision on water and passenger handling (minecarts shipped, `docs/agents/railway.md`).
-- [ ] **`F-11` · Ambience moments** — P2, S.
-  Wind and cave drips (the day and night ambience and animal calls shipped); ties into `M-2`.
 - [ ] **`F-12` · Mounts** — P3, L.
   Camels, dragonflies, triceratops, ostriches and sky mantas ride, with stamina ("Taming and mounts" in
   `entities.md`). Still open: horses and mount armor.
@@ -284,8 +282,7 @@ each other, so an entry may be mandatory for every player.
   blades are still flat sprites (the javelin, arrows, fishing rod, whips, staffs and books have held models).
 - [ ] **`V-16` · Weather depth** — P3, M. The dynamic weather has landed (`rendering.md` "Weather": the seeded
   cycle, `/weather`, rain/snow/dust, overcast and storm skies, gray clouds, mist, lightning flashes, the rain loop).
-  Still open: visible lightning bolts, a wet-surface look, and the wind and thunder sounds (a thunder clap a moment
-  after each `Lightning.Flash`).
+  Still open: visible lightning bolts and a wet-surface look.
 - [ ] **`V-18` · Block & environment detail pass** — P3, M.
   Connected textures, more material atlas entries, flickering variants of the emissive textures (`rendering.md`
   "Emissive textures").
@@ -295,30 +292,10 @@ each other, so an entry may be mandatory for every player.
 
 ### 5. Misc / foundations
 
-- [ ] **`M-2` · Gameplay SFX** — P1, M.
-  Blocks (hit, place, break by material), mobs (hit and death by family, `hitSfx`/`deathSfx`), the player (hurt,
-  death), item uses, explosions, doors, stations, waystones, splashes and the interface all sound, synthesized from
-  `tools/sfx-patches/`. Still open: **ambient mob voices** for the mobs without one (the scorchback's roll rumble, lunge
-  impact and bask
-  bellow, the fire salamander's hiss, the fire wisp's crackle, the firebolt's cast and impact, the sea jellyfish's sting;
-  through `WildlifeCallSet` or an entity file's `voice`), **fishing** (cast, bite, reel), a **felled tree's** crash,
-  **status effects** (gained, ticking, worn off), the shaft-driven **power machines'** running loops (`WorldSounds.Hold`,
-  as the electric ones), a lit **campfire's** crackle, **lava** sizzle and a **respawn** cue. The **clay pot and urn** (the cave
-  breakables) knock with `hit_rock` until a pottery shatter group exists (a clip set and `"sfx"` on
-  `blocks/furniture/clay_pot.json`/`clay_urn.json`). Note: audio decodes with NAudio.Core + NLayer and plays through
-  Silk.NET.OpenAL (`AudioOutput`).
 - [ ] **`M-25` · Mining sound pitch by hardness** — P3, S. *(reconsider before doing)*
   Pitch the block-hit sound a little lower on harder blocks so stone sounds heavier than dirt;
   one multiplier in `SfxManager`. Open question: whether per-hardness pitch beats authoring
   distinct hit groups (`sfx` on the block JSON), and how it interacts with random variants.
-- [ ] **`M-26` · Footstep sounds by surface** — P2, S.
-  Shipped: every footfall of the player and of walking mobs plays the `stepSfx` group of the block underfoot
-  (`Footsteps`, `FootstepSfx`), silent while sneaking, flying or swimming; `step_grass`, `step_sand`, `step_gravel` and
-  `step_snow` have clips (the `hit_*` clips pitched down, low-passed and cut short, so the rest can be made the same way).
-  **Needed from you:** step clips in `assets/sfx/` for the groups with none: `step_dirt` (also mud), `step_stone` (stone,
-  cobblestone, sandstone, ores, bricks), `step_wood` (logs, planks), `step_leaves` and `step_glass` (glass, panes, ice);
-  then set `stepSfx` on those blocks (a block without one is silent). Named `<group>_<n>.wav`, 2-4 variants, 16-bit PCM,
-  stereo, 44100 Hz, about 0.1-0.3 s and starting on the transient (`SfxManager` skips any other format).
 - [ ] **`M-3` · Keep content JSON-only** — ongoing.
   New blocks/items/recipes/structures stay data, not code, per AGENTS.md. Add schema fields as
   the systems above need them (tool, station, harvest tier, food, spell, machine...).

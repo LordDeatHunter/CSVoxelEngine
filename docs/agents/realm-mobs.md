@@ -389,7 +389,7 @@ shardling's cast with a wider wind-up to clear its hood.
     exactly the listed marks, runs their clocks between snapshots and takes one that vanished with its clock all but
     out as struck. A client joining mid-fight gets all of it from its first snapshot.
   - **The show** (`Particles/Collapse/VolcanoBossEffects`, from `AmbientEffects.UpdateBossEffects`, never on a server):
-    a burst, a jolt by distance (`JuiceConfig.Magma*Shake`) and an existing sound per struck mark and per cue, sparks
+    a burst, a jolt by distance (`JuiceConfig.Magma*Shake`) and a `magma_*` sound per struck mark and per cue, sparks
     over it while it glides, chips where a boulder ends. Its **lava** is real lava, stirred (`VolcanoBossEffects.Stir`
     into `Particles/LavaStirs`, see "Lava stirs" in `rendering.md`) from the body's mirrored position, move, wind-up
     and marks, so no wire data: a mound with the texture dragged along and a wake that widens and settles while it
@@ -418,7 +418,7 @@ shardling's cast with a wider wind-up to clear its hood.
   (`VOXEL_TIME=294`) films the whole fight twice a second (phase 1 from over the outer ring, phase 2 from the gallery, phase 3 and the
   deck growing back from high over the lake), `volcano-boss-lava.json` its lava from the core ring's edge and from above,
   and `volcano-ribs.json` the ribs, one walked out onto, and the boss in the bay beside them.
-- Known gaps: the fight's sounds are borrowed (see `USER_TODO.md`); the numbers are first guesses; a falling piece
+- Known gaps: the numbers are first guesses; a falling piece
   has no burst or sound of its own (the cells just go); blocks a player stacked on top of a piece are left hanging.
 
 ### Spiders

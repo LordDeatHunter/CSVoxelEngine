@@ -3,8 +3,7 @@
 > Every stand-in asset an agent adds goes here: the file, what made it, and what a replacement has
 > to keep. Tick an entry and delete it once the real art is in. If a `tools/` generator wrote the
 > file, remove or repoint that generator in the same change, or a re-run puts the placeholder back.
-> Current list as of 2026-11-14. Sound features still missing wait in `plans/TODO.md` (`M-26`); synthesized
-> stand-in clips are listed under "Sounds".
+> Current list as of 2026-11-14. Synthesized stand-in clips are listed under "Sounds".
 
 ## Blocks
 
@@ -1076,9 +1075,24 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
   gate and the turning lock. Wanted: a real old lock and a rattled wooden gate.
 - [ ] **Shut chest's rattle** - `chest_locked` (a chest that stays shut, shaken by a hand), two sfxer patches nobody has
   listened to or judged yet. Wanted: a recorded wooden chest shaken against its hasp.
-- [ ] **Magma Elemental** - its fight borrows `explosion` (roar, smash), `hit_rock` (slam, crush, a
-  boulder landing), `swoosh` (sweep), `quench` (eruption, bomb, the lava closing over it) and `splash` (surfacing, each melt of its death). Wanted: a roar, a heavy
-  molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and, for its melting death, a long thick hiss and glug (about 4 s) in place of the borrowed splashes.
+- [ ] **Magma Elemental** - `magma_roar_1..2`, `magma_slam_1..3`, `magma_surge_1..2`, `magma_erupt_1..2`, `magma_bomb_1..2`,
+  `magma_gurgle_1..3` and `magma_melt`, sfxer patches. Nobody has listened to them, only sfxer's judge has. Weak: the gurgle (a laser, an explosion).
+- [ ] **Footsteps** - `step_dirt_1..4`, `step_stone_1..4`, `step_wood_1..4`, `step_leaves_1..3` and `step_glass_1..3`, sfxer patches at -34 to
+  -36 LUFS. Nobody has listened to them, only sfxer's judge has. Weak: all but the stone (a drum, a laser or static to the judge). Wanted: recorded steps.
+- [ ] **Fishing** - `fishing_cast_1..2`, `fishing_bite_1..2` and `fishing_reel` (a loop), sfxer patches. Nobody has listened to them, only sfxer's judge has. Weak: the cast and the
+  reel (static). Wanted: a real rod and reel.
+- [ ] **Tree crash** - `tree_crash_1..3`, sfxer patches. Nobody has listened to them, only sfxer's judge has.
+- [ ] **Status effects and respawn** - `effect_boon_1..2`, `effect_harm_1..2`, `effect_end_1..2`, `effect_tick_1..3`, `effect_burn_1..3` and `respawn`, sfxer
+  patches. Nobody has listened to them, only sfxer's judge has. Weak: the harm, the end and the tick (a laser).
+- [ ] **Shaft-driven machines** - `machine_gears`, `machine_saw`, `machine_stamp`, `machine_wash`, `machine_steam` and `machine_sails` (loops),
+  sfxer patches. Nobody has listened to them, only sfxer's judge has. Weak: the saw and the stamps. Wanted: a real sawmill.
+- [ ] **Campfire and lava** - `campfire_crackle` and `lava_simmer` (loops), sfxer patches. Nobody has listened to them, only sfxer's judge has. Weak: the campfire (static).
+  Wanted: a recorded campfire.
+- [ ] **Clay pots** - `hit_pottery_1..3` and `break_pottery_1..3`, sfxer patches. Nobody has listened to them, only sfxer's judge has. Weak: both (a drum). Wanted: a jar smashed.
+- [ ] **Fire mobs and the jellyfish** - `scorchback_roll` (a loop), `scorchback_impact_1..3`, `scorchback_bask_1..2`, `salamander_hiss_1..3`, `fire_wisp_crackle`,
+  `firebolt_cast_1..3`, `firebolt_impact_1..3` and `jellyfish_sting_1..3`, sfxer patches. Nobody has listened to them, only sfxer's judge has.
+- [ ] **Thunder, wind and caves** - `thunder_near_1..2`, `thunder_far_1..3`, `cave_drip_1..4`, `ambience/wind.wav` and
+  `ambience/cave_wind.wav` (seamless loops), sfxer patches. Nobody has listened to them, only sfxer's judge has. Weak: the far thunder (a laser, an explosion) and the wind (static, surf).
 - [ ] **Leaf glider** - `glider_open`, `glider_fold` and the wind past it (`ambience/glide_wind.wav`, a seamless loop) are
   sfxer patches. Wanted: a recorded rush of wind.
 - [ ] **Garden bosses** - `old_bloom_hit`, `old_bloom_death`, `bloom_cry`, `bloom_peel`, `bloom_shrug`, `antlered_one_hit`,
@@ -1117,15 +1131,12 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
   `dome_fade` (the forcefield's shimmer dying away) and `tower_rumble_1..3` (the tower trembling before it falls), sfxer
   patches never listened to, only judged by sfxer. Wanted: a layered energy charge, a deep, recorded-sounding discharge and
   recorded stone groaning under weight.
-- [ ] **Codex Arcana** - the book borrows `ui_open`/`ui_close` for its menu, the pickup sound for a newly studied thing and
-  the quest-complete sound for a learned aspect. Wanted: a quill scratch loop while the ink draws, a paper page turn, a
-  soft chime for a learned aspect and a leathery thump for opening and closing the book.
-- [ ] **Arcana works** - the alembic borrows the item insert sounds and `swoosh` for a stir. Wanted: a bubbling simmer loop while an alembic smelts, a glassy swirl
-  for the stir and a soft hiss as a gas pipe moves gas. The orb table's own (`orb_infuse`, `orb_bubble_*`, `orb_full`,
-  `orb_pop_*`) are synthesized placeholders from `tools/sfx-patches`, not listened to yet.
-- [ ] **Oil** - the oil bucket borrows every bucket's fill and pour sounds, and a body going into oil is silent
-  (splashes are water's alone). Wanted: a thick glug for the scoop and pour, a heavy, muffled plunge in and out of
-  oil, and a slow sticky bubble pop for surfacing out of it.
+- [ ] **Codex Arcana** - `book_open`, `book_close`, `page_turn_1..3`, `quill_scratch` (a loop), `study_note_1..2` and `aspect_learned`,
+  sfxer patches. Nobody has listened to them, only sfxer's judge has. Weak: all but the learned aspect; the quill is static to the judge. Wanted: a recorded quill and paper.
+- [ ] **Arcana works** - `alembic_simmer` (a loop), `alembic_stir_1..2`, `gas_hiss_1..3`, `orb_infuse`, `orb_bubble_*`, `orb_full` and
+  `orb_pop_*`, sfxer patches. Nobody has listened to them, only sfxer's judge has. Weak: the stir (a laser).
+- [ ] **Oil** - `oil_fill_1..2`, `oil_pour_1..2`, `oil_splash_1..3` and `oil_exit_1..2`, sfxer patches. Nobody has listened to them, only sfxer's judge has. Weak: the scoop (a stomach's
+  rumble). Wanted: a thick recorded glug.
 - [ ] **Whips** - `whip_creak_1..2`, `whip_swish_1..2`, `whip_crack_1..3` and `whip_hit_1..3`, sfxer patches
   (`tools/sfx-patches/make_patches.py`) judged only by sfxer, never listened to: it hears the crack as half a hand clap and
   the hit as a punch. Wanted: a recorded bullwhip crack and a leather creak.

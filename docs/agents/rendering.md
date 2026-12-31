@@ -510,7 +510,11 @@ hell), fades it out over `RainFadeDepthBlocks` below the top of the eye's column
 and through the cloud slab, and muffles it with a low-pass that follows the sky light at the eye
 (`FrameLighting.EyeSkyLight`, faded under water; `RainMuffledCutoffHz..RainOpenCutoffHz`), so a roof or a cave mouth
 dulls it before depth silences it. `Audio/GlideWind` is the wind past an
-open glider, a loop of its own (`ambience/glide_wind.wav`) that grows louder and brighter with the speed (`AudioConfig.Wind*`). Thunder is not in yet (`TODO.md`).
+open glider, a loop of its own (`ambience/glide_wind.wav`) that grows louder and brighter with the speed (`AudioConfig.Wind*`). `Audio/Ambient/OpenWind`
+is the weather's own wind (`ambience/wind.wav`: a breath in the open, rising with height, storm and dust, gone below ground) and `CaveAmbience` the draft
+and the single drips of a cave (`ambience/cave_wind.wav`, `cave_drip`); all three run over an `AmbientLoop`. **Thunder** (`Audio/Ambient/Thunder`) follows the
+flashes' slots, not the flicker: `Lightning.DistanceOf` is a pure function of the slot, so every client hears the same stroke, near or
+far (`thunder_near`, `thunder_far`), late by its distance.
 
 **Biome color grade.** The post pass multiplies the finished, anti-aliased display image by
 `uGrade` (`PostEffects.Grade`, (1, 1, 1) by default): `BiomeGrade.Tint` of the eye's climate (the same
@@ -1071,7 +1075,7 @@ value-noise clumps that ride the drag, plates of crust (`LavaStirCrustColor`/`La
 (`Particles/LavaBubbles/`, tuning `LavaBubbleConfig`; cosmetic, each client for itself, never on a server).
 `LavaBubbleSystem` (owned by `AmbientEffects`) picks random cells of what the mesher recorded (`Chunk.HotFluidVents`), the rate
 following the open lava in range up to `MostPerSecond`, and takes one only where the whole dome stands on source lava with air
-above and nothing falls away under the ring. `LavaBubble` is the life of one (GL-free: `TryDome`, `TryRing`).
+above and nothing falls away under the ring. `LavaBubble` is the life of one (GL-free: `TryDome`, `TryRing`). The nearest vent holds the `lava_simmer` loop.
 `LavaBubbleRenderer` draws every dome, ring and drop as instances of one round mesh in a single draw, right after the
 translucent pass (inside `SetGlow`): opaque pixels that write depth. `lava-bubble-vertex.glsl` bends the mesh and sets it on a
 copy of `LavaWaveHeight`; it takes no lava stir, so the Magma Elemental keeps all of them. `lava-bubble-fragment.glsl` looks

@@ -569,7 +569,13 @@ subscribe an event to a sound (chest lids, door swings, the bell's strokes, a fu
 follows its source and eases out `AudioConfig.LoopHoldSeconds` after the last hold, so a pause, a broken machine or a closed
 world needs no stop call. All sources of a group share one voice, as loud as the loudest and placed between them by loudness,
 taken from the `SfxVoices` pool, and at a pitch between theirs (`Hold`'s `pitch`); a one-shot never takes a looping voice over. They are never sent, each side holds what it
-sees: fires (`BlockFireEffects`, `fire_crackle`), the electric machines (`MachineHums`), a hook's reel, a humming mob, the giant wasps' wings (`WaspBuzz`).
+sees: fires (`BlockFireEffects`, `fire_crackle`), the electric machines (`MachineHums`), a hook's reel, a humming mob, the giant wasps' wings (`WaspBuzz`),
+lit campfires and working alembics (`Audio/Ambient/StationLoops`), open lava (`LavaBubbleSystem`, `lava_simmer` at the nearest vent), a rolling scorchback (`FireMobSounds`), a wound
+fishing reel (`FishingSounds`) and a codex's quill.
+
+**Sounds read off the state** (`Audio/Ambient/`, ticked by `WorldVoices`, never on a server and never sent): fishing's cast, bite and
+reel from the lines every side shows, a status effect gained, ticking and gone from each body's effects and the respawn cue from a dead
+player standing up again (`BodyStateSounds`), a scorchback's crash and a firebolt's burst (`FireMobSounds`), and the thunder ("Weather" in `rendering.md`).
 
 **World intents.** A client never writes a cell: every world action is a `WorldIntent` the server
 replays for the sending player through the singleplayer rules. Each `ServerPlayer` owns a

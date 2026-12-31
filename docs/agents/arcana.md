@@ -313,7 +313,7 @@ nothing records a recent boss death). The book offers a present moment with the 
 to study it" when the thing aimed at is not new, and as a hint line under the prompt otherwise.
 
 **HUD** (`BookHudRenderer`, drawn by `UiPasses.RenderBook`): the prompt and fill bar above the crosshair, the learned
-card (`LearnedToasts`, the aspect's icon and color, sound `QuestComplete`; a new thing plays `Pickup`), and with the
+card (`LearnedToasts`, the aspect's icon and color, sound `aspect_learned`; a new thing plays `study_note`), and with the
 book in hand the look-at label's extra line (`LookAspects.For`, `LookLabelState.Aspects`): the aspects' icons with
 amounts for a studied block or mob, a faint "Not studied yet" otherwise. Without the book the label is unchanged.
 
