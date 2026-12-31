@@ -5,7 +5,21 @@ namespace VoxelEngine.WorldGen.Alps;
 
 /// <summary>One ridge of an <see cref="AlpineSite"/>: how far across the region its crest line lies, and the crest's rise
 /// over the valley floors.</summary>
-internal readonly record struct AlpineRidge(float Across, float Rise, int Salt);
+internal readonly record struct AlpineRidge(float Across, float Rise, int Salt)
+{
+    /// <summary>The share of its rise the crest keeps, every <see cref="AlpineConfig.KeptStep"/> blocks from one end of the
+    /// region to the other: it sinks toward land that carries no region, so the ridge has room for its whole width all the
+    /// way.</summary>
+    internal float[] Kept { get; init; } = [];
+
+    /// <summary>The share kept <paramref name="along"/> a region of this half length.</summary>
+    internal float KeptAt(float along, float halfLength)
+    {
+        var at = Math.Clamp((along + halfLength) / AlpineConfig.KeptStep, 0f, Kept.Length - 1.001f);
+        var knot = (int)at;
+        return MathUtils.Lerp(Kept[knot], Kept[knot + 1], MathUtils.SmoothStep(0f, 1f, at - knot));
+    }
+}
 
 /// <summary>A horn standing on ridge <c>Ridge</c>, <c>Along</c> it, with its rise over the valley floors and the radius of
 /// its foot. <c>X</c>, <c>Z</c> is where that lies in the world, the bend taken in: a horn stands straight on a bent

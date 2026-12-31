@@ -6,9 +6,9 @@ namespace VoxelEngine.WorldGen.Alps;
 
 /// <summary>
 /// Alpine regions (Dynamic worlds only): rare mountain countries in the temperate land, far larger than any single range.
-/// Several long ridges run side by side, all tilted the same way, with a grassy ramp on one side and a sheer fluted wall
-/// on the other (<see cref="AlpineShape"/>), deep walkable valleys lie between them and one to three horns tower over the
-/// rest; a trail climbs from the valley to the saddle beside the highest. One candidate per
+/// Several broad ridges run side by side, all tilted the same way, with a long grass slope on one side and bands of cliff
+/// over a steeper one on the other (<see cref="AlpineShape"/>), wide valleys lie between them and one to three horns tower
+/// over the rest; a trail climbs from the valley to the saddle beside the highest. One candidate per
 /// <see cref="AlpineConfig.CellBlocks"/> cell, wholly inside it, so a column asks a single cell. A region owns its ground:
 /// the older ranges, massifs and towers under it end at its rim and every later land form and lake keeps off it
 /// (<see cref="RangeSites.IsNear"/>). A pure function of position and the seed, safe on any thread.
@@ -31,6 +31,7 @@ internal static class AlpineRegions
     {
         AlpineTurf.Reseed();
         AlpineShape.Reseed();
+        AlpineFlank.Reseed();
     }
 
     /// <summary>Drops every cached verdict, while no worldgen thread runs.</summary>
@@ -157,12 +158,16 @@ internal static class AlpineRegions
     internal static bool HasTrailNear(float x, float z, float distance) =>
         SiteOver(x, z) is { } site && site.TryTrail(x, z, distance + TrailRangeConfig.MaxHalfWidth, out _);
 
-    /// <summary>The tree gate's hook: hardly a tree on the valley floors and none on the slopes. <paramref name="relativeHash"/>
+    /// <summary>The tree gate's hook: stands of trees on the lower slopes, hardly one on the valley floors
+    /// and none high up or in the rubble. <paramref name="relativeHash"/>
     /// is the candidate's hash over its species' density.</summary>
     internal static bool ClearsTree(float x, float z, float relativeHash)
     {
         if (!TryLocate(x, z, out var site, out var spot)) return false;
-        return relativeHash >= MathUtils.Lerp(1f, AlpineConfig.TreeKeep, FadeOf(spot))
-               || AlpineShape.At(site, spot).Rise > AlpineConfig.TreeTopRise;
+        var face = AlpineShape.At(site, spot);
+        if (face.Rise > AlpineConfig.TreeTopRise || face.Surface is CraggySurface.Loose or CraggySurface.Bare or CraggySurface.Pale) return true;
+        var wood = AlpineTurf.WoodAt(x, z) * MathUtils.SmoothStep(3f, 14f, face.Rise)
+                   * MathUtils.SmoothStep(AlpineConfig.TreeTopRise, 0.6f * AlpineConfig.TreeTopRise, face.Rise);
+        return relativeHash >= MathUtils.Lerp(1f, MathUtils.Lerp(AlpineConfig.TreeKeep, AlpineConfig.WoodKeep, wood), FadeOf(spot));
     }
 }

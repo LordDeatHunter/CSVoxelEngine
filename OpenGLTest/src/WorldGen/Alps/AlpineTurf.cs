@@ -50,6 +50,9 @@ internal static class AlpineTurf
         return new AlpineTurfColumn(fin, CraggySurface.Turf);
     }
 
+    /// <summary>0..1 how densely the stand of trees at (x, z) grows: woods with clearings between them.</summary>
+    internal static float WoodAt(float x, float z) => MathUtils.SmoothStep(-0.25f, 0.2f, _patch.GetNoise(x / 85f, z / 85f + 7000f));
+
     /// <summary>Whether a patch of flowers lies at (x, z), and through <paramref name="kind"/> (0..1) which.</summary>
     internal static bool FlowerPatch(float x, float z, out float kind)
     {
