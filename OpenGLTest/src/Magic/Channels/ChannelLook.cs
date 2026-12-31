@@ -1,5 +1,4 @@
 using System.Numerics;
-using VoxelEngine.Content.Spells;
 
 namespace VoxelEngine.Magic.Channels;
 
@@ -21,18 +20,4 @@ public readonly record struct ChannelLook(ChannelForm Form, Vector3 ColorSrgb, f
 
     /// <summary>Whether a channel is held at all.</summary>
     public bool IsHeld => Form != ChannelForm.None;
-
-    /// <summary>
-    /// The channel <paramref name="cast"/> holds: its first stage's when that stage's shape is channeled and delivers a
-    /// beam; none for any other cast.
-    /// </summary>
-    internal static ChannelLook Of(SpellCast cast)
-    {
-        var first = cast.Design.Stages[0];
-        if (first.First(SpellPartKind.Shape) is not { Channeled: true, Delivery: SpellDelivery.Beam }
-            || first.First(SpellPartKind.Element) is not { } element)
-            return default;
-        return new ChannelLook(ChannelForm.Beam, SpellSparks.ColorOf(element), element.Glow,
-            SpellImpactRules.RangeFor(first.Compile()));
-    }
 }

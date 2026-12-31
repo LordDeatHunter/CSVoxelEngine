@@ -4,12 +4,12 @@ using VoxelEngine.Content.Arcana;
 namespace VoxelEngine.Magic.Arcana;
 
 /// <summary>
-/// What a staff holds of the new magic (its <c>staff.arcana</c>): how many spell circles, how many ring orbs each may
+/// What a staff holds (its <c>staff.arcana</c>): how many spell circles, how many ring orbs each may
 /// have, which aspect groups and up to which tier it channels. The wooden staff: one spell, a heart and one ring orb,
 /// everyday aspects only; the crystal staff: four spells, all five places. A special staff may have a favorite aspect,
 /// whose spells it casts cheaper and stronger (<see cref="Favor"/>).
 /// <code>
-/// if (staff.Arcana is { } limits &amp;&amp; limits.Check(circle) is var verdict &amp;&amp; verdict != CircleVerdict.Ok) Show(verdict);
+/// if (staff.Arcana.Check(circle) is var verdict &amp;&amp; verdict != CircleVerdict.Ok) Show(verdict);
 /// </code>
 /// </summary>
 /// <param name="Spells">Spell circles it holds, one per slot.</param>

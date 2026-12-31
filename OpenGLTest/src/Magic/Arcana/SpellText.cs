@@ -118,7 +118,7 @@ public static class SpellText
         CircleVerdict.NotLearned => "You have not learned every aspect in the circle.",
         CircleVerdict.MissingOrbs => "You lack a filled orb the circle needs.",
         CircleVerdict.NoRoom => "No room for the empty orbs.",
-        CircleVerdict.NotAnArcanaStaff => "This staff cannot hold a circle.",
+        CircleVerdict.NoStaff => "Hold a staff to bind a circle.",
         _ => verdict.ToString(),
     };
 

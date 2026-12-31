@@ -2,20 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
-using VoxelEngine.Content.Spells;
 using VoxelEngine.Entities;
-using VoxelEngine.Player;
 
 namespace VoxelEngine.Magic;
 
 /// <summary>
-/// One spell bolt in flight, GL-free, main thread only. It flies straight from just in front of the
-/// caster's eye at <see cref="SpellConfig.ProjectileSpeed"/> times the stage's speed factor, with no gravity, in sub-steps of at most
+/// One straight spell flight, GL-free, main thread only: what a spell's aim and a held beam's far end are found with,
+/// and what a boulder's splinters fly by. It has no gravity and moves in sub-steps of at most
 /// <see cref="SpellConfig.ProjectileMaxStepBlocks"/> so a slow frame never carries it past a thin layer.
 /// It is stopped by a solid cell (the same <see cref="BoxSweep"/> axis moves a thrown item uses), by the
 /// first non-air cell its center enters (so it lands on water, lava, leaves and plants instead of passing
 /// through them), or by a mob's body (<see cref="ThrownProjectile.FindMobHit"/>), and it is spent once it
-/// has flown <see cref="SpellImpactRules.RangeFor"/> blocks.
+/// has flown its <see cref="Range"/>.
 /// </summary>
 internal sealed class SpellProjectile
 {
@@ -23,28 +21,8 @@ internal sealed class SpellProjectile
     private readonly float _speed;
 
     /// <summary>
-    /// A bolt cast by <paramref name="caster"/> along <paramref name="direction"/>, starting
-    /// <paramref name="launchOffset"/> blocks in front of <paramref name="eye"/> (a payload stage starts where
-    /// its stage landed, so it passes 0).
-    /// </summary>
-    public SpellProjectile(PlayerContext caster, SpellPart element, SpellStats stats, Vector3 eye, Vector3 direction,
-        float launchOffset = SpellConfig.ProjectileLaunchOffsetBlocks)
-    {
-        _direction = direction.LengthSquared() < 1e-8f ? -Vector3.UnitZ : Vector3.Normalize(direction);
-        _speed = SpellConfig.ProjectileSpeed * stats.SpeedFactor;
-        Caster = caster;
-        Element = element;
-        Stats = stats;
-        Origin = eye + _direction * launchOffset;
-        Position = Origin;
-        Velocity = _direction * _speed;
-        Range = SpellImpactRules.RangeFor(stats);
-    }
-
-    /// <summary>
-    /// A cosmetic bolt a server announced (<see cref="SpellFxKind.Bolt"/>): it starts at <paramref name="origin"/>
-    /// and flies along <paramref name="direction"/> at <paramref name="speed"/> blocks a second for
-    /// <paramref name="range"/> blocks, with the same stop rules, and belongs to no cast.
+    /// A flight from <paramref name="origin"/> along <paramref name="direction"/> at <paramref name="speed"/> blocks a
+    /// second for <paramref name="range"/> blocks.
     /// </summary>
     internal SpellProjectile(Vector3 origin, Vector3 direction, float speed, float range)
     {
@@ -52,39 +30,20 @@ internal sealed class SpellProjectile
         _speed = MathF.Max(speed, SpellConfig.ProjectileMaxStepBlocks);
         Origin = origin;
         Position = origin;
-        Velocity = _direction * _speed;
         Range = range;
     }
 
-    /// <summary>The cast this bolt delivers a stage of; null for a cosmetic preview bolt.</summary>
-    internal SpellRun? Run { get; init; }
-
-    /// <summary>Which stage of <see cref="Run"/>'s design the bolt delivers.</summary>
-    internal int Stage { get; init; }
-
-    /// <summary>A mob the bolt passes through: the one its payload stage was cast from.</summary>
+    /// <summary>A mob the bolt passes through: the one it was struck off from.</summary>
     public Mob? Ignore { get; init; }
 
     /// <summary>The unit direction it flies along.</summary>
     public Vector3 Direction => _direction;
-
-    /// <summary>Who cast it; null for a bolt a server announced.</summary>
-    public PlayerContext? Caster { get; }
-
-    /// <summary>The element it applies where it lands; null for a bolt a server announced, which applies nothing.</summary>
-    public SpellPart? Element { get; }
-
-    /// <summary>The recipe's compiled stats (damage and range factors).</summary>
-    public SpellStats Stats { get; }
 
     /// <summary>Where it started; a mob it hits is shoved away from here.</summary>
     public Vector3 Origin { get; }
 
     /// <summary>The center of its collision box.</summary>
     public Vector3 Position { get; private set; }
-
-    /// <summary>Its velocity in blocks per second, constant over the flight.</summary>
-    public Vector3 Velocity { get; }
 
     /// <summary>How far it has flown, in blocks.</summary>
     public float Traveled { get; private set; }
@@ -100,12 +59,6 @@ internal sealed class SpellProjectile
 
     /// <summary>The mob it touched, valid after <see cref="SpellFlight.HitMob"/>.</summary>
     public Mob? HitMob { get; private set; }
-
-    /// <summary>Seconds until its next cosmetic trail spark, kept by the owner.</summary>
-    public float SparkTimer { get; internal set; }
-
-    /// <summary>The sRGB color of its cosmetic sparks, chosen once by the owner.</summary>
-    public Vector3 SparkColor { get; init; }
 
     /// <summary>Flies the bolt for <paramref name="deltaTime"/> seconds and reports what stopped it, if anything.</summary>
     public SpellFlight Update(float deltaTime, ChunkManager chunks, IReadOnlyList<Mob>? mobs)

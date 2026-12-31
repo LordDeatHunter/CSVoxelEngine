@@ -24,14 +24,14 @@ public sealed class ArcanaSaveTests
         inventory.GetToolStack(inventory.ToolEntries().First(t => t.ItemId == id).InstanceId)!;
 
     [Fact]
-    public void AStaffsCirclesRoundTripBesideItsBoundSpells()
+    public void AStaffsCirclesRoundTripWithItsSelectedSlot()
     {
         var staff = Staff("crystal_staff");
         var source = Inventory.Empty();
         Assert.True(source.Add(staff.Id));
         var stack = Held(source, staff.Id);
-        var spells = new StaffComponent([null, null], 1);
-        stack.Set(spells);
+        var selected = new StaffComponent(1);
+        stack.Set(selected);
         var circle = SpellCircle.Of(Catalog.Base[0], 2).With(1, new ArcanaOrb(Catalog.Fused[0])).With(3, new ArcanaOrb(Catalog.Base[5]));
         var circles = default(StaffCirclesComponent).With(2, circle);
         stack.Set(circles);
@@ -42,7 +42,7 @@ public sealed class ArcanaSaveTests
         var back = Held(restored, staff.Id);
         Assert.Equal(circles, back.Get<StaffCirclesComponent>());
         Assert.Equal(circle, back.Get<StaffCirclesComponent>().CircleAt(2));
-        Assert.Equal(spells.Selected, back.Get<StaffComponent>().Selected);
+        Assert.Equal(selected, back.Get<StaffComponent>());
     }
 
     [Fact]

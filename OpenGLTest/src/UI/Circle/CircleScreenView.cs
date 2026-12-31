@@ -86,7 +86,7 @@ public sealed class CircleScreenView
         if (!IsOpenPlace(place, limits))
         {
             Settle(limits == null
-                ? SpellText.Verdict(CircleVerdict.NotAnArcanaStaff)
+                ? SpellText.Verdict(CircleVerdict.NoStaff)
                 : "That place is closed: this staff's ring holds " + Places(limits.RingPlaces) + ".");
             return false;
         }
@@ -107,7 +107,7 @@ public sealed class CircleScreenView
         for (var place = CirclePlaces.Heart; place < Circle.Ring.Count; place++)
             if (At(place) == null && IsOpenPlace(place, limits))
                 return Put(orb, place, limits, study, creative);
-        Settle(limits == null ? SpellText.Verdict(CircleVerdict.NotAnArcanaStaff) : "Every open place holds an orb. Click one to take it back.");
+        Settle(limits == null ? SpellText.Verdict(CircleVerdict.NoStaff) : "Every open place holds an orb. Click one to take it back.");
         return false;
     }
 

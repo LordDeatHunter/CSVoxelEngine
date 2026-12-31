@@ -820,7 +820,7 @@ logs (the `log` tag, a full-cube state: a placed log or a full-girth trunk cell,
 ash; under the pile any full solid block seals too) and strike a fire starter (or a fire spell) on a log through the one
 gap left. `CharcoalPileManager.CanIgnite` joins the logs face to face (at most `MaxLogs`), and lights only with at most
 `MaxOpenFacesToLight` faces open, so a bare stack or a tree never lights; it reads cells alone, so a client's target
-agrees, and `IgniteKiln` (the kiln and bloomery path of `IgniteItem` and `SpellBlockImpact.Light`) calls it after them.
+agrees, and `IgniteKiln` (the kiln and bloomery path of `IgniteItem`) calls it after them.
 A lit pile smolders `SmolderBaseSeconds + SmolderSecondsPerLog` a log while every face is covered (checked every
 `CheckSeconds`); a face open (the lighting gap, or a cover dug away) counts toward `OpenGraceSeconds`, and a closed cover
 resets the count; past the grace it **burns** for `BurnSeconds` and falls in. Falling in turns the share that had charred

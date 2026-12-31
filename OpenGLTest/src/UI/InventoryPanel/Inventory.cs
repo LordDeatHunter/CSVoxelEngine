@@ -55,9 +55,6 @@ public class Inventory
     // The ids this player has obtained (the look-at label's "Unknown" rule); filled by Add and
     // saved as names like every other pool
     private readonly HashSet<ushort> _known = [];
-    // The spell part keys (<kind>/<name>) this player knows; saved by key in player.json and synced in
-    // the inventory snapshot
-    private readonly HashSet<string> _knownParts = new(StringComparer.Ordinal);
     private readonly Dictionary<ushort, int> _misc = new();
 
     // One entry per tool; InstanceId is handed out increasing and never reused, so a
@@ -74,7 +71,7 @@ public class Inventory
     public Equipment Equipment { get; }
 
     /// <summary>The waystones this player has discovered; saved in <c>player.json</c> and synced in the inventory
-    /// snapshot like the known spell parts.</summary>
+    /// snapshot.</summary>
     public DiscoveredWaystones Waystones { get; } = new();
 
     /// <summary>The battle towers this player has marked with a tower map; saved and synced like <see cref="Waystones"/>.</summary>
@@ -897,54 +894,11 @@ public class Inventory
     }
 
     /// <summary>
-    /// Moves whenever the spell parts this inventory knows really change (never for an equal set), so
-    /// a screen that lists them rebuilds only then.
-    /// </summary>
-    public int KnownPartsVersion { get; private set; }
-
-    /// <summary>
-    /// Whether this player has learned the spell part with key <paramref name="key"/>
-    /// (<c>&lt;kind&gt;/&lt;name&gt;</c>). Read it through <see cref="Magic.KnownSpellParts.Knows"/>,
-    /// the one known-part rule, which also lets creative know every part.
-    /// </summary>
-    public bool KnowsPart(string key) => _knownParts.Contains(key);
-
-    /// <summary>The spell part keys this player has learned.</summary>
-    public IReadOnlyCollection<string> KnownParts => _knownParts;
-
-    /// <summary>
-    /// Learns every key in <paramref name="keys"/> and returns whether any was new;
-    /// <see cref="KnownPartsVersion"/> moves once when one was. Nothing in the game teaches
-    /// a part anymore; a player knows the ones an older save holds.
-    /// </summary>
-    public bool LearnParts(IEnumerable<string> keys)
-    {
-        var learned = false;
-        foreach (var key in keys)
-            learned |= _knownParts.Add(key);
-        if (learned) KnownPartsVersion++;
-        return learned;
-    }
-
-    /// <summary>
     /// The player's study of the new magic: scanned things, learned aspects, discovered spells. Saved beside the inventory
     /// in <c>player.json</c> (<see cref="PlayerSaveData.Arcana"/>), not in <see cref="Export"/>, so the inventory snapshot
     /// a server sends is unchanged by it.
     /// </summary>
     public ArcanaStudy Arcana { get; } = new();
-
-    /// <summary>
-    /// Replaces the known spell parts with <paramref name="keys"/> (a save or a server snapshot). An
-    /// equal set changes nothing, so a client importing every snapshot never rebuilds an open builder.
-    /// </summary>
-    internal void ReplaceKnownParts(IEnumerable<string> keys)
-    {
-        var next = new HashSet<string>(keys, StringComparer.Ordinal);
-        if (next.SetEquals(_knownParts)) return;
-        _knownParts.Clear();
-        _knownParts.UnionWith(next);
-        KnownPartsVersion++;
-    }
 
     /// <summary>
     /// Replaces everything this inventory holds — the constructor's spawn stock included —
@@ -953,9 +907,7 @@ public class Inventory
     /// are kept (a repeated id is restored once) and later pickups get ids above every restored one; a
     /// durability or crucible value is clamped to this run's maximum. Names this run does not
     /// know, or that belong to the wrong pool, are dropped with one warning, and a hotbar slot
-    /// pointing at dropped content comes back empty. The known spell parts are replaced by the saved
-    /// keys this run still has (an unknown key is named in the same warning; a save from before known
-    /// parts knows none). The discovered waystones are replaced by the saved ones (none for a save from before them).
+    /// pointing at dropped content comes back empty. The discovered waystones are replaced by the saved ones (none for a save from before them).
     /// </summary>
     public void Import(PlayerSaveData.InventoryData data) => InventorySaveCodec.Import(this, data);
 
@@ -1005,7 +957,7 @@ public class Inventory
 
     private static int Wrap(int index) => ((index % SlotCount) + SlotCount) % SlotCount;
 
-    /// <summary>A stockless pool that knows no spell part; a new survival player starts from it plus
+    /// <summary>A stockless pool; a new survival player starts from it plus
     /// the starter kit.</summary>
     public static Inventory Empty() => new();
 

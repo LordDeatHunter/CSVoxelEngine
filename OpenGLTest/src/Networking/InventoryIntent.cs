@@ -23,8 +23,6 @@ namespace VoxelEngine.Networking;
 /// (1 earn, 0 unearn).</item>
 /// <item><see cref="NetInventoryAction.SelectStaffSlot"/>: <see cref="Slot"/>, the held staff's spell
 /// slot to select.</item>
-/// <item><see cref="NetInventoryAction.BindStaffSlot"/>: <see cref="Slot"/> and <see cref="Parts"/>, the
-/// spell part keys (<c>&lt;kind&gt;/&lt;name&gt;</c>) to bind there.</item>
 /// <item><see cref="NetInventoryAction.ClearStaffSlot"/>: <see cref="Slot"/>, the staff slot to unbind.</item>
 /// <item><see cref="NetInventoryAction.BindCircle"/>: <see cref="Slot"/> and <see cref="Recipe"/> (the circle's text).</item>
 /// <item><see cref="NetInventoryAction.EquipGear"/>: <see cref="Slot"/> (an equipment slot) and <see cref="Id"/>
@@ -36,8 +34,7 @@ namespace VoxelEngine.Networking;
 /// <see cref="Count"/> (how many units of a stackable; the server throws no more than the player holds, and nothing for
 /// fewer than one).</item>
 /// </list>
-/// Record equality compares <see cref="Members"/> and <see cref="Parts"/> by reference, so compare
-/// those fields' contents instead.
+/// Record equality compares <see cref="Members"/> by reference, so compare its contents instead.
 /// </summary>
 public readonly record struct InventoryIntent(
     NetInventoryAction Action,
@@ -46,8 +43,7 @@ public readonly record struct InventoryIntent(
     int Id = 0,
     int Count = 0,
     string? Recipe = null,
-    ushort[]? Members = null,
-    string[]? Parts = null)
+    ushort[]? Members = null)
 {
     public static InventoryIntent Select(int slot) => new(NetInventoryAction.SelectSlot, Slot: slot);
 
@@ -88,9 +84,6 @@ public readonly record struct InventoryIntent(
     public static InventoryIntent PickBlock(ushort id) => new(NetInventoryAction.PickBlock, Id: id);
 
     public static InventoryIntent SelectStaffSlot(int slot) => new(NetInventoryAction.SelectStaffSlot, Slot: slot);
-
-    public static InventoryIntent BindStaffSlot(int slot, string[] parts) =>
-        new(NetInventoryAction.BindStaffSlot, Slot: slot, Parts: parts);
 
     public static InventoryIntent ClearStaffSlot(int slot) => new(NetInventoryAction.ClearStaffSlot, Slot: slot);
 

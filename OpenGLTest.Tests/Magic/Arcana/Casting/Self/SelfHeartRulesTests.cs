@@ -58,6 +58,6 @@ public sealed class SelfHeartRulesTests : IDisposable
         Assert.Equal(mage.Context.PlayerId, wrap.CasterId);
         Assert.Equal(SpellLook.SpriteOf(CastingServer.Bind(mage, "storm:_,_,_,_")), wrap.Sprite);
         // Nothing flies outward
-        Assert.DoesNotContain(_s.World.SpellFx.Pending, fx => fx.Kind is SpellFxKind.Bolt or SpellFxKind.Beam);
+        Assert.DoesNotContain(_s.World.SpellFx.Pending, fx => fx.Kind == SpellFxKind.Beam);
     }
 }
