@@ -617,7 +617,9 @@ ${table(['Property', 'Value'], rows)}
 ## How to build
 
 ` +
-    `${howToBuild(st)} and right-click a front face with a bare hand. The front ends up facing you.
+    `${howToBuild(st)} and ${st.fitting
+      ? `right-click a front face with the ${ref(R(st.fitting))}. Breaking the structure gives it back`
+      : 'right-click a front face with a bare hand'}. The front ends up facing you.
 ` + (use ? `\n## ${use[0]}\n\n${use[1]}\n` : ''))
 }
 writePage('game/structures/index.md', `# Structures

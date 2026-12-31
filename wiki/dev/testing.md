@@ -6,7 +6,7 @@
 dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release
 ```
 
-The tests are headless (no window). Add a test with every feature, but only when there is a **rule** to lock down: a gate, a formula, a state transition, an invariant that survives content tuning. A test must never assert a constant, a layout number, a content literal or a starting-stock count.
+The tests are headless (no window). Write few of them, and only for what matters: lost or duplicated items, broken saves, client and server disagreeing, worldgen seams, races, a stuck player, content out of reach, the one core rule of a feature. Most changes need none. A test must never assert a constant, a layout number, a content literal or a starting-stock count.
 
 ## Scripted visual scenarios
 

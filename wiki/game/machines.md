@@ -198,8 +198,8 @@ A [track drive](/game/blocks/track_drive) on a network pushes [minecarts](/game/
 *Quests: Spark, Live Wire, Rubber Gloves Off, Power Anywhere, Saved for Later, No Smoke*
 
 Past the steam engine, power no longer needs a shaft to travel. A [dynamo](/game/blocks/dynamo) on a shaft turns its
-motion into electricity, more of it the faster it turns, and wires carry it on. Every electric machine takes a lot of
-[nickel](/game/items/nickel_ingot).
+motion into electricity, more of it the faster it turns, and wires carry it on. Most electric machines take a lot of
+[nickel](/game/items/nickel_ingot), and the batteries lead.
 
 **Hanging a wire.** Set a [wire connector](/game/blocks/wire_connector) on any face of a machine, a wall or a ceiling, or
 raise a [utility pole](/game/blocks/utility_pole), four blocks tall. Right-click one with a wire in hand and look at the
