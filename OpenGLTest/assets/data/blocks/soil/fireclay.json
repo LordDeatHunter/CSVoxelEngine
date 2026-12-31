@@ -2,7 +2,7 @@
   // Fireclay: the pale refractory clay that lies as seat-earth under coal seams (FireclayGenerator). Dug by hand like
   // mud, it drops fireclay balls, which are shaped into raw fire bricks and baked hard in a kiln's bake chamber.
   "sfx": "hit_grass",
-  "stepSfx": "step_grass",
+  "stepSfx": "step_dirt",
   "tools": { "pickaxe": 0 },
   "name": "Fireclay",
   "model": { "parent": "block/cube_all", "textures": { "all": "fireclay" } },

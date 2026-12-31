@@ -16,7 +16,7 @@ public sealed class StatusEffect
     internal StatusEffect(byte id, string name, string displayName, float durationSeconds, float tickSeconds,
         float damageShare, float moveFactor, float attackFactor, StatusEffectBlockAction blockActions,
         Vector3? tintLinear, ParticleLook? particle, string? iconPath, string? deathMessage, bool fallImmune,
-        StatusEffectWard? ward = null, int maxTickDamage = int.MaxValue)
+        StatusEffectWard? ward = null, int maxTickDamage = int.MaxValue, string? tickSfx = null)
     {
         Ward = ward ?? StatusEffectWard.None;
         FallImmune = fallImmune;
@@ -34,6 +34,7 @@ public sealed class StatusEffect
         Particle = particle;
         IconPath = iconPath;
         DeathMessage = deathMessage;
+        TickSfx = tickSfx;
     }
 
     /// <summary>The effect's index in file-name order, below <see cref="MaxKinds"/>.</summary>
@@ -77,6 +78,12 @@ public sealed class StatusEffect
     /// <summary>Whether the effect harms its target: it deals damage or slows it, and is no ward of a self cast (a stone
     /// skin's slowness is the skin's own).</summary>
     public bool Harms => !Ward.DoesSomething && (DamageShare > 0f || MoveFactor < 1f || AttackFactor < 1f);
+
+    /// <summary>Whether the effect does its target good: a ward, or a soft landing.</summary>
+    public bool IsBoon => Ward.DoesSomething || FallImmune;
+
+    /// <summary>The sound group of a tick that hurts, or null for an effect that deals no damage.</summary>
+    public string? TickSfx { get; }
 
     /// <summary>How far the tint is mixed into a body's albedo: a harm shows plainly, a boon only faintly.</summary>
     public float TintStrength => Harms ? StatusEffectConfig.MobTintStrength : StatusEffectConfig.BoonTintStrength;

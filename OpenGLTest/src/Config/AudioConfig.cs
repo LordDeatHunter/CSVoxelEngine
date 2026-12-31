@@ -62,6 +62,54 @@ public static class AudioConfig
     // Per-second ease of both, so the wind swells as the glider opens
     public const float WindEaseRate = 4f;
 
+    // --- The wind over open country (OpenWind) ---
+    public const string OpenWindLoopPath = "assets/sfx/ambience/wind.wav";
+    // Loudness at full strength relative to the ambience setting
+    public const float OpenWindVolume = 0.75f;
+    // Its strength (0..1) is what blows on a clear day in the lowlands plus what height, clouds and a storm add
+    public const float OpenWindCalm = 0.1f;
+    public const float OpenWindHeight = 0.45f;
+    public const float OpenWindClouds = 0.15f;
+    public const float OpenWindStorm = 0.5f;
+    // The heights between which it grows
+    public const float OpenWindLowY = 90f;
+    public const float OpenWindHighY = 220f;
+    // The low-pass cutoff (Hz) of a breeze and of a gale
+    public const float OpenWindCalmCutoffHz = 900f;
+    public const float OpenWindStrongCutoffHz = 6000f;
+    public const float OpenWindEaseRate = 0.8f;
+
+    // --- Thunder (Thunder) ---
+    // Seconds from the flash to the clap of the nearest and the farthest strike
+    public const float ThunderNearSeconds = 0.35f;
+    public const float ThunderFarSeconds = 7f;
+    // The nearest share of the strikes that crack rather than roll, and the loudness left of the farthest
+    public const float ThunderNearShare = 0.22f;
+    public const float ThunderFarVolume = 0.4f;
+    // A clap softer than this (deep underground) is not played
+    public const float ThunderSilentVolume = 0.03f;
+
+    // --- Caves (CaveAmbience) ---
+    // The depth below the top of its column where the eye begins to be in a cave, and where it is all in one; and the sky
+    // light that keeps it out of one
+    public const float CaveMinDepthBlocks = 8f;
+    public const float CaveFullDepthBlocks = 30f;
+    public const float CaveMaxSkyLight = 0.25f;
+    public const string CaveWindLoopPath = "assets/sfx/ambience/cave_wind.wav";
+    public const float CaveWindVolume = 0.45f;
+    public const float CaveWindCutoffHz = 3000f;
+    public const float CaveWindEaseRate = 0.6f;
+    // Seconds between two drops, drawn uniformly from this range, once the eye is this much in a cave
+    public const float CaveDripMinSeconds = 5f;
+    public const float CaveDripMaxSeconds = 19f;
+    public const float CaveDripMinShare = 0.2f;
+    public const float CaveDripMinVolume = 0.35f;
+    // How far off a drop may fall and is heard, how high a room it falls in, and how many places are tried for one
+    public const float CaveDripReachBlocks = 12f;
+    public const float CaveDripRangeBlocks = 22f;
+    public const int CaveDripRoomBlocks = 10;
+    public const int CaveDripTries = 6;
+
     // --- Boss music (BossMusic, MusicLibrary) ---
     public const string MusicFolder = "music";
     public const string MusicManifest = "tracks.json";
@@ -116,6 +164,46 @@ public static class AudioConfig
     // Seconds between the creaks of a rope somebody hangs on, drawn uniformly from this range
     public const float RopeCreakMinSeconds = 1.3f;
     public const float RopeCreakMaxSeconds = 3.6f;
+
+    // How far a lit campfire, a simmering alembic, the machines a shaft turns and a windmill's sails are heard
+    public const float CampfireRangeBlocks = 11f;
+    public const float AlembicRangeBlocks = 9f;
+    public const float ShaftMachineRangeBlocks = 12f;
+    public const float SailsRangeBlocks = 20f;
+    // A machine's loop goes with the speed of its shaft, between these pitches
+    public const float MachineMinPitch = 0.7f;
+    public const float MachineMaxPitch = 1.4f;
+    // How far the simmer of open lava is heard
+    public const float LavaSimmerRangeBlocks = 14f;
+    // Seconds between two hisses of the gas going into one orb table
+    public const float GasHissEverySeconds = 4f;
+
+    // --- Fishing (FishingSounds) ---
+    // The reel winds this long, and this much quicker, as an empty or a landed line comes in
+    public const float FishingReelInSeconds = 0.6f;
+    public const float FishingReelInPitch = 1.25f;
+
+    // --- A felled tree (BlockEditor) ---
+    // The loudness and pitch of the smallest tree's crash; one of JuiceConfig.TreeThudFullWoodCells is heard as recorded
+    public const float TreeCrashSmallVolume = 0.4f;
+    public const float TreeCrashSmallPitch = 1.3f;
+
+    // --- Status effects (BodyStateSounds) ---
+    public const float EffectRangeBlocks = 14f;
+    public const float MobEffectVolume = 0.5f;
+    // A quicker effect's ticks are heard no more often than this
+    public const float EffectTickMinSeconds = 1f;
+
+    // --- Books in hand (BookSounds) ---
+    public const float BookRangeBlocks = 10f;
+
+    // --- The scorchback (FireMobSounds) ---
+    public const float ScorchbackRollRangeBlocks = 22f;
+    // Slower than this share of its rolling speed it is silent, and there its loop is this low
+    public const float ScorchbackRollMinShare = 0.12f;
+    public const float ScorchbackRollSlowPitch = 0.75f;
+    // The change of velocity (blocks a second) in one frame that is a blow
+    public const float ScorchbackImpactSpeed = 4f;
 
     // --- Output ---
     // Each output streams through this many OpenAL buffers of this many sample frames (1024 is

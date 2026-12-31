@@ -46,7 +46,7 @@ public class BucketPickupItem : Item
         }
 
         return world.ScoopFluidCell(hit)
-            ? ItemUseResult.Succeed(morphTo)
+            ? ItemUseResult.Succeed(morphTo) with { Sfx = BlockType.ById[id]?.FluidSounds?.Scoop }
             : ItemUseResult.Ignored;
     }
 }

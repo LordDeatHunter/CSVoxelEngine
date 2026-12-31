@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
@@ -642,8 +643,10 @@ internal sealed class BlockEditor
         GroundDust.TreeThud(_thudWood, _chunkManager, _debris);
         if (_thudWood.Count == 0) return;
         center = center / _thudWood.Count + new Vector3(0.5f);
-        var strength = JuiceConfig.TreeThudShakeStrength
-                       * MathUtils.Clamp01(_thudWood.Count / (float)JuiceConfig.TreeThudFullWoodCells);
+        var size = MathUtils.Clamp01(_thudWood.Count / (float)JuiceConfig.TreeThudFullWoodCells);
+        _world.Sounds.PlayAt(SfxLibrary.TreeCrashGroup, center, volume: MathUtils.Lerp(AudioConfig.TreeCrashSmallVolume, 1f, size),
+            pitch: MathUtils.Lerp(AudioConfig.TreeCrashSmallPitch, 1f, size));
+        var strength = JuiceConfig.TreeThudShakeStrength * size;
         Camera.AddShake(ShakeFalloff.Trauma(strength, JuiceConfig.TreeThudShakeNearBlocks,
             JuiceConfig.TreeThudShakeRangeBlocks, Vector3.Distance(Camera.Position, center)));
     }

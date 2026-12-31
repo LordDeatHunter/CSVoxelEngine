@@ -20,6 +20,8 @@ internal sealed class LavaBubbleSystem(ChunkManager chunks, WorldSounds sounds)
     private readonly List<LavaDrop> _drops = [];
     private readonly List<Chunk> _ventChunks = [];
     private int _vents;
+    // The open lava nearest the eye at the last scan: the one place the whole lake simmers from
+    private Vector3? _nearest;
     private float _scanIn;
     private float _owed;
     private float _quietFor;
@@ -40,6 +42,7 @@ internal sealed class LavaBubbleSystem(ChunkManager chunks, WorldSounds sounds)
             _scanIn = LavaBubbleConfig.ScanSeconds;
             FindVents(eye);
         }
+        if (_nearest is { } simmer) sounds.Hold(SfxLibrary.LavaSimmerGroup, simmer, range: AudioConfig.LavaSimmerRangeBlocks);
         if (_vents == 0) return;
         var perSecond = MathF.Min(_vents * LavaBubbleConfig.PerCellPerSecond, LavaBubbleConfig.MostPerSecond);
         _owed = MathF.Min(_owed + deltaTime * perSecond, 2f);
@@ -52,6 +55,8 @@ internal sealed class LavaBubbleSystem(ChunkManager chunks, WorldSounds sounds)
     {
         _ventChunks.Clear();
         _vents = 0;
+        _nearest = null;
+        var least = AudioConfig.LavaSimmerRangeBlocks * AudioConfig.LavaSimmerRangeBlocks;
         const float reach = LavaBubbleConfig.Range + Chunk.Size;
         foreach (var chunk in chunks.EmitterChunks)
         {
@@ -60,6 +65,16 @@ internal sealed class LavaBubbleSystem(ChunkManager chunks, WorldSounds sounds)
             if (Vector3.DistanceSquared(center, eye) > reach * reach) continue;
             _ventChunks.Add(chunk);
             _vents += vents.Length;
+            const float simmers = AudioConfig.LavaSimmerRangeBlocks + Chunk.Size;
+            if (Vector3.DistanceSquared(center, eye) > simmers * simmers) continue;
+            foreach (var vent in vents)
+            {
+                var cell = chunk.Position * Chunk.Size + Chunk.LocalOfIdx(vent) + new Vector3(0.5f);
+                var distance = Vector3.DistanceSquared(cell, eye);
+                if (distance >= least) continue;
+                least = distance;
+                _nearest = cell;
+            }
         }
     }
 

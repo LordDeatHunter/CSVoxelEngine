@@ -13,7 +13,8 @@
   "hasItem": false,
   "needsSupport": true,
   "blocksSight": false,
-  "sfx": "hit_rock",
+  "sfx": "hit_pottery",
+  "breakSfx": "break_pottery",
   "hitbox": [
     { "min": [0.3125, 0.0, 0.3125], "max": [0.6875, 0.0625, 0.6875] },
     { "min": [0.25, 0.0625, 0.25], "max": [0.75, 0.125, 0.75] },

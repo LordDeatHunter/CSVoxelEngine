@@ -167,7 +167,7 @@ internal sealed class WorldItemUse : IItemUseWorld
                 LocalPlayer.PunchSwing();
             // Heard by everyone near (a failed attempt too); the using player's own client already played its prediction
             // Each client already sounds the bites and swallows at hand contact. Finishing a meal adds no fourth bite.
-            if (result.Sounds && item.UsePose is not (UsePose.Eat or UsePose.Drink) && item.UseSfx is { } sfx)
+            if (result.Sounds && item.UsePose is not (UsePose.Eat or UsePose.Drink) && (result.Sfx ?? item.UseSfx) is { } sfx)
                 _world.Sounds.PlayAt(sfx, player.Eye, player.PlayerId);
             return result.Applied;
         }

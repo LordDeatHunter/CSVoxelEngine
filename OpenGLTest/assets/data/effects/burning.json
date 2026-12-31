@@ -3,6 +3,7 @@
   "durationSeconds": 6,
   "tickSeconds": 1,
   "damageShare": 0.05,
+  "tickSfx": "effect_burn",
   "blocks": { "ignite": true, "thaw": true },
   "tint": [255, 110, 30],
   "particle": "flame",

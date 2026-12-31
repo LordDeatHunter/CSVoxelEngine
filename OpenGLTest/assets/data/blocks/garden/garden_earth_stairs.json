@@ -9,7 +9,7 @@
   "facing": "horizontal",
   "facingFromLook": true,
   "sfx": "hit_grass",
-  "stepSfx": "step_grass",
+  "stepSfx": "step_dirt",
   "hardness": 2.5,
   "tools": { "pickaxe": 0 },
   "castsAO": false,

@@ -25,6 +25,10 @@ public sealed class WaterSplashTracker
     /// true for an entry and false for an exit.</summary>
     public bool InWater => _wasInWater;
 
+    /// <summary>The fluid whose surface the last <see cref="Step"/> crossed hard enough to splash, 0 for none
+    /// (<see cref="WaterSplash.Track"/>).</summary>
+    internal ushort Crossed { get; set; }
+
     /// <summary>
     /// One frame of the body: <paramref name="inWater"/> now, its reference height
     /// <paramref name="y"/> (its lowest point, or wherever the caller tests the water) and the time

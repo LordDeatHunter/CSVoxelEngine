@@ -4,7 +4,7 @@
   "name": "Stony Garden Earth",
   "model": { "parent": "block/cube_all", "textures": { "all": "garden_stony_earth" } },
   "sfx": "hit_grass",
-  "stepSfx": "step_grass",
+  "stepSfx": "step_dirt",
   "hardness": 4,
   "tools": { "pickaxe": 0 },
   "siteLocked": true
