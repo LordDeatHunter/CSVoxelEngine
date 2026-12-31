@@ -139,7 +139,9 @@ internal static class DryTowerSites
         for (var k = 0; k < TerrainSites.RimPoints; k++)
         {
             TerrainSites.RimPoint(x, z, DryTowerConfig.InnerRing, k, out var rx, out var rz);
-            if (TerrainGenerator.SurfaceWaterWeight(rx, rz) > 0f) return false;
+            // On the same grid as the ground's samples, whose lake verdicts it shares
+            const int step = DryTowerConfig.SampleStep;
+            if (TerrainGenerator.SurfaceWaterWeight(Snap((int)rx, step), Snap((int)rz, step)) > 0f) return false;
         }
         var biome = TerrainGenerator.BiomeWeights(x, z, out var ocean, out _);
         if (TerrainGenerator.ColdWeight(x, z) >= WorldGenerationConfig.SnowColdThreshold) return false;
@@ -167,8 +169,8 @@ internal static class DryTowerSites
         var (low, high) = (float.MaxValue, float.MinValue);
         var (innerLow, innerHigh) = (float.MaxValue, float.MinValue);
         const int step = DryTowerConfig.SampleStep;
-        for (var x = group.MinX; x <= group.MaxX; x += step)
-        for (var z = group.MinZ; z <= group.MaxZ; z += step)
+        for (var x = Snap(group.MinX, step); x <= group.MaxX; x += step)
+        for (var z = Snap(group.MinZ, step); z <= group.MaxZ; z += step)
         {
             var down = group.DownSlope(x, z, out _);
             if (down > 1f) continue;
@@ -208,12 +210,15 @@ internal static class DryTowerSites
         foreach (var tower in group.Towers)
         {
             const int reach = (int)DryTowerConfig.CoreClear;
-            for (var x = tower.Box.MinX - reach; x <= tower.Box.MaxX + reach; x += DryTowerConfig.ClearTile)
-            for (var z = tower.Box.MinZ - reach; z <= tower.Box.MaxZ + reach; z += DryTowerConfig.ClearTile)
+            // On one grid for the whole world, so the candidates of a cell share the column functions' cached samples
+            for (var x = Snap(tower.Box.MinX - reach, DryTowerConfig.ClearTile); x <= tower.Box.MaxX + reach; x += DryTowerConfig.ClearTile)
+            for (var z = Snap(tower.Box.MinZ - reach, DryTowerConfig.ClearTile); z <= tower.Box.MaxZ + reach; z += DryTowerConfig.ClearTile)
                 if (tower.Distance(x + TileHalf, z + TileHalf) - TileCorner <= DryTowerConfig.CoreClear) core.Add((x, z));
         }
         return Array.Exists(landforms, meets => core.Exists(tile => meets(tile.X, tile.Z, tile.X + TileMax, tile.Z + TileMax)));
     }
+
+    private static int Snap(int at, int step) => (int)MathF.Floor(at / (float)step) * step;
 
     private static bool Meets(Func<int, int, int, int, bool>[] landforms, int x, int z) =>
         Array.Exists(landforms, meets => meets(x, z, x + TileMax, z + TileMax));
@@ -226,7 +231,6 @@ internal static class DryTowerSites
     // ones whose verdicts cost little rule a spot out before it is a candidate
     private static readonly Func<int, int, int, int, bool>[] EarlyLandforms =
     [
-        static (x0, z0, x1, z1) => FunkyTerrain.Reshapes(x0, z0, x1, z1, DryTowerConfig.ClearTile - 1),
         static (x0, z0, x1, z1) => RangeSites.IsNear((x0 + x1) * 0.5f, (z0 + z1) * 0.5f, (x1 - x0) * 0.5f),
         static (x0, z0, x1, z1) => RockTowers.IsNear((x0 + x1) * 0.5f, (z0 + z1) * 0.5f, (x1 - x0) * 0.5f),
         FeatureExclusion.Intersects,
@@ -234,6 +238,8 @@ internal static class DryTowerSites
         OilPools.Meets,
         SaltFlats.Meets,
         Apart(DesertRockSites.Meets),
+        // A patch is far wider than a tile, so its corner answers for it
+        static (x0, z0, _, _) => FunkyTerrain.Reshapes(x0, z0, x0, z0, 1),
     ];
 
     // The ones whose verdicts cost more, the cheaper first

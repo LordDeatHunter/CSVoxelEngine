@@ -967,6 +967,29 @@ origin, 151 km2): seed 1337, 49 sites, 28 of
 them pairs (38 on the steppe, 5 savanna, 6 forest clearings); seed 304621033, 21 sites, 14 pairs (13, 5, 3).
 **Cost**: `PERF.md`. `visual-examples/leaning-rocks.json` (`VOXEL_TIME=147`). Tests: `LeaningRockTests`.
 
+**Dry towers** (`WorldGen/DryTowers/`, tuning `DryTowerConfig`, switch `DryTowers`, Dynamic only): rows of two to four colossal,
+sheer rock towers side by side in the drier lands, after the Tre Cime, parted by clefts down to their feet and standing on the
+shoulder of a wide scree slope. **Kinds** (`DryTowerKind`, no two alike in a row): flat and broken with a tooth, a blade under one
+slanting plane, rounded, stepped, horned. **Rock** (`DryTowerRock`, `DryTowerPaint`): pale gray limestone on the steppe, buff or
+gray in the savanna, red or pale sandstone in the desert, with thin level beds that break off, stains down the faces and dark cracks.
+**Where** (`DryTowerSites`, salt `DRYT`): at most one group per `CellBlocks` (1536) cell, in two stages. `CandidatesAt` tries up to
+`SpotTries` spots and keeps up to `MaxCandidates` whose land fits: steppe, savanna or desert off the coast, the Charred province
+and the snow, dry, uncut and level enough round the towers, and none of the `EarlyLandforms` (funky terrain, ranges, ergs, oases...)
+on the towers' own ground. `SiteAt` then takes the first the `LateLandforms`, whose verdicts cost more, leave room too (`Settle`); it is
+asked only where a chunk column meets a candidate's box. **Nothing else moves**: dry land is full of small landforms, so only the
+ground within `CoreClear` of a tower must be free of them. Farther out the slope gives way: `DryTowerGround` marks the `ClearTile` tiles
+another landform holds, and the scree banks down to nothing before them (`Room`, `BankSlope`), as it does before a river. None of those
+landforms asks back. Ruins, battle towers and mires keep out of a group's box; trees, ents, boulders, logs, outcrops and wheat off its slope.
+**Shape**: `DryTowerPlan` is a convex outline of turned faces with cut corners, its walls battered a little and split into
+columns, flutes, ledges and cracks by `RockStrips`; `DryTowerCrown` cuts the top; `DryTower` carves the column tops once and trims
+needles. `DryTowerSlope` sinks along the row toward its low end and runs out in a hollow curve, farthest in front, with a cone of debris
+out of every cleft. **Columns** (`DryTowerColumns.Apply`, in `Compute` after the leaning rocks, only with `waterfalls`, never in the
+probe): the scree raises the heightmap over whatever the land does, so its edge has no step; towers and boulders are sealed funky
+bands with the cover `BandCover.DryRock` (bare). `Stamp`, in `ChunkTerrainFill` and `DistantTerrainFill` after the leaning rocks', lays the
+rock and the scree. The map and the far LOD read the real columns, and clients receive the cells like any chunk. **Frequency** (a
+12,288-block square round the origin, 151 km2): seed 1337, 4 groups; seed 304621033, 3. **Cost**: `PERF.md`.
+`visual-examples/dry-towers.json` (`VOXEL_TIME=147`). Tests: `DryTowerTests`.
+
 **Desert rock formations** (`WorldGen/DesertRocks/`, shapes in `WorldGen/Shapes/`, tuning `DesertRockConfig`, Dynamic
 only). Classic desert rock scattered over the open desert: **buttes** (a wide, low `LayeredRock` base of stepped 2-block
 beds, each rolling a set-back of up to 12 %, under a sheer, squarish tower that barely tapers and rounds only at its

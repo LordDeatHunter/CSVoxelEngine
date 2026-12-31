@@ -15,7 +15,7 @@ public static class DryTowerConfig
     public const int CellBlocks = 1536;
     public const float Chance = 1f;
     public const int SpotTries = 1200;
-    public const int MaxCandidates = 48;
+    public const int MaxCandidates = 24;
     // The farthest a column of a group may lie from its center: the longest row and the longest scree slope. A center keeps
     // it off its cell's edges, so two groups never overlap
     public const int Reach = 310;

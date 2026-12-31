@@ -1578,6 +1578,10 @@ unchanged); 23 of 300 random chunk columns changed.
   rocks (`LeaningRockSites`, hashed sites with salt 0x4C45414E, faces from `ValueLattice` fields, no new noise), so seams appear
   at the edge of edited chunks there; ruins and towers whose box meets a site, and trees, boulders, logs, outcrops and ents
   against a rock, move or go. No other landform moves.
+* **Dry towers appear in old land (2026-12-31).** Existing Dynamic seeds regenerate their unmodified chunks with the rows and their
+  scree (`DryTowerSites`, hashed sites with salt 0x44525954, faces from `ValueLattice` fields, no new noise), so seams appear at the
+  edge of edited chunks there; ruins, battle towers and mires whose box meets a group, and trees, boulders, logs, outcrops, wheat
+  and ents on its slope, move or go. No other landform moves: the scree banks down before each.
 * **Rock monoliths re-lay their sites (2026-12-23).** Existing Dynamic seeds regenerate their unmodified chunks with the
   monolith groups (`MonolithSites`, hashed sites with salt 0x4D4F4E4F, no new noise), so seams appear at the edge of
   edited chunks there; an anomaly within its `LandmarkGap` of a group moves to another spot or cell, and ruins and towers
