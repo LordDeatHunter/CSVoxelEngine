@@ -879,4 +879,10 @@ internal sealed class LocalPlayer
         Arrival.BeginAt(home - new Vector3(0f, Camera.EyeHeight, 0f));
         Log.WriteLine("Respawned");
     }
+
+    /// <summary>Scenario seam: applies a status effect to the local player's own pool, refused while
+    /// the camera is immune (creative, flying) or the player is dead (see
+    /// <see cref="StatusEffects.Apply(PlayerHealth, bool, string, float)"/>).</summary>
+    internal bool ApplyPlayerEffect(string effectName, float durationScale) =>
+        StatusEffects.Apply(_health, Camera.IsImmune, effectName, durationScale);
 }

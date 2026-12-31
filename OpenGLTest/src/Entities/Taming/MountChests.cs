@@ -32,7 +32,7 @@ internal static class MountChests
     /// <summary>What chests <paramref name="id"/> hold for a player at <paramref name="eye"/>, or null when they are gone or
     /// out of reach.</summary>
     public static ChestState? Reach(World world, int id, Vector3 eye) =>
-        Find(world.Wildlife, id) is { } animal && InReach(animal, eye, World.InteractionReach) ? animal.Bond!.Chests : null;
+        Find(world.Populations.Wildlife, id) is { } animal && InReach(animal, eye, World.InteractionReach) ? animal.Bond!.Chests : null;
 
     /// <summary>Whether a look rests on the chests <paramref name="animal"/> carries; false without any.</summary>
     public static bool AimedAt(Animal animal, Vector3 eye, Vector3 direction) =>

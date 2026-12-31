@@ -6,6 +6,8 @@ using VoxelEngine.Commands;
 using VoxelEngine.Content;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Effects.Sky;
+using VoxelEngine.Entities.SkyMobs;
+using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Dummies;
@@ -133,7 +135,7 @@ internal sealed class MobDirector
         _sandworms = sandworms;
         _gardenBosses = gardenBosses;
         // The room mobs a garden boss calls into its hall
-        _gardenBosses?.SpawnAdd = call => _world.GardenMobs.Summon(call);
+        _gardenBosses?.SpawnAdd = call => _world.Populations.GardenMobs.Summon(call);
         _embers = embers;
         _statusBlocks = statusBlocks;
         _world = world;
@@ -317,8 +319,8 @@ internal sealed class MobDirector
         _quench?.Update(_world.Sounds);
 
         // The Lost Garden's mobs, raised by the dungeon alone, wait hidden, charge, spit and shoot
-        _world.GardenMobs.Update((float)deltaTime, _dropManager, _mobTargets, _serverMode ? null : _debris);
-        BillLocalPlayer(_world.GardenMobs.DamageDealtThisFrame);
+        _world.Populations.GardenMobs.Update((float)deltaTime, _dropManager, _mobTargets, _serverMode ? null : _debris);
+        BillLocalPlayer(_world.Populations.GardenMobs.DamageDealtThisFrame);
 
         // The tower's skeletons rake up close and shoot arrows at range; they never spawn on their own
         if (_skeletons != null)
@@ -361,7 +363,7 @@ internal sealed class MobDirector
         }
 
         // The forest ents stand asleep as trees near the players, and fight whoever struck one
-        if (_world.ForestEntManager is { } ents && !_clientMode)
+        if (_world.Populations.ForestEntManager is { } ents && !_clientMode)
         {
             _world.EntGrove?.Update((float)deltaTime, _chunkManager, _siteTargets);
             ents.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris);
@@ -387,12 +389,12 @@ internal sealed class MobDirector
         IgniteInCampfires(_skyMobs?.Mobs);
         IgniteInCampfires(_wildlife?.Mobs);
         IgniteInCampfires(_caveMobs?.Mobs);
-        IgniteInCampfires(_world.GardenMobs.Mobs);
+        IgniteInCampfires(_world.Populations.GardenMobs.Mobs);
         IgniteInCampfires(_skeletons?.Mobs);
         IgniteInCampfires(_kings?.Mobs);
         IgniteInCampfires(_sandworms?.Worms);
         IgniteInCampfires(_gardenBosses?.Mobs);
-        IgniteInCampfires(_world.ForestEnts);
+        IgniteInCampfires(_world.Populations.ForestEnts);
     }
 
     private void IgniteInCampfires<T>(IReadOnlyList<T>? mobs) where T : Mob
@@ -459,7 +461,7 @@ internal sealed class MobDirector
             ApplyMobBlockActions(_wildlife.Mobs);
         if (_caveMobs != null)
             ApplyMobBlockActions(_caveMobs.Mobs);
-        ApplyMobBlockActions(_world.GardenMobs.Mobs);
+        ApplyMobBlockActions(_world.Populations.GardenMobs.Mobs);
         if (_skeletons != null)
             ApplyMobBlockActions(_skeletons.Mobs);
         if (_kings != null)
@@ -468,7 +470,7 @@ internal sealed class MobDirector
             ApplyMobBlockActions(_sandworms.Worms);
         if (_gardenBosses != null)
             ApplyMobBlockActions(_gardenBosses.Mobs);
-        ApplyMobBlockActions(_world.ForestEnts);
+        ApplyMobBlockActions(_world.Populations.ForestEnts);
         for (var i = 0; i < _mobTargets.Count; i++)
         {
             var target = _mobTargets[i];
@@ -518,7 +520,7 @@ internal sealed class MobDirector
         if (_caveMobs != null)
             AddLiving(_caveMobs.Mobs);
 
-        AddLiving(_world.GardenMobs.Mobs);
+        AddLiving(_world.Populations.GardenMobs.Mobs);
 
         if (_skeletons != null)
             AddLiving(_skeletons.Mobs);
@@ -532,7 +534,7 @@ internal sealed class MobDirector
         if (_gardenBosses != null)
             AddLiving(_gardenBosses.Mobs);
 
-        AddLiving(_world.ForestEnts);
+        AddLiving(_world.Populations.ForestEnts);
 
         AddLiving(_world.Dummies.All);
     }
@@ -594,7 +596,7 @@ internal sealed class MobDirector
     // A mob let out of its stone by restoring water, its feet at a point; false when there is no room for it
     private bool Release(string name, Vector3 feet)
     {
-        if (GardenMobManager.HeightOf(name) > 0f) return _world.GardenMobs.TrySpawnAwake(name, feet);
+        if (GardenMobManager.HeightOf(name) > 0f) return _world.Populations.GardenMobs.TrySpawnAwake(name, feet);
         if (SpawnMob(name, feet) is not { } mob) return false;
         (mob as Hummingbird)?.RiseFromStone();
         return true;
@@ -624,7 +626,7 @@ internal sealed class MobDirector
             return cave;
         }
         if (GardenMobManager.HeightOf(name) > 0f)
-            return _world.GardenMobs.TrySpawn(name, feet, out var garden) ? garden : null;
+            return _world.Populations.GardenMobs.TrySpawn(name, feet, out var garden) ? garden : null;
         if (_skeletons != null && SkeletonManager.HeightOf(name) > 0f)
         {
             // The named kind's role, in an outfit rolled like a pile's
@@ -644,7 +646,7 @@ internal sealed class MobDirector
         if (_gardenBosses != null && GardenBossManager.HeightOf(name) > 0f)
             return _gardenBosses.Spawn(name, feet + new Vector3(0f, GardenBossManager.HeightOf(name) * 0.5f, 0f));
         if (ForestEntManager.HeightOf(name) > 0f)
-            return _world.ForestEntManager?.Raise(feet, yaw: 0f);
+            return _world.Populations.ForestEntManager?.Raise(feet, yaw: 0f);
         if (_world.Dummies.Knows(name))
             return _world.Dummies.Spawn(TrainingDummies.CenterAt(feet), yaw: 0f);
         return null;
@@ -673,9 +675,10 @@ internal sealed class MobDirector
     /// (the summon item's rule, the same a client predicts).</summary>
     internal bool CanSummonBoss(string entity, Vector3 cell)
     {
+        if (!_world.IsPlaying) return false;
         var (x, y, z) = ((int)cell.X, (int)cell.Y, (int)cell.Z);
         if (string.Equals(entity, ForestEnt.EntityName, StringComparison.OrdinalIgnoreCase))
-            return _world.ForestEntManager?.CanPlantAt(_chunkManager, x, y, z) == true;
+            return _world.Populations.ForestEntManager?.CanPlantAt(_chunkManager, x, y, z) == true;
         return _sandworms != null && string.Equals(entity, Sandworm.EntityName, StringComparison.OrdinalIgnoreCase)
                && _sandworms.CanSummonAt(_chunkManager, x, y, z);
     }
@@ -687,7 +690,7 @@ internal sealed class MobDirector
         if (!CanSummonBoss(entity, cell)) return false;
         var (x, y, z) = ((int)cell.X, (int)cell.Y, (int)cell.Z);
         Mob? boss = string.Equals(entity, ForestEnt.EntityName, StringComparison.OrdinalIgnoreCase)
-            ? _world.ForestEntManager!.Plant(_chunkManager, x, y, z, _siteTargets)
+            ? _world.Populations.ForestEntManager!.Plant(_chunkManager, x, y, z, _siteTargets)
             : _sandworms!.Summon(_chunkManager, x, y, z);
         if (boss == null) return false;
         RefreshMobs();
@@ -725,4 +728,17 @@ internal sealed class MobDirector
             Strikes.ShowLandedHit(mob, hits);
         }
     }
+
+    /// <summary>Brings the tamed animals of the player keyed <paramref name="key"/> to <paramref name="feet"/>
+    /// (<c>/tamed summon</c>, see <see cref="TamedSummon.Call"/>) and returns how many came.</summary>
+    public int SummonTamed(string key, Vector3 feet, out int left)
+    {
+        left = 0;
+        return _wildlife == null ? 0 : new TamedSummon(_wildlife, _world.Persistence, _chunkManager).Call(key, feet, out left);
+    }
+
+    /// <summary>Scenario seam: the nearest galeraptor not in an attack starts <paramref name="attack"/> on the player now,
+    /// whatever its cooldowns say; false with none free (or none that can, a boulder with no ground near).</summary>
+    internal bool BeginRaptorAttack(RaptorAttack attack) =>
+        _skyMobs?.BeginRaptorAttack(attack, Camera, _chunkManager) == true;
 }

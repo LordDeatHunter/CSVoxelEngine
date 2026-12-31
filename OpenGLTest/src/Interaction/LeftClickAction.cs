@@ -957,7 +957,7 @@ internal sealed class LeftClickAction
         // The rest of a trunk's row comes down with it; a client's comes from the server, which judges it
         if (!_clientMode) ChopRow.TakeDown(_world, player, _breakRow, cell, BiteFace);
         Edits.RemoveBlock(cell, player);
-        _world.MakeNoise(cell, TRexConfig.BreakNoiseBlocks);
+        _world.Populations.MakeNoise(cell, TRexConfig.BreakNoiseBlocks);
         RemeshRow();
         // A felled trunk's root stays behind as its stump, so the cell need not end as air, only as something else
         if (Edits.BlockIdAt(cell) != mined)

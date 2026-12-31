@@ -116,8 +116,8 @@ internal sealed class ThrowAction
             AddProjectiles(_caveMobs.Boulders);
             AddProjectiles(_caveMobs.Curses);
         }
-        AddProjectiles(_world.GardenMobs.Seeds);
-        AddProjectiles(_world.GardenMobs.Bolts);
+        AddProjectiles(_world.Populations.GardenMobs.Seeds);
+        AddProjectiles(_world.Populations.GardenMobs.Bolts);
         AddProjectiles(_world.Pyramids.Darts);
         AddProjectiles(_world.Shrines.Darts);
         if (_skeletons != null) AddProjectiles(_skeletons.Arrows);

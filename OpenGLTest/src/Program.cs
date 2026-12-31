@@ -204,7 +204,7 @@ public static class Program
                 windowManager.Window, inputManager.InputContext, sfx,
                 spawn: testWorld?.SpawnEye(Camera.EyeHeight),
                 worldSource: testWorld);
-            if (testWorld != null) devWorld.NaturalMobSpawns = testWorld.Layout.NaturalMobs;
+            if (testWorld != null) devWorld.Populations.Caps.NaturalSpawns = testWorld.Layout.NaturalMobs;
             world = devWorld;
             devWorld.TimeOffset = timeOffset ?? 0.0;
             devWorld.Player.Rig = renderManager.Players.PlayerRig;

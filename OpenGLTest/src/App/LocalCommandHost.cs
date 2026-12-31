@@ -42,12 +42,12 @@ internal sealed class LocalCommandHost(World world, ChatView chat) : ICommandHos
 
     public bool ConquerGarden(Vector3 at) => world.Gardens.TryConquerNear(at);
 
-    public bool SpawnEntity(string name, Vector3 feet) => world.SpawnEntity(name, feet);
+    public bool SpawnEntity(string name, Vector3 feet) => world.Director.SpawnEntity(name, feet);
 
-    public int KillMobs(MobSelector selector) => world.KillMobs(selector);
+    public int KillMobs(MobSelector selector) => world.Director.KillMobs(selector);
 
     // The local player's key is empty (TameBond.IsOwnedBy)
-    public int SummonTamed(ICommandPlayer player, out int left) => world.SummonTamed("", player.Feet, out left);
+    public int SummonTamed(ICommandPlayer player, out int left) => world.Director.SummonTamed("", player.Feet, out left);
 
     public bool RaycastBlock(Vector3 origin, Vector3 direction, float range, out Vector3 cell, out Vector3 normal) =>
         BlockRaycaster.Raycast(origin, direction, range, 0f, stopAtRange: false, world.GetChunkManager(), out cell, out normal,

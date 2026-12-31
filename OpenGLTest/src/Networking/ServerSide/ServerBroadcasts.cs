@@ -108,7 +108,7 @@ internal sealed class ServerBroadcasts
         var falling = _state.World.Falling;
         var projectiles = _state.World.Projectiles;
         var lures = _state.World.Fishing.Lures;
-        var quicksand = _state.World.Quicksand;
+        var quicksand = _state.World.Populations.Quicksand;
         _entitySeen.Clear();
 
         using var writer = new PacketWriter(NetMessage.EntityList);

@@ -247,7 +247,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 if (step.Target == "player")
                     world.LocalPlayer.DamagePlayer(step.Amount);
                 else
-                    world.DamageAllMobs(step.Amount);
+                    world.Director.DamageAllMobs(step.Amount);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} damage {step.Target} by {step.Amount}");
                 Advance();
                 break;
@@ -329,7 +329,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "champion":
                 // The live mob nearest the column becomes a champion with the named trait (none when omitted)
                 var trait = step.Text is { } traitName ? Enum.Parse<ChampionTrait>(traitName, ignoreCase: true) : ChampionTrait.None;
-                if (!world.MakeChampionNear(step.Pos!.Value, trait))
+                if (!world.Director.MakeChampionNear(step.Pos!.Value, trait))
                     throw new InvalidOperationException($"Step {_step + 1} (champion) found no live mob.");
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} champion {trait} near {step.Pos}");
                 Advance();
@@ -349,7 +349,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "raptor":
                 // The nearest galeraptor that is free starts the named attack on the player now
                 var attack = Enum.Parse<RaptorAttack>(step.Text!, ignoreCase: true);
-                var started = world.BeginRaptorAttack(attack);
+                var started = world.Director.BeginRaptorAttack(attack);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} raptor {attack}: {(started ? "started" : "no free galeraptor")}");
                 Advance();
                 break;
@@ -357,14 +357,14 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "pharaoh":
                 // Every risen pharaoh does the named move next
                 var pharaohMove = Enum.Parse<PharaohMove>(step.Text!, ignoreCase: true);
-                foreach (var pharaoh in world.CaveMobs.OfType<Pharaoh>()) pharaoh.Combat?.Order(pharaohMove);
+                foreach (var pharaoh in world.Populations.CaveMobs.OfType<Pharaoh>()) pharaoh.Combat?.Order(pharaohMove);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} pharaoh {pharaohMove}");
                 Advance();
                 break;
             case "sandworm":
                 // Every sandworm starts the named move as soon as it digs
                 var move = Enum.Parse<SandwormPhase>(step.Text!, ignoreCase: true);
-                foreach (var worm in world.Sandworms) worm.Brain.Order(move);
+                foreach (var worm in world.Populations.Sandworms) worm.Brain.Order(move);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} sandworm {move}");
                 Advance();
                 break;
@@ -1124,7 +1124,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
         if (step.Target == "player")
         {
-            var applied = world.ApplyPlayerEffect(step.Effect!, step.Scale);
+            var applied = world.LocalPlayer.ApplyPlayerEffect(step.Effect!, step.Scale);
             Log.WriteLine(applied ? label : $"{label}: refused (immune or dead)");
             return;
         }
@@ -1171,7 +1171,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "bite":
                 // A fish that already bit by itself is as good as a forced one
                 if (world.Fishing.IsPlaying(world.LocalAnglerId)) return;
-                if (!world.Fishing.ForceBite(world.LocalAnglerId, world.Wildlife))
+                if (!world.Fishing.ForceBite(world.LocalAnglerId, world.Populations.Wildlife))
                 {
                     var lure = world.Fishing.LureOf(world.LocalAnglerId);
                     throw new InvalidOperationException($"Step {_step + 1} (fish bite) found no calm fish near a floating lure "
@@ -1216,7 +1216,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                     $"Step {_step + 1} spawns on column ({feet.X}, {feet.Z}), whose ground height is unavailable.");
             feet.Y = ground + 1;
         }
-        if (!world.SpawnEntity(step.Entity!, feet, step.Size, step.Tier))
+        if (!world.Director.SpawnEntity(step.Entity!, feet, step.Size, step.Tier))
             throw new InvalidOperationException(
                 $"Step {_step + 1} cannot spawn '{step.Entity}': an unknown entity, or the mob hard cap is full.");
         Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} spawn {step.Entity} (size {step.Size}, tier {step.Tier}) at {feet}");

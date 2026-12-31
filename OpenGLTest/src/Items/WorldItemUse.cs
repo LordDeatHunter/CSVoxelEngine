@@ -526,7 +526,7 @@ internal sealed class WorldItemUse : IItemUseWorld
         var eye = ActiveContext.Eye;
         var at = cell ?? new Vector3(MathF.Floor(eye.X), MathF.Floor(eye.Y), MathF.Floor(eye.Z));
         if (Placer.RefusedByGarden(at + Vector3.UnitY, BlockType.Air)) return false;
-        return _clientMode ? _world.CanSummonBoss(entity, at) : _world.TrySummonBoss(entity, at);
+        return _clientMode ? _world.Director.CanSummonBoss(entity, at) : _world.Director.SummonBoss(entity, at);
     }
 
     bool IItemUseWorld.PlaceEntity(string entity, Vector3 hit, Vector3 normal) =>

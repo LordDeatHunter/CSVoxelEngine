@@ -29,7 +29,7 @@ public static class ChestTargets
     /// <summary>Whether <paramref name="player"/> is allowed at the target at all: a mount's chests are its owner's and their
     /// group's; anything else is anybody's.</summary>
     internal static bool Allows(World world, ChestTarget target, PlayerContext player) =>
-        !target.IsMount || MountChests.Find(world.Wildlife, target.MountId) is not { Bond: { } bond }
+        !target.IsMount || MountChests.Find(world.Populations.Wildlife, target.MountId) is not { Bond: { } bond }
         || world.RightClick.Taming.MayHandle(bond, player);
 
     /// <summary>Answers the local player's hand on a chest that stays shut: it rattles, and a toast says

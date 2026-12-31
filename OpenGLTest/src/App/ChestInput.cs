@@ -96,7 +96,7 @@ internal sealed class ChestInput
     /// local player in the same panel: in singleplayer when it is in reach, connected once the server answers.</summary>
     internal void OpenMount(World world, int chestId)
     {
-        if (MountChests.Find(world.Wildlife, chestId) is not { } mount) return;
+        if (MountChests.Find(world.Populations.Wildlife, chestId) is not { } mount) return;
         var target = ChestTarget.OfMount(chestId);
         ChestState? contents = null;
         if (!Connected && (contents = ChestTargets.TryOpen(world, target, world.Camera.Position, world.Inventory)) == null)
@@ -152,7 +152,7 @@ internal sealed class ChestInput
             // cart or mount its mirror draws) and the server's closed answer covers the rest
             var target = view.Target;
             var outOfReach = target.IsMount
-                ? MountChests.Find(world.Wildlife, target.MountId) is not { } mount
+                ? MountChests.Find(world.Populations.Wildlife, target.MountId) is not { } mount
                     || !MountChests.InReach(mount, world.Camera.Position, World.InteractionReach)
                 : target.IsCart
                 ? world.Railway.Carts.Find(target.CartId) is not { } cart

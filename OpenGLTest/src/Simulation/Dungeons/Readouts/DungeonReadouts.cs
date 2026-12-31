@@ -16,9 +16,9 @@ internal sealed class DungeonReadouts(IReadOnlyList<IDungeonReader> readers)
         var readers = new List<IDungeonReader>
         {
             new TowerReader(world.Towers),
-            new PyramidReader(world.Pyramids, () => world.CaveMobs),
-            new GardenReader(world.Gardens, () => world.GardenBosses),
-            new VolcanoReader(() => world.CaveMobs, (site, floor) => caveMobs?.IsGarrisonRoused(site, floor) == true, cells),
+            new PyramidReader(world.Pyramids, () => world.Populations.CaveMobs),
+            new GardenReader(world.Gardens, () => world.Populations.GardenBosses),
+            new VolcanoReader(() => world.Populations.CaveMobs, (site, floor) => caveMobs?.IsGarrisonRoused(site, floor) == true, cells),
             new RoomDungeonReader(cells, eye => world.Director.KnowsSitesAt(eye)),
         };
         if (world.Dens is { } dens) readers.Add(new DenReader(dens, cells, () => world.LightingTime));

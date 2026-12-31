@@ -27,7 +27,7 @@ public sealed partial class WorldLifecycleTests
         {
             updateFailure = Record.Exception(() => loaded = RunUntil(world, () => world.IsLoaded, LoadWallSeconds));
             timedOut = world.LoadTimedOut;
-            restoredMobs = world.Slimes.Count;
+            restoredMobs = world.Populations.Slimes.Count;
         }
         finally
         {

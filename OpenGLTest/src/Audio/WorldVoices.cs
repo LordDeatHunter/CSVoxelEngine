@@ -35,8 +35,8 @@ internal sealed class WorldVoices
     internal void Tick(float deltaTime)
     {
         var listener = _world.Camera.Position;
-        _skeletonRattle.Tick(deltaTime, _world.Skeletons, listener);
-        _wildlifeCalls.Tick(deltaTime, _world.Wildlife, listener);
+        _skeletonRattle.Tick(deltaTime, _world.Populations.Skeletons, listener);
+        _wildlifeCalls.Tick(deltaTime, _world.Populations.Wildlife, listener);
         _mobs.Tick(deltaTime, _world.Mobs, listener);
         _machines.Tick(deltaTime, listener);
         _hooks.Tick(deltaTime);

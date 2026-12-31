@@ -189,9 +189,9 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.Hellbrute, 7, brutePos, 1f, 30, 0, 0, Vector3.Zero),
             new NetEntity(NetEntityKind.Cinderwitch, 8, casterPos, 0.5f, 12, 0, 0, Vector3.Zero),
         ]);
-        Assert.Equal(2, _world.HellMobs.Count);
-        var brute = Assert.IsType<Hellbrute>(Assert.Single(_world.HellMobs, m => m is Hellbrute));
-        var caster = Assert.IsType<Cinderwitch>(Assert.Single(_world.HellMobs, m => m is Cinderwitch));
+        Assert.Equal(2, _world.Populations.HellMobs.Count);
+        var brute = Assert.IsType<Hellbrute>(Assert.Single(_world.Populations.HellMobs, m => m is Hellbrute));
+        var caster = Assert.IsType<Cinderwitch>(Assert.Single(_world.Populations.HellMobs, m => m is Cinderwitch));
         Assert.Equal(brutePos, brute.Position);
         Assert.Equal(30, brute.Health);
         Assert.Equal(12, caster.Health);
@@ -201,7 +201,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.Hellbrute, 7, brutePos + Vector3.UnitX, 1f, 20, 0, 0, Vector3.Zero),
             new NetEntity(NetEntityKind.Hellbrute, 8, casterPos, 0.5f, 12, 0, 0, Vector3.Zero),
         ]);
-        Assert.Contains(brute, _world.HellMobs);
+        Assert.Contains(brute, _world.Populations.HellMobs);
         Assert.Equal(20, brute.Health);
         // ...gliding to the new position rather than jumping there
         Assert.Equal(brutePos, brute.Position);
@@ -212,9 +212,9 @@ public sealed class NetworkEntitySyncTests : IDisposable
         // A mob the server stops reporting plays its death and is then dropped
         _world.ClientMirror.ApplyNetworkEntities([]);
         Assert.True(brute.IsDying);
-        for (var i = 0; i < 120 && _world.HellMobs.Count > 0; i++)
+        for (var i = 0; i < 120 && _world.Populations.HellMobs.Count > 0; i++)
             _world.Update(Dt, null);
-        Assert.Empty(_world.HellMobs);
+        Assert.Empty(_world.Populations.HellMobs);
     }
 
     [Fact]
@@ -230,7 +230,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([
             new NetEntity(NetEntityKind.Skeleton, 7, pos, 1f, 22, 0, archer, Vector3.Zero),
         ]);
-        var skeleton = Assert.IsType<Skeleton>(Assert.Single(_world.Skeletons));
+        var skeleton = Assert.IsType<Skeleton>(Assert.Single(_world.Populations.Skeletons));
         // Nothing about where it stands names its role: the look is the snapshot's, and so is its health
         Assert.Equal(SkeletonRole.Archer, skeleton.Role);
         Assert.Equal(22, skeleton.Health);
@@ -239,7 +239,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([
             new NetEntity(NetEntityKind.Skeleton, 7, pos + Vector3.UnitX, 1f, 20, 1, archer, Vector3.Zero),
         ]);
-        Assert.Same(skeleton, Assert.Single(_world.Skeletons, s => !s.IsDying));
+        Assert.Same(skeleton, Assert.Single(_world.Populations.Skeletons, s => !s.IsDying));
         Assert.Equal(20, skeleton.Health);
         Assert.True(skeleton.Animation.IsPlaying(Skeleton.ShootClip));
 
@@ -251,7 +251,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.True(skeleton.ShedsBones);
         skeleton.AnimateMirror(skeleton.DeathSeconds * 0.25f);
         Assert.InRange(skeleton.DeathProgress, 0.24f, 0.26f);
-        var replaced = Assert.Single(_world.Skeletons, s => !s.IsDying);
+        var replaced = Assert.Single(_world.Populations.Skeletons, s => !s.IsDying);
         Assert.NotSame(skeleton, replaced);
         Assert.Equal(SkeletonRole.Warrior, replaced.Role);
     }
@@ -271,10 +271,10 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.Sporeling, 8, sporePos, 0.5f, 25, 0, 0, Vector3.Zero),
             new NetEntity(NetEntityKind.Magmaborn, 9, magmaPos, 0f, 60, 0, 0, Vector3.Zero),
         ]);
-        Assert.Equal(3, _world.CaveMobs.Count);
-        var shard = Assert.IsType<Shardling>(Assert.Single(_world.CaveMobs, m => m is Shardling));
-        var spore = Assert.IsType<Sporeling>(Assert.Single(_world.CaveMobs, m => m is Sporeling));
-        var magma = Assert.IsType<Magmaborn>(Assert.Single(_world.CaveMobs, m => m is Magmaborn));
+        Assert.Equal(3, _world.Populations.CaveMobs.Count);
+        var shard = Assert.IsType<Shardling>(Assert.Single(_world.Populations.CaveMobs, m => m is Shardling));
+        var spore = Assert.IsType<Sporeling>(Assert.Single(_world.Populations.CaveMobs, m => m is Sporeling));
+        var magma = Assert.IsType<Magmaborn>(Assert.Single(_world.Populations.CaveMobs, m => m is Magmaborn));
         Assert.Equal(shardPos, shard.Position);
         Assert.Equal(20, shard.Health);
         Assert.Equal(25, spore.Health);
@@ -286,7 +286,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.Shardling, 8, sporePos, 0.5f, 25, 0, 0, Vector3.Zero),
             new NetEntity(NetEntityKind.Magmaborn, 9, magmaPos, 0f, 60, 1, 0, Vector3.Zero),
         ]);
-        Assert.Contains(shard, _world.CaveMobs);
+        Assert.Contains(shard, _world.Populations.CaveMobs);
         Assert.Equal(15, shard.Health);
         Glide(shard);
         Assert.True(Vector3.Distance(shardPos + Vector3.UnitX, shard.Position) < 0.01f, $"the shardling stopped at {shard.Position}");
@@ -296,9 +296,9 @@ public sealed class NetworkEntitySyncTests : IDisposable
         // A mob the server stops reporting plays its death and is then dropped
         _world.ClientMirror.ApplyNetworkEntities([]);
         Assert.True(shard.IsDying);
-        for (var i = 0; i < 120 && _world.CaveMobs.Count > 0; i++)
+        for (var i = 0; i < 120 && _world.Populations.CaveMobs.Count > 0; i++)
             _world.Update(Dt, null);
-        Assert.Empty(_world.CaveMobs);
+        Assert.Empty(_world.Populations.CaveMobs);
     }
 
     [Fact]
@@ -314,7 +314,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([
             new NetEntity(NetEntityKind.Sporeling, 7, pos, 1f, 30, 0, 3, Vector3.Zero),
         ]);
-        var sporeling = Assert.IsType<Sporeling>(Assert.Single(_world.CaveMobs));
+        var sporeling = Assert.IsType<Sporeling>(Assert.Single(_world.Populations.CaveMobs));
         Assert.Equal(3, sporeling.Tier);
         var server = new Sporeling(EntityRegistry.Require(Sporeling.EntityName), new Vector3(0f, -300f, 0f), 3);
         Assert.Equal(server.MaxHealth, sporeling.MaxHealth);
@@ -325,7 +325,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([
             new NetEntity(NetEntityKind.Sporeling, 7, pos + Vector3.UnitX, 1f, 25, 0, 3, Vector3.Zero),
         ]);
-        Assert.Same(sporeling, Assert.Single(_world.CaveMobs, m => !m.IsDying));
+        Assert.Same(sporeling, Assert.Single(_world.Populations.CaveMobs, m => !m.IsDying));
         Assert.Equal(25, sporeling.Health);
 
         // A different tier under the same id is a different mob
@@ -333,7 +333,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.Sporeling, 7, pos, 1f, 25, 0, 1, Vector3.Zero),
         ]);
         Assert.True(sporeling.IsDying);
-        var replaced = Assert.Single(_world.CaveMobs, m => !m.IsDying);
+        var replaced = Assert.Single(_world.Populations.CaveMobs, m => !m.IsDying);
         Assert.NotSame(sporeling, replaced);
         Assert.Equal(1, replaced.Tier);
 
@@ -341,7 +341,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([
             new NetEntity(NetEntityKind.Magmaborn, 8, pos, 1f, 20, 0, 255, Vector3.Zero),
         ]);
-        var clamped = Assert.Single(_world.CaveMobs, m => !m.IsDying && m is Magmaborn);
+        var clamped = Assert.Single(_world.Populations.CaveMobs, m => !m.IsDying && m is Magmaborn);
         Assert.Equal(MobConfig.CaveMaxTier, clamped.Tier);
         _world.ClientMirror.ApplyNetworkEntities([
             new NetEntity(NetEntityKind.Magmaborn, 8, pos, 1f, 20, 0, 255, Vector3.Zero),
@@ -365,9 +365,9 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.CinderKnight, 11, pos, 1f, 20, 0, (ushort)tier, Vector3.Zero),
             new NetEntity(NetEntityKind.Ashcaller, 12, pos + Vector3.UnitX * 3f, 1f, 20, 0, (ushort)tier, Vector3.Zero),
         ]);
-        Assert.Equal(2, _world.CaveMobs.Count);
-        var knight = Assert.IsType<CinderKnight>(Assert.Single(_world.CaveMobs, m => m is CinderKnight));
-        var caller = Assert.IsType<Ashcaller>(Assert.Single(_world.CaveMobs, m => m is Ashcaller));
+        Assert.Equal(2, _world.Populations.CaveMobs.Count);
+        var knight = Assert.IsType<CinderKnight>(Assert.Single(_world.Populations.CaveMobs, m => m is CinderKnight));
+        var caller = Assert.IsType<Ashcaller>(Assert.Single(_world.Populations.CaveMobs, m => m is Ashcaller));
         Assert.Equal(tier, knight.Tier);
         Assert.Equal(tier, caller.Tier);
         Assert.Equal(new CinderKnight(EntityRegistry.Require(CinderKnight.EntityName), pos, tier).MaxHealth, knight.MaxHealth);
@@ -387,13 +387,13 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([
             new NetEntity(NetEntityKind.SkeletonKing, 9, pos, 0f, wounded, 0, 2, Vector3.Zero),
         ]);
-        var king = Assert.IsType<SkeletonKing>(Assert.Single(_world.SkeletonKings));
+        var king = Assert.IsType<SkeletonKing>(Assert.Single(_world.Populations.SkeletonKings));
         Assert.True(king.IsBoss);
         Assert.Equal(2, king.Phase);
         Assert.Equal(wounded, king.Health);
 
         // The boss bar reads the mirror like the server's own king: its name and health share
-        _world.RefreshMobs();
+        _world.Director.RefreshMobs();
         var bar = BossSelection.Nearest(_world.Mobs, pos + new Vector3(3f, 0f, 0f));
         Assert.NotNull(bar);
         Assert.Equal(type.DisplayName, bar.Value.Name);
@@ -403,7 +403,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([
             new NetEntity(NetEntityKind.SkeletonKing, 9, pos, 0f, wounded, 1, 3, Vector3.Zero),
         ]);
-        Assert.Same(king, Assert.Single(_world.SkeletonKings));
+        Assert.Same(king, Assert.Single(_world.Populations.SkeletonKings));
         Assert.Equal(3, king.Phase);
         Assert.True(king.Animation.IsPlaying(SkeletonKing.VolleyClip));
 
@@ -447,9 +447,9 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.Galeraptor, 7, raptorPos, 1f, 20, 0, 0, Vector3.Zero),
             new NetEntity(NetEntityKind.Cloudgolem, 8, golemPos, 0.5f, 90, 0, 0, Vector3.Zero),
         ]);
-        Assert.Equal(2, _world.SkyMobs.Count);
-        var raptor = Assert.IsType<Galeraptor>(Assert.Single(_world.SkyMobs, m => m is Galeraptor));
-        var golem = Assert.IsType<Cloudgolem>(Assert.Single(_world.SkyMobs, m => m is Cloudgolem));
+        Assert.Equal(2, _world.Populations.SkyMobs.Count);
+        var raptor = Assert.IsType<Galeraptor>(Assert.Single(_world.Populations.SkyMobs, m => m is Galeraptor));
+        var golem = Assert.IsType<Cloudgolem>(Assert.Single(_world.Populations.SkyMobs, m => m is Cloudgolem));
         Assert.Equal(raptorPos, raptor.Position);
         Assert.Equal(golemPos, golem.Position);
         Assert.Equal(90, golem.Health);
@@ -463,7 +463,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.Galeraptor, 7, climbed, 1f, 20, 0, 0, new Vector3(0f, 2f, 0f)),
             new NetEntity(NetEntityKind.Cloudgolem, 8, golemPos, 0.5f, 90, 0, 0, Vector3.Zero),
         ]);
-        Assert.Same(raptor, Assert.Single(_world.SkyMobs, m => m is Galeraptor));
+        Assert.Same(raptor, Assert.Single(_world.Populations.SkyMobs, m => m is Galeraptor));
         // It glides there and carries on along the climb for at most the extrapolation window, never further
         Glide(raptor);
         var reckoned = climbed + new Vector3(0f, 2f, 0f) * NetworkConfig.NetMirrorExtrapolateSeconds;
@@ -492,7 +492,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.SandwormTarget, 5, target, 0f, 750, 0, 0, Vector3.Zero),
         ]);
 
-        var worm = Assert.Single(_world.Sandworms);
+        var worm = Assert.Single(_world.Populations.Sandworms);
         Assert.True(worm.IsMirror);
         Assert.Equal(SandwormPhase.Dig, worm.Phase);
         Assert.Equal(head, worm.Position);
@@ -523,7 +523,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities(bent);
         for (var s = 1; s < worm.Chain.Count; s++)
             Assert.Equal(bent[s].Position, worm.Chain[s]);
-        Assert.Same(worm, Assert.Single(_world.Sandworms));
+        Assert.Same(worm, Assert.Single(_world.Populations.Sandworms));
 
         // A phase change restarts the phase clock; the server dropping the worm plays its death
         worm.MirrorPhase(SandwormPhase.Breach);
@@ -543,14 +543,14 @@ public sealed class NetworkEntitySyncTests : IDisposable
         var other = pool with { Id = 1, Position = new Vector3(9f, 66f, 4f) };
 
         _world.ClientMirror.ApplyNetworkEntities([pool, other]);
-        Assert.Equal([pool.Position, other.Position], _world.Quicksand.Select(p => p.Center));
-        Assert.Equal(2.5f, _world.Quicksand[0].Left, 3);
+        Assert.Equal([pool.Position, other.Position], _world.Populations.Quicksand.Select(p => p.Center));
+        Assert.Equal(2.5f, _world.Populations.Quicksand[0].Left, 3);
         Assert.False(NetEntity.IsMob(NetEntityKind.Quicksand));
 
         _world.ClientMirror.ApplyNetworkEntities([other]);
-        Assert.Equal(other.Position, Assert.Single(_world.Quicksand).Center);
+        Assert.Equal(other.Position, Assert.Single(_world.Populations.Quicksand).Center);
         _world.ClientMirror.ApplyNetworkEntities([]);
-        Assert.Empty(_world.Quicksand);
+        Assert.Empty(_world.Populations.Quicksand);
     }
 
     [Fact]
@@ -570,17 +570,17 @@ public sealed class NetworkEntitySyncTests : IDisposable
 
         var pos = new Vector3(4f, 60f, 4f);
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Slime, 7, pos, 1f, 3, 0, 0, Vector3.Zero)]);
-        Assert.Single(_world.Slimes);
-        Assert.Equal(pos, _world.Slimes[0].Position);
-        Assert.Equal(3, _world.Slimes[0].Health);
+        Assert.Single(_world.Populations.Slimes);
+        Assert.Equal(pos, _world.Populations.Slimes[0].Position);
+        Assert.Equal(3, _world.Populations.Slimes[0].Health);
 
         // The same network id updates in place rather than spawning a second mob.
         var moved = pos + new Vector3(2f, 0f, 0f);
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Slime, 7, moved, 1f, 2, 0, 0, Vector3.Zero)]);
-        Assert.Single(_world.Slimes);
-        Assert.Equal(2, _world.Slimes[0].Health);
-        Glide(_world.Slimes[0]);
-        Assert.True(Vector3.Distance(moved, _world.Slimes[0].Position) < 0.01f);
+        Assert.Single(_world.Populations.Slimes);
+        Assert.Equal(2, _world.Populations.Slimes[0].Health);
+        Glide(_world.Populations.Slimes[0]);
+        Assert.True(Vector3.Distance(moved, _world.Populations.Slimes[0].Position) < 0.01f);
 
         var stone = TerrainGenerator.RockBlock;
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Drop, 9, pos, 0f, 0, 0, stone, Vector3.Zero)]);
@@ -630,7 +630,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         {
             _world.ClientMirror.ApplyNetworkEntities([new NetEntity(kind, 21, pos, 0f, 10, 0, 0, Vector3.Zero)]);
             // The outgoing rig remains visible during its death clip.
-            var goblin = Assert.Single(_world.Goblins, g => !g.IsDying);
+            var goblin = Assert.Single(_world.Populations.Goblins, g => !g.IsDying);
             Assert.Same(EntityRegistry.Require(name).Model, goblin.Type.Model);
         }
     }
@@ -646,12 +646,12 @@ public sealed class NetworkEntitySyncTests : IDisposable
         var pos = new Vector3(4f, 60f, 4f);
         var asleep = (ushort)(Goblin.DormantNetBit | 1);
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Goblin, 21, pos, 0f, 10, 0, asleep, Vector3.Zero)]);
-        var goblin = Assert.Single(_world.Goblins);
+        var goblin = Assert.Single(_world.Populations.Goblins);
         Assert.True(goblin.IsDormant);
         Assert.Equal(1, goblin.Torches);
 
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Goblin, 21, pos, 0f, 10, 0, 1, Vector3.Zero)]);
-        Assert.Same(goblin, Assert.Single(_world.Goblins));
+        Assert.Same(goblin, Assert.Single(_world.Populations.Goblins));
         Assert.False(goblin.IsDormant);
     }
 
@@ -668,7 +668,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([
             new NetEntity(NetEntityKind.Camel, 31, pos, 0f, 30, 0, Animal.AsleepBit, Vector3.Zero),
         ]);
-        var camel = Assert.IsType<Deer>(Assert.Single(_world.Wildlife));
+        var camel = Assert.IsType<Deer>(Assert.Single(_world.Populations.Wildlife));
         Assert.Equal(WildlifeKind.Camel, camel.Kind);
         Assert.True(camel.IsAsleep);
         for (var i = 0; i < 90; i++) camel.AnimateMirror((float)Dt);
@@ -678,7 +678,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([
             new NetEntity(NetEntityKind.Camel, 31, pos, 0f, 29, 0, 0, Vector3.Zero),
         ]);
-        Assert.Same(camel, Assert.Single(_world.Wildlife));
+        Assert.Same(camel, Assert.Single(_world.Populations.Wildlife));
         Assert.False(camel.IsAsleep);
         var fleeing = new Vector3(Deer.TuningOf(WildlifeKind.Camel).RunSpeed, 0f, 0f);
         _world.ClientMirror.ApplyNetworkEntities([
@@ -701,7 +701,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([
             new NetEntity(NetEntityKind.KingCrab, 41, pos, 0f, 100, 0, KingCrab.GuardBit, Vector3.Zero),
         ]);
-        var crab = Assert.IsType<KingCrab>(Assert.Single(_world.Wildlife));
+        var crab = Assert.IsType<KingCrab>(Assert.Single(_world.Populations.Wildlife));
         Assert.True(crab.IsGuarding);
         for (var i = 0; i < 180; i++) crab.AnimateMirror((float)Dt);
         Assert.True(crab.Animation.IsPlaying(RiggedMob.GuardClip), "the mirrored claws dropped while the server's stayed up");
@@ -727,7 +727,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new(NetEntityKind.Vulture, 51, pos, 0f, server.Health, attacks, posture, Vector3.Zero);
 
         _world.ClientMirror.ApplyNetworkEntities([Entry(server.PostureShowing(Vulture.GlideTurnClip), 0)]);
-        var vulture = Assert.IsType<Vulture>(Assert.Single(_world.Wildlife));
+        var vulture = Assert.IsType<Vulture>(Assert.Single(_world.Populations.Wildlife));
         Assert.True(vulture.IsCircling);
         Assert.False(vulture.IsPerched);
 
@@ -756,7 +756,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new(NetEntityKind.GiantScarab, 52, pos, 0f, 30, attacks, 0, velocity);
 
         _world.ClientMirror.ApplyNetworkEntities([Entry(0, Vector3.Zero)]);
-        var scarab = Assert.IsType<GiantScarab>(Assert.Single(_world.Wildlife));
+        var scarab = Assert.IsType<GiantScarab>(Assert.Single(_world.Populations.Wildlife));
 
         // The tell is a counted clip, so every client sees the charge coming
         _world.ClientMirror.ApplyNetworkEntities([Entry(1, Vector3.Zero)]);
@@ -791,7 +791,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         var entry = SkyEntry(NetEntityKind.SkyManta, 0, 0);
         _world!.ClientMirror.ApplyNetworkEntities([entry]);
-        var manta = Assert.IsType<SkyManta>(Assert.Single(_world.Wildlife));
+        var manta = Assert.IsType<SkyManta>(Assert.Single(_world.Populations.Wildlife));
         Assert.False(manta.IsGliding);
 
         _world.ClientMirror.ApplyNetworkEntities([SkyEntry(NetEntityKind.SkyManta, 1, manta.PostureShowing(SkyManta.GlideClip))]);
@@ -806,7 +806,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.True(shorn.TryShear());
         var entry = SkyEntry(NetEntityKind.CloudSheep, 0, 0);
         _world!.ClientMirror.ApplyNetworkEntities([entry]);
-        var sheep = Assert.IsType<CloudSheep>(Assert.Single(_world.Wildlife));
+        var sheep = Assert.IsType<CloudSheep>(Assert.Single(_world.Populations.Wildlife));
         Assert.True(sheep.IsWoolly);
 
         // The shudder is a counted clip and the bare body its posture, so every client sees it shorn
@@ -820,7 +820,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         var entry = SkyEntry(NetEntityKind.ShrineFox, 0, 0);
         _world!.ClientMirror.ApplyNetworkEntities([entry]);
-        var fox = Assert.IsType<ShrineFox>(Assert.Single(_world.Wildlife));
+        var fox = Assert.IsType<ShrineFox>(Assert.Single(_world.Populations.Wildlife));
         var dig = Enumerable.Range(1, 6).First(n => fox.AttackClipFor(n) == ShrineFox.DigClip);
 
         _world.ClientMirror.ApplyNetworkEntities([SkyEntry(NetEntityKind.ShrineFox, 0, fox.PostureShowing(ShrineFox.SitClip))]);
@@ -844,14 +844,14 @@ public sealed class NetworkEntitySyncTests : IDisposable
         var pos = new Vector3(4f, 60f, 4f);
         var large = new Slime(EntityRegistry.Require("slime"), pos, SlimeSize.Max);
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Slime, 7, pos, 1f, large.MaxHealth, large.Size, 0, Vector3.Zero)]);
-        var mirrored = Assert.Single(_world.Slimes);
+        var mirrored = Assert.Single(_world.Populations.Slimes);
         Assert.Equal(large.Size, mirrored.Size);
         Assert.Equal(large.MaxHealth, mirrored.Health);
         Assert.Equal(large.BodyHalfExtent, mirrored.BodyHalfExtent);
 
         // The same id at the same size updates in place
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Slime, 7, pos, 1f, 2, large.Size, 0, Vector3.Zero)]);
-        Assert.Same(mirrored, Assert.Single(_world.Slimes));
+        Assert.Same(mirrored, Assert.Single(_world.Populations.Slimes));
 
         // A client never splits: its mirror's health arrives from the server, so a snapshot that
         // drops it across the half line, and client frames after it, leave it one slime
@@ -859,7 +859,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Slime, 7, pos, 1f, 1, large.Size, 0, Vector3.Zero)]);
         for (var i = 0; i < 10; i++)
             _world.Update(Dt, null);
-        Assert.Same(mirrored, Assert.Single(_world.Slimes));
+        Assert.Same(mirrored, Assert.Single(_world.Populations.Slimes));
 
         // An older server's 0 reads as the smallest size, which replaces the mirror (a size is for life)
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Slime, 7, pos, 1f, 2, 0, 0, Vector3.Zero)]);
@@ -881,13 +881,13 @@ public sealed class NetworkEntitySyncTests : IDisposable
         var pos = new Vector3(4f, 60f, 4f);
         _world.ClientMirror.ApplyNetworkEntities(
             [new NetEntity(NetEntityKind.Slime, 7, pos, 1f, 3, 0, 0, Vector3.Zero, (byte)(burning.Bit | unknown))]);
-        var mirrored = Assert.Single(_world.Slimes);
+        var mirrored = Assert.Single(_world.Populations.Slimes);
         Assert.True(mirrored.Effects.IsActive(burning));
         Assert.Equal(burning.Bit, mirrored.Effects.Mask);
 
         // The same mirror updated in place takes the server's newest mask, here none
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Slime, 7, pos, 1f, 3, 0, 0, Vector3.Zero)]);
-        Assert.Same(mirrored, Assert.Single(_world.Slimes));
+        Assert.Same(mirrored, Assert.Single(_world.Populations.Slimes));
         Assert.False(mirrored.Effects.IsActive(burning));
         Assert.Equal(0u, mirrored.Effects.Mask);
 
@@ -957,7 +957,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
 
         // Neither kind is taken for a mob: only the slime is mirrored as one
         Assert.Single(_world.Mobs);
-        Assert.Single(_world.Slimes);
+        Assert.Single(_world.Populations.Slimes);
         Assert.Empty(_world.Drops);
 
         // The same id updates the same cube in place; a new id is a second cube
@@ -1107,7 +1107,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
 
         // A fresh count is down: under the lava, asleep, no boss bar
         _world.ClientMirror.ApplyNetworkEntities([Boss((int)MagmaMove.Submerge, State(1, dormant: true))]);
-        var boss = Assert.IsType<MagmaElemental>(Assert.Single(_world.CaveMobs));
+        var boss = Assert.IsType<MagmaElemental>(Assert.Single(_world.Populations.CaveMobs));
         Assert.True(boss.IsSubmerged);
         Assert.True(boss.Dormant);
         Assert.False(boss.IsBoss);
@@ -1152,7 +1152,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.Empty(boss.Marks);
         Assert.False(boss.TryTakeStruck(out _));
         Assert.True(boss.IsSubmerged);
-        Assert.Same(boss, Assert.Single(_world.CaveMobs));
+        Assert.Same(boss, Assert.Single(_world.Populations.CaveMobs));
     }
 
     [Fact]
@@ -1167,7 +1167,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new(NetEntityKind.OldBloom, 7, at, 0f, source.Health, (int)move, source.PackNet(), source.NetVector);
 
         _world.ClientMirror.ApplyNetworkEntities([Boss(BloomMove.Rise)]);
-        var boss = Assert.IsType<OldBloom>(Assert.Single(_world.GardenBosses));
+        var boss = Assert.IsType<OldBloom>(Assert.Single(_world.Populations.GardenBosses));
         Assert.True(boss.Dormant);
         Assert.False(boss.IsBoss);
 
@@ -1181,7 +1181,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.Equal(source.BossBarParts, boss.BossBarParts);
         var bars = new BossBarPieces();
         IReadOnlyList<BossBarPiece> Bars(float dt) =>
-            bars.Step(BossSelection.Nearest(_world.GardenBosses.ToArray<Mob>(), at)!.Value, dt, 600f, 12f);
+            bars.Step(BossSelection.Nearest(_world.Populations.GardenBosses.ToArray<Mob>(), at)!.Value, dt, 600f, 12f);
         Assert.Equal(3, Bars(0f).Count);
         Assert.True(boss.Animation.IsPlaying(OldBloom.ClipOf(BloomMove.Peel)));
         // Opening is what its burst of spores is shown by
@@ -1228,7 +1228,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.Empty(boss.Marks);
         Assert.True(boss.TryTakeStruck(out var struck));
         Assert.Equal(mark.Id, struck.Id);
-        Assert.Same(boss, Assert.Single(_world.GardenBosses));
+        Assert.Same(boss, Assert.Single(_world.Populations.GardenBosses));
 
         // It cowers here for as long as it does there
         source.Recovering = true;
@@ -1256,7 +1256,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         source.Raging = true;
         source.TakeDamage(source.ScaleDamage(100, at - source.Heading * 3f));
         _world.ClientMirror.ApplyNetworkEntities([Boss(AntlerMove.Stomp)]);
-        var boss = Assert.IsType<AntleredOne>(Assert.Single(_world.GardenBosses));
+        var boss = Assert.IsType<AntleredOne>(Assert.Single(_world.Populations.GardenBosses));
         Assert.True(boss.Raging);
         Assert.False(boss.Animation.IsActionPlaying);
         Assert.False(boss.TryTakeCue(out _));
@@ -1288,7 +1288,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new(NetEntityKind.AntleredOne, 7, position, source.Facing, source.Health, (int)move, source.PackNet(), velocity);
 
         _world.ClientMirror.ApplyNetworkEntities([Boss(AntlerMove.Roar, at, Vector3.Zero)]);
-        var boss = Assert.IsType<AntleredOne>(Assert.Single(_world.GardenBosses));
+        var boss = Assert.IsType<AntleredOne>(Assert.Single(_world.Populations.GardenBosses));
 
         // It is in the air already when the client hears of it
         var landing = source.Feet + new Vector3(10f, 0f, -5f);
@@ -1330,7 +1330,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
 
         // Asleep it is a tree here too, and one that leaves the list so is gone at once, not felled
         _world.ClientMirror.ApplyNetworkEntities([Ent(EntMove.Rise)]);
-        var tree = Assert.Single(_world.ForestEnts);
+        var tree = Assert.Single(_world.Populations.ForestEnts);
         Assert.True(tree.IsConcealed);
         Assert.True(tree.StandsAsOak);
         Assert.Equal(source.CrownShare, tree.CrownShare);
@@ -1340,7 +1340,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.True(tree.IsRemovable);
 
         _world.ClientMirror.ApplyNetworkEntities([Ent(EntMove.Rise) with { Id = 8 }]);
-        var ent = Assert.Single(_world.ForestEnts, e => !e.IsDying);
+        var ent = Assert.Single(_world.Populations.ForestEnts, e => !e.IsDying);
         source.Wake(1);
         // A move's attack count names it by its remainder, so the same clip again is a whole round on
         var moves = Enum.GetValues<EntMove>().Length;
@@ -1384,7 +1384,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.MagmaElemental, 7, at, 0f, 200, Enum.GetValues<MagmaMove>().Length * 3 + (int)MagmaMove.Smash, source.PackNet(), Vector3.Zero),
             NetMagmaMark.Pack(7, mark),
         ]);
-        var boss = Assert.IsType<MagmaElemental>(Assert.Single(_world.CaveMobs));
+        var boss = Assert.IsType<MagmaElemental>(Assert.Single(_world.Populations.CaveMobs));
         Assert.False(boss.IsSubmerged);
         Assert.False(boss.Dormant);
         Assert.Equal(3, boss.Phase);
@@ -1548,8 +1548,8 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.Pharaoh, 22, pos + Vector3.UnitX * 4f, 0f, trio.MaxHealth, 0, trio.PackNet(),
                 Vector3.Zero),
         ]);
-        var mummy = Assert.IsType<Mummy>(Assert.Single(_world.CaveMobs, m => m is Mummy));
-        var pharaoh = Assert.IsType<Pharaoh>(Assert.Single(_world.CaveMobs, m => m is Pharaoh));
+        var mummy = Assert.IsType<Mummy>(Assert.Single(_world.Populations.CaveMobs, m => m is Mummy));
+        var pharaoh = Assert.IsType<Pharaoh>(Assert.Single(_world.Populations.CaveMobs, m => m is Pharaoh));
         Assert.True(mummy.Animation.IsPlaying(Mummy.RiseClip));
         Assert.True(pharaoh.IsSeated);
         Assert.Equal(trio.MaxHealth, pharaoh.MaxHealth);

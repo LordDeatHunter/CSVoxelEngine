@@ -45,7 +45,7 @@ public sealed class GardenPuzzleServerTests : IDisposable
         Touch(alice, player, site, room, 3);
         _server.TickUntil(() => room.Answer.Select((_, turn) => turn).All(turn => !IsOpen(site, room, turn))
                                 && !_server.InboxOf(bob).Puzzles.Exists(p => p.Room == room.Room.Index), "a wrong flower left others open");
-        foreach (var mob in _server.World.GardenMobs.Mobs) mob.BeginDying();
+        foreach (var mob in _server.World.Populations.GardenMobs.Mobs) mob.BeginDying();
 
         for (var turn = 0; turn < room.Answer.Length; turn++)
         {

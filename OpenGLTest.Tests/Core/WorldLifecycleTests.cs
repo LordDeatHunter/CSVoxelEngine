@@ -353,33 +353,33 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.False(first.LoadTimedOut);
 
         // A large slime, so the restore cannot pass on the default size either
-        Assert.True(first.SpawnEntity("slime", new Vector3(2f, High - 1f, 2f), SlimeSize.Max));
-        Assert.True(first.SpawnEntity("goblin", new Vector3(-2f, High - 1f, 3f)));
-        Assert.True(first.SpawnEntity(Hellbrute.EntityName, new Vector3(3f, High - 1f, -3f)));
-        Assert.True(first.SpawnEntity(Cinderwitch.EntityName, new Vector3(-3f, High - 1f, -3f)));
-        Assert.True(first.SpawnEntity(Galeraptor.EntityName, new Vector3(4f, High - 1f, 4f)));
-        Assert.True(first.SpawnEntity(Cloudgolem.EntityName, new Vector3(-4f, High - 1f, 4f)));
+        Assert.True(first.Director.SpawnEntity("slime", new Vector3(2f, High - 1f, 2f), SlimeSize.Max));
+        Assert.True(first.Director.SpawnEntity("goblin", new Vector3(-2f, High - 1f, 3f)));
+        Assert.True(first.Director.SpawnEntity(Hellbrute.EntityName, new Vector3(3f, High - 1f, -3f)));
+        Assert.True(first.Director.SpawnEntity(Cinderwitch.EntityName, new Vector3(-3f, High - 1f, -3f)));
+        Assert.True(first.Director.SpawnEntity(Galeraptor.EntityName, new Vector3(4f, High - 1f, 4f)));
+        Assert.True(first.Director.SpawnEntity(Cloudgolem.EntityName, new Vector3(-4f, High - 1f, 4f)));
         // One of each wild animal, in rows near the player: one over a chunk that never loads would wait, not restore
         foreach (var (name, i) in WildlifeSpecies.Names.Select((name, i) => (name, i)))
-            Assert.True(first.SpawnEntity(name, new Vector3(-8f + 2f * (i % 10), High - 1f, 8f + 2f * (i / 10))));
+            Assert.True(first.Director.SpawnEntity(name, new Vector3(-8f + 2f * (i % 10), High - 1f, 8f + 2f * (i / 10))));
         // A tower skeleton above the first floor
-        Assert.True(first.SpawnEntity(Skeleton.EntityName, new Vector3(5f, High - 1f, -5f)));
+        Assert.True(first.Director.SpawnEntity(Skeleton.EntityName, new Vector3(5f, High - 1f, -5f)));
         // A second, first-floor skeleton left unbound, beside the first one bound to a tower floor
-        Assert.True(first.SpawnEntity(Skeleton.EntityName, new Vector3(-5f, High - 1f, -5f)));
+        Assert.True(first.Director.SpawnEntity(Skeleton.EntityName, new Vector3(-5f, High - 1f, -5f)));
         // The three cave kinds beside the surface player (their chunks load with it), one at a scenario tier its
         // position (far above the caves, depth tier 0) cannot give back
-        Assert.True(first.SpawnEntity(Shardling.EntityName, new Vector3(6f, High - 1f, 6f)));
-        Assert.True(first.SpawnEntity(Sporeling.EntityName, new Vector3(-6f, High - 1f, 6f), tier: 3));
-        Assert.True(first.SpawnEntity(Magmaborn.EntityName, new Vector3(6f, High - 1f, -6f)));
-        var tieredCave = Assert.Single(first.CaveMobs, m => m.Tier > 0);
+        Assert.True(first.Director.SpawnEntity(Shardling.EntityName, new Vector3(6f, High - 1f, 6f)));
+        Assert.True(first.Director.SpawnEntity(Sporeling.EntityName, new Vector3(-6f, High - 1f, 6f), tier: 3));
+        Assert.True(first.Director.SpawnEntity(Magmaborn.EntityName, new Vector3(6f, High - 1f, -6f)));
+        var tieredCave = Assert.Single(first.Populations.CaveMobs, m => m.Tier > 0);
         // A raptor at a zone tier its position cannot give back, as one that flew off its spawn's storey or zone
-        var tieredSky = Assert.Single(first.SkyMobs, m => m is Galeraptor);
+        var tieredSky = Assert.Single(first.Populations.SkyMobs, m => m is Galeraptor);
         tieredSky.RestoreTier(SkyDifficulty.TierAt(tieredSky.Position.X, tieredSky.Position.Y, tieredSky.Position.Z) == 0 ? 1 : 0);
         var boundFloor = new TowerFloorRef(7, -3, 4);
-        var bound = Assert.Single(first.Skeletons, s => s.Position.X > 0f);
+        var bound = Assert.Single(first.Populations.Skeletons, s => s.Position.X > 0f);
         bound.Floor = boundFloor;
-        var slime = Assert.Single(first.Slimes);
-        var goblin = Assert.Single(first.Goblins);
+        var slime = Assert.Single(first.Populations.Slimes);
+        var goblin = Assert.Single(first.Populations.Goblins);
         Assert.True(slime.Size > SlimeSize.Min);
         // A wounded, turned and moving slime, so the restore cannot pass on spawn defaults
         var slimeHealth = slime.MaxHealth - 1;
@@ -393,8 +393,8 @@ public sealed partial class WorldLifecycleTests : IDisposable
         var goblinHealth = goblin.Health;
         // Every hell, sky, cave and tower kind wounded and turned, so the restore keeps each kind and its own state
         var realmSaved = new List<(Type Kind, Vector3 Center, int Health, float Facing)>();
-        var realmSpawned = first.HellMobs.Concat<RealmMob>(first.SkyMobs).Concat(first.CaveMobs).Concat(first.Skeletons)
-            .Concat(first.Wildlife).ToList();
+        var realmSpawned = first.Populations.HellMobs.Concat<RealmMob>(first.Populations.SkyMobs).Concat(first.Populations.CaveMobs).Concat(first.Populations.Skeletons)
+            .Concat(first.Populations.Wildlife).ToList();
         foreach (var realmMob in realmSpawned)
         {
             realmMob.RestoreState(realmMob.MaxHealth - 2, 0.75f, Vector3.Zero);
@@ -407,7 +407,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
         var cavePool = tieredCave.MaxHealth;
         var (skyCenter, skyTier, skyPool) = (tieredSky.Position, tieredSky.Tier, tieredSky.MaxHealth);
         var boundCenter = bound.Position;
-        var unboundCenter = Assert.Single(first.Skeletons, s => s != bound).Position;
+        var unboundCenter = Assert.Single(first.Populations.Skeletons, s => s != bound).Position;
 
         // The whole stack thrown leaves as one pile, which the save keeps with every item
         var rock = EquipRock(first);
@@ -427,19 +427,19 @@ public sealed partial class WorldLifecycleTests : IDisposable
 
         // Read right after the flipping Update: FinishLoading spawns before any manager has run,
         // and one more Update would let gravity pull everything down through the all-air chunks.
-        var restoredSlime = Assert.Single(second.Slimes);
+        var restoredSlime = Assert.Single(second.Populations.Slimes);
         Assert.Equal(slime.Size, restoredSlime.Size);
         Assert.Equal(slimeCenter, restoredSlime.Position);
         Assert.Equal(slimeHealth, restoredSlime.Health);
         Assert.Equal(slimeFacing, restoredSlime.Facing);
         Assert.Equal(slimeVelocity, restoredSlime.Velocity);
 
-        var restoredGoblin = Assert.Single(second.Goblins);
+        var restoredGoblin = Assert.Single(second.Populations.Goblins);
         Assert.Equal(goblinCenter, restoredGoblin.Position);
         Assert.Equal(goblinAmmo, restoredGoblin.Ammo);
         Assert.Equal(goblinHealth, restoredGoblin.Health);
-        var restoredRealm = second.HellMobs.Concat<RealmMob>(second.SkyMobs).Concat(second.CaveMobs)
-            .Concat(second.Skeletons).Concat(second.Wildlife).ToList();
+        var restoredRealm = second.Populations.HellMobs.Concat<RealmMob>(second.Populations.SkyMobs).Concat(second.Populations.CaveMobs)
+            .Concat(second.Populations.Skeletons).Concat(second.Populations.Wildlife).ToList();
         Assert.Equal(realmSaved.Count, restoredRealm.Count);
         foreach (var (kind, center, health, facing) in realmSaved)
         {
@@ -449,16 +449,16 @@ public sealed partial class WorldLifecycleTests : IDisposable
             Assert.Equal(facing, restored.Facing);
         }
         // The bound skeleton came back bound to the same tower floor; the unbound one came back bound to none
-        var restoredSkeleton = Assert.Single(second.Skeletons, s => s.Position == boundCenter);
+        var restoredSkeleton = Assert.Single(second.Populations.Skeletons, s => s.Position == boundCenter);
         Assert.Equal(boundFloor, restoredSkeleton.Floor);
-        Assert.Null(Assert.Single(second.Skeletons, s => s.Position == unboundCenter).Floor);
+        Assert.Null(Assert.Single(second.Populations.Skeletons, s => s.Position == unboundCenter).Floor);
         // The tiered cave mob came back at its saved tier with the same, tier-scaled pool, not its position's tier 0
-        var restoredCave = Assert.Single(second.CaveMobs, m => m.Position == caveCenter);
+        var restoredCave = Assert.Single(second.Populations.CaveMobs, m => m.Position == caveCenter);
         Assert.Equal(caveTier, restoredCave.Tier);
         Assert.Equal(cavePool, restoredCave.MaxHealth);
         Assert.True(restoredCave.MaxHealth > restoredCave.Type.MaxHealth);
         // The sky one likewise came back at its saved zone tier and pool
-        var restoredSky = Assert.Single(second.SkyMobs, m => m.Position == skyCenter);
+        var restoredSky = Assert.Single(second.Populations.SkyMobs, m => m.Position == skyCenter);
         Assert.Equal(skyTier, restoredSky.Tier);
         Assert.Equal(skyPool, restoredSky.MaxHealth);
         Assert.Equal(2 + realmSaved.Count, second.Mobs.Count); // RefreshMobs ran at the flip
@@ -500,7 +500,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
             Assert.True(RunUntil(world, () => world.IsPlaying, LoadWallSeconds), "the world did not finish loading");
             Assert.False(world.LoadTimedOut);
 
-            var goblin = Assert.Single(world.Goblins);
+            var goblin = Assert.Single(world.Populations.Goblins);
             var ammoBefore = goblin.Ammo;
             Assert.Equal(MobConfig.GoblinStoneMax - 1, ammoBefore);
 
@@ -543,7 +543,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
     {
         var record = world.Towers.Track(NearestTower());
         record.AltarState = TowerAltarState.Awake;
-        var king = world.SkeletonKingManager!.Spawn(new Vector3(x, High, z), record.KingHome, spawnIn: false);
+        var king = world.Populations.SkeletonKingManager!.Spawn(new Vector3(x, High, z), record.KingHome, spawnIn: false);
         Assert.NotNull(king);
         return (record, king);
     }
@@ -557,8 +557,8 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.True(RunUntil(first, () => first.IsLoaded, LoadWallSeconds), "the first world did not finish loading");
 
         // An unbound king (the scenario's spawn op), wounded so the restore cannot pass on a fresh pool
-        Assert.True(first.SpawnEntity(SkeletonKing.EntityName, new Vector3(-3f, High - 1f, 3f)));
-        var unbound = Assert.Single(first.SkeletonKings);
+        Assert.True(first.Director.SpawnEntity(SkeletonKing.EntityName, new Vector3(-3f, High - 1f, 3f)));
+        var unbound = Assert.Single(first.Populations.SkeletonKings);
         Assert.Null(unbound.Home.Tower);
         unbound.RestoreState(unbound.MaxHealth - 30, 0.5f, Vector3.Zero);
         var unboundCenter = unbound.Position;
@@ -578,11 +578,11 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.True(RunUntil(second, () => second.IsLoaded, LoadWallSeconds), "the second world did not finish loading");
 
         // Both kings came back by kind with their wounds, read right after the flipping Update like the other mobs
-        Assert.Equal(2, second.SkeletonKings.Count);
-        var restoredUnbound = Assert.Single(second.SkeletonKings, k => k.Home.Tower == null);
+        Assert.Equal(2, second.Populations.SkeletonKings.Count);
+        var restoredUnbound = Assert.Single(second.Populations.SkeletonKings, k => k.Home.Tower == null);
         Assert.Equal(unboundCenter, restoredUnbound.Position);
         Assert.Equal(unboundHealth, restoredUnbound.Health);
-        var restored = Assert.Single(second.SkeletonKings, k => k.Home.Tower != null);
+        var restored = Assert.Single(second.Populations.SkeletonKings, k => k.Home.Tower != null);
         Assert.Equal(boundHealth, restored.Health);
         Assert.Equal(home.Tower, restored.Home.Tower);
         Assert.Equal(home.Feet, restored.Home.Feet);
@@ -619,7 +619,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
 
         var second = NewWorld(new ChunkSaveStore(_dir));
         Assert.True(RunUntil(second, () => second.IsLoaded, LoadWallSeconds), "the second world did not finish loading");
-        Assert.Empty(second.SkeletonKings);
+        Assert.Empty(second.Populations.SkeletonKings);
         var tower = Assert.Single(second.Towers.Records, r => r.Key == key);
         Assert.Equal(TowerAltarState.Defeated, tower.AltarState);
         Assert.True(tower.BossDefeated);
@@ -842,12 +842,12 @@ public sealed partial class WorldLifecycleTests : IDisposable
 
         // Read right after the flipping Update, before any manager could move or despawn a mob. A
         // restore is a forced spawn: the whole hard cap fills, well past the natural cap, and no more.
-        Assert.Equal(world.Slimes.Count + world.Goblins.Count, world.Mobs.Count);
+        Assert.Equal(world.Populations.Slimes.Count + world.Populations.Goblins.Count, world.Mobs.Count);
         Assert.Equal(MobConfig.MobHardCap, world.Mobs.Count);
         Assert.True(world.Mobs.Count > MobConfig.MobNaturalCap);
         Assert.True(world.Mobs.Count <= MobConfig.MobsMaxAlive);
         // The entries name no size, as a file saved before slimes had sizes: all the smallest
-        Assert.All(world.Slimes, s => Assert.Equal(SlimeSize.Min, s.Size));
+        Assert.All(world.Populations.Slimes, s => Assert.Equal(SlimeSize.Min, s.Size));
 
         // The live mobs plus the surplus still pending are all written back
         Assert.True(world.SaveAndDispose());
@@ -936,8 +936,8 @@ public sealed partial class WorldLifecycleTests : IDisposable
 
         var world = NewWorld(new ChunkSaveStore(_dir));
         Assert.True(RunUntil(world, () => world.IsLoaded, LoadWallSeconds), "the world did not finish loading");
-        Assert.Single(world.Slimes);
-        Assert.Empty(world.Goblins);
+        Assert.Single(world.Populations.Slimes);
+        Assert.Empty(world.Populations.Goblins);
         Assert.Empty(world.Drops);
         Assert.True(world.SaveAndDispose());
     }

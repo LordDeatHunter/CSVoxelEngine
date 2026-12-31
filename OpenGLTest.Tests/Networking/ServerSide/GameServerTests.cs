@@ -890,7 +890,7 @@ public sealed class GameServerTests : IDisposable
         AwaitSystemLine(op, m => m.Text.Contains("Spawned", StringComparison.Ordinal));
 
         // Looking down, the goblin stands on the block under the player's feet, not at the player's own spot
-        var goblin = Assert.Single(_world.Goblins);
+        var goblin = Assert.Single(_world.Populations.Goblins);
         var flat = new Vector2(goblin.Position.X - player.Position.X, goblin.Position.Z - player.Position.Z);
         Assert.True(flat.Length() < 1f, $"spawned {flat.Length()} blocks aside of the look");
         Assert.True(goblin.Position.Y < player.Position.Y);
@@ -911,8 +911,8 @@ public sealed class GameServerTests : IDisposable
         using var op = Connect("Butcher");
         _server.Operators.Add(op.PlayerName);
         var feet = op.Server!.Value.Spawn - new Vector3(0f, Camera.EyeHeight, 0f);
-        Assert.True(_world.SpawnEntity("goblin", feet + new Vector3(3f, 0f, 0f)));
-        Assert.True(_world.SpawnEntity("slime", feet + new Vector3(-3f, 0f, 0f)));
+        Assert.True(_world.Director.SpawnEntity("goblin", feet + new Vector3(3f, 0f, 0f)));
+        Assert.True(_world.Director.SpawnEntity("slime", feet + new Vector3(-3f, 0f, 0f)));
         var inbox = InboxOf(op);
         var sw = Stopwatch.StartNew();
         while (!(inbox.Entities?.Any(e => e.Kind == NetEntityKind.Goblin) ?? false) && sw.Elapsed.TotalSeconds < 15)
@@ -927,8 +927,8 @@ public sealed class GameServerTests : IDisposable
         AwaitSystemLine(op, m => m.Text.Contains("Killed", StringComparison.Ordinal));
 
         // The goblin dies on the server and reaches the client dead (or gone); the slime lives on in both
-        Assert.All(_world.Goblins, goblin => Assert.True(goblin.IsDead || goblin.IsDying));
-        Assert.Contains(_world.Slimes, slime => !slime.IsDead);
+        Assert.All(_world.Populations.Goblins, goblin => Assert.True(goblin.IsDead || goblin.IsDying));
+        Assert.Contains(_world.Populations.Slimes, slime => !slime.IsDead);
         static bool GoblinAlive(NetEntity e) => e.Kind == NetEntityKind.Goblin && e.Health > 0;
         sw.Restart();
         while (inbox.Entities!.Any(GoblinAlive) && sw.Elapsed.TotalSeconds < 15)
@@ -1007,7 +1007,7 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Watcher");
         var eye = PlayerOf(client).Position;
-        Assert.True(_world.SpawnEntity(name, eye + new Vector3(2f, 1f, 0f)));
+        Assert.True(_world.Director.SpawnEntity(name, eye + new Vector3(2f, 1f, 0f)));
 
         var inbox = InboxOf(client);
         var sw = Stopwatch.StartNew();
@@ -1025,8 +1025,8 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Watcher");
         var eye = PlayerOf(client).Position;
-        Assert.True(_world.SpawnEntity(VoxelEngine.Entities.Wildlife.Vulture.EntityName, eye + new Vector3(2f, 6f, 0f)));
-        Assert.True(_world.SpawnEntity(VoxelEngine.Entities.Wildlife.GiantScarab.EntityName, eye + new Vector3(-3f, 1f, 0f)));
+        Assert.True(_world.Director.SpawnEntity(VoxelEngine.Entities.Wildlife.Vulture.EntityName, eye + new Vector3(2f, 6f, 0f)));
+        Assert.True(_world.Director.SpawnEntity(VoxelEngine.Entities.Wildlife.GiantScarab.EntityName, eye + new Vector3(-3f, 1f, 0f)));
 
         var inbox = InboxOf(client);
         bool Both() => inbox.Entities is { } entities && entities.Any(e => e.Kind == NetEntityKind.Vulture)
@@ -1041,7 +1041,7 @@ public sealed class GameServerTests : IDisposable
         Assert.True(Both(), "both desert creatures should be in the client's entity snapshot");
 
         // Each arrives as the server holds it: the same health, and what a mirror plays from (its posture)
-        foreach (var animal in _world.Wildlife)
+        foreach (var animal in _world.Populations.Wildlife)
         {
             var entry = inbox.Entities!.Single(e => e.Kind == NetEntity.KindOf(animal.Kind));
             Assert.InRange(entry.Health, 1, animal.MaxHealth);
@@ -2603,8 +2603,8 @@ public sealed class GameServerTests : IDisposable
             player.Teleport(arena.Eye);
             player.Inventory.ClearSlot(player.Inventory.SelectedIndex);
             Assert.NotNull(player.Inventory.Equipment.BareFists);
-            Assert.True(_world.SpawnEntity("goblin", arena.Front with { Y = arena.Y }));
-            var goblin = _world.Goblins.Last(g => !g.IsDying && !g.IsDead);
+            Assert.True(_world.Director.SpawnEntity("goblin", arena.Front with { Y = arena.Y }));
+            var goblin = _world.Populations.Goblins.Last(g => !g.IsDying && !g.IsDead);
             var aim = Vector3.Normalize((goblin.AimPointFrom(arena.Eye) ?? goblin.Position) - arena.Eye);
             var hits = goblin.HitsTaken;
             Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.AttackWith(arena.Eye, aim, NetAttackKind.Punch))));
@@ -4137,8 +4137,8 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Watcher");
         var spawn = client.Server!.Value.Spawn;
-        Assert.True(_world.SpawnEntity("slime", spawn + new Vector3(3f, -Camera.EyeHeight, 0f), SlimeSize.Max));
-        var served = Assert.Single(_world.Slimes);
+        Assert.True(_world.Director.SpawnEntity("slime", spawn + new Vector3(3f, -Camera.EyeHeight, 0f), SlimeSize.Max));
+        var served = Assert.Single(_world.Populations.Slimes);
 
         var inbox = InboxOf(client);
         NetEntity? carried = null;
@@ -4161,7 +4161,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var mirrored = Assert.Single(mirror.Slimes);
+            var mirrored = Assert.Single(mirror.Populations.Slimes);
             Assert.Equal(served.Size, mirrored.Size);
             Assert.Equal(served.Health, mirrored.Health);
         }
@@ -4176,8 +4176,8 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Watcher");
         var spawn = client.Server!.Value.Spawn;
-        Assert.True(_world.SpawnEntity("goblin", spawn + new Vector3(3f, -Camera.EyeHeight, 0f)));
-        var served = Assert.Single(_world.Goblins);
+        Assert.True(_world.Director.SpawnEntity("goblin", spawn + new Vector3(3f, -Camera.EyeHeight, 0f)));
+        var served = Assert.Single(_world.Populations.Goblins);
         served.MakeChampion(ChampionTrait.Swift);
         served.RestoreState(served.MaxHealth - 3, 0f, Vector3.Zero);
         var slowness = StatusEffectRegistry.Require("slowness");
@@ -4192,7 +4192,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var label = EntityLookLabel.For(Assert.Single(mirror.Goblins), null);
+            var label = EntityLookLabel.For(Assert.Single(mirror.Populations.Goblins), null);
             var expected = EntityLookLabel.For(served, null);
             // The name (champion included), the attitude and trait line, and the effect icons are the server's own
             Assert.Equal(expected.Text, label.Text);
@@ -4216,9 +4216,9 @@ public sealed class GameServerTests : IDisposable
         using var client = Connect("Watcher");
         var spawn = client.Server!.Value.Spawn;
         var feet = spawn - new Vector3(0f, Camera.EyeHeight, 0f);
-        Assert.True(_world.SpawnEntity(Galeraptor.EntityName, feet + new Vector3(3f, 12f, 0f)));
-        Assert.True(_world.SpawnEntity(Cloudgolem.EntityName, feet + new Vector3(-3f, 0f, 0f)));
-        var flyer = Assert.Single(_world.SkyMobs, m => m is Galeraptor);
+        Assert.True(_world.Director.SpawnEntity(Galeraptor.EntityName, feet + new Vector3(3f, 12f, 0f)));
+        Assert.True(_world.Director.SpawnEntity(Cloudgolem.EntityName, feet + new Vector3(-3f, 0f, 0f)));
+        var flyer = Assert.Single(_world.Populations.SkyMobs, m => m is Galeraptor);
 
         var inbox = InboxOf(client);
         var sw = Stopwatch.StartNew();
@@ -4241,8 +4241,8 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            Assert.Equal(flyer.Position.Y, Assert.Single(mirror.SkyMobs, m => m is Galeraptor).Position.Y);
-            Assert.Single(mirror.SkyMobs, m => m is Cloudgolem);
+            Assert.Equal(flyer.Position.Y, Assert.Single(mirror.Populations.SkyMobs, m => m is Galeraptor).Position.Y);
+            Assert.Single(mirror.Populations.SkyMobs, m => m is Cloudgolem);
         }
         finally
         {
@@ -4257,8 +4257,8 @@ public sealed class GameServerTests : IDisposable
         // (it climbed past a storey's line, or drifted out of its zone) still mirrors the server's tier and pool
         using var client = Connect("Watcher");
         var feet = client.Server!.Value.Spawn - new Vector3(0f, Camera.EyeHeight, 0f);
-        Assert.True(_world.SpawnEntity(Galeraptor.EntityName, feet + new Vector3(3f, 12f, 0f)));
-        var flyer = Assert.Single(_world.SkyMobs, m => m is Galeraptor);
+        Assert.True(_world.Director.SpawnEntity(Galeraptor.EntityName, feet + new Vector3(3f, 12f, 0f)));
+        var flyer = Assert.Single(_world.Populations.SkyMobs, m => m is Galeraptor);
         var spawnedTier = (flyer.Tier + 1) % (SkyZone.BigTier + 1);
         flyer.RestoreTier(spawnedTier);
         Assert.NotEqual(SkyDifficulty.TierAt(flyer.Position.X, flyer.Position.Y, flyer.Position.Z), flyer.Tier);
@@ -4277,7 +4277,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var mirrored = Assert.Single(mirror.SkyMobs, m => m is Galeraptor);
+            var mirrored = Assert.Single(mirror.Populations.SkyMobs, m => m is Galeraptor);
             Assert.Equal(flyer.Tier, mirrored.Tier);
             Assert.Equal(flyer.MaxHealth, mirrored.MaxHealth);
             Assert.Equal(flyer.DangerTier, mirrored.DangerTier);
@@ -4297,8 +4297,8 @@ public sealed class GameServerTests : IDisposable
         player.Flying = false;
         var arena = PrepareArena(client.Server!.Value.Spawn);
         var chunks = _world.GetChunkManager();
-        Assert.True(_world.SpawnEntity(Galeraptor.EntityName, arena.Eye + new Vector3(3f, 3f, 0f)));
-        var raptor = (Galeraptor)Assert.Single(_world.SkyMobs, m => m is Galeraptor);
+        Assert.True(_world.Director.SpawnEntity(Galeraptor.EntityName, arena.Eye + new Vector3(3f, 3f, 0f)));
+        var raptor = (Galeraptor)Assert.Single(_world.Populations.SkyMobs, m => m is Galeraptor);
         var inbox = InboxOf(client);
         var feather = ContentRegistry.RequireItem(RaptorAttacks.FeatherItem).Id;
         var boulder = ContentRegistry.RequireItem(RaptorAttacks.BoulderItem).Id;
@@ -4331,7 +4331,7 @@ public sealed class GameServerTests : IDisposable
                         if (entry.Kind != NetEntityKind.Galeraptor) continue;
                         phases.Add((RaptorPhase)entry.ItemId);
                         // The client's own raptor shows the phase it was sent
-                        var bird = (Galeraptor)Assert.Single(mirror.SkyMobs, m => m is Galeraptor);
+                        var bird = (Galeraptor)Assert.Single(mirror.Populations.SkyMobs, m => m is Galeraptor);
                         Assert.Equal((RaptorPhase)entry.ItemId, bird.Phase);
                     }
                 }
@@ -4370,8 +4370,8 @@ public sealed class GameServerTests : IDisposable
         using var client = Connect("Watcher");
         var spawn = client.Server!.Value.Spawn;
         var feet = spawn - new Vector3(0f, Camera.EyeHeight, 0f);
-        Assert.True(_world.SpawnEntity(Sandworm.EntityName, feet + new Vector3(10f, 0f, 0f)));
-        var worm = Assert.Single(_world.Sandworms);
+        Assert.True(_world.Director.SpawnEntity(Sandworm.EntityName, feet + new Vector3(10f, 0f, 0f)));
+        var worm = Assert.Single(_world.Populations.Sandworms);
 
         var inbox = InboxOf(client);
         var sw = Stopwatch.StartNew();
@@ -4391,7 +4391,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var copy = Assert.Single(mirror.Sandworms);
+            var copy = Assert.Single(mirror.Populations.Sandworms);
             Assert.True(copy.IsMirror);
             Assert.Equal(worm.Phase, copy.Phase);
             Assert.Equal(worm.Position, copy.Position);
@@ -4414,8 +4414,8 @@ public sealed class GameServerTests : IDisposable
         var spawn = client.Server!.Value.Spawn;
         var feet = spawn - new Vector3(0f, Camera.EyeHeight, 0f);
         // Outside any volcano it fights in a flat arena round where it is: the player stands on its ring
-        Assert.True(_world.SpawnEntity(MagmaElemental.EntityName, feet + new Vector3(5f, 0f, 0f)));
-        var boss = Assert.IsType<MagmaElemental>(Assert.Single(_world.CaveMobs));
+        Assert.True(_world.Director.SpawnEntity(MagmaElemental.EntityName, feet + new Vector3(5f, 0f, 0f)));
+        var boss = Assert.IsType<MagmaElemental>(Assert.Single(_world.Populations.CaveMobs));
 
         var inbox = InboxOf(client);
         var sw = Stopwatch.StartNew();
@@ -4428,7 +4428,7 @@ public sealed class GameServerTests : IDisposable
             _server.Pump(0.05);
             DrainAll();
         }
-        Assert.True(Marked(), $"the client never heard of a mark: boss dormant {boss.Dormant}, dying {boss.IsDying}, listed {_world.CaveMobs.Contains(boss)}, attacks {boss.AttackCount}, at {boss.Position}, player dead {PlayerOf(client).IsDead} at {PlayerOf(client).Position}");
+        Assert.True(Marked(), $"the client never heard of a mark: boss dormant {boss.Dormant}, dying {boss.IsDying}, listed {_world.Populations.CaveMobs.Contains(boss)}, attacks {boss.AttackCount}, at {boss.Position}, player dead {PlayerOf(client).IsDead} at {PlayerOf(client).Position}");
 
         var carried = Assert.Single(inbox.Entities!, e => e.Kind == NetEntityKind.MagmaElemental);
         var marks = inbox.Entities!.FindAll(e => e.Kind == NetEntityKind.MagmaMark);
@@ -4439,7 +4439,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var copy = Assert.IsType<MagmaElemental>(Assert.Single(mirror.CaveMobs));
+            var copy = Assert.IsType<MagmaElemental>(Assert.Single(mirror.Populations.CaveMobs));
             // The snapshot's own state: awake, up, in its phase, doing the move the count names, over the same marks
             Assert.Equal(carried.ItemId, copy.PackNet());
             Assert.False(copy.Dormant);
@@ -4470,8 +4470,8 @@ public sealed class GameServerTests : IDisposable
         var player = PlayerOf(client);
         var feet = client.Server!.Value.Spawn - new Vector3(0f, Camera.EyeHeight, 0f);
         var middle = feet + new Vector3(8f, 0f, 0f);
-        Assert.True(_world.GardenBossManager!.TryRaise(name, new GardenArena(middle, 18f, 18f, (int)middle.Y + 17, [])));
-        var boss = Assert.Single(_world.GardenBosses);
+        Assert.True(_world.Populations.GardenBossManager!.TryRaise(name, new GardenArena(middle, 18f, 18f, (int)middle.Y + 17, [])));
+        var boss = Assert.Single(_world.Populations.GardenBosses);
 
         var inbox = InboxOf(client);
         var sw = Stopwatch.StartNew();
@@ -4497,7 +4497,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var copy = Assert.Single(mirror.GardenBosses);
+            var copy = Assert.Single(mirror.Populations.GardenBosses);
             Assert.Equal(boss.GetType(), copy.GetType());
             Assert.Equal(carried.ItemId, copy.PackNet());
             Assert.False(copy.Dormant);
@@ -4518,8 +4518,8 @@ public sealed class GameServerTests : IDisposable
         using var client = Connect("Prey");
         var spawn = client.Server!.Value.Spawn;
         var feet = spawn - new Vector3(0f, Camera.EyeHeight, 0f);
-        Assert.True(_world.SpawnEntity(Sandworm.EntityName, feet + new Vector3(10f, 0f, 0f)));
-        var worm = Assert.Single(_world.Sandworms);
+        Assert.True(_world.Director.SpawnEntity(Sandworm.EntityName, feet + new Vector3(10f, 0f, 0f)));
+        var worm = Assert.Single(_world.Populations.Sandworms);
         // The ring a circle ends in (the test world has no desert to circle in), closing on the player
         worm.Brain.StartRing(feet, 1.1f);
         var ring = Assert.IsType<SandRing>(worm.Brain.Ring);
@@ -4545,7 +4545,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var copy = Assert.Single(mirror.Sandworms);
+            var copy = Assert.Single(mirror.Populations.Sandworms);
             Assert.Equal(SandwormPhase.Ring, copy.Phase);
 
             // The mirror closes the same ring: its eruptions are the server ring's own points, gap and all
@@ -4571,8 +4571,8 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Prey");
         var feet = client.Server!.Value.Spawn - new Vector3(0f, Camera.EyeHeight, 0f);
-        Assert.True(_world.SpawnEntity(Sandworm.EntityName, feet + new Vector3(10f, 0f, 0f)));
-        var worm = Assert.Single(_world.Sandworms);
+        Assert.True(_world.Director.SpawnEntity(Sandworm.EntityName, feet + new Vector3(10f, 0f, 0f)));
+        var worm = Assert.Single(_world.Populations.Sandworms);
         // Driven by hand: the test world has no desert to hunt in
         worm.Brain.SkipThump();
         worm.Brain.CanCall = true;
@@ -4598,7 +4598,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var copy = Assert.Single(mirror.Sandworms);
+            var copy = Assert.Single(mirror.Populations.Sandworms);
             Assert.Equal(SandwormPhase.Call, copy.Phase);
             var seen = new List<Vector3>();
             for (var t = 0f; t < SandwormConfig.CallSeconds; t += 0.02f)
@@ -4687,10 +4687,10 @@ public sealed class GameServerTests : IDisposable
         // Straight under the player (the despawn rule is horizontal), deep enough to be a scaled layer
         var deep = new Vector3(spawn.X, HellLayers.Top(3) - 20,
             spawn.Z);
-        Assert.True(_world.SpawnEntity(Hellbrute.EntityName, deep + new Vector3(3f, 0f, 0f)));
-        Assert.True(_world.SpawnEntity(Cinderwitch.EntityName, deep + new Vector3(-3f, 0f, 0f)));
-        var brute = Assert.IsType<Hellbrute>(Assert.Single(_world.HellMobs, m => m is Hellbrute));
-        var caster = Assert.IsType<Cinderwitch>(Assert.Single(_world.HellMobs, m => m is Cinderwitch));
+        Assert.True(_world.Director.SpawnEntity(Hellbrute.EntityName, deep + new Vector3(3f, 0f, 0f)));
+        Assert.True(_world.Director.SpawnEntity(Cinderwitch.EntityName, deep + new Vector3(-3f, 0f, 0f)));
+        var brute = Assert.IsType<Hellbrute>(Assert.Single(_world.Populations.HellMobs, m => m is Hellbrute));
+        var caster = Assert.IsType<Cinderwitch>(Assert.Single(_world.Populations.HellMobs, m => m is Cinderwitch));
         Assert.True(brute.MaxHealth > EntityRegistry.Require(Hellbrute.EntityName).MaxHealth);
         brute.RestoreState(brute.MaxHealth - 5, 1.25f, Vector3.Zero);
         caster.RestoreState(caster.MaxHealth - 1, -0.5f, Vector3.Zero);
@@ -4714,8 +4714,8 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var mirroredBrute = Assert.IsType<Hellbrute>(Assert.Single(mirror.HellMobs, m => m is Hellbrute));
-            var mirroredCaster = Assert.IsType<Cinderwitch>(Assert.Single(mirror.HellMobs, m => m is Cinderwitch));
+            var mirroredBrute = Assert.IsType<Hellbrute>(Assert.Single(mirror.Populations.HellMobs, m => m is Hellbrute));
+            var mirroredCaster = Assert.IsType<Cinderwitch>(Assert.Single(mirror.Populations.HellMobs, m => m is Cinderwitch));
             // The layer follows from where the mirror stands, so the scaled pool and the wound match the server's
             Assert.Equal(brute.MaxHealth, mirroredBrute.MaxHealth);
             Assert.Equal(caster.MaxHealth, mirroredCaster.MaxHealth);
@@ -4743,8 +4743,8 @@ public sealed class GameServerTests : IDisposable
         var spawn = client.Server!.Value.Spawn;
         // Straight under the player (the despawn rule is horizontal) and far below it, so it never reaches the player
         var deep = new Vector3(spawn.X, spawn.Y - 200f, spawn.Z + 3f);
-        Assert.True(_world.SpawnEntity(Skeleton.EntityName, deep));
-        var skeleton = Assert.Single(_world.Skeletons);
+        Assert.True(_world.Director.SpawnEntity(Skeleton.EntityName, deep));
+        var skeleton = Assert.Single(_world.Populations.Skeletons);
         skeleton.RestoreState(skeleton.MaxHealth - 3, 0.5f, Vector3.Zero);
         // Stands in for the attacks the server simulated: the counter its entry carries
         skeleton.MirrorAttackCount(3);
@@ -4761,7 +4761,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var mirrored = Assert.Single(mirror.Skeletons);
+            var mirrored = Assert.Single(mirror.Populations.Skeletons);
             Assert.Equal(skeleton.Role, mirrored.Role);
             Assert.Equal(skeleton.Outfit, mirrored.Outfit);
             Assert.Equal(skeleton.MaxHealth, mirrored.MaxHealth);
@@ -4789,8 +4789,8 @@ public sealed class GameServerTests : IDisposable
         var spawn = client.Server!.Value.Spawn;
         // Straight under the player (the despawn rule is horizontal) and far below it, so it never reaches the player
         var deep = new Vector3(spawn.X, spawn.Y - 200f, spawn.Z + 3f);
-        Assert.True(_world.SpawnEntity(Sporeling.EntityName, deep, tier: 3));
-        var sporeling = Assert.IsType<Sporeling>(Assert.Single(_world.CaveMobs));
+        Assert.True(_world.Director.SpawnEntity(Sporeling.EntityName, deep, tier: 3));
+        var sporeling = Assert.IsType<Sporeling>(Assert.Single(_world.Populations.CaveMobs));
         Assert.Equal(3, sporeling.Tier);
         sporeling.RestoreState(sporeling.MaxHealth - 2, 0.5f, Vector3.Zero);
         // Stands in for the attacks the server simulated: the counter its entry carries
@@ -4808,7 +4808,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var mirrored = Assert.IsType<Sporeling>(Assert.Single(mirror.CaveMobs));
+            var mirrored = Assert.IsType<Sporeling>(Assert.Single(mirror.Populations.CaveMobs));
             Assert.Equal(sporeling.Tier, mirrored.Tier);
             Assert.Equal(sporeling.MaxHealth, mirrored.MaxHealth);
             Assert.Equal(sporeling.Health, mirrored.Health);
@@ -4859,7 +4859,7 @@ public sealed class GameServerTests : IDisposable
         var floor = record.Floors[0];
         Assert.True(floor.Piles.Length > TowerRules.LivingLimit(2), "more piles than two players' limit");
         foreach (var pile in floor.Piles) pile.Alarmed = true;
-        int Living() => _world.Skeletons.Count(s => !s.IsDying && !s.IsDead);
+        int Living() => _world.Populations.Skeletons.Count(s => !s.IsDying && !s.IsDead);
 
         TickUntil(() => Living() >= TowerRules.LivingLimit(1), "the first wave");
         for (var i = 0; i < 20; i++) Tick(0.05);
@@ -4900,7 +4900,7 @@ public sealed class GameServerTests : IDisposable
                && sw.Elapsed.TotalSeconds < MobConfig.SkeletonKingRitualSeconds + 15)
             Tick(0.05);
         var carried = Assert.Single(inbox.Entities!, e => e.Kind == NetEntityKind.SkeletonKing);
-        var king = Assert.Single(_world.SkeletonKings);
+        var king = Assert.Single(_world.Populations.SkeletonKings);
         Assert.Equal(record.Key, king.Home.Tower);
         Assert.Equal(TowerAltarState.Awake, record.AltarState);
         Assert.InRange(carried.ItemId, 1, 3);
@@ -4916,10 +4916,10 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var mirrored = Assert.Single(mirror.SkeletonKings);
+            var mirrored = Assert.Single(mirror.Populations.SkeletonKings);
             Assert.True(mirrored.IsBoss);
             Assert.Equal(carried.ItemId, mirrored.Phase);
-            mirror.RefreshMobs();
+            mirror.Director.RefreshMobs();
             Assert.NotNull(BossSelection.Nearest(mirror.Mobs, mirrored.Position));
             // ...so the client, too, shows the bar alone and no look-at label of its own
             Assert.Empty(EntityLookLabel.For(mirrored, null, BossSelection.Shown(mirror.Mobs, mirrored.Position)).Text);
@@ -4952,7 +4952,7 @@ public sealed class GameServerTests : IDisposable
             Tick(0.05);
         Assert.False(record.Floors[0].DoorOpen);
         Assert.Equal(TowerAltarState.Dormant, record.AltarState);
-        Assert.Empty(_world.SkeletonKings);
+        Assert.Empty(_world.Populations.SkeletonKings);
         Assert.False(inbox.Entities?.Exists(e => e.Kind == NetEntityKind.SkeletonKing) ?? false);
     }
 
@@ -6141,8 +6141,8 @@ public sealed class GameServerTests : IDisposable
 
         // A fish takes it: the angler's client is sent the bar, the watcher sees the lure bitten
         var lure = _world.Fishing.LureOf(player.Id)!;
-        Assert.True(_world.SpawnEntity(Fish.CodName, lure.Position with { Y = arena.Y - 1f }));
-        Assert.True(_world.Fishing.ForceBite(player.Id, _world.Wildlife));
+        Assert.True(_world.Director.SpawnEntity(Fish.CodName, lure.Position with { Y = arena.Y - 1f }));
+        Assert.True(_world.Fishing.ForceBite(player.Id, _world.Populations.Wildlife));
         var fishing = InboxOf(angler);
         TickUntil(() => fishing.Bar is { Outcome: FishingOutcome.Playing }, "the angler was never sent the bar");
         WaitForEntities(watching, list => list.Exists(e => e.Kind == NetEntityKind.Lure
@@ -6185,7 +6185,7 @@ public sealed class GameServerTests : IDisposable
         // A Skeleton King's shards, launched beside the watcher (one that touches a player is spent on them) and
         // slowly across the arena, one after another: each is spent in under a second, so one is always in the air
         // when a snapshot goes out
-        var kings = _world.SkeletonKingManager!;
+        var kings = _world.Populations.SkeletonKingManager!;
         var from = arena.Eye + new Vector3(-2f, 0f, 2f);
         var velocity = new Vector3(3f, 2f, 0f);
         ThrownProjectile? launched = null;
@@ -6597,7 +6597,7 @@ public sealed class GameServerTests : IDisposable
         var cell = new Vector3(arena.X + 2, arena.Y, arena.Z);
         SetCell(cell, sac);
         var aim = Vector3.Normalize(cell + new Vector3(0.45f, 0.35f, 0.5f) - arena.Eye);
-        var spidersBefore = _world.CaveMobs.Count(m => m is Spider);
+        var spidersBefore = _world.Populations.CaveMobs.Count(m => m is Spider);
 
         var start = SendWorld(breaker, WorldIntent.BreakStart(arena.Eye, aim, cell));
         Assert.True(AwaitResult(breaker, start));
@@ -6606,7 +6606,7 @@ public sealed class GameServerTests : IDisposable
         var complete = SendWorld(breaker, WorldIntent.BreakComplete(arena.Eye, aim, cell));
         Assert.True(AwaitResult(breaker, complete), "the sac break was refused");
         Assert.Equal(BlockType.Air, CellAt(cell).Id);
-        Assert.True(_world.CaveMobs.Count(m => m is Spider) > spidersBefore, "the sac hatched nothing");
+        Assert.True(_world.Populations.CaveMobs.Count(m => m is Spider) > spidersBefore, "the sac hatched nothing");
 
         var inbox = InboxOf(watcher);
         var sw = Stopwatch.StartNew();

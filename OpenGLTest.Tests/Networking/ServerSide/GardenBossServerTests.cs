@@ -31,7 +31,7 @@ public sealed class GardenBossServerTests : IDisposable
 
         bool IsBoss(NetEntity entity) => entity.Kind is NetEntityKind.OldBloom or NetEntityKind.AntleredOne;
         _server.TickUntil(() => _server.InboxOf(client).Entities.Exists(IsBoss), "nobody told the client of the boss");
-        var boss = Assert.Single(_server.World.GardenBosses);
+        var boss = Assert.Single(_server.World.Populations.GardenBosses);
         Assert.Equal(GardenHalls.BossOf(record.Site), boss.Type.Name);
         Assert.False(record.Conquered);
 
@@ -41,7 +41,7 @@ public sealed class GardenBossServerTests : IDisposable
         _server.TickUntil(() => !_server.InboxOf(client).Entities.Exists(IsBoss), "the dead boss never left");
         // Its own body may still be falling; another one never stands there
         for (var i = 0; i < 150; i++) _server.Tick();
-        Assert.DoesNotContain(_server.World.GardenBosses, other => other != boss);
+        Assert.DoesNotContain(_server.World.Populations.GardenBosses, other => other != boss);
     }
 
     [Fact]
@@ -54,8 +54,8 @@ public sealed class GardenBossServerTests : IDisposable
         var (x, z) = new GardenSite(9, 9, 0, 0, 0, 0, 1, hash).ToWorld(hall.Box.CenterU, hall.Box.CenterV);
         var (atX, _, atZ) = player.Position.BlockCell();
         var record = _server.World.Gardens.Track(new GardenSite(9, 9, 0, atX + 4 - x, atZ - z, _server.FloorY - hall.FloorY, 1, hash));
-        _server.TickUntil(() => _server.World.GardenBosses.Count > 0, "the boss was never raised");
-        var bloom = Assert.IsType<OldBloom>(Assert.Single(_server.World.GardenBosses));
+        _server.TickUntil(() => _server.World.Populations.GardenBosses.Count > 0, "the boss was never raised");
+        var bloom = Assert.IsType<OldBloom>(Assert.Single(_server.World.Populations.GardenBosses));
         bloom.TakeDamage(bloom.MaxHealth);
         Assert.Equal(bloom.MaxHealth, bloom.Health);
 

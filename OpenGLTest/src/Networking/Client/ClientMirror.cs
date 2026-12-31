@@ -362,7 +362,7 @@ internal sealed class ClientMirror
             Lures.Apply(entities);
         }
 
-        _world.RefreshMobs();
+        _world.Director.RefreshMobs();
     }
 
     /// <summary>
@@ -780,7 +780,7 @@ internal sealed class ClientMirror
             NetEntityKind.DriftSpore => SpawnGardenMirror(DriftSpore.EntityName, entry),
             NetEntityKind.OldBloom => _gardenBosses?.Spawn(OldBloom.EntityName, entry.Position),
             NetEntityKind.AntleredOne => _gardenBosses?.Spawn(AntleredOne.EntityName, entry.Position),
-            NetEntityKind.ForestEnt => _world.ForestEntManager?.Spawn(ForestEnt.EntityName, entry.Position),
+            NetEntityKind.ForestEnt => _world.Populations.ForestEntManager?.Spawn(ForestEnt.EntityName, entry.Position),
             // A wild animal's kind names its species
             _ => NetEntity.TryGetWildlife(entry.Kind, out var species)
                 ? _wildlife?.Spawn(WildlifeSpecies.NameOf(species), entry.Position)
@@ -831,7 +831,7 @@ internal sealed class ClientMirror
         dummy.MirrorNet(entry.Health / NetEntity.DpsSteps, entry.Ammo, entry.ItemId);
 
     // A garden mob that hides stands hidden from the first frame, and a bloom grows from the face the item field names
-    private GardenMob? SpawnGardenMirror(string name, NetEntity entry) => _world.GardenMobs.Place(name, entry.Position,
+    private GardenMob? SpawnGardenMirror(string name, NetEntity entry) => _world.Populations.GardenMobs.Place(name, entry.Position,
         new GardenMobState(GardenMob.IsHiddenIn(entry.ItemId),
             entry.Kind == NetEntityKind.SpitterBloom ? SpitterBloom.FaceIn(entry.ItemId) : GardenFace.Floor),
         spawnIn: true);
@@ -854,12 +854,12 @@ internal sealed class ClientMirror
             case SkyMob skyMob: _skyMobs?.Remove(skyMob); break;
             case Animal animal: _wildlife?.Remove(animal); break;
             case CaveMob caveMob: _caveMobs?.Remove(caveMob); break;
-            case GardenMob gardenMob: _world.GardenMobs.Remove(gardenMob); break;
+            case GardenMob gardenMob: _world.Populations.GardenMobs.Remove(gardenMob); break;
             case Skeleton skeleton: _skeletons?.Remove(skeleton); break;
             case SkeletonKing king: _kings?.Remove(king); break;
             case Sandworm sandworm: _sandworms?.Remove(sandworm); break;
             case TrainingDummy dummy: _world.Dummies.Remove(dummy); break;
-            case ForestEnt ent: _world.ForestEntManager?.Remove(ent); break;
+            case ForestEnt ent: _world.Populations.ForestEntManager?.Remove(ent); break;
             case GardenBoss garden: _gardenBosses?.Remove(garden); break;
         }
     }

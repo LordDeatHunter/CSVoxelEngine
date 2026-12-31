@@ -130,7 +130,7 @@ internal sealed class ChestSessions(ServerState state)
     // A viewed chest's contents as they stand, wherever its viewer is
     private ChestState? Peek(ChestTarget target) => target.IsCart
         ? state.World.Railway.Carts.Find(target.CartId)?.Chest
-        : target.IsMount ? MountChests.Find(state.World.Wildlife, target.MountId)?.Bond?.Chests
+        : target.IsMount ? MountChests.Find(state.World.Populations.Wildlife, target.MountId)?.Bond?.Chests
         : state.World.Chests.Peek(target.X, target.Y, target.Z);
 
     private void Close(ServerPlayer player)

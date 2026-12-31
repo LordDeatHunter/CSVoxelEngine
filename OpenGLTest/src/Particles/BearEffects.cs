@@ -15,7 +15,7 @@ internal sealed class BearEffects(World world, BlockDebrisSystem debris, ChunkMa
     /// <summary>One frame of the show, seen from <paramref name="eye"/>.</summary>
     internal void Update(Vector3 eye)
     {
-        foreach (var animal in world.Wildlife)
+        foreach (var animal in world.Populations.Wildlife)
         {
             if (animal is not Bear bear || !bear.TryTakeSlamLanded(out var at)) continue;
             var distance = Vector3.Distance(at, eye);

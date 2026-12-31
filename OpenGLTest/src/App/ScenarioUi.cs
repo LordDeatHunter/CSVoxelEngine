@@ -304,7 +304,7 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
     {
         var world = RequirePlaying("mount chests");
         var eye = world.Camera.Position;
-        var carrier = world.Wildlife.Where(a => a.Bond is { CarriesChests: true }).MinBy(a => Vector3.DistanceSquared(a.Position, eye));
+        var carrier = world.Populations.Wildlife.Where(a => a.Bond is { CarriesChests: true }).MinBy(a => Vector3.DistanceSquared(a.Position, eye));
         if (carrier != null) panelInput.Chest.OpenMount(world, carrier.Bond!.ChestId);
         if (!panelInput.Chest.IsOpen) throw new InvalidOperationException("no mount's chests in reach opened.");
     }

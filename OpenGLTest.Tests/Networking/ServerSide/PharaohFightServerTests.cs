@@ -156,7 +156,7 @@ public sealed class PharaohFightServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities([carried, .. marks]);
-            var copy = Assert.IsType<Pharaoh>(Assert.Single(mirror.CaveMobs));
+            var copy = Assert.IsType<Pharaoh>(Assert.Single(mirror.Populations.CaveMobs));
             Assert.Equal(carried.ItemId, copy.PackNet());
             Assert.Equal(carried.Ammo, copy.AttackCount);
             Assert.Equal(carried.Health, copy.Health);

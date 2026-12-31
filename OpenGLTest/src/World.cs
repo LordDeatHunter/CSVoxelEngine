@@ -14,6 +14,7 @@ using VoxelEngine.Content.Models;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Sky;
 using VoxelEngine.Simulation.Explosives;
+using VoxelEngine.Simulation.Populations;
 using VoxelEngine.Simulation.Weathering;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
@@ -119,21 +120,9 @@ public class World
     private readonly LodManager _lodManager;
     private readonly DropManager _dropManager = new();
     private readonly FallingBlockManager _falling = new();
-    private readonly SlimeManager? _slimes;
-    private readonly GoblinManager? _goblins;
-    private readonly HellMobManager? _hellMobs;
-    private readonly SkyMobManager? _skyMobs;
-    private readonly WildlifeManager? _wildlife;
-    private readonly CaveMobManager? _caveMobs;
-    private readonly SkeletonManager? _skeletons;
-    private readonly SkeletonKingManager? _kings;
-    private readonly SandwormManager? _sandworms;
-    private readonly GardenBossManager? _gardenBosses;
     private readonly SaplingManager _saplings = new();
     // The sapling clock's grow callback, built once: a method group allocates a delegate each time it is converted
     private Func<string, int, int, int, int, TreeGrowthResult>? _growTree;
-    // The natural and hard mob caps every manager above spawns under, counted over all of them.
-    private readonly MobCaps _mobCaps = new();
     private readonly FluidManager _fluidManager = new();
     private readonly LeafDecayManager _leafDecay = new();
     private readonly RandomTickManager _randomTicks;
@@ -574,63 +563,8 @@ public class World
     /// <summary>Live falling sand/gravel cubes.</summary>
     public IReadOnlyList<FallingBlock> Falling => _falling.Falling;
 
-    /// <summary>Live slimes, feeding the entity and shadow passes.</summary>
-    public IReadOnlyList<Slime> Slimes => _slimes?.Slimes ?? [];
-
-    /// <summary>Live goblins, feeding the entity, shadow and mirror passes.</summary>
-    public IReadOnlyList<Goblin> Goblins => _goblins?.Goblins ?? [];
-
-    /// <summary>Live hell mobs (brutes and casters), feeding the entity and shadow passes.</summary>
-    public IReadOnlyList<HellMob> HellMobs => _hellMobs?.Mobs ?? [];
-
-    /// <summary>Live sky mobs (galeraptors and cloud golems), feeding the entity and shadow passes.</summary>
-    public IReadOnlyList<SkyMob> SkyMobs => _skyMobs?.Mobs ?? [];
-
-    /// <summary>Live animals of the wild (deer and boars), feeding the entity and shadow passes.</summary>
-    public IReadOnlyList<Animal> Wildlife => _wildlife?.Mobs ?? [];
-
-    /// <summary>A noise that carries <paramref name="radius"/> blocks, for the animals that listen
-    /// (<see cref="WildlifeManager.Hear"/>). Authoritative side.</summary>
-    internal void MakeNoise(Vector3 at, float radius)
-    {
-        if (!_clientMode) _wildlife?.Hear(at, radius);
-    }
-
-    /// <summary>The venom spitters' puddles on the ground (authoritative worlds), for their looks.</summary>
-    internal IReadOnlyList<(Vector3 Center, float Left, float Pulse)> VenomPuddles => _wildlife?.Puddles ?? [];
-
-    /// <summary>Live cave mobs (shardlings, sporelings and magmaborn), feeding the entity and shadow passes.</summary>
-    public IReadOnlyList<CaveMob> CaveMobs => _caveMobs?.Mobs ?? [];
-
-    /// <summary>The Lost Garden's room mobs: the dungeon raises them through it, a client mirrors them in it.</summary>
-    internal GardenMobManager GardenMobs { get; }
-
-    /// <summary>Live tower skeletons, feeding the entity and shadow passes.</summary>
-    public IReadOnlyList<Skeleton> Skeletons => _skeletons?.Mobs ?? [];
-
-    /// <summary>Live Skeleton Kings (the battle towers' bosses), feeding the entity and shadow passes.</summary>
-    public IReadOnlyList<SkeletonKing> SkeletonKings => _kings?.Mobs ?? [];
-
-    /// <summary>The Skeleton King manager, or null without its content (the tests' and the altar's seam).</summary>
-    internal SkeletonKingManager? SkeletonKingManager => _kings;
-
-    /// <summary>The Lost Garden's live bosses, feeding the entity and shadow passes.</summary>
-    public IReadOnlyList<GardenBoss> GardenBosses => _gardenBosses?.Mobs ?? [];
-
-    /// <summary>The garden bosses' manager, or null without their content (the garden's and the tests' seam).</summary>
-    internal GardenBossManager? GardenBossManager => _gardenBosses;
-
-    /// <summary>The forest ents near anybody, asleep as trees or fighting, feeding the entity and shadow passes.</summary>
-    public IReadOnlyList<ForestEnt> ForestEnts => ForestEntManager?.Mobs ?? [];
-
-    /// <summary>The forest ents' manager, or null without their content.</summary>
-    internal ForestEntManager? ForestEntManager { get; }
-
-    /// <summary>The live sandworm boss, if any (plus one playing its death), feeding the entity and shadow passes.</summary>
-    public IReadOnlyList<Sandworm> Sandworms => _sandworms?.Worms ?? [];
-
-    /// <summary>The pools of quicksand the sandworm left.</summary>
-    internal IReadOnlyList<QuicksandPool> Quicksand => _sandworms?.Quicksand ?? [];
+    /// <summary>Every kind's mob manager and its live mobs.</summary>
+    internal MobPopulations Populations { get; }
 
     // Every live mob of every kind, rebuilt once a frame after the mob managers ran
     // (MobDirector.RefreshMobs), so punch, slice, thrown items and healthbars target them all.
@@ -777,57 +711,7 @@ public class World
             generationWorker = _generationWorker = new ChunkGenerationWorker(_chunkManager, Focus);
             lodManager = _lodManager = new LodManager(lodGeometry);
             _lodManager.WorldSource = _chunkManager.WorldSource;
-            if (EntityRegistry.TryGet("slime") is { } slimeType)
-                _slimes = new SlimeManager(slimeType, _mobCaps);
-            if (EntityRegistry.TryGet("goblin") is { } goblinType)
-                _goblins = new GoblinManager(goblinType, _mobCaps);
-            var bruteType = EntityRegistry.TryGet(Hellbrute.EntityName);
-            var casterType = EntityRegistry.TryGet(Cinderwitch.EntityName);
-            if (bruteType != null || casterType != null)
-                _hellMobs = new HellMobManager(bruteType, casterType, _mobCaps);
-            var flyerType = EntityRegistry.TryGet(Galeraptor.EntityName);
-            var golemType = EntityRegistry.TryGet(Cloudgolem.EntityName);
-            if (flyerType != null || golemType != null)
-                _skyMobs = new SkyMobManager(flyerType, golemType, _mobCaps);
-            var animalTypes = new List<EntityType>();
-            foreach (var name in WildlifeSpecies.Names)
-                if (EntityRegistry.TryGet(name) is { } animalType) animalTypes.Add(animalType);
-            if (animalTypes.Count > 0)
-                _wildlife = new WildlifeManager(animalTypes, _mobCaps, _mobs) { ShowEffect = SpellFx.Emit };
-            var shardlingType = EntityRegistry.TryGet(Shardling.EntityName);
-            var sporelingType = EntityRegistry.TryGet(Sporeling.EntityName);
-            var magmabornType = EntityRegistry.TryGet(Magmaborn.EntityName);
-            var spiderType = EntityRegistry.TryGet(Spider.EntityName);
-            var broodmotherType = EntityRegistry.TryGet(Spider.BroodmotherEntityName);
-            var spiderlingType = EntityRegistry.TryGet(Spider.SpiderlingEntityName);
-            var scorpionType = EntityRegistry.TryGet(Scorpion.EntityName);
-            var cinderKnightType = EntityRegistry.TryGet(CinderKnight.EntityName);
-            var ashcallerType = EntityRegistry.TryGet(Ashcaller.EntityName);
-            var elementalType = EntityRegistry.TryGet(MagmaElemental.EntityName);
-            var mummyType = EntityRegistry.TryGet(Mummy.EntityName);
-            var pharaohType = EntityRegistry.TryGet(Pharaoh.EntityName);
-            if (shardlingType != null || sporelingType != null || magmabornType != null || spiderType != null
-                || broodmotherType != null || scorpionType != null || cinderKnightType != null || ashcallerType != null
-                || elementalType != null || spiderlingType != null || mummyType != null || pharaohType != null)
-                _caveMobs = new CaveMobManager(shardlingType, sporelingType, magmabornType, _mobCaps, spiderType,
-                    broodmotherType, scorpionType, cinderKnightType, ashcallerType, elementalType, spiderlingType,
-                    mummyType, pharaohType);
-            GardenMobs = new GardenMobManager(_chunkManager, EntityRegistry.TryGet, _mobCaps);
-            if (EntityRegistry.TryGet(Skeleton.EntityName) is { } skeletonType)
-                _skeletons = new SkeletonManager(skeletonType, _mobCaps, EntityRegistry.TryGet(Skeleton.WarriorEntityName));
-            if (EntityRegistry.TryGet(SkeletonKing.EntityName) is { } kingType)
-                _kings = new SkeletonKingManager(kingType, _mobCaps);
-            if (EntityRegistry.TryGet(Sandworm.EntityName) is { } wormType)
-                _sandworms = new SandwormManager(wormType, _mobCaps)
-                {
-                    ServesClients = serverMode, SummonScarab = at => _wildlife?.SummonScarab(at),
-                };
-            var bloomType = EntityRegistry.TryGet(OldBloom.EntityName);
-            var stagType = EntityRegistry.TryGet(AntleredOne.EntityName);
-            if (bloomType != null || stagType != null)
-                _gardenBosses = new GardenBossManager(bloomType, stagType, _mobCaps);
-            if (EntityRegistry.TryGet(ForestEnt.EntityName) is { } entType)
-                ForestEntManager = new ForestEntManager(entType, _mobCaps);
+            Populations = new MobPopulations(_chunkManager, _mobs, SpellFx.Emit, serverMode, clientMode);
             // The per-job components: each only stores its references here and reads this world lazily
             Strikes = new MobStrikes(this, _debris, Sounds, serverMode);
             FluidPipes = new FluidPipeManager(_kilns, _casting, _smithing.CokeOvens);
@@ -851,7 +735,7 @@ public class World
             Shrapnel = new BoneShrapnel(this, _chunkManager, _debris, serverMode);
             Swarms = new SwarmManager(this, _chunkManager, clientMode);
             Ambient = new AmbientEffects(this, _chunkManager, _fire, _torchFire, _bubbles, _debris, _dropManager,
-                _falling, Explosions, _mobs, _projectiles, serverMode, _campfires, _kilns, _goblins);
+                _falling, Explosions, _mobs, _projectiles, serverMode, _campfires, _kilns, Populations.GoblinManager);
             if (!serverMode) _fallSpray = new FallSpray(_chunkManager, _fire, Sounds);
             if (!serverMode)
                 WormEffects = new SandwormEffects(this, _debris, _chunkManager, Ambient.Heave, Ambient.Sprites);
@@ -881,7 +765,7 @@ public class World
             Carrier = new PlayerCarrier(this);
             Pyramids = new PyramidManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
                 _falling, Edits.PopUnsupportedAt,
-                replaced: (x, y, z, before, after) => ChamberSeals?.OnCellChanged(x, y, z, before, after)), _caveMobs)
+                replaced: (x, y, z, before, after) => ChamberSeals?.OnCellChanged(x, y, z, before, after)), Populations.CaveMobManager)
             {
                 FightHooks = new PharaohFightHooks(Stage, Carrier.Carry, (group, at) => Sounds.PlayAt(group, at)),
             };
@@ -891,7 +775,7 @@ public class World
                 _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt,
                 replaced: (x, y, z, before, after) => StatueCrumbles?.OnCellChanged(x, y, z, before, after)));
             Shrines = new JungleShrineManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
-                _falling, Edits.PopUnsupportedAt), _caveMobs, _wildlife) { PlaySound = (group, at) => Sounds.PlayAt(group, at) };
+                _falling, Edits.PopUnsupportedAt), Populations.CaveMobManager, Populations.WildlifeManager) { PlaySound = (group, at) => Sounds.PlayAt(group, at) };
             _chunkManager.SiteLock = SiteLocks.Of(Pyramids, Gardens, Shrines, mirrored: clientMode);
             _chunkManager.ChestLock = SiteLocks.ChestsOf(_towers, Pyramids, Gardens);
             Puzzles = new GardenPuzzles(Gardens, _chunkManager, Sounds, clientMode ? null : new TowerBlockWriter(_chunkManager,
@@ -902,11 +786,11 @@ public class World
             };
             if (Gardens.Fights is { } fights)
             {
-                fights.SpawnMob = GardenMobs.TrySpawnAwake;
-                fights.LivingMobs = () => GardenMobs.Mobs;
+                fights.SpawnMob = Populations.GardenMobs.TrySpawnAwake;
+                fights.LivingMobs = () => Populations.GardenMobs.Mobs;
             }
-            GardenLife.Connect(Gardens, GardenMobs, _gardenBosses, _chunkManager);
-            if (_caveMobs != null && !clientMode) _caveMobs.SummonGuards = Pyramids.SummonGuards;
+            GardenLife.Connect(Gardens, Populations.GardenMobs, Populations.GardenBossManager, _chunkManager);
+            if (Populations.CaveMobManager != null && !clientMode) Populations.CaveMobManager.SummonGuards = Pyramids.SummonGuards;
             if (!serverMode)
                 CollapseEffects = new TowerCollapseEffects(Camera, _debris, _chunkManager, _towers);
             if (!serverMode)
@@ -930,28 +814,28 @@ public class World
             {
                 Refused = Gardens.RefusesPlacing,
             };
-            if (_caveMobs != null && !clientMode)
+            if (Populations.CaveMobManager != null && !clientMode)
             {
-                Dens = new SpiderDenManager(_caveMobs, _mobCaps);
-                _caveMobs.InDen = static point => SpiderDenSites.TryFindAt(point, out _);
+                Dens = new SpiderDenManager(Populations.CaveMobManager, Populations.Caps);
+                Populations.CaveMobManager.InDen = static point => SpiderDenSites.TryFindAt(point, out _);
             }
-            if (_wildlife is { } wildlife && !clientMode)
+            if (Populations.WildlifeManager is { } wildlife && !clientMode)
             {
                 wildlife.Trample = new Simulation.Dinosaurs.TRexTrample(Edits);
                 Igloos = new IglooDwellers(at => wildlife.Spawn(Yeti.EntityName, at), () => wildlife.Mobs);
                 WaspNests = new Simulation.Nests.WaspNests(wildlife.LetOutWasp, () => wildlife.Mobs,
                     (x, y, z) => _campfires.IsLit(x, y, z) || Fires.IsBurning(x, y, z));
             }
-            if (ForestEntManager is { } ents && !clientMode) EntGrove = new EntGrove(ents);
-            if (!clientMode) DungeonReadouts = Simulation.Dungeons.Readouts.DungeonReadouts.Of(this, _caveMobs);
+            if (Populations.ForestEntManager is { } ents && !clientMode) EntGrove = new EntGrove(ents);
+            if (!clientMode) DungeonReadouts = Simulation.Dungeons.Readouts.DungeonReadouts.Of(this, Populations.CaveMobManager);
             if (!serverMode) DungeonHud = new Effects.Dungeons.DungeonHud(Camera, DungeonReadouts);
             Dummies = new TrainingDummies(this, _chunkManager, serverMode);
             LeftClick = new LeftClickAction(this, _chunkManager, _debris, _leaves, _hitMarker, _mobs, clientMode);
             Placer = new BlockPlacer(this, _chunkManager, _falling, _querns, _fluidManager, _leafDecay, _debris,
                 clientMode, serverMode);
             Wheels = new WheelEdits(this, _chunkManager, _falling, _fluidManager, _leafDecay, _dropManager, clientMode);
-            Throws = new ThrowAction(this, _chunkManager, _dropManager, _goblins, _hellMobs, _caveMobs, _skeletons, _kings,
-                _sandworms, _wildlife, _mobs, _projectiles, clientMode, serverMode ? null : _leaves, _skyMobs);
+            Throws = new ThrowAction(this, _chunkManager, _dropManager, Populations.GoblinManager, Populations.HellMobManager, Populations.CaveMobManager, Populations.SkeletonManager, Populations.SkeletonKingManager,
+                Populations.SandwormManager, Populations.WildlifeManager, _mobs, _projectiles, clientMode, serverMode ? null : _leaves, Populations.SkyMobManager);
             DoorSwings = new DoorSwings(_chunkManager);
             BellSwings = new BellSwings(_chunkManager);
             Fishing = new FishingManager(FlagInventoryChanged);
@@ -965,30 +849,30 @@ public class World
             Railway = new Railway.RailwaySystem(this, _chunkManager, Power, clientMode, serverMode);
             Electricity = new Electricity.ElectricitySystem(this, _chunkManager, Power, _kilns, clientMode, serverMode);
             RightClick.Taming.Mount = Rides.TryMount;
-            if (_wildlife != null) _wildlife.RiderStrike = Rides.StrikeForRider;
+            if (Populations.WildlifeManager != null) Populations.WildlifeManager.RiderStrike = Rides.StrikeForRider;
             Caster = new SpellCaster(this, clientMode);
             StaffTips = new Magic.Tip.StaffTips(this);
-            ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, Explosions, _falling, _slimes, _goblins, _hellMobs,
-                _skyMobs, _wildlife, _caveMobs, _skeletons, _kings, _sandworms, _gardenBosses, _campfires, _querns, _kilns, _casting, _debris, _health, _remotePlayers, clientMode, serverMode);
-            Persistence = new WorldPersistence(this, saveStore, _chunkManager, _dropManager, _slimes, _goblins, _hellMobs, _skyMobs, _wildlife, _caveMobs, _skeletons,
-                _kings, _sandworms, _health, serverMode, savedPlayer, savedEntities, _campfires, _querns, _kilns, _casting, savedStations,
+            ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, Explosions, _falling, Populations.SlimeManager, Populations.GoblinManager, Populations.HellMobManager,
+                Populations.SkyMobManager, Populations.WildlifeManager, Populations.CaveMobManager, Populations.SkeletonManager, Populations.SkeletonKingManager, Populations.SandwormManager, Populations.GardenBossManager, _campfires, _querns, _kilns, _casting, _debris, _health, _remotePlayers, clientMode, serverMode);
+            Persistence = new WorldPersistence(this, saveStore, _chunkManager, _dropManager, Populations.SlimeManager, Populations.GoblinManager, Populations.HellMobManager, Populations.SkyMobManager, Populations.WildlifeManager, Populations.CaveMobManager, Populations.SkeletonManager,
+                Populations.SkeletonKingManager, Populations.SandwormManager, _health, serverMode, savedPlayer, savedEntities, _campfires, _querns, _kilns, _casting, savedStations,
                 new InFlightSaves(Explosions, _falling, Throws.Thrown, _toppling));
             // A tamed animal out of every player's play is set aside whole, never faded (a client mirrors only)
-            if (!clientMode && _wildlife != null)
+            if (!clientMode && Populations.WildlifeManager != null)
             {
-                _wildlife.ParkTamed = Persistence.Park;
-                _wildlife.CatchUp.Recall = (key, at) => Persistence.RecallParked(key, at, companionsOnly: true);
+                Populations.WildlifeManager.ParkTamed = Persistence.Park;
+                Populations.WildlifeManager.CatchUp.Recall = (key, at) => Persistence.RecallParked(key, at, companionsOnly: true);
             }
-            Pickup = new DropPickup(this, _dropManager, _chunkManager, _goblins, _fire, serverMode, clientMode);
+            Pickup = new DropPickup(this, _dropManager, _chunkManager, Populations.GoblinManager, _fire, serverMode, clientMode);
             WaystoneTravel = new WaystoneTravel(Camera, LocalPlayer, _chunkManager);
             // Status effects convert cells only where the world is authoritative: a client's effects
             // are mirrors, and the server's writes reach it through the journal
             var statusBlocks = clientMode
                 ? null
                 : new StatusEffectBlockWriter(_chunkManager, _fluidManager, _leafDecay, _falling) { Fires = Fires, FireHost = FireHost };
-            Director = new MobDirector(this, _chunkManager, _dropManager, _slimes, _goblins, _hellMobs, _skyMobs, _caveMobs, _skeletons, _kings, _sandworms, _gardenBosses,
+            Director = new MobDirector(this, _chunkManager, _dropManager, Populations.SlimeManager, Populations.GoblinManager, Populations.HellMobManager, Populations.SkyMobManager, Populations.CaveMobManager, Populations.SkeletonManager, Populations.SkeletonKingManager, Populations.SandwormManager, Populations.GardenBossManager,
                 _debris, serverMode ? null : _fire, _health, _mobs, serverMode, clientMode, statusBlocks, _campfires,
-                _mobCaps, _wildlife);
+                Populations.Caps, Populations.WildlifeManager);
             Spells = statusBlocks == null
                 ? null
                 : new SpellEffects(this, _chunkManager, statusBlocks, ItemUse, _debris, serverMode);
@@ -1005,10 +889,10 @@ public class World
             Circles.Flourish.Shown = _ => Sounds.Play(SfxLibrary.QuestCompleteGroup);
             // The ambient calls are each side's own; a slime's hop is the simulation's, so a client hears the server's
             _voices = serverMode ? null : new WorldVoices(this);
-            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, BellSwings, Explosions, _slimes, _wildlife, _querns,
+            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, BellSwings, Explosions, Populations.SlimeManager, Populations.WildlifeManager, _querns,
                 _smithing.Bellows);
             Renderer = new WorldRenderer(this, _window, _chunkManager, _lodManager, _dropManager, Explosions, _falling,
-                _goblins, _campfires, _querns, _kilns, _casting, _toppling, _projectiles, _remotePlayers, _debris,
+                Populations.GoblinManager, _campfires, _querns, _kilns, _casting, _toppling, _projectiles, _remotePlayers, _debris,
                 _leaves, _fire, _lavaFire, _torchFire, _bubbles, _sliceTrails, _health, _hotbarName, _hotbarPops);
 
             // A store means a real world opened from (or created into) a save: it streams first and
@@ -1069,47 +953,6 @@ public class World
                 Log.Warn("World construction failed with a worker still running; its store stays open and the seed cannot be changed in this process");
             throw;
         }
-    }
-
-    /// <summary>Rebuilds <see cref="Mobs"/> (see <see cref="MobDirector.RefreshMobs"/>).</summary>
-    internal void RefreshMobs() => Director.RefreshMobs();
-
-    /// <summary>A block of earth was mined at <paramref name="cell"/>: now and then an earthworm turns up in the hole
-    /// (see <see cref="MobDirector.TurnUpWorm"/>).</summary>
-    internal void TurnUpWorm(Vector3 cell) => Director.TurnUpWorm(cell);
-
-    /// <summary>Spawns one mob of the named kind with its feet at <paramref name="feet"/>, the scenario
-    /// <c>spawn</c> op (see <see cref="MobDirector.SpawnEntity"/>).</summary>
-    public bool SpawnEntity(string name, Vector3 feet, int size = SlimeSize.Min, int tier = 0) =>
-        Director.SpawnEntity(name, feet, size, tier);
-
-    /// <summary>Kills every living mob <paramref name="selector"/> picks (<c>/killmobs</c>, see
-    /// <see cref="MobDirector.KillMobs"/>) and returns how many.</summary>
-    public int KillMobs(MobSelector selector) => Director.KillMobs(selector);
-
-    /// <summary>Brings the tamed animals of the player keyed <paramref name="key"/> to <paramref name="feet"/>
-    /// (<c>/tamed summon</c>, see <see cref="TamedSummon.Call"/>) and returns how many came.</summary>
-    public int SummonTamed(string key, Vector3 feet, out int left)
-    {
-        left = 0;
-        return _wildlife == null ? 0 : new TamedSummon(_wildlife, Persistence, _chunkManager).Call(key, feet, out left);
-    }
-
-    /// <summary>Whether the boss <paramref name="entity"/> could be woken from <paramref name="cell"/>
-    /// now: the world is playing and that boss's summon rule holds (<see cref="Items.SummonItem"/>). A client judges the
-    /// same rule to predict the server's answer.</summary>
-    public bool CanSummonBoss(string entity, Vector3 cell) => IsPlaying && Director.CanSummonBoss(entity, cell);
-
-    /// <summary>Wakes the boss <paramref name="entity"/> from <paramref name="cell"/> when
-    /// <see cref="CanSummonBoss"/> allows; the summon item's entry point, authoritative worlds only.</summary>
-    public bool TrySummonBoss(string entity, Vector3 cell) => IsPlaying && Director.SummonBoss(entity, cell);
-
-    /// <summary>Whether the mob spawners populate the world (<see cref="MobCaps.NaturalSpawns"/>); a profiling test
-    /// world turns it off so its scenario's spawns are the only mobs.</summary>
-    public bool NaturalMobSpawns
-    {
-        get => _mobCaps.NaturalSpawns;
-        set => _mobCaps.NaturalSpawns = value;
     }
 
     /// <summary>
@@ -1638,7 +1481,7 @@ public class World
 
     /// <summary>Clears floor <paramref name="floor"/> of the tower around <paramref name="near"/> at once (the
     /// scenario op): its piles deplete and its tagged skeletons die. Never on a client.</summary>
-    public bool ClearTowerFloor(Vector3 near, int floor) => !_clientMode && _towers.ClearFloor(near, floor, Skeletons);
+    public bool ClearTowerFloor(Vector3 near, int floor) => !_clientMode && _towers.ClearFloor(near, floor, Populations.Skeletons);
 
     /// <summary>Marks the Skeleton King of the tower around <paramref name="near"/> killed (the <c>towerdefeat</c>
     /// scenario op), so the tower collapses like after a real kill. Never on a client.</summary>
@@ -1784,18 +1627,7 @@ public class World
         DoorPush.PushPlayer(DoorSwings.Active, Camera, _chunkManager);
         DoorSwings.Release(Director.RefreshTargets(), Mobs);
         BellSwings.Update((float)deltaTime);
-        _slimes?.AnimateMirrors((float)deltaTime, _debris);
-        _goblins?.AnimateMirrors((float)deltaTime, _debris, _chunkManager, DayCycle.NightFactor(LightingTime));
-        _hellMobs?.AnimateMirrors((float)deltaTime, _debris);
-        _skyMobs?.AnimateMirrors((float)deltaTime, _debris);
-        _wildlife?.AnimateMirrors((float)deltaTime, _debris);
-        _caveMobs?.AnimateMirrors((float)deltaTime, _debris);
-        GardenMobs.AnimateMirrors((float)deltaTime, _debris);
-        _skeletons?.AnimateMirrors((float)deltaTime, _debris);
-        _kings?.AnimateMirrors((float)deltaTime, _debris);
-        _gardenBosses?.AnimateMirrors((float)deltaTime, _debris);
-        ForestEntManager?.AnimateMirrors((float)deltaTime, _debris);
-        _sandworms?.AnimateMirrors((float)deltaTime, _chunkManager);
+        Populations.AnimateMirrors((float)deltaTime, _debris, _chunkManager, DayCycle.NightFactor(LightingTime));
         Dummies.AnimateMirrors((float)deltaTime);
         // The server's primed blocks, lit sticks and falling cubes glide on between its snapshots, and a falling cube shoves this
         // client's own body aside as in singleplayer
@@ -1804,7 +1636,7 @@ public class World
         _falling.AnimateMirrors((float)deltaTime, _chunkManager);
         foreach (var block in _falling.Falling)
             Camera.PushOutOf(block.Position, FallingBlock.HalfExtent, _chunkManager);
-        ForestEntManager?.KeepOut(Camera, _chunkManager);
+        Populations.ForestEntManager?.KeepOut(Camera, _chunkManager);
         // A tree the server felled falls here as a cosmetic copy (BlockEditor.MirrorFell): no drops, no strikes
         Edits.UpdateToppling((float)deltaTime);
         Ambient.UpdateSprites((float)deltaTime);
@@ -1814,7 +1646,7 @@ public class World
         Ambient.UpdateSurfaceMotes((float)deltaTime, EyeSurfaceBiome, EyeCaveBiome,
             CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(LightingTime)));
         Ambient.UpdateBossEffects((float)deltaTime);
-        WormEffects?.Update((float)deltaTime, Sandworms);
+        WormEffects?.Update((float)deltaTime, Populations.Sandworms);
         CollapseEffects?.Update((float)deltaTime);
         StatueCrumbles?.Update((float)deltaTime);
         ConqueredEffects?.Update((float)deltaTime);
@@ -1858,24 +1690,6 @@ public class World
         LeftClick.UpdateSelection();
         FrameProfiler.End(ProfileSection.Raycast);
     }
-
-    /// <summary>Scenario seam: the nearest galeraptor not in an attack starts <paramref name="attack"/> on the player now,
-    /// whatever its cooldowns say; false with none free (or none that can, a boulder with no ground near).</summary>
-    internal bool BeginRaptorAttack(RaptorAttack attack) =>
-        _skyMobs?.BeginRaptorAttack(attack, Camera, _chunkManager) == true;
-
-    /// <summary>Scenario seam: damages every live mob (see <see cref="MobDirector.DamageAllMobs"/>).</summary>
-    internal void DamageAllMobs(int amount) => Director.DamageAllMobs(amount);
-
-    /// <summary>Scenario seam: makes the live mob nearest <paramref name="near"/> a champion (see
-    /// <see cref="MobDirector.MakeChampionNear"/>).</summary>
-    internal bool MakeChampionNear(Vector3 near, ChampionTrait trait) => Director.MakeChampionNear(near, trait);
-
-    /// <summary>Scenario seam: applies a status effect to the local player's own pool, refused while
-    /// the camera is immune (creative, flying) or the player is dead (see
-    /// <see cref="StatusEffects.Apply(PlayerHealth, bool, string, float)"/>).</summary>
-    internal bool ApplyPlayerEffect(string effectName, float durationScale) =>
-        StatusEffects.Apply(_health, Camera.IsImmune, effectName, durationScale);
 
     /// <summary>
     /// One gameplay frame. Each block of work runs under its own profiler section; the autosave
@@ -1954,7 +1768,7 @@ public class World
         {
             ExplosiveEffects.Show(blast);
             _blastHarm.Strike(blast);
-            MakeNoise(blast.Center, TRexConfig.BlastNoiseBlocks * MathF.Max(1f, blast.Size));
+            Populations.MakeNoise(blast.Center, TRexConfig.BlastNoiseBlocks * MathF.Max(1f, blast.Size));
         }
         ExplosiveEffects.UpdateFuses((float)deltaTime, Explosions);
         _falling.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager);
@@ -2040,14 +1854,14 @@ public class World
         // one-way, the player never deflects a cube
         foreach (var block in _falling.Falling)
             Camera.PushOutOf(block.Position, FallingBlock.HalfExtent, _chunkManager);
-        if (!_serverMode) ForestEntManager?.KeepOut(Camera, _chunkManager);
+        if (!_serverMode) Populations.ForestEntManager?.KeepOut(Camera, _chunkManager);
 
         // The mobs: their targets, the slime and goblin updates and the damage they deal (MobDirector)
         Director.Update(deltaTime);
         TempWebs.Update((float)deltaTime, _mobs);
         // After the fish moved; the local angler's eye is refreshed for the line's reach (a server's players carry theirs)
         if (!_serverMode) LocalPlayer.LocalContext();
-        Fishing.Update((float)deltaTime, _chunkManager, Wildlife, _dropManager);
+        Fishing.Update((float)deltaTime, _chunkManager, Populations.Wildlife, _dropManager);
         _voices?.Tick((float)deltaTime);
 
         // After every mob manager and before the thrown items, so a mob killed or despawned
@@ -2068,7 +1882,7 @@ public class World
             Ambient.UpdateSurfaceMotes((float)deltaTime, EyeSurfaceBiome, EyeCaveBiome,
                 CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(LightingTime)));
             Ambient.UpdateBossEffects((float)deltaTime);
-            WormEffects?.Update((float)deltaTime, Sandworms);
+            WormEffects?.Update((float)deltaTime, Populations.Sandworms);
             CollapseEffects?.Update((float)deltaTime);
             StatueCrumbles?.Update((float)deltaTime);
             ConqueredEffects?.Update((float)deltaTime);

@@ -97,7 +97,7 @@ internal sealed class MobStrikes
         {
             (mob as Entities.Wildlife.Animal)?.Resent(from);
             // No world only in a headless check of one blow, where nobody listens
-            _world?.MakeNoise(mob.Position, TRexConfig.FightNoiseBlocks);
+            _world?.Populations.MakeNoise(mob.Position, TRexConfig.FightNoiseBlocks);
             // The killing blow credits the striker's quests
             if (wasAlive && mob.IsDead)
             {

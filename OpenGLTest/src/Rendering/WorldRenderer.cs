@@ -108,8 +108,8 @@ internal sealed class WorldRenderer
     private int _armorVersion;
     private bool _armorSeen;
     private HudToast Toast => _world.Toast;
-    private IReadOnlyList<Slime> Slimes => _world.Slimes;
-    private IReadOnlyList<Goblin> Goblins => _world.Goblins;
+    private IReadOnlyList<Slime> Slimes => _world.Populations.Slimes;
+    private IReadOnlyList<Goblin> Goblins => _world.Populations.Goblins;
     private PowerPartScene PartScene => new(_chunkManager.PartChunks, _world.Power, _world.Machines.Motion, _world.Querns);
 
     // Everyone holding the open Codex Arcana in view: the local player, then the remote ones
@@ -167,15 +167,15 @@ internal sealed class WorldRenderer
     private List<IReadOnlyList<RiggedMob>> RiggedKinds()
     {
         _riggedKinds.Clear();
-        _riggedKinds.Add(_world.HellMobs);
-        _riggedKinds.Add(_world.SkyMobs);
-        _riggedKinds.Add(_world.Wildlife);
-        _riggedKinds.Add(_world.Skeletons);
-        _riggedKinds.Add(_world.SkeletonKings);
-        _riggedKinds.Add(_world.CaveMobs);
-        _riggedKinds.Add(_world.GardenBosses);
-        _riggedKinds.Add(_world.ForestEnts);
-        _riggedKinds.Add(_world.GardenMobs.Mobs);
+        _riggedKinds.Add(_world.Populations.HellMobs);
+        _riggedKinds.Add(_world.Populations.SkyMobs);
+        _riggedKinds.Add(_world.Populations.Wildlife);
+        _riggedKinds.Add(_world.Populations.Skeletons);
+        _riggedKinds.Add(_world.Populations.SkeletonKings);
+        _riggedKinds.Add(_world.Populations.CaveMobs);
+        _riggedKinds.Add(_world.Populations.GardenBosses);
+        _riggedKinds.Add(_world.Populations.ForestEnts);
+        _riggedKinds.Add(_world.Populations.GardenMobs.Mobs);
         _riggedKinds.Add(_world.Dummies.All);
         return _riggedKinds;
     }
@@ -256,14 +256,14 @@ internal sealed class WorldRenderer
         renderManager.Wires.Scene = _world.Electricity.Graph;
         renderManager.Statues.Scene = (_world.Statues, _world.StatueCrumbles);
         renderManager.Fossils.Scene = _world.Pedestals.Standing;
-        renderManager.EntOaks.Update(_world.ForestEnts, _chunkManager);
+        renderManager.EntOaks.Update(_world.Populations.ForestEnts, _chunkManager);
         renderManager.Players.LocalLash = _world.Whips.Local;
         if (_chunkManager.CaveCull.SeesSky)
             renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _explosions.Primed, _falling.Drawn, _toppling, Player, Slimes,
-                _lodManager.RegionList, goblins: Goblins, hellMobs: _world.HellMobs,
-                skyMobs: _world.SkyMobs, sandworms: _world.Sandworms, skeletons: _world.Skeletons,
-                skeletonKings: _world.SkeletonKings, caveMobs: _world.CaveMobs, gardenBosses: _world.GardenBosses, forestEnts: _world.ForestEnts,
-                gardenMobs: _world.GardenMobs.Mobs, wildlife: _world.Wildlife, dummies: _world.Dummies.All,
+                _lodManager.RegionList, goblins: Goblins, hellMobs: _world.Populations.HellMobs,
+                skyMobs: _world.Populations.SkyMobs, sandworms: _world.Populations.Sandworms, skeletons: _world.Populations.Skeletons,
+                skeletonKings: _world.Populations.SkeletonKings, caveMobs: _world.Populations.CaveMobs, gardenBosses: _world.Populations.GardenBosses, forestEnts: _world.Populations.ForestEnts,
+                gardenMobs: _world.Populations.GardenMobs.Mobs, wildlife: _world.Populations.Wildlife, dummies: _world.Dummies.All,
                 chestChunks: _chunkManager.ChestChunks, chestLids: _world.ChestLids,
                 doorSwings: _world.DoorSwings.Active, bellSwings: _world.BellSwings.Active, parts: PartScene);
 
@@ -356,7 +356,7 @@ internal sealed class WorldRenderer
         renderManager.SealSlab.Render(Camera, _world.ChamberSeals);
         renderManager.Objects.RenderExplosives(Camera, _explosions);
         renderManager.Objects.RenderFallingBlocks(Camera, _falling.Drawn);
-        renderManager.Mobs.RenderMobs(Camera, Slimes, Goblins, RiggedKinds(), _world.Sandworms);
+        renderManager.Mobs.RenderMobs(Camera, Slimes, Goblins, RiggedKinds(), _world.Populations.Sandworms);
         renderManager.EntOaks.Render(Camera);
         // A pour's stream takes the metal of the mold it runs into
         renderManager.Players.Casting = _world.Casting;
@@ -468,13 +468,13 @@ internal sealed class WorldRenderer
         // slam, drawn over the finished terrain and entities but before the water, which blends over them like over the
         // ground itself
         _groundMarks.Clear();
-        BossGroundMarks.Collect(_world.SkeletonKings, _groundMarks);
-        BossGroundMarks.Collect(_world.CaveMobs, _groundMarks);
-        BossGroundMarks.Collect(_world.GardenBosses, _groundMarks);
-        BossGroundMarks.Collect(_world.ForestEnts, _groundMarks);
-        BossGroundMarks.Collect(_world.Sandworms, _groundMarks);
-        SandwormGroundMarks.Collect(_world.Quicksand, _groundMarks);
-        foreach (var animal in _world.Wildlife)
+        BossGroundMarks.Collect(_world.Populations.SkeletonKings, _groundMarks);
+        BossGroundMarks.Collect(_world.Populations.CaveMobs, _groundMarks);
+        BossGroundMarks.Collect(_world.Populations.GardenBosses, _groundMarks);
+        BossGroundMarks.Collect(_world.Populations.ForestEnts, _groundMarks);
+        BossGroundMarks.Collect(_world.Populations.Sandworms, _groundMarks);
+        SandwormGroundMarks.Collect(_world.Populations.Quicksand, _groundMarks);
+        foreach (var animal in _world.Populations.Wildlife)
             if (animal is Yeti yeti) YetiShockRing.Collect(yeti, _groundMarks);
         if (_groundMarks.Count > 0)
             renderManager.GroundMarks?.Render(_groundMarks, Camera.GetViewProjection(), Camera.RenderEye, (float)Now);

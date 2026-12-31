@@ -63,14 +63,14 @@ internal sealed class WorldPersistence
     private double LightingTime => _world.LightingTime;
     private Camera Camera => _world.Camera;
     private Inventory Inventory => _world.Inventory;
-    private IReadOnlyList<Slime> Slimes => _world.Slimes;
-    private IReadOnlyList<Goblin> Goblins => _world.Goblins;
-    private IReadOnlyList<HellMob> HellMobs => _world.HellMobs;
-    private IReadOnlyList<SkyMob> SkyMobs => _world.SkyMobs;
-    private IReadOnlyList<CaveMob> CaveMobs => _world.CaveMobs;
-    private IReadOnlyList<Skeleton> Skeletons => _world.Skeletons;
-    private IReadOnlyList<SkeletonKing> SkeletonKings => _world.SkeletonKings;
-    private IReadOnlyList<Sandworm> Sandworms => _world.Sandworms;
+    private IReadOnlyList<Slime> Slimes => _world.Populations.Slimes;
+    private IReadOnlyList<Goblin> Goblins => _world.Populations.Goblins;
+    private IReadOnlyList<HellMob> HellMobs => _world.Populations.HellMobs;
+    private IReadOnlyList<SkyMob> SkyMobs => _world.Populations.SkyMobs;
+    private IReadOnlyList<CaveMob> CaveMobs => _world.Populations.CaveMobs;
+    private IReadOnlyList<Skeleton> Skeletons => _world.Populations.Skeletons;
+    private IReadOnlyList<SkeletonKing> SkeletonKings => _world.Populations.SkeletonKings;
+    private IReadOnlyList<Sandworm> Sandworms => _world.Populations.Sandworms;
     private LocalPlayer LocalPlayer => _world.LocalPlayer;
 
     internal WorldPersistence(World world, ChunkSaveStore? saveStore, ChunkManager chunkManager,
@@ -619,7 +619,7 @@ internal sealed class WorldPersistence
         }
         // Likewise a Lost Garden mob, hidden, rooted and at the height it was
         if (GardenMobManager.HeightOf(name) > 0f)
-            return _world.GardenMobs.Place(name, center, MobSaveCodec.GardenStateOf(mob.Garden), spawnIn: false);
+            return _world.Populations.GardenMobs.Place(name, center, MobSaveCodec.GardenStateOf(mob.Garden), spawnIn: false);
         return _hellMobs!.Spawn(name, center);
     }
 
@@ -644,14 +644,14 @@ internal sealed class WorldPersistence
         mobs.AddRange(from t in SkyMobs where !t.IsDead select MobSaveCodec.Capture(t, null, tier: t.Tier));
         // The scarabs a sandworm called are its brood of the moment: the restored worm calls new ones,
         // and a nest's wasps are its own: it lets them out again (WaspNests)
-        mobs.AddRange(from t in _world.Wildlife where !t.IsDead && t is not (GiantScarab { IsSummoned: true } or GiantWasp { Home: not null })
+        mobs.AddRange(from t in _world.Populations.Wildlife where !t.IsDead && t is not (GiantScarab { IsSummoned: true } or GiantWasp { Home: not null })
             select CaptureAnimal(t));
         // A pharaoh is not saved: its pyramid raises it fresh on its throne when a player comes back
         mobs.AddRange(from t in CaveMobs where !t.IsDead && t is not Pharaoh
             select MobSaveCodec.Capture(t, null, tier: t.Tier));
         // A running fight is not saved, so its mobs are not either, nor a boss's; unfinished rooms are guarded anew
-        mobs.AddRange(from t in _world.GardenMobs.Mobs where !t.IsDead && !t.IsDying && _world.Gardens.Fights?.Owns(t) != true
-                && _world.Gardens.Garrisons?.Owns(t) != true && _world.GardenBossManager?.Owns(t) != true
+        mobs.AddRange(from t in _world.Populations.GardenMobs.Mobs where !t.IsDead && !t.IsDying && _world.Gardens.Fights?.Owns(t) != true
+                && _world.Gardens.Garrisons?.Owns(t) != true && _world.Populations.GardenBossManager?.Owns(t) != true
             select MobSaveCodec.Capture(t, null));
         mobs.AddRange(from t in Skeletons where !t.IsDead
             select MobSaveCodec.Capture(t, null, floor: t.Floor, outfit: t.Outfit.Code));

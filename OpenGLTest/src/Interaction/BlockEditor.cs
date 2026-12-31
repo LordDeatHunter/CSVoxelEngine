@@ -101,7 +101,7 @@ internal sealed class BlockEditor
             || _chunkManager.IsUnbreakableAt(id, x, y, z))
             return false;
         RemoveBlock(cell, player, predicted: predicted);
-        _world.MakeNoise(cell, TRexConfig.BreakNoiseBlocks);
+        _world.Populations.MakeNoise(cell, TRexConfig.BreakNoiseBlocks);
         // A broken trunk root stays behind as its stump, so the cell need not end as air, only as something else
         return _chunkManager.TryGetCell(x, y, z, out var after, out _) && after != id;
     }
@@ -255,7 +255,7 @@ internal sealed class BlockEditor
         // Mined earth now and then turns up a worm (a block whose file says `worms`); a client turns up nothing, the
         // server's worm reaches it as a mob
         if (!_clientMode && BlockIdAt(blockPos) == 0 && BlockType.ById[brokenId] is { Worms: true })
-            _world.TurnUpWorm(blockPos);
+            _world.Director.TurnUpWorm(blockPos);
 
         // Water beside or above the hole pours into it on the next fluid tick
         _fluidManager.ScheduleAround(blockPos);

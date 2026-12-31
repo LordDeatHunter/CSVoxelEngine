@@ -264,7 +264,7 @@ internal sealed class CastingServer : IDisposable
     {
         var before = World.Mobs.Count;
         var eye = player.Position;
-        Assert.True(World.SpawnEntity(entity, new Vector3(eye.X + ahead, FloorY + 1f, eye.Z + aside), size));
+        Assert.True(World.Director.SpawnEntity(entity, new Vector3(eye.X + ahead, FloorY + 1f, eye.Z + aside), size));
         Assert.Equal(before + 1, World.Mobs.Count);
         return World.Mobs[^1];
     }
@@ -316,5 +316,5 @@ internal sealed class CastingServer : IDisposable
     }
 
     /// <summary>Kills every mob, so the next one set down is the only one.</summary>
-    public void ClearMobs() => World.KillMobs(MobSelector.All);
+    public void ClearMobs() => World.Director.KillMobs(MobSelector.All);
 }

@@ -409,7 +409,7 @@ internal sealed class AmbientEffects
         var eye = Camera.RenderEye;
         const float reach = ParticleConfig.FireParticleRadius * ParticleConfig.FireParticleRadius;
         // A venom spitter's puddle breathes the same miasma, low over its disc
-        foreach (var (center, left, _) in _world.VenomPuddles)
+        foreach (var (center, left, _) in _world.Populations.VenomPuddles)
         {
             if (Vector3.DistanceSquared(center, eye) > reach) continue;
             var owed = ParticleConfig.MiasmaPerSecond * 0.5f * MathUtils.Clamp01(left / WildlifeConfig.SpitterPuddleSeconds) * deltaTime;
@@ -551,13 +551,13 @@ internal sealed class AmbientEffects
         _frost?.Update(eye);
         _trexes?.Update(deltaTime, eye);
         _bears?.Update(eye);
-        _raptors?.Update(deltaTime, _world.SkyMobs, eye);
+        _raptors?.Update(deltaTime, _world.Populations.SkyMobs, eye);
         _gardenBosses?.Update(eye, deltaTime);
         _pharaohs?.Update(eye, deltaTime);
         _ents?.Update(eye, deltaTime);
         _gardenMobs?.Update(eye);
         LavaStirs.Update(deltaTime);
-        var kings = _world.SkeletonKings;
+        var kings = _world.Populations.SkeletonKings;
         for (var i = 0; i < kings.Count; i++)
         {
             KingHazardLooks(kings[i], eye, deltaTime);
