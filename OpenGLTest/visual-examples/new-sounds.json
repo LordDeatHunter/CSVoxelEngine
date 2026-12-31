@@ -3,7 +3,7 @@
   // effects, a jellyfish's sting, a cave's draft and drips, the fire mobs by a lava lake, a felled mahogany and a felled oak, a
   // bucket and a body in oil, a storm's wind and thunder, a death. Nothing to see: the point is a log with no sfx warning. Run from
   // OpenGLTest/ with VOXEL_SCRIPT=visual-examples/new-sounds.json VOXEL_TIME=147.
-  "testWorld": {"floor": {"thickness": 32, "block": "grass", "fill": "stone", "top": 0}, "shapes": [{"shape": "box", "block": "block/dirt", "min": [0, 0, -8], "max": [2, 0, 1]}, {"shape": "box", "block": "block/stone", "min": [4, 0, -8], "max": [6, 0, 1]}, {"shape": "box", "block": "block/oak_planks", "min": [8, 0, -8], "max": [10, 0, 1]}, {"shape": "box", "block": "block/oak_leaves", "min": [12, 0, -8], "max": [14, 0, 1]}, {"shape": "box", "block": "block/glass", "min": [16, 0, -8], "max": [18, 0, 1]}, {"shape": "box", "block": "block/water", "min": [-40, -7, -10], "max": [-30, 0, 0]}, {"shape": "box", "block": "block/lava", "min": [-8, -3, -40], "max": [8, 0, -32]}, {"shape": "box", "block": "block/oil", "min": [57, -4, -3], "max": [64, 0, 4]}, {"shape": "box", "block": "block/air", "min": [-70, -24, -8], "max": [-56, -18, 8]}]},
+  "testWorld": {"floor": {"thickness": 32, "block": "grass", "fill": "stone", "top": 0}, "shapes": [{"shape": "box", "block": "dirt", "min": [0, 0, -8], "max": [2, 0, 1]}, {"shape": "box", "block": "stone", "min": [4, 0, -8], "max": [6, 0, 1]}, {"shape": "box", "block": "oak_planks", "min": [8, 0, -8], "max": [10, 0, 1]}, {"shape": "box", "block": "oak_leaves", "min": [12, 0, -8], "max": [14, 0, 1]}, {"shape": "box", "block": "glass", "min": [16, 0, -8], "max": [18, 0, 1]}, {"shape": "box", "block": "water", "min": [-40, -7, -10], "max": [-30, 0, 0]}, {"shape": "box", "block": "lava", "min": [-8, -3, -40], "max": [8, 0, -32]}, {"shape": "box", "block": "oil", "min": [57, -4, -3], "max": [64, 0, 4]}, {"shape": "box", "block": "air", "min": [-70, -24, -8], "max": [-56, -18, 8]}]},
   "steps": [
     {"op": "creative"},
     {"op": "wait", "seconds": 6},
@@ -71,6 +71,10 @@
     {"op": "creative"},
     {"op": "damage", "target": "mobs", "amount": 1000},
     {"op": "fly"},
+    {"op": "setblock", "pos": [20, 20, 0], "block": "windmill", "state": 2},
+    {"op": "setblock", "pos": [21, 20, 0], "block": "shaft", "state": 2},
+    {"op": "teleport", "pos": [16.5, 20.5, 0.5], "yaw": 0, "pitch": 0},
+    {"op": "wait", "seconds": 3},
     {"op": "grow", "species": "mahogany", "pos": [40, 0], "steps": 200},
     {"op": "teleport", "pos": [33.5, 3, 0.5], "yaw": 0, "pitch": -8},
     {"op": "wait", "seconds": 6},
