@@ -28,7 +28,7 @@ internal static class VoiceParser
             foreach (var clip in played)
                 if (Known(clip.Sfx, $"clips.{name}", path) is { } sfx)
                     sounds.Add(new ClipSound(name, SecondsOf(name, clip, clips, path), sfx, Volume(clip.Volume, $"clips.{name}", path),
-                        Pitch(clip.Pitch, $"clips.{name}", path)));
+                        Pitch(clip.Pitch, $"clips.{name}", path), clip.Attack));
         return new EntityVoice(idle, hum, sounds);
     }
 

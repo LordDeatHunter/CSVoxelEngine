@@ -91,7 +91,8 @@ internal sealed class MobVoices(WorldSounds sounds, Random random)
         var inEarshot = distanceSquared < AudioConfig.SfxRangeBlocks * AudioConfig.SfxRangeBlocks;
         foreach (var clip in clips)
             if (inEarshot && clip.Seconds > heard.Seconds && clip.Seconds <= now
-                && string.Equals(clip.Clip, action.Name, StringComparison.OrdinalIgnoreCase))
+                && string.Equals(clip.Clip, action.Name, StringComparison.OrdinalIgnoreCase)
+                && (clip.Attack is not { } attack || mob is RealmMob { CurrentVariant: var variant } && variant == attack))
                 sounds.PlayAt(clip.Sfx, mob.Position, volume: clip.Volume * _crowd.Join(clip.Sfx, mob), pitch: clip.Pitch);
         heard.Seconds = now;
     }

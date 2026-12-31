@@ -17,5 +17,5 @@ public sealed record IdleCall(string Sfx, float MinSeconds, float MaxSeconds, fl
 public sealed record VoiceHum(string Sfx, float Range, float Volume);
 
 /// <summary>A sound group played <paramref name="Pitch"/> times as fast when the action clip <paramref name="Clip"/> passes
-/// <paramref name="Seconds"/>.</summary>
-public sealed record ClipSound(string Clip, float Seconds, string Sfx, float Volume, float Pitch);
+/// <paramref name="Seconds"/>, in the attack variant <paramref name="Attack"/> alone when it names one.</summary>
+public sealed record ClipSound(string Clip, float Seconds, string Sfx, float Volume, float Pitch, int? Attack);
