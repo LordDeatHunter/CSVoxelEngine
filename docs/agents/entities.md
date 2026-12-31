@@ -788,7 +788,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   (`close`) for the generators, or by hand in a model without one. A lid is modeled at half size inside the eyeball, so it
   is out of sight in every clip that does not key it, and the clip it sleeps in (`sleep`, the bats' `hang`, the Antlered
   One's `dormant`) scales it to 2, a little larger than the eye. It comes out of the eye only near the end of the blend into
-  sleep and is gone in the first moments of the blend out of it, so a blow opens the eyes at once. The panda and the dinosaurs
+  sleep and is gone in the first moments of the blend out of it, so a blow opens the eyes at once. The panda, the moose and the dinosaurs
   have lids of their own that also blink. Without any: the dragonfly (an insect), the thornling (it sleeps underground) and the
   garden statue (its lids are carved shut, and its lit eyes go out).
 - **Strikes.** Every attack lands through one shape: `Animal.TryTakeStrike` (the clip's `impact` event) and
