@@ -30,6 +30,8 @@ internal static class FluidEmitter
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
         int x, int y, int z, BlockType type, Vector3 basePos)
     {
+        if (IsClosedIn(padded, pIdx)) return;
+
         // Smooth light per (X, Z) corner, averaged over the same 2x2 cells CornerHeight reads.
         // That set is identical for every fluid cell meeting at the corner and the fill of a
         // blocked sample is order-independent, so neighbors agree at shared corners exactly as
@@ -167,6 +169,19 @@ internal static class FluidEmitter
                 if (FallsAt(padded, paddedState, pIdx, d)) span[^1].WaterSurface |= FallCode;
             }
         }
+    }
+
+    // Whether no face of the cell can show, as in most of a sea: fluid or, but above it, an opaque cube on every side. A
+    // fraying fluid shows through its own spray, so it is never sure
+    private static bool IsClosedIn(ushort[] padded, int pIdx)
+    {
+        if (BlockType.IsFrayingFluid(padded[pIdx])) return false;
+        for (var face = 0; face < 6; face++)
+        {
+            var neighbor = padded[pIdx + ChunkFaceTables.FaceNeighborDelta[face]];
+            if (!BlockType.HoldsFluid(neighbor) && (face == 4 || !BlockType.Occludes(neighbor))) return false;
+        }
+        return true;
     }
 
     private static readonly ushort FallCode = Vertex.EncodeWaterFlow(Vector2.Zero, falling: true);

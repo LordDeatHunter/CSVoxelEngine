@@ -34,6 +34,9 @@ internal readonly struct FaceLight
 
     public static FaceLight FromCorners(int face, int c0, int c1, int c2, int c3) => new(face, c0, c1, c2, c3);
 
+    /// <summary>Whether every point of the face has the same light.</summary>
+    public bool IsUniform => C0 == C1 && C0 == C2 && C0 == C3;
+
     /// <summary>Uniform light of one cell: every corner holds four samples of the same level, so
     /// <see cref="Sample(Vector3, out float, out float)"/> returns exactly <c>level / 15</c>. <paramref name="block"/> is the lamp
     /// level alone; <paramref name="slot"/> is its color slot.</summary>
@@ -58,7 +61,7 @@ internal readonly struct FaceLight
     public void Sample(Vector3 local, out float sun, out float block, out ushort tint)
     {
         // A uniform face is exact, with no float drift in the weights
-        if (C0 == C1 && C0 == C2 && C0 == C3)
+        if (IsUniform)
         {
             sun = (C0 & 63) / 60f;
             block = ((C0 >> 6) & 63) / 60f;

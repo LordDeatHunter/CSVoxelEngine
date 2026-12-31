@@ -369,21 +369,22 @@ internal static class ChunkMesher
         Vector2 uva, Vector2 uvb, Vector2 uvc, Vector2 uvd, ushort tile,
         byte shade, in FaceLight light, byte alpha = 255)
     {
-        light.Sample(a, out var sa, out var ba, out var ta);
-        light.Sample(b, out var sb, out var bb, out var tb);
-        light.Sample(c, out var sc, out var bc, out var tc);
-        light.Sample(d, out var sd, out var bd, out var td);
-        vertices.Add(new Vertex(basePos + a, shade, shade, shade, alpha, uva, tile, sa, ba, normal, tint: ta));
-        vertices.Add(new Vertex(basePos + b, shade, shade, shade, alpha, uvb, tile, sb, bb, normal, tint: tb));
-        vertices.Add(new Vertex(basePos + c, shade, shade, shade, alpha, uvc, tile, sc, bc, normal, tint: tc));
-        vertices.Add(new Vertex(basePos + d, shade, shade, shade, alpha, uvd, tile, sd, bd, normal, tint: td));
+        var quad = QuadIndices.AddQuad(vertices, indices, ref indexOffset);
+        light.Sample(a, out var sun, out var block, out var tint);
+        quad[0] = new Vertex(basePos + a, shade, shade, shade, alpha, uva, tile, sun, block, normal, tint: tint);
+        if (light.IsUniform)
+        {
+            quad[1] = quad[0] with { Position = basePos + b, Uv = uvb };
+            quad[2] = quad[0] with { Position = basePos + c, Uv = uvc };
+            quad[3] = quad[0] with { Position = basePos + d, Uv = uvd };
+            return;
+        }
 
-        indices.Add(indexOffset + 0);
-        indices.Add(indexOffset + 1);
-        indices.Add(indexOffset + 2);
-        indices.Add(indexOffset + 0);
-        indices.Add(indexOffset + 2);
-        indices.Add(indexOffset + 3);
-        indexOffset += 4;
+        light.Sample(b, out sun, out block, out tint);
+        quad[1] = new Vertex(basePos + b, shade, shade, shade, alpha, uvb, tile, sun, block, normal, tint: tint);
+        light.Sample(c, out sun, out block, out tint);
+        quad[2] = new Vertex(basePos + c, shade, shade, shade, alpha, uvc, tile, sun, block, normal, tint: tint);
+        light.Sample(d, out sun, out block, out tint);
+        quad[3] = new Vertex(basePos + d, shade, shade, shade, alpha, uvd, tile, sun, block, normal, tint: tint);
     }
 }
