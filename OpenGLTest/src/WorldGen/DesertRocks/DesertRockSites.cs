@@ -96,7 +96,9 @@ internal static class DesertRockSites
                 DesertRockKind.WaveRock => DesertRockForms.WaveRock(cx, cz, formHash),
                 _ => DesertRockForms.CaveRock(cx, cz, formHash),
             };
-            if (site is not null && Clear(site)) return site;
+            // A desert hollow swallows the rock that would stand in it, and no other spot is tried for one
+            if (site is not null && Clear(site))
+                return DesertHollows.DesertHollowSites.Meets(site.Box.MinX, site.Box.MinZ, site.Box.MaxX, site.Box.MaxZ) ? null : site;
         }
         return null;
     }

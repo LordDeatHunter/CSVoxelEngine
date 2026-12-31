@@ -38,4 +38,16 @@ internal enum BandCover : byte
     /// <summary>A giant leaning rock (<see cref="LeaningRocks.LeaningRockColumns"/>): plain rock with patches of cobble and no
     /// strata, the ground under its overhang keeping the column's own cover.</summary>
     Boulder,
+
+    /// <summary>A desert hollow's bedded rock (<see cref="DesertHollows.DesertHollowStrata"/>), its lowest surface bare.</summary>
+    HollowRock,
+
+    /// <summary><see cref="HollowRock"/> with red sand on its lowest surface.</summary>
+    HollowSand,
+
+    /// <summary><see cref="HollowRock"/> with rubble on its lowest surface.</summary>
+    HollowRubble,
+
+    /// <summary><see cref="HollowRock"/> with a slab fallen from the pale cap on its lowest surface.</summary>
+    HollowSlab,
 }

@@ -120,7 +120,9 @@ public static class SaltFlats
             var spot = SplitMix64.Mix(h + (ulong)attempt + 1);
             var x = (cellX << SaltFlatConfig.CellShift) + MaxReach + (int)(SplitMix64.Mix(spot + 1) % span);
             var z = (cellZ << SaltFlatConfig.CellShift) + MaxReach + (int)(SplitMix64.Mix(spot + 2) % span);
-            if (BuildAt(x, z, spot) is { } flat) return flat;
+            if (BuildAt(x, z, spot) is not { } flat) continue;
+            // A desert hollow swallows the flat that would lie in it, and no other spot is tried for one
+            return DesertHollows.DesertHollowSites.Meets(x - MaxReach, z - MaxReach, x + MaxReach, z + MaxReach) ? null : flat;
         }
         return null;
     }

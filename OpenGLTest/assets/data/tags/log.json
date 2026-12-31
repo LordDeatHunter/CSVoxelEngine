@@ -1,5 +1,5 @@
 {
   // Every whole log that splits into planks on a stump (wood.split), so a saw cuts it into planks too. The first is the one the
   // steps to an item name for "any log" (StepWays.RankOf).
-  "items": ["block/oak_log", "block/baobab_log", "block/coconut_log", "block/duskfig_log", "block/jungle_giant_log", "block/jungle_log", "block/mahogany_log", "block/mangrove_log", "block/palm_log", "block/rubber_log", "block/sky_oak_log", "block/violet_oak_log", "block/spruce_log", "block/swamp_oak_log", "block/stone_pine_log", "block/windcedar_log"]
+  "items": ["block/oak_log", "block/baobab_log", "block/coconut_log", "block/duskfig_log", "block/ironbark_log", "block/jungle_giant_log", "block/jungle_log", "block/mahogany_log", "block/mangrove_log", "block/palm_log", "block/rubber_log", "block/sky_oak_log", "block/violet_oak_log", "block/spruce_log", "block/swamp_oak_log", "block/stone_pine_log", "block/windcedar_log"]
 }

@@ -237,7 +237,8 @@ public static class MirePits
         var (minX, minZ, maxX, maxZ) = (x - reach, z - reach, x + reach, z + reach);
         if (desert && (DesertLandmarks.Crowd(x, z, reach) || OilPools.Meets(minX, minZ, maxX, maxZ)
                        || SaltFlats.Meets(minX, minZ, maxX, maxZ) || DesertSinkholes.IsNear(x, z)
-                       || DesertRockSites.Meets(minX, minZ, maxX, maxZ))) return true;
+                       || DesertRockSites.Meets(minX, minZ, maxX, maxZ)
+                       || DesertHollows.DesertHollowSites.Meets(minX, minZ, maxX, maxZ))) return true;
         return FeatureExclusion.IntersectsDisc(x, z, reach)
                || SurfaceStructureFootprints.Meets(minX, minZ, maxX, maxZ)
                || WaterfallSites.Meets(minX, minZ, maxX, maxZ) || SpireFalls.Meets(minX, minZ, maxX, maxZ)

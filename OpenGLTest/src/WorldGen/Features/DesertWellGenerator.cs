@@ -65,6 +65,8 @@ public static class DesertWellGenerator
         {
             if (!TryGetWell(cellX, cellZ, out var x, out var z)) continue;
             if (TerrainGenerator.BiomeAt(x, z) != Biome.Desert) continue;
+            // Asked here and not of the roll, which a hollow's own verdict may read
+            if (DesertHollows.DesertHollowSites.Meets(x - FootprintRadius, z - FootprintRadius, x + FootprintRadius, z + FootprintRadius)) continue;
             var ground = HeightAt(x, z);
             if (TerrainGenerator.IsWaterColumn(x, z, ground)) continue;
             if (!SurfaceClearance.Allows(ground, 1)) continue;

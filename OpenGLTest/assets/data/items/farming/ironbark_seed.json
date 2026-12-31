@@ -1,0 +1,7 @@
+{
+  // An ironbark leaf's drop (loot/ironbark_leaves.json). Placeholder sprite (USER_TODO.md).
+  "name": "Ironbark Seed",
+  "description": "Right-click sand or red sand to plant an ironbark.",
+  "texture": "assets/textures/items/farming/ironbark_seed.png",
+  "use": { "action": "plant_tree", "tree": "ironbark" }
+}

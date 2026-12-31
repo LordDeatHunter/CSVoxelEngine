@@ -21,6 +21,7 @@ public static class GrowthLogicRegistry
         ["tiered"] = new TieredGrowthLogic(),
         ["gnarled"] = new GnarledGrowthLogic(),
         ["palm"] = new PalmGrowthLogic("palm", PalmLean.Upright),
+        ["spindle"] = new SpindleGrowthLogic(),
         ["bowed_palm"] = new PalmGrowthLogic("bowed_palm", PalmLean.Bowed),
     };
 

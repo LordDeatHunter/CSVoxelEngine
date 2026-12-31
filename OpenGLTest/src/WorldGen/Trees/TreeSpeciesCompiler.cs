@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Definitions;
+using VoxelEngine.WorldGen.DesertHollows;
 using VoxelEngine.WorldGen.Trees.Features;
 using VoxelEngine.WorldGen.Trees.Logics;
 using VoxelEngine.WorldGen.Trees.Shape;
@@ -372,12 +373,21 @@ internal static class TreeSpeciesCompiler
             DesertLife = desertLife,
             BeachGroves = beachGroves,
             RiverCountry = w.RiverCountry ?? false,
+            Hollow = Hollow(path, w.Hollow),
             SpawnClear = w.SpawnClear ?? true,
             FallenLogId = fallenLogId,
             GroundIds = groundIds,
             WadeDepth = wadeDepth,
         };
     }
+
+    private static HollowGround Hollow(string path, string? name) => name switch
+    {
+        null => HollowGround.None,
+        "cleft" => HollowGround.Cleft,
+        "basin" => HollowGround.Basin,
+        _ => throw Fail(path, $"worldgen.hollow '{name}' is not cleft or basin."),
+    };
 
     // growth.tiers: required by the tiered logic, refused by every other
     private static TreeTiers? Tiers(string path, TreeSpeciesDefinition.TiersDefinition? t, IGrowthLogic logic)

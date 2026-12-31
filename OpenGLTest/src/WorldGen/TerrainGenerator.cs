@@ -11,6 +11,7 @@ using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Arches;
+using VoxelEngine.WorldGen.DesertHollows;
 using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Frost;
 using VoxelEngine.WorldGen.Funky;
@@ -1131,6 +1132,8 @@ public static class TerrainGenerator
         // Last, the desert sinkholes drop the columns they open to the sky, so the sun lights their shafts; their
         // verdicts measure the probe columns (waterfalls false), which skip this step and so cannot recurse
         if (waterfalls) DesertSinkholes.LowerColumns(chunkX, chunkZ, heights);
+        // And the desert hollows, basins and clefts of bare rock in the red desert, clear of all of those
+        if (waterfalls) funky = DesertHollowColumns.Apply(chunkX, chunkZ, heights, entrance, funky);
         // And the mountain passages, whose verdicts measure the land and never a computed column
         PassageCells? passages = null;
         if (waterfalls) funky = PassageColumns.Apply(chunkX, chunkZ, heights, entrance, funky, out passages);

@@ -4,6 +4,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.DesertHollows;
 using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Karst;
 using VoxelEngine.WorldGen.LeaningRocks;
@@ -75,9 +76,16 @@ internal static class GroundPoints
 
     /// <summary>Whether solid ground covers row <paramref name="y"/> of world column (<paramref name="x"/>,
     /// <paramref name="z"/>): <see cref="IsAtLeast"/>, but the rock over a mountain passage that runs by covers nothing under
-    /// it (<see cref="MountainPassages.CoverTop"/>). What every underground site and tunnel asks.</summary>
-    internal static bool Covers(int x, int z, int y) =>
-        IsAtLeast(x, z, y) && (y <= MountainPassages.LowestGroundY || y <= MountainPassages.CoverTop(x, z, y));
+    /// it, nor does a desert hollow's (<see cref="CoverTop"/>). What every underground site and tunnel asks.</summary>
+    internal static bool Covers(int x, int z, int y) => IsAtLeast(x, z, y) && y <= CoverTop(x, z, y);
+
+    /// <summary>The row an underground site near column (<paramref name="x"/>, <paramref name="z"/>) must keep its cover
+    /// under: <paramref name="ground"/>, or the lower floor of a mountain passage or desert hollow near by.</summary>
+    internal static int CoverTop(int x, int z, int ground)
+    {
+        if (ground > MountainPassages.LowestGroundY) ground = MountainPassages.CoverTop(x, z, ground);
+        return DesertHollowSites.CoverTop(x, z, ground);
+    }
 
     // Whether one of the cuts ComputeLowest leaves out could take column (x, z) under row y. A waterfall's slot is cut a
     // little under its water, which stands at the sea level or over it, and no anomaly digs under its lowest sinkhole floor
@@ -85,7 +93,7 @@ internal static class GroundPoints
         (y > WorldGenerationConfig.SeaLevel - BigWaterConfig.WaterfallSlotDepth
          && (WaterfallSites.TryGetAt(x, z, out _) || SpireFalls.TryGetAt(x, z, out _)))
         || (y > AnomalyConfig.SinkholeMinFloorY && AnomalySites.Meets(x, z, x, z)) || DesertSinkholes.MayLower(x, z)
-        || (y > MountainPassages.LowestGroundY && MountainPassages.Meets(x, z, x, z));
+        || (y > MountainPassages.LowestGroundY && MountainPassages.Meets(x, z, x, z)) || DesertHollowSites.Meets(x, z, x, z);
 
     /// <summary>The generated ground height of world column (<paramref name="x"/>, <paramref name="z"/>).</summary>
     internal static int HeightAt(int x, int z) =>
@@ -113,7 +121,7 @@ internal static class GroundPoints
         SpireSites.Meets(x, z, x, z) || MegaArchSites.Meets(x, z, x, z) || MonolithSites.Meets(x, z, x, z)
         || ScorchForms.Meets(x, z, x, z) || AnomalySites.Meets(x, z, x, z) || DesertRockSites.Meets(x, z, x, z)
         || LeaningRockSites.Meets(x, z, x, z) || CliffProwSites.Meets(x, z, x, z) || KarstIsletAt(x, z)
-        || DesertSinkholes.MayLower(x, z) || MountainPassages.Meets(x, z, x, z);
+        || DesertSinkholes.MayLower(x, z) || MountainPassages.Meets(x, z, x, z) || DesertHollowSites.Meets(x, z, x, z);
 
     private static bool KarstIsletAt(int x, int z)
     {

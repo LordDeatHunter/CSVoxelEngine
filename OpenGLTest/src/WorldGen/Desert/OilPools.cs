@@ -119,6 +119,8 @@ public static class OilPools
         return BowlPool.TryBuild(x, z, SplitMix64.Mix(h + 3), Shape, Refused);
     }
 
-    // A footprint near the spawn, the big features or another desert landmark is refused whatever its size
-    private static bool Refused(BowlPool site) => DesertLandmarks.Crowd(site.X, site.Z, site.Reach);
+    // A footprint near the spawn, the big features or another desert landmark is refused whatever its size, as is one a desert
+    // hollow swallows
+    private static bool Refused(BowlPool site) => DesertLandmarks.Crowd(site.X, site.Z, site.Reach)
+        || DesertHollows.DesertHollowSites.Meets(site.X - site.Reach, site.Z - site.Reach, site.X + site.Reach, site.Z + site.Reach);
 }

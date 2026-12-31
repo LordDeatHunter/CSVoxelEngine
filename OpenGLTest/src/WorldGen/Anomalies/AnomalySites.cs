@@ -104,7 +104,9 @@ internal static class AnomalySites
                 if (Land(cx, cz) != land) continue;
             }
             var site = Form(k, cx, cz, formHash, land.Coast, land.Bare);
-            if (site is not null && Clear(site)) return site;
+            // A desert hollow swallows the anomaly that would stand in it, and no other spot is tried for one
+            if (site is not null && Clear(site))
+                return DesertHollows.DesertHollowSites.Meets(site.Box.MinX, site.Box.MinZ, site.Box.MaxX, site.Box.MaxZ) ? null : site;
         }
         return null;
     }

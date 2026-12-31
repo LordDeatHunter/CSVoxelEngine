@@ -1,0 +1,333 @@
+using System;
+using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Funky;
+
+namespace VoxelEngine.WorldGen.DesertHollows;
+
+/// <summary>
+/// One desert hollow: the shape of its rock, column by column (<see cref="TryColumn"/>). Every column is a band of 128 rows
+/// (<see cref="FunkyColumns"/>) from <see cref="BandBase"/>, with the plain's level (<see cref="Datum"/>) at row
+/// <see cref="DesertHollowConfig.DatumRow"/>, so the beds lie at the same height in every wall, fin, tower and cleft of it. The
+/// walls all share one profile: a pale cap bed that hangs over a softer neck, then beds that stand out and back, broken by
+/// upright joints; the clefts are cut last, their middle leaning and their walls bulging with the height.
+/// A pure value of the seed and the site.
+/// </summary>
+internal sealed class DesertHollow
+{
+    private const int DatumRow = DesertHollowConfig.DatumRow;
+    // Farther than this from a rock's face a column is all rock or all air
+    private const float FaceReach = 6f;
+    // The farthest a hanging run of rock lies from rock that stands on the ground, in columns
+    private const int CarrySteps = 4;
+    // This far outside the rim the plain's own plants grow again
+    private const float PlainFrom = 7f;
+
+    private static readonly int[] SideX = [1, -1, 0, 0];
+    private static readonly int[] SideZ = [0, 0, 1, -1];
+
+    private readonly HollowPlan _plan;
+    private readonly HollowPath _way;
+    private readonly HollowPath[] _clefts, _gullies;
+    private readonly HollowSpot[] _pillars, _slabs, _rooms;
+    private readonly float _depth;
+
+    internal DesertHollow(int x, int z, float radius, int datum, ulong hash)
+    {
+        (X, Z, Datum) = (x, z, datum);
+        _depth = MathUtils.Lerp(DesertHollowConfig.MinDepth, DesertHollowConfig.MaxDepth, SplitMix64.Unit(hash, 40));
+        _plan = new HollowPlan(hash, radius, _depth);
+        (_way, _clefts, _gullies) = (_plan.Way, _plan.Clefts, _plan.Gullies);
+        (_pillars, _slabs, _rooms) = (_plan.Pillars, _plan.Slabs, _plan.Rooms);
+        Reach = ReachOf(radius);
+    }
+
+    /// <summary>The middle, and the level of the plain round it.</summary>
+    internal int X { get; }
+    internal int Z { get; }
+    internal int Datum { get; }
+
+    /// <summary>The farthest a changed column lies from the middle.</summary>
+    internal int Reach { get; }
+
+    /// <summary>The lowest row of every column's band: no cave, ore or room lies between it and the ground.</summary>
+    internal int BandBase => Datum - DatumRow;
+
+    /// <summary>The depth of the basin's floor and of the clefts' under the datum.</summary>
+    internal float Depth => _depth;
+    internal float CleftFloor => _clefts[0].Points[^1].Depth;
+
+    /// <summary>Whether ground at world y <paramref name="height"/> is the floor of a cleft.</summary>
+    internal bool IsCleftFloor(int height) => height <= Datum - CleftFloor + 2f;
+
+    internal ReadOnlySpan<HollowSpot> Rooms => _rooms;
+
+    internal static int ReachOf(float radius) =>
+        (int)(radius * (1f + DesertHollowConfig.Lobing) + DesertHollowConfig.ApronBlocks) + 2;
+
+    internal bool Meets(int minX, int minZ, int maxX, int maxZ) =>
+        minX <= X + Reach && maxX >= X - Reach && minZ <= Z + Reach && maxZ >= Z - Reach;
+
+    /// <summary>Blocks from (x, z) out to the scalloped rim, negative on the plain. The alcoves are round and the headlands
+    /// between them sharp, and they only ever bite inward from the lobed circle.</summary>
+    internal float InsideRim(int x, int z)
+    {
+        var inside = _plan.InsideRim(x - X, z - Z);
+        if (inside < -DesertHollowConfig.ApronBlocks || inside > 2f * DesertHollowConfig.ScallopBlocks) return inside;
+        return inside
+               - DesertHollowConfig.ScallopBlocks * Headland(x, z, DesertHollowConfig.ScallopSpacing)
+               - DesertHollowConfig.NotchBlocks * Headland(x, z, DesertHollowConfig.NotchSpacing);
+    }
+
+    private static float Headland(int x, int z, float spacing) =>
+        0.55f - MathF.Min(0.55f, MathF.Abs(2f * ValueLattice.Sample(x, 0f, z, spacing, DesertHollowConfig.ScallopSalt) - 1f));
+
+    /// <summary>What may grow at (x, z): <see cref="HollowGround.Cleft"/> on the floor of a cleft's room,
+    /// <see cref="HollowGround.Basin"/> on the open basin, <see cref="HollowGround.Bare"/> on and close round everything else
+    /// of the hollow and <see cref="HollowGround.None"/> out on the plain.</summary>
+    internal HollowGround GroundAt(int x, int z)
+    {
+        var inside = InsideRim(x, z);
+        if (inside < -PlainFrom) return HollowGround.None;
+        var (dx, dz) = ((float)(x - X), (float)(z - Z));
+        foreach (var room in _rooms)
+            if (room.DistanceTo(dx, dz) < -0.6f) return HollowGround.Cleft;
+        if (inside < FaceReach || _way.TryNearest(dx, dz, 5f, out _)) return HollowGround.Bare;
+        foreach (var cleft in _clefts)
+            if (cleft.TryNearest(dx, dz, DesertHollowConfig.CleftReach, out _)) return HollowGround.Bare;
+        foreach (var pillar in _pillars)
+            if (pillar.DistanceTo(dx, dz) < 3f) return HollowGround.Bare;
+        return HollowGround.Basin;
+    }
+
+    /// <summary>The rock of column (x, z), whose untouched ground stands at <paramref name="land"/>: its band's rows from
+    /// <see cref="BandBase"/> and what its lowest surface wears; false off the hollow.</summary>
+    internal bool TryColumn(int x, int z, int land, out UInt128 rock, out BandCover cover)
+    {
+        if (!TryShape(x, z, land, out rock, out cover)) return false;
+        DropLooseSlabs(x, z, ref rock);
+        return true;
+    }
+
+    // A run of rock hanging out of the column, a piece of the cap as a rule, stays only where rock that stands on the ground is
+    // a few columns off. One reach for every run: whatever carries a run is nearer to that rock, so it stays too
+    private void DropLooseSlabs(int x, int z, ref UInt128 rock)
+    {
+        var rows = rock;
+        // The run that stands on the ground first, then every run over it
+        rows &= ~Ones(GroundTop(rows) + 1);
+        while (rows != UInt128.Zero)
+        {
+            var from = (int)UInt128.TrailingZeroCount(rows);
+            var count = (int)UInt128.TrailingZeroCount(~(rows >> from));
+            var slab = Ones(count) << from;
+            rows &= ~slab;
+            if (!IsCarried(x, z, slab, CarrySteps)) rock &= ~slab;
+        }
+    }
+
+    // Whether a neighbor of (x, z) holds any of the slab's rows in rock that stands on the ground, or is carried itself by one
+    // fewer steps
+    private bool IsCarried(int x, int z, UInt128 slab, int steps)
+    {
+        Span<UInt128> onward = stackalloc UInt128[4];
+        for (var side = 0; side < 4; side++)
+        {
+            var (nx, nz) = (x + SideX[side], z + SideZ[side]);
+            if (!TryShape(nx, nz, Datum, out var rock, out _)) continue;
+            var shared = rock & slab;
+            if (shared == UInt128.Zero) continue;
+            if ((shared & Ones(GroundTop(rock) + 1)) != UInt128.Zero) return true;
+            onward[side] = shared;
+        }
+        if (steps <= 1) return false;
+        for (var side = 0; side < 4; side++)
+            if (onward[side] != UInt128.Zero && IsCarried(x + SideX[side], z + SideZ[side], onward[side], steps - 1)) return true;
+        return false;
+    }
+
+    private bool TryShape(int x, int z, int land, out UInt128 rock, out BandCover cover)
+    {
+        (rock, cover) = (UInt128.Zero, BandCover.HollowRock);
+        var inside = InsideRim(x, z);
+        if (inside < -DesertHollowConfig.ApronBlocks) return false;
+        var (dx, dz) = ((float)(x - X), (float)(z - Z));
+        var joint = HollowJoint.At(x, z);
+
+        // The rim's rock: the plain, evened out toward the hollow, then the wall
+        var sand = ValueLattice.Sample(x, 0f, z, 11f, DesertHollowConfig.SandSalt);
+        var plain = PlainRow(land, inside, sand);
+        var air = inside;
+        if (inside < -FaceReach)
+        {
+            rock = Ones(plain + 1);
+            if (-inside > 5f + 9f * sand) cover = BandCover.HollowSand;
+        }
+        else if (inside < FaceReach) rock = Wall(inside, 0, joint, 1f);
+
+        // The bench, a lower ledge in places
+        var feet = 2f * ValueLattice.Sample(x, 0f, z, 37f, DesertHollowConfig.FeetSalt) - 1f;
+        var bench = MathF.Min(DesertHollowConfig.MaxBench, (feet - 0.12f) * 42f);
+        if (bench > 2f && inside - bench < FaceReach)
+        {
+            var row = DesertHollowConfig.BenchDepth - MathF.Max(0f, 3f - 0.7f * MathF.Max(0f, inside - 1f));
+            rock |= Wall(inside - bench, (int)row, joint, 1f);
+            air = MathF.Min(air, inside - bench);
+        }
+        var talus = MathUtils.Lerp(DesertHollowConfig.MinTalus, DesertHollowConfig.MaxTalus, 0.5f - 0.9f * feet)
+                    - DesertHollowConfig.TalusSlope * MathF.Max(0f, air - 1f);
+
+        foreach (var pillar in _pillars)
+        {
+            var off = pillar.DistanceTo(dx, dz);
+            // On the plain a fin's root is the plain itself
+            if (off > FaceReach + 2f || inside < -FaceReach) continue;
+            rock |= Wall(off, (int)pillar.Rows, joint, 0.45f);
+            talus = MathF.Max(talus, DesertHollowConfig.PillarTalus - DesertHollowConfig.TalusSlope * MathF.Max(0f, off - 0.5f));
+            air = MathF.Min(air, off);
+        }
+        if (inside < -FaceReach)
+        {
+            CutWay(dx, dz, plain, plain, ref rock, ref cover);
+            return true;
+        }
+
+        var ground = Ground(dx, dz, inside, air, talus, sand, joint, out var kind);
+        rock |= Ones(ground + 1);
+        // Sand and rubble lie on the floor, never on the rock that stands on it
+        cover = GroundTop(rock) > ground ? BandCover.HollowRock : kind;
+        CutWay(dx, dz, plain, ground, ref rock, ref cover);
+        foreach (var cleft in _clefts) CutCleft(cleft, x, z, ground, ref rock, ref cover);
+        return true;
+    }
+
+    // The plain's row: the untouched land far out, level near the rim, a drift of sand on it here and there
+    private int PlainRow(int land, float inside, float sand)
+    {
+        var share = MathUtils.SmoothStep(DesertHollowConfig.LevelBlocks, DesertHollowConfig.ApronBlocks, -inside);
+        var drift = sand > 0.62f && inside < -FaceReach ? 1f : 0f;
+        return DatumRow + (int)MathF.Round(MathUtils.Lerp(drift, land - Datum, share));
+    }
+
+    // The rows of a rock whose face lies off blocks away (negative inside), its top drop rows under the datum
+    private static UInt128 Wall(float off, int drop, in HollowJoint joint, float roughness)
+    {
+        if (off > FaceReach) return UInt128.Zero;
+        off += (SplitMix64.Unit(joint.Block, 2) - 0.5f) * DesertHollowConfig.BlockRelief * roughness;
+        if (joint.IsGap) off += DesertHollowConfig.JointCut * roughness;
+        var capped = drop < DesertHollowConfig.CapRows + DesertHollowConfig.NeckRows;
+        var overhang = SplitMix64.Unit(joint.Block, 3) < DesertHollowConfig.LostCapShare ? -1.5f
+            : MathUtils.Lerp(DesertHollowConfig.MinCapOverhang, DesertHollowConfig.MaxCapOverhang, SplitMix64.Unit(joint.Block, 4));
+        var rows = UInt128.Zero;
+        for (var under = 0; under <= DatumRow - drop; under++)
+        {
+            float face;
+            if (capped && under < DesertHollowConfig.CapRows)
+                // The slabs' upper edges are worn round, and a joint parts them on top
+                face = under > 0 ? overhang : joint.IsGap ? -5f : overhang - 1.1f;
+            else if (capped && under < DesertHollowConfig.CapRows + DesertHollowConfig.NeckRows) face = -DesertHollowConfig.NeckCut;
+            else
+            {
+                face = BedFace(drop + under) + DesertHollowConfig.Batter * under - DesertHollowConfig.NeckCut;
+                if (under == 0) face -= 1f;
+            }
+            if (off < face) rows |= UInt128.One << (DatumRow - drop - under);
+        }
+        return rows;
+    }
+
+    // How far the bed at a depth under the datum stands out: the same all round the hollow
+    private static float BedFace(int depth) => DesertHollowConfig.BedRelief
+        * SplitMix64.Unit(SplitMix64.Hash(depth * 2 / 5, 0, DesertHollowConfig.BedSalt), 0);
+
+    // The basin's floor: rubble at the feet of the rocks, gullies between them, slabs fallen off the caps
+    private int Ground(float dx, float dz, float inside, float air, float talus, float sand, in HollowJoint joint,
+        out BandCover kind)
+    {
+        var floor = -_depth + DesertHollowConfig.FloorDish * (1f - MathUtils.SmoothStep(0f, 34f, inside))
+                    + 1.6f * (sand - 0.5f);
+        kind = talus > 0.6f ? BandCover.HollowRubble : sand > 0.52f ? BandCover.HollowSand : BandCover.HollowRock;
+        floor += MathF.Max(0f, talus);
+        if (air > 2f)
+            foreach (var gully in _gullies)
+            {
+                if (!gully.TryNearest(dx, dz, 4f, out var at)) continue;
+                var cut = 2.4f - 0.75f * MathF.Abs(at.Side);
+                // It runs out before the cleft's ramp, which starts at the floor
+                cut *= MathUtils.SmoothStep(0f, 12f, gully.Length - at.Along) * MathUtils.SmoothStep(0f, 8f, at.Along);
+                if (cut <= 0f) continue;
+                floor -= cut;
+                if (cut > 1.2f) kind = BandCover.HollowSand;
+            }
+        foreach (var slab in _slabs)
+            if (slab.DistanceTo(dx, dz) < 0.35f * (SplitMix64.Unit(joint.Block, 5) - 0.5f))
+            {
+                floor += slab.Rows;
+                kind = BandCover.HollowSlab;
+                break;
+            }
+        return DatumRow + (int)MathF.Round(floor);
+    }
+
+    // The way out: a notch through the rim and a fan of rubble under it, one step at a time from the plain to the basin
+    private void CutWay(float dx, float dz, int plain, int ground, ref UInt128 rock, ref BandCover cover)
+    {
+        if (!_way.TryNearest(dx, dz, 26f, out var at)) return;
+        var side = MathF.Max(0f, MathF.Abs(at.Side) - at.Half);
+        // Both ends run out level with what they lead to
+        var row = MathUtils.Lerp(plain, DatumRow - at.Depth, MathUtils.SmoothStep(0f, 9f, at.Along));
+        if (at.Along > 6f)
+            row = MathUtils.Lerp(ground, row, MathUtils.SmoothStep(0f, 9f, _way.Length - at.Along));
+        var fan = (int)MathF.Round(row - 0.85f * side);
+        if (fan > ground)
+        {
+            rock |= Ones(fan + 1);
+            cover = BandCover.HollowRubble;
+        }
+        var open = (int)MathF.Round(row + 2.4f * side);
+        if (open >= DatumRow + 27 || side > 12f) return;
+        if (FunkyColumns.TopOf(0, rock) <= open) return;
+        rock &= Ones(open + 1);
+        cover = side <= 0f ? BandCover.HollowRubble : BandCover.HollowRock;
+    }
+
+    private void CutCleft(HollowPath cleft, int x, int z, int ground, ref UInt128 rock, ref BandCover cover)
+    {
+        if (!cleft.TryNearest(x - X, z - Z, DesertHollowConfig.CleftReach, out var at) || at.Half <= 0.4f) return;
+        var floor = Math.Min(ground, DatumRow - (int)MathF.Round(at.Depth));
+        var height = ground - floor;
+        if (height <= 0) return;
+        // A shallow stretch of the ramp is a plain gully: nothing leans or bulges over it
+        var deep = MathUtils.SmoothStep(8f, 26f, height);
+        var steady = 1f - 0.6f * MathUtils.SmoothStep(DesertHollowConfig.SlitTopHalf, DesertHollowConfig.RoomTopHalf, at.TopHalf);
+        for (var up = 1; up <= height; up++)
+        {
+            var y = Datum - DatumRow + floor + up;
+            var share = up / (float)height;
+            var half = share < 0.3f ? at.Half * (1f + 0.5f * share)
+                : MathUtils.Lerp(1.15f * at.Half, at.TopHalf, MathUtils.SmoothStep(0.3f, 0.82f, share));
+            half += 0.9f * MathUtils.SmoothStep(0.86f, 1f, share);
+            // The lowest rows keep the floor's width, so there is always room to walk
+            var free = deep * MathUtils.SmoothStep(2f, 8f, up);
+            var side = at.Side;
+            if (free > 0f)
+            {
+                var flute = 2f * ValueLattice.Sample(x, y * (DesertHollowConfig.FluteSpacing / DesertHollowConfig.FluteRows), z,
+                    DesertHollowConfig.FluteSpacing, DesertHollowConfig.FluteSalt) - 1f;
+                var lean = 2f * ValueLattice.Sample(x, y * (DesertHollowConfig.LeanSpacing / DesertHollowConfig.LeanRows), z,
+                    DesertHollowConfig.LeanSpacing, DesertHollowConfig.LeanSalt) - 1f;
+                half += free * DesertHollowConfig.FluteBlocks * flute * (0.4f + 0.6f * steady);
+                side -= free * DesertHollowConfig.LeanBlocks * lean * steady;
+            }
+            if (MathF.Abs(side) < half) rock &= ~(UInt128.One << (floor + up));
+        }
+        var top = GroundTop(rock);
+        if (top <= floor) cover = BandCover.HollowSand;
+        // A ledge of the wall is bare
+        else if (top < ground) cover = BandCover.HollowRock;
+    }
+
+    // The top row of the rock that stands on the ground, under anything that hangs over it
+    private static int GroundTop(UInt128 rock) => (int)UInt128.TrailingZeroCount(~rock) - 1;
+
+    private static UInt128 Ones(int rows) => rows >= 128 ? UInt128.MaxValue : (UInt128.One << rows) - UInt128.One;
+}

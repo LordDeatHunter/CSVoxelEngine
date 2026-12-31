@@ -119,6 +119,7 @@ internal static class BigBoulders
             || RangeSites.IsRangeNear(x, z, reach)
             || CenoteGenerator.IsNear(x, z)
             || DesertSinkholes.IsNear(x, z)
+            || DesertHollows.DesertHollowSites.Meets(x - reach, z - reach, x + reach, z + reach)
             || SaltFlats.Meets(x - reach, z - reach, x + reach, z + reach)
             || JungleShafts.IntersectsDisc(x, z, reach))
             return BoulderSite.None;

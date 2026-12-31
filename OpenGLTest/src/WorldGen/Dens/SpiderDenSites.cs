@@ -159,7 +159,7 @@ public static class SpiderDenSites
         var radiusUp = radiusX * SpiderDenConfig.HeightShare;
         var below = (int)MathF.Round(radiusUp * SpiderDenConfig.FloorShare);
 
-        var top = Passages.MountainPassages.CoverTop(x, z, GroundPoints.HeightAt(x, z)) - SpiderDenConfig.Cover - (int)MathF.Ceiling(radiusUp);
+        var top = GroundPoints.CoverTop(x, z, GroundPoints.HeightAt(x, z)) - SpiderDenConfig.Cover - (int)MathF.Ceiling(radiusUp);
         var bottom = WorldGenerationConfig.BarrierTopY + SpiderDenConfig.BarrierMargin + below;
         if (top < bottom) return null;
         var reachX = (int)MathF.Ceiling(Math.Max(radiusX, radiusZ));

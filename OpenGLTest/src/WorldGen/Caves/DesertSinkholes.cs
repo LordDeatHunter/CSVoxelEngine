@@ -361,7 +361,8 @@ internal static class DesertSinkholes
         var z = (cellZ << Shift) + Reach + (int)(SplitMix64.Mix(hash + 2) % span);
         if (TerrainGenerator.BiomeAt(x, z) != Biome.Desert) return null;
         if (FeatureExclusion.IntersectsDisc(x, z, Reach)
-            || SaltFlats.Meets(x - Reach, z - Reach, x + Reach, z + Reach)) return null;
+            || SaltFlats.Meets(x - Reach, z - Reach, x + Reach, z + Reach)
+            || DesertHollows.DesertHollowSites.Meets(x - Reach, z - Reach, x + Reach, z + Reach)) return null;
         var probe = new WaterfallProbe();
         var ground = probe.Height(x, z);
         if (!probe.IsDry(x, z)) return null;

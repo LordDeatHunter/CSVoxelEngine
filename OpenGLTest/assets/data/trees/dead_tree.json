@@ -22,6 +22,8 @@
   "features": [ { "type": "roots", "depth": 2 } ],
   "worldgen": {
     "biomes": ["desert", "frozen", "steppe"],
+    // Dynamic: a few stand on the bare floor of a desert hollow (WorldGen/DesertHollows)
+    "hollow": "basin",
     "density": 0.004,
     "spacing": 4,
     "maxSlope": 3,
