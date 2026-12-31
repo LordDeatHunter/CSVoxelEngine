@@ -40,6 +40,7 @@ using VoxelEngine.WorldGen.Monoliths;
 using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Water;
+using VoxelEngine.WorldGen.Water.Grand;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Structures.Citadels;
@@ -263,6 +264,7 @@ public static class WorldSeed
         CaveLavaLakes.ResetCache();
         GreatLakes.ResetCaches();
         WindingLakes.ResetCaches();
+        GrandLakes.ResetCaches();
         WaterBodies.ResetCaches();
         WaterfallSites.ResetCaches();
         SpireSites.ResetCache();

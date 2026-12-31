@@ -31,6 +31,8 @@ internal static class TerrainNoise
     private const int BigRiverMaskSeedOffset = 311;
     // The irregular rivers and winding lakes (Water/RiverShape, Water/WindingLakes) take 571-578
     private const int RiverShapeSeedOffset = 571;
+    // The grand lakes and the shore forms (Water/Grand, Water/Shores) take 871-876
+    private const int GrandLakeSeedOffset = 871;
     private const int CoastWarpSeedOffset = 240;
     internal static FastNoiseLite ForestSwellNoise;
     internal static FastNoiseLite HillNoise;
@@ -72,6 +74,15 @@ internal static class TerrainNoise
     internal static FastNoiseLite WindingLakeWidthNoise;
     internal static FastNoiseLite WindingLakeBayNoise;
     internal static FastNoiseLite WindingLakeIsletNoise;
+    /// <summary>The ragged edge of every shore form and grand lake (<see cref="Water.Shores.ShoreForms"/>).</summary>
+    internal static FastNoiseLite ShoreRaggedNoise;
+    /// <summary>A grand lake's width along its line, its shore meadows, the stretches and ridges of its valley's sides and
+    /// its beaches (<see cref="Water.Grand.GrandLakes"/>).</summary>
+    internal static FastNoiseLite GrandLakeWidthNoise;
+    internal static FastNoiseLite GrandLakeMeadowNoise;
+    internal static FastNoiseLite GrandLakeWallNoise;
+    internal static FastNoiseLite GrandLakeRidgeNoise;
+    internal static FastNoiseLite GrandLakeBeachNoise;
     internal static FastNoiseLite MountainMask;
     internal static FastNoiseLite MountainNoise;
     internal static FastNoiseLite MountainWarp;
@@ -211,6 +222,12 @@ internal static class TerrainNoise
         WindingLakeWidthNoise = MakeNoise(RiverShapeSeedOffset + 5, BigWaterConfig.WindingLakeWidthFrequency);
         WindingLakeBayNoise = MakeNoise(RiverShapeSeedOffset + 6, BigWaterConfig.WindingLakeBayFrequency, octaves: 2);
         WindingLakeIsletNoise = MakeNoise(RiverShapeSeedOffset + 7, BigWaterConfig.WindingLakeIsletFrequency);
+        ShoreRaggedNoise = MakeNoise(GrandLakeSeedOffset, GrandLakeConfig.RaggedFrequency, octaves: 2);
+        GrandLakeWidthNoise = MakeNoise(GrandLakeSeedOffset + 1, GrandLakeConfig.WidthFrequency);
+        GrandLakeMeadowNoise = MakeNoise(GrandLakeSeedOffset + 2, GrandLakeConfig.MeadowFrequency);
+        GrandLakeWallNoise = MakeNoise(GrandLakeSeedOffset + 3, GrandLakeConfig.WallMaskFrequency);
+        GrandLakeRidgeNoise = MakeNoise(GrandLakeSeedOffset + 4, GrandLakeConfig.WallRidgeFrequency, octaves: 3);
+        GrandLakeBeachNoise = MakeNoise(GrandLakeSeedOffset + 5, GrandLakeConfig.BeachFrequency);
 
         MountainMask = MakeNoise(84, WorldGenerationConfig.MountainMaskFrequency, octaves: 2);
         MountainNoise = MakeNoise(85, WorldGenerationConfig.MountainFrequency, octaves: 3);

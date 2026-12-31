@@ -28,6 +28,7 @@ using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Karst;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Water;
+using VoxelEngine.WorldGen.Water.Grand;
 using VoxelEngine.WorldGen.Wetlands;
 
 namespace VoxelEngine.WorldGen;
@@ -584,8 +585,14 @@ public static class TerrainGenerator
         if (oceanWeight > 0f && WorldSeed.Profile == WorldGenProfile.Dynamic)
             heightF = ArchipelagoShelf.Lift(worldX, worldZ, heightF);
 
-        // A winding lake (WindingLakes) presses its gorge in last; the relief site profiles never see it
-        if (lonePeaks && knolls) heightF = WindingLakes.Carve(worldX, worldZ, heightF);
+        // A grand lake (GrandLakes) and its valley, then a winding lake's gorge (WindingLakes), are pressed in last; the
+        // relief site profiles never see them. The valley-free profile leaves the grand lake's mountainsides out
+        if (lonePeaks && knolls)
+        {
+            heightF = GrandLakes.Shape(worldX, worldZ, heightF, valley, new GrandLakeClimate(
+                MathF.Max(oceanWeight, preOceanWeight), desertWeight, wetland, MathF.Max(craggy.Fade, wildColumn.Fade)));
+            heightF = WindingLakes.Carve(worldX, worldZ, heightF);
+        }
 
         return WorldSeed.Profile == WorldGenProfile.Dynamic
             ? MathF.Min(heightF, craggy.Ceiling) : heightF;
@@ -955,6 +962,8 @@ public static class TerrainGenerator
                 var soil = Math.Clamp((int)MathF.Round(dirt), 1, 8);
                 // A lifted block's rim keeps a thin lip of soil so its wall shows rock (Uplands)
                 soil = LiftedLand.WallSoil(worldX, worldZ, soil);
+                // And a grand lake's headlands show theirs where they drop into the water
+                soil = GrandLakes.WallSoil(worldX, worldZ, soil);
                 // A foot shelf's boulder wall is bare rock
                 var shelf = FootShelves.Sample(worldX, worldZ);
                 var onShelf = shelf.Exists && heights[i] == (int)MathF.Floor(shelf.Height);
