@@ -15,12 +15,20 @@ public static class Lightning
     // Slots are a flash long, so at most one strike's flash is alive at a time
     private const double SlotSeconds = WeatherConfig.LightningFlashSeconds;
 
+    /// <summary>The slot clock <paramref name="time"/> lies in.</summary>
+    internal static long SlotAt(double time) => double.IsFinite(time) ? (long)Math.Floor(time / SlotSeconds) : 0;
+
+    /// <summary>How far off the strike of slot <paramref name="slot"/> is, 0 overhead to 1 at the horizon.</summary>
+    internal static float DistanceOf(long slot) => SplitMix64.Unit(HashOf(slot), 1);
+
+    private static ulong HashOf(long slot) => SplitMix64.Hash((int)slot, (int)(slot >> 32), 0x7A11);
+
     /// <summary>Whether a strike starts in slot <paramref name="slot"/> at storm strength <paramref name="storm"/>.</summary>
     public static bool Strikes(long slot, float storm)
     {
         if (storm <= 0f) return false;
         var chance = MathUtils.Clamp01(storm * WeatherConfig.LightningPerSecond * (float)SlotSeconds);
-        return SplitMix64.Unit(SplitMix64.Hash((int)slot, (int)(slot >> 32), 0x7A11), 0) < chance;
+        return SplitMix64.Unit(HashOf(slot), 0) < chance;
     }
 
     /// <summary>Whether a strike started within the last <paramref name="seconds"/> before clock
@@ -28,8 +36,8 @@ public static class Lightning
     public static bool StruckWithin(double time, double seconds, float storm)
     {
         if (storm <= 0f || !double.IsFinite(time)) return false;
-        var last = (long)Math.Floor(time / SlotSeconds);
-        for (var slot = (long)Math.Floor((time - seconds) / SlotSeconds); slot <= last; slot++)
+        var last = SlotAt(time);
+        for (var slot = SlotAt(time - seconds); slot <= last; slot++)
             if (Strikes(slot, storm)) return true;
         return false;
     }
@@ -39,7 +47,7 @@ public static class Lightning
     public static float Flash(double time, float storm)
     {
         if (storm <= 0f || !double.IsFinite(time)) return 0f;
-        var slot = (long)Math.Floor(time / SlotSeconds);
+        var slot = SlotAt(time);
         if (!Strikes(slot, storm)) return 0f;
         var t = (float)((time - slot * SlotSeconds) / SlotSeconds);
         // A sharp first stroke, a dimmer return stroke a moment later, then the decay

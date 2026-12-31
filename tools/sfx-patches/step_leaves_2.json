@@ -1,0 +1,189 @@
+{
+  "name": "step_leaves_2",
+  "seed": 4032,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "sole",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/hit_plant_2.wav",
+        "pitch_semitones": -4,
+        "start_ms": 0
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 400,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 5200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            136.5,
+            0.85
+          ],
+          [
+            210,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "crush",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              420
+            ],
+            [
+              52.0,
+              252.0
+            ],
+            [
+              130,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1200,
+          5600
+        ],
+        "decay_ms": [
+          2,
+          14
+        ],
+        "q": 2,
+        "gain_jitter_db": 15,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 2,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.5
+          ],
+          [
+            15.6,
+            1
+          ],
+          [
+            130,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "back",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              200
+            ],
+            [
+              56.0,
+              120.0
+            ],
+            [
+              140,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1700,
+          6400
+        ],
+        "decay_ms": [
+          2,
+          14
+        ],
+        "q": 2,
+        "gain_jitter_db": 15,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -5,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.5
+          ],
+          [
+            16.8,
+            1
+          ],
+          [
+            140,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 90
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 320,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "filter",
+        "mode": "lowpass",
+        "hz": 6000,
+        "q": 0.707,
+        "slope": 12
+      }
+    ],
+    "normalize": {
+      "lufs": -36,
+      "peak_db": -1
+    }
+  }
+}

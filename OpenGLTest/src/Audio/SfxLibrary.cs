@@ -277,6 +277,9 @@ public static class SfxLibrary
     /// <summary>The pharaoh rising from its throne.</summary>
     public const string PharaohRiseGroup = "pharaoh_rise";
 
+    /// <summary>A blow on the pharaoh once his mask is off.</summary>
+    public const string PharaohBareHitGroup = "pharaoh_hit_bare";
+
     // The pharaoh's fight (PharaohEffects): his blade cut and thrown, his body running to sand and standing up again, the
     // crook cast, a curse let go, an obelisk breaking out, a sunbeam, his scarabs and his storm (one gust or wave of them,
     // played over and over while they last), the sun drawing light and flaring, the ward, and his mask breaking
@@ -551,6 +554,132 @@ public static class SfxLibrary
 
     /// <summary>Group played when a plate on a sandworm's back turns a blow.</summary>
     public const string WormPlateGroup = "worm_plate";
+
+    /// <summary>A line cast out.</summary>
+    public const string FishingCastGroup = "fishing_cast";
+
+    /// <summary>A fish taking the lure.</summary>
+    public const string FishingBiteGroup = "fishing_bite";
+
+    /// <summary>The loop of a reel winding.</summary>
+    public const string FishingReelGroup = "fishing_reel";
+
+    // A felled tree (FellSounds): its trunk giving way, the loops of its groan and its crown's rush, a piece snapping off
+    public const string TreeGiveGroup = "tree_give";
+    public const string TreeFallGroup = "tree_fall";
+    public const string TreeRushGroup = "tree_rush";
+    public const string TreeBreakGroup = "tree_break";
+
+    /// <summary>A felled tree coming down.</summary>
+    public const string TreeCrashGroup = "tree_crash";
+
+    /// <summary>The ground under a whole tree coming down, played with its crash.</summary>
+    public const string TreeBoomGroup = "tree_boom";
+
+    /// <summary>A harmful status effect taking hold.</summary>
+    public const string EffectHarmGroup = "effect_harm";
+
+    /// <summary>A helpful status effect taking hold.</summary>
+    public const string EffectBoonGroup = "effect_boon";
+
+    /// <summary>A status effect wearing off.</summary>
+    public const string EffectEndGroup = "effect_end";
+
+    /// <summary>The tick of an effect that hurts, unless its file names another.</summary>
+    public const string EffectTickGroup = "effect_tick";
+
+    /// <summary>A dead player breathing again.</summary>
+    public const string RespawnGroup = "respawn";
+
+    /// <summary>The loop of a machine of cogs a shaft turns (a trip hammer, an assembler, a track drive).</summary>
+    public const string MachineGearsGroup = "machine_gears";
+
+    /// <summary>The loop of a sawmill at work.</summary>
+    public const string MachineSawGroup = "machine_saw";
+
+    /// <summary>The loop of a stamp mill at work.</summary>
+    public const string MachineStampGroup = "machine_stamp";
+
+    /// <summary>The loop of a water wheel turning, and of an ore washer at work.</summary>
+    public const string MachineWashGroup = "machine_wash";
+
+    /// <summary>The loop of a steam engine running.</summary>
+    public const string MachineSteamGroup = "machine_steam";
+
+    /// <summary>The loop of a windmill turning.</summary>
+    public const string MachineSailsGroup = "machine_sails";
+
+    /// <summary>The loop of a lit campfire.</summary>
+    public const string CampfireCrackleGroup = "campfire_crackle";
+
+    /// <summary>The loop of open lava.</summary>
+    public const string LavaSimmerGroup = "lava_simmer";
+
+    /// <summary>The loop of a scorchback rolling.</summary>
+    public const string ScorchbackRollGroup = "scorchback_roll";
+
+    /// <summary>A lunging scorchback striking something.</summary>
+    public const string ScorchbackImpactGroup = "scorchback_impact";
+
+    /// <summary>A fire wisp's bolt bursting.</summary>
+    public const string FireboltImpactGroup = "firebolt_impact";
+
+    /// <summary>Thunder overhead.</summary>
+    public const string ThunderNearGroup = "thunder_near";
+
+    /// <summary>Thunder far off.</summary>
+    public const string ThunderFarGroup = "thunder_far";
+
+    /// <summary>A drop falling in a cave.</summary>
+    public const string CaveDripGroup = "cave_drip";
+
+    /// <summary>The Magma Elemental's roar.</summary>
+    public const string MagmaRoarGroup = "magma_roar";
+
+    /// <summary>The Magma Elemental's fist, or its boulder, striking.</summary>
+    public const string MagmaSlamGroup = "magma_slam";
+
+    /// <summary>A wave or a jet of the Magma Elemental's lava.</summary>
+    public const string MagmaSurgeGroup = "magma_surge";
+
+    /// <summary>Lava bursting up out of the floor.</summary>
+    public const string MagmaEruptGroup = "magma_erupt";
+
+    /// <summary>A gob of melt landing.</summary>
+    public const string MagmaBombGroup = "magma_bomb";
+
+    /// <summary>The lava opening or closing over the Magma Elemental.</summary>
+    public const string MagmaGurgleGroup = "magma_gurgle";
+
+    /// <summary>The Magma Elemental's body running down into the lake.</summary>
+    public const string MagmaMeltGroup = "magma_melt";
+
+    /// <summary>The loop of a quill writing in the codex.</summary>
+    public const string QuillScratchGroup = "quill_scratch";
+
+    /// <summary>A page turned.</summary>
+    public const string PageTurnGroup = "page_turn";
+
+    /// <summary>A book opened.</summary>
+    public const string BookOpenGroup = "book_open";
+
+    /// <summary>A book shut.</summary>
+    public const string BookCloseGroup = "book_close";
+
+    /// <summary>A thing written into the codex.</summary>
+    public const string StudyNoteGroup = "study_note";
+
+    /// <summary>An aspect learned.</summary>
+    public const string AspectLearnedGroup = "aspect_learned";
+
+    /// <summary>The loop of an alembic smelting.</summary>
+    public const string AlembicSimmerGroup = "alembic_simmer";
+
+    /// <summary>An alembic's glass stirred.</summary>
+    public const string AlembicStirGroup = "alembic_stir";
+
+    /// <summary>Gas going through a pipe into an orb table.</summary>
+    public const string GasHissGroup = "gas_hiss";
 
     /// <summary>The group a hit on (or the mining of) a block plays: its authored <c>sfx</c>, the default for an
     /// unknown or air id, which is also what a block with no authored sfx plays.</summary>

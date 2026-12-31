@@ -1,0 +1,595 @@
+{
+  "name": "thunder_far_3",
+  "seed": 4813,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "stroke",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 350.0,
+          "q": 0.5,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 13,
+              "depth": 7
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            60,
+            1
+          ],
+          [
+            500,
+            0.4
+          ],
+          [
+            1400,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "boom",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": 3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 45,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 230,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 7,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            120,
+            1
+          ],
+          [
+            1900,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "roll0",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": 0.03,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 45,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 330,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 6,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            240,
+            1
+          ],
+          [
+            1321.6755644151838,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "roll1",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -2.06,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 45,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 306,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 6,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            240,
+            1
+          ],
+          [
+            1584.78511764113,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 494
+    },
+    {
+      "id": "roll2",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -3.76,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 45,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 282,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 6,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            240,
+            1
+          ],
+          [
+            1567.82004546375,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 874
+    },
+    {
+      "id": "roll3",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -3.84,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 45,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 258,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 6,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            240,
+            1
+          ],
+          [
+            1559.605488089094,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 1433
+    },
+    {
+      "id": "roll4",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -5.3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 45,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 234,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 6,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            240,
+            1
+          ],
+          [
+            1325.263855402813,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 1858
+    },
+    {
+      "id": "roll5",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -8.06,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 45,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 210,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 6,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            240,
+            1
+          ],
+          [
+            1426.7103668128307,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 2165
+    },
+    {
+      "id": "roll6",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -9.23,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 45,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 186,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 6,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            240,
+            1
+          ],
+          [
+            1719.1698072219306,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 2730
+    },
+    {
+      "id": "roll7",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -10.12,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 45,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 162,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 6,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            240,
+            1
+          ],
+          [
+            1479.89784826538,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 3018
+    },
+    {
+      "id": "roll8",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -12.52,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 45,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 138,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 6,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            240,
+            1
+          ],
+          [
+            1629.188264876953,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 3458
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 40,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.85,
+        "decay_ms": 3400,
+        "mix": 0.3,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

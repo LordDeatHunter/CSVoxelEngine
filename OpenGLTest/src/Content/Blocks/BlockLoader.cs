@@ -199,7 +199,7 @@ internal static class BlockLoader
                 BlockSounds.LandGroupFor(ResolveSfx(path, definition.Sfx, warn: false))),
             InsertSfx = ResolveEditSfx(path, "insertSfx", definition.InsertSfx,
                 BlockSounds.InsertGroupFor(ResolveSfx(path, definition.Sfx, warn: false))),
-            StepSfx = ResolveStepSfx(path, definition.StepSfx),
+            StepSfx = fluid ? null : ResolveStepSfx(path, definition),
             FootprintVisibility = Math.Clamp(definition.FootprintVisibility ?? FootprintConfig.DefaultVisibility, 0f, 1f),
             FootprintPersistence = Math.Max(definition.FootprintPersistence ?? FootprintConfig.DefaultPersistenceSeconds, 0f),
             Hardness = hardness,
@@ -328,6 +328,7 @@ internal static class BlockLoader
             FluidFrays = definition.Flow?.Frays ?? false,
             FluidStill = definition.Flow?.Still ?? false,
             FluidRestores = definition.Flow?.Restores ?? false,
+            FluidSounds = ResolveFluidSounds(path, definition.Flow?.Sounds),
             Waves = BlockFieldRules.ParseWaves(definition.Flow?.Waves, path),
             Mire = mire,
             EyeFog = flowTuning.EyeFog ?? mire?.Murk,
@@ -485,15 +486,26 @@ internal static class BlockLoader
             : throw new InvalidOperationException($"Block '{path}' is filledFormOf '{definition.FilledFormOf}'; expected another block, and no barrel itself.");
     }
 
-    // A step sound is optional and non-fatal like the hit one: unset or unknown is silence
-    internal static string? ResolveStepSfx(string path, string? name)
+    // The authored step sound, else its material's; silent for a hit group no step belongs to
+    private static string? ResolveStepSfx(string path, BlockDefinition definition) =>
+        ResolveOptionalSfx(path, "stepSfx", definition.StepSfx)
+        ?? (BlockSounds.StepGroupFor(ResolveSfx(path, definition.Sfx, warn: false)) is { } step
+            && ContentRegistry.SfxGroups.ContainsKey(step) ? step : null);
+
+    /// <summary>A sound group a block may name or leave out: unset or unknown is null, the latter with a warning.</summary>
+    internal static string? ResolveOptionalSfx(string path, string field, string? name)
     {
         if (string.IsNullOrWhiteSpace(name)) return null;
         if (ContentRegistry.SfxGroups.ContainsKey(name)) return name;
 
-        Log.Warn($"Block '{path}' names step sfx group '{name}', which has no .wav files under assets/sfx; it stays silent.");
+        Log.Warn($"Block '{path}' names {field} group '{name}', which has no .wav files under assets/sfx; it is ignored.");
         return null;
     }
+
+    private static FluidSounds? ResolveFluidSounds(string path, BlockDefinition.FluidSoundsDefinition? sounds) => sounds == null
+        ? null
+        : new FluidSounds(ResolveOptionalSfx(path, "flow.sounds.scoop", sounds.Scoop),
+            ResolveOptionalSfx(path, "flow.sounds.enter", sounds.Enter), ResolveOptionalSfx(path, "flow.sounds.exit", sounds.Exit));
 
     private static BlockModel ResolveModel(JsonElement model, string path)
     {

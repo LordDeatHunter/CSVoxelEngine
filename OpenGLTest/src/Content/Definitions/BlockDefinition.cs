@@ -1142,8 +1142,8 @@ public sealed class BlockDefinition
 
     /// <summary>
     /// Sound group of the subtle footstep an entity walking on top of this block makes (see
-    /// <see cref="Footsteps"/>), e.g. <c>step_grass</c>. Null or unset is silent; an unknown group
-    /// warns and is silent.
+    /// <see cref="Footsteps"/>), e.g. <c>step_dirt</c>. Omitted: the step group of the <see cref="Sfx"/> material
+    /// (<see cref="BlockSounds.StepGroupFor"/>). An unknown group warns and uses that default.
     /// </summary>
     public string? StepSfx { get; set; }
 
@@ -1607,6 +1607,23 @@ public sealed class BlockDefinition
         /// <summary>The waves that run up the shores of a larger still body of this fluid
         /// (<see cref="Effects.Water.Shores.ShoreProfile"/>). Omitted: none.</summary>
         public WavesDefinition? Waves { get; set; }
+
+        /// <summary>The sounds of a fluid that does not wet, whose surface has no splash of water
+        /// (<see cref="Blocks.FluidSounds"/>). Omitted: silent, and a bucket's own scoop.</summary>
+        public FluidSoundsDefinition? Sounds { get; set; }
+    }
+
+    /// <summary>The <c>flow.sounds</c> object: sound groups, each optional; an unknown one warns and is silent.</summary>
+    public sealed class FluidSoundsDefinition
+    {
+        /// <summary>A bucket scooping the fluid up.</summary>
+        public string? Scoop { get; set; }
+
+        /// <summary>A body falling in.</summary>
+        public string? Enter { get; set; }
+
+        /// <summary>A body coming out.</summary>
+        public string? Exit { get; set; }
     }
 
     /// <summary>The <c>flow.waves</c> object; every field but the last three is required.</summary>

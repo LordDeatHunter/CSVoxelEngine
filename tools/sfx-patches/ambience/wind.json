@@ -1,0 +1,150 @@
+{
+  "name": "ambience/wind",
+  "seed": 4821,
+  "duration": 16000,
+  "layers": [
+    {
+      "id": "body",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 80,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "random": {
+              "rate_hz": 0.25,
+              "depth": 260
+            },
+            "base": 620
+          },
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 0.22,
+              "depth": 7
+            },
+            "base": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "moan",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 0.3,
+              "depth": 90
+            },
+            "base": 370
+          },
+          "q": 4.5,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 0.3,
+              "depth": 9
+            },
+            "base": -3
+          }
+        }
+      ],
+      "pan": -0.25
+    },
+    {
+      "id": "high",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 0.35,
+              "depth": 160
+            },
+            "base": 740
+          },
+          "q": 5,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 0.4,
+              "depth": 11
+            },
+            "base": -5
+          }
+        }
+      ],
+      "pan": 0.3
+    },
+    {
+      "id": "air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -17,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2100,
+          "q": 0.6,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 0.5,
+              "depth": 9
+            },
+            "base": -3
+          }
+        }
+      ]
+    }
+  ],
+  "master": {
+    "fx": [],
+    "normalize": {
+      "lufs": -21,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

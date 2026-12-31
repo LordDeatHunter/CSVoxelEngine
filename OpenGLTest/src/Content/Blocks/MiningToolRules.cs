@@ -24,6 +24,7 @@ internal static class MiningToolRules
     {
         ["hit_wood"] = Axe,
         ["hit_rock"] = Pickaxe,
+        ["hit_pottery"] = Pickaxe,
         ["hit_metal"] = Pickaxe,
         ["hit_anvil"] = Pickaxe,
         ["hit_glass"] = Pickaxe,

@@ -1,0 +1,112 @@
+{
+  "name": "fire_wisp_crackle",
+  "seed": 4721,
+  "duration": 6000,
+  "layers": [
+    {
+      "id": "flame",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 2.2,
+              "depth": 210
+            },
+            "base": 640
+          },
+          "q": 1.0,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 9,
+              "depth": 9
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "draft",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 260,
+          "q": 0.9,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 5,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "ticks",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": {
+          "random": {
+            "rate_hz": 1.7,
+            "depth": 9
+          },
+          "base": 11
+        },
+        "hz": [
+          2200,
+          7800
+        ],
+        "decay_ms": [
+          1,
+          4
+        ],
+        "q": 3,
+        "gain_jitter_db": 17,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -2,
+      "fx": []
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.16,
+        "decay_ms": 280,
+        "mix": 0.07,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -26,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

@@ -5,7 +5,7 @@ namespace VoxelEngine.Audio;
 /// into a station, derived from the group it makes when hit: every hit group belongs to one material, and each
 /// material has a <c>place_</c> and a <c>break_</c> group and shares a <c>land_</c> and an <c>insert_</c> group with
 /// the materials that sound like it there. A block overrides each with its <c>placeSfx</c>/<c>breakSfx</c>/
-/// <c>landSfx</c>/<c>insertSfx</c> JSON; this is the default for all the others, so a new block only has to name its
+/// <c>landSfx</c>/<c>stepSfx</c>/<c>insertSfx</c> JSON; this is the default for all the others, so a new block only has to name its
 /// <c>sfx</c>. GL-free and device-free.
 /// </summary>
 public static class BlockSounds
@@ -14,7 +14,7 @@ public static class BlockSounds
     /// for any group that names no harder one.</summary>
     public static string MaterialOf(string hitGroup) => hitGroup switch
     {
-        SfxLibrary.StoneGroup => "stone",
+        SfxLibrary.StoneGroup or "hit_pottery" => "stone",
         SfxLibrary.WoodGroup => "wood",
         SfxLibrary.MetalGroup or SfxLibrary.AnvilGroup => "metal",
         SfxLibrary.GlassGroup => "glass",
@@ -47,6 +47,24 @@ public static class BlockSounds
         "wood" => LandWoodGroup,
         "metal" => LandMetalGroup,
         _ => LandSoftGroup,
+    };
+
+    /// <summary>The group of a footstep on a block with <paramref name="hitGroup"/>: its material's, metal ringing no more
+    /// under a sole than stone, and each soft ground its own. Null for a group no ground makes.</summary>
+    public static string? StepGroupFor(string hitGroup) => MaterialOf(hitGroup) switch
+    {
+        "stone" or "metal" => "step_stone",
+        "wood" => "step_wood",
+        "glass" => "step_glass",
+        "plant" => "step_leaves",
+        _ => hitGroup switch
+        {
+            "hit_grass" => "step_grass",
+            "hit_gravel" => "step_gravel",
+            "hit_sand" => "step_sand",
+            "hit_snow" => "step_snow",
+            _ => null,
+        },
     };
 
     /// <summary>Group of fuel going into a station: wood, charcoal, anything that burns.</summary>

@@ -25,6 +25,7 @@
     "swimSpeed": 0.45,
     // Oil is no water: it puts no fire out, cools nobody, holds no fish and feeds no boiler
     "wets": false,
+    "sounds": { "scoop": "oil_fill", "enter": "oil_splash", "exit": "oil_exit" },
     // Under it the eye sees a close dark brown and nothing else
     "eyeFog": [46, 30, 16],
     // It laps low and lazy, and its dark stain with the colors of a film on it outlasts the next wave. A pool is seldom wider

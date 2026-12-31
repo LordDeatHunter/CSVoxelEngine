@@ -1,0 +1,121 @@
+{
+  "name": "machine_saw",
+  "seed": 4506,
+  "duration": 4000,
+  "layers": [
+    {
+      "id": "teeth",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": 150,
+        "hz": [
+          700,
+          3400
+        ],
+        "decay_ms": [
+          2,
+          9
+        ],
+        "q": 1.7,
+        "gain_jitter_db": 9,
+        "chirp_semitones": 0,
+        "regularity": 0.35,
+        "spread": 0.6
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "gain",
+          "db": {
+            "lfo": {
+              "hz": 2,
+              "depth": 9
+            },
+            "base": -5
+          }
+        }
+      ]
+    },
+    {
+      "id": "cut",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1250,
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 34,
+              "depth": 6
+            },
+            "base": 0
+          }
+        },
+        {
+          "type": "gain",
+          "db": {
+            "lfo": {
+              "hz": 2,
+              "depth": 9
+            },
+            "base": -5
+          }
+        }
+      ]
+    },
+    {
+      "id": "frame",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 210,
+          "q": 1.0,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "lfo": {
+              "hz": 2,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ]
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.14,
+        "decay_ms": 240,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -25,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

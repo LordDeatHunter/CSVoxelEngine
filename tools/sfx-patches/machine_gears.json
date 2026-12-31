@@ -1,0 +1,142 @@
+{
+  "name": "machine_gears",
+  "seed": 4501,
+  "duration": 4000,
+  "layers": [
+    {
+      "id": "cogs",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": 11,
+        "hz": [
+          330,
+          1200
+        ],
+        "decay_ms": [
+          7,
+          20
+        ],
+        "q": 2.2,
+        "gain_jitter_db": 5,
+        "chirp_semitones": 0,
+        "regularity": 0.93,
+        "spread": 0.2
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "resonator",
+          "material": "wood",
+          "size": 0.4,
+          "damping": 0.75,
+          "mix": 0.5
+        }
+      ]
+    },
+    {
+      "id": "axle",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 230,
+          "q": 1.0,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "lfo": {
+              "hz": 1,
+              "depth": 3
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "bearing",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              24
+            ],
+            [
+              210.0,
+              40
+            ],
+            [
+              420,
+              19.200000000000003
+            ]
+          ],
+          "curve": "linear"
+        },
+        "hz": [
+          300,
+          1000
+        ],
+        "decay_ms": [
+          3,
+          12
+        ],
+        "q": 1.6,
+        "gain_jitter_db": 8,
+        "chirp_semitones": 0,
+        "regularity": 0.7,
+        "spread": 0.2
+      },
+      "gain_db": -14,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            63.0,
+            1
+          ],
+          [
+            294.0,
+            0.8
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 900
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.14,
+        "decay_ms": 240,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -26,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

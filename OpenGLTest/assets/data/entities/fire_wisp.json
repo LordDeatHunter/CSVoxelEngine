@@ -4,6 +4,10 @@
   "lore": "It is a flame that found a will. Neither lava nor any fire harms it, but whoever wears a wisp charm is met as a friend.",
   "hitSfx": "fire_mob_hit",
   "deathSfx": "fire_mob_death",
+  "voice": {
+    "hum": { "sfx": "fire_wisp_crackle", "range": 14 },
+    "clips": { "cast": { "sfx": "firebolt_cast", "event": "release" } }
+  },
   // A flame spirit that keeps to the lava it rose from and casts firebolts at whoever steps onto its ground
   // (FireWisp, WildlifeConfig); the wisp charm makes it friendly. Fire itself: neither fire nor lava burns it
   // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again

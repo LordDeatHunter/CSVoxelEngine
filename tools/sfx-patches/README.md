@@ -73,9 +73,13 @@ new sound sits in the mix without a per-group volume:
 | duck hit and death, duck quacks | -18, -21 |
 | item uses, a fire starter's strike and fizzle, plops, plants and other soft sounds, salt, a bellows' return | -21 to -25 |
 | a mob's idle call, a rope's creak | -21 to -24 |
+| a felled tree: giving way, breaking and crashing; the ground's boom under it; its groan and its crown's rush (loops, a second or so) | -15; -19; -19, -17 |
 | world loops (fire, reel, hums, a wasp; an angry one) | -23 to -25 (-21) |
+| thunder overhead, far off | -15, -20 |
+| beds: open wind, cave draft | -21, -24 |
 | panel open and close | -24 |
 | interface clicks, button press and release | -26, -28 |
+| footsteps (`step_*`) | -34 to -36 |
 
 Frequent groups have 2-4 variants; rare one-off cues have one.
 
@@ -124,6 +128,10 @@ ringing ones (`"a crystal chime"`, `"wine glasses clinking"`): curing one brough
 dry glass has a crest factor of 15 dB and more, a spectral flatness near 0.2 between 1 and 14 kHz (single sines have half of
 that), about a tenth of its energy or less below 1 kHz, and has lost 15 dB 70 ms after the crack. `place_glass` is still a
 `modal` glass body, on purpose: a pane set down may ring.
+
+Solid wet wood (`tree_*`) does not ring. The first felled tree was `break_wood` and `sticks(...)` under a resonator, 17 to 24 dB peaks at
+470-610 Hz that were gone in 100 ms: cardboard tubes. `crack(...)` and `tearing(...)` are only broad noise (no resonator, no `q` over 0.8) with weight at
+34-105 Hz and 85-270 Hz, `uneven(...)` keeps any two moments from being alike, and the tail lasts seconds. Keep every peak within about 8 dB of its surroundings.
 
 `friction` (sfxer's stick-slip source) is anything rubbed or ground: slips of one surface catching on another and
 letting go, in clusters, with no hiss between them. The quern's grind is that through `stone_body(...)`, the stones'

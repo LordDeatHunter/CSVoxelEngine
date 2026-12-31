@@ -4,6 +4,6 @@
   "name": "Loose Garden Earth",
   "model": { "parent": "block/cube_all", "textures": { "all": "garden_loose_earth" } },
   "sfx": "hit_grass",
-  "stepSfx": "step_grass",
+  "stepSfx": "step_dirt",
   "hardness": 1
 }

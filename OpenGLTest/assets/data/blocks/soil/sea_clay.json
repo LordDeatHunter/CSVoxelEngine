@@ -1,7 +1,7 @@
 {
   // Sea clay: a smooth blue-gray clay in patches on the mid-depth sea slopes (OceanSediments). Firm like mud.
   "sfx": "hit_grass",
-  "stepSfx": "step_grass",
+  "stepSfx": "step_dirt",
   "tools": { "pickaxe": 0 },
   "footprintVisibility": 0.3,
   "footprintPersistence": 15,

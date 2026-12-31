@@ -97,6 +97,7 @@ list, `NetEntity`, mapped by name through `WireIds`; protocol 169); one file mor
 | `name` | file name | display name |
 | `durationSeconds` | required | finite and > 0: how long one application lasts (times the caller's scale, clamped to 0..`StatusEffectConfig.MaxDurationScale`) |
 | `tickSeconds` | none | finite and > 0, required exactly when the effect deals damage or has a block flag, refused otherwise: the pulse interval |
+| `tickSfx` | none | sound group heard as the effect pulses (`burning`'s `effect_burn`), at most once per `AudioConfig.EffectTickMinSeconds`; a harmful effect without one plays `effect_tick`. Gaining and losing an effect plays `effect_boon` or `effect_harm`, then `effect_end` (`BodyStateSounds`) |
 | `damageShare` | none | in (0, 1]: damage per pulse as a share of the target's max health, at least 1 (`StatusEffectSet.DamagePerTick`) |
 | `maxTickDamage` | none | whole, 1 or more, beside a `damageShare`: the most points a pulse deals, so a wound (`bleeding`) does not fell a boss by itself |
 | `moveFactor` | 1 | in (0, 1]: scales the walk and swim speed (the player's `PlayerPhysics`, a goblin's walk, a slime's hop clock) |

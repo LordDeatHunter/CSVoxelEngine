@@ -60,12 +60,15 @@ internal sealed class BodySplashes(World world, ChunkManager chunks, BlockDebris
     }
 
     // A crossing hard enough to throw droplets is heard: a splash for a body going in, water streaming off one coming
-    // out, a plop for something small either way. Like the droplets, each side makes its own from the bodies it sees
+    // out, a plop for something small either way; a fluid that is no water has its own (flow.sounds). Like the droplets, each side makes its own from the bodies it sees
     private void Follow(WaterSplashTracker tracker, Vector3 bottom, Vector3 at, float scale, float deltaTime, bool? inWater = null)
     {
         var droplets = WaterSplash.Track(tracker, bottom, deltaTime, scale, chunks, debris, inWater, ripples: ripples,
             standing: Standing);
         if (droplets > 0)
             world.Sounds.PlayAt(SfxLibrary.SplashGroupFor(scale, tracker.InWater), at);
+        else if (tracker.Crossed != 0 && BlockType.ById[tracker.Crossed]?.FluidSounds is { } fluid
+                 && (tracker.InWater ? fluid.Enter : fluid.Exit) is { } group)
+            world.Sounds.PlayAt(group, at, volume: MathUtils.Clamp01(scale), pitch: scale < AudioConfig.SplashMinScale ? 1.4f : 1f);
     }
 }

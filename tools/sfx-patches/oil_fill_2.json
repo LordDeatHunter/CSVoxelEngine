@@ -1,0 +1,301 @@
+{
+  "name": "oil_fill_2",
+  "seed": 5002,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "glug0",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": 3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                170
+              ],
+              [
+                150,
+                350.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 2.4,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            34,
+            1
+          ],
+          [
+            165,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "glug1",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": 2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                192
+              ],
+              [
+                150,
+                390.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 2.4,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            34,
+            1
+          ],
+          [
+            165,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 202
+    },
+    {
+      "id": "glug2",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                214
+              ],
+              [
+                150,
+                430.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 2.4,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            34,
+            1
+          ],
+          [
+            165,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 360
+    },
+    {
+      "id": "glug3",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                236
+              ],
+              [
+                150,
+                470.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 2.4,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            34,
+            1
+          ],
+          [
+            165,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 524
+    },
+    {
+      "id": "glop",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              26
+            ],
+            [
+              650,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          170,
+          560
+        ],
+        "decay_ms": [
+          30,
+          95
+        ],
+        "q": 3,
+        "gain_jitter_db": 8,
+        "chirp_semitones": 5,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -2,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            680,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "bucket",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 760,
+          "q": 1.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            40,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 80,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "filter",
+        "mode": "lowpass",
+        "hz": 2400,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.12,
+        "decay_ms": 220,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -22,
+      "peak_db": -1
+    }
+  }
+}

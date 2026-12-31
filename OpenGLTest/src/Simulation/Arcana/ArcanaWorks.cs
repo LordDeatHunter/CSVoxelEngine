@@ -41,7 +41,7 @@ public sealed class ArcanaWorks
     {
         Steam.BeginTick();
         Alembics.Update(deltaTime, chunks, steam, outlet);
-        GasPipes.Update(deltaTime, chunks, Alembics, OrbTables);
+        GasPipes.Update(deltaTime, chunks, Alembics, OrbTables, outlet);
         OrbTables.Update(deltaTime, chunks, outlet);
     }
 

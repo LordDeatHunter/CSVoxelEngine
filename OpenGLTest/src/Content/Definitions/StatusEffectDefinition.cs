@@ -48,6 +48,9 @@ public sealed class StatusEffectDefinition
     /// <summary>The HUD icon (a <c>.png</c> path) shown while the player has the effect.</summary>
     public string? Icon { get; set; }
 
+    /// <summary>The sound group of a tick that hurts; default <c>effect_tick</c>.</summary>
+    public string? TickSfx { get; set; }
+
     /// <summary>The death line phrase after the player's name when the effect kills ("burned to death").</summary>
     public string? DeathMessage { get; set; }
 
