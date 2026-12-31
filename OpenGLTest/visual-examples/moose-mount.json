@@ -44,7 +44,7 @@
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "tamed", "hideHud": true },
     { "op": "tame", "entity": "moose", "saddle": true, "pos": [60.5, 2.2, -4.5] },
-    { "op": "select", "slot": 9 },
+    { "op": "select", "slot": 5 },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "saddled", "hideHud": true },
     { "op": "teleport", "pos": [57.0, 2.7, -4.5], "yaw": 0, "pitch": -8 },
