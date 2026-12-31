@@ -154,8 +154,8 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
                                                      // 30-deep bowl's sub-threshold carve takes ~0.05*33 off a bank
     public const float GreatLakeSiteFlatness = 20f;  // reject a site whose rim climbs more than this
     public const float GreatLakeInteriorRiseMax = 12f; // how far interior ground may rise over the highest rim
-    // The same two in a Dynamic world, whose land rolls some 50 blocks over a lake's width: at the Legacy values no great
-    // lake ever stood in one, and none does with the switch off
+    // The same two for a water lake in a Dynamic world, whose land rolls some 50 blocks over a lake's width: at the Legacy
+    // values, which hold with the switch off, none was found in one
     public static readonly bool RollingGreatLakesEnabled = WorldgenSwitches.IsOn("RollingGreatLakes");
     public const float DynamicGreatLakeSiteFlatness = 60f;
     public const float DynamicGreatLakeInteriorRiseMax = 30f;

@@ -194,8 +194,10 @@ internal static class GreatLakes
             if (RangeSites.IsRangeNear(shape.X, shape.Z, shape.Radius + Guard)) return default;
         }
 
-        // A Dynamic world's land rolls more, so its lakes may lie under higher banks on their uphill side
-        var dynamic = WorldGenerationConfig.RollingGreatLakesEnabled && WorldSeed.Profile == WorldGenProfile.Dynamic;
+        // A Dynamic world's land rolls more, so its lakes may lie under higher banks on their uphill side; a Charred one,
+        // which fills with lava, may not
+        var dynamic = WorldGenerationConfig.RollingGreatLakesEnabled && WorldSeed.Profile == WorldGenProfile.Dynamic
+                      && !WaterBodies.IsCharredPool(centerX, centerZ);
         var flatness = dynamic ? WorldGenerationConfig.DynamicGreatLakeSiteFlatness : WorldGenerationConfig.GreatLakeSiteFlatness;
         var interiorRise = dynamic ? WorldGenerationConfig.DynamicGreatLakeInteriorRiseMax
             : WorldGenerationConfig.GreatLakeInteriorRiseMax;

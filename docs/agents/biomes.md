@@ -1522,8 +1522,11 @@ lake (one bare ice lid in a frozen tundra, open in a taiga; see "Cold weather").
 `great_lake_height`, `great_lake_bay`, `great_lake_island`, `great_lake_river`, `great_lake_elevated`,
 `great_lake_outflow`, `great_lake_inflow`, `great_lake_lod_vista`). Those poses are from Legacy worlds. A Dynamic
 world's land rolls some 50 blocks over a lake's width, so the Legacy rim tolerance (`GreatLakeSiteFlatness`) refused every
-candidate there; it has its own (`DynamicGreatLakeSiteFlatness`, `DynamicGreatLakeInteriorRiseMax`; switch
-`RollingGreatLakes`), and its great lakes wear shore forms (see "Shore forms" under "Big water").
+candidate looked at there; a water lake has its own (`DynamicGreatLakeSiteFlatness`, `DynamicGreatLakeInteriorRiseMax`;
+switch `RollingGreatLakes`), a Charred one keeps the Legacy tolerance, so no lava lakes are added. They stay very rare
+(none within 15 km of the origin at seed 1337, one at 639535579), since few spots hold water and are level enough; the
+large lakes of a Dynamic world are the grand lakes. A Dynamic great lake wears shore forms (see "Shore forms" under "Big
+water").
 **Big water** (`WorldGen/Water/`, tuning `BigWaterConfig`, Dynamic only; a Legacy world is unchanged). Rarer,
 larger shapes on top of the ordinary rivers and ponds:
 - **Big rivers** (`BigRivers`): a low-frequency mask (`TerrainNoise.BigRiverMask`, seed offset 311), scaled toward its dry

@@ -720,8 +720,8 @@ block (`assets/data/blocks/soil/permafrost.json`, `hit_rock`, hand-diggable, dro
   no cold (> 0.3), desert, Charred or province >= `WaterfallMaxProvince 0.4`; about 16 per 7680^2 blocks at the default seed, most off coastal bluffs and river
   banks (§11).
 * Great lakes (phase D): hashed 1280-block cells, `GreatLakeChance 0.3`, one to three lobes with a
-  main radius 120..400, depth 15..30, the rim-chosen surface; rim spread at most 20 (Dynamic 60), interior rise 12
-  (Dynamic 30), and shore forms in a Dynamic world; composed with ponds and rivers in
+  main radius 120..400, depth 15..30, the rim-chosen surface; rim spread at most 20 (60 for water in a Dynamic
+  world), interior rise 12 (30), and shore forms in a Dynamic world; composed with ponds and rivers in
   `WaterBodies.SampleSurfaceWater` (above).
 * Rivers stand at `SeaLevel`, except on an elevated great lake's ramp (phase E), where their level
   steps down from the lake's surface (`GreatLakes.RiverLevelAt`); an outflow channel runs down the
