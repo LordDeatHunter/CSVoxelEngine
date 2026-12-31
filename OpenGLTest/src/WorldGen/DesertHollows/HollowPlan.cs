@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Shapes;
 
 namespace VoxelEngine.WorldGen.DesertHollows;
 
@@ -16,11 +15,13 @@ internal sealed class HollowPlan
     // The room between the middle of the ramp and that of any other stretch of cleft
     private const float RampClear = DesertHollowConfig.RampHalf + DesertHollowConfig.MaxRoomHalf + 1f;
 
+    // A pillar whose top lies this far down has lost its cap
+    private const int CapReach = DesertHollowConfig.CapRows + DesertHollowConfig.NeckRows;
+
     private readonly SplitMix64 _random;
-    private readonly float _radius;
+    private readonly HollowRim _rim;
     private readonly float _depth;
     private readonly float _cleftDepth;
-    private readonly LobedOutline _rim;
     private readonly List<HollowPath> _clefts = [];
     private readonly List<HollowPath> _gullies = [];
     private readonly List<HollowSpot> _pillars = [];
@@ -28,15 +29,16 @@ internal sealed class HollowPlan
     private readonly List<HollowSpot> _rooms = [];
 
     /// <summary>Positions are offsets from the hollow's middle.</summary>
-    internal HollowPlan(ulong hash, float radius, float depth)
+    internal HollowPlan(ulong hash, in HollowRim rim, float radius, float depth, float deepest)
     {
         _random = new SplitMix64(hash);
-        _radius = radius;
+        _rim = rim;
         _depth = depth;
-        _cleftDepth = _random.NextFloat(DesertHollowConfig.MinCleftDepth, DesertHollowConfig.MaxCleftDepth);
-        _rim = new LobedOutline(hash, 20, DesertHollowConfig.Lobing);
+        _cleftDepth = MathF.Min(deepest - depth,
+            _random.NextFloat(DesertHollowConfig.MinCleftDepth, DesertHollowConfig.MaxCleftDepth));
 
-        var heading = _random.NextFloat(0f, MathF.Tau);
+        // The main cleft runs the long way
+        var heading = rim.Heading + (_random.NextFloat() < 0.5f ? 0f : MathF.PI) + _random.NextFloat(-0.4f, 0.4f);
         AddMainCleft(heading);
         // A small basin has no room for many
         var wide = MathUtils.InverseLerp(DesertHollowConfig.MinRadius, DesertHollowConfig.MaxRadius, radius);
@@ -44,10 +46,10 @@ internal sealed class HollowPlan
         var branches = DesertHollowConfig.MinBranches + _random.NextInt(most - DesertHollowConfig.MinBranches + 1);
         for (var i = 0; i < branches; i++) AddBranch(i, branches);
         // The way out lies off to the side of the ramp's foot, so the walk between them crosses the basin
-        var wayAngle = heading + (_random.NextFloat() < 0.5f ? -1f : 1f) * _random.NextFloat(0.5f, 1.3f);
-        Way = MakeWay(wayAngle);
+        WayAngle = heading + (_random.NextFloat() < 0.5f ? -1f : 1f) * _random.NextFloat(0.5f, 1.3f);
+        Way = MakeWay(WayAngle);
         AddGullies(heading);
-        AddFins(wayAngle);
+        AddFins(WayAngle);
         AddTowers();
         AddSlabs();
     }
@@ -55,14 +57,14 @@ internal sealed class HollowPlan
     /// <summary>The way out: from the plain outside the rim down a notch and a fan of rubble to the basin's floor.</summary>
     internal HollowPath Way { get; }
 
+    /// <summary>The direction the way out leaves in.</summary>
+    internal float WayAngle { get; }
+
     internal HollowPath[] Clefts => _clefts.ToArray();
     internal HollowPath[] Gullies => _gullies.ToArray();
     internal HollowSpot[] Pillars => _pillars.ToArray();
     internal HollowSpot[] Slabs => _slabs.ToArray();
     internal HollowSpot[] Rooms => _rooms.ToArray();
-
-    /// <summary>Blocks from offset (dx, dz) out to the lobed rim, before its scallops: negative outside.</summary>
-    internal float InsideRim(float dx, float dz) => _radius * _rim.Factor(dx, dz) - MathF.Sqrt(dx * dx + dz * dz);
 
     private void AddMainCleft(float heading)
     {
@@ -122,7 +124,7 @@ internal sealed class HollowPlan
             var turn = along + side * _random.NextFloat(0.75f, 1.6f);
             var length = _random.NextFloat(22f, 50f);
             var (endX, endZ) = (from.X + length * MathF.Cos(turn), from.Z + length * MathF.Sin(turn));
-            if (InsideRim(endX, endZ) < 0.24f * _radius) continue;
+            if (_rim.Inside(endX, endZ) < DesertHollowConfig.CleftRimGap) continue;
             var line = Wind(from.X, from.Z, endX, endZ, _random.NextFloat(2f, 5f), 0.9f);
             if (CrossesRamp(line)) continue;
             var whole = LengthOf(line);
@@ -259,6 +261,7 @@ internal sealed class HollowPlan
     private bool TryPillar(float x, float z, float radius, int drop)
     {
         if (!IsOpenGround(x, z, radius + 5f)) return false;
+        if (drop < CapReach && _random.NextFloat() < DesertHollowConfig.BarePillarShare) drop = CapReach + _random.NextInt(3);
         _pillars.Add(new HollowSpot(x, z, radius, drop));
         return true;
     }
@@ -283,7 +286,7 @@ internal sealed class HollowPlan
         return true;
     }
 
-    private float RimAt(float angle) => _radius * _rim.Factor(MathF.Cos(angle), MathF.Sin(angle));
+    private float RimAt(float angle) => _rim.At(angle);
 
     private static (float X, float Z) Polar(float angle, float distance) =>
         (distance * MathF.Cos(angle), distance * MathF.Sin(angle));

@@ -51,9 +51,10 @@ public sealed class DesertHollowTests : IDisposable
         foreach (var hollow in Hollows())
         {
             Assert.True(DesertZones.RedGroundAt(hollow.X, hollow.Z), $"the hollow at ({hollow.X}, {hollow.Z}) is not on red ground");
+            foreach (var room in hollow.Rooms)
+                Assert.Equal(Biome.Desert, TerrainGenerator.BiomeAt(hollow.X + room.X, hollow.Z + room.Z));
             for (var step = -hollow.Reach; step <= hollow.Reach; step += 13)
             {
-                Assert.Equal(Biome.Desert, TerrainGenerator.BiomeAt(hollow.X + step, hollow.Z));
                 Assert.False(TerrainGenerator.IsWaterColumn(hollow.X + step, hollow.Z, GroundPoints.HeightAt(hollow.X + step, hollow.Z)));
                 points.Add((hollow.X + step, hollow.Z + step / 2));
             }
@@ -130,7 +131,7 @@ public sealed class DesertHollowTests : IDisposable
         // From the floor at an offset from the middle, one-block steps up lead to the edge of the hollow's box
         internal void AssertWalksOut(int offsetX, int offsetZ)
         {
-            var start = (X: offsetX + _hollow.Reach, Y: DesertHollowConfig.DatumRow - (int)MathF.Round(_hollow.CleftFloor) + 1,
+            var start = (X: offsetX + _hollow.Reach, Y: _hollow.DatumRow - (int)MathF.Round(_hollow.CleftFloor) + 1,
                 Z: offsetZ + _hollow.Reach);
             // A room at the ramp's foot may lie on its lowest step
             if (!Stands(start.X, start.Y, start.Z)) start.Y++;
@@ -154,7 +155,7 @@ public sealed class DesertHollowTests : IDisposable
                 }
             }
             Assert.Fail($"no way out of the room at {offsetX}, {offsetZ} of the hollow at ({_hollow.X}, {_hollow.Z}):"
-                        + $" row {highest} of {DesertHollowConfig.DatumRow} is the highest reached");
+                        + $" row {highest} of {_hollow.DatumRow} is the highest reached");
         }
 
         private bool Stands(int x, int y, int z) => _solid[x, y - 1, z] && !_solid[x, y, z] && !_solid[x, y + 1, z];
