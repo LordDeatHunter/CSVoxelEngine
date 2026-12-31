@@ -143,8 +143,8 @@ public static class AlpineConfig
     public const int SkinDepth = 4;
     /// <summary>Distance between two thin beds in a face (blocks) and a bed's share of it; and how far a rib must stand out
     /// (-1..0) to be pale.</summary>
-    public const float BedSpacing = 19f;
-    public const float BedShare = 0.09f;
+    public const float BedSpacing = 47f;
+    public const float BedShare = 0.045f;
     public const float PaleRib = -0.3f;
     /// <summary>How far toward the lush meadow tint an alpine region's and a meadow range's grass leans, and that
     /// tint's climate.</summary>
