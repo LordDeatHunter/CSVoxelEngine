@@ -1,0 +1,10 @@
+{
+  "title": "Crab for Dinner",
+  "description": "Some beach is ruled by a crab three blocks across. Its raised claws turn blows from the front, so strike from the side, and back off when it lifts both to slam.",
+  "icon": "entity/king_crab",
+  "page": "adventure",
+  "pos": [7.5, 3.5],
+  "requirements": [
+    { "type": "kill", "entity": "king_crab" }
+  ]
+}

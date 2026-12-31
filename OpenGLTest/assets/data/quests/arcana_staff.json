@@ -1,6 +1,6 @@
 {
   "title": "A Channel",
-  "description": "Craft a wooden staff to hold your spells.",
+  "description": "Craft a wooden staff to hold your spells: two branches and a sapphire crystal, which grows in the crystal caves of the deep. It holds one spell.",
   "icon": "item/wooden_staff",
   "page": "arcana",
   "pos": [4.5, 1.5],

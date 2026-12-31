@@ -1,0 +1,12 @@
+{
+  "title": "Mother of the Den",
+  "description": "In the heart of every spider den sits its broodmother. Leave the egg sacs alone on the way in. Her fang makes a dagger, and her royal silk spins into the finest yarn there is.",
+  "icon": "entity/spider_broodmother",
+  "page": "adventure",
+  "pos": [4.5, 2],
+  "parents": ["den_map"],
+  "unlock": "always",
+  "requirements": [
+    { "type": "kill", "entity": "spider_broodmother" }
+  ]
+}

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
+using VoxelEngine.Content.Quests;
 using VoxelEngine.Entities.Dinosaurs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Networking;
@@ -135,15 +136,20 @@ public sealed class MountServerTests : IDisposable
     // A tamed camel of Ana's under one saddle, a few blocks from her, once its chunk is in
     private Animal CamelOf(ServerPlayer owner)
     {
+        var camel = WildCamelNear(owner);
+        camel.Tame(owner.Name);
+        camel.Bond!.Saddles = 1;
+        return camel;
+    }
+
+    private Animal WildCamelNear(ServerPlayer owner)
+    {
         var feetY = MathF.Floor(owner.Position.Y - Camera.EyeHeight);
         var at = new Vector3(MathF.Floor(owner.Position.X) + 4.5f, feetY, MathF.Floor(owner.Position.Z) + 0.5f);
         var chunks = _world.GetChunkManager();
         TickUntil(() => chunks.ChunkAt((int)at.X, (int)at.Y - 1, (int)at.Z) != null, "the camel's chunk never loaded");
         Assert.True(_world.Director.SpawnEntity(Deer.CamelName, at));
-        var camel = _world.Mobs.OfType<Animal>().Last(m => m.Type.Name == Deer.CamelName);
-        camel.Tame(owner.Name);
-        camel.Bond!.Saddles = 1;
-        return camel;
+        return _world.Mobs.OfType<Animal>().Last(m => m.Type.Name == Deer.CamelName);
     }
 
     // The player stood a little from the camel, looking at its middle; the click it sends
@@ -287,6 +293,47 @@ public sealed class MountServerTests : IDisposable
         Assert.True(MathF.Abs(anaPlayer.Position.X - camel.Position.X) + MathF.Abs(anaPlayer.Position.Z - camel.Position.Z)
                     > camel.BodyHalfExtent);
     }
+
+    [Fact]
+    public void TheServerCountsATameAndARideOnceForWhoeverDidIt()
+    {
+        using var ana = Connect("Ana");
+        using var bo = Connect("Bo");
+        var anaPlayer = PlayerOf(ana);
+        var boPlayer = PlayerOf(bo);
+        var (tame, ride) = (Asking(QuestRequirementKind.Tame), Asking(QuestRequirementKind.Ride));
+        foreach (var log in new[] { anaPlayer.Quests, boPlayer.Quests })
+        foreach (var parent in tame.Quest.Parents.Concat(ride.Quest.Parents).Select(p => QuestRegistry.Book.Quests[p]).Where(p => p != tame.Quest))
+            log.ForceComplete(parent);
+        var camel = WildCamelNear(anaPlayer);
+        var date = ContentRegistry.RequireItem("date").Id;
+        for (var i = 0; i < 60; i++) Assert.True(anaPlayer.Inventory.AddToHand(date));
+        var near = new Vector3(-3f, 0.6f, 0f);
+
+        TickUntil(() =>
+        {
+            if (!camel.IsTamed) ClickAt(ana, anaPlayer, camel, camel.Position + near);
+            return camel.IsTamed;
+        }, "no date ever tamed the camel");
+        Assert.True(anaPlayer.Quests.IsComplete(tame.Quest));
+        Assert.False(boPlayer.Quests.IsComplete(tame.Quest));
+
+        Assert.Equal(0, anaPlayer.Quests.ProgressOf(ride.Quest, ride.Index));
+
+        // Clicks still under way feed it, which is neither a tame nor a ride
+        for (var i = 0; i < 20; i++) Tick(0.02);
+        anaPlayer.Inventory.RemoveAll(date);
+        camel.Bond!.Saddles = 1;
+        ClickAt(ana, anaPlayer, camel, camel.Position + near);
+        TickUntil(() => camel.IsRidden, "the owner's click never seated it");
+        Assert.Equal(1, anaPlayer.Quests.ProgressOf(ride.Quest, ride.Index));
+        Assert.Equal(0, boPlayer.Quests.ProgressOf(ride.Quest, ride.Index));
+    }
+
+    // The shipped quest that asks for any animal's tame or ride, and where in its list
+    private static (QuestType Quest, int Index) Asking(QuestRequirementKind kind) =>
+        QuestRegistry.Book.Quests.SelectMany(q => q.Requirements.Select((r, i) => (Quest: q, Index: i, r)))
+            .Where(x => x.r.Kind == kind && x.r.Entity == null).Select(x => (x.Quest, x.Index)).First();
 
     [Fact]
     public void TwoRidersShareACamelOnlyTheFrontOneSteersAndEitherGetsOffAlone()

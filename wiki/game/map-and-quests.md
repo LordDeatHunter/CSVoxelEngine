@@ -31,8 +31,8 @@ with the clock to change its face.
 
 ## The quest book
 
-`P` opens the quest book. Its pages (Starting out, Metal and leather, Primitive machines and Arcana) lead from the first
-branch to steel, steam and spells. **EQUIP** a quest to keep it on the screen under the small map. Some quests stay
+`P` opens the quest book. Its pages (Starting out, Adventure, Metal and leather, Primitive machines and Arcana) lead from the first
+branch to steel, steam and spells, and out to the dungeons, the bosses and the animals you can ride. **EQUIP** a quest to keep it on the screen under the small map. Some quests stay
 secret until you have done them. The whole list is on the [Quests](/game/reference/quests) page.
 
 ## The Field Guide

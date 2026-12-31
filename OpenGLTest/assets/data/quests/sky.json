@@ -1,9 +1,9 @@
 {
   "title": "Above the Clouds",
-  "description": "Reach the sky islands and bring back a cloud shard.",
+  "description": "Islands float above the clouds. Build your way up: a cloud carries you and catches every fall. Come well armored and bring back a cloud shard.",
   "icon": "item/cloud_shard",
-  "page": "starting_out",
-  "pos": [22, -4],
+  "page": "adventure",
+  "pos": [14, 0],
   "requirements": [
     { "type": "obtain", "item": "item/cloud_shard" }
   ]

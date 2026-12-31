@@ -41,6 +41,14 @@
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "back-at-the-same-zoom" },
 
+    { "op": "quests", "action": "earn", "quest": "tame" },
+    { "op": "quests", "action": "page", "page": "adventure" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "adventure" },
+    { "op": "quests", "action": "select", "quest": "saddle" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "adventure-tame-and-ride" },
+
     { "op": "quests", "action": "page", "page": "arcana" },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "arcana" },

@@ -1,9 +1,9 @@
 {
   "title": "Down Below",
-  "description": "Get past the barrier and take an ember shard from hell. It still holds enough heat to light one fire.",
+  "description": "Under the deepest caves lies a sealed band of rock that only an iron pickaxe or better digs. Get past it and take an ember shard from hell. It still holds enough heat to light one fire.",
   "icon": "item/ember_shard",
-  "page": "starting_out",
-  "pos": [20, -4],
+  "page": "adventure",
+  "pos": [10.75, 0],
   "requirements": [
     { "type": "obtain", "item": "item/ember_shard" }
   ]

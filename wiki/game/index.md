@@ -5,8 +5,10 @@ Browse the [blocks](/game/blocks/), [items](/game/items/) and [mobs](/game/mobs/
 ## Start here
 
 - [Controls](/game/controls): every key.
+- [Crafting and building](/game/crafting): the inventory, the workbench and big machines.
 - [Survival](/game/survival): health, stamina, fighting, gear, heat and cold.
 - [Map and quest book](/game/map-and-quests): finding your way, and what to do next.
+- [Settings](/game/settings): graphics, window and sound.
 - [Metals and progression](/game/progression): the road from flint to magmasteel, and where to go in what.
 
 ## Making things

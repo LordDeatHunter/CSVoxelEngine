@@ -1,0 +1,11 @@
+{
+  "title": "Cold Forged",
+  "description": "Hammer three frostburn shards into refined frostburn, then lay it beside four hot steel blooms on the anvil: four ingots of rimesteel. Its armor beats steel's and a full set keeps you cool even in hell.",
+  "icon": "item/rimesteel_ingot",
+  "page": "metalworks",
+  "pos": [23, 1.25],
+  "parents": ["steel_tools"],
+  "requirements": [
+    { "type": "craft", "item": "item/rimesteel_ingot", "count": 4 }
+  ]
+}

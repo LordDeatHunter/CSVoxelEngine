@@ -31,10 +31,15 @@
 | `Railway/` | Track, carts and the abandoned lines. |
 | `Quests/`, `Map/` | The quest book and the map. |
 | `Weather/`, `Farming/` | Weather and crops. |
+| `Electricity/`, `Whips/`, `Status/`, `Mires/` | Wires and power, whips, status effects, sinking ground. |
 | `WorldGen/` | Procedural terrain, biomes, caves, trees, and the hell and sky realms. |
 | `Networking/` | Wire protocol, client and server-side rules. |
 | `Saves/` | World stores and codecs. |
-| `Core/`, `Data/`, `Settings/`, `Juice/`, `Player/`, `Items/`, `Magic/`, `Particles/`, `Lod/`, `UI/`, `Audio/`, `Platform/`, `Status/`, `VisualTest/` | As named. |
+| `Core/`, `Data/`, `Settings/`, `Startup/`, `Juice/`, `Player/`, `Items/`, `Magic/`, `Particles/`, `Lod/`, `UI/`, `Audio/`, `Platform/`, `VisualTest/` | As named. |
+
+## The World
+
+`World` builds and owns the per-job components and keeps the order of a frame's update. The groups it builds own their parts, and callers reach a manager through its group (`world.Stations.Kilns`): `WorldStreaming` (generation, far LOD, the loading gate), `MobPopulations`, `WorldStations` (stations and block entities), `WorldLandmarks`, `WorldParticles`, `WorldShows`, `WorldOpenables`, `HudState`, `WorldClock`, `PlayerActions` and `PlayerAccounts`.
 
 ## Standing rules
 

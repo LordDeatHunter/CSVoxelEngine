@@ -1,0 +1,13 @@
+{
+  "title": "Eating from Your Hand",
+  "description": "Hold out what a wild animal likes and stand still: it comes to you. Every bite you feed it may win its trust. Cows and goats take barley, a camel dates, a moose branches, an ostrich seeds and a mouse cheese. An empty hand tells a tame one to stay or to follow.",
+  "icon": "entity/cow",
+  "page": "starting_out",
+  "pos": [10, -0.5],
+  "gateways": { "adventure": [8.5, -2] },
+  "parents": ["sowing"],
+  "unlock": "always",
+  "requirements": [
+    { "type": "tame" }
+  ]
+}

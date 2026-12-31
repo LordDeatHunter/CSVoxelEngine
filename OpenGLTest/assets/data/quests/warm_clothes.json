@@ -2,8 +2,8 @@
   "title": "Dressed for It",
   "description": "Leather keeps some of the cold out. Cut a tunic and boots before you go deeper into the frost.",
   "icon": "item/leather_boots",
-  "page": "starting_out",
-  "pos": [16, 6],
+  "page": "adventure",
+  "pos": [16, 5],
   "parents": ["frost_lands"],
   "requirements": [
     { "type": "craft", "item": "item/leather_tunic" },

@@ -10,13 +10,17 @@ Only `model` is required. Commonly used fields:
 |---|---|
 | `model` | A `"block/cube_all"`-style path, or an inline model object |
 | `name` | Display name (defaults to the file name) |
+| `description`, `lore` | The tooltip's text and the Field Guide page's text, both shown on the wiki. `"guide": false` keeps a block or item out of the Field Guide |
 | `hardness` | Damage the block absorbs before breaking (default 5; 0 breaks on first contact) |
 | `requiresTool` + `tools` | The tool tag and minimum tier needed, e.g. `{"pickaxe": 1.0}` |
 | `solid`, `friction`, `movementSpeed` | Collision and movement feel |
 | `light.emission`, `light.color` | Block light 0 to 15 and its color |
 | `cutout`, `translucent`, `occludes`, `sway` | Rendering behavior |
 | `biomeTint` | Color the block by climate (grass or foliage palette) |
-| `renderer` | `model` (default), `tree_wood`, `pebbles`, `branch_pile`, `snow_layers`, `fluid`, `quern`, `multiblock`, `multiblock_part`, `pane`, `pipe`, `beam`, `ingot_pile` |
+| `renderer` | `model` (default), `tree_wood`, `pebbles`, `branch_pile`, `snow_layers`, `fluid`, `quern`, `multiblock`, `multiblock_part`, `pane`, `pipe`, `beam`, `ingot_pile`, and more (`building_site`, `crate`, `signpost`, `track`, `wire`...) |
+| `multiblock` | What a structure is built from: a `source` block filling a cube, or a `key` and `layers` for any shape and mix, and an optional `fitting` item it is finished with |
+| `stepSfx`, `breakSfx` | Footstep and breaking sounds, when not those of `sfx` |
+| `barrel`, `drying` | A barrel's capacity and dry stores; a drying rack's capacity and pegs |
 | `facing`, `open`, `upperHalf`, `wallBlock` | Rotation, openable and two-cell blocks |
 | `power`, `pipe`, `kiln`, `arcanaWork`, `workstation` | What a machine or station block does |
 | `chest` | Slots, skin, loot table and lock of a chest |
@@ -31,7 +35,7 @@ Minecraft Java block-model format: `parent` (chained), `textures` with `#var` re
 
 ## Item (`assets/data/items/<group>/<name>.json`)
 
-`name` and `texture` are all a plain pickup needs. Optional: `use` (right-click action), `display` (held pose), `heldModel` (a 3D model in the hand), `blockDamage`, `entityDamage`, `attack` (`punch`, `slice`, `sword`), `tool`, `durability`, `fuel`, `crucible`, `staff`, `guard` (a sword or shield that blocks), `heals`, `throwDamage`, `rarity`.
+`name` and `texture` are all a plain pickup needs. Optional: `use` (right-click action), `display` (held pose), `heldModel` (a 3D model in the hand), `blockDamage`, `entityDamage`, `attack` (`punch`, `slice`, `sword`), `tool`, `durability`, `fuel`, `crucible`, `staff`, `guard` (a sword or shield that blocks), `heals`, `throwDamage`, `rarity`, `hands`, `bow` (ammo, speed, damage, the drawn string), `rod`, `whip`, `drink`, `bait`, and `age` (the material age that making it brings a player to).
 
 Gear carries an `equip` object: `slot`, `armor`, `modifiers`, `set`, `abilities`, and its shares against the weather, `warmth`, `cooling` and `deepCooling`. The set bonuses live in `assets/data/sets/<name>.json`.
 
@@ -39,7 +43,7 @@ Gear carries an `equip` object: `slot`, `armor`, `modifiers`, `set`, `abilities`
 
 | Kind | Location | Shape |
 |---|---|---|
-| Craft | `recipes/<result>.json` | `{ result, count, ingredients: [{ item or tag, count }], station, upgrade }` (`station` is the block it is made at, `upgrade` what that workbench must hold, such as `jaw` or `saw`) |
+| Craft | `recipes/<result>.json` | `{ result, count, ingredients: [{ item or tag, count }], station, upgrade, site }` (`station` is the block it is made at, `upgrade` what that workbench must hold, such as `jaw` or `saw`; `site` has a player build the machine in the world, part by part) |
 | Cook | `recipes/cook/<input>.json` | `{ input, result, count, cookSeconds }` |
 | Crush | `recipes/crush/<input>.json` | `{ input, result, count, byproducts }`, or a mix: `{ ingredients: [...], machineOnly, result, count }`, which only the stamp mill grinds when `machineOnly` is set |
 | Spin, weave | `recipes/spin/<input>.json`, `recipes/weave/<input>.json` | `{ input, inputCount, turns, result, count }`: `turns` whole turns of the spinning wheel or the loom a unit |
@@ -51,6 +55,9 @@ Gear carries an `equip` object: `slot`, `armor`, `modifiers`, `set`, `abilities`
 | Shape, Cut, Scrape | `recipes/shape/`, `recipes/cut/`, `recipes/scrape/<result>.json` | `{ input, inputCount, result, count, hits }` (clay by hand, leather on the leather table, hides on the fleshing beam) |
 | Dry | `recipes/dry/<name>.json` | `{ input or tag, result, seconds, weight, catalyst: { item, count } }` (the drying racks; a rack holds its `drying.capacity` over the `weight`, and each piece takes its `catalyst` first) |
 | Saw, Wash | `recipes/saw/`, `recipes/wash/<input>.json` | `{ input, result, count, byproducts: [{ item, count }] }` |
+| Barrel | `recipes/barrel/<name>.json` | `{ liquid, liquidMl, input, result or resultLiquid, count, resultMl, seconds, working, verb }`, all per unit of the input |
+| Dry burn | `recipes/dry_burn/<name>.json` | `{ input or tag, inputCount, result, count, seconds, liquidMl }` (the coke oven) |
+| Coil, Cutter, Assemble | `recipes/coil/`, `recipes/cutter/`, `recipes/assemble/` | the spring coiler's and the cutter's one input a unit, and the assembler's `ingredients` |
 | Quench | `recipes/quench/<input>.json` | `{ input, result, count, sfx }` (flour, right-clicked on water; `sfx` replaces the hiss; hot metal needs no recipe, it is thrown in) |
 
 A kiln block's `kiln` object holds its station data: `fuelCap`, `meltSpeed`, `canAlloy`, an optional `fuels` tag, and
@@ -65,7 +72,7 @@ Names resolve like loot entries, with `block/` and `item/` prefixes pinning the 
 
 ## Entities (`assets/data/entities/<name>.json`)
 
-`name`, `hp`, optional `loot`, and an optional `model` (or `variants`). Behavior flags include `attitude`, `ambient` (a critter nothing can hurt), `immune`, `weakTo`, `miniboss`, `boss` and `homeTier`; `tame` (`items`, `chance`) and `mount` (`kind`, `seats`, speeds, `stamina`) make an animal tameable and rideable. The Blockbench `.bbmodel` carries the rig and its animation clips. It may be built of cubes and meshes, with rest rotations.
+`name`, `description`, `lore`, `hp`, optional `loot`, and an optional `model` (or `variants`). Sounds are `hitSfx`, `deathSfx`, `music` and a `voice` object (`idle` calls, `hum` and `wings` loops, and `clips`, which tie sounds to animation events). Behavior flags include `attitude`, `ambient` (a critter nothing can hurt), `immune`, `weakTo`, `miniboss`, `boss` and `homeTier`; `tame` (`items`, `chance`) and `mount` (`kind`, `seats`, speeds, `stamina`) make an animal tameable and rideable, and `milk` (`capacityMl`, `refillSeconds`) makes it one to milk. The Blockbench `.bbmodel` carries the rig and its animation clips. It may be built of cubes and meshes, with rest rotations.
 
 ## Tree species (`assets/data/trees/<species>.json`)
 

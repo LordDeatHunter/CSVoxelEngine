@@ -19,7 +19,9 @@ export default defineConfig({
           { text: 'Controls', link: '/game/controls' },
           { text: 'Survival', link: '/game/survival' },
           { text: 'Map and quest book', link: '/game/map-and-quests' },
+          { text: 'Crafting and building', link: '/game/crafting' },
           { text: 'Metals and progression', link: '/game/progression' },
+          { text: 'Settings', link: '/game/settings' },
           { text: 'Commands', link: '/game/commands' }
         ] },
         { text: 'World', items: [

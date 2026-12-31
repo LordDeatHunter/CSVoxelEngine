@@ -1,10 +1,10 @@
 {
   "title": "Rubber Gloves Off",
-  "description": "An assembler coats wire in rubber. It carries as much and never shocks anyone, so it can run where people and animals walk.",
+  "description": "Pick insulated copper wire on an assembler with the wrench: it coats four copper wires with a bar of rubber. A dynamo is wound with it, and strung between connectors it carries as much as bare wire and never shocks anyone.",
   "icon": "item/insulated_copper_wire",
   "page": "machines",
   "pos": [17.5, 2.5],
-  "parents": ["wiring", "assembler"],
+  "parents": ["assembler"],
   "requirements": [
     { "type": "obtain", "item": "item/insulated_copper_wire" }
   ]

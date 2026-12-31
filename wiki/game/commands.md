@@ -35,7 +35,8 @@ A *target* is a player's name.
 | `/conquer lost_garden` | Marks a Lost Garden as beaten |
 
 `/locate` knows `tower`, `volcano`, `pyramid`, `lost_garden`, `den` (or `spider_den`), `igloo`, `ent`, `underground_jungle`, `jungle_shrine`, `outpost`, `railway`, `oil`, `salt_flat`, `quicksand`, `deep_mud`, `beach`,
-`shipwreck` and `basalt_ruin`.
+`shipwreck`, `basalt_ruin`, `sky_home`, `sky_hamlet`, `sky_cave`, `sky_waterfall`, `hollow_island`,
+`hanging_grove`, `hanging_platform` and `waystone_terrace`.
 
 ## Creatures
 
@@ -51,4 +52,4 @@ A *target* is a player's name.
 |---|---|
 | `/op <player>`, `/deop <player>` | Makes a player an operator, or takes it back |
 | `/say <message>` | Speaks to everyone as the server |
-| `/stop` | Saves and stops the server (its terminal only) |
+| `/stop` | Saves and stops the server (its terminal only; also `/quit`) |

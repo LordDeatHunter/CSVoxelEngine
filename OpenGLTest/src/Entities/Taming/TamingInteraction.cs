@@ -170,6 +170,7 @@ internal sealed class TamingInteraction(World world, bool clientMode)
         switch (Taming.Feed(animal, _roll.NextSingle(), player.Name))
         {
             case FeedResult.Tamed:
+                player.Quests?.OnTamed(animal.Type.Name);
                 world.SpellFx.Emit(SpellFx.Ring(head, TamedRingRadius, TamedColor));
                 world.SpellFx.Emit(SpellFx.Impact(head, TamedColor));
                 if (player.Camera != null) world.Hud.Toast.Show($"Tamed the {animal.LabelName}");

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -20,6 +21,9 @@ public sealed class DiscoveredWaystones
     /// rebuilds only then.</summary>
     public int Version { get; private set; }
 
+    /// <summary>Raised when a waystone new to this player joins the set (never by an import).</summary>
+    public event Action? Added;
+
     /// <summary>How many waystones this player has discovered.</summary>
     public int Count => _entries.Count;
 
@@ -40,6 +44,7 @@ public sealed class DiscoveredWaystones
     {
         if (!_entries.TryAdd((x, y, z), name)) return false;
         Version++;
+        Added?.Invoke();
         return true;
     }
 

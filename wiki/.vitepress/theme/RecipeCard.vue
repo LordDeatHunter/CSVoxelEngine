@@ -36,9 +36,12 @@ const STATIONS: Record<string, { label: string; block?: string }> = {
   cut: { label: 'Leather table', block: 'leather_table' },
   shape: { label: "Potter's table", block: 'potters_table' }
 }
+// What must lie on the workbench for a recipe that names it
+const UPGRADES: Record<string, string> = { saw: 'saw', wirecutter: 'wirecutter', jaw: "King's Jaw" }
 // A craft recipe that needs the workbench draws it as its station, and a crush recipe the quern can't work the stamp mill
 const station = computed(() => {
   const r = recipe.value
+  if (props.kind === 'craft' && r?.site) return { label: 'Building site' }
   if (props.kind === 'craft' && r?.station) return { label: 'Workbench', block: r.station.replace(/^block\//, '') }
   if (props.kind === 'crush' && r?.machineOnly) return { label: 'Stamp mill', block: 'stamp_mill' }
   return STATIONS[props.kind] ?? { label: props.kind }
@@ -51,7 +54,8 @@ const inputs = computed<Slot[]>(() => {
     case 'craft': case 'assemble': case 'crush': case 'dry_burn': case 'dry': return r.ingredients.map((i: any) => ({ target: i.ref, count: i.count }))
     case 'cast': case 'barrel': return [{ target: r.inputs[0] }, { target: r.inputs[1], ml: r.ml }]
     case 'alloy': return r.parts.map((p: any) => ({ target: `fluid/${p.fluid}`, ml: p.ml }))
-    case 'forge': case 'scrape': case 'cut': case 'shape': case 'saw': case 'wash': case 'coil': case 'machinecut': case 'spin': case 'weave': return [{ target: r.inputs[0], count: r.inputCount }]
+    case 'forge': return [{ target: r.inputs[0], count: r.inputCount }, ...(r.extra ? [{ target: r.extra.ref, count: r.extra.count }] : [])]
+    case 'scrape': case 'cut': case 'shape': case 'saw': case 'wash': case 'coil': case 'machinecut': case 'spin': case 'weave': return [{ target: r.inputs[0], count: r.inputCount }]
     case 'carburize': return r.inputs.map((t: string) => ({ target: t, count: 1 }))
     default: return [{ target: r.inputs[0] }]
   }
@@ -76,6 +80,7 @@ const detail = computed(() => {
   if (props.kind === 'cast') return `${r.seconds} s cooling`
   if (props.kind === 'alloy') return 'full set'
   if (r.hits) return `${r.hits} hits`
+  if (r.upgrade) return `${UPGRADES[r.upgrade] ?? r.upgrade} on the bench`
   if (r.tool) return `with any ${r.tool}`
   const worn = r.ingredients?.find((i: any) => i.wear)
   if (worn) return `wears the ${worn.ref.replace(/^\w+\//, '').replace(/_/g, ' ')}, not used up`

@@ -28,6 +28,6 @@ Hell's **halls** come from a second, low-frequency noise per layer that lowers t
 
 ## Far-terrain LOD
 
-Full-detail chunks load to 16 chunks (256 blocks). Three rings of regions built of 2-, 4- and 8-block cells extend the view to about 2048 blocks.
+Full-detail chunks load to 16 chunks (256 blocks). Three rings of regions built of 2-, 4- and 8-block cells extend the view to about 2048 blocks, and an outer ring of 16-block cells takes it as far as 8192 (the Far Distance setting).
 
 The cells are the world's real blocks. One low-priority thread walks the columns nearest first, reads each chunk live when it is loaded, from the save when it was edited, and from worldgen otherwise, and records it as cells, kept per world under `lod/`. A cell is solid when enough of its blocks are, and takes the block most often exposed in it. Every raw block write marks its chunk stale and it is read again, so an edit shows in the distance and no edit path needs a hook of its own for it.

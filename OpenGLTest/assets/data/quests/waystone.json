@@ -1,0 +1,10 @@
+{
+  "title": "Set in Stone",
+  "description": "Carved stones as tall as you stand near the start of every world and beside many ruins. Right-click one to know it, then travel from any to any other you know. A trip takes all your mana, and you need more than half. Papyrus paper on a known one writes a scroll that shows it to a friend.",
+  "icon": "block/waystone_surface",
+  "page": "adventure",
+  "pos": [8.5, 0],
+  "requirements": [
+    { "type": "waystone", "count": 2 }
+  ]
+}

@@ -56,5 +56,5 @@ export function structureFrom(id, d) {
     notes.push(['Ore capacity', `${d.bloomery.oreCap ?? 4} units`], ['Fuel capacity', `${d.bloomery.fuelCap ?? 4} units`])
     if (d.bloomery.fuels) notes.push(['Burns', `tag:${d.bloomery.fuels}`])
   }
-  return { id, name: d.name ?? id, size: sizeOf(d.multiblock), cube: !d.multiblock.layers, part: strip(d.multiblock.part), notes, layers, materials: materialsFor(layers) }
+  return { id, name: d.name ?? id, size: sizeOf(d.multiblock), cube: !d.multiblock.layers, fitting: d.multiblock.fitting?.item ?? null, part: strip(d.multiblock.part), notes, layers, materials: materialsFor(layers) }
 }

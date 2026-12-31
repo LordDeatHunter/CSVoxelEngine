@@ -23,7 +23,7 @@ A short right click opens the book.
 
 ## 2. Gas: the alembic
 
-An [alembic](/game/blocks/alembic) (16 bronze plates, eight copper wires, four glass and a sapphire crystal) runs on steam. Set it against a
+An [alembic](/game/blocks/alembic) (16 bronze plates, eight copper wires, four glass, a sapphire crystal and two amethyst crystals) runs on steam. Set it against a
 lit [boiler](/game/machines) with water in it, or join the two with [gas pipes](/game/blocks/gas_pipe).
 
 Put things in by hand or by item pipe. They melt into gas, which lies in the glass in layers. An **empty hand stirs** it:
@@ -39,7 +39,7 @@ Crouch and right-click to take back what has not melted yet. When the glass is f
 <a id="filling-orbs"></a>
 
 1. Make [empty orbs](/game/items/orb_empty) at a workbench: one glass makes two.
-2. Join an [orb table](/game/blocks/orb_table) (four plank blocks, two bronze plates) to the alembic with gas pipe.
+2. Join an [orb table](/game/blocks/orb_table) (four plank blocks, two bronze plates and an amethyst crystal) to the alembic with gas pipe.
 3. Right-click the table with an empty orb, and again to open it. Pick a gas, and press **INFUSE**: each press fills one orb.
 
 Full orbs pop out of the table, or leave through an item pipe that pulls from it.
@@ -63,7 +63,7 @@ discover its name, and you can give it one of your own.
 | Staff | Spells | Ring | From |
 |---|---|---|---|
 | [Wooden staff](/game/items/wooden_staff) | 1 | one everyday orb | two branches and a sapphire crystal |
-| [Crystal staff](/game/items/crystal_staff) | 4 | four orbs of any group, greater ones too | a wooden staff, two sapphire crystals and an electrum ring |
+| [Crystal staff](/game/items/crystal_staff) | 4 | four orbs of any group, greater ones too | a wooden staff, two sapphire crystals, an electrum ring and two cinnabar |
 | [Living staff](/game/items/living_staff) | 5 | the same; growth spells cost less and hit harder | the [Old Bloom](/game/bosses#old-bloom) |
 
 ## Casting

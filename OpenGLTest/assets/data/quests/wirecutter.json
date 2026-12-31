@@ -1,6 +1,6 @@
 {
   "title": "Snip",
-  "description": "Two bronze plates and a pair of planks make a wirecutter. Right-click a workbench to lay it there: the bench then snips a metal plate into two wires, and the cutter wears a little with every plate.",
+  "description": "Two bronze plates, a pair of planks and a piece of leather make a wirecutter. Right-click a workbench to lay it there: the bench then snips a metal plate into two wires, and the cutter wears a little with every plate.",
   "icon": "item/wirecutter",
   "page": "machines",
   "pos": [7.5, -3.5],

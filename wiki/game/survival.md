@@ -47,6 +47,17 @@ itself, and grows with every aspect you learn from the [Codex Arcana](/game/item
   [Magmasteel](/game/items/magmasteel_whip) ones to the sky's [Stormlash](/game/items/stormlash).
 - **Read the tell**: every strong attack is announced, and most of them mark the ground they will hit.
 
+## Ranged weapons
+
+The [bow](/game/items/bow) and [slingshot](/game/items/slingshot) show how many shots you have left, on the hotbar and in
+your inventory. Bows shoot [quill arrows](/game/items/quill_arrow) first, which hit harder, then plain
+[flint arrows](/game/items/flint_arrow). The [coil bow](/game/items/coil_bow) draws quickly and shoots fast and flat.
+
+## Close weapons
+
+Two blades need no metal: the [shark-tooth sword](/game/items/shark_tooth_sword), which often makes its target bleed,
+and the slow, two-handed [tusk cleaver](/game/items/tusk_cleaver), whose every hit does.
+
 ## Gear
 
 You wear a head, chest, legs, feet and gloves piece, four accessories, a grappling hook and a glider. Armor takes its points straight
@@ -62,6 +73,10 @@ Gear found in chests has a **rarity** and rolled bonuses, so two of the same rin
 | [Spring boots](/game/items/spring_boots) | every jump a block higher, for no stamina |
 | [Goggles](/game/items/goggles) | clear sight under water |
 | [Grappling hook](/game/items/grappling_hook) | Hold `R` to throw it; swing on the rope or pull yourself up, release to let go |
+| [Antivenom locket](/game/items/antivenom_locket) | poison and venom do nothing |
+| [Shark tooth choker](/game/items/shark_tooth_choker), [stinger brooch](/game/items/stinger_brooch) | hits sometimes leave a bleeding wound, or poison |
+| [Jelly pendant](/game/items/jelly_pendant) | being hurt shocks everything near you |
+| [Hearth pendant](/game/items/hearth_pendant) | warmth |
 | [Giant banana peel](/game/items/giant_banana_peel) | worn in the glider slot: `Space` in the air opens it, and you drift down slowly and unhurt |
 | [Leaf glider](/game/items/leaf_glider), [vine whip](/game/items/vine_whip) | rewards of the [Lost Garden](/game/places#lost-garden) |
 

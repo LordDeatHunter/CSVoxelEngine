@@ -1,6 +1,6 @@
 {
   "title": "Nerves of Steel",
-  "description": "Haft the quenched heads into a steel pickaxe and a steel sword.",
+  "description": "Haft the quenched heads into a steel pickaxe and a steel sword. Each grip takes a rubber bar.",
   "icon": "item/steel_sword",
   "page": "metalworks",
   "pos": [23, 5],
