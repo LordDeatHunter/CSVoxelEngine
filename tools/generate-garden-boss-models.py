@@ -470,7 +470,7 @@ def lantern(t):
 def stag_head(rig):
     limb(rig, "neck", "Neck", [(0, 50, -14, 11, 13), (0, 66, -25, 8, 10), (0, 82, -33, 6, 7)], old_wood, square=True)
     # A tiered mantle that follows the neck when the stag lowers its rack.
-    for i, (y, z, width) in enumerate(((54, -23, 12), (63, -28, 10), (72, -32, 8))):
+    for i, (y, z, width) in enumerate(((54, -23, 12), (63, -28, 10), (72, -32, 8.5))):
         rig.box("ruff", "Neck", (-width, y - 6, z - 10), (width, y + 5, z + 8), canopy, turn=(-22.5, 0, 0))
         mob.box_pair(rig, "tress", "Neck", (width - 3, y - 12 + i, z - 10.5), (width + 1, y + 2, z - 5), canopy)
     rig.box("throat", "Neck", (-4, 51, -35), (4, 74, -29), old_wood, turn=(-22.5, 0, 0))
@@ -527,12 +527,12 @@ def stag_antler(rig, side, name):
 
 
 def stag_body(rig):
-    rig.box("chest", "Body", (-16, 33, -24), (16, 63, 2), old_wood)
+    rig.box("chest", "Body", (-16.25, 33, -24), (16.25, 63, 2), old_wood)
     rig.box("flanks", "Body", (-13, 37, 0), (13, 59, 29), old_wood)
     rig.box("saddle", "Body", (-14, 54, -2), (14, 62, 25), canopy)
     rig.box("withers", "Body", (-13, 61, -18), (13, 68, 4), canopy)
-    for z, low, width in ((-3, 43, 17), (5, 39, 15), (13, 48, 14.5), (21, 51, 15)):
-        mob.box_pair(rig, "hanging moss", "Body", (width - 4, low, z - 4.1), (width, 58.8, z + 4.1), canopy)
+    for z, low, top, width in ((-3, 43, 58.8, 17), (5, 39, 58.3, 15), (13, 48, 58.8, 14.5), (20.5, 51, 58.3, 15)):
+        mob.box_pair(rig, "hanging moss", "Body", (width - 4, low, z - 4.1), (width, top, z + 4.1), canopy)
     rig.box("breast", "Body", (-11, 36, -31), (11, 57, -21), shale, bottom=.7)
     rig.box("keel", "Body", (-4, 34, -32), (4, 52, -27), mask, bottom=.55)
     mob.box_pair(rig, "guard", "Body", (13, 44, -22), (22, 61, -3), guard_stone)
@@ -565,7 +565,7 @@ def stag_legs(rig):
         rig.bone(LOWER_B % tag, (12 * s, 23, 27), UPPER_B % tag)
 
     mob.box_pair(rig, "foreleg", UPPER_F % "*", (6, 23, -20), (17, 47, -7), old_wood, bottom=.76)
-    mob.box_pair(rig, "cannon", LOWER_F % "*", (8.5, 4, -18), (15.5, 26, -10), old_wood)
+    mob.box_pair(rig, "cannon", LOWER_F % "*", (8.5, 4, -17.5), (15.5, 26, -10.5), old_wood)
     mob.box_pair(rig, "knee", LOWER_F % "*", (7.5, 20, -20), (16.5, 29, -14), shale, bottom=.7)
     mob.box_pair(rig, "haunch", UPPER_B % "*", (5, 32, 11), (17, 54, 28), old_wood, bottom=.8)
     mob.loft_pair(rig, "stifle", UPPER_B % "*", [mob.quad((12, 22, 27), 4, 5), mob.quad((11, 38, 19), 5, 7)], old_wood)
