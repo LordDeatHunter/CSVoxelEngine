@@ -26,7 +26,7 @@ internal sealed class MapReadings
     {
         _world = world;
         // A conquered tower is no longer a tower to find: it leaves the map of everyone who marked it
-        world.Towers.BossDefeated += ForgetConqueredTower;
+        world.Landmarks.Towers.BossDefeated += ForgetConqueredTower;
     }
 
     /// <summary>Whether <paramref name="inventory"/>'s player has a read still searching.</summary>
@@ -40,7 +40,7 @@ internal sealed class MapReadings
     {
         var inventory = reader.Inventory;
         if (!_reading.Add(inventory)) return false;
-        var skip = PlaceMarking.SkipFor(place, inventory.MarksOf(place), _world.Towers, inventory.DungeonMarks);
+        var skip = PlaceMarking.SkipFor(place, inventory.MarksOf(place), _world.Landmarks.Towers, inventory.DungeonMarks);
         var x = reader.Eye.X;
         var z = reader.Eye.Z;
         var source = _world.GetChunkManager().WorldSource;

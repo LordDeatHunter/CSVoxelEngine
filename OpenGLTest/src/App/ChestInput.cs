@@ -74,7 +74,7 @@ internal sealed class ChestInput
                 if (locked) ChestTargets.Refuse(world, (x, y, z), ChestAccess.LockedMessage(key));
                 return;
             }
-            world.OnChestOpened((x, y, z));
+            world.Landmarks.OnChestOpened((x, y, z));
         }
         Show(world, ChestTarget.AtCell(x, y, z), type.DisplayName, contents);
     }

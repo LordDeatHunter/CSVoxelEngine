@@ -629,7 +629,7 @@ internal sealed class ClientSession
                 break;
             case NetMessage.GardenShow:
                 // A Lost Garden's gate, vines or key, played here from its start as on the server's side
-                w.GardenEffects?.Play(GardenNetCodec.ReadShow(reader));
+                w.Shows?.GardenEffects.Play(GardenNetCodec.ReadShow(reader));
                 break;
             case NetMessage.Scene:
                 // A scene for this player, spared by the server until it says it is over
@@ -654,13 +654,13 @@ internal sealed class ClientSession
                 w.Stations.Signs.Replace(SignNetCodec.ReadAll(reader));
                 break;
             case NetMessage.GardenStatues:
-                w.Statues.Replace(StatueNetCodec.Read(reader));
+                w.Landmarks.Statues.Replace(StatueNetCodec.Read(reader));
                 break;
             case NetMessage.GardenPuzzles:
-                w.Puzzles.Replace(GardenPuzzleNetCodec.Read(reader));
+                w.Landmarks.Puzzles.Replace(GardenPuzzleNetCodec.Read(reader));
                 break;
             case NetMessage.DungeonReadout:
-                w.DungeonHud?.Mirror(DungeonReadoutCodec.Read(reader));
+                w.Shows?.DungeonHud.Mirror(DungeonReadoutCodec.Read(reader));
                 break;
             case NetMessage.WaystoneRows:
                 WaystoneNetCodec.ReadRows(reader, waystoneRowsScratch);

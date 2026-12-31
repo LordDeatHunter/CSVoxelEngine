@@ -15,14 +15,14 @@ internal sealed class DungeonReadouts(IReadOnlyList<IDungeonReader> readers)
         var cells = new DungeonCells(world.GetChunkManager(), world.Stations.Chests);
         var readers = new List<IDungeonReader>
         {
-            new TowerReader(world.Towers),
-            new PyramidReader(world.Pyramids, () => world.Populations.CaveMobs),
-            new GardenReader(world.Gardens, () => world.Populations.GardenBosses),
+            new TowerReader(world.Landmarks.Towers),
+            new PyramidReader(world.Landmarks.Pyramids, () => world.Populations.CaveMobs),
+            new GardenReader(world.Landmarks.Gardens, () => world.Populations.GardenBosses),
             new VolcanoReader(() => world.Populations.CaveMobs, (site, floor) => caveMobs?.IsGarrisonRoused(site, floor) == true, cells),
             new RoomDungeonReader(cells, eye => world.Director.KnowsSitesAt(eye)),
         };
-        if (world.Dens is { } dens) readers.Add(new DenReader(dens, cells, () => world.LightingTime));
-        if (world.Igloos is { } igloos) readers.Add(new IglooReader(igloos, () => world.LightingTime));
+        if (world.Landmarks.Dens is { } dens) readers.Add(new DenReader(dens, cells, () => world.LightingTime));
+        if (world.Landmarks.Igloos is { } igloos) readers.Add(new IglooReader(igloos, () => world.LightingTime));
         return new DungeonReadouts(readers);
     }
 

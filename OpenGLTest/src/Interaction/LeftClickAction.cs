@@ -272,7 +272,7 @@ internal sealed class LeftClickAction
             return new LookLabelState(state.Text, state.Known, mineable, _selectedBlockPosition,
                 blockId, _chunkManager.GetStateGlobal(x, y, z),
                 EntityLight.Sample(_chunkManager, _selectedBlockPosition),
-                ElectricReadout.Detail(_world, blockId, (x, y, z)) ?? IronWorksDetail(blockId, anchorPos, x, y, z) ?? _world.Towers.Detail(blockId, x, y, z)
+                ElectricReadout.Detail(_world, blockId, (x, y, z)) ?? IronWorksDetail(blockId, anchorPos, x, y, z) ?? _world.Landmarks.Towers.Detail(blockId, x, y, z)
                 ?? (_world.Stations.CharcoalPiles.PileTouching((x, y, z)) is { } pile ? CharcoalPileReadout.Detail(pile) : null),
                 StationBarsAt(blockId, anchorPos, x, y, z)
                 ?? (_world.Stations.CharcoalPiles.PileTouching((x, y, z)) is { } charring ? CharcoalPileReadout.Bars(charring) : null),
@@ -727,7 +727,7 @@ internal sealed class LeftClickAction
 
             _breakDamage += _breakPower;
             // The server hears of a client's blows itself (SharedBreaks)
-            if (!_clientMode) _world.WaspNests?.Hit(_breakingBlockPosition, _breakingBlockId, Camera.Position);
+            if (!_clientMode) _world.Landmarks.WaspNests?.Hit(_breakingBlockPosition, _breakingBlockId, Camera.Position);
 
             var breaks = _breakDamage >= _breakHardness;
             if (!breaks)

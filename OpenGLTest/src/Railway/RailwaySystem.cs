@@ -118,7 +118,7 @@ internal sealed class RailwaySystem
         for (var along = 0f; along < plan.Curve.Length + step; along += step)
         {
             var (x, y, z) = (plan.Curve.PointAt(MathF.Min(along, plan.Curve.Length)) + new Vector3(0f, 0.1f, 0f)).BlockCell();
-            if (_world.Gardens.RefusesPlacing(x, y, z, BlockType.Air)) return TrackVerdict.Refused;
+            if (_world.Landmarks.Gardens.RefusesPlacing(x, y, z, BlockType.Air)) return TrackVerdict.Refused;
             if (BlockType.ById[Chunks.GetBlockGlobal(x, y, z)]?.PlacementRefusal != null) return TrackVerdict.Blocked;
         }
         return null;

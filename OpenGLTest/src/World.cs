@@ -12,8 +12,10 @@ using VoxelEngine.Commands;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Effects.Lighting;
+using VoxelEngine.Effects.Shows;
 using VoxelEngine.Effects.Sky;
 using VoxelEngine.Simulation.Explosives;
+using VoxelEngine.Simulation.Landmarks;
 using VoxelEngine.Simulation.Populations;
 using VoxelEngine.Simulation.Weathering;
 using VoxelEngine.Entities;
@@ -142,7 +144,6 @@ public class World
     /// <summary>The footprints those steps leave on the ground (cosmetic; none on a headless server).</summary>
     internal FootprintSystem Footprints { get; } = new();
     private readonly WaystoneManager _waystones = new();
-    private readonly TowerManager _towers;
     private readonly FireParticleSystem _fire = new();
     /// <summary>The free particles of fires and effects (embers, smoke, glints, a heal aura).</summary>
     internal FireParticleSystem Fire => _fire;
@@ -222,44 +223,12 @@ public class World
     /// <summary>The ambient cosmetic effects: steam, lava embers, torch flames, bubbles, splashes, blast shake.</summary>
     internal AmbientEffects Ambient { get; }
 
-    /// <summary>The sandworm's cosmetic show and its sounds (never built on a headless server).</summary>
-    internal SandwormEffects? WormEffects { get; }
-
-    /// <summary>A defeated tower's collapse show: rubble chips, thrown blocks and the rumble (never built on a headless
-    /// server).</summary>
-    internal TowerCollapseEffects? CollapseEffects { get; }
-
     /// <summary>The blocks falling apart as they break.</summary>
     internal BlockCrumbles Crumbles { get; }
-
-    /// <summary>The show of a garden statue breaking (never built on a headless server).</summary>
-    internal StatueCrumbleEffects? StatueCrumbles { get; }
-
-    internal FloorConqueredEffects? ConqueredEffects { get; }
-
-    /// <summary>The slab of a burial chamber sliding shut and open (never built on a headless server).</summary>
-    internal Effects.Pyramid.ChamberSealEffects? ChamberSeals { get; }
-
-    /// <summary>The show of a defeated tower's altar dissolving the forcefield and of the tower trembling after it (never
-    /// built on a headless server).</summary>
-    internal Effects.Tower.TowerDomeEffects? DomeEffects { get; }
-
-    /// <summary>The Lost Gardens' puzzles' stars, dust and scratching (never on a server).</summary>
-    private readonly GardenPuzzleEffects? _puzzleEffects;
-
-    /// <summary>The Lost Gardens' gates, vines and small keys as this side shows them (never built on a headless
-    /// server).</summary>
-    internal Effects.Garden.GardenEffects? GardenEffects { get; }
 
     /// <summary>What a player in a dungeon is told of it (<see cref="DungeonHud"/>, the server's sessions); null on a
     /// client, which has no seed to find dungeons by.</summary>
     internal Simulation.Dungeons.Readouts.DungeonReadouts? DungeonReadouts { get; }
-
-    /// <summary>The local player's dungeon strip (never built on a headless server).</summary>
-    internal Effects.Dungeons.DungeonHud? DungeonHud { get; }
-
-    /// <summary>The Lost Gardens' root channels as this side shows them (never built on a headless server).</summary>
-    internal Effects.Garden.ChannelEffects? ChannelEffects { get; }
 
     /// <summary>Where every component sends its sounds (played here, or queued for nearby players on a server).</summary>
     public WorldSounds Sounds { get; }
@@ -351,31 +320,8 @@ public class World
     /// <summary>The per-frame mob job: the mob targets, the slime and goblin updates and their damage, the blast shove and the mob list.</summary>
     internal MobDirector Director { get; }
 
-    /// <summary>The spider dens' egg sacs and broodmothers; null on a client (whose spiders are mirrors) and without cave mobs.</summary>
-    internal SpiderDenManager? Dens { get; }
-
     /// <summary>The training dummies the players set up; a client's are mirrors.</summary>
     internal TrainingDummies Dummies { get; }
-
-    /// <summary>The paper nests' wasps (authoritative worlds with wildlife only).</summary>
-    internal Simulation.Nests.WaspNests? WaspNests { get; }
-
-    /// <summary>The igloos' yetis (authoritative worlds with wildlife only).</summary>
-    internal IglooDwellers? Igloos { get; }
-
-    /// <summary>The sleeping forest ents' sites, and which were slain (authoritative worlds only).</summary>
-    public EntGrove? EntGrove { get; }
-
-    /// <summary>The desert pyramids: their pharaohs, sarcophagi, traps and conquests (the world's site lock); a client's
-    /// only mirrors the conquests.</summary>
-    public PyramidManager Pyramids { get; }
-
-    /// <summary>The jungle shrines: their bowls and doors, their traps and their beasts.</summary>
-    public JungleShrineManager Shrines { get; }
-
-    /// <summary>The Lost Gardens: their conquests (the other half of the site lock) and where they refuse building; a
-    /// client's mirrors the ones players came near.</summary>
-    public GardenManager Gardens { get; }
 
     /// <summary>The scenes players are taken to watch (the authoritative side runs them).</summary>
     public SceneStage Stage { get; } = new();
@@ -383,21 +329,9 @@ public class World
     /// <summary>Moves a player somewhere else for the game's own reasons (the authoritative side only).</summary>
     internal PlayerCarrier Carrier { get; }
 
-    /// <summary>The Lost Gardens' statues: what they hold, where they look and how they crumble; a client's mirrors its
-    /// server's.</summary>
-    public GardenStatues Statues { get; }
-
-    /// <summary>The Lost Gardens' puzzles at play; a client's mirror their server's.</summary>
-    public GardenPuzzles Puzzles { get; }
-
     /// <summary>The webshot bow's temporary webs: strung and cleared where the world is authoritative, mirrored from the
     /// cells on a client; both draw them.</summary>
     internal TempWebs TempWebs { get; }
-
-    /// <summary>A body of <paramref name="player"/> landed with its feet at <paramref name="feet"/> after a drop of
-    /// <paramref name="drop"/> blocks: the egg sacs it came down on burst (<see cref="SpiderDenManager.NoteLanding"/>).</summary>
-    internal void TrampleEggSacs(PlayerContext player, Vector3 feet, float drop) =>
-        Dens?.NoteLanding(_chunkManager, feet, drop, cell => Edits.RemoveBlock(cell, player, predicted: false));
 
     private readonly List<(int X, int Y, int Z)> _padCells = [];
 
@@ -411,6 +345,13 @@ public class World
         foreach (var (x, y, z) in _padCells)
             Edits.RemoveBlock(new Vector3(x, y, z), player, predicted: false);
     }
+
+    /// <summary>The battle towers, pyramids, shrines, Lost Gardens, dens, igloos, nests and ent groves: what lives in the
+    /// structures worldgen placed.</summary>
+    internal WorldLandmarks Landmarks { get; }
+
+    /// <summary>The staged effects of bosses, dungeons and gardens as this side shows them; null on a headless server.</summary>
+    internal WorldShows? Shows { get; }
 
     /// <summary>Every station and block entity players work at, and the frame that runs them.</summary>
     internal WorldStations Stations { get; }
@@ -717,8 +658,6 @@ public class World
             Ambient = new AmbientEffects(this, _chunkManager, _fire, _torchFire, _bubbles, _debris, _dropManager,
                 _falling, Explosions, _mobs, _projectiles, serverMode, Stations.Campfires, Stations.Kilns, Populations.GoblinManager);
             if (!serverMode) _fallSpray = new FallSpray(_chunkManager, _fire, Sounds);
-            if (!serverMode)
-                WormEffects = new SandwormEffects(this, _debris, _chunkManager, Ambient.Heave, Ambient.Sprites);
             _dropManager.InstanceLoot = (id, cell) => Stations.Lanterns.DropRemoved(id, cell, _dropManager)
                                                         || Electricity!.Batteries.DropRemoved(id, cell, _dropManager)
                                                         || Stations.Smithing.Barrels.DropRemoved(id, cell, _dropManager);
@@ -736,79 +675,20 @@ public class World
                 _falling.PopUnsupported = Edits.PopUnsupportedAt;
                 _falling.Strike = new FallingBlockStrikes(this, serverMode).Strike;
             }
-            // Built before the persistence, whose constructor restores the stations (towers included)
-            _towers = new TowerManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
-                _falling, Edits.PopUnsupportedAt,
-                spillChest: (x, y, z, profile, state) => Stations.Chests.NotifyBlockRemoved(x, y, z, profile, state, _dropManager),
-                replaced: (x, y, z, before, after) => CollapseEffects?.OnCellChanged(x, y, z, before, after)), stage: Stage);
-            // The pyramids' own writer (its own frame budget); the conquests are the site lock on every world
             Carrier = new PlayerCarrier(this);
-            Pyramids = new PyramidManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
-                _falling, Edits.PopUnsupportedAt,
-                replaced: (x, y, z, before, after) => ChamberSeals?.OnCellChanged(x, y, z, before, after)), Populations.CaveMobManager)
-            {
-                FightHooks = new PharaohFightHooks(Stage, Carrier.Carry, (group, at) => Sounds.PlayAt(group, at)),
-            };
-            Gardens = new GardenManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
-                _falling, Edits.PopUnsupportedAt), Stage);
-            Statues = new GardenStatues(Gardens, _chunkManager, clientMode ? null : new TowerBlockWriter(_chunkManager,
-                _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt,
-                replaced: (x, y, z, before, after) => StatueCrumbles?.OnCellChanged(x, y, z, before, after)));
-            Shrines = new JungleShrineManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
-                _falling, Edits.PopUnsupportedAt), Populations.CaveMobManager, Populations.WildlifeManager) { PlaySound = (group, at) => Sounds.PlayAt(group, at) };
-            _chunkManager.SiteLock = SiteLocks.Of(Pyramids, Gardens, Shrines, mirrored: clientMode);
-            _chunkManager.ChestLock = SiteLocks.ChestsOf(_towers, Pyramids, Gardens);
-            Puzzles = new GardenPuzzles(Gardens, _chunkManager, Sounds, clientMode ? null : new TowerBlockWriter(_chunkManager,
-                _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt), Statues)
-            {
-                RoomsOf = static record => record.Progress,
-                SpawnDrop = (item, at) => _dropManager.SpawnAt(item, at),
-            };
-            if (Gardens.Fights is { } fights)
-            {
-                fights.SpawnMob = Populations.GardenMobs.TrySpawnAwake;
-                fights.LivingMobs = () => Populations.GardenMobs.Mobs;
-            }
-            GardenLife.Connect(Gardens, Populations.GardenMobs, Populations.GardenBossManager, _chunkManager);
-            if (Populations.CaveMobManager != null && !clientMode) Populations.CaveMobManager.SummonGuards = Pyramids.SummonGuards;
-            if (!serverMode)
-                CollapseEffects = new TowerCollapseEffects(Camera, _debris, _chunkManager, _towers);
-            if (!serverMode)
-                StatueCrumbles = new StatueCrumbleEffects(Camera, _debris, _chunkManager, Statues);
-            if (!serverMode)
-            {
-                ConqueredEffects = new FloorConqueredEffects(Camera, _towers, Sounds);
-                ChamberSeals = new Effects.Pyramid.ChamberSealEffects(Camera, _debris, _chunkManager);
-                DomeEffects = new Effects.Tower.TowerDomeEffects(Camera, _towers, Sounds, _fire,
-                    new Effects.Tower.TowerTremorEffects(Camera, _towers, _chunkManager, Sounds, _fire, _debris, () => LightingTime));
-                _puzzleEffects = new GardenPuzzleEffects(this, _chunkManager, _fire, _debris);
-                GardenEffects = new Effects.Garden.GardenEffects(Camera, _chunkManager, Gardens, Sounds, _fire, _leaves,
-                    () => LocalAnglerId, at => DungeonHud?.Strip.FlyKey(at));
-                ChannelEffects = new Effects.Garden.ChannelEffects(this, _chunkManager, _fire, _debris, _leaves);
-                Gardens.Shown += GardenEffects.Play;
-                Stage.Watching += (_, shots) => Camera.Scene.Show(shots);
-            }
-            // The temporary webs, and the dens' living side (authoritative only); built before the persistence, which
-            // restores the webs still standing and the broodmothers' deaths
+            // Built before the persistence, whose constructor restores the stations (towers included)
+            Landmarks = new WorldLandmarks(this, _chunkManager, _fluidManager, _leafDecay, _falling, _dropManager);
+            // Built before the persistence, which restores the webs still standing
             TempWebs = new TempWebs(_chunkManager, clientMode ? null : _fluidManager, !clientMode)
             {
-                Refused = Gardens.RefusesPlacing,
+                Refused = Landmarks.Gardens.RefusesPlacing,
             };
-            if (Populations.CaveMobManager != null && !clientMode)
-            {
-                Dens = new SpiderDenManager(Populations.CaveMobManager, Populations.Caps);
-                Populations.CaveMobManager.InDen = static point => SpiderDenSites.TryFindAt(point, out _);
-            }
-            if (Populations.WildlifeManager is { } wildlife && !clientMode)
-            {
-                wildlife.Trample = new Simulation.Dinosaurs.TRexTrample(Edits);
-                Igloos = new IglooDwellers(at => wildlife.Spawn(Yeti.EntityName, at), () => wildlife.Mobs);
-                WaspNests = new Simulation.Nests.WaspNests(wildlife.LetOutWasp, () => wildlife.Mobs,
-                    (x, y, z) => Stations.Campfires.IsLit(x, y, z) || Fires.IsBurning(x, y, z));
-            }
-            if (Populations.ForestEntManager is { } ents && !clientMode) EntGrove = new EntGrove(ents);
             if (!clientMode) DungeonReadouts = Simulation.Dungeons.Readouts.DungeonReadouts.Of(this, Populations.CaveMobManager);
-            if (!serverMode) DungeonHud = new Effects.Dungeons.DungeonHud(Camera, DungeonReadouts);
+            if (!serverMode)
+            {
+                Shows = new WorldShows(this, _chunkManager, _debris, _fire, _leaves);
+                Stage.Watching += (_, shots) => Camera.Scene.Show(shots);
+            }
             Dummies = new TrainingDummies(this, _chunkManager, serverMode);
             LeftClick = new LeftClickAction(this, _chunkManager, _debris, _leaves, _hitMarker, _mobs, clientMode);
             Placer = new BlockPlacer(this, _chunkManager, _falling, Stations.Querns, _fluidManager, _leafDecay, _debris,
@@ -1380,40 +1260,6 @@ public class World
     public bool StumpHitFor(Vector3 cell, bool split) =>
         RightClick.Stump.TryHit((int)cell.X, (int)cell.Y, (int)cell.Z, split);
 
-    /// <summary>The battle towers' floor locks (piles and doors); authoritative worlds tick them, a client's are
-    /// display-only mirrors.</summary>
-    public TowerManager Towers => _towers;
-
-    /// <summary>A player opened the chest at <paramref name="cell"/> (singleplayer's chest input, the server's chest
-    /// session): a tower's piles round it rise and its altar's ritual may begin, and a dungeon's sleepers wake.</summary>
-    internal void OnChestOpened((int X, int Y, int Z) cell)
-    {
-        _towers.AlarmPilesNear(cell);
-        _towers.BeginRitualFromChest(cell);
-        Director.AlarmSleepersAt(cell);
-    }
-
-    /// <summary>Clears floor <paramref name="floor"/> of the tower around <paramref name="near"/> at once (the
-    /// scenario op): its piles deplete and its tagged skeletons die. Never on a client.</summary>
-    public bool ClearTowerFloor(Vector3 near, int floor) => !_clientMode && _towers.ClearFloor(near, floor, Populations.Skeletons);
-
-    /// <summary>Marks the Skeleton King of the tower around <paramref name="near"/> killed (the <c>towerdefeat</c>
-    /// scenario op), so the tower collapses like after a real kill. Never on a client.</summary>
-    public bool DefeatTower(Vector3 near) => !_clientMode && _towers.DefeatAt(near);
-
-    /// <summary>
-    /// A click on the tower altar at <paramref name="cell"/>: the authoritative world (singleplayer, or a server
-    /// replaying a client's Use intent) begins the ritual when every floor is open (<see cref="TowerManager.BeginRitual"/>,
-    /// idempotent); a client only judges it from its mirror (<see cref="TowerManager.JudgeAltar"/>), a prediction for its
-    /// toast. <see cref="AltarVerdict.NoTower"/> while the world is not playing.
-    /// </summary>
-    public AltarVerdict UseAltar(Vector3 cell)
-    {
-        if (!IsPlaying) return AltarVerdict.NoTower;
-        int x = MathUtils.FloorToInt(cell.X), y = MathUtils.FloorToInt(cell.Y), z = MathUtils.FloorToInt(cell.Z);
-        return _clientMode ? _towers.JudgeAltar(x, y, z) : _towers.BeginRitual(x, y, z);
-    }
-
     /// <summary>The cell of the altar the newest right-click claim named (<see cref="RightClickOutcome.Altar"/>).</summary>
     public Vector3 LastAltarCell => RightClick.LastAltarCell;
 
@@ -1485,7 +1331,7 @@ public class World
         _leaves.Update((float)deltaTime, Camera.RenderEye, _chunkManager, windTime: LightingTime);
         _debris.Update((float)deltaTime, _chunkManager);
         Crumbles.Update((float)deltaTime);
-        Statues.Animate((float)deltaTime);
+        Landmarks.Statues.Animate((float)deltaTime);
         Stations.AnimateMirrors((float)deltaTime);
         _tapDrips.Update((float)deltaTime, this);
         _fallSpray?.Update((float)deltaTime, Camera.RenderEye);
@@ -1517,19 +1363,7 @@ public class World
         Ambient.UpdateSurfaceMotes((float)deltaTime, EyeSurfaceBiome, EyeCaveBiome,
             CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(LightingTime)));
         Ambient.UpdateBossEffects((float)deltaTime);
-        WormEffects?.Update((float)deltaTime, Populations.Sandworms);
-        CollapseEffects?.Update((float)deltaTime);
-        StatueCrumbles?.Update((float)deltaTime);
-        ConqueredEffects?.Update((float)deltaTime);
-        ChamberSeals?.Update((float)deltaTime);
-        _towers.AnimateMirrors((float)deltaTime);
-        DomeEffects?.Update((float)deltaTime);
-        Puzzles.UpdateMirror((float)deltaTime, Camera.Position);
-        _puzzleEffects?.Update((float)deltaTime);
-        GardenEffects?.Update((float)deltaTime);
-        DungeonHud?.Update((float)deltaTime);
-        ChannelEffects?.Update((float)deltaTime);
-        Camera.Scene.Update((float)deltaTime);
+        Shows!.Update((float)deltaTime);
         Ambient.GatherStationFires((float)deltaTime);
         Ambient.AddGoblinTorches();
         _fire.Update((float)deltaTime, Ambient.FireCells, Camera.RenderEye, wind: Wind.Direction(LightingTime));
@@ -1718,17 +1552,7 @@ public class World
             Ambient.UpdateSurfaceMotes((float)deltaTime, EyeSurfaceBiome, EyeCaveBiome,
                 CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(LightingTime)));
             Ambient.UpdateBossEffects((float)deltaTime);
-            WormEffects?.Update((float)deltaTime, Populations.Sandworms);
-            CollapseEffects?.Update((float)deltaTime);
-            StatueCrumbles?.Update((float)deltaTime);
-            ConqueredEffects?.Update((float)deltaTime);
-            ChamberSeals?.Update((float)deltaTime);
-            DomeEffects?.Update((float)deltaTime);
-            _puzzleEffects?.Update((float)deltaTime);
-            GardenEffects?.Update((float)deltaTime);
-            DungeonHud?.Update((float)deltaTime);
-            ChannelEffects?.Update((float)deltaTime);
-            Camera.Scene.Update((float)deltaTime);
+            Shows!.Update((float)deltaTime);
         }
 
         Edits.UpdateToppling((float)deltaTime);

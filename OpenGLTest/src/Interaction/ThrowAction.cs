@@ -118,8 +118,8 @@ internal sealed class ThrowAction
         }
         AddProjectiles(_world.Populations.GardenMobs.Seeds);
         AddProjectiles(_world.Populations.GardenMobs.Bolts);
-        AddProjectiles(_world.Pyramids.Darts);
-        AddProjectiles(_world.Shrines.Darts);
+        AddProjectiles(_world.Landmarks.Pyramids.Darts);
+        AddProjectiles(_world.Landmarks.Shrines.Darts);
         if (_skeletons != null) AddProjectiles(_skeletons.Arrows);
         if (_kings != null) AddProjectiles(_kings.Bones);
         if (_sandworms != null)
@@ -556,7 +556,7 @@ internal sealed class ThrowAction
         var id = _chunkManager.GetBlockGlobal((int)struck.X, (int)struck.Y, (int)struck.Z);
         if (id == 0) return;
         _world.Sounds.PlayAt(SfxLibrary.HitGroupOf(id), projectile.Position);
-        _world.WaspNests?.Hit(struck, id, projectile.Origin);
+        _world.Landmarks.WaspNests?.Hit(struck, id, projectile.Origin);
     }
 
     // A throw that came to rest: one that sticks stays in the terrain it hit, tip first; anything else (and a

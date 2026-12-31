@@ -40,7 +40,7 @@ internal sealed class LocalCommandHost(World world, ChatView chat) : ICommandHos
 
     public void ForceMist(float? strength) => world.Weather.ForceMist(strength);
 
-    public bool ConquerGarden(Vector3 at) => world.Gardens.TryConquerNear(at);
+    public bool ConquerGarden(Vector3 at) => world.Landmarks.Gardens.TryConquerNear(at);
 
     public bool SpawnEntity(string name, Vector3 feet) => world.Director.SpawnEntity(name, feet);
 
@@ -53,9 +53,9 @@ internal sealed class LocalCommandHost(World world, ChatView chat) : ICommandHos
         BlockRaycaster.Raycast(origin, direction, range, 0f, stopAtRange: false, world.GetChunkManager(), out cell, out normal,
             out _, out _, includeFluids: false);
 
-    public TowerManager? Towers => world.Towers;
+    public TowerManager? Towers => world.Landmarks.Towers;
 
-    public EntGrove? Ents => world.EntGrove;
+    public EntGrove? Ents => world.Landmarks.EntGrove;
 
     public IWorldSource? WorldSource => world.GetChunkManager().WorldSource;
 

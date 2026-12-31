@@ -27,7 +27,7 @@ public sealed class GardenBossServerTests : IDisposable
         var hall = new GardenSite(9, 9, 0, 0, 0, 0, 1, hash).Layout.BossHall;
         var (x, z) = new GardenSite(9, 9, 0, 0, 0, 0, 1, hash).ToWorld(hall.Box.CenterU, hall.Box.CenterV);
         var (atX, _, atZ) = player.Position.BlockCell();
-        var record = _server.World.Gardens.Track(new GardenSite(9, 9, 0, atX + 8 - x, atZ - z, _server.FloorY - hall.FloorY, 1, hash));
+        var record = _server.World.Landmarks.Gardens.Track(new GardenSite(9, 9, 0, atX + 8 - x, atZ - z, _server.FloorY - hall.FloorY, 1, hash));
 
         bool IsBoss(NetEntity entity) => entity.Kind is NetEntityKind.OldBloom or NetEntityKind.AntleredOne;
         _server.TickUntil(() => _server.InboxOf(client).Entities.Exists(IsBoss), "nobody told the client of the boss");
@@ -53,7 +53,7 @@ public sealed class GardenBossServerTests : IDisposable
         var hall = new GardenSite(9, 9, 0, 0, 0, 0, 1, hash).Layout.BossHall;
         var (x, z) = new GardenSite(9, 9, 0, 0, 0, 0, 1, hash).ToWorld(hall.Box.CenterU, hall.Box.CenterV);
         var (atX, _, atZ) = player.Position.BlockCell();
-        var record = _server.World.Gardens.Track(new GardenSite(9, 9, 0, atX + 4 - x, atZ - z, _server.FloorY - hall.FloorY, 1, hash));
+        var record = _server.World.Landmarks.Gardens.Track(new GardenSite(9, 9, 0, atX + 4 - x, atZ - z, _server.FloorY - hall.FloorY, 1, hash));
         _server.TickUntil(() => _server.World.Populations.GardenBosses.Count > 0, "the boss was never raised");
         var bloom = Assert.IsType<OldBloom>(Assert.Single(_server.World.Populations.GardenBosses));
         bloom.TakeDamage(bloom.MaxHealth);

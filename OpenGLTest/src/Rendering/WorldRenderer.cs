@@ -254,7 +254,7 @@ internal sealed class WorldRenderer
         // cave or the hell): the sun's shadows would fall on nothing in view
         renderManager.Rails.Scene = _world.Railway;
         renderManager.Wires.Scene = _world.Electricity.Graph;
-        renderManager.Statues.Scene = (_world.Statues, _world.StatueCrumbles);
+        renderManager.Statues.Scene = (_world.Landmarks.Statues, _world.Shows?.StatueCrumbles);
         renderManager.Fossils.Scene = _world.Stations.Pedestals.Standing;
         renderManager.EntOaks.Update(_world.Populations.ForestEnts, _chunkManager);
         renderManager.Players.LocalLash = _world.Whips.Local;
@@ -336,13 +336,13 @@ internal sealed class WorldRenderer
         renderManager.Stations.BuildingSites.RenderSolid(Camera, _world.Stations.Sites, _world.SiteGhost, AimedCell, Inventory, BlockAt);
         renderManager.Stations.MilkJets.Render(Camera, _world.MilkStream.Jets, (float)Now);
         renderManager.Stations.RenderIngotPiles(Camera, _world.Stations.IngotPiles);
-        renderManager.Stations.RenderBonePiles(Camera, _world.Towers);
+        renderManager.Stations.RenderBonePiles(Camera, _world.Landmarks.Towers);
         renderManager.Stations.RenderKilns(Camera, _kilns);
         renderManager.Stations.RenderStandingCrucibles(Camera, _world.Stations.StandingCrucibles);
         renderManager.Smithing.RenderSmithing(Camera, _world.Stations.Smithing, _chunkManager);
         renderManager.Stations.RenderCastings(Camera, _casting);
         renderManager.Stations.ArcanaWorks.Render(Camera, _world.Stations.Works, (float)Now);
-        renderManager.Stations.GardenPanels.Render(Camera, _world.Gardens, _world.Puzzles, _chunkManager);
+        renderManager.Stations.GardenPanels.Render(Camera, _world.Landmarks.Gardens, _world.Landmarks.Puzzles, _chunkManager);
         renderManager.Chests.RenderChests(Camera, _chunkManager.ChestChunks, _world.ChestLids, _world.ChestFilter);
         renderManager.Rails.Render(Camera, _world.Railway, LeftClick.Rails.Mark, Now);
         renderManager.Wires.Render(Camera, _world.Electricity.Graph, _world.Electricity.Clicks.Ghost, Now);
@@ -351,9 +351,9 @@ internal sealed class WorldRenderer
         renderManager.Fossils.Render(Camera);
         renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
         renderManager.Bells.Render(Camera, _world.BellSwings.Active);
-        renderManager.Garden.Render(Camera, _world.GardenEffects);
-        renderManager.Channels.Render(Camera, _world.ChannelEffects, (float)Now);
-        renderManager.SealSlab.Render(Camera, _world.ChamberSeals);
+        renderManager.Garden.Render(Camera, _world.Shows?.GardenEffects);
+        renderManager.Channels.Render(Camera, _world.Shows?.ChannelEffects, (float)Now);
+        renderManager.SealSlab.Render(Camera, _world.Shows?.ChamberSeals);
         renderManager.Objects.RenderExplosives(Camera, _explosions);
         renderManager.Objects.RenderFallingBlocks(Camera, _falling.Drawn);
         renderManager.Mobs.RenderMobs(Camera, Slimes, Goblins, RiggedKinds(), _world.Populations.Sandworms);
@@ -378,7 +378,7 @@ internal sealed class WorldRenderer
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.EntityPass);
         renderManager.Objects.RenderBlockDebris(Camera, _debris.Debris);
         renderManager.Crumble.Render(Camera, _world.Crumbles.Pool.Bursts);
-        if (_world.CollapseEffects is { } collapse)
+        if (_world.Shows?.CollapseEffects is { } collapse)
             renderManager.Objects.RenderCollapseDebris(Camera, collapse.Debris);
         renderManager.Objects.RenderGroundHeave(Camera, _world.Ambient.Heave);
         foreach (var tree in _toppling)
@@ -488,8 +488,8 @@ internal sealed class WorldRenderer
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.WaterPass);
         SetGlow(renderManager, true);
         // The altar's light goes under the forcefield it strikes, which writes depth
-        renderManager.Billboards.RenderTowerBeams(Camera, _world.DomeEffects?.Showing, Now);
-        var channelsWait = renderManager.Channels.GatherWater(Camera, _world.ChannelEffects);
+        renderManager.Billboards.RenderTowerBeams(Camera, _world.Shows?.DomeEffects.Showing, Now);
+        var channelsWait = renderManager.Channels.GatherWater(Camera, _world.Shows?.ChannelEffects);
         var splashes = _world.Ambient.StandingSplashes?.Splashes ?? [];
         var sheetsWait = renderManager.ShoreSheets.IsWaiting(Camera);
         // The outlined cells of a held book's structure draw with the selection outline, after the translucent pass
@@ -644,7 +644,7 @@ internal sealed class WorldRenderer
         // The UI draws after this, straight onto that gamma framebuffer.
         FrameProfiler.Begin(ProfileSection.PostPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.PostPass);
-        renderManager.Screen.RenderPostProcess(_health.DamageFlash, _world.ConqueredEffects?.Shockwaves);
+        renderManager.Screen.RenderPostProcess(_health.DamageFlash, _world.Shows?.ConqueredEffects.Shockwaves);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.PostPass);
         FrameProfiler.End(ProfileSection.PostPass);
     }
@@ -670,7 +670,7 @@ internal sealed class WorldRenderer
             _health.Health, _health.Breath.Fraction, _health.Mana.Fraction, _health.DamageFlash, _hotbarName, _hotbarPops, LightingTime, Toast, _world.PickupFeed, LeftClick.Crosshair, LeftClick.LookAt,
             _staffSlot.Label(Inventory), _health.Effects.Mask, circle, _health.Max, _world.ChestPanel, waystone, BossSelection.Nearest(Mobs, Camera.Position), forge,
             UpdateMap(mapScreen), sideConfig, baitMenu, _world.LocalFishingBar,
-            showProfiler ? DebugInfo() : null, _health.Exposure, sign, chestFilter, _world.DungeonHud?.Strip, orbTable, compassPanel, stationTools, SiteSignNow());
+            showProfiler ? DebugInfo() : null, _health.Exposure, sign, chestFilter, _world.Shows?.DungeonHud.Strip, orbTable, compassPanel, stationTools, SiteSignNow());
     }
 
     private (int X, int Y, int Z)? AimedCell => LeftClick.HasSelectedBlock ? LeftClick.SelectedBlockPosition.BlockCell() : null;

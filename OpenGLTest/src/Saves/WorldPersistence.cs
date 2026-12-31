@@ -570,7 +570,7 @@ internal sealed class WorldPersistence
         if (SkeletonKingManager.HeightOf(name) > 0f)
         {
             var home = mob.TowerCell is { Length: 2 } c && TowerPlacement.TryGetSite(c[0], c[1], out var site)
-                ? _world.Towers.Track(site).KingHome
+                ? _world.Landmarks.Towers.Track(site).KingHome
                 : SkeletonKingHome.Unbound(center - new Vector3(0f, MobConfig.SkeletonKingHeight / 2f, 0f));
             return _kings!.Spawn(center, home, spawnIn: false);
         }
@@ -650,8 +650,8 @@ internal sealed class WorldPersistence
         mobs.AddRange(from t in CaveMobs where !t.IsDead && t is not Pharaoh
             select MobSaveCodec.Capture(t, null, tier: t.Tier));
         // A running fight is not saved, so its mobs are not either, nor a boss's; unfinished rooms are guarded anew
-        mobs.AddRange(from t in _world.Populations.GardenMobs.Mobs where !t.IsDead && !t.IsDying && _world.Gardens.Fights?.Owns(t) != true
-                && _world.Gardens.Garrisons?.Owns(t) != true && _world.Populations.GardenBossManager?.Owns(t) != true
+        mobs.AddRange(from t in _world.Populations.GardenMobs.Mobs where !t.IsDead && !t.IsDying && _world.Landmarks.Gardens.Fights?.Owns(t) != true
+                && _world.Landmarks.Gardens.Garrisons?.Owns(t) != true && _world.Populations.GardenBossManager?.Owns(t) != true
             select MobSaveCodec.Capture(t, null));
         mobs.AddRange(from t in Skeletons where !t.IsDead
             select MobSaveCodec.Capture(t, null, floor: t.Floor, outfit: t.Outfit.Code));
@@ -733,21 +733,21 @@ internal sealed class WorldPersistence
             + _world.Stations.Pipes.Ports.Restore(saved.PipeRoles) + _world.Stations.FluidPipes.Ports.Restore(saved.FluidPipeRoles)
             + _kilns.Restore(saved.Kilns) + _casting.Restore(saved.Casts) + _world.Stations.Chests.Restore(saved.Chests)
             + _world.Waystones.Restore(saved.Waystones) + _world.Stations.Smithing.Restore(saved)
-            + _world.Towers.Restore(saved.Towers) + _world.Stations.Stumps.Restore(saved.Stumps) + _world.Stations.IngotPiles.Restore(saved.IngotPiles)
+            + _world.Landmarks.Towers.Restore(saved.Towers) + _world.Stations.Stumps.Restore(saved.Stumps) + _world.Stations.IngotPiles.Restore(saved.IngotPiles)
             + _world.Stations.Signs.Restore(saved.Signs) + _world.Stations.StationTools.Restore(saved.StationTools)
             + _world.Stations.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Saplings.Restore(saved.Saplings)
-            + _world.Stations.Works.Restore(saved.ArcanaWorks) + _world.Pyramids.Restore(saved.Pyramids)
-            + _world.Shrines.Restore(saved.JungleShrines)
-            + _world.Gardens.Restore(saved.Gardens) + _world.Statues.Restore(saved.GardenStatues)
-            + _world.Puzzles.Restore(saved.GardenPuzzles)
+            + _world.Stations.Works.Restore(saved.ArcanaWorks) + _world.Landmarks.Pyramids.Restore(saved.Pyramids)
+            + _world.Landmarks.Shrines.Restore(saved.JungleShrines)
+            + _world.Landmarks.Gardens.Restore(saved.Gardens) + _world.Landmarks.Statues.Restore(saved.GardenStatues)
+            + _world.Landmarks.Puzzles.Restore(saved.GardenPuzzles)
             + _world.Stations.CharcoalPiles.Restore(saved.CharcoalPiles) + _world.Stations.Taps.Restore(saved.TapHoles)
             + _world.Stations.Sites.Restore(saved.BuildingSites)
             + Simulation.Fire.FireSaves.Restore(_world.Fires, saved.BlockFires);
         _world.Fires.SpreadEnabled = !saved.FireSpreadOff;
-        _world.Dens?.Restore(saved.Dens);
-        _world.Igloos?.Restore(saved.Igloos);
-        _world.WaspNests?.Restore(saved.WaspNests);
-        _world.EntGrove?.Restore(saved.Ents);
+        _world.Landmarks.Dens?.Restore(saved.Dens);
+        _world.Landmarks.Igloos?.Restore(saved.Igloos);
+        _world.Landmarks.WaspNests?.Restore(saved.WaspNests);
+        _world.Landmarks.EntGrove?.Restore(saved.Ents);
         _world.TempWebs.Restore(saved.TempWebs);
         skipped += RailSaves.Restore(saved.Railway, _world.Railway.Graph, _world.Railway.Carts, _world.Railway.Generated);
         skipped += ElectricSaves.Restore(saved.Electricity, _world.Electricity.Graph, _world.Electricity.Batteries);
@@ -761,7 +761,7 @@ internal sealed class WorldPersistence
     {
         if (_saveStore == null) return;
         // A king killed earlier this frame defeats its tower before the altar is captured, never saved as dormant
-        _world.Towers.SettleAltars(_kings, PendingKingFor);
+        _world.Landmarks.Towers.SettleAltars(_kings, PendingKingFor);
         var data = new StationSaveData
         {
             Campfires = _campfires.Capture(),
@@ -783,20 +783,20 @@ internal sealed class WorldPersistence
             StationTools = _world.Stations.StationTools.Capture(),
             StandingCrucibles = _world.Stations.StandingCrucibles.Capture(),
             Waystones = _world.Waystones.Capture(),
-            Towers = _world.Towers.Capture(),
+            Towers = _world.Landmarks.Towers.Capture(),
             Saplings = _world.Saplings.Capture(),
-            Dens = _world.Dens?.Capture(),
-            Igloos = _world.Igloos?.Capture(),
-            WaspNests = _world.WaspNests?.Capture(_world.LightingTime),
-            Ents = _world.EntGrove?.Capture(),
+            Dens = _world.Landmarks.Dens?.Capture(),
+            Igloos = _world.Landmarks.Igloos?.Capture(),
+            WaspNests = _world.Landmarks.WaspNests?.Capture(_world.LightingTime),
+            Ents = _world.Landmarks.EntGrove?.Capture(),
             TempWebs = _world.TempWebs.Capture(),
             ArcanaWorks = _world.Stations.Works.Capture(),
-            Pyramids = _world.Pyramids.Capture(),
-            JungleShrines = _world.Shrines.Capture(),
-            Gardens = _world.Gardens.Capture(),
+            Pyramids = _world.Landmarks.Pyramids.Capture(),
+            JungleShrines = _world.Landmarks.Shrines.Capture(),
+            Gardens = _world.Landmarks.Gardens.Capture(),
             GardenDeal = GardenDealUpgrade.Version,
-            GardenStatues = _world.Statues.Capture(),
-            GardenPuzzles = _world.Puzzles.Save(),
+            GardenStatues = _world.Landmarks.Statues.Capture(),
+            GardenPuzzles = _world.Landmarks.Puzzles.Save(),
             CharcoalPiles = _world.Stations.CharcoalPiles.Capture(),
             Railway = RailSaves.Capture(_world.Railway.Graph, _world.Railway.Carts, _world.Railway.Generated),
             Electricity = ElectricSaves.Capture(_world.Electricity.Graph, _world.Electricity.Batteries),

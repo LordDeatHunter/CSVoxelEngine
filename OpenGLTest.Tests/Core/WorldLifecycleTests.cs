@@ -541,7 +541,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
     // finished ritual leaves, without the ritual's frames over terrain this all-air test world never streams
     private static (TowerRecord Record, SkeletonKing King) RaiseBoundKing(World world, float x, float z)
     {
-        var record = world.Towers.Track(NearestTower());
+        var record = world.Landmarks.Towers.Track(NearestTower());
         record.AltarState = TowerAltarState.Awake;
         var king = world.Populations.SkeletonKingManager!.Spawn(new Vector3(x, High, z), record.KingHome, spawnIn: false);
         Assert.NotNull(king);
@@ -595,9 +595,9 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.Equal(SkeletonKingAttack.None, restored.Brain.Choose(1000f, false, false, false));
 
         // The tower stayed awake across the reload: no second ritual while its king walks
-        var tower = Assert.Single(second.Towers.Records, r => r.Key == home.Tower);
+        var tower = Assert.Single(second.Landmarks.Towers.Records, r => r.Key == home.Tower);
         Assert.Equal(TowerAltarState.Awake, tower.AltarState);
-        Assert.Equal(AltarVerdict.Awake, second.UseAltar(new Vector3(altar.X, altar.Y, altar.Z)));
+        Assert.Equal(AltarVerdict.Awake, second.Landmarks.UseAltar(new Vector3(altar.X, altar.Y, altar.Z)));
         Assert.True(second.SaveAndDispose());
     }
 
@@ -620,10 +620,10 @@ public sealed partial class WorldLifecycleTests : IDisposable
         var second = NewWorld(new ChunkSaveStore(_dir));
         Assert.True(RunUntil(second, () => second.IsLoaded, LoadWallSeconds), "the second world did not finish loading");
         Assert.Empty(second.Populations.SkeletonKings);
-        var tower = Assert.Single(second.Towers.Records, r => r.Key == key);
+        var tower = Assert.Single(second.Landmarks.Towers.Records, r => r.Key == key);
         Assert.Equal(TowerAltarState.Defeated, tower.AltarState);
         Assert.True(tower.BossDefeated);
-        Assert.Equal(AltarVerdict.Defeated, second.UseAltar(new Vector3(altar.X, altar.Y, altar.Z)));
+        Assert.Equal(AltarVerdict.Defeated, second.Landmarks.UseAltar(new Vector3(altar.X, altar.Y, altar.Z)));
         Assert.True(second.SaveAndDispose());
     }
 

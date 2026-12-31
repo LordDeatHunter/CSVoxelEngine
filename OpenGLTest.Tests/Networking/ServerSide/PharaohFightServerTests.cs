@@ -31,7 +31,7 @@ public sealed class PharaohFightServerTests : IDisposable
     private PyramidRecord PyramidRound(ServerPlayer player)
     {
         var (x, _, z) = player.Position.BlockCell();
-        var record = _server.World.Pyramids.Track(BurialChambers.SiteAt(x, _server.FloorY, z));
+        var record = _server.World.Landmarks.Pyramids.Track(BurialChambers.SiteAt(x, _server.FloorY, z));
         BurialChambers.Quiet(record);
         player.Teleport(BurialChambers.EyeAt(record, -8f));
         _server.TickUntil(() => record is { Pharaoh: not null, Seal.IsLoaded: true }, "no pharaoh was raised");

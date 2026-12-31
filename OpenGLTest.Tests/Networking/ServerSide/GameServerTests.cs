@@ -1513,10 +1513,10 @@ public sealed class GameServerTests : IDisposable
         // A pyramid well away from the spawn: its bricks are site-locked until its pharaoh falls on the server
         var site = new PyramidSite(9, 9, 9000, 9000, 20, PyramidConfig.MinHalfWidth, 0, 0, 0x9A9Aul);
         var inside = (site.CenterX, site.BaseY + 2, site.CenterZ);
-        var record = _world.Pyramids.Track(site);
+        var record = _world.Landmarks.Pyramids.Track(site);
         Assert.True(MirroredLock(early, inside) ?? true, "a client saw the pyramid open before its pharaoh fell");
 
-        _world.Pyramids.Conquer(record);
+        _world.Landmarks.Pyramids.Conquer(record);
         using var late = Connect("Late");
         foreach (var player in new[] { early, late })
         {
@@ -1536,8 +1536,8 @@ public sealed class GameServerTests : IDisposable
         var (x, z) = site.ToWorld(hall.Box.CenterU, hall.Box.CenterV);
         var y = hall.FloorY + 1;
         var stone = ContentRegistry.RequireBlock("stone").Id;
-        bool Shut(World mirror) => mirror.Gardens.RefusesPlacing(x, y, z, stone) && mirror.GetChunkManager().SiteLock!(x, y, z);
-        bool Open(World mirror) => !mirror.Gardens.RefusesPlacing(x, y, z, stone) && !mirror.GetChunkManager().SiteLock!(x, y, z);
+        bool Shut(World mirror) => mirror.Landmarks.Gardens.RefusesPlacing(x, y, z, stone) && mirror.GetChunkManager().SiteLock!(x, y, z);
+        bool Open(World mirror) => !mirror.Landmarks.Gardens.RefusesPlacing(x, y, z, stone) && !mirror.GetChunkManager().SiteLock!(x, y, z);
 
         void Await(NetworkClient player, Func<World, bool> state, string what)
         {
@@ -1546,10 +1546,10 @@ public sealed class GameServerTests : IDisposable
             Assert.True(Mirrored(player, state), what);
         }
 
-        var record = _world.Gardens.Track(site);
+        var record = _world.Landmarks.Gardens.Track(site);
         Await(early, Shut, "a client never heard of the garden it stands by");
 
-        _world.Gardens.Conquer(record);
+        _world.Landmarks.Gardens.Conquer(record);
         using var late = Connect("Late");
         foreach (var player in new[] { early, late }) Await(player, Open, "a client never saw the conquered garden open");
     }
@@ -1560,14 +1560,14 @@ public sealed class GameServerTests : IDisposable
         using var early = Connect("Early");
         var site = new GardenSite(9, 9, 0, 9000, 9000, WorldGenerationConfig.SkyIslandBottomY + 80, 1,
             TestGardens.HashWithKeysInTheOpen(0x9A9Aul));
-        var progress = _world.Gardens.Track(site).Progress;
+        var progress = _world.Landmarks.Gardens.Track(site).Progress;
         var keyRoom = site.Layout.RoomsOf(1).First(r => r.Purpose == GardenRoomPurpose.Key).Index;
         Assert.True(progress.TryTakeKey(keyRoom));
 
         using var late = Connect("Late");
         foreach (var player in new[] { early, late })
         {
-            bool Knows(World mirror) => mirror.Gardens.Find(site.Key) is { Progress: { } known }
+            bool Knows(World mirror) => mirror.Landmarks.Gardens.Find(site.Key) is { Progress: { } known }
                                         && known.IsFinished(keyRoom) && known.KeysOn(1) == progress.KeysOn(1)
                                         && known.RoomsOn(1) == progress.RoomsOn(1);
             var sw = Stopwatch.StartNew();
@@ -1578,7 +1578,7 @@ public sealed class GameServerTests : IDisposable
 
     // Whether the cell is site-locked in a client mirror of the player's newest station snapshot; null before one came
     private bool? MirroredLock(NetworkClient player, (int X, int Y, int Z) cell) =>
-        Mirrored(player, mirror => mirror.Pyramids.IsLocked(cell.X, cell.Y, cell.Z));
+        Mirrored(player, mirror => mirror.Landmarks.Pyramids.IsLocked(cell.X, cell.Y, cell.Z));
 
     // What a client mirror of the player's newest station snapshot answers; null before one came
     private bool? Mirrored(NetworkClient player, Func<World, bool> ask)
@@ -4628,7 +4628,7 @@ public sealed class GameServerTests : IDisposable
         var pile = (arena.X - 2, arena.Y, arena.Z);
         var record = TowerRecord.Build((900, 900), arena.X, arena.Z, 8,
             [(arena.Y - 1, arena.Y + 4, (IReadOnlyList<(int X, int Y, int Z)>)[pile], door)], hasSite: false);
-        _world.Towers.Track(record);
+        _world.Landmarks.Towers.Track(record);
         foreach (var (x, y, z) in door)
             SetCell(new Vector3(x, y, z), TowerPalette.DoorBlock);
 
@@ -4647,7 +4647,7 @@ public sealed class GameServerTests : IDisposable
 
         // Clearing the floor opens its door: the world writes the door cells to air and the client is told
         var seen = inbox.Broadcast.Count;
-        Assert.True(_world.ClearTowerFloor(new Vector3(arena.X + 0.5f, arena.Y + 1f, arena.Z + 0.5f), 0));
+        Assert.True(_world.Landmarks.ClearTowerFloor(new Vector3(arena.X + 0.5f, arena.Y + 1f, arena.Z + 0.5f), 0));
         sw.Restart();
         while (!door.All(d => Broadcasts(seen, d, 0)) && sw.Elapsed.TotalSeconds < 10)
             Tick(0.05);
@@ -4669,7 +4669,7 @@ public sealed class GameServerTests : IDisposable
             using var reader = new PacketReader(inbox.Stations!);
             Assert.Equal(NetMessage.StationState, reader.Message);
             mirror.ClientMirror.ApplyNetworkStations(reader);
-            var copy = mirror.Towers.RecordAt(arena.X, arena.Z);
+            var copy = mirror.Landmarks.Towers.RecordAt(arena.X, arena.Z);
             Assert.NotNull(copy);
             Assert.True(copy!.Floors[0].DoorOpen);
         }
@@ -4836,7 +4836,7 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal(((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z), record.AltarCell);
         if (cleared) record.Floors[0].DoorOpen = true;
         else record.Floors[0].OwedPiles.Add(arena.Front);
-        _world.Towers.Track(record);
+        _world.Landmarks.Towers.Track(record);
         SetCell(arena.Front, TowerPalette.AltarBlock);
         return record;
     }
@@ -4855,7 +4855,7 @@ public sealed class GameServerTests : IDisposable
             spots.Add((arena.X + dx, arena.Y, arena.Z + dz));
         var record = TowerRecord.Build((900, 900), arena.X, arena.Z, 8,
             [(arena.Y - 1, arena.Y + 4, (IReadOnlyList<(int X, int Y, int Z)>)spots, [])], hasSite: false);
-        _world.Towers.Track(record);
+        _world.Landmarks.Towers.Track(record);
         var floor = record.Floors[0];
         Assert.True(floor.Piles.Length > TowerRules.LivingLimit(2), "more piles than two players' limit");
         foreach (var pile in floor.Piles) pile.Alarmed = true;
@@ -4927,7 +4927,7 @@ public sealed class GameServerTests : IDisposable
             using var reader = new PacketReader(inbox.Stations!);
             Assert.Equal(NetMessage.StationState, reader.Message);
             mirror.ClientMirror.ApplyNetworkStations(reader);
-            var copy = mirror.Towers.RecordAt(record.CenterX, record.CenterZ);
+            var copy = mirror.Landmarks.Towers.RecordAt(record.CenterX, record.CenterZ);
             Assert.NotNull(copy);
             Assert.Equal(TowerAltarState.Awake, copy!.AltarState);
         }

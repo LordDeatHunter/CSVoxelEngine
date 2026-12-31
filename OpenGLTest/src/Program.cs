@@ -705,8 +705,8 @@ public static class Program
             renderManager.Shores.Update(world);
             renderManager.LavaStirs.Pack(world.Ambient.LavaStirs.Stirs, world.Camera.RenderEye);
             renderManager.FloraPush.Update(world, (float)deltaTime);
-            renderManager.StruckForcefield = world.DomeEffects?.Film ?? ForcefieldHit.None;
-            renderManager.TremblingTower = world.DomeEffects?.Tremor.Shown ?? TowerTremble.None;
+            renderManager.StruckForcefield = world.Shows?.DomeEffects.Film ?? ForcefieldHit.None;
+            renderManager.TremblingTower = world.Shows?.DomeEffects.Tremor.Shown ?? TowerTremble.None;
         }
 
         using (TraceRecorder.Zone("light.beginFrame"))

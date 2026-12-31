@@ -131,7 +131,7 @@ internal sealed class MobDirector
         _skeletons = skeletons;
         _kings = kings;
         // The king's summons share their tower's living limit with its piles
-        _kings?.SummonRoom = (king, wanted) => _world.Towers.TakeSummonRoom(king.Home.Tower, wanted);
+        _kings?.SummonRoom = (king, wanted) => _world.Landmarks.Towers.TakeSummonRoom(king.Home.Tower, wanted);
         _sandworms = sandworms;
         _gardenBosses = gardenBosses;
         // The room mobs a garden boss calls into its hall
@@ -268,9 +268,9 @@ internal sealed class MobDirector
             BillLocalPlayer(_wildlife.DamageDealtThisFrame);
             _foxCaches?.Update(_wildlife.Mobs, _chunkManager, _wildlife.PlaySound);
             // A lived-in igloo's yeti stands by its fire once someone comes near
-            _world.Igloos?.Update((float)deltaTime, _chunkManager, _mobTargets, LightingTime);
+            _world.Landmarks.Igloos?.Update((float)deltaTime, _chunkManager, _mobTargets, LightingTime);
             // The paper nests let their wasps out, and send them after whoever hurt one
-            _world.WaspNests?.Update((float)deltaTime, _chunkManager, _mobTargets, LightingTime);
+            _world.Landmarks.WaspNests?.Update((float)deltaTime, _chunkManager, _mobTargets, LightingTime);
         }
 
         // The sky's galeraptors dive and its golems slam a shockwave into the ground
@@ -291,31 +291,31 @@ internal sealed class MobDirector
             // The desert pyramids: their pharaohs and sarcophagi rise, their traps go off, their conquests open them
             if (!_clientMode)
             {
-                _world.Pyramids.Update((float)deltaTime, _chunkManager, _mobTargets, _world.Mobs);
-                BillLocalPlayer(_world.Pyramids.DamageDealtThisFrame);
+                _world.Landmarks.Pyramids.Update((float)deltaTime, _chunkManager, _mobTargets, _world.Mobs);
+                BillLocalPlayer(_world.Landmarks.Pyramids.DamageDealtThisFrame);
             }
             if (!_clientMode)
             {
-                _world.Gardens.Update((float)deltaTime, _mobTargets, _siteTargets);
-                _world.Statues.Update((float)deltaTime, _mobTargets, _world.DropSpawner, _world.Sounds);
-                _world.Puzzles.Update((float)deltaTime, _mobTargets);
+                _world.Landmarks.Gardens.Update((float)deltaTime, _mobTargets, _siteTargets);
+                _world.Landmarks.Statues.Update((float)deltaTime, _mobTargets, _world.DropSpawner, _world.Sounds);
+                _world.Landmarks.Puzzles.Update((float)deltaTime, _mobTargets);
             }
             // An ember heart thrown into a volcano arena's opening summons its Magma Elemental
             _volcanoBoss?.Update();
             _volcanoDeck?.Update((float)deltaTime, _chunkManager, _mobTargets);
             // The spider dens wake round whoever stands in one: sacs burst now and then, the broodmother rises
-            _world.Dens?.Update((float)deltaTime, _chunkManager, _mobTargets, LightingTime,
+            _world.Landmarks.Dens?.Update((float)deltaTime, _chunkManager, _mobTargets, LightingTime,
                 (cell, target) => _world.Edits.RemoveBlock(cell, ContextOf(target), predicted: false));
         }
 
         // The jungle shrines: stones pass between their bowls, their doors sink, their traps go off and their nests stir
         if (!_clientMode)
         {
-            _world.Shrines.Update((float)deltaTime, _chunkManager, _mobTargets, _world.Mobs);
-            BillLocalPlayer(_world.Shrines.DamageDealtThisFrame);
+            _world.Landmarks.Shrines.Update((float)deltaTime, _chunkManager, _mobTargets, _world.Mobs);
+            BillLocalPlayer(_world.Landmarks.Shrines.DamageDealtThisFrame);
         }
 
-        _restorer?.Update((float)deltaTime, _world.Puzzles, _world.Sounds);
+        _restorer?.Update((float)deltaTime, _world.Landmarks.Puzzles, _world.Sounds);
         _quench?.Update(_world.Sounds);
 
         // The Lost Garden's mobs, raised by the dungeon alone, wait hidden, charge, spit and shoot
@@ -332,7 +332,7 @@ internal sealed class MobDirector
         // The tower's piles raise skeletons, and its floor locks open once their floor is cleared
         // (a client's tower mirror has no writer and never ticks)
         if (!_clientMode)
-            _world.Towers.Update((float)deltaTime, _chunkManager, _skeletons, _mobTargets,
+            _world.Landmarks.Towers.Update((float)deltaTime, _chunkManager, _skeletons, _mobTargets,
                 _world.Persistence.PendingTowerSkeletons, _world.Persistence.TakeDiscardedTowerSkeletons);
 
         // The Skeleton King slams, throws bone volleys and summons skeletons; then the altars run their rituals and
@@ -345,7 +345,7 @@ internal sealed class MobDirector
                     _skeletons);
                 BillLocalPlayer(_kings.DamageDealtThisFrame);
             }
-            _world.Towers.UpdateAltars((float)deltaTime, _kings, _world.Persistence.PendingKingFor);
+            _world.Landmarks.Towers.UpdateAltars((float)deltaTime, _kings, _world.Persistence.PendingKingFor);
         }
 
         // The sandworm boss hunts under the sand, erupts under its target and slides at it
@@ -365,7 +365,7 @@ internal sealed class MobDirector
         // The forest ents stand asleep as trees near the players, and fight whoever struck one
         if (_world.Populations.ForestEntManager is { } ents && !_clientMode)
         {
-            _world.EntGrove?.Update((float)deltaTime, _chunkManager, _siteTargets);
+            _world.Landmarks.EntGrove?.Update((float)deltaTime, _chunkManager, _siteTargets);
             ents.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris);
             BillLocalPlayer(ents.DamageDealtThisFrame);
         }

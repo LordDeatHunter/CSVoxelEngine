@@ -54,7 +54,7 @@ public sealed class TowerAltarWorldTests : IDisposable
         manager.Chunks[chunkPos] = chunk;
         chunk.SetBlockRaw((int)AltarCell.X - (int)chunkPos.X * Chunk.Size, (int)AltarCell.Y - (int)chunkPos.Y * Chunk.Size,
             (int)AltarCell.Z - (int)chunkPos.Z * Chunk.Size, TowerPalette.AltarBlock, 0);
-        return (_world, _world.Towers.Track(Record(open)));
+        return (_world, _world.Landmarks.Towers.Track(Record(open)));
     }
 
     private static RightClickOutcome Click(World world)
@@ -90,7 +90,7 @@ public sealed class TowerAltarWorldTests : IDisposable
         Assert.Equal(AltarVerdict.Begin, world.RightClick.LastAltarVerdict);
         // The prediction changes nothing: the server's replay of the Use intent begins the ritual
         Assert.Equal(TowerAltarState.Dormant, record.AltarState);
-        Assert.Equal(AltarVerdict.Begin, world.UseAltar(AltarCell));
+        Assert.Equal(AltarVerdict.Begin, world.Landmarks.UseAltar(AltarCell));
         Assert.Equal(TowerAltarState.Dormant, record.AltarState);
         var intent = Assert.Single(intents);
         Assert.Equal(NetIntentKind.Use, intent.Kind);

@@ -943,7 +943,7 @@ internal sealed class BlockInteractions
         if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
         int x = (int)hit.X, y = (int)hit.Y, z = (int)hit.Z;
         if (!_chunkManager.TryGetCell(x, y, z, out var id, out _) || BlockType.ById[id] is not { Withers: true }) return false;
-        if (_world.Gardens.UseGate(x, y, z) is not { } found) return false;
+        if (_world.Landmarks.Gardens.UseGate(x, y, z) is not { } found) return false;
         answer = found;
         return true;
     }

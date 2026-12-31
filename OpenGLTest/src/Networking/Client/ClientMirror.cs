@@ -251,9 +251,9 @@ internal sealed class ClientMirror
             // a garden statue breaking, and the slab of a burial chamber sliding
             if (_clientMode)
             {
-                _world.CollapseEffects?.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
-                _world.StatueCrumbles?.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
-                _world.ChamberSeals?.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
+                _world.Shows?.CollapseEffects.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
+                _world.Shows?.StatueCrumbles.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
+                _world.Shows?.ChamberSeals.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
             }
             if (BlockType.ById[change.Id]?.HandStation is { } hand)
                 _querns.Ensure(change.X, change.Y, change.Z, hand);
@@ -533,9 +533,9 @@ internal sealed class ClientMirror
     /// kilns and pours it draws are the server's, which alone runs them.
     /// </summary>
     internal void ApplyNetworkStations(PacketReader reader) => StationNetCodec.ReadWorld(reader,
-        _campfires, _querns, _kilns, _casting, _world.Stations.Smithing, _world.Towers, _world.ChestLids, _world.Stations.Stumps, _world.Stations.StandingCrucibles, _world.Stations.IngotPiles,
-        _world.Stations.Power, _world.Stations.Machines, _world.Stations.Pipes.Ports, _world.Stations.FluidPipes.Ports, _world.Stations.Works, _world.Pyramids,
-        _world.Gardens, _world.Shrines, _world.Stations.CharcoalPiles, _world.Stations.Taps, _world.Stations.StationTools, _world.Electricity.Networks,
+        _campfires, _querns, _kilns, _casting, _world.Stations.Smithing, _world.Landmarks.Towers, _world.ChestLids, _world.Stations.Stumps, _world.Stations.StandingCrucibles, _world.Stations.IngotPiles,
+        _world.Stations.Power, _world.Stations.Machines, _world.Stations.Pipes.Ports, _world.Stations.FluidPipes.Ports, _world.Stations.Works, _world.Landmarks.Pyramids,
+        _world.Landmarks.Gardens, _world.Landmarks.Shrines, _world.Stations.CharcoalPiles, _world.Stations.Taps, _world.Stations.StationTools, _world.Electricity.Networks,
         _world.Stations.Sites);
 
     /// <summary>

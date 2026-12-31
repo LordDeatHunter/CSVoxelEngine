@@ -27,7 +27,7 @@ internal sealed class LocalCommandPlayer(World world, Func<string> name) : IComm
     // Held until the cells there are in and lifted out of any solid, so a teleport never buries the player
     public bool TryTeleport(Vector3 feet, out string refusal)
     {
-        if (world.Pyramids.RefusesTeleport(Name, Eye, feet, out refusal)) return false;
+        if (world.Landmarks.Pyramids.RefusesTeleport(Name, Eye, feet, out refusal)) return false;
         world.LocalPlayer.Arrival.BeginAt(feet);
         return true;
     }

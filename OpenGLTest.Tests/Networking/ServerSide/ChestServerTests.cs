@@ -734,7 +734,7 @@ public sealed class ChestServerTests : IDisposable
         var chunk = _world.GetChunkManager().ChunkAt(cell.X, cell.Y, cell.Z)!;
         chunk.SetBlockRaw(lx, ly, lz, TowerPalette.ChestBlock, ChestStates.Generated(1));
         // A tower round the chest whose ground floor lies below it; no pile near the players
-        var record = _world.Towers.Track(TowerRecord.Build((902, 902), cell.X, cell.Z, 8,
+        var record = _world.Landmarks.Towers.Track(TowerRecord.Build((902, 902), cell.X, cell.Z, 8,
         [
             (cell.Y - 12, cell.Y - 2, (IReadOnlyList<(int X, int Y, int Z)>)[(cell.X, cell.Y - 11, cell.Z)], []),
             (cell.Y - 2, cell.Y + 6, [], []),

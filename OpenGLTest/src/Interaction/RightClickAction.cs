@@ -370,7 +370,7 @@ internal sealed class RightClickAction
 
         // A piece of a Lost Garden's puzzle or a jungle shrine's bowl, before the crouched placement: a sneaking click turns
         // a dial, or passes a stone, the other way
-        if (_world.Puzzles.TryUse(player, maxDistance) || _world.Shrines.TryUse(player, maxDistance, _world.GetChunkManager()))
+        if (_world.Landmarks.Puzzles.TryUse(player, maxDistance) || _world.Landmarks.Shrines.TryUse(player, maxDistance, _world.GetChunkManager()))
         {
             LocalPlayer.PunchSwing();
             _puzzleTouched = true;
@@ -565,7 +565,7 @@ internal sealed class RightClickAction
         if (Interactions.TryUseAltar(maxDistance, player, out var altarCell))
         {
             LastAltarCell = altarCell;
-            LastAltarVerdict = _world.UseAltar(altarCell);
+            LastAltarVerdict = _world.Landmarks.UseAltar(altarCell);
             outcome = RightClickOutcome.Altar;
             return true;
         }

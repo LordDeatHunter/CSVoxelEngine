@@ -64,7 +64,7 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
         broadcasts.BroadcastTime();
     }
 
-    public bool ConquerGarden(Vector3 at) => state.World.Gardens.TryConquerNear(at);
+    public bool ConquerGarden(Vector3 at) => state.World.Landmarks.Gardens.TryConquerNear(at);
 
     public bool SpawnEntity(string name, Vector3 feet) => state.World.Director.SpawnEntity(name, feet);
 
@@ -76,9 +76,9 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
         BlockRaycaster.Raycast(origin, direction, range, 0f, stopAtRange: false, state.World.GetChunkManager(), out cell, out normal,
             out _, out _, includeFluids: false);
 
-    public TowerManager? Towers => state.World.Towers;
+    public TowerManager? Towers => state.World.Landmarks.Towers;
 
-    public EntGrove? Ents => state.World.EntGrove;
+    public EntGrove? Ents => state.World.Landmarks.EntGrove;
 
     public IWorldSource? WorldSource => state.World.GetChunkManager().WorldSource;
 

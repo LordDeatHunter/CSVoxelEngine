@@ -383,7 +383,7 @@ internal sealed class BlockPlacer
     /// asks the same rule before its server does, so its player is told at once and a server says nothing.</summary>
     internal bool RefusedByGarden(Vector3 cell, ushort blockId, bool quiet = false)
     {
-        if (!_world.Gardens.RefusesPlacing((int)cell.X, (int)cell.Y, (int)cell.Z, blockId)) return false;
+        if (!_world.Landmarks.Gardens.RefusesPlacing((int)cell.X, (int)cell.Y, (int)cell.Z, blockId)) return false;
         if (!quiet && !_serverMode) _world.Toast.Show(GardenManager.RefusalText);
         return true;
     }

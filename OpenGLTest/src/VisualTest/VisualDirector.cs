@@ -456,7 +456,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
 
             case "statuecrumble":
-                world.Statues.CrumbleLoose();
+                world.Landmarks.Statues.CrumbleLoose();
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} statues crumble");
                 Advance();
                 break;
@@ -530,7 +530,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "towerclear":
                 // Clears the floor of the tower around the camera (its piles spent, its skeletons dead), so its
                 // door opens on the next frames as if the floor had been fought
-                var cleared = world.ClearTowerFloor(world.Camera.Position, step.Floor);
+                var cleared = world.Landmarks.ClearTowerFloor(world.Camera.Position, step.Floor);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} towerclear floor {step.Floor}: "
                               + (cleared ? "cleared" : "no tower here"));
                 Advance();
@@ -538,7 +538,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
             case "altar":
                 // A right-click on the tower altar at that cell, through the same call the click chain makes
-                var verdict = world.UseAltar(step.Pos!.Value);
+                var verdict = world.Landmarks.UseAltar(step.Pos!.Value);
                 world.Toast.Show(TowerReadout.AltarToast(verdict));
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} altar {step.Pos}: {verdict}");
                 Advance();
@@ -546,7 +546,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
             case "towerdefeat":
                 // Marks the Skeleton King of the tower around the camera killed, so the real collapse runs
-                var defeated = world.DefeatTower(world.Camera.Position);
+                var defeated = world.Landmarks.DefeatTower(world.Camera.Position);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} towerdefeat: "
                               + (defeated ? "defeated" : "no tower here"));
                 Advance();
