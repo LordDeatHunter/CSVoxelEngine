@@ -2,6 +2,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Mires;
 
@@ -101,6 +102,7 @@ internal static class BlockTables
         BlockType.PaneProfileById = new PaneProfile?[idCount];
         BlockType.PipeKindById = new PipeKind[idCount];
         BlockType.GreedyById = new bool[idCount];
+        BlockType.TraitsById = new CellTraits[idCount];
         BlockType.FluidById = new bool[idCount];
         BlockType.ReplaceableById = new bool[idCount];
         BlockType.ReplaceableByPlacementById = new bool[idCount];
@@ -136,10 +138,16 @@ internal static class BlockTables
 
         // Air owns no definition but still has to let light through and stop nothing
         BlockType.PassesLightById[BlockType.Air] = true;
+        BlockType.TraitsById[BlockType.Air] = CellTraits.PassesLight;
         BlockType.ReplaceableById[BlockType.Air] = true;
         BlockType.FluidTickDivisorById[BlockType.Air] = 1;
         BlockType.FluidRangeById[BlockType.Air] = 7;
         BlockType.FluidInfiniteById[BlockType.Air] = true;
         BlockType.SwimSpeedById[BlockType.Air] = 1f;
     }
+
+    /// <summary>The mesher's one-byte summary of a block whose flags are in the tables.</summary>
+    internal static CellTraits TraitsOf(ushort id) =>
+        (BlockType.OccludesAO(id) ? CellTraits.Ao : 0) | (BlockType.PassesLightById[id] ? CellTraits.PassesLight : 0)
+        | (BlockType.OccludesById[id] ? CellTraits.Occludes : 0) | (BlockType.GreedyById[id] ? CellTraits.Greedy : 0);
 }

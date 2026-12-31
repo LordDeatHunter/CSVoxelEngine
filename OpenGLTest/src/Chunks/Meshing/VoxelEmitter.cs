@@ -137,7 +137,7 @@ internal ref struct VoxelEmitter
         var worldY0 = WorldY0;
         var worldZ0 = WorldZ0;
         var chunkBaseY = worldY0;
-        var fields = Fields;
+        ref readonly var fields = ref Fields;
         Span<byte> tShade = CornerShade;
         Span<float> tSun = CornerSun;
         Span<float> tBlock = CornerBlock;
@@ -451,7 +451,7 @@ internal ref struct VoxelEmitter
                 // A biome-tinted block BakesGreedy, so this is one of its six plain cube
                 // faces (smooth, positions and UVs in CubeFaces order): the corners are
                 // computed exactly as below and handed to the emitter the greedy pass uses.
-                if (type.BiomeTint is { } bt)
+                if (type.BiomeTint != null)
                 {
                     for (var j = 0; j < 4; j++)
                     {
@@ -466,9 +466,8 @@ internal ref struct VoxelEmitter
                         tBlock[j] = ((code >> 6) & 63) / SmoothLightDivisor;
                         tTint[j] = (ushort)(code >> 12);
                     }
-                    ChunkMesher.EmitTintedCubeFace(dstVertices, dstIndices, ref dstOffset, face, basePos, Vector3.One,
-                        tShade, tSun, tBlock, tTint, bt, fields.Field(bt.Palette), submerged, waterSurface, sway,
-                        LeafStyle.FaceAlpha(type));
+                    new CubeFaceQuad(type, face, tShade, tSun, tBlock, tTint, submerged, waterSurface, in fields)
+                        .Emit(dstVertices, dstIndices, ref dstOffset, basePos, Vector3.One);
                     if (LeafFringe.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
                         LeafFringe.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
                             tShade, tSun, tBlock, tTint, in fields);

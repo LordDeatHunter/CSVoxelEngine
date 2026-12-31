@@ -269,11 +269,11 @@ internal static class ChunkMeshBuilder
                 else middle.Clear();
                 padded[rowBase + Padded - 1] = blocks[neighborRow + 2]?.Get(blockRow) ?? BlockType.Air;
 
-                for (var pz = 0; pz < Padded; pz++)
-                {
-                    var cz = pz == 0 ? 0 : pz == Padded - 1 ? 2 : 1;
-                    paddedState[rowBase + pz] = neighborStates[neighborRow + cz]?[blockRow | ((pz - 1) & SizeMask)] ?? 0;
-                }
+                paddedState[rowBase] = neighborStates[neighborRow]?[blockRow | SizeMask] ?? 0;
+                var states = paddedState.AsSpan(rowBase + 1, Size);
+                if (neighborStates[neighborRow + 1] is { } stateRun) stateRun.AsSpan(blockRow, Size).CopyTo(states);
+                else states.Clear();
+                paddedState[rowBase + Padded - 1] = neighborStates[neighborRow + 2]?[blockRow] ?? 0;
             }
         }
     }
@@ -345,11 +345,14 @@ internal static class ChunkMeshBuilder
 
         for (var x = 0; x < Size; x++)
         for (var y = 0; y < Size; y++)
-        for (var z = 0; z < Size; z++)
         {
-            // Already emitted (merged) by the greedy pass above
-            if (greedy && BlockType.IsGreedy(padded[VoxelEmitter.PaddedIndex(x, y, z)])) continue;
-            emitter.Emit(x, y, z);
+            var ids = padded.AsSpan(VoxelEmitter.PaddedIndex(x, y, 0), Size);
+            for (var z = 0; z < ids.Length; z++)
+            {
+                // Nothing to emit, or already emitted (merged) by the greedy pass above
+                if (ids[z] == BlockType.Air || greedy && BlockType.IsGreedy(ids[z])) continue;
+                emitter.Emit(x, y, z);
+            }
         }
 
         if (emitter.TVertices != null) DrawGreedyBlendedLast(emitter.TVertices, greedyBlended);

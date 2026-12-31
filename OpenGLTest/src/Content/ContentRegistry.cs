@@ -437,6 +437,7 @@ public static class ContentRegistry
                                        && !type.IsFightSeal
                                        && type.StageModels == null
                                        && ModelBakeSteps.BakesGreedy(baked);
+            BlockType.TraitsById[id] = BlockTables.TraitsOf(id);
         }
 
         BlockType.FightSealIds =

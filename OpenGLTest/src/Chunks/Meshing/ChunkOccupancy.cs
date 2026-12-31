@@ -66,7 +66,7 @@ public readonly struct ChunkOccupancy
     {
         if (cameraCount == 0) return default;
 
-        var quads = MemoryMarshal.Cast<Vertex, Quad>(vertices)[..(cameraCount / QuadIndices.IndicesPerQuad)];
+        var quads = MemoryMarshal.Cast<Vertex, VertexQuad>(vertices)[..(cameraCount / QuadIndices.IndicesPerQuad)];
         var low = Vector128.Create(float.MaxValue);
         var high = Vector128.Create(float.MinValue);
         foreach (ref readonly var quad in quads)
@@ -116,14 +116,8 @@ public readonly struct ChunkOccupancy
         return first + count > start ? mask | _masks[RestPart] : mask;
     }
 
-    [InlineArray(QuadIndices.VerticesPerQuad)]
-    private struct Quad
-    {
-        private Vertex _vertex;
-    }
-
     // The box a quad can be drawn in, the wind's reach and a passing body's push included
-    private static void QuadBox(in Quad quad, out Vector128<float> min, out Vector128<float> max)
+    private static void QuadBox(in VertexQuad quad, out Vector128<float> min, out Vector128<float> max)
     {
         var sways = quad[0].IsSwaying;
         if (sways && (quad[0].IsRooted || quad[1].IsRooted || quad[2].IsRooted || quad[3].IsRooted)
@@ -141,7 +135,7 @@ public readonly struct ChunkOccupancy
     }
 
     // The box of a quad whose corners move differently far
-    private static void PushedBox(in Quad quad, out Vector128<float> min, out Vector128<float> max)
+    private static void PushedBox(in VertexQuad quad, out Vector128<float> min, out Vector128<float> max)
     {
         var low = new Vector3(float.MaxValue);
         var high = new Vector3(float.MinValue);

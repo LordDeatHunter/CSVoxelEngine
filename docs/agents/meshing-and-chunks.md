@@ -143,8 +143,8 @@ neighbor's facing 16x16 plane, so a solid chunk built by edits keeps the skip. T
 `MeshScratch`) takes every block flagged `BlockType.IsGreedy`: a `Model`-renderer block whose
 baked model is exactly the six untransformed cube faces (`ModelBakeSteps.BakesGreedy`; all four
 built-in parents qualify, so stone, dirt, grass, logs, lamps, leaves and glass all do). It
-builds per-axis bit columns of greedy and occluding cells, finds visible faces with one
-shift-and-mask per column (the halo bits cull border faces exactly like the neighbor read),
+keeps greedy and occluding cells as one bit mask per z row (`GreedyCells`), finds visible faces with one
+mask per row against the row beside it (the halo bits cull border faces exactly like the neighbor read),
 keys each face by one int (`GreedyKey`: block id in bits 0-15, the four 2-bit corner AO values
 in 16-23, the submerged flag in 24, a submerged face's 7-bit water surface code in 25-31; bit 31
 may make it negative, which is safe because the plane table hashes it as `(uint)key` and an
@@ -427,7 +427,7 @@ the two together): the textureless tiles are gray around `SurfaceShadingConfig.B
 (sRGB 98), so a byte rgb capped at 1 needs that headroom to reach grass green. The two grass tiles
 are supplied art, and every leaf block has its own gray `<name>_leaves_textureless.png` beside it
 (Rec. 601 luminance of `<name>_leaves.png`, alpha copied, scaled to the same mean gray), so the tint
-multiplies the same art at any species' color. Both chunk mesh paths go through the one `ChunkMesher.EmitTintedCubeFace`, which draws the
+multiplies the same art at any species' color. Both chunk mesh paths go through the one `CubeFaceQuad`, which draws the
 base quad first and then the coplanar tinted quad, the overlay winning by draw order under
 `Lequal`; the reflection and shadow passes reuse the same lists and inherit the order, and the
 shadow pass's alpha test punches the overlay's holes over the opaque base. The far LOD (`LodVoxelMesher`)

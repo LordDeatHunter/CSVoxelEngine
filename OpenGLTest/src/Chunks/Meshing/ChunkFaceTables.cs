@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using VoxelEngine.Content.Models;
@@ -14,6 +15,8 @@ internal static class ChunkFaceTables
     internal const float SmoothLightDivisor = 60f; // 4 samples x level 15
     internal static readonly float[] FaceBrightness = [0.85f, 0.95f, 0.8f, 0.9f, 1.0f, 0.75f]; // matches CubeFaces order
     internal static readonly byte[] ShadeLut = new byte[6 * 4]; // [face * 4 + ao]
+    internal static readonly byte[] CornerAo = new byte[8]; // VertexAO by side1 | side2 << 1 | corner << 2
+    internal static readonly Vector2[][] CornerUvs = new Vector2[6][]; // a cell face's UVs, in CubeFaces order
 
     internal static readonly Vector3[][][] AONeighbors =
     [
@@ -69,7 +72,13 @@ internal static class ChunkFaceTables
 
             for (var ao = 0; ao <= 3; ao++)
                 ShadeLut[(i << 2) | ao] = (byte)(FaceBrightness[i] * AoBrightness(ao) * 255);
+
+            var face = i;
+            CornerUvs[i] = Array.ConvertAll(CubeFaces[i].face, corner => CropUv(face, corner));
         }
+
+        for (var i = 0; i < CornerAo.Length; i++)
+            CornerAo[i] = (byte)VertexAO((i & 1) != 0, (i & 2) != 0, (i & 4) != 0);
     }
 
     /// <summary>Brightness of baked AO level <paramref name="ao"/> (0 = darkest, 3 = open):
@@ -132,6 +141,11 @@ internal static class ChunkFaceTables
         };
         return new Vector2(u, v);
     }
+
+    /// <summary>How many tiles a face of a quad merged over <paramref name="extent"/> cells spans: its
+    /// <see cref="TiledUv"/>s are the cell face's (<see cref="CornerUvs"/>) times this.</summary>
+    internal static Vector2 TileSpan(int face, Vector3 extent) =>
+        new(face is 2 or 3 ? extent.Z : extent.X, face < 4 ? extent.Y : extent.Z);
 
     /// <summary>Tile-local UV under a cell-local point of a sub-cell box (see <see cref="TiledUv"/>).</summary>
     internal static Vector2 CropUv(int face, Vector3 local) => TiledUv(face, local, Vector3.One);

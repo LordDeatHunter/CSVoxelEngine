@@ -12,7 +12,7 @@ namespace VoxelEngine.Chunks.Meshing;
 
 /// <summary>
 /// GL-free chunk mesh emission shared by both mesh paths: the binary greedy pass, the
-/// biome-tinted cube face and model-tint helpers, and the box-face and quad primitives the
+/// model-tint helpers, and the box-face and quad primitives the
 /// per-voxel emitters (<see cref="FluidEmitter"/>, <see cref="StackEmitter"/>,
 /// <see cref="TreeWoodEmitter"/>, <see cref="PaneEmitter"/>) build on.
 /// </summary>
@@ -24,12 +24,9 @@ internal static class ChunkMesher
     internal static readonly int[] FaceAxis = [2, 2, 0, 0, 1, 1];
     internal static readonly bool[] FacePositive = [false, true, false, true, true, false];
 
-    // Bits 1..16 of an 18-bit padded column: the chunk's own cells (0 and 17 are the halo)
-    private const uint ChunkBits = 0x1FFFE;
-
     /// <summary>
     /// Binary greedy pass over every <see cref="BlockType.IsGreedy"/> cell. Faces are found with
-    /// bit columns (a cell shows a face when its greedy bit is set and the occluder bit one
+    /// bit rows (<see cref="GreedyCells"/>: a cell shows a face when its greedy bit is set and the occluder bit one
     /// step along the face normal is not — the halo bits cull border faces exactly as the
     /// per-voxel neighbor read does), keyed by everything that would make two cells' quads
     /// differ (block, the four corner AO values, the four corner smooth sun/lamp light sums of
@@ -54,48 +51,9 @@ internal static class ChunkMesher
         ref uint tIndexOffset, in BiomeTintFields fields, ShadowCasterMesh? casters = null, bool growClusters = true)
     {
         scratch.LeftOutClusters = false;
-        var greedyCols = scratch.GreedyColumns;
-        var occCols = scratch.OccluderColumns;
-        for (var a = 0; a < 3; a++)
-        {
-            Array.Clear(greedyCols[a]);
-            Array.Clear(occCols[a]);
-        }
+        var cells = scratch.Cells;
+        if (!cells.Fill(padded, sunLight, blockLight)) return;
 
-        // A. One pass over the padded snapshot fills the three column sets. Column index is
-        // (row + 1) * Padded + (col + 1) in the face's row/col convention; the bit is the padded
-        // coordinate along the axis.
-        var greedyById = BlockType.GreedyById;
-        var occludesById = BlockType.OccludesById;
-        var gX = greedyCols[0]; var gY = greedyCols[1]; var gZ = greedyCols[2];
-        var oX = occCols[0]; var oY = occCols[1]; var oZ = occCols[2];
-        var anyGreedy = false;
-        for (var px = 0; px < Padded; px++)
-        for (var py = 0; py < Padded; py++)
-        {
-            var rowBase = px * PaddedSq + py * Padded;
-            for (var pz = 0; pz < Padded; pz++)
-            {
-                var id = padded[rowBase + pz];
-                if (id == 0) continue;
-                if (greedyById[id])
-                {
-                    gX[py * Padded + pz] |= 1u << px;
-                    gY[px * Padded + pz] |= 1u << py;
-                    gZ[py * Padded + px] |= 1u << pz;
-                    anyGreedy = true;
-                }
-                if (occludesById[id])
-                {
-                    oX[py * Padded + pz] |= 1u << px;
-                    oY[px * Padded + pz] |= 1u << py;
-                    oZ[py * Padded + px] |= 1u << pz;
-                }
-            }
-        }
-        if (!anyGreedy) return;
-
-        var visible = scratch.Visible;
         var table = scratch.PlaneTable;
         var planeKeys = scratch.PlaneKeys;
         var planeLightKeys = scratch.PlaneLightKeys;
@@ -114,42 +72,24 @@ internal static class ChunkMesher
             // The previous face is done: its solid quads are one bucket (FaceBucketEnds)
             if (f > 0) casters?.EndSolidFace(f - 1);
             var axis = FaceAxis[f];
-            var positive = FacePositive[f];
-            var g = greedyCols[axis];
-            var o = occCols[axis];
             var faceDelta = ChunkFaceTables.FaceNeighborDelta[f];
-            var aoDeltas = ChunkFaceTables.AODeltas[f];
+            if (!cells.FindFaces(f)) continue;
 
-            // B. Face mask per column: a face shows where the cell is greedy and the cell one
-            // step along the normal does not occlude
-            var anyVisible = 0u;
-            for (var row = 0; row < Size; row++)
-            for (var col = 0; col < Size; col++)
-            {
-                var column = (row + 1) * Padded + (col + 1);
-                var occ = o[column];
-                var mask = g[column] & ~(positive ? occ >> 1 : occ << 1) & ChunkBits;
-                visible[row * Size + col] = mask;
-                anyVisible |= mask;
-            }
-            if (anyVisible == 0) continue;
-
-            // C. Per depth slice: key every visible face and gather the faces of each key into
+            // Per depth slice: key every visible face and gather the faces of each key into
             // one 16x16 bit plane. Keys go through a small open-addressed table (at most 256
             // distinct keys per slice, 512 slots), which is cheaper than sorting the entries.
             for (var depth = 0; depth < Size; depth++)
             {
-                var bit = 1u << (depth + 1);
-                if ((anyVisible & bit) == 0) continue;
+                var slice = cells.Faces.AsSpan(depth * Size, Size);
+                if (!slice.ContainsAnyExcept((ushort)0)) continue;
                 var planeCount = 0;
                 var anyCaster = false;
                 Array.Clear(table);
 
                 for (var row = 0; row < Size; row++)
-                for (var col = 0; col < Size; col++)
+                for (var bits = (uint)slice[row]; bits != 0; bits &= bits - 1)
                 {
-                    if ((visible[row * Size + col] & bit) == 0) continue;
-
+                    var col = BitOperations.TrailingZeroCount(bits);
                     int x, y, z;
                     switch (axis)
                     {
@@ -174,21 +114,7 @@ internal static class ChunkMesher
                         anyCaster = true;
                     }
 
-                    var ao = 0;
-                    var light = 0UL;
-                    var tint = 0UL;
-                    for (var j = 0; j < 4; j++)
-                    {
-                        var side1Id = padded[pIdx + aoDeltas[j * 3 + 0]];
-                        var side2Id = padded[pIdx + aoDeltas[j * 3 + 1]];
-                        var cornerId = padded[pIdx + aoDeltas[j * 3 + 2]];
-                        ao |= ChunkFaceTables.VertexAO(BlockType.OccludesAO(side1Id), BlockType.OccludesAO(side2Id),
-                            BlockType.OccludesAO(cornerId)) << (2 * j);
-                        var code = SmoothCornerLight(f, j, sunLight, blockLight, pIdx,
-                            side1Id, side2Id, cornerId);
-                        light |= (ulong)(code & 0xFFF) << (12 * j);
-                        tint |= (ulong)(code >> 12) << (10 * j);
-                    }
+                    cells.Corners(f, pIdx, padded, out var ao, out var light, out var tint);
 
                     // What grows on a face never merges: each face has its own fringe, skirt or cluster
                     var fringed = LeafFringe.Grows(faceType, neighbor);
@@ -201,13 +127,7 @@ internal static class ChunkMesher
                     }
                     if (fringed || skirted || clustered || spread)
                     {
-                        for (var j = 0; j < 4; j++)
-                        {
-                            fShade[j] = ChunkFaceTables.ShadeLut[(f << 2) | ((ao >> (2 * j)) & 3)];
-                            fSun[j] = (int)((light >> (12 * j)) & 63) / ChunkFaceTables.SmoothLightDivisor;
-                            fBlock[j] = (int)((light >> (12 * j + 6)) & 63) / ChunkFaceTables.SmoothLightDivisor;
-                            fTint[j] = (ushort)((tint >> (10 * j)) & 0x3FF);
-                        }
+                        DecodeCorners(f, ao, light, tint, fShade, fSun, fBlock, fTint);
                         if (fringed)
                             LeafFringe.Emit(vertices, indices, ref indexOffset, faceType, f, x, y, z,
                                 fShade, fSun, fBlock, fTint, in fields);
@@ -277,7 +197,7 @@ internal static class ChunkMesher
                     planeRows[plane * Size + row] |= (ushort)(1 << col);
                 }
 
-                // D + E. Merge and emit each key's plane
+                // Merge and emit each key's plane
                 for (var plane = 0; plane < planeCount; plane++)
                 {
                     var key = planeKeys[plane];
@@ -340,29 +260,13 @@ internal static class ChunkMesher
         var waterSurface = submerged
             ? Vertex.EncodeWaterSurface(WaterSurfaceCodes.DecodeSurfaceCode(chunkBaseY, GreedyKey.SurfaceCodeOf(key)))
             : (ushort)0;
-        var layer = type.FaceTiles[f];
-        var sway = type.Sway ? 1f : 0f;
-        var alpha = LeafStyle.FaceAlpha(type);
-        var normal = CubeFaces[f].normal;
-        var corners = CubeFaces[f].face;
-
-        // A biome-tinted block's corner values, decoded once per plane exactly as the plain
-        // vertex loop below decodes them per quad (the key holds them constant over the plane)
-        var biomeTint = type.BiomeTint;
-        Span<byte> tShade = stackalloc byte[4];
-        Span<float> tSun = stackalloc float[4];
-        Span<float> tBlock = stackalloc float[4];
-        Span<ushort> tTint = stackalloc ushort[4];
-        if (biomeTint != null)
-        {
-            for (var j = 0; j < 4; j++)
-            {
-                tShade[j] = ChunkFaceTables.ShadeLut[(f << 2) | ((ao >> (2 * j)) & 3)];
-                tSun[j] = (int)((light >> (12 * j)) & 63) / ChunkFaceTables.SmoothLightDivisor;
-                tBlock[j] = (int)((light >> (12 * j + 6)) & 63) / ChunkFaceTables.SmoothLightDivisor;
-                tTint[j] = (ushort)((tint >> (10 * j)) & 0x3FF);
-            }
-        }
+        // The corner values the key holds, so corner j of the merged quad carries corner j of every cell's
+        Span<byte> cornerShade = stackalloc byte[4];
+        Span<float> cornerSun = stackalloc float[4];
+        Span<float> cornerBlock = stackalloc float[4];
+        Span<ushort> cornerTint = stackalloc ushort[4];
+        DecodeCorners(f, ao, light, tint, cornerShade, cornerSun, cornerBlock, cornerTint);
+        var face = new CubeFaceQuad(type, f, cornerShade, cornerSun, cornerBlock, cornerTint, submerged, waterSurface, in fields);
 
         for (var row = 0; row < Size; row++)
         {
@@ -402,96 +306,22 @@ internal static class ChunkMesher
                         break;
                 }
 
-                // A biome-tinted block (grass, leaves) goes through the emitter the per-voxel
-                // path shares, so both paths give identical output. The tint is a function of
-                // vertex position, not of the cell, so it never splits a merge.
-                if (biomeTint is { } bt)
-                {
-                    EmitTintedCubeFace(vertices, indices, ref indexOffset, f, origin, extent,
-                        tShade, tSun, tBlock, tTint, bt, fields.Field(bt.Palette), submerged, waterSurface, sway, alpha);
-                    continue;
-                }
-
-                // Corner j of the merged quad sits where corner j of a cell quad would, scaled
-                // by the extent, so key AO and light corner j land on the matching corner
-                for (var j = 0; j < 4; j++)
-                {
-                    var local = corners[j] * extent;
-                    var shade = ChunkFaceTables.ShadeLut[(f << 2) | ((ao >> (2 * j)) & 3)];
-                    var sun = (int)((light >> (12 * j)) & 63) / ChunkFaceTables.SmoothLightDivisor;
-                    var block = (int)((light >> (12 * j + 6)) & 63) / ChunkFaceTables.SmoothLightDivisor;
-                    vertices.Add(new Vertex(origin + local, shade, shade, shade, alpha,
-                        ChunkFaceTables.TiledUv(f, local, extent), layer, sun, block, normal, sway, submerged, waterSurface,
-                        (ushort)((tint >> (10 * j)) & 0x3FF)));
-                }
-
-                indices.Add(indexOffset + 0);
-                indices.Add(indexOffset + 1);
-                indices.Add(indexOffset + 2);
-                indices.Add(indexOffset + 0);
-                indices.Add(indexOffset + 2);
-                indices.Add(indexOffset + 3);
-                indexOffset += 4;
+                // The biome tint is a function of vertex position, not of the cell, so it never splits a merge
+                face.Emit(vertices, indices, ref indexOffset, origin, extent);
             }
         }
     }
 
-    /// <summary>
-    /// Emits one face of a biome-tinted cube (<see cref="BlockType.BiomeTint"/>), merged over
-    /// <paramref name="extent"/> or a single cell, for both the greedy pass and the per-voxel
-    /// replay, so their output is identical by construction. Up to two coplanar quads: first the
-    /// untinted base (grass sides: dirt) when the face keeps one, then the tinted quad, whose rgb
-    /// is shade * the field's tint at each corner and whose packed normal sets bit 4 so the world
-    /// fragment shader applies <see cref="BiomeTint.Gain"/>. The base goes first so the overlay,
-    /// at identical depth, wins under Lequal. Corner values are in <see cref="CubeFaces"/> order;
-    /// the field is sampled at the chunk-local vertex position, so neighboring chunks agree.
-    /// <paramref name="alpha"/> is every vertex's alpha byte (<see cref="LeafStyle.FaceAlpha"/>).
-    /// </summary>
-    internal static void EmitTintedCubeFace(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
-        int f, Vector3 origin, Vector3 extent, ReadOnlySpan<byte> shade, ReadOnlySpan<float> sun,
-        ReadOnlySpan<float> block, ReadOnlySpan<ushort> lightTint, BiomeTintFaces bt, in BiomeTintField field,
-        bool submerged, ushort waterSurface, float sway, byte alpha)
+    // The corner values packed in a face's key parts, in CubeFaces order
+    private static void DecodeCorners(int f, int ao, ulong light, ulong tint, Span<byte> shade, Span<float> sun,
+        Span<float> block, Span<ushort> lightTint)
     {
-        var normal = CubeFaces[f].normal;
-        var corners = CubeFaces[f].face;
-
-        if (bt.Base[f] != BiomeTintFaces.NoTile)
+        for (var j = 0; j < 4; j++)
         {
-            var layer = bt.Base[f];
-            for (var j = 0; j < 4; j++)
-            {
-                var local = corners[j] * extent;
-                vertices.Add(new Vertex(origin + local, shade[j], shade[j], shade[j], alpha,
-                    ChunkFaceTables.TiledUv(f, local, extent), layer, sun[j], block[j], normal, sway, submerged, waterSurface,
-                    lightTint[j]));
-            }
-            AddQuadIndices(indices, ref indexOffset);
-        }
-
-        if (bt.Tinted[f] != BiomeTintFaces.NoTile)
-        {
-            var layer = bt.Tinted[f];
-            for (var j = 0; j < 4; j++)
-            {
-                var local = corners[j] * extent;
-                var position = origin + local;
-                BiomeTint.Shade(shade[j], field.Sample(position.X, position.Z), out var r, out var g, out var b);
-                vertices.Add(new Vertex(position, r, g, b, alpha,
-                    ChunkFaceTables.TiledUv(f, local, extent), layer, sun[j], block[j], normal, sway, submerged, waterSurface,
-                    lightTint[j], biomeTint: true));
-            }
-            AddQuadIndices(indices, ref indexOffset);
-        }
-
-        static void AddQuadIndices(List<uint> indices, ref uint indexOffset)
-        {
-            indices.Add(indexOffset + 0);
-            indices.Add(indexOffset + 1);
-            indices.Add(indexOffset + 2);
-            indices.Add(indexOffset + 0);
-            indices.Add(indexOffset + 2);
-            indices.Add(indexOffset + 3);
-            indexOffset += 4;
+            shade[j] = ChunkFaceTables.ShadeLut[(f << 2) | ((ao >> (2 * j)) & 3)];
+            sun[j] = (int)((light >> (12 * j)) & 63) / ChunkFaceTables.SmoothLightDivisor;
+            block[j] = (int)((light >> (12 * j + 6)) & 63) / ChunkFaceTables.SmoothLightDivisor;
+            lightTint[j] = (ushort)((tint >> (10 * j)) & 0x3FF);
         }
     }
 

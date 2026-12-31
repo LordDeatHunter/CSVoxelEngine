@@ -254,6 +254,10 @@ OpenGLTest/
         FringeDistance.cs      # the Leaf Fringe Distance option's levels and rule: a chunk draws its fins while its box is within reach of the eye, its spreading turf within a shorter one
         GreedyKey.cs           # the greedy pass's packed face key (id 0-15, AO 16-23, submerged 24, water surface 25-31): Pack, WithSurface and the decoders
         HotWaterCells.cs       # the mesher's hot-water reader: the padded snapshot plus the heaters (heatsWater blocks) within reach in the chunk below
+        GreedyCells.cs         # the greedy pass's view of a snapshot: per-cell traits and light, which faces show as bit rows, a face's corner AO and light
+        CellTraits.cs          # the one byte per block that view reads (BlockType.TraitsById): AO, passes light, occludes, greedy
+        CubeFaceQuad.cs        # one plain cube face ready but for its place, plain or biome-tinted: what both mesh paths emit
+        VertexQuad.cs          # the four vertices of a quad, by value
         MeshScratch.cs         # per-thread scratch buffers of a mesh build: the greedy pass, the neighborhood, the columns, the face corners
         ShadowCasterMesh.cs    # the depth-only shadow caster range: solid cube faces merged ignoring texture/AO/light, solid
                                #   sub-cell rectangles (tree wood, snow) coalesced, two-sided twins drawn once; the fins, then the spreading turf laid out as the camera range's tail

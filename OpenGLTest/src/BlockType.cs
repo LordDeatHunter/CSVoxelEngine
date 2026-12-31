@@ -156,6 +156,9 @@ public sealed record BlockType
     // else goes through the per-quad scalar path.
     internal static bool[] GreedyById = new bool[256];
 
+    /// <summary>What the greedy pass asks of a block and of the ones around it, in one byte (<see cref="CellTraits"/>).</summary>
+    internal static CellTraits[] TraitsById = new CellTraits[256];
+
     // The fluid simulation asks these of every neighbor cell it looks at, so they get the
     // same flat-array treatment as the mesher's flags
     internal static bool[] FluidById = new bool[256];
