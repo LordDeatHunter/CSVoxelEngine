@@ -65,6 +65,9 @@ internal sealed class StumpInteraction(World world, bool clientMode)
     /// stump holds a log, so the caller knows the blow was not a mining hit (the stump itself can only be mined bare).
     /// A log of a wood with no split table only ever wobbles.
     /// </summary>
+    internal bool TryHit(Vector3 cell, bool split) => TryHit((int)cell.X, (int)cell.Y, (int)cell.Z, split);
+
+    /// <inheritdoc cref="TryHit(Vector3, bool)"/>
     internal bool TryHit(int x, int y, int z, bool split)
     {
         if (world.Stations.Stumps.LogAt(x, y, z) is not { } log) return false;

@@ -127,8 +127,8 @@ internal sealed class SwarmManager(World world, ChunkManager chunks, bool client
 
     private void Bite(Swarm swarm, Mob prey, int damage)
     {
-        var cries = !_nextCry.TryGetValue(prey, out var next) || world.Now >= next;
-        if (cries) _nextCry[prey] = world.Now + SwarmConfig.BiteSoundGapSeconds;
+        var cries = !_nextCry.TryGetValue(prey, out var next) || world.Clock.Now >= next;
+        if (cries) _nextCry[prey] = world.Clock.Now + SwarmConfig.BiteSoundGapSeconds;
         world.Strikes.Bite(prey, damage, swarm.From, swarm.Owner, cries);
     }
 }

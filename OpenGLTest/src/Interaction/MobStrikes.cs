@@ -27,7 +27,7 @@ internal sealed class MobStrikes
     private readonly bool _serverMode;
     private double _lastHeldGlance = double.NegativeInfinity;
 
-    private DamageNumberPool DamageNumbers => _world.DamageNumbers;
+    private DamageNumberPool DamageNumbers => _world.Hud.DamageNumbers;
 
     internal MobStrikes(World world, BlockDebrisSystem debris, WorldSounds sounds, bool serverMode)
     {
@@ -101,7 +101,7 @@ internal sealed class MobStrikes
             // The killing blow credits the striker's quests
             if (wasAlive && mob.IsDead)
             {
-                mob.KillerQuests = _world.QuestsOf(striker);
+                mob.KillerQuests = _world.Accounts.QuestsOf(striker);
                 mob.KillerQuests?.OnKilled(mob.Type.Name);
             }
             // A dummy is no fight: the striker keeps regenerating
@@ -148,7 +148,7 @@ internal sealed class MobStrikes
         if (mob.HitsTaken == hits) return;
         if (wasAlive && mob.IsDead)
         {
-            mob.KillerQuests = _world.QuestsOf(owner);
+            mob.KillerQuests = _world.Accounts.QuestsOf(owner);
             mob.KillerQuests?.OnKilled(mob.Type.Name);
         }
         if (!mob.IsFixture) owner?.NoteCombat();
@@ -190,8 +190,8 @@ internal sealed class MobStrikes
         if (mob is RiggedMob rigged) rigged.Rouse();
         if (held)
         {
-            if (_world.Now - _lastHeldGlance < JuiceConfig.HeldGlanceGapSeconds) return;
-            _lastHeldGlance = _world.Now;
+            if (_world.Clock.Now - _lastHeldGlance < JuiceConfig.HeldGlanceGapSeconds) return;
+            _lastHeldGlance = _world.Clock.Now;
         }
         ShowBlock(mob, from);
     }

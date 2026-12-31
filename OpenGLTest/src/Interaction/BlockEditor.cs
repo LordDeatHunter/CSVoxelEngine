@@ -242,7 +242,7 @@ internal sealed class BlockEditor
         // lost once under its lower half's cell. A client keeps no registry; the server's answer to the break decides.
         if (!_clientMode && BlockIdAt(blockPos) == 0
             && WaystoneManager.TryGetWaystoneCell(brokenId, (int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z, out var waystone))
-            _world.Waystones.NotifyBlockRemoved(waystone.X, waystone.Y, waystone.Z);
+            _world.Waystones.Registry.NotifyBlockRemoved(waystone.X, waystone.Y, waystone.Z);
 
         // An egg sac hatches its spiders where it stood, however it broke (a blow, a body landing on it, a passer-by
         // bursting it); a client hatches nothing, the server's spiders reach it as mobs
@@ -473,7 +473,7 @@ internal sealed class BlockEditor
         if (anchorType.Pedestal != null && !_world.Stations.Pedestals.HasRoom(anchorType, anchor, facing,
                 (x, y, z) => _falling.OverlapsAny(x, y, z) || _world.Railway.KeepsFree(x, y, z)))
         {
-            if (!_serverMode) _world.Toast.Show("The space over the pedestal must be empty");
+            if (!_serverMode) _world.Hud.Toast.Show("The space over the pedestal must be empty");
             return false;
         }
 

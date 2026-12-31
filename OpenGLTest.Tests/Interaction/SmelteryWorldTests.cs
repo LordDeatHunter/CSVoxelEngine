@@ -53,7 +53,7 @@ public sealed class SmelteryWorldTests : IDisposable
     }
 
     private bool Use(out RightClickOutcome outcome) =>
-        _world!.World.TryUseSelected(World.InteractionReach, _world.Player.Context, out outcome);
+        _world!.World.RightClick.TryUseSelected(World.InteractionReach, _world.Player.Context, out outcome);
 
     [Fact]
     public void AMetalInHandChargesItAndAnEmptyHandOpensItsMetalList()

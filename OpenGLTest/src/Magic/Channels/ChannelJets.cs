@@ -68,7 +68,7 @@ internal sealed class ChannelJets
         var count = JetArc.Trace(aim.Origin, direction, look.Range, look.Spread, _chunks, _world.Mobs, points,
             out var mob, out var cell);
         var tint = ShapeStrips.Tint(look.ColorSrgb);
-        var now = (float)_world.Now;
+        var now = (float)_world.Clock.Now;
         var width = look.Spread * 2f;
         for (var i = 1; i < count; i++)
         {

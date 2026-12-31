@@ -165,7 +165,7 @@ internal sealed class ForgeInput
         if (session.Client != null)
             w.RaiseIntent(WorldIntent.Forge(w.Camera.Position, w.Camera.LastAimDirection, cell, recipe.ResultId));
         var name = Inventory.DisplayName(recipe.ResultId);
-        w.Toast.Show(View.BareHanded
+        w.Hud.Toast.Show(View.BareHanded
             ? $"Shape the {name}: hold the left button ({recipe.Hits} hits)"
             : $"Work the {name}: {recipe.Hits} hits");
         Close();
@@ -181,7 +181,7 @@ internal sealed class ForgeInput
         if (session.Client != null)
             w.RaiseIntent(WorldIntent.SelectMetal(w.Camera.Position, w.Camera.LastAimDirection, cell, materialId));
         var name = ContentRegistry.MoltenMaterialById(materialId)?.MetalName ?? "metal";
-        w.Toast.Show($"The faucet pours {name}");
+        w.Hud.Toast.Show($"The faucet pours {name}");
     }
 
     private void Capture(World w, bool open)

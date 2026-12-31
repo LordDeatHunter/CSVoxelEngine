@@ -27,7 +27,7 @@ internal sealed class ClientCommandHost(World world, ChatView chat) : ICommandHo
 
     public ICommandPlayer? FindPlayer(string name) => null;
 
-    public double LightingTime => world.LightingTime;
+    public double LightingTime => world.Clock.LightingTime;
 
     public void SetLightingTime(double seconds) => throw RunsOnTheServer();
 

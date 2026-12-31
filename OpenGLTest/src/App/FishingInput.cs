@@ -199,7 +199,7 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
         if (!RodBaiting.Apply(w.Inventory, baitId)) return false;
         if (session.Client != null)
             w.RaiseIntent(WorldIntent.FishBait(w.Camera.AimEye, w.Camera.ViewDirection, baitId));
-        w.Toast.Show(baitId == 0 ? "The hook is bare" : $"Baited with {Inventory.DisplayName(baitId)}");
+        w.Hud.Toast.Show(baitId == 0 ? "The hook is bare" : $"Baited with {Inventory.DisplayName(baitId)}");
         CloseMenu();
         return true;
     }

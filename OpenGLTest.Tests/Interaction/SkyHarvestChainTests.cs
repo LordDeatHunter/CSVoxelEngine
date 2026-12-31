@@ -45,7 +45,7 @@ public sealed class SkyHarvestChainTests : IDisposable
         var player = _world.Player;
         var target = new Vector3(x + 0.5f, y + height, z + 0.5f);
         player.Aim(player.Context.Eye, Vector3.Normalize(target - player.Context.Eye));
-        return _world.World.TryUseSelected(World.InteractionReach, player.Context, out _);
+        return _world.World.RightClick.TryUseSelected(World.InteractionReach, player.Context, out _);
     }
 
     private void Hold(ushort id, int count = 1)

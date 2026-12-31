@@ -50,8 +50,8 @@ internal sealed class LocalPlayer
     private Camera Camera => _world.Camera;
     private PlayerModel Player => _world.Player;
     private Inventory Inventory => _world.Inventory;
-    private HudToast Toast => _world.Toast;
-    private double LightingTime => _world.LightingTime;
+    private HudToast Toast => _world.Hud.Toast;
+    private double LightingTime => _world.Clock.LightingTime;
 
     /// <summary>The local player hit <paramref name="mob"/> with something it threw or shot.</summary>
     internal void NoteStruck(Mob mob) => _health.NoteStruck(mob);
@@ -772,7 +772,7 @@ internal sealed class LocalPlayer
             _hasRespawnEye = true;
         }
 
-        _world.BreakSwumPads(LocalContext(), _padPreviousEye ?? Camera.Position, Camera.Position,
+        _world.Actions.BreakSwumPads(LocalContext(), _padPreviousEye ?? Camera.Position, Camera.Position,
             PlayerBodyProbe.InWater(Camera.Position, chunkManager) && !Camera.IsFlying, Camera.IsSprinting);
         _padPreviousEye = Camera.Position;
 
@@ -885,4 +885,13 @@ internal sealed class LocalPlayer
     /// <see cref="StatusEffects.Apply(PlayerHealth, bool, string, float)"/>).</summary>
     internal bool ApplyPlayerEffect(string effectName, float durationScale) =>
         StatusEffects.Apply(_health, Camera.IsImmune, effectName, durationScale);
+
+    /// <summary>Current HP, 0-100, drawn as 10 hearts in the HUD.</summary>
+    public int Health => _health.Health;
+
+    /// <summary>The air under water as a share of a full lung, 0..1; the HUD's bubbles.</summary>
+    public float AirShare => _health.Breath.Fraction;
+
+    /// <summary>The local player's mana pool (what a waystone trip needs over half of).</summary>
+    public PlayerMana Mana => _health.Mana;
 }

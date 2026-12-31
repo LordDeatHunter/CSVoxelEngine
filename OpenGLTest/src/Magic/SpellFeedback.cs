@@ -117,9 +117,9 @@ internal sealed class SpellFeedback
         var bodies = _world.Circles.Board.Views;
         foreach (var body in bodies)
             if (body.Shape == SpellBodyShape.Sprite)
-                _sprites.Add(new SpellSprite(body.Position, body.Radius * 2f, body.Sprite, false, (float)_world.Now,
+                _sprites.Add(new SpellSprite(body.Position, body.Radius * 2f, body.Sprite, false, (float)_world.Clock.Now,
                     SpellLook.TintOf(body.Sprite, body.ColorSrgb), 1f));
-        _shapes.AppendTo(bodies, (float)_world.Now, _world.Camera.Position, _sprites);
+        _shapes.AppendTo(bodies, (float)_world.Clock.Now, _world.Camera.Position, _sprites);
         Streams.AppendTo(_sprites);
         Jets.AppendTo(_sprites);
         _chargeOrbs.AppendTo(_sprites);

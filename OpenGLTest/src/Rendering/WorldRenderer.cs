@@ -107,7 +107,7 @@ internal sealed class WorldRenderer
     // The armor look is rebuilt only when the worn set changes
     private int _armorVersion;
     private bool _armorSeen;
-    private HudToast Toast => _world.Toast;
+    private HudToast Toast => _world.Hud.Toast;
     private IReadOnlyList<Slime> Slimes => _world.Populations.Slimes;
     private IReadOnlyList<Goblin> Goblins => _world.Populations.Goblins;
     private PowerPartScene PartScene => new(_chunkManager.PartChunks, _world.Stations.Power, _world.Stations.Machines.Motion, _world.Stations.Querns);
@@ -180,9 +180,9 @@ internal sealed class WorldRenderer
         return _riggedKinds;
     }
     private IReadOnlyList<Mob> Mobs => _world.Mobs;
-    private DamageNumberPool DamageNumbers => _world.DamageNumbers;
-    private double Now => _world.Now;
-    private double LightingTime => _world.LightingTime;
+    private DamageNumberPool DamageNumbers => _world.Hud.DamageNumbers;
+    private double Now => _world.Clock.Now;
+    private double LightingTime => _world.Clock.LightingTime;
     private LocalPlayer LocalPlayer => _world.LocalPlayer;
     private LeftClickAction LeftClick => _world.LeftClick;
     private BlockPlacer Placer => _world.Placer;
@@ -667,7 +667,7 @@ internal sealed class WorldRenderer
         OrbTableView? orbTable = null, CompassPanelView? compassPanel = null, StationToolsView? stationTools = null)
     {
         renderManager.UiPasses.RenderUI(_window!, Inventory, view, time, fps, showProfiler, Camera, showCoordinates, menu, settings,
-            _health.Health, _health.Breath.Fraction, _health.Mana.Fraction, _health.DamageFlash, _hotbarName, _hotbarPops, LightingTime, Toast, _world.PickupFeed, LeftClick.Crosshair, LeftClick.LookAt,
+            _health.Health, _health.Breath.Fraction, _health.Mana.Fraction, _health.DamageFlash, _hotbarName, _hotbarPops, LightingTime, Toast, _world.Hud.PickupFeed, LeftClick.Crosshair, LeftClick.LookAt,
             _staffSlot.Label(Inventory), _health.Effects.Mask, circle, _health.Max, _world.ChestPanel, waystone, BossSelection.Nearest(Mobs, Camera.Position), forge,
             UpdateMap(mapScreen), sideConfig, baitMenu, _world.LocalFishingBar,
             showProfiler ? DebugInfo() : null, _health.Exposure, sign, chestFilter, _world.Shows?.DungeonHud.Strip, orbTable, compassPanel, stationTools, SiteSignNow());

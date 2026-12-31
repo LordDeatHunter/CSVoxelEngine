@@ -826,7 +826,7 @@ public sealed class GameServerTests : IDisposable
         SendLine(op, "/weather storm 600");
         AwaitSystemLine(watcher, m => m.Text.Contains("weather", StringComparison.Ordinal));
         // The command fades its storm in over a moment of the day clock: step past it
-        _world.SetLightingTime(_world.LightingTime + WeatherConfig.TransitionSeconds);
+        _world.Clock.SetLightingTime(_world.Clock.LightingTime + WeatherConfig.TransitionSeconds);
 
         // The server's own weather holds the storm, and the watcher's mirror of it arrives with the clock
         var sw = Stopwatch.StartNew();
@@ -845,7 +845,7 @@ public sealed class GameServerTests : IDisposable
         // A client world mirrors what it is sent, whatever its own seed would draw
         var mirror = new WeatherClock(WorldSeed.Default + 1);
         mirror.Mirror(inbox.Weather.Value);
-        Assert.Equal(inbox.Weather.Value, mirror.At(_world.LightingTime + 12345.0));
+        Assert.Equal(inbox.Weather.Value, mirror.At(_world.Clock.LightingTime + 12345.0));
     }
 
     [Fact]
@@ -875,7 +875,7 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal(0.75f, _world.WeatherNow.Mist);
         SendLine(op, "/mist auto");
         AwaitSystemLine(watcher, m => m.Text.Contains("drift", StringComparison.Ordinal));
-        Assert.Equal(MistCycle.At(WorldGenerationConfig.Seed, _world.LightingTime), _world.WeatherNow.Mist);
+        Assert.Equal(MistCycle.At(WorldGenerationConfig.Seed, _world.Clock.LightingTime), _world.WeatherNow.Mist);
     }
 
     [Fact]
@@ -2316,7 +2316,7 @@ public sealed class GameServerTests : IDisposable
         // Chunks now stream around the player alone, while the server camera stays put: it is the
         // focus only while nobody is online. (The spawn search may still settle the camera
         // vertically, so only its horizontal position is compared.)
-        Assert.Equal(new[] { movedChunk }, _world.Focus.Chunks);
+        Assert.Equal(new[] { movedChunk }, _world.Streaming.Focus.Chunks);
         Assert.Equal(camera.X, _world.Camera.Position.X);
         Assert.Equal(camera.Z, _world.Camera.Position.Z);
 
@@ -2352,7 +2352,7 @@ public sealed class GameServerTests : IDisposable
             while (!done() && sw.Elapsed.TotalSeconds < 30)
             {
                 _server.Pump(0.01);
-                _world.GetLodManager().Update(_world.GetChunkManager());
+                _world.Streaming.Lod.Update(_world.GetChunkManager());
                 Thread.Sleep(5);
                 while (client.Inbound.TryDequeue(out var payload))
                 {
@@ -2372,7 +2372,7 @@ public sealed class GameServerTests : IDisposable
         var stone = LodChunkCells.FromBlocks(ChunkBlocks.Uniform(LodTestRegions.Id("stone")));
         var tile = new DistantTile.Builder(rx, 0);
         for (var i = 0; i < DistantTile.Columns * DistantTile.Columns; i++) tile.Add(new LodColumnRecord(0, 0, 0, [stone]));
-        _world.GetLodManager().Tiles.Put(tile.Build());
+        _world.Streaming.Lod.Tiles.Put(tile.Build());
         PumpUntil(() => changed);
         Assert.True(changed, "the client never heard of the finished tile");
         Request(2);
@@ -2392,7 +2392,7 @@ public sealed class GameServerTests : IDisposable
         const int distinct = 6;
         // Recorded up front, so every request builds instead of waiting for the scanner
         for (var rx = 0; rx < distinct; rx++)
-            LodTestRegions.RecordStoneRegion(_world.GetLodManager().Cells, 0, rx, 0);
+            LodTestRegions.RecordStoneRegion(_world.Streaming.Lod.Cells, 0, rx, 0);
         void Request(int rx)
         {
             using var writer = new PacketWriter(NetMessage.LodRegionRequest);
@@ -3113,7 +3113,7 @@ public sealed class GameServerTests : IDisposable
         const int thrown = 40;
         var dropper = Inventory.Empty();
         dropper.Add(Dirt, thrown);
-        Assert.True(_world.ThrowSelected(true, arena.Eye, -Vector3.UnitY, dropper));
+        Assert.True(_world.Throws.ThrowSelected(true, arena.Eye, -Vector3.UnitY, dropper));
         Assert.Equal(0, dropper.CountFor(Dirt));
         Assert.Equal(thrown, Assert.Single(_world.Drops).Count);
 
@@ -3299,7 +3299,7 @@ public sealed class GameServerTests : IDisposable
             fix => fix.Seq == seq && (fix.Cell.X, fix.Cell.Y, fix.Cell.Z) == c));
         Assert.True(_world.Stations.Power.SpeedAt(hub) > 0f || TickUntilTurning(hub), "the wheel stood still in the water");
 
-        Assert.True(_world.BreakBlockFor(PlayerOf(client).Context, new Vector3(disc[^1].X, disc[^1].Y, disc[^1].Z)));
+        Assert.True(_world.Actions.BreakBlockFor(PlayerOf(client).Context, new Vector3(disc[^1].X, disc[^1].Y, disc[^1].Z)));
         Assert.All(disc, c => Assert.False(WheelShape.IsWheelCell(IdAt(c))));
         AwaitCells("the watcher never saw the whole wheel come down");
     }
@@ -5493,7 +5493,7 @@ public sealed class GameServerTests : IDisposable
     private CastLog RecordCasts()
     {
         var log = new CastLog();
-        _world.SpellEffect = cast =>
+        _world.Caster.Effect = cast =>
         {
             log.Fired.Add(cast);
             log.ManaAtSpend = cast.Caster.Health!.Mana.Current;

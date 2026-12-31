@@ -36,7 +36,7 @@ public static class ChestTargets
     /// <paramref name="why"/>.</summary>
     internal static void Refuse(World world, (int X, int Y, int Z) cell, string why)
     {
-        world.Toast.Show(why);
+        world.Hud.Toast.Show(why);
         world.ChestLids.Wobble(cell.X, cell.Y, cell.Z);
     }
 

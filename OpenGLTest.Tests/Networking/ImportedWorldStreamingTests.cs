@@ -429,7 +429,7 @@ public sealed class ImportedWorldStreamingTests : IDisposable
             Assert.Equal(sandstone, CellOf(world, nextChunk));
 
             var player = new PlayerContext(Inventory.Empty()) { IsCreative = true, Eye = world.Camera.Position };
-            Assert.True(world.BreakBlockFor(player, mined));
+            Assert.True(world.Actions.BreakBlockFor(player, mined));
             Assert.Equal(BlockType.Air, CellOf(world, mined));
 
             disposed = true;

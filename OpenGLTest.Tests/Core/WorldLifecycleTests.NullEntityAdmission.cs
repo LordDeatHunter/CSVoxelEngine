@@ -26,7 +26,7 @@ public sealed partial class WorldLifecycleTests
         try
         {
             updateFailure = Record.Exception(() => loaded = RunUntil(world, () => world.IsLoaded, LoadWallSeconds));
-            timedOut = world.LoadTimedOut;
+            timedOut = world.Streaming.LoadTimedOut;
             restoredMobs = world.Populations.Slimes.Count;
         }
         finally
@@ -58,7 +58,7 @@ public sealed partial class WorldLifecycleTests
         try
         {
             updateFailure = Record.Exception(() => loaded = RunUntil(world, () => world.IsLoaded, LoadWallSeconds));
-            timedOut = world.LoadTimedOut;
+            timedOut = world.Streaming.LoadTimedOut;
             restoredDrops = world.Drops.Count;
         }
         finally

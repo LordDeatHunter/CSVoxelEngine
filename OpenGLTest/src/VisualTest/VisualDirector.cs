@@ -511,7 +511,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
             case "hammer":
                 // One hit that ignores the hammer's gap, so a scenario can film the whole work in a few frames
-                world.WorkStationHitFor(step.Pos!.Value, 0f, 0f);
+                world.Interactions.WorkStationHit(step.Pos!.Value, 0f, 0f);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} hammer {step.Pos}");
                 Advance();
                 break;
@@ -539,7 +539,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "altar":
                 // A right-click on the tower altar at that cell, through the same call the click chain makes
                 var verdict = world.Landmarks.UseAltar(step.Pos!.Value);
-                world.Toast.Show(TowerReadout.AltarToast(verdict));
+                world.Hud.Toast.Show(TowerReadout.AltarToast(verdict));
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} altar {step.Pos}: {verdict}");
                 Advance();
                 break;
@@ -1230,7 +1230,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         if (!world.TryGroundHeight(gx, gz, out var growGround))
             throw new InvalidOperationException(
                 $"Step {_step + 1} grows on column ({gx}, {gz}), whose ground height is unavailable.");
-        var result = world.TryGrowTree(step.Species!, gx, growGround + 1, gz, step.GrowSteps);
+        var result = world.Trees.TryGrowTree(step.Species!, gx, growGround + 1, gz, step.GrowSteps);
         if (!result.Succeeded)
             throw new InvalidOperationException(
                 $"Step {_step + 1} could not grow {step.Species} on column ({gx}, {gz}): {result.Status}.");

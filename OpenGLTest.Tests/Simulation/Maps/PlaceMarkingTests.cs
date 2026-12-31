@@ -62,7 +62,7 @@ public sealed class PlaceMarkingTests : IDisposable
 
         Assert.Equal(1, world.Inventory.CountFor(map));
         Assert.Empty(world.Inventory.VolcanoMarks.Places);
-        Assert.Equal(MapPlaces.RefusalText(MapPlace.Volcano), world.Toast.Text);
+        Assert.Equal(MapPlaces.RefusalText(MapPlace.Volcano), world.Hud.Toast.Text);
     }
 
     [Fact]

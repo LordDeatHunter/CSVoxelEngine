@@ -163,10 +163,10 @@ internal sealed class ThrowAction
         if (id == 0 || inventory.SelectedCount <= 0) return false;
         if (ItemRegistry.TryGet(id) is not { } item || !item.ThrowsAt(charge01)) return false;
         // The thrower's own client paces its bolts; one early by more than the network's jitter is refused
-        if (item.ThrowBolt != null && _world.Now < player.BoltReadyAt - PlayerConfig.ThrowBoltSlackSeconds) return false;
+        if (item.ThrowBolt != null && _world.Clock.Now < player.BoltReadyAt - PlayerConfig.ThrowBoltSlackSeconds) return false;
         if (!TryLaunchThrow(inventory, item, MathUtils.Clamp01(charge01), player.Eye, player.ViewDirection,
                 player.IsCreative, player.PlayerId, player.Health)) return false;
-        if (item.ThrowBolt is { } bolt) player.BoltReadyAt = _world.Now + bolt.CooldownSeconds;
+        if (item.ThrowBolt is { } bolt) player.BoltReadyAt = _world.Clock.Now + bolt.CooldownSeconds;
         return true;
     }
 
@@ -304,8 +304,8 @@ internal sealed class ThrowAction
     // A held button throws the next one as soon as the item's pause is over
     private bool ThrowNow(Item item, ThrowBolt bolt)
     {
-        if (_world.Now < _boltReadyAt || !Launch(item, 1f)) return false;
-        _boltReadyAt = _world.Now + bolt.CooldownSeconds;
+        if (_world.Clock.Now < _boltReadyAt || !Launch(item, 1f)) return false;
+        _boltReadyAt = _world.Clock.Now + bolt.CooldownSeconds;
         return true;
     }
 

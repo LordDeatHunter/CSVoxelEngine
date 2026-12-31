@@ -92,7 +92,7 @@ public sealed class ServerWorldTests : IDisposable
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, new ChunkSaveStore(_dir), serverMode: true);
         Assert.True(_world.Camera.IsCreative && _world.Camera.IsFlying);
-        _world.SetServerFocus(new Vector3(500f, 120f, 500f));
+        _world.Streaming.SetServerFocus(new Vector3(500f, 120f, 500f));
         // Whatever the world's own inventory does on a server, the owner's file keeps theirs
         _world.Inventory.Add(stone, 50);
         _world.SaveAndDispose();
@@ -146,7 +146,7 @@ public sealed class ServerWorldTests : IDisposable
         // Someone else's stone dropped straight down at the near player's feet
         var dropper = Inventory.Empty();
         dropper.Add(stone, 1);
-        Assert.True(_world.ThrowSelected(false, eye, -Vector3.UnitY, dropper));
+        Assert.True(_world.Throws.ThrowSelected(false, eye, -Vector3.UnitY, dropper));
         Assert.Equal(0, dropper.CountFor(stone));
         var dropped = Assert.Single(_world.Drops);
         var collectorLift = Vector3.UnitY * DropManager.CollectHeightOffset;
@@ -290,21 +290,21 @@ public sealed class ServerWorldTests : IDisposable
             var floor = new Vector3(fx + 2, fy - 1, fz);
             var floorTop = new Vector3(fx + 2.5f, fy, fz + 0.5f);
             player.Aim(player.Position, Vector3.Normalize(floorTop - player.Position));
-            Assert.True(world.RaycastFor(player.Context, includeFluids: false, out var hit, out var normal),
+            Assert.True(world.Actions.RaycastFor(player.Context, includeFluids: false, out var hit, out var normal),
                 $"{player.Name}'s aim met nothing");
             Assert.Equal(floor, hit);
             Assert.Equal(Vector3.UnitY, normal);
 
-            Assert.True(world.TryPlaceSelectedBlockAt(player.Context, hit, normal),
+            Assert.True(world.Actions.TryPlaceSelectedBlockAt(player.Context, hit, normal),
                 $"{player.Name} could not place beside itself");
             var placed = floor + Vector3.UnitY;
             Assert.Equal(dirt, manager.GetBlockGlobal(fx + 2, fy, fz));
             Assert.Equal(0, player.Inventory.CountFor(dirt));
 
             // The same aim now meets the placed block, and breaking it clears the cell again
-            Assert.True(world.RaycastFor(player.Context, includeFluids: false, out var target, out _));
+            Assert.True(world.Actions.RaycastFor(player.Context, includeFluids: false, out var target, out _));
             Assert.Equal(placed, target);
-            Assert.True(world.BreakBlockFor(player.Context, placed), $"{player.Name} could not break beside itself");
+            Assert.True(world.Actions.BreakBlockFor(player.Context, placed), $"{player.Name} could not break beside itself");
             Assert.Equal(0, manager.GetBlockGlobal(fx + 2, fy, fz));
         }
 

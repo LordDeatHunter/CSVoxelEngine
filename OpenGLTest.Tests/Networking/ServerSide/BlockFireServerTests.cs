@@ -38,7 +38,7 @@ public sealed class BlockFireServerTests : IDisposable
         _world = new World(null!, null!, null!, null!, null!, null!, null, null, serverMode: true, worldSource: source);
         // A dry sky for as long as the test runs, held since before it began so that no fade in from the cycle's
         // weather is left: rain would put the fires out by its own chance
-        _world.Weather.Force(VoxelEngine.Weather.WeatherKind.Clear, 1f, _world.LightingTime - WeatherConfig.TransitionSeconds, 1e6);
+        _world.Weather.Force(VoxelEngine.Weather.WeatherKind.Clear, 1f, _world.Clock.LightingTime - WeatherConfig.TransitionSeconds, 1e6);
         _server = new GameServer(_world, "Test World", WorldSeed.Default, 0);
         _server.Start();
     }

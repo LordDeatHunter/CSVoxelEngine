@@ -43,7 +43,7 @@ public sealed class StationFittingWorldTests : IDisposable
         return anchor;
     }
 
-    private bool Use() => _world!.World.TryUseSelected(World.InteractionReach, _world.Player.Context, out _);
+    private bool Use() => _world!.World.RightClick.TryUseSelected(World.InteractionReach, _world.Player.Context, out _);
 
     private static void EmptyHand(Inventory inventory)
     {

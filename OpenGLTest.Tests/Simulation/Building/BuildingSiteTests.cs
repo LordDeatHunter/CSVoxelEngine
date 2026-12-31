@@ -52,7 +52,7 @@ public sealed class BuildingSiteTests : IDisposable
 
     private void Click()
     {
-        Assert.True(_world.World.TryUseSelected(World.InteractionReach, _world.Player.Context, out var outcome));
+        Assert.True(_world.World.RightClick.TryUseSelected(World.InteractionReach, _world.Player.Context, out var outcome));
         Assert.Equal(RightClickOutcome.Site, outcome);
     }
 

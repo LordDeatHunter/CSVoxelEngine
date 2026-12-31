@@ -70,7 +70,7 @@ public sealed class TowerAltarWorldTests : IDisposable
         var (world, record) = WorldWithAltar(clientMode: false);
 
         Assert.Equal(RightClickOutcome.Altar, Click(world));
-        Assert.Equal(AltarCell, world.LastAltarCell);
+        Assert.Equal(AltarCell, world.RightClick.LastAltarCell);
         Assert.Equal(AltarVerdict.Begin, world.RightClick.LastAltarVerdict);
         Assert.Equal(TowerAltarState.Ritual, record.AltarState);
 

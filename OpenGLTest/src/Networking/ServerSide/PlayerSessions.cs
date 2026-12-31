@@ -233,7 +233,7 @@ internal sealed class PlayerSessions
     private void BreakSwumPads(ServerPlayer player, Vector3 previousEye, ChunkManager chunks)
     {
         if (player.IsDead || player.Flying || !PlayerBodyProbe.IsKnown(player.Position, chunks)) return;
-        _state.World.BreakSwumPads(player.Context, previousEye, player.Position, PlayerBodyProbe.InWater(player.Position, chunks),
+        _state.World.Actions.BreakSwumPads(player.Context, previousEye, player.Position, PlayerBodyProbe.InWater(player.Position, chunks),
             ((NetPlayerFlags)player.Flags & NetPlayerFlags.Sprinting) != 0);
     }
 
@@ -311,7 +311,7 @@ internal sealed class PlayerSessions
         writer.Write(client.Id);
         writer.Write(_worldName);
         writer.Write(_seed);
-        writer.Write(_state.World.LightingTime);
+        writer.Write(_state.World.Clock.LightingTime);
         writer.Write(spawn);
         WireIds.WriteTables(writer);
         client.Send(writer.ToArray());

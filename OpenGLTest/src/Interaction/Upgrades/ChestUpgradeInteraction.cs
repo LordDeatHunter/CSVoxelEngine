@@ -30,7 +30,7 @@ internal sealed class ChestUpgradeInteraction(World world, ChunkManager chunks, 
         {
             // Only the player's own screen hears of it: a server replaying the click has no one to tell
             if (player.Camera != null)
-                world.Toast.Show($"This kit upgrades a {string.Join(" or a ", kit.UpgradesFrom.Select(from => BlockType.ById[from]!.DisplayName))}");
+                world.Hud.Toast.Show($"This kit upgrades a {string.Join(" or a ", kit.UpgradesFrom.Select(from => BlockType.ById[from]!.DisplayName))}");
             return true;
         }
         if (world.IsClientMode) return true;

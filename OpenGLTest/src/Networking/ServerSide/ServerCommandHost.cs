@@ -38,17 +38,17 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
         return null;
     }
 
-    public double LightingTime => state.World.LightingTime;
+    public double LightingTime => state.World.Clock.LightingTime;
 
     public void SetLightingTime(double seconds)
     {
-        state.World.SetLightingTime(seconds);
+        state.World.Clock.SetLightingTime(seconds);
         broadcasts.BroadcastTime();
     }
 
     public void ForceWeather(WeatherKind kind, double seconds)
     {
-        state.World.Weather.Force(kind, 1f, state.World.LightingTime, seconds);
+        state.World.Weather.Force(kind, 1f, state.World.Clock.LightingTime, seconds);
         broadcasts.BroadcastTime();
     }
 

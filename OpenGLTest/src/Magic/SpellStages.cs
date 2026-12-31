@@ -110,9 +110,9 @@ internal sealed class SpellStages
 
         // One impact sound per gap, so a volley landing together or a held beam does not stack clips; a server
         // sends it to the players near it except the caster, whose client heard its own preview land
-        if (_world.Now - _impactHeardAt >= SpellConfig.ImpactSoundGapSeconds)
+        if (_world.Clock.Now - _impactHeardAt >= SpellConfig.ImpactSoundGapSeconds)
         {
-            _impactHeardAt = _world.Now;
+            _impactHeardAt = _world.Clock.Now;
             _world.Sounds.PlayAt(SfxLibrary.SpellImpactGroup, bolt.Position, run.Caster.PlayerId);
         }
         _show(SpellFx.Impact(bolt.Position, bolt.SparkColor, Predicted(run, bolt.Stage)));

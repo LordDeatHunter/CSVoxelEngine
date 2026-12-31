@@ -76,7 +76,7 @@ internal sealed class IntentReplay
             {
                 case NetInventoryAction.DropSelected:
                 case NetInventoryAction.DropAllSelected:
-                    accepted = _state.World.ThrowSelected(intent.Action == NetInventoryAction.DropAllSelected,
+                    accepted = _state.World.Throws.ThrowSelected(intent.Action == NetInventoryAction.DropAllSelected,
                         player.Position, player.Forward, player.Inventory);
                     break;
                 case NetInventoryAction.DropItem:
@@ -168,7 +168,7 @@ internal sealed class IntentReplay
                 player.NoteAction(NetPlayerAction.Punch);
                 break;
             case NetIntentKind.Throw:
-                player.NoteAction(World.ThrowIsOffhand(context) ? NetPlayerAction.ThrowOffhand : NetPlayerAction.Throw);
+                player.NoteAction(ThrowAction.OffhandThrows(context.Inventory) ? NetPlayerAction.ThrowOffhand : NetPlayerAction.Throw);
                 break;
             // A whip's lash was shown as it was let go (HeavyChargeFor)
             case NetIntentKind.Attack when intent.Attack != NetAttackKind.WhipLash:
@@ -205,19 +205,19 @@ internal sealed class IntentReplay
                 // here, for this player, and its client told what to show. The button is held
                 // from here until the client's UseRelease, which a crucible's pour runs on.
                 context.UseHeld = true;
-                var used = _state.World.TryUseSelected(World.InteractionReach, context, out var outcome, allowPlace: false);
+                var used = _state.World.RightClick.TryUseSelected(World.InteractionReach, context, out var outcome, allowPlace: false);
                 // Other clients see the swing on the arm that used it
                 if (used && outcome is RightClickOutcome.Station or RightClickOutcome.ItemUse or RightClickOutcome.Site)
-                    player.NoteAction(_state.World.LastUseOffhand ? NetPlayerAction.PunchOffhand : NetPlayerAction.Punch);
+                    player.NoteAction(_state.World.RightClick.LastUseOffhand ? NetPlayerAction.PunchOffhand : NetPlayerAction.Punch);
                 if (outcome == RightClickOutcome.Waystone)
                 {
-                    var cell = _state.World.LastWaystoneCell;
+                    var cell = _state.World.RightClick.LastWaystoneCell;
                     _waystones.OnActivated(client, player, ((int)cell.X, (int)cell.Y, (int)cell.Z));
                 }
                 return used;
             }
             case NetIntentKind.Throw:
-                return _state.World.ThrowFor(context, intent.Charge);
+                return _state.World.Throws.ThrowFor(context, intent.Charge);
             // A lowered draw shoots nothing and is accepted; a release the bow, the ammo or the charge refuses is not
             case NetIntentKind.Shoot:
                 return intent.Charge <= 0f || _state.World.Throws.ShootFor(context, intent.Charge, intent.Slot != 0);
@@ -245,7 +245,7 @@ internal sealed class IntentReplay
                 return HammerFor(player, intent);
             case NetIntentKind.StumpHit:
                 return AimsAt(player, intent, out _)
-                    && _state.World.StumpHitFor(intent.Cell, split: Mining.IsAxe(player.Inventory.HeldItem));
+                    && _state.World.RightClick.Stump.TryHit(intent.Cell, split: Mining.IsAxe(player.Inventory.HeldItem));
             case NetIntentKind.Reap:
                 return ReapFor(player, intent);
             case NetIntentKind.Waystone:
@@ -411,7 +411,7 @@ internal sealed class IntentReplay
     // The player's own ray from the intent's eye along its aim lands on the cell the intent names:
     // within reach, with nothing in the way
     private bool AimsAt(ServerPlayer player, in WorldIntent intent, out Vector3 normal) =>
-        _state.World.RaycastFor(player.Context, includeFluids: false, out var hit, out normal) && hit == intent.Cell;
+        _state.World.Actions.RaycastFor(player.Context, includeFluids: false, out var hit, out normal) && hit == intent.Cell;
 
     // Whether the placement is the crouch bridge the player's own ray finds: the very support and face it names
     private bool IsBridgeFor(ServerPlayer player, in WorldIntent intent) =>
@@ -473,7 +473,7 @@ internal sealed class IntentReplay
         if (verdict != BreakVerdict.Break) return false;
         // A creative break takes the one block, whatever break was in progress before
         if (!player.Creative) _breaks.TakeRowDown(player, intent.Cell);
-        if (!_state.World.BreakBlockFor(player.Context, intent.Cell)) return false;
+        if (!_state.World.Actions.BreakBlockFor(player.Context, intent.Cell)) return false;
         SoundHit(player, intent, id);
         return true;
     }
@@ -499,7 +499,7 @@ internal sealed class IntentReplay
         if (!HoldsStationTool(held, intent) || !AimsAt(player, intent, out _))
             return false;
         var gap = Mining.HitGapSeconds(held, player.Inventory.Equipment.Stats.MiningFactor);
-        if (_state.World.WorkStationHitFor(intent.Cell, gap, BloomeryConfig.HammerSlackSeconds, player.Quests).Kind == WorkHitKind.Refused)
+        if (_state.World.Interactions.WorkStationHit(intent.Cell, gap, BloomeryConfig.HammerSlackSeconds, player.Quests).Kind == WorkHitKind.Refused)
             return false;
         if (TryMineable(intent, out var station, out _))
             SoundHit(player, intent, station);
@@ -528,7 +528,7 @@ internal sealed class IntentReplay
         // A crouched bridge (CrouchBridge) is judged by its own rule along the player's ray instead, since that ray may
         // look past the block underfoot through the empty cell.
         if (!IsBridgeFor(player, intent) && !SeesFace(player, intent)) return false;
-        if (!_state.World.TryPlaceSelectedBlockAt(player.Context, intent.Cell, intent.Normal, out var offhand))
+        if (!_state.World.Actions.TryPlaceSelectedBlockAt(player.Context, intent.Cell, intent.Normal, out var offhand))
             return false;
         player.NoteAction(offhand ? NetPlayerAction.PunchOffhand : NetPlayerAction.Punch);
         return true;
@@ -558,7 +558,7 @@ internal sealed class IntentReplay
         if (!NetValidation.InEditReach(player.Position, intent.X, intent.Y, intent.Z, NetworkConfig.NetMaxEditReachBlocks))
             return false;
         if (!player.TryReap()) return false;
-        _state.World.ReapFor(player.Context, intent.Cell);
+        _state.World.Actions.ReapFor(player.Context, intent.Cell);
         return true;
     }
 
@@ -588,17 +588,17 @@ internal sealed class IntentReplay
         switch (intent.Attack)
         {
             case NetAttackKind.Punch:
-                _state.World.PunchFor(player.Context);
+                _state.World.LeftClick.PunchFor(player.Context);
                 break;
             case NetAttackKind.Slice:
             case NetAttackKind.SliceReturn:
-                _state.World.SliceFor(player.Context, intent.Attack == NetAttackKind.SliceReturn);
+                _state.World.LeftClick.SliceFor(player.Context, intent.Attack == NetAttackKind.SliceReturn);
                 break;
             case NetAttackKind.WhipLash:
-                _state.World.WhipFor(player.Context, charge);
+                _state.World.LeftClick.Whip.StrikeFor(player.Context, player.Context.ViewDirection, charge);
                 break;
             default:
-                _state.World.SwordFor(player.Context, NetAttacks.SwordSwingOf(intent.Attack), charge);
+                _state.World.LeftClick.SwordFor(player.Context, NetAttacks.SwordSwingOf(intent.Attack), charge);
                 break;
         }
         return true;
@@ -613,7 +613,7 @@ internal sealed class IntentReplay
     /// </summary>
     private bool CastFor(ServerPlayer player, in WorldIntent intent, float charge, bool onSelf = false)
     {
-        var verdict = _state.World.CastFor(player.Context, intent.Slot, player.Casting, _state.Elapsed,
+        var verdict = _state.World.Caster.CastFor(player.Context, intent.Slot, player.Casting, _state.Elapsed,
             NetworkConfig.NetCastSlackSeconds, charge, onSelf);
         // TickStatus only sees a mana change across its own tick, so a spend between ticks, or a cast
         // refused on mana the client predicted from a stale mirror, must send the pool now

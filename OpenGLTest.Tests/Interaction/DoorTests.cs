@@ -167,7 +167,7 @@ public sealed class DoorTests : IDisposable
         var target = new Vector3(cx, cy, cz) + (min + max) * 0.5f;
         var eye = target + new Vector3(0.3f, 1.7f, 0.2f);
         _world.Player.Aim(eye, Vector3.Normalize(target - eye));
-        Assert.True(_world.World.TryUseSelected(World.InteractionReach, _world.Player.Context, out var outcome));
+        Assert.True(_world.World.RightClick.TryUseSelected(World.InteractionReach, _world.Player.Context, out var outcome));
         Assert.NotEqual(RightClickOutcome.Place, outcome);
     }
 

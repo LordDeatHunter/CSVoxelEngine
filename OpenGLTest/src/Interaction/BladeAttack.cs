@@ -214,7 +214,7 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
                 if (blade.Sweep == null) break;
                 var center = ScytheSweep.Center(leftClick.HasSelectedBlock ? leftClick.SelectedBlockPosition : null, player.Eye,
                     player.ViewDirection);
-                world.ReapFor(player, center);
+                world.Actions.ReapFor(player, center);
                 world.RaiseIntent(WorldIntent.Reap(player.Eye, player.ViewDirection, center));
                 break;
         }

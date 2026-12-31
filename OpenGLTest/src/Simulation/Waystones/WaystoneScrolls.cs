@@ -26,7 +26,7 @@ internal sealed class WaystoneScrolls(World world)
         if (!inventory.Waystones.TryGetName(x, y, z, out var name)) return false;
         if (!world.IsClientMode)
         {
-            if (world.Waystones.Peek(x, y, z) is not { Lost: false } record) return false;
+            if (world.Waystones.Registry.Peek(x, y, z) is not { Lost: false } record) return false;
             name = record.Name;
         }
         if (!Write(inventory, held.BindsToId, new WaystoneScrollComponent(x, y, z, name), player.IsCreative)) return false;
@@ -43,15 +43,15 @@ internal sealed class WaystoneScrolls(World world)
         var known = player.Inventory.Waystones;
         if (known.Contains(target.X, target.Y, target.Z)) return false;
         if (world.IsClientMode) return true;
-        if (world.Waystones.Peek(target.X, target.Y, target.Z) is not { Lost: false } record)
+        if (world.Waystones.Registry.Peek(target.X, target.Y, target.Z) is not { Lost: false } record)
         {
-            world.ToastFor(player.Inventory, $"The waystone {target.Name} is lost");
+            world.Accounts.ToastFor(player.Inventory, $"The waystone {target.Name} is lost");
             return false;
         }
         known.Add(target.X, target.Y, target.Z, record.Name);
-        world.FlagInventoryChanged(player);
+        world.Accounts.FlagInventoryChanged(player);
         world.Sounds.PlayAt(SfxLibrary.WaystoneDiscoverGroup, player.Eye);
-        world.ToastFor(player.Inventory, $"Discovered {record.Name}");
+        world.Accounts.ToastFor(player.Inventory, $"Discovered {record.Name}");
         return true;
     }
 

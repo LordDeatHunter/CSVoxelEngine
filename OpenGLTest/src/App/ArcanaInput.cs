@@ -70,7 +70,7 @@ internal sealed class ArcanaInput
         if (HeldStaff.TryGet(w.Inventory, out _, out _))
             SetOpen(true);
         else
-            w.Toast.Show(CircleScreenView.HoldStaffHint);
+            w.Hud.Toast.Show(CircleScreenView.HoldStaffHint);
     }
 
     /// <summary>

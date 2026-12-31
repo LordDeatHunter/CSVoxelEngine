@@ -183,7 +183,7 @@ internal sealed class CartRiding(RailwaySystem rail, World world, bool clientMod
         Camera.Seat.Place(Camera);
         _sentInput = 0;
         _sentCart = 0;
-        world.Toast.Show("W: push   S: brake   A/D: pick the way   Ctrl: get off");
+        world.Hud.Toast.Show("W: push   S: brake   A/D: pick the way   Ctrl: get off");
     }
 
     private void End(Vector3 eye)

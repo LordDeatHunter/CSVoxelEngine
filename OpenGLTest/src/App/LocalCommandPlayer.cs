@@ -32,7 +32,7 @@ internal sealed class LocalCommandPlayer(World world, Func<string> name) : IComm
         return true;
     }
 
-    public int Give(ushort id, int count) => world.CreditItem(id, count);
+    public int Give(ushort id, int count) => world.Pickup.CreditItem(id, count);
 
     // Singleplayer's modes are the player's own to switch (a keybind does it too)
     public bool TrySetModes(bool creative, bool flying, out string refusal)

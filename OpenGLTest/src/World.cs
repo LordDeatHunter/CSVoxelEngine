@@ -14,7 +14,10 @@ using VoxelEngine.Content.Models;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Shows;
 using VoxelEngine.Effects.Sky;
+using VoxelEngine.Interaction.Players;
+using VoxelEngine.Player.Accounts;
 using VoxelEngine.Simulation.Explosives;
+using VoxelEngine.Simulation.Growing;
 using VoxelEngine.Simulation.Landmarks;
 using VoxelEngine.Simulation.Populations;
 using VoxelEngine.Simulation.Weathering;
@@ -79,6 +82,7 @@ using VoxelEngine.Simulation.Swarms;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Simulation.WorkStations;
+using VoxelEngine.UI.Hud.Passing;
 using VoxelEngine.Weather;
 using VoxelEngine.Whips;
 using VoxelEngine.WorldGen;
@@ -118,17 +122,11 @@ public class World
     public const float InteractionReach = 6.5f;
 
     private readonly ChunkManager _chunkManager;
-    private readonly ChunkGenerationWorker _generationWorker;
-    private readonly LodManager _lodManager;
     private readonly DropManager _dropManager = new();
     private readonly FallingBlockManager _falling = new();
-    private readonly SaplingManager _saplings = new();
-    // The sapling clock's grow callback, built once: a method group allocates a delegate each time it is converted
-    private Func<string, int, int, int, int, TreeGrowthResult>? _growTree;
     private readonly FluidManager _fluidManager = new();
     private readonly LeafDecayManager _leafDecay = new();
     private readonly RandomTickManager _randomTicks;
-    private readonly TreeGrowthWriter _treeGrowth = new();
     private readonly LeafParticleSystem _leaves = new();
     private readonly BlockDebrisSystem _debris = new();
     private readonly Simulation.Tapping.TapDrips _tapDrips = new();
@@ -143,7 +141,6 @@ public class World
 
     /// <summary>The footprints those steps leave on the ground (cosmetic; none on a headless server).</summary>
     internal FootprintSystem Footprints { get; } = new();
-    private readonly WaystoneManager _waystones = new();
     private readonly FireParticleSystem _fire = new();
     /// <summary>The free particles of fires and effects (embers, smoke, glints, a heal aura).</summary>
     internal FireParticleSystem Fire => _fire;
@@ -170,10 +167,6 @@ public class World
     // persistence (tests, VOXEL_SCRIPT runs, and the game until the menu attaches one)
     private readonly ChunkSaveStore? _saveStore;
 
-    // Readiness of the chunks around the player while Loading; null for a world that starts
-    // Playing (no save store)
-    private WorldLoadGate? _loadGate;
-
     // What the first SaveAndDispose returned, so a repeated call reports the same thing
     private bool _disposeResult;
 
@@ -185,7 +178,6 @@ public class World
 
     // Null on the headless path (tests), where Now runs off the summed Update deltas instead
     private readonly IWindow? _window;
-    private double _headlessTime;
 
     // True for a dedicated server: no local player, a headless chunk manager and no far LOD.
     private readonly bool _serverMode;
@@ -193,15 +185,15 @@ public class World
     // True for a multiplayer client: no worldgen and no local simulation; chunks stream from the server.
     private readonly bool _clientMode;
 
-    // The window clock, or the headless one: every gameplay time read goes through this
-    internal double Now => _window?.Time ?? _headlessTime;
-
     // Every airborne projectile to draw and mirror this frame: the player's throws followed by
     // the goblins' stones, rebuilt after both updated. Drawing only - hit tests stay per owner.
     private readonly List<ThrownProjectile> _projectiles = [];
 
     /// <summary>Every airborne projectile this frame (the draw list above): what a server sends its clients.</summary>
     internal IReadOnlyList<ThrownProjectile> Projectiles => _projectiles;
+
+    /// <summary>The time every gameplay read goes through, and the lighting clock set off from it.</summary>
+    internal WorldClock Clock { get; }
 
     public Camera Camera { get; }
 
@@ -333,25 +325,24 @@ public class World
     /// cells on a client; both draw them.</summary>
     internal TempWebs TempWebs { get; }
 
-    private readonly List<(int X, int Y, int Z)> _padCells = [];
-
-    /// <summary>A body of <paramref name="player"/> moved from <paramref name="previousEye"/> to <paramref name="eye"/>:
-    /// a swimmer breaks the lily pads it swims through (<see cref="LilyPads.CellsToBreak"/>), each through the usual break
-    /// path. Only where the world is authoritative (singleplayer, the server); a client sees the cell edits.</summary>
-    internal void BreakSwumPads(PlayerContext player, Vector3 previousEye, Vector3 eye, bool swimming, bool sprinting)
-    {
-        _padCells.Clear();
-        LilyPads.CellsToBreak(_chunkManager, previousEye, eye, swimming, sprinting, _padCells);
-        foreach (var (x, y, z) in _padCells)
-            Edits.RemoveBlock(new Vector3(x, y, z), player, predicted: false);
-    }
-
     /// <summary>The battle towers, pyramids, shrines, Lost Gardens, dens, igloos, nests and ent groves: what lives in the
     /// structures worldgen placed.</summary>
     internal WorldLandmarks Landmarks { get; }
 
     /// <summary>The staged effects of bosses, dungeons and gardens as this side shows them; null on a headless server.</summary>
     internal WorldShows? Shows { get; }
+
+    /// <summary>What streams the world in round its players: the generation workers, the far LOD and the loading gate.</summary>
+    internal WorldStreaming Streaming { get; }
+
+    /// <summary>The block actions any player does, the local one or a server's: break, reap, place.</summary>
+    internal PlayerActions Actions { get; }
+
+    /// <summary>The trees that grow in play: the saplings on their clock and the ash and spells that hurry one.</summary>
+    internal TreeTending Trees { get; }
+
+    /// <summary>The waystones and what players do at them: discover, rename, travel.</summary>
+    internal WaystoneVisits Waystones { get; }
 
     /// <summary>Every station and block entity players work at, and the frame that runs them.</summary>
     internal WorldStations Stations { get; }
@@ -365,37 +356,12 @@ public class World
     /// (<see cref="ServerPlayer.Inventory"/>).</summary>
     public Inventory Inventory { get; } = Inventory.Empty();
 
-    // The selected item's name over the hotbar, fed from Inventory's selection every frame
-    private readonly HotbarNameFade _hotbarName = new();
-
-    // The hotbar's pickup pops, fed from Inventory's slots every frame (a rising count pops)
-    private readonly HotbarPickupPop _hotbarPops = new();
-
-    /// <summary>The hotbar's pickup pops and flying pickup icons, fed by <see cref="DropPickup"/>.</summary>
-    internal HotbarPickupPop HotbarPops => _hotbarPops;
-
-    /// <summary>The floating damage numbers over struck mobs (see <see cref="DamageNumberPool"/>): from
-    /// landed hits in singleplayer, from snapshot health drops on a client.</summary>
-    internal DamageNumberPool DamageNumbers { get; } = new(MobConfig.DamageNumberCapacity);
-
     /// <summary>
     /// Server mode: the connected players, owned by the server and read once a frame by the drop
     /// pickup, which credits each player's own inventory (flagging
     /// <see cref="ServerPlayer.InventoryChanged"/>). Empty, and ignored, outside server mode.
     /// </summary>
     public IReadOnlyList<ServerPlayer> ServerPlayers { get; set; } = Array.Empty<ServerPlayer>();
-
-    /// <summary>
-    /// Where chunks stream: around every connected player on a server (<see cref="ServerPlayers"/>),
-    /// and around the camera otherwise - in singleplayer, on a client, and on a server while nobody
-    /// is online. Refreshed every frame right before the chunk update (<see cref="UpdateFocus"/>);
-    /// the chunk manager and the generation workers both read it, so chunks load around each player
-    /// and unload only outside every player's radius.
-    /// </summary>
-    public StreamingFocus Focus { get; } = new();
-
-    // Scratch for the server's player eyes handed to Focus, so a frame allocates nothing
-    private Vector3[] _focusEyes = new Vector3[4];
 
     /// <summary>
     /// The save store this world writes through, or null for a storeless world. A server keeps its
@@ -409,36 +375,18 @@ public class World
     // respawns at spawn keeping the inventory. Creative and flight are immune.
     private readonly PlayerHealth _health = new();
 
-    /// <summary>Current HP, 0-100, drawn as 10 hearts in the HUD.</summary>
-    public int Health => _health.Health;
-
-    /// <summary>The cave biome at the local player's eye (CB-3), which the frame lighting eases its cave
-    /// atmosphere toward: computed in singleplayer, mirrored from the server on a client.</summary>
-    internal CaveBiome EyeCaveBiome => LocalPlayer.EyeCaveBiome;
-
-    /// <summary>The surface biome under the local player's eye, whose own air the frame lighting eases toward:
-    /// computed in singleplayer, mirrored from the server on a client.</summary>
-    internal Biome EyeSurfaceBiome => LocalPlayer.EyeSurfaceBiome;
-
     /// <summary>The world's weather: the seeded cycle (and any <c>/weather</c> hold) where this world is
     /// authoritative, the server's reports on a client (<see cref="WeatherClock.Mirror"/>).</summary>
     public WeatherClock Weather { get; } = new(WorldGenerationConfig.Seed);
 
     /// <summary>The weather at the lighting clock.</summary>
-    public WeatherState WeatherNow => Weather.At(LightingTime);
+    public WeatherState WeatherNow => Weather.At(Clock.LightingTime);
 
-    /// <summary>The air under water as a share of a full lung, 0..1; the HUD's bubbles.</summary>
-    public float AirShare => _health.Breath.Fraction;
+    /// <summary>Which player an inventory or a blow belongs to, for the quests, toasts and snapshots they are owed.</summary>
+    internal PlayerAccounts Accounts { get; }
 
-    /// <summary>The local player's mana pool (what a waystone trip needs over half of).</summary>
-    public PlayerMana Mana => _health.Mana;
-
-    /// <summary>The HUD toast line (the day change, a first pickup, a full inventory), drawn while
-    /// its alpha is above zero.</summary>
-    public HudToast Toast { get; } = new();
-
-    /// <summary>Tells the player what is new in their Field Guide.</summary>
-    internal UI.Guide.DiscoveryNotices Discoveries { get; } = new();
+    /// <summary>What the HUD shows for a while: toasts, pickups, damage numbers, the hit marker.</summary>
+    internal HudState Hud { get; }
 
     /// <summary>The structure the local player's book outlines in the world, seen by them alone and only while a book is
     /// held.</summary>
@@ -446,28 +394,6 @@ public class World
 
     /// <summary>The big machine the local player picked in the crafting list and has yet to set down.</summary>
     internal Interaction.Ghosts.SiteGhost SiteGhost { get; } = new();
-
-    /// <summary>The bottom-right "+N (total)" rows of recent pickups.</summary>
-    public PickupFeed PickupFeed { get; } = new();
-
-    // The crosshair's hit marker, shown where the hit-stop is requested
-    // (LeftClickAction.UpdatePunch/UpdateSlice)
-    private readonly HitMarker _hitMarker = new();
-
-    /// <summary>
-    /// Credits up to <paramref name="count"/> of an item to this world's inventory (the creative grants
-    /// and the /give command), toasting a first find like a pickup does, and returns the amount accepted.
-    /// </summary>
-    public int CreditItem(ushort id, int count)
-    {
-        var known = Inventory.Knows(id);
-        var before = Inventory.CountFor(id);
-        if (!Inventory.Add(id, count)) return 0;
-        var total = Inventory.CountFor(id);
-        var credited = total - before;
-        Pickup.ShowOwn(new PickupNote(id, credited, total, !known, null));
-        return credited;
-    }
 
     /// <summary>Where the world is in its lifecycle (see <see cref="WorldPhase"/>).</summary>
     public WorldPhase Phase { get; private set; }
@@ -477,16 +403,6 @@ public class World
 
     /// <summary>False only while the world is still <see cref="WorldPhase.Loading"/>.</summary>
     public bool IsLoaded => Phase != WorldPhase.Loading;
-
-    /// <summary>How far loading got, 0..1 and never decreasing; 1 for a world that never loaded.</summary>
-    public float LoadProgress => _loadGate?.Progress ?? 1f;
-
-    /// <summary>
-    /// True when the world started playing because <see cref="StreamingConfig.LoadTimeoutSeconds"/>
-    /// ran out rather than because its ready sphere was meshed. A loading screen can report it; the
-    /// lifecycle tests assert it stays false.
-    /// </summary>
-    public bool LoadTimedOut => _loadGate?.TimedOut ?? false;
 
     /// <summary>Live item drops lying in (or flying through) the world.</summary>
     public IReadOnlyList<ItemDrop> Drops => _dropManager.Drops;
@@ -556,8 +472,7 @@ public class World
         ChunkSaveStore? saveStore = null, bool serverMode = false, bool clientMode = false,
         Vector3? spawn = null, IWorldSource? worldSource = null)
     {
-        ChunkGenerationWorker? generationWorker = null;
-        LodManager? lodManager = null;
+        WorldStreaming? streaming = null;
         var worldBegan = false;
         try
         {
@@ -565,6 +480,7 @@ public class World
             worldBegan = true;
             if (saveStore != null) WithheldDenSave.Load(saveStore);
             _window = window;
+            Clock = new WorldClock(window, clientMode);
             _saveStore = saveStore;
             Sounds = new WorldSounds(sfx, serverMode);
             SpellFx = new WorldSpellFx(serverMode, fx => Feedback?.Play(fx));
@@ -595,6 +511,8 @@ public class World
             Camera.Healer = amount => _health.Heal(amount);
             _health.Spared = () => Camera.InScene;
             Camera.Chiller = amount => _health.Chill(amount);
+            Hud = new HudState(this);
+            Accounts = new PlayerAccounts(this, _health);
             LocalPlayer = new LocalPlayer(this, _health, _dust, _debris, _mobs, serverMode, clientMode);
             if (!serverMode) Footsteps.FootfallTaken += Footprints.Spawn;
             if (savedPlayer != null)
@@ -644,12 +562,7 @@ public class World
                 _fluidManager.Enabled = false;
                 _leafDecay.Enabled = false;
             }
-            // Seeded before the workers start, so they generate around the spawn from the first
-            // scan rather than idling until the first frame publishes a focus
-            UpdateFocus();
-            generationWorker = _generationWorker = new ChunkGenerationWorker(_chunkManager, Focus);
-            lodManager = _lodManager = new LodManager(lodGeometry);
-            _lodManager.WorldSource = _chunkManager.WorldSource;
+            Streaming = streaming = new WorldStreaming(this, _chunkManager, lodGeometry);
             Populations = new MobPopulations(_chunkManager, _mobs, SpellFx.Emit, serverMode, clientMode);
             // The per-job components: each only stores its references here and reads this world lazily
             Strikes = new MobStrikes(this, _debris, Sounds, serverMode);
@@ -690,7 +603,10 @@ public class World
                 Stage.Watching += (_, shots) => Camera.Scene.Show(shots);
             }
             Dummies = new TrainingDummies(this, _chunkManager, serverMode);
-            LeftClick = new LeftClickAction(this, _chunkManager, _debris, _leaves, _hitMarker, _mobs, clientMode);
+            Actions = new PlayerActions(this, _chunkManager);
+            Trees = new TreeTending(this, _chunkManager, _fluidManager, _leafDecay, _falling);
+            Waystones = new WaystoneVisits(this, _chunkManager);
+            LeftClick = new LeftClickAction(this, _chunkManager, _debris, _leaves, Hud.HitMarker, _mobs, clientMode);
             Placer = new BlockPlacer(this, _chunkManager, _falling, Stations.Querns, _fluidManager, _leafDecay, _debris,
                 clientMode, serverMode);
             Wheels = new WheelEdits(this, _chunkManager, _falling, _fluidManager, _leafDecay, _dropManager, clientMode);
@@ -698,11 +614,11 @@ public class World
                 Populations.SandwormManager, Populations.WildlifeManager, _mobs, _projectiles, clientMode, serverMode ? null : _leaves, Populations.SkyMobManager);
             DoorSwings = new DoorSwings(_chunkManager);
             BellSwings = new BellSwings(_chunkManager);
-            Fishing = new FishingManager(FlagInventoryChanged);
+            Fishing = new FishingManager(Accounts.FlagInventoryChanged);
             Interactions = new BlockInteractions(this, _chunkManager, _dropManager, Stations.Campfires, Stations.Querns, Stations.Kilns,
                 Stations.Casting, _fluidManager, _leafDecay);
             ItemUse = new WorldItemUse(this, _chunkManager, _dropManager, _fluidManager, _leafDecay, _falling,
-                Explosions, Stations.Campfires, Stations.Kilns, _health, _hotbarPops, _debris, clientMode, serverMode);
+                Explosions, Stations.Campfires, Stations.Kilns, _health, Hud.HotbarPops, _debris, clientMode, serverMode);
             Scans = new Magic.Book.BookScans(this);
             RightClick = new RightClickAction(this, clientMode);
             Rides = new Player.Riding.Rides(this, clientMode, serverMode);
@@ -724,7 +640,6 @@ public class World
                 Populations.WildlifeManager.CatchUp.Recall = (key, at) => Persistence.RecallParked(key, at, companionsOnly: true);
             }
             Pickup = new DropPickup(this, _dropManager, _chunkManager, Populations.GoblinManager, _fire, serverMode, clientMode);
-            WaystoneTravel = new WaystoneTravel(Camera, LocalPlayer, _chunkManager);
             // Status effects convert cells only where the world is authoritative: a client's effects
             // are mirrors, and the server's writes reach it through the journal
             var statusBlocks = clientMode
@@ -751,9 +666,9 @@ public class World
             _voices = serverMode ? null : new WorldVoices(this);
             WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, BellSwings, Explosions, Populations.SlimeManager, Populations.WildlifeManager, Stations.Querns,
                 Stations.Smithing.Bellows);
-            Renderer = new WorldRenderer(this, _window, _chunkManager, _lodManager, _dropManager, Explosions, _falling,
+            Renderer = new WorldRenderer(this, _window, _chunkManager, Streaming.Lod, _dropManager, Explosions, _falling,
                 Populations.GoblinManager, Stations.Campfires, Stations.Querns, Stations.Kilns, Stations.Casting, _toppling, _projectiles, _remotePlayers, _debris,
-                _leaves, _fire, _lavaFire, _torchFire, _bubbles, _sliceTrails, _health, _hotbarName, _hotbarPops);
+                _leaves, _fire, _lavaFire, _torchFire, _bubbles, _sliceTrails, _health, Hud.HotbarName, Hud.HotbarPops);
 
             // A store means a real world opened from (or created into) a save: it streams first and
             // plays once the chunks around the player are there. Larger, still bounded budgets
@@ -761,11 +676,7 @@ public class World
             Phase = saveStore != null ? WorldPhase.Loading : WorldPhase.Playing;
             if (Phase == WorldPhase.Loading)
             {
-                _loadGate = new WorldLoadGate(StreamingConfig.LoadReadyRadiusChunks,
-                    StreamingConfig.LoadTimeoutSeconds);
-                _chunkManager.MeshUploadBudget = StreamingConfig.LoadingMeshUploadsPerFrame;
-                _chunkManager.DirtyStartBudget = StreamingConfig.LoadingDirtyChunksPerFrame;
-                _lodManager.UploadBudget = StreamingConfig.LoadingLodUploadsPerFrame;
+                Streaming.BeginLoading();
                 Camera.SuppressLook = true;
             }
 
@@ -775,26 +686,14 @@ public class World
                 if (WoodDamageSaveReader.Read(_saveStore) is { } savedDamage)
                     _chunkManager.ChopDamage.Import(savedDamage);
 
-            // A client never generates: its chunks stream from the server (ClientChunkStreamer).
-            if (!clientMode)
-                _generationWorker.Start();
-            // A server never renders the far LOD, so it does not start the LodGen threads. A client
-            // gets its far LOD from the server (S2), so it starts none either.
-            // A source without a far LOD (a void test world) starts none either.
-            if (!clientMode && _chunkManager.WorldSource.DrawsFarLod)
-                _lodManager.StartScanning(_chunkManager, Focus, () => _generationWorker.NearRingComplete,
-                    _saveStore?.WorldDirectory);
-            if (!serverMode && !clientMode && _chunkManager.WorldSource.DrawsFarLod)
-                _lodManager.Start(Camera);
-            else if (clientMode)
-                _lodManager.BindCamera(Camera);
+            Streaming.Start(_saveStore?.WorldDirectory);
             Director.RefreshMobs();
         }
         catch
         {
             // Nothing else will ever tear this world down, so stop what was started and end it
             // here; a worker that outlived its join keeps the seed locked instead.
-            var joined = (generationWorker?.Stop() ?? true) & (lodManager?.Stop() ?? true);
+            var joined = streaming?.StopThreads() ?? true;
             Camera?.Detach();
             if (joined)
             {
@@ -828,102 +727,6 @@ public class World
         return true;
     }
 
-    /// <summary>
-    /// Grows the tree of the named species rooted in column (<paramref name="x"/>,
-    /// <paramref name="z"/>) by up to <paramref name="steps"/> growth pulses, or plants a sapling
-    /// on the column's ground when it has no such tree (<see cref="TreeGrowthWriter"/>). Main
-    /// thread only; this is the scripted visual tests' <c>grow</c> op's entry point.
-    /// <paramref name="yHint"/> centers the column scan (the generated ground + 1). Refused with
-    /// <see cref="TreeGrowthStatus.NotGrowable"/> while the world is still loading or for an
-    /// unknown species.
-    /// </summary>
-    public TreeGrowthResult TryGrowTree(string speciesName, int x, int yHint, int z, int steps)
-    {
-        var species = IsPlaying ? TreeSpeciesRegistry.TryGet(speciesName) : null;
-        if (species == null)
-            return new TreeGrowthResult(TreeGrowthStatus.NotGrowable, x, yHint, z, 0, 0, 0, 0);
-
-        var result = _treeGrowth.Grow(_chunkManager, species, x, yHint, z, steps, WorldGenerationConfig.Seed,
-            _fluidManager, _leafDecay, _falling.OverlapsAny);
-
-        // One synchronous remesh at the root so the grow frame already shows the base; the
-        // writer's MarkDirty batch rebuilds every other touched chunk asynchronously. Never loop
-        // immediate remeshes here, and never use RemeshAfterBatchEdit: tree blocks are
-        // light-neutral, and it would dirty the whole light radius around every touched chunk.
-        if (result.MeshCellsWritten > 0)
-        {
-            var rootCell = new Vector3(result.RootX, result.RootY, result.RootZ);
-            _chunkManager.ImmediateRemeshWithBorders(VoxelCoords.ChunkPosOf(rootCell), rootCell);
-        }
-
-        // A freshly planted sapling joins the sapling clock and grows on its own over the next
-        // few minutes (SaplingManager); an existing tree the call grew needs no clock
-        if (result.Status == TreeGrowthStatus.Planted)
-            _saplings.Schedule(species.Name, result.RootX, result.RootY, result.RootZ);
-        return result;
-    }
-
-    /// <summary>
-    /// Seconds added to the window clock to get <see cref="LightingTime"/>. Program sets it from
-    /// <c>VOXEL_TIME</c> right after construction; a world restored from a save with a lighting
-    /// clock overrides it at the Loading -> Playing flip, so the day resumes where it was saved.
-    /// </summary>
-    public double TimeOffset { get; set; }
-
-    /// <summary>
-    /// THE lighting clock: the window (or headless) clock plus <see cref="TimeOffset"/>. Program's
-    /// <c>SetLighting</c> and HUD read it, the wind here reads it, and the save stores it as
-    /// <see cref="PlayerSaveData.LightingClock"/>.
-    /// </summary>
-    public double LightingTime => Now + TimeOffset;
-
-    /// <summary>
-    /// Moves a server world's headless camera to <paramref name="position"/>. The camera is the
-    /// chunk-streaming focus only while no player is connected (see <see cref="Focus"/>); once
-    /// players are, chunks stream around each of them instead. No-op for a normal world, whose
-    /// camera is driven by input.
-    /// </summary>
-    public void SetServerFocus(Vector3 position)
-    {
-        if (!_serverMode)
-            return;
-        Camera.TestTeleport(position, Camera.Yaw, Camera.Pitch);
-    }
-
-    /// <summary>
-    /// Publishes this frame's streaming foci: every connected player's position on a server with
-    /// players online, the camera otherwise. <see cref="StreamingFocus"/> republishes only when a
-    /// focus changed chunk or the set changed, so a still frame allocates nothing.
-    /// </summary>
-    private void UpdateFocus()
-    {
-        var players = ServerPlayers;
-        if (!_serverMode || players.Count == 0)
-        {
-            Focus.SetEye(Camera.Position);
-            return;
-        }
-
-        if (_focusEyes.Length < players.Count)
-            _focusEyes = new Vector3[Math.Max(players.Count, _focusEyes.Length * 2)];
-        for (var i = 0; i < players.Count; i++)
-            _focusEyes[i] = players[i].Position;
-        Focus.SetEyes(_focusEyes.AsSpan(0, players.Count));
-    }
-
-    /// <summary>Sets the lighting clock so <see cref="LightingTime"/> reads <paramref name="time"/>
-    /// (a client following the server's day clock).</summary>
-    public void SetLightingTime(double time) => TimeOffset = time - Now;
-
-    /// <summary>Holds the lighting clock still for a paused frame: the window clock keeps running, so
-    /// the offset gives that time back. A client follows the server's day clock and is left alone.</summary>
-    public void HoldLightingClock(double deltaTime)
-    {
-        if (_clientMode)
-            return;
-        TimeOffset -= deltaTime;
-    }
-
     /// <summary>The other players on this client's server, drawn each frame. Empty in singleplayer.</summary>
     public IReadOnlyList<RemotePlayer> RemotePlayers => _remotePlayers;
 
@@ -946,7 +749,7 @@ public class World
         if (_serverMode)
             return;
         var held = LocalPlayer.HasHeld ? ItemRegistry.TryGet(LocalPlayer.HeldId) : null;
-        _sliceTrails.Update(Now, Player, held, Camera.Position, Camera.PlayerYaw, Camera.Pitch,
+        _sliceTrails.Update(Clock.Now, Player, held, Camera.Position, Camera.PlayerYaw, Camera.Pitch,
             HeldItemPose.BackOffset(Camera.ShoulderBlend), _remotePlayers);
         Whips.Update(deltaTime, this, held);
     }
@@ -986,132 +789,6 @@ public class World
     /// </summary>
     internal Func<float> UseRoll { get; set; } = static () => Random.Shared.NextSingle();
 
-    /// <summary>
-    /// The cell <paramref name="player"/> aims at within <see cref="InteractionReach"/> and the face
-    /// the aim entered it through: what a server checks a client's claimed target against, so an
-    /// intent can only touch a cell the player's own eye reaches and sees.
-    /// </summary>
-    public bool RaycastFor(PlayerContext player, bool includeFluids, out Vector3 hit, out Vector3 normal) =>
-        player.Raycast(InteractionReach, _chunkManager, out hit, out normal, includeFluids);
-
-    /// <summary>Breaks the block in <paramref name="cell"/> for <paramref name="player"/> with every
-    /// consequence a local break has (see <see cref="BlockEditor.BreakBlockFor"/>); public for the
-    /// dedicated server. A finished mine also discovers the block for the player (<see cref="Inventory.MarkKnown"/>),
-    /// and a server resends the snapshot that carries it. <paramref name="predicted"/> is false for a break the
-    /// player's own client did not show (a blade swing's cut), whose sound is then sent to them as well.</summary>
-    public bool BreakBlockFor(PlayerContext player, Vector3 cell, bool predicted = true)
-    {
-        var id = Edits.BlockIdAt(cell);
-        if (!Edits.BreakBlockFor(player, cell, predicted)) return false;
-        if (player.Inventory.MarkKnown(id)) FlagInventoryChanged(player);
-        player.Quests?.OnBroke(id);
-        return true;
-    }
-
-    /// <summary>
-    /// The harvest of <paramref name="player"/>'s finished scythe swing round <paramref name="center"/>
-    /// (<see cref="ScytheSweep"/>): every block of the held item's sweep tag within its radius breaks through the full
-    /// break path and counts for the player's quests, the chunks they stood in meshed once for the lot. Nothing on a
-    /// client (the server reaps and sends the cells) or without a sweeping item in hand. Returns how many it cut;
-    /// public for the dedicated server.
-    /// </summary>
-    public int ReapFor(PlayerContext player, Vector3 center)
-    {
-        if (_clientMode || player.Inventory.HeldItem is not { Sweep: { } sweep }) return 0;
-        var reaped = 0;
-        using (_chunkManager.BatchRemesh())
-        {
-            foreach (var cell in ScytheSweep.Cells(center, sweep.Radius))
-            {
-                // A ripe crop or cotton plant is picked, not cut: it stays standing, back at its reset stage
-                if (Interactions.Harvest.TryHarvestCell(cell))
-                {
-                    reaped++;
-                    continue;
-                }
-                var id = Edits.BlockIdAt(cell);
-                if (!ContentRegistry.IsInTag(sweep.Tag, id) || !Edits.BreakBlockFor(player, cell, predicted: false)) continue;
-                player.Quests?.OnBroke(id);
-                reaped++;
-            }
-        }
-        return reaped;
-    }
-
-    /// <summary>Places <paramref name="player"/>'s selected block against a face it can see (see
-    /// <see cref="BlockPlacer.TryPlaceSelectedBlockAt"/>); public for the dedicated server.</summary>
-    public bool TryPlaceSelectedBlockAt(PlayerContext player, Vector3 hitCell, Vector3 hitNormal) =>
-        TryPlaceSelectedBlockAt(player, hitCell, hitNormal, out _);
-
-    /// <summary>
-    /// <see cref="TryPlaceSelectedBlockAt(PlayerContext, Vector3, Vector3)"/> with the right-click's hand order: the main
-    /// hand's block, else the offhand's, the one a client's own click placed with.
-    /// <paramref name="offhand"/> says which hand placed.
-    /// </summary>
-    public bool TryPlaceSelectedBlockAt(PlayerContext player, Vector3 hitCell, Vector3 hitNormal, out bool offhand)
-    {
-        offhand = false;
-        if (Placer.TryPlaceSelectedBlockAt(player, hitCell, hitNormal)) return true;
-        if (player.Inventory.Offhand.IsEmpty || !player.Inventory.OffhandUsable) return false;
-        offhand = true;
-        using (player.Inventory.UseHand(offhand: true))
-            return Placer.TryPlaceSelectedBlockAt(player, hitCell, hitNormal);
-    }
-
-    /// <summary>Whether the last <see cref="TryUseSelected"/> ran in the offhand; public for the dedicated server.</summary>
-    public bool LastUseOffhand => RightClick.LastUseOffhand;
-
-    /// <summary>Whether a right-click throw of <paramref name="player"/>'s leaves the offhand (see
-    /// <see cref="ThrowAction.OffhandThrows"/>); public for the dedicated server.</summary>
-    public static bool ThrowIsOffhand(PlayerContext player) => ThrowAction.OffhandThrows(player.Inventory);
-
-    /// <summary>Lands <paramref name="player"/>'s punch (see <see cref="LeftClickAction.PunchFor"/>); public
-    /// for the dedicated server.</summary>
-    public bool PunchFor(PlayerContext player) => LeftClick.PunchFor(player);
-
-    /// <summary>Lands one of <paramref name="player"/>'s slice swings (see
-    /// <see cref="LeftClickAction.SliceFor"/>); public for the dedicated server.</summary>
-    public int SliceFor(PlayerContext player, bool returnSwing) => LeftClick.SliceFor(player, returnSwing);
-
-    /// <summary>Lands one of <paramref name="player"/>'s sword swings (see
-    /// <see cref="LeftClickAction.SwordFor"/>); public for the dedicated server.</summary>
-    public int SwordFor(PlayerContext player, SwordSwing swing, float charge) => LeftClick.SwordFor(player, swing, charge);
-
-    /// <summary>Lands <paramref name="player"/>'s whip lash, let go at <paramref name="share"/> of its full hold (see
-    /// <see cref="WhipAttack.StrikeFor"/>); public for the dedicated server.</summary>
-    public bool WhipFor(PlayerContext player, float share) => LeftClick.Whip.StrikeFor(player, player.ViewDirection, share);
-
-    /// <summary>Releases a throw of <paramref name="player"/>'s selected throwable (see
-    /// <see cref="ThrowAction.ThrowFor"/>); public for the dedicated server.</summary>
-    public bool ThrowFor(PlayerContext player, float charge01) => Throws.ThrowFor(player, charge01);
-
-    /// <summary>Casts <paramref name="player"/>'s held staff's <paramref name="slot"/> through the one cast
-    /// seam (see <see cref="SpellCaster.CastFor"/>), paced by <paramref name="pacing"/>; public for the
-    /// dedicated server.</summary>
-    public CastVerdict CastFor(PlayerContext player, int slot, CastPacing pacing, double now, double slackSeconds,
-        float charge = 0f, bool onSelf = false) =>
-        Caster.CastFor(player, slot, pacing, now, slackSeconds, charge, onSelf);
-
-    /// <summary>The effect every accepted cast fires (see <see cref="SpellCaster.Effect"/>): by default
-    /// <see cref="SpellEffects.Cast"/> in an authoritative world; tests may replace it.</summary>
-    public Action<SpellCast>? SpellEffect
-    {
-        get => Caster.Effect;
-        set => Caster.Effect = value;
-    }
-
-    /// <summary>Throws <paramref name="inventory"/>'s selected slot onto the ground from an explicit
-    /// eye (see <see cref="ThrowAction.ThrowSelected(bool, Vector3, Vector3, Inventory)"/>); public
-    /// for the dedicated server.</summary>
-    public bool ThrowSelected(bool wholeStack, Vector3 eye, Vector3 forward, Inventory inventory) =>
-        Throws.ThrowSelected(wholeStack, eye, forward, inventory);
-
-    /// <summary>Runs <paramref name="player"/>'s right-click (see
-    /// <see cref="RightClickAction.TryUseSelected(float, PlayerContext, out RightClickOutcome, bool, bool)"/>);
-    /// public for the dedicated server.</summary>
-    public bool TryUseSelected(float maxDistance, PlayerContext player, out RightClickOutcome outcome,
-        bool allowPlace = true) => RightClick.TryUseSelected(maxDistance, player, out outcome, allowPlace);
-
     /// <summary>The local player's magnifying glass: its search term and the chests that hold a match.</summary>
     internal ChestFilter ChestFilter { get; } = new();
 
@@ -1120,9 +797,6 @@ public class World
 
     /// <summary>The felled trees still falling, for the save (<see cref="Saves.InFlightSaves"/>).</summary>
     internal IReadOnlyList<TopplingTree> Toppling => _toppling;
-
-    /// <summary>The saplings growing on their own (<see cref="SaplingManager"/>), saved with the stations.</summary>
-    internal SaplingManager Saplings => _saplings;
 
     /// <summary>The chest panel's UI state: which chest is open and what it shows (see <see cref="ChestView"/>).</summary>
     public ChestView ChestPanel { get; } = new();
@@ -1138,105 +812,6 @@ public class World
     /// <summary>The bells that are swinging after a stroke. Every side runs its own from the strokes it sees.</summary>
     public BellSwings BellSwings { get; }
 
-    /// <summary>The waystone registry (names, first discoverers, lost flags); authoritative worlds only.</summary>
-    public WaystoneManager Waystones => _waystones;
-
-    /// <summary>
-    /// <paramref name="player"/> activates the waystone at <paramref name="cell"/> (see
-    /// <see cref="WaystoneManager.DiscoverFor"/>); on a server a waystone new to that player flags its inventory
-    /// snapshot for resending. Null on a client, for an unloaded cell or a cell holding no waystone.
-    /// </summary>
-    public WaystoneDiscovery? DiscoverWaystoneFor(PlayerContext player, Vector3 cell)
-    {
-        if (_clientMode) return null;
-        var found = _waystones.DiscoverFor(_chunkManager, player, (int)cell.X, (int)cell.Y, (int)cell.Z);
-        if (found is not { NewToPlayer: true }) return found;
-        FlagInventoryChanged(player);
-        Sounds.PlayAt(SfxLibrary.WaystoneDiscoverGroup, cell + new Vector3(0.5f, 1f, 0.5f));
-        return found;
-    }
-
-    /// <summary><paramref name="player"/> renames the waystone at <paramref name="cell"/>, which only its first
-    /// discoverer may (see <see cref="WaystoneManager.TryRenameFor"/>); on a server the renamer's snapshot is resent.</summary>
-    public bool RenameWaystoneFor(PlayerContext player, Vector3 cell, string? name)
-    {
-        if (_clientMode || !_waystones.TryRenameFor(player, (int)cell.X, (int)cell.Y, (int)cell.Z, name)) return false;
-        FlagInventoryChanged(player);
-        return true;
-    }
-
-    /// <summary>The cell of the waystone the newest right-click claim named (<see cref="RightClickOutcome.Waystone"/>);
-    /// the dedicated server discovers it for the player whose Use it replayed.</summary>
-    public Vector3 LastWaystoneCell => RightClick.LastWaystoneCell;
-
-    /// <summary>The local player's waystone trip, held until its destination loads (see <see cref="WaystoneTravel"/>);
-    /// on a client, the hold on the spot the server landed it on.</summary>
-    internal WaystoneTravel WaystoneTravel { get; }
-
-    /// <summary>
-    /// The local player, standing at the waystone at <paramref name="from"/>, travels to the one at <paramref name="to"/>
-    /// (<see cref="WaystoneTeleport"/>: discovered, not lost, mana strictly over half unless creative or flying, which the
-    /// trip drains). On <see cref="WaystoneTeleportVerdict.Teleport"/> the trip starts (<see cref="WaystoneTravel"/>); a
-    /// refusal changes nothing. Singleplayer only: a client or a server refuses (<see cref="WaystoneTeleportVerdict.NotAtWaystone"/>),
-    /// a server's players travel through their own intent.
-    /// </summary>
-    public WaystoneTeleportVerdict TeleportViaWaystone(Vector3 from, Vector3 to)
-    {
-        var fromCell = ((int)from.X, (int)from.Y, (int)from.Z);
-        var toCell = ((int)to.X, (int)to.Y, (int)to.Z);
-        if (_clientMode || _serverMode || !IsPlaying
-            || !WaystoneTeleport.IsAtWaystone(_chunkManager, Camera.Position, fromCell, InteractionReach))
-            return WaystoneTeleportVerdict.NotAtWaystone;
-        var verdict = WaystoneTeleport.TryPay(Inventory.Waystones, _waystones.Peek(toCell.Item1, toCell.Item2, toCell.Item3),
-            fromCell, toCell, WaystoneTeleport.IsFree(Camera.IsCreative, Camera.IsFlying), _health.Mana);
-        if (verdict != WaystoneTeleportVerdict.Teleport) return verdict;
-        Sounds.Play(SfxLibrary.WaystoneTravelGroup);
-        WaystoneTravel.Begin(toCell);
-        return verdict;
-    }
-
-    /// <summary>The quest log a blow from <paramref name="striker"/> credits: the local player's in singleplayer,
-    /// the connected player's whose pool it is on a server, none on a client (its mobs are mirrors).</summary>
-    internal QuestLog? QuestsOf(PlayerHealth? striker)
-    {
-        if (striker == null || _clientMode) return null;
-        if (!_serverMode) return striker == _health ? LocalPlayer.Quests : null;
-        foreach (var connected in ServerPlayers)
-            if (connected.Status == striker) return connected.Quests;
-        return null;
-    }
-
-    /// <summary>The quest log of the player who owns <paramref name="inventory"/>, null once they left.</summary>
-    internal QuestLog? QuestsOf(Inventory inventory)
-    {
-        if (!_serverMode) return ReferenceEquals(inventory, Inventory) ? LocalPlayer.Quests : null;
-        foreach (var connected in ServerPlayers)
-            if (ReferenceEquals(connected.Inventory, inventory)) return connected.Quests;
-        return null;
-    }
-
-    // A server resends a player's inventory snapshot once its discovered list changed
-    internal void FlagInventoryChanged(PlayerContext player)
-    {
-        if (!_serverMode) return;
-        foreach (var connected in ServerPlayers)
-            if (connected.Context == player)
-                connected.InventoryChanged = true;
-    }
-
-    /// <summary>Toasts <paramref name="text"/> to the player who owns <paramref name="inventory"/>: the local one, or a
-    /// connected one through the toasts its server sends (<see cref="ServerPlayer.Toasts"/>).</summary>
-    internal void ToastFor(Inventory inventory, string text)
-    {
-        foreach (var connected in ServerPlayers)
-            if (ReferenceEquals(connected.Inventory, inventory))
-            {
-                connected.Toasts.Enqueue(text);
-                return;
-            }
-        Toast.Show(text);
-    }
-
     /// <summary>Whether this world is a multiplayer client's mirror (the server decides outcomes).</summary>
     internal bool IsClientMode => _clientMode;
 
@@ -1245,23 +820,6 @@ public class World
 
     /// <summary>The world's random tick (grass, mud, vines), for a test to force a cell's tick.</summary>
     internal RandomTickManager RandomTicks => _randomTicks;
-
-    /// <summary>One tool hit on the work station at <paramref name="cell"/> (singleplayer's stroke, or the server
-    /// replaying a <see cref="NetIntentKind.Hammer"/> intent): the hit counts when there is a recipe to work on it and
-    /// its gap has run down to within <paramref name="slackSeconds"/>; the tool's own pace is
-    /// <paramref name="gapSeconds"/>. A finished work drops its result and byproduct on top of the station and counts
-    /// as a craft for the striker's <paramref name="quests"/>.</summary>
-    public WorkHit WorkStationHitFor(Vector3 cell, float gapSeconds, float slackSeconds, QuestLog? quests = null) =>
-        Interactions.WorkStationHit(cell, gapSeconds, slackSeconds, quests);
-
-    /// <summary>One left-click blow on the tree stump at <paramref name="cell"/> (a <see cref="NetIntentKind.StumpHit"/> intent):
-    /// splits the log standing on it when <paramref name="split"/> (an axe's blow), wobbles it otherwise. False when the
-    /// stump holds none.</summary>
-    public bool StumpHitFor(Vector3 cell, bool split) =>
-        RightClick.Stump.TryHit((int)cell.X, (int)cell.Y, (int)cell.Z, split);
-
-    /// <summary>The cell of the altar the newest right-click claim named (<see cref="RightClickOutcome.Altar"/>).</summary>
-    public Vector3 LastAltarCell => RightClick.LastAltarCell;
 
     /// <summary>The blocks on fire: ask <c>Fires.IsBurning(x, y, z)</c> whether a block burns.</summary>
     public Simulation.Fire.BlockFireManager Fires { get; } = new();
@@ -1284,13 +842,11 @@ public class World
     {
         Persistence.UpdateClientMapCache(deltaTime);
         Fires.UpdateMirror((float)deltaTime);
-        UpdateFocus();
-        _chunkManager.Update(Focus.Chunks);
-        UpdateLod(deltaTime);
+        Streaming.Update(deltaTime);
         LocalPlayer.ApplyGear(simulatesMana: false);
         LocalPlayer.UpdateCraftingStations((float)deltaTime);
         // A waystone trip the server landed stays put until this side's chunks there are in
-        WaystoneTravel.Update(deltaTime);
+        Waystones.Travel.Update(deltaTime);
         TempWebs.Update((float)deltaTime, null);
 
         Rides.UpdateLocal((float)deltaTime, _health.IsDead);
@@ -1328,7 +884,7 @@ public class World
         // StationState snapshots replace them. A throw this client released flies as a cosmetic
         // copy of the server's, which alone deals damage and lands as a drop.
         FrameProfiler.Begin(ProfileSection.Entities);
-        _leaves.Update((float)deltaTime, Camera.RenderEye, _chunkManager, windTime: LightingTime);
+        _leaves.Update((float)deltaTime, Camera.RenderEye, _chunkManager, windTime: Clock.LightingTime);
         _debris.Update((float)deltaTime, _chunkManager);
         Crumbles.Update((float)deltaTime);
         Landmarks.Statues.Animate((float)deltaTime);
@@ -1344,7 +900,7 @@ public class World
         DoorPush.PushPlayer(DoorSwings.Active, Camera, _chunkManager);
         DoorSwings.Release(Director.RefreshTargets(), Mobs);
         BellSwings.Update((float)deltaTime);
-        Populations.AnimateMirrors((float)deltaTime, _debris, _chunkManager, DayCycle.NightFactor(LightingTime));
+        Populations.AnimateMirrors((float)deltaTime, _debris, _chunkManager, DayCycle.NightFactor(Clock.LightingTime));
         Dummies.AnimateMirrors((float)deltaTime);
         // The server's primed blocks, lit sticks and falling cubes glide on between its snapshots, and a falling cube shoves this
         // client's own body aside as in singleplayer
@@ -1359,15 +915,15 @@ public class World
         Ambient.UpdateSprites((float)deltaTime);
         Ambient.UpdateStatusParticles((float)deltaTime);
         Ambient.UpdateBloomClouds((float)deltaTime);
-        Ambient.UpdateCaveMotes((float)deltaTime, EyeCaveBiome);
-        Ambient.UpdateSurfaceMotes((float)deltaTime, EyeSurfaceBiome, EyeCaveBiome,
-            CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(LightingTime)));
+        Ambient.UpdateCaveMotes((float)deltaTime, LocalPlayer.EyeCaveBiome);
+        Ambient.UpdateSurfaceMotes((float)deltaTime, LocalPlayer.EyeSurfaceBiome, LocalPlayer.EyeCaveBiome,
+            CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(Clock.LightingTime)));
         Ambient.UpdateBossEffects((float)deltaTime);
         Shows!.Update((float)deltaTime);
         Ambient.GatherStationFires((float)deltaTime);
         Ambient.AddGoblinTorches();
-        _fire.Update((float)deltaTime, Ambient.FireCells, Camera.RenderEye, wind: Wind.Direction(LightingTime));
-        Ambient.UpdateTorchFlames((float)deltaTime, Wind.Direction(LightingTime));
+        _fire.Update((float)deltaTime, Ambient.FireCells, Camera.RenderEye, wind: Wind.Direction(Clock.LightingTime));
+        Ambient.UpdateTorchFlames((float)deltaTime, Wind.Direction(Clock.LightingTime));
         Ambient.UpdateBubbles((float)deltaTime);
         Footprints.Update((float)deltaTime, _chunkManager);
         Throws.UpdateThrown((float)deltaTime);
@@ -1386,7 +942,7 @@ public class World
         _voices?.Tick((float)deltaTime);
         FrameProfiler.End(ProfileSection.Entities);
 
-        UpdateHud((float)deltaTime);
+        Hud.Update((float)deltaTime);
         // The pool itself is the server's (ClientMirror.ApplyNetworkHealth mirrors it); only the
         // damage flash fades here
         _health.Update((float)deltaTime);
@@ -1404,8 +960,7 @@ public class World
     /// </summary>
     public void Update(double deltaTime, IKeyboard? keyboard)
     {
-        if (_window == null)
-            _headlessTime += deltaTime;
+        Clock.AdvanceHeadless(deltaTime);
         if (Phase == WorldPhase.Disposed)
             return;
         if (_clientMode)
@@ -1423,7 +978,7 @@ public class World
         LocalPlayer.UpdateArrival(_chunkManager, deltaTime);
         LocalPlayer.UpdateCraftingStations((float)deltaTime);
         // A waystone traveler stays over its destination until it has loaded
-        WaystoneTravel.Update(deltaTime);
+        Waystones.Travel.Update(deltaTime);
         FrameProfiler.End(ProfileSection.Player);
 
         FrameProfiler.Begin(ProfileSection.Camera);
@@ -1451,10 +1006,7 @@ public class World
 
         // After the camera moved this frame, as the chunk update always read it; the chunk update
         // times itself, as ChunkUnload / ChunkApply / ChunkDirty
-        UpdateFocus();
-        _chunkManager.Update(Focus.Chunks);
-
-        UpdateLod(deltaTime);
+        Streaming.Update(deltaTime);
 
         FrameProfiler.Begin(ProfileSection.Entities);
 
@@ -1486,7 +1038,7 @@ public class World
                 GroundDust.LandBlock(landing.Cell, landing.BlockId, landing.FallBlocks, landing.Submerged, _debris,
                     _chunkManager.ColumnSource);
         }
-        _leaves.Update((float)deltaTime, Camera.RenderEye, _chunkManager, windTime: LightingTime);
+        _leaves.Update((float)deltaTime, Camera.RenderEye, _chunkManager, windTime: Clock.LightingTime);
         _debris.Update((float)deltaTime, _chunkManager);
         Crumbles.Update((float)deltaTime);
         Stations.Update((float)deltaTime);
@@ -1500,7 +1052,7 @@ public class World
             DoorPush.PushPlayer(DoorSwings.Active, Camera, _chunkManager);
         DoorSwings.Release(Director.RefreshTargets(), Mobs);
         BellSwings.Update((float)deltaTime);
-        _waystones.Update(_chunkManager);
+        Waystones.Registry.Update(_chunkManager);
         Searches.Poll();
         Stations.UpdateMetalworks((float)deltaTime);
         if (!_serverMode) _tapDrips.Update((float)deltaTime, this);
@@ -1509,7 +1061,7 @@ public class World
         Ambient.GatherStationFires((float)deltaTime);
         Ambient.AddGoblinTorches();
         // The lighting clock (window time plus VOXEL_TIME), so the smoke blows the way the leaves lean
-        var wind = Wind.Direction(LightingTime);
+        var wind = Wind.Direction(Clock.LightingTime);
         _fire.Update((float)deltaTime, Ambient.FireCells, Camera.RenderEye, wind: wind);
         Ambient.GatherLavaVents(Camera.RenderEye);
         _lavaFire.Update((float)deltaTime, Ambient.LavaVents, Camera.RenderEye, wind: wind);
@@ -1548,9 +1100,9 @@ public class World
             Ambient.UpdateSprites((float)deltaTime);
             Ambient.UpdateStatusParticles((float)deltaTime);
             Ambient.UpdateBloomClouds((float)deltaTime);
-            Ambient.UpdateCaveMotes((float)deltaTime, EyeCaveBiome);
-            Ambient.UpdateSurfaceMotes((float)deltaTime, EyeSurfaceBiome, EyeCaveBiome,
-                CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(LightingTime)));
+            Ambient.UpdateCaveMotes((float)deltaTime, LocalPlayer.EyeCaveBiome);
+            Ambient.UpdateSurfaceMotes((float)deltaTime, LocalPlayer.EyeSurfaceBiome, LocalPlayer.EyeCaveBiome,
+                CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(Clock.LightingTime)));
             Ambient.UpdateBossEffects((float)deltaTime);
             Shows!.Update((float)deltaTime);
         }
@@ -1603,12 +1155,12 @@ public class World
         // Grass, mud, vines, melting snow and ice and the snowfall (RandomTickManager), after every other edit path like
         // the decay; the server journals what it changes to the clients, which never tick themselves
         FrameProfiler.Begin(ProfileSection.RandomTick);
-        _randomTicks.Update((float)deltaTime, _chunkManager, Focus.Chunks, WeatheringInputs.Of(this));
+        _randomTicks.Update((float)deltaTime, _chunkManager, Streaming.Focus.Chunks, WeatheringInputs.Of(this));
         FrameProfiler.End(ProfileSection.RandomTick);
 
         // A client never grows anything itself: the server owns the world and broadcasts its cells
         if (!_clientMode)
-            _saplings.Update((float)deltaTime, _chunkManager, _growTree ??= TryGrowTree);
+            Trees.Update((float)deltaTime);
 
         // After the fluid tick, so every edit path of the frame precedes the autosave. The one
         // Save span in the codebase, entered here only and never nested inside another section.
@@ -1616,27 +1168,13 @@ public class World
         Persistence.UpdateAutosave(deltaTime);
         FrameProfiler.End(ProfileSection.Save);
 
-        UpdateHud((float)deltaTime);
+        Hud.Update((float)deltaTime);
 
         // Water is aimed through unless the held item is out to scoop it, so a pond never
         // stops the player targeting the block under it
         FrameProfiler.Begin(ProfileSection.Raycast);
         LeftClick.UpdateSelection();
         FrameProfiler.End(ProfileSection.Raycast);
-    }
-
-    // Ages everything the HUD shows for a while; the singleplayer frame and a client's share it, so nothing fades in one
-    // and stays up in the other
-    private void UpdateHud(float deltaTime)
-    {
-        _hotbarPops.Update(Inventory, deltaTime);
-        _hotbarName.Update(Inventory, deltaTime);
-        DamageNumbers.Update(deltaTime);
-        if (Discoveries.Update(Inventory) is { } found) Toast.Show(found);
-        Toast.Update(deltaTime);
-        PickupFeed.Update(deltaTime);
-        LocalPlayer.UpdateQuestToasts(deltaTime);
-        _hitMarker.Update(deltaTime);
     }
 
     /// <summary>
@@ -1654,29 +1192,15 @@ public class World
 
         // After the spawn settled this frame; the chunk update times itself, as ChunkUnload /
         // ChunkApply / ChunkDirty
-        UpdateFocus();
-        _chunkManager.Update(Focus.Chunks);
-
-        UpdateLod(deltaTime);
+        Streaming.Update(deltaTime);
 
         FrameProfiler.Begin(ProfileSection.FluidWake);
         _fluidManager.WakeLoadedChunks(_chunkManager);
         FrameProfiler.End(ProfileSection.FluidWake);
 
-        var gateDone = _loadGate!.Update(_chunkManager, Camera.Position, deltaTime);
-        if ((gateDone && LocalPlayer.SpawnSettled) || _loadGate.TimedOut)
+        var gateDone = Streaming.UpdateLoadGate(deltaTime);
+        if ((gateDone && LocalPlayer.SpawnSettled) || Streaming.LoadTimedOut)
             FinishLoading();
-    }
-
-    // The far LOD, as far out as this player's option says; a server draws none
-    private void UpdateLod(double deltaTime)
-    {
-        FrameProfiler.Begin(ProfileSection.Lod);
-        if (!_serverMode) _lodManager.DistantRadius = FarDistances.DistantRadius(GameSettings.FarDistance);
-        // Near chunks come first: the far land makes room for them
-        if (_chunkManager.TakeOutOfMemory()) _lodManager.ShedFarthest();
-        _lodManager.Update(_chunkManager, deltaTime);
-        FrameProfiler.End(ProfileSection.Lod);
     }
 
     /// <summary>
@@ -1688,12 +1212,10 @@ public class World
     /// </summary>
     private void FinishLoading()
     {
-        _chunkManager.MeshUploadBudget = StreamingConfig.MaxMeshUploadsPerFrame;
-        _chunkManager.DirtyStartBudget = StreamingConfig.MaxDirtyChunksPerFrame;
-        _lodManager.UploadBudget = StreamingConfig.MaxLodUploadsPerFrame;
+        Streaming.EndLoading();
         Camera.SuppressLook = false;
         if (Persistence.SavedPlayer?.LightingClock is { } clock)
-            TimeOffset = clock - Now;
+            Clock.TimeOffset = clock - Clock.Now;
         Phase = WorldPhase.Playing;
         LocalPlayer.ForgetPreloadPosition();
         Persistence.RestorePendingEntities(0);
@@ -1738,7 +1260,7 @@ public class World
             return _disposeResult;
 
         Camera.Detach();
-        var quiet = StopWorkers();
+        var quiet = Streaming.Stop();
         Persistence.FlushAll();
         var written = _saveStore?.Shutdown(TimeSpan.FromSeconds(SaveConfig.SaveWriterShutdownTimeoutSeconds)) ?? true;
 
@@ -1751,7 +1273,7 @@ public class World
             Log.Warn("World teardown: a worker or mesh build outlived its timeout; the world's chunks stay in place and the seed locked until it has ended");
             WorldSeed.FinishLater(() =>
             {
-                if (!StopWorkers()) return false;
+                if (!Streaming.Stop()) return false;
                 Release();
                 return true;
             });
@@ -1763,24 +1285,10 @@ public class World
         return _disposeResult;
     }
 
-    // Stops and joins everything that reads this world's chunks or worldgen; false when something outlived its wait.
-    // All are told first: a chunk worker may be waiting for a column a LOD worker is building.
-    private bool StopWorkers()
-    {
-        _generationWorker.BeginStop();
-        _lodManager.BeginStop();
-        var genStopped = _generationWorker.Stop();
-        var lodStopped = _lodManager.Stop();
-        var searched = Searches.Stop(TimeSpan.FromMilliseconds(SaveConfig.MeshDrainTimeoutMs));
-        var drained = _chunkManager.DrainMeshWork(TimeSpan.FromMilliseconds(SaveConfig.MeshDrainTimeoutMs));
-        return genStopped && lodStopped && searched && drained;
-    }
-
     // Only once StopWorkers returned true
     private void Release()
     {
-        _chunkManager.ReleaseAll();
-        _lodManager.ReleaseAll();
+        Streaming.ReleaseAll();
         foreach (var tree in _toppling)
             tree.Dispose();
         _toppling.Clear();
@@ -1788,8 +1296,6 @@ public class World
     }
 
     public ChunkManager GetChunkManager() => _chunkManager;
-
-    internal LodManager GetLodManager() => _lodManager;
 
     internal BlockDebrisSystem GetDebrisSystem() => _debris;
 }

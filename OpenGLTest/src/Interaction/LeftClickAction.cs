@@ -846,7 +846,7 @@ internal sealed class LeftClickAction
             if (_world.Stations.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z) is not { Workable: not null })
                 return false;
         }
-        else if (_world.WorkStationHitFor(cell, gap, 0f, LocalPlayer.LocalContext().Quests).Kind == WorkHitKind.Refused)
+        else if (_world.Interactions.WorkStationHit(cell, gap, 0f, LocalPlayer.LocalContext().Quests).Kind == WorkHitKind.Refused)
         {
             return false;
         }
@@ -893,7 +893,7 @@ internal sealed class LeftClickAction
         LocalPlayer.PunchSwing();
         PlayHitSfx(log.LogId, cell);
         _debris.Burst(cell, log.LogId, ParticleConfig.BlockDebrisPerHit, columns: _chunkManager.ColumnSource);
-        _world.StumpHitFor(cell, split: false);
+        _world.RightClick.Stump.TryHit(cell, split: false);
         _world.RaiseIntent(WorldIntent.StumpHit(Camera.AimEye, _selectedAimDirection, cell));
     }
 
@@ -920,7 +920,7 @@ internal sealed class LeftClickAction
         _debris.Burst(cell, log.LogId, finishes ? ParticleConfig.StumpSplitDebris : ParticleConfig.BlockDebrisPerHit,
             columns: _chunkManager.ColumnSource);
         Camera.AddHitKick(Vector3.Zero, BreakKick.Strength(finishes ? SplitKickHardness : SplitKickHardness / 2f, false));
-        _world.StumpHitFor(cell, split: true);
+        _world.RightClick.Stump.TryHit(cell, split: true);
         _awaitRelease = finishes;
         _world.RaiseIntent(WorldIntent.StumpHit(Camera.AimEye, _selectedAimDirection, cell));
     }
@@ -1218,7 +1218,7 @@ internal sealed class LeftClickAction
         {
             if (BlockType.ById[Edits.BlockIdAt(cell)] is not { CutBySwings: true }) continue;
             if (!BlockRaycaster.ClearLineToCell(player.Eye, cell, _chunkManager)) continue;
-            _world.BreakBlockFor(player, cell, predicted: false);
+            _world.Actions.BreakBlockFor(player, cell, predicted: false);
         }
     }
 

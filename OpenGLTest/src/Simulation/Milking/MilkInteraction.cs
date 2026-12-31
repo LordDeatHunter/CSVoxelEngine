@@ -64,7 +64,7 @@ internal sealed class MilkInteraction(World world, bool clientMode)
 
     private MilkClick Refuse(PlayerContext player, string warning)
     {
-        if (player.Camera != null) world.Toast.Show(warning);
+        if (player.Camera != null) world.Hud.Toast.Show(warning);
         return MilkClick.Refused;
     }
 }

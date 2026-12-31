@@ -105,7 +105,7 @@ public sealed class ElectricityTests : IDisposable
         // Through the pack's own save, too
         Inventory.Import(JsonSerializer.Deserialize<VoxelEngine.Saves.PlayerSaveData.InventoryData>(JsonSerializer.Serialize(Inventory.Export()))!);
         Assert.True(Inventory.PickBlock(battery));
-        Assert.True(_test.World.TryPlaceSelectedBlockAt(_test.Player.Context, new Vector3(6, _test.Top, 4), Vector3.UnitY));
+        Assert.True(_test.World.Actions.TryPlaceSelectedBlockAt(_test.Player.Context, new Vector3(6, _test.Top, 4), Vector3.UnitY));
         Assert.Equal(charge, Electricity.Batteries.At((6, _y, 4)), 2);
         Assert.Equal(0, Inventory.CountFor(battery));
     }

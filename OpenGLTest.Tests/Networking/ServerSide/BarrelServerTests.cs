@@ -64,7 +64,7 @@ public sealed class BarrelServerTests : IDisposable
         _server.TickUntil(() => Mirrored(watcher, cell) is { Progress: > 0f } seen && seen.CountOf(steep.InputId) == 1,
             "the watcher never saw the run begin");
 
-        Assert.True(_server.World.BreakBlockFor(player.Context, new Vector3(cell.X, cell.Y, cell.Z)));
+        Assert.True(_server.World.Actions.BreakBlockFor(player.Context, new Vector3(cell.X, cell.Y, cell.Z)));
         var filled = barrel.Barrel!.FilledId;
         _server.TickUntil(() => player.Inventory.CountFor(filled) == 1, "the breaker never got the filled barrel");
         _server.TickUntil(() => Mirrored(watcher, cell) == null, "the watcher still sees the barrel");

@@ -354,7 +354,7 @@ public sealed class ClientIntentFlowTests : IDisposable
 
         _fellDelivery = delivery;
         Assert.True(_host.TryGetPlayer(_connection!.Server!.Value.PlayerId, out var player));
-        Assert.True(_server.BreakBlockFor(player.Context, root));
+        Assert.True(_server.Actions.BreakBlockFor(player.Context, root));
         var fellFrame = frame;
         sw.Restart();
         while (rebuiltWithout == 0 && sw.Elapsed.TotalSeconds < 15)

@@ -63,7 +63,7 @@ public sealed class FarmingTests : IDisposable
         var player = _world.Player;
         var target = new Vector3(x + 0.5f, y + 0.6f, z + 0.5f);
         player.Aim(player.Context.Eye, Vector3.Normalize(target - player.Context.Eye));
-        return _world.World.TryUseSelected(World.InteractionReach, player.Context, out _);
+        return _world.World.RightClick.TryUseSelected(World.InteractionReach, player.Context, out _);
     }
 
     private int DropsOf(ushort id) => _world.World.Drops.CountOf(id);
@@ -195,7 +195,7 @@ public sealed class FarmingTests : IDisposable
         }
         Hold(Item("copper_scythe"));
 
-        Assert.Equal(2, _world.World.ReapFor(_world.Player.Context, new Vector3(X, _ground + 1, Z)));
+        Assert.Equal(2, _world.World.Actions.ReapFor(_world.Player.Context, new Vector3(X, _ground + 1, Z)));
         for (var dx = -1; dx <= 1; dx++)
             Assert.Equal(Wheat, _world.IdAt(X + dx, _ground + 1, Z));
         Assert.Equal(BlockType.ById[Wheat]!.Harvest!.Reset, _world.StateAt(X, _ground + 1, Z));

@@ -315,7 +315,7 @@ internal sealed class BlockInteractions
             && ContentRegistry.IsMachineCrushIngredient(selected))
         {
             // Only the player's own screen hears of it: a server replaying the click has no one to tell
-            if (player.Camera != null) _world.Toast.Show(QuernRefusal(selected));
+            if (player.Camera != null) _world.Hud.Toast.Show(QuernRefusal(selected));
             return true;
         }
         _querns.Ensure(hx, hy, hz, kind);
@@ -483,7 +483,7 @@ internal sealed class BlockInteractions
         {
             if (hearth.Profile.LiquidCapMl - hearth.LiquidMl < held.LiquidMl)
             {
-                if (player.Camera != null) _world.Toast.Show("The tank has no room for a whole bucket");
+                if (player.Camera != null) _world.Hud.Toast.Show("The tank has no room for a whole bucket");
                 return true;
             }
             _kilns.AddLiquid(anchor, held.LiquidId, held.LiquidMl);
@@ -498,7 +498,7 @@ internal sealed class BlockInteractions
             // Only the player's own screen hears of it: a server replaying the click has no one to tell
             if (player.Camera != null && ContentRegistry.MeltRecipeForInput(inventory.SelectedBlockId) is { } melt
                 && _kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is { } kiln)
-                _world.Toast.Show(MeltRefusal.Text(kiln, melt, held.Id));
+                _world.Hud.Toast.Show(MeltRefusal.Text(kiln, melt, held.Id));
             return held is not BlockItem;
         }
         SoundInsert(held, new Vector3(hx, hy, hz), player);
@@ -624,7 +624,7 @@ internal sealed class BlockInteractions
         // Cold metal is refused with a word, and takes nothing back either
         if (held != null && ContentRegistry.IsWorkInput(profile.Recipes, HotMetals.HotOf(held.Id)) && HotMetals.CanHeat(held.Id))
         {
-            if (player.Camera != null) _world.Toast.Show("Too cold to hammer: heat it in a lit kiln, alloy furnace or bloomery");
+            if (player.Camera != null) _world.Hud.Toast.Show("Too cold to hammer: heat it in a lit kiln, alloy furnace or bloomery");
             return true;
         }
         // An input that does not stack (a full stack, another input) takes nothing back, and on a bare-handed station
@@ -751,7 +751,7 @@ internal sealed class BlockInteractions
     /// Returns what the hit did; the caller supplies the tool's own pace. A <paramref name="machine"/>'s hit (a trip
     /// hammer's) picks the station's last result again when nothing is picked (<see cref="WorkStationManager.TryHit"/>).
     /// </summary>
-    internal WorkHit WorkStationHit(Vector3 cell, float gapSeconds, float slackSeconds, QuestLog? quests,
+    internal WorkHit WorkStationHit(Vector3 cell, float gapSeconds, float slackSeconds, QuestLog? quests = null,
         bool machine = false)
     {
         if (!TryTrackWorkStationAt(cell, out var profile)) return default;

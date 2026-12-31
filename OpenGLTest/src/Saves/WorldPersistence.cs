@@ -60,7 +60,7 @@ internal sealed class WorldPersistence
     private readonly CastingManager _casting;
 
     private WorldPhase Phase => _world.Phase;
-    private double LightingTime => _world.LightingTime;
+    private double LightingTime => _world.Clock.LightingTime;
     private Camera Camera => _world.Camera;
     private Inventory Inventory => _world.Inventory;
     private IReadOnlyList<Slime> Slimes => _world.Populations.Slimes;
@@ -732,10 +732,10 @@ internal sealed class WorldPersistence
             + _world.Stations.Machines.Ports.Restore(saved.SideRoles)
             + _world.Stations.Pipes.Ports.Restore(saved.PipeRoles) + _world.Stations.FluidPipes.Ports.Restore(saved.FluidPipeRoles)
             + _kilns.Restore(saved.Kilns) + _casting.Restore(saved.Casts) + _world.Stations.Chests.Restore(saved.Chests)
-            + _world.Waystones.Restore(saved.Waystones) + _world.Stations.Smithing.Restore(saved)
+            + _world.Waystones.Registry.Restore(saved.Waystones) + _world.Stations.Smithing.Restore(saved)
             + _world.Landmarks.Towers.Restore(saved.Towers) + _world.Stations.Stumps.Restore(saved.Stumps) + _world.Stations.IngotPiles.Restore(saved.IngotPiles)
             + _world.Stations.Signs.Restore(saved.Signs) + _world.Stations.StationTools.Restore(saved.StationTools)
-            + _world.Stations.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Saplings.Restore(saved.Saplings)
+            + _world.Stations.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Trees.Saplings.Restore(saved.Saplings)
             + _world.Stations.Works.Restore(saved.ArcanaWorks) + _world.Landmarks.Pyramids.Restore(saved.Pyramids)
             + _world.Landmarks.Shrines.Restore(saved.JungleShrines)
             + _world.Landmarks.Gardens.Restore(saved.Gardens) + _world.Landmarks.Statues.Restore(saved.GardenStatues)
@@ -782,12 +782,12 @@ internal sealed class WorldPersistence
             Signs = _world.Stations.Signs.Capture(),
             StationTools = _world.Stations.StationTools.Capture(),
             StandingCrucibles = _world.Stations.StandingCrucibles.Capture(),
-            Waystones = _world.Waystones.Capture(),
+            Waystones = _world.Waystones.Registry.Capture(),
             Towers = _world.Landmarks.Towers.Capture(),
-            Saplings = _world.Saplings.Capture(),
+            Saplings = _world.Trees.Saplings.Capture(),
             Dens = _world.Landmarks.Dens?.Capture(),
             Igloos = _world.Landmarks.Igloos?.Capture(),
-            WaspNests = _world.Landmarks.WaspNests?.Capture(_world.LightingTime),
+            WaspNests = _world.Landmarks.WaspNests?.Capture(_world.Clock.LightingTime),
             Ents = _world.Landmarks.EntGrove?.Capture(),
             TempWebs = _world.TempWebs.Capture(),
             ArcanaWorks = _world.Stations.Works.Capture(),

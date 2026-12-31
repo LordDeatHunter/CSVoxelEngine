@@ -64,7 +64,7 @@ internal sealed class FormWorld
     public IReadOnlyList<Mob> Mobs => _world.Mobs;
 
     /// <summary>The world's clock, in seconds.</summary>
-    public double Now => _world.Now;
+    public double Now => _world.Clock.Now;
 
     /// <summary>The mobs a soak left wet.</summary>
     public WetMobs Wet { get; } = new();
@@ -392,7 +392,7 @@ internal sealed class FormWorld
         }
         // Only a sapling: a spell never adds wood to a grown tree
         if (BlockType.IsSolid(id) || TreeSpeciesRegistry.ForBlock(id) is not { } species) return false;
-        return _world.TryGrowTree(species.Name, x, y, z, steps: 1).Succeeded;
+        return _world.Trees.TryGrowTree(species.Name, x, y, z, steps: 1).Succeeded;
     }
 
     /// <summary>A pool or an effect of <paramref name="caster"/> changed between two status ticks: a server sends it now.</summary>

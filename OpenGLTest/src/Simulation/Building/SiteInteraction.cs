@@ -121,6 +121,6 @@ internal sealed class SiteInteraction(World world, bool clientMode)
     // Only the player's own screen hears of it: a server replaying the click has no one to tell
     private void Tell(PlayerContext player, string text)
     {
-        if (player.Camera != null) world.Toast.Show(text);
+        if (player.Camera != null) world.Hud.Toast.Show(text);
     }
 }

@@ -40,7 +40,7 @@ public sealed class StationTakeOutTests : IDisposable
         var player = _world.Player;
         player.Aim(player.Context.Eye, Vector3.Normalize(at - player.Context.Eye));
         player.Context.RemoteSneaking = crouched;
-        return World.TryUseSelected(World.InteractionReach, player.Context, out _);
+        return World.RightClick.TryUseSelected(World.InteractionReach, player.Context, out _);
     }
 
     [Theory]

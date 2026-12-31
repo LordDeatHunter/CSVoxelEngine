@@ -21,8 +21,8 @@ internal sealed class DungeonReadouts(IReadOnlyList<IDungeonReader> readers)
             new VolcanoReader(() => world.Populations.CaveMobs, (site, floor) => caveMobs?.IsGarrisonRoused(site, floor) == true, cells),
             new RoomDungeonReader(cells, eye => world.Director.KnowsSitesAt(eye)),
         };
-        if (world.Landmarks.Dens is { } dens) readers.Add(new DenReader(dens, cells, () => world.LightingTime));
-        if (world.Landmarks.Igloos is { } igloos) readers.Add(new IglooReader(igloos, () => world.LightingTime));
+        if (world.Landmarks.Dens is { } dens) readers.Add(new DenReader(dens, cells, () => world.Clock.LightingTime));
+        if (world.Landmarks.Igloos is { } igloos) readers.Add(new IglooReader(igloos, () => world.Clock.LightingTime));
         return new DungeonReadouts(readers);
     }
 

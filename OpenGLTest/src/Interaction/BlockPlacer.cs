@@ -304,7 +304,7 @@ internal sealed class BlockPlacer
         placedCell = plan.Main.Cell;
         if (!plan.Fits)
         {
-            if (plan.Refusal != null && !_serverMode) _world.Toast.Show(plan.Refusal);
+            if (plan.Refusal != null && !_serverMode) _world.Hud.Toast.Show(plan.Refusal);
             return false;
         }
 
@@ -384,7 +384,7 @@ internal sealed class BlockPlacer
     internal bool RefusedByGarden(Vector3 cell, ushort blockId, bool quiet = false)
     {
         if (!_world.Landmarks.Gardens.RefusesPlacing((int)cell.X, (int)cell.Y, (int)cell.Z, blockId)) return false;
-        if (!quiet && !_serverMode) _world.Toast.Show(GardenManager.RefusalText);
+        if (!quiet && !_serverMode) _world.Hud.Toast.Show(GardenManager.RefusalText);
         return true;
     }
 }

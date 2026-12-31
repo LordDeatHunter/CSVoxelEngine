@@ -34,7 +34,7 @@ internal sealed class TapInteraction(World world, bool clientMode)
         var refusal = Judge(player, x, y, z, face);
         if (refusal != null)
         {
-            if (player.Camera != null) world.Toast.Show(refusal);
+            if (player.Camera != null) world.Hud.Toast.Show(refusal);
             return TapClick.Refused;
         }
 

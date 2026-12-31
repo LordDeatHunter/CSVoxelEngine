@@ -109,7 +109,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
         thrownState.Move(first.Inventory, ChestMove.DepositStack(coal, 3));
         thrownState.Advance(.25f);
         first.Inventory.EquipTool(9, thrown.InstanceId); first.Inventory.Select(9);
-        Assert.True(first.ThrowSelected(false, new Vector3(3f, High, 3f), Vector3.UnitX, first.Inventory));
+        Assert.True(first.Throws.ThrowSelected(false, new Vector3(3f, High, 3f), Vector3.UnitX, first.Inventory));
         first.Inventory.Select(heldSlot);
         Assert.True(first.SaveAndDispose());
         var second = NewWorld(new ChunkSaveStore(_dir));
@@ -201,7 +201,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
         var world = NewWorld(null);
         Assert.Equal(WorldPhase.Playing, world.Phase);
         Assert.True(world.IsLoaded);
-        Assert.Equal(1f, world.LoadProgress);
+        Assert.Equal(1f, world.Streaming.LoadProgress);
         Assert.Empty(world.Inventory.StackEntries(InventoryCategory.Blocks));
 
         var result = world.SaveAndDispose();
@@ -225,9 +225,9 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.Equal(new Vector3(0f, High, 0f), world.Camera.Position);
         Assert.True(float.IsFinite(world.Camera.Yaw));
         Assert.True(float.IsFinite(world.Camera.Pitch));
-        Assert.Equal(37, world.Health);
+        Assert.Equal(37, world.LocalPlayer.Health);
         Assert.True(RunUntil(world, () => world.IsPlaying, LoadWallSeconds));
-        Assert.True(double.IsFinite(world.LightingTime));
+        Assert.True(double.IsFinite(world.Clock.LightingTime));
         Assert.True(world.SaveAndDispose());
     }
 
@@ -264,7 +264,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.Equal(12f, world.Camera.Yaw);
         Assert.Equal(-20f, world.Camera.Pitch);
         Assert.True(world.Camera.IsFlying && world.Camera.IsCreative);
-        Assert.Equal(42, world.Health);
+        Assert.Equal(42, world.LocalPlayer.Health);
         Assert.Equal(changedCount, world.Inventory.CountFor(changedId));
         Assert.True(world.Camera.SuppressLook);
 
@@ -278,18 +278,18 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.False(world.Throws.TryBeginThrowCharge());
         Assert.False(world.RightClick.TryUseSelected(World.InteractionReach));
 
-        var progress = new List<float> { world.LoadProgress };
-        Assert.True(RunUntil(world, () => world.IsLoaded, LoadWallSeconds, () => progress.Add(world.LoadProgress)),
+        var progress = new List<float> { world.Streaming.LoadProgress };
+        Assert.True(RunUntil(world, () => world.IsLoaded, LoadWallSeconds, () => progress.Add(world.Streaming.LoadProgress)),
             "the world did not finish loading");
         Assert.All(progress, p => Assert.InRange(p, 0f, 1f));
         for (var i = 1; i < progress.Count; i++)
             Assert.True(progress[i] >= progress[i - 1], $"load progress fell from {progress[i - 1]} to {progress[i]}");
 
         Assert.Equal(WorldPhase.Playing, world.Phase);
-        Assert.False(world.LoadTimedOut, "the world started playing on the timeout, not on readiness");
-        Assert.Equal(1f, world.LoadProgress);
+        Assert.False(world.Streaming.LoadTimedOut, "the world started playing on the timeout, not on readiness");
+        Assert.Equal(1f, world.Streaming.LoadProgress);
         Assert.False(world.Camera.SuppressLook);
-        Assert.True(Math.Abs(world.LightingTime - 500) < 1, $"lighting clock {world.LightingTime} did not resume");
+        Assert.True(Math.Abs(world.Clock.LightingTime - 500) < 1, $"lighting clock {world.Clock.LightingTime} did not resume");
         Assert.Equal(new Vector3(0f, High, 0f), world.Camera.Position);
 
         // Playing now: the same throw spends a unit and drops it
@@ -300,7 +300,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.True(world.SaveAndDispose());
         Assert.False(WorldSeed.WorldIsLive);
         Assert.Equal(0, world.GetChunkManager().Chunks.Count);
-        Assert.Empty(world.GetLodManager().RegionList);
+        Assert.Empty(world.Streaming.Lod.RegionList);
 
         // The teardown ended the world: the seed may change and another world can be built on it
         WorldSeed.Apply(WorldSeed.Default + 5);
@@ -318,9 +318,9 @@ public sealed partial class WorldLifecycleTests : IDisposable
 
         var first = NewWorld(new ChunkSaveStore(_dir));
         Assert.Equal(WorldPhase.Loading, first.Phase); // a store means loading, even for a fresh world
-        Assert.Equal(new PlayerHealth().Health, first.Health);
+        Assert.Equal(new PlayerHealth().Health, first.LocalPlayer.Health);
         Assert.True(RunUntil(first, () => first.IsLoaded, LoadWallSeconds), "the first world did not finish loading");
-        Assert.False(first.LoadTimedOut);
+        Assert.False(first.Streaming.LoadTimedOut);
 
         var pose = new Vector3(5f, High + 3f, 7f);
         first.Camera.TestTeleport(pose, 45f, 10f);
@@ -350,7 +350,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
 
         var first = NewWorld(new ChunkSaveStore(_dir));
         Assert.True(RunUntil(first, () => first.IsLoaded, LoadWallSeconds), "the first world did not finish loading");
-        Assert.False(first.LoadTimedOut);
+        Assert.False(first.Streaming.LoadTimedOut);
 
         // A large slime, so the restore cannot pass on the default size either
         Assert.True(first.Director.SpawnEntity("slime", new Vector3(2f, High - 1f, 2f), SlimeSize.Max));
@@ -423,7 +423,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
         var second = NewWorld(new ChunkSaveStore(_dir));
         Assert.Empty(second.Mobs); // nothing spawns before the flip
         Assert.True(RunUntil(second, () => second.IsLoaded, LoadWallSeconds), "the second world did not finish loading");
-        Assert.False(second.LoadTimedOut);
+        Assert.False(second.Streaming.LoadTimedOut);
 
         // Read right after the flipping Update: FinishLoading spawns before any manager has run,
         // and one more Update would let gravity pull everything down through the all-air chunks.
@@ -498,7 +498,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
         {
             world = NewWorld(new ChunkSaveStore(_dir));
             Assert.True(RunUntil(world, () => world.IsPlaying, LoadWallSeconds), "the world did not finish loading");
-            Assert.False(world.LoadTimedOut);
+            Assert.False(world.Streaming.LoadTimedOut);
 
             var goblin = Assert.Single(world.Populations.Goblins);
             var ammoBefore = goblin.Ammo;
@@ -838,7 +838,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
 
         var world = NewWorld(new ChunkSaveStore(_dir));
         Assert.True(RunUntil(world, () => world.IsLoaded, LoadWallSeconds), "the world did not finish loading");
-        Assert.False(world.LoadTimedOut);
+        Assert.False(world.Streaming.LoadTimedOut);
 
         // Read right after the flipping Update, before any manager could move or despawn a mob. A
         // restore is a forced spawn: the whole hard cap fills, well past the natural cap, and no more.

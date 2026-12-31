@@ -26,11 +26,11 @@ internal sealed class LocalCommandHost(World world, ChatView chat) : ICommandHos
     public ICommandPlayer? FindPlayer(string name) =>
         string.Equals(name, chat.LocalName, StringComparison.OrdinalIgnoreCase) ? _self : null;
 
-    public double LightingTime => world.LightingTime;
+    public double LightingTime => world.Clock.LightingTime;
 
-    public void SetLightingTime(double seconds) => world.SetLightingTime(seconds);
+    public void SetLightingTime(double seconds) => world.Clock.SetLightingTime(seconds);
 
-    public void ForceWeather(WeatherKind kind, double seconds) => world.Weather.Force(kind, 1f, world.LightingTime, seconds);
+    public void ForceWeather(WeatherKind kind, double seconds) => world.Weather.Force(kind, 1f, world.Clock.LightingTime, seconds);
 
     public bool FireSpread
     {

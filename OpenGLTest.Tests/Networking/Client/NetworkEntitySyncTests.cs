@@ -909,14 +909,14 @@ public sealed class NetworkEntitySyncTests : IDisposable
         // The server says the player burns; the client shows it, and its physics reads the same set
         _world.ClientMirror.ApplyNetworkEffects(burning.Bit);
         Assert.True(_world.Camera.Effects!.IsActive(burning));
-        var health = _world.Health;
+        var health = _world.LocalPlayer.Health;
 
         // Frames spanning several of the effect's tick intervals: the client deals itself no damage
         // and expires nothing, since only the server ticks effects and reports the health
         var frames = (int)Math.Ceiling(burning.TickSeconds * 3 / Dt);
         for (var i = 0; i < frames; i++)
             _world.Update(Dt, null);
-        Assert.Equal(health, _world.Health);
+        Assert.Equal(health, _world.LocalPlayer.Health);
         Assert.True(_world.Camera.Effects.IsActive(burning));
 
         // The server's next status, with the effect gone, clears it

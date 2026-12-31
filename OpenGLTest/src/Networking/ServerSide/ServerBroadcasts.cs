@@ -61,7 +61,7 @@ internal sealed class ServerBroadcasts
     internal void BroadcastTime()
     {
         using var writer = new PacketWriter(NetMessage.TimeSync);
-        writer.Write(_state.World.LightingTime);
+        writer.Write(_state.World.Clock.LightingTime);
         // The weather rides the day clock (protocol 108, the mist since 139): global, slow, and the client eases toward it
         var weather = _state.World.WeatherNow;
         writer.Write(weather.Cloudiness);

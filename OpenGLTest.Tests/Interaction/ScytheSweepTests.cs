@@ -81,7 +81,7 @@ public sealed class ScytheSweepTests : IDisposable
         Hold("copper_scythe");
 
         // Centered on the turf under the crosshair: the grass standing on it is one cell up
-        Assert.True(_world.World.ReapFor(_world.Player.Context, new Vector3(cx, y - 1, cz)) > 0);
+        Assert.True(_world.World.Actions.ReapFor(_world.Player.Context, new Vector3(cx, y - 1, cz)) > 0);
         for (var dx = -radius - 1; dx <= radius + 1; dx++)
         for (var dz = -radius - 1; dz <= radius + 1; dz++)
         {
@@ -102,7 +102,7 @@ public sealed class ScytheSweepTests : IDisposable
         var y = Meadow(cx, cz, 1, cobweb);
         Hold("death_scythe");
         var world = _world!.World;
-        Assert.Equal(0, world.ReapFor(_world.Player.Context, new Vector3(cx, y, cz)));
+        Assert.Equal(0, world.Actions.ReapFor(_world.Player.Context, new Vector3(cx, y, cz)));
         world.LeftClick.SwordFor(_world.Player.Context, SwordSwing.ScytheReap, 0f);
         Assert.Equal(cobweb, _world.IdAt(cx, y, cz));
 
@@ -121,7 +121,7 @@ public sealed class ScytheSweepTests : IDisposable
         var (cx, cz) = (8, 8);
         var y = Meadow(cx, cz, 1, grass);
         Hold("flint_knife");
-        Assert.Equal(0, _world!.World.ReapFor(_world.Player.Context, new Vector3(cx, y, cz)));
+        Assert.Equal(0, _world!.World.Actions.ReapFor(_world.Player.Context, new Vector3(cx, y, cz)));
         Assert.Equal(grass, _world.IdAt(cx, y, cz));
         Assert.Equal(grass, _world.IdAt(cx + 1, y, cz));
     }
@@ -135,7 +135,7 @@ public sealed class ScytheSweepTests : IDisposable
         Hold("copper_scythe");
         var chunk = _world!.World.GetChunkManager().ChunkAt(cx, y, cz)!;
         var before = chunk.MeshRevision;
-        var cut = _world.World.ReapFor(_world.Player.Context, new Vector3(cx, y, cz));
+        var cut = _world.World.Actions.ReapFor(_world.Player.Context, new Vector3(cx, y, cz));
         Assert.True(cut > 4);
         Assert.InRange(chunk.MeshRevision - before, 1, 2);
     }

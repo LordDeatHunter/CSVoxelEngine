@@ -462,7 +462,7 @@ public sealed class ChestServerTests : IDisposable
         player.Inventory.Add(den, 1);
         Assert.True(player.Inventory.PickBlock(den));
         var placed = (generated.X, generated.Y, generated.Z + 1);
-        Assert.True(_world.TryPlaceSelectedBlockAt(player.Context, new Vector3(placed.X, placed.Y - 1, placed.Item3),
+        Assert.True(_world.Actions.TryPlaceSelectedBlockAt(player.Context, new Vector3(placed.X, placed.Y - 1, placed.Item3),
             Vector3.UnitY, out _), "the chest was not placed");
         Assert.Equal(den, _world.GetChunkManager().GetBlockGlobal(placed.X, placed.Y, placed.Item3));
         Open(a, placed);
@@ -743,12 +743,12 @@ public sealed class ChestServerTests : IDisposable
         Open(a, cell);
         Assert.Null(_inboxes[a].Contents);
         PlayerOf(a).Creative = true;
-        Assert.False(_world.BreakBlockFor(PlayerOf(a).Context, new Vector3(cell.X, cell.Y, cell.Z)));
+        Assert.False(_world.Actions.BreakBlockFor(PlayerOf(a).Context, new Vector3(cell.X, cell.Y, cell.Z)));
         Assert.Equal(TowerPalette.ChestBlock, _world.GetChunkManager().GetBlockGlobal(cell.X, cell.Y, cell.Z));
 
         record.Floors[0].DoorOpen = true;
         Open(a, cell);
         Assert.NotNull(_inboxes[a].Contents);
-        Assert.True(_world.BreakBlockFor(PlayerOf(a).Context, new Vector3(cell.X, cell.Y, cell.Z)));
+        Assert.True(_world.Actions.BreakBlockFor(PlayerOf(a).Context, new Vector3(cell.X, cell.Y, cell.Z)));
     }
 }

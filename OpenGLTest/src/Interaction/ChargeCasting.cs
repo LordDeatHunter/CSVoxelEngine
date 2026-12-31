@@ -26,7 +26,7 @@ internal sealed class ChargeCasting(World world, bool clientMode)
     internal bool DroppedThisHold { get; private set; }
 
     /// <summary>Seconds the local charge has been held.</summary>
-    internal double HeldSeconds => Local.Charge.HeldSeconds(world.Now);
+    internal double HeldSeconds => Local.Charge.HeldSeconds(world.Clock.Now);
 
     /// <summary>
     /// Begins charging <paramref name="slot"/> of the staff in <paramref name="player"/>'s hand when it holds a
@@ -39,7 +39,7 @@ internal sealed class ChargeCasting(World world, bool clientMode)
             || !reading!.Chargeable)
             return false;
         if (player.Charge.IsHeld) return true;
-        player.Charge.Begin(ChargeLook.Of(reading), player.Inventory.SelectedToolInstance, slot, world.Now,
+        player.Charge.Begin(ChargeLook.Of(reading), player.Inventory.SelectedToolInstance, slot, world.Clock.Now,
             player.Health?.Health ?? 0, onSelf);
         if (clientMode)
             world.RaiseIntent(WorldIntent.ChargeStart(world.Camera.AimEye, world.Camera.LastAimDirection, slot, onSelf));
@@ -54,10 +54,10 @@ internal sealed class ChargeCasting(World world, bool clientMode)
         if (!player.Charge.IsHeld) return false;
         var slot = player.Charge.Slot;
         var onSelf = player.Charge.OnSelf;
-        var level = SpellCharge.LevelOf(player.Charge.Release(world.Now));
-        var verdict = world.CastFor(player, slot, world.Caster.LocalPacing, world.Now, 0, level, onSelf);
+        var level = SpellCharge.LevelOf(player.Charge.Release(world.Clock.Now));
+        var verdict = world.Caster.CastFor(player, slot, world.Caster.LocalPacing, world.Clock.Now, 0, level, onSelf);
         var cast = verdict == CastVerdict.Cast;
-        if (!cast) world.RightClick.Refusals.Refused(verdict, world.Toast);
+        if (!cast) world.RightClick.Refusals.Refused(verdict, world.Hud.Toast);
         if (clientMode)
             world.RaiseIntent(WorldIntent.ChargeRelease(world.Camera.AimEye, world.Camera.LastAimDirection, slot));
         if (cast) world.LocalPlayer.CastSwing(onSelf);
@@ -82,7 +82,7 @@ internal sealed class ChargeCasting(World world, bool clientMode)
     internal void Update()
     {
         var player = Local;
-        if (player.Charge.Tick(player.Inventory, player.Health?.IsDead ?? false, player.Health?.Health ?? 0, world.Now))
+        if (player.Charge.Tick(player.Inventory, player.Health?.IsDead ?? false, player.Health?.Health ?? 0, world.Clock.Now))
             DroppedThisHold = true;
     }
 }

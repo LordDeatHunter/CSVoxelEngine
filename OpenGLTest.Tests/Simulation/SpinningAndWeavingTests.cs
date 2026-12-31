@@ -62,7 +62,7 @@ public sealed class SpinningAndWeavingTests : IDisposable
         void Click()
         {
             player.Aim(player.Context.Eye, Vector3.Normalize(new Vector3(8.5f, _y + 0.05f, 6.5f) - player.Context.Eye));
-            Assert.True(World.TryUseSelected(World.InteractionReach, player.Context, out _));
+            Assert.True(World.RightClick.TryUseSelected(World.InteractionReach, player.Context, out _));
         }
 
         // One click loads the unit and no more; every further one turns it, the last turn giving the product once

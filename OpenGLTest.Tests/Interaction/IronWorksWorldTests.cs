@@ -114,10 +114,10 @@ public sealed class IronWorksWorldTests : IDisposable
         Assert.True(_world.World.Stations.Smithing.Select(cell, recipe.ResultId));
 
         for (var hit = 1; hit < recipe.Hits; hit++)
-            Assert.Equal(WorkHitKind.Struck, _world.World.WorkStationHitFor(cell, 0f, 0f).Kind);
+            Assert.Equal(WorkHitKind.Struck, _world.World.Interactions.WorkStationHit(cell, 0f, 0f).Kind);
         Assert.Empty(_world.World.Drops);
 
-        Assert.Equal(WorkHitKind.Finished, _world.World.WorkStationHitFor(cell, 0f, 0f).Kind);
+        Assert.Equal(WorkHitKind.Finished, _world.World.Interactions.WorkStationHit(cell, 0f, 0f).Kind);
         Assert.Equal(recipe.ResultCount, _world.World.Drops.CountOf(recipe.GivenId));
         Assert.Equal(recipe.ByproductCount, _world.World.Drops.CountOf(recipe.ByproductId));
         Assert.All(_world.World.Drops, d => Assert.True(d.Position.Y > cell.Y + 0.5f));
@@ -235,7 +235,7 @@ public sealed class IronWorksWorldTests : IDisposable
         // ...and while sneaking the whole stack comes back
         Assert.True(Hold(coal));
         player.Context.RemoteSneaking = true;
-        Assert.True(_world.World.TryUseSelected(World.InteractionReach, player.Context, out _));
+        Assert.True(_world.World.RightClick.TryUseSelected(World.InteractionReach, player.Context, out _));
         Assert.True(state.IsEmpty);
         Assert.Equal(3, inventory.CountFor(metal));
 

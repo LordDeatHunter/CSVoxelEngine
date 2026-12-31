@@ -51,7 +51,7 @@ internal sealed class WorldItemUse : IItemUseWorld
     private readonly bool _clientMode;
     private readonly bool _serverMode;
 
-    private double Now => _world.Now;
+    private double Now => _world.Clock.Now;
     private Func<float> UseRoll => _world.UseRoll;
     private IReadOnlyList<ServerPlayer> ServerPlayers => _world.ServerPlayers;
     private Camera Camera => _world.Camera;
@@ -476,7 +476,7 @@ internal sealed class WorldItemUse : IItemUseWorld
         // the tree's root (up the wood's parent chain, or down that column) and grows it, or
         // plants a sapling when there is none
         if (TreeSpeciesRegistry.ForBlock(Edits.BlockIdAt(cell)) is not { } species) return false;
-        return _world.TryGrowTree(species.Name, (int)cell.X, (int)cell.Y, (int)cell.Z,
+        return _world.Trees.TryGrowTree(species.Name, (int)cell.X, (int)cell.Y, (int)cell.Z,
             SimulationConfig.AshGrowthPulses).Succeeded;
     }
 
@@ -517,7 +517,7 @@ internal sealed class WorldItemUse : IItemUseWorld
         var ground = normal.Y > 0.5f ? hit : hit + normal;
         // A spell plants too, with no player's use behind it
         if (Placer.RefusedByGarden(ground + Vector3.UnitY, BlockType.Air, quiet: _activeContext == null)) return false;
-        var result = _world.TryGrowTree(species, (int)ground.X, (int)ground.Y, (int)ground.Z, steps: 0);
+        var result = _world.Trees.TryGrowTree(species, (int)ground.X, (int)ground.Y, (int)ground.Z, steps: 0);
         return result.Status == TreeGrowthStatus.Planted;
     }
 

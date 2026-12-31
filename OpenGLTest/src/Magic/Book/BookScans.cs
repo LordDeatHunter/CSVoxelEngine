@@ -48,7 +48,7 @@ internal sealed class BookScans(World world)
     }
 
     /// <summary>What a moment is read from in this world, now.</summary>
-    internal MomentScene Scene => new(world.GetChunkManager(), world.LightingTime, world.WeatherNow);
+    internal MomentScene Scene => new(world.GetChunkManager(), world.Clock.LightingTime, world.WeatherNow);
 
     /// <summary>The moment to offer <paramref name="player"/> (present and not yet studied), or null.</summary>
     internal ScanTarget? OfferedMoment(PlayerContext player) =>
@@ -90,7 +90,7 @@ internal sealed class BookScans(World world)
         outcome = player.Inventory.Arcana.Scan(target.Thing);
         if (outcome.Learned.Count > 0) SizeMana(player);
         // Whatever the study says of it, studied before included: the guide has its page now
-        if (ScanDiscovery.Note(player.Inventory, target.Thing)) world.FlagInventoryChanged(player);
+        if (ScanDiscovery.Note(player.Inventory, target.Thing)) world.Accounts.FlagInventoryChanged(player);
         return BookScanVerdict.Scanned;
     }
 

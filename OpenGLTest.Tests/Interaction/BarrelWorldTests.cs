@@ -140,7 +140,7 @@ public sealed class BarrelWorldTests : IDisposable
         // Through the pack's own save, too
         inventory.Import(JsonSerializer.Deserialize<PlayerSaveData.InventoryData>(JsonSerializer.Serialize(inventory.Export()))!);
         Assert.True(inventory.PickBlock(filled));
-        Assert.True(_world.World.TryPlaceSelectedBlockAt(_world.Player.Context, new Vector3(_cell.X, _cell.Y - 1, _cell.Z), Vector3.UnitY));
+        Assert.True(_world.World.Actions.TryPlaceSelectedBlockAt(_world.Player.Context, new Vector3(_cell.X, _cell.Y - 1, _cell.Z), Vector3.UnitY));
         Assert.Equal(Barrel.Id, _world.IdAt(_cell.X, _cell.Y, _cell.Z));
         Assert.Equal(contents, State.Contents);
         Assert.Equal(0, inventory.CountFor(filled));

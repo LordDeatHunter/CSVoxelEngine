@@ -164,7 +164,7 @@ internal sealed class MapInput
             var self = new LocalCommandPlayer(w, () => chatView.LocalName);
             if (!self.TryTeleport(MapTeleport.FeetOver(x, z, self.Feet), out var refusal))
             {
-                w.Toast.Show(refusal);
+                w.Hud.Toast.Show(refusal);
                 return;
             }
         }

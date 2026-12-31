@@ -135,7 +135,7 @@ internal sealed class AmbientEffects
         if (!serverMode)
         {
             _foam = new WaterFoam(chunkManager, SpriteBrightness,
-                () => _world.EyeCaveBiome == CaveBiome.UnderJungle ? SkyConfig.UnderJungleWaterGlowColor : null);
+                () => _world.LocalPlayer.EyeCaveBiome == CaveBiome.UnderJungle ? SkyConfig.UnderJungleWaterGlowColor : null);
             _scalds = new WaterScaldEffects(world, chunkManager, fire);
             _splashes = new BodySplashes(world, chunkManager, debris, Ripples, dropManager, falling, explosions, mobs, projectiles);
             _mires = new MireEffects(chunkManager, world.Sounds, debris);
@@ -160,7 +160,7 @@ internal sealed class AmbientEffects
     /// <summary>Moves the sprite particles on; run before the effects that put up this frame's. Never on a server.</summary>
     internal void UpdateSprites(float deltaTime)
     {
-        var wind = Wind.Direction(_world.LightingTime);
+        var wind = Wind.Direction(_world.Clock.LightingTime);
         Sprites.Update(deltaTime, wind);
         _foam?.Update(deltaTime, wind, Camera.RenderEye);
         _shine?.Update(deltaTime, Camera.RenderEye, Camera.ViewDirection);
@@ -170,7 +170,7 @@ internal sealed class AmbientEffects
     private float SpriteBrightness(Vector3 at)
     {
         var light = EntityLight.Sample(_chunkManager, at);
-        var day = MathUtils.Lerp(ParticleConfig.SpriteNightSky, 1f, 1f - DayCycle.NightFactor(_world.LightingTime));
+        var day = MathUtils.Lerp(ParticleConfig.SpriteNightSky, 1f, 1f - DayCycle.NightFactor(_world.Clock.LightingTime));
         return MathUtils.Lerp(ParticleConfig.SpriteDarkBrightness, 1f, MathF.Max(light.Sun * day, light.Block));
     }
 

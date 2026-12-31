@@ -92,7 +92,7 @@ internal sealed class MobDirector
 
     private Camera Camera => _world.Camera;
     private IReadOnlyList<ServerPlayer> ServerPlayers => _world.ServerPlayers;
-    private double LightingTime => _world.LightingTime;
+    private double LightingTime => _world.Clock.LightingTime;
     private LocalPlayer LocalPlayer => _world.LocalPlayer;
     private MobStrikes Strikes => _world.Strikes;
 
@@ -122,7 +122,7 @@ internal sealed class MobDirector
         if (!clientMode)
         {
             _restorer = new PetrifiedRestorer(chunkManager, dropManager, Release);
-            _quench = new HotMetalQuench(chunkManager, dropManager, world.QuestsOf);
+            _quench = new HotMetalQuench(chunkManager, dropManager, world.Accounts.QuestsOf);
         }
         // Its heavy blows break pieces of the arena's deck, and they grow back, through the full edit path
         if (caveMobs != null && !clientMode) _volcanoDeck = new VolcanoDeck(caveMobs, world.RandomTicks.Cells, dropManager);

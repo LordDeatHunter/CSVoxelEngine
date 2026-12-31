@@ -31,7 +31,7 @@ internal sealed class PedestalInteraction(World world, bool clientMode)
         if (pedestal.RefusalOf(held) is { } refusal)
         {
             // Only the player's own screen hears of it: a server replaying the click has no one to tell
-            if (player.Camera != null) world.Toast.Show(refusal);
+            if (player.Camera != null) world.Hud.Toast.Show(refusal);
             return true;
         }
         if (clientMode || !world.Stations.Pedestals.TrySet(pedestal, held)) return true;

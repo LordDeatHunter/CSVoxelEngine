@@ -36,12 +36,12 @@ public sealed class SelfHeartRulesTests : IDisposable
         var mana = mage.Status.Mana.Current;
         Assert.Empty(reading.Spells);
         var pacing = new CastPacing();
-        Assert.Equal(CastVerdict.Cast, _s.World.CastFor(mage.Context, 0, pacing, _s.World.Now, 0, onSelf: true));
+        Assert.Equal(CastVerdict.Cast, _s.World.Caster.CastFor(mage.Context, 0, pacing, _s.World.Clock.Now, 0, onSelf: true));
         Assert.True(mage.Status.Mana.Current < mana, "the self cast cost no mana");
         Assert.Single(reading.Spells);
         // Straight after, the cast cooldown holds the next one back, self or not
-        Assert.Equal(CastVerdict.Cooldown, _s.World.CastFor(mage.Context, 0, pacing, _s.World.Now, 0, onSelf: true));
-        Assert.Equal(CastVerdict.Cooldown, _s.World.CastFor(mage.Context, 0, pacing, _s.World.Now, 0));
+        Assert.Equal(CastVerdict.Cooldown, _s.World.Caster.CastFor(mage.Context, 0, pacing, _s.World.Clock.Now, 0, onSelf: true));
+        Assert.Equal(CastVerdict.Cooldown, _s.World.Caster.CastFor(mage.Context, 0, pacing, _s.World.Clock.Now, 0));
     }
 
     [Fact]

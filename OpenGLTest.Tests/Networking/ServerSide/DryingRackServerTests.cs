@@ -48,7 +48,7 @@ public sealed class DryingRackServerTests : IDisposable
         var cell = (X: (int)MathF.Floor(eye.X) + 2, Y: _server.FloorY + 1, Z: (int)MathF.Floor(eye.Z));
         _server.SetCell(cell.X, cell.Y, cell.Z, rack.Id);
         // Nothing dries in the rain
-        _server.World.Weather.Force(WeatherKind.Clear, 0f, _server.World.LightingTime, 1e6);
+        _server.World.Weather.Force(WeatherKind.Clear, 0f, _server.World.Clock.LightingTime, 1e6);
         player.Creative = false;
         Assert.True(player.Inventory.Add(recipe.InputId, 1));
         Assert.True(player.Inventory.PickBlock(recipe.InputId));
@@ -76,7 +76,7 @@ public sealed class DryingRackServerTests : IDisposable
         _server.TickUntil(() => OnServer()!.IsDry(0), "the server never dried them");
         _server.TickUntil(() => Mirrored(watcher, cell)?.ItemOn(0) == recipe.ResultId, "the watcher never saw them dry");
 
-        Assert.True(_server.World.BreakBlockFor(player.Context, new Vector3(cell.X, cell.Y, cell.Z)));
+        Assert.True(_server.World.Actions.BreakBlockFor(player.Context, new Vector3(cell.X, cell.Y, cell.Z)));
         _server.TickUntil(() => _server.World.Drops.CountOf(recipe.ResultId) + player.Inventory.CountFor(recipe.ResultId) == 1,
             "the broken rack kept what hung on it");
         _server.TickUntil(() => Mirrored(watcher, cell) == null, "the watcher still sees the rack");

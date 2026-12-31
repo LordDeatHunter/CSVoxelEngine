@@ -64,7 +64,7 @@ internal sealed class ChannelBeams
             track.Followed = false;
 
         var local = _world.LocalPlayer.LocalContext();
-        local.Channel.Tick(_world.Inventory, local.Health?.IsDead ?? false, _world.Now);
+        local.Channel.Tick(_world.Inventory, local.Health?.IsDead ?? false, _world.Clock.Now);
         _world.Player.Channeling = local.Channel.IsHeld;
         _world.Player.ChargingSpell = local.Charge.IsHeld;
         if (local.Channel.Look.Form == ChannelForm.Beam && _world.StaffTips.Local() is { } localTip)

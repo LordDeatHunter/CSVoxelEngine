@@ -56,7 +56,7 @@ internal sealed class WorldShows
         ConqueredEffects = new FloorConqueredEffects(world.Camera, landmarks.Towers, world.Sounds);
         ChamberSeals = new Effects.Pyramid.ChamberSealEffects(world.Camera, debris, chunks);
         DomeEffects = new Effects.Tower.TowerDomeEffects(world.Camera, landmarks.Towers, world.Sounds, fire,
-            new Effects.Tower.TowerTremorEffects(world.Camera, landmarks.Towers, chunks, world.Sounds, fire, debris, () => world.LightingTime));
+            new Effects.Tower.TowerTremorEffects(world.Camera, landmarks.Towers, chunks, world.Sounds, fire, debris, () => world.Clock.LightingTime));
         _puzzleEffects = new GardenPuzzleEffects(world, chunks, fire, debris);
         GardenEffects = new Effects.Garden.GardenEffects(world.Camera, chunks, landmarks.Gardens, world.Sounds, fire, leaves,
             () => world.LocalAnglerId, at => DungeonHud.Strip.FlyKey(at));

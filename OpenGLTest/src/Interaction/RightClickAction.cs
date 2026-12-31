@@ -597,10 +597,10 @@ internal sealed class RightClickAction
                 outcome = RightClickOutcome.CastCharge;
                 return true;
             }
-            var verdict = Caster.CastFor(player, slot, Caster.LocalPacing, _world.Now, 0, onSelf: onSelf);
+            var verdict = Caster.CastFor(player, slot, Caster.LocalPacing, _world.Clock.Now, 0, onSelf: onSelf);
             if (verdict != CastVerdict.Cast)
             {
-                Refusals.Refused(verdict, _world.Toast);
+                Refusals.Refused(verdict, _world.Hud.Toast);
                 return false;
             }
             _castSlot = slot;
