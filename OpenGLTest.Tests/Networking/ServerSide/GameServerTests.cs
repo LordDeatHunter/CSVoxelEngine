@@ -30,11 +30,12 @@ using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Content.Spells;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Juice;
 using VoxelEngine.Magic;
+using VoxelEngine.Magic.Arcana;
+using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.Magic.Channels;
 using VoxelEngine.Map.Waypoints;
 using VoxelEngine.Networking;
@@ -5481,34 +5482,16 @@ public sealed class GameServerTests : IDisposable
 
     // Casts (MG-4)
 
-    /// <summary>The casts the world's effect hook saw, and the caster's mana right after the last spend.</summary>
-    private sealed class CastLog
-    {
-        public readonly List<SpellCast> Fired = [];
-        public float ManaAtSpend = float.NaN;
-    }
-
-    // The effect fires right after the spend, so the pool read there is exactly what the cast billed,
-    // before any regeneration of the following ticks
-    private CastLog RecordCasts()
-    {
-        var log = new CastLog();
-        _world.SpellEffect = cast =>
-        {
-            log.Fired.Add(cast);
-            log.ManaAtSpend = cast.Caster.Health!.Mana.Current;
-        };
-        return log;
-    }
-
     /// <summary>
-    /// Puts a new <paramref name="staffName"/> in the player's hand with a valid recipe bound in slot 0,
-    /// on the test thread between pumps, and returns what a cast of it compiles to.
+    /// Puts a new <paramref name="staffName"/> in the player's hand with a thrown (not held) circle bound in slot 0,
+    /// on the test thread between pumps, and returns what a cast of it reads as.
     /// </summary>
-    private static SpellStats GiveBoundStaff(ServerPlayer player, string staffName, out StaffItem staff)
+    private static SpellReading GiveBoundStaff(ServerPlayer player, string staffName, out StaffItem staff)
     {
-        StaffFixture.Hold(player.Inventory, staffName, out staff, out var stack);
-        return StaffFixture.Bind(staff, stack, 0, out _);
+        StaffFixture.Hold(player.Inventory, staffName, out staff, out _);
+        var reading = StaffFixture.Bind(player.Inventory, 0, "earth:_,_,_,_");
+        Assert.False(reading.Held);
+        return reading;
     }
 
     [Fact]
@@ -5516,30 +5499,20 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Mage");
         var player = PlayerOf(client);
-        var log = RecordCasts();
 
         var seq = SendWorld(client, WorldIntent.Cast(client.Server!.Value.Spawn, -Vector3.UnitZ, 0));
         Assert.False(AwaitResult(client, seq));
-        Assert.Empty(log.Fired);
         Assert.Equal(player.Status.Mana.Max, player.Status.Mana.Current);
     }
 
     [Fact]
-    public void ACastIsShownToThePlayersNearItAndItsFirstStageNotSentBackToTheCaster()
+    public void ACastIsShownToThePlayersNearItAndItsBurstNotSentBackToTheCaster()
     {
         using var mage = Connect("Mage");
         using var watcher = Connect("Watcher");
         var arena = PrepareArena(mage.Server!.Value.Spawn);
         var player = PlayerOf(mage);
-        StaffFixture.Hold(player.Inventory, "wooden_staff", out var staff, out var stack);
-        // A beam with a burst: the laser and landing are the caster's own prediction, the burst is everyone's
-        StaffFixture.Bind(staff, stack, 0,
-        [
-            SpellPartRegistry.Require(SpellPartKind.Element, "fire"),
-            SpellPartRegistry.Require(SpellPartKind.Shape, "beam"),
-            SpellPartRegistry.Require(SpellPartKind.Trigger, "burst"),
-        ]);
-        _world.Caster.FizzleRoll = static () => 1f;
+        var beam = GiveBeamStaff(player);
 
         var seq = SendWorld(mage, WorldIntent.Cast(arena.Eye, arena.AimAtFloorAhead, 0));
         Assert.True(AwaitResult(mage, seq));
@@ -5549,30 +5522,19 @@ public sealed class GameServerTests : IDisposable
         var seen = InboxOf(watcher).SpellFx;
         // A held beam's laser is no effect: the others draw it from the channel the player list shows
         Assert.DoesNotContain(seen, fx => fx.Kind == SpellFxKind.Beam);
-        Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Impact);
-        Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Ring);
-        // The others see the burst at the staff in the element's color; the caster drew its own
+        // The others see the burst at the staff in the spell's color; the caster drew its own
         var cast = Assert.Single(seen, fx => fx.Kind == SpellFxKind.Cast);
-        Assert.False(cast.Fizzled);
         // It names the caster, whose drawn staff the watcher bursts it at
         Assert.Equal(player.Id, cast.CasterId);
-        var fire = SpellSparks.ColorOf(SpellPartRegistry.Require(SpellPartKind.Element, "fire"));
-        Assert.True(Vector3.Distance(fire, cast.ColorSrgb) < 0.01f, $"cast burst {cast.ColorSrgb}, fire {fire}");
-        var own = InboxOf(mage).SpellFx;
-        Assert.DoesNotContain(own, fx => fx.Kind is SpellFxKind.Beam or SpellFxKind.Impact or SpellFxKind.Cast);
-        Assert.Contains(own, fx => fx.Kind == SpellFxKind.Ring);
+        Assert.True(Vector3.Distance(SpellLook.ColorOf(beam), cast.ColorSrgb) < 0.01f);
+        Assert.DoesNotContain(InboxOf(mage).SpellFx, fx => fx.Kind is SpellFxKind.Beam or SpellFxKind.Cast);
     }
 
-    // A fire beam bound into slot 0 of a crystal staff in the player's hand, never fizzling
-    private void GiveBeamStaff(ServerPlayer player)
+    // A beam circle bound into slot 0 of a crystal staff in the player's hand
+    private static SpellReading GiveBeamStaff(ServerPlayer player)
     {
-        StaffFixture.Hold(player.Inventory, "crystal_staff", out var staff, out var stack);
-        StaffFixture.Bind(staff, stack, 0,
-        [
-            SpellPartRegistry.Require(SpellPartKind.Element, "fire"),
-            SpellPartRegistry.Require(SpellPartKind.Shape, "beam"),
-        ]);
-        _world.Caster.FizzleRoll = static () => 1f;
+        StaffFixture.Hold(player.Inventory, "crystal_staff", out _, out _);
+        return StaffFixture.Bind(player.Inventory, 0, "light:_,_,_,_");
     }
 
     // Holds the button as a client does: a Cast intent again and again (the server paces them into deliveries) until
@@ -5598,19 +5560,18 @@ public sealed class GameServerTests : IDisposable
         using var watcher = Connect("Watcher");
         var arena = PrepareArena(mage.Server!.Value.Spawn);
         var player = PlayerOf(mage);
-        GiveBeamStaff(player);
+        var color = SpellLook.ColorOf(GiveBeamStaff(player));
         var watching = InboxOf(watcher);
         TickUntil(() => watching.ListedStaff.ContainsKey("Mage"), "the mage is listed");
         // Before the cast: a spell ready in its color, no channel
-        var fire = SpellSparks.ColorOf(SpellPartRegistry.Require(SpellPartKind.Element, "fire"));
         Assert.False(ShowsBeam(watching, "Mage"));
         TickUntil(() => watching.ListedStaff["Mage"].ReadyColorSrgb.HasValue, "the ready spell is listed");
-        Assert.True(Vector3.Distance(fire, watching.ListedStaff["Mage"].ReadyColorSrgb!.Value) < 0.01f);
+        Assert.True(Vector3.Distance(color, watching.ListedStaff["Mage"].ReadyColorSrgb!.Value) < 0.01f);
 
         // It starts with the first delivery
         HoldBeamUntil(mage, arena.Eye, arena.AimAtFloorAhead, () => ShowsBeam(watching, "Mage"), "the channel was never listed");
         var shown = watching.ListedStaff["Mage"].Channel;
-        Assert.True(Vector3.Distance(fire, shown.ColorSrgb) < 0.01f);
+        Assert.True(Vector3.Distance(color, shown.ColorSrgb) < 0.01f);
         Assert.True(shown.Range > 0f);
 
         // It stays one channel through many deliveries while the aim sweeps, and no beam effect is sent for any of them
@@ -5624,8 +5585,6 @@ public sealed class GameServerTests : IDisposable
         }, "the player list stopped coming");
         Assert.DoesNotContain(watching.SpellFx, fx => fx.Kind == SpellFxKind.Beam);
         Assert.DoesNotContain(InboxOf(mage).SpellFx, fx => fx.Kind == SpellFxKind.Beam);
-        // What it does stays on the tick: the landings were shown
-        Assert.Contains(watching.SpellFx, fx => fx.Kind == SpellFxKind.Impact);
 
         // Letting go ends it for the others
         SendWorld(mage, WorldIntent.UseRelease(arena.Eye, arena.AimAtFloorAhead));
@@ -5686,10 +5645,9 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Mage");
         var player = PlayerOf(client);
-        GiveBoundStaff(player, "wooden_staff", out var staff);
+        GiveBoundStaff(player, "crystal_staff", out var staff);
         Assert.True(staff.Slots >= 2 && staff.Slots < SpellConfig.StaffMaxSlots);
         Assert.Equal(0, HeldStaff.SelectedSlot(player.Inventory));
-        var log = RecordCasts();
         var eye = client.Server!.Value.Spawn;
 
         // A slot that is not the selected one, and one past the staff (but still a legal frame)
@@ -5703,19 +5661,16 @@ public sealed class GameServerTests : IDisposable
         Assert.True(HeldStaff.TrySelect(player.Inventory, 1));
         var unbound = SendWorld(client, WorldIntent.Cast(eye, -Vector3.UnitZ, 1));
         Assert.False(AwaitResult(client, unbound));
-
-        Assert.Empty(log.Fired);
         Assert.Equal(player.Status.Mana.Max, player.Status.Mana.Current);
     }
 
     [Fact]
-    public void AnAcceptedCastBillsExactlyTheRecipeCostAndFiresTheEffectOnce()
+    public void AnAcceptedCastBillsItsCostOnceAndKeepsTheCooldown()
     {
         using var client = Connect("Mage");
         var arena = PrepareArena(client.Server!.Value.Spawn);
         var player = PlayerOf(client);
-        var stats = GiveBoundStaff(player, "wooden_staff", out _);
-        var log = RecordCasts();
+        var reading = GiveBoundStaff(player, "wooden_staff", out _);
         var inbox = InboxOf(client);
         var before = player.Status.Mana.Current;
         Assert.Equal(player.Status.Mana.Max, before);
@@ -5737,20 +5692,13 @@ public sealed class GameServerTests : IDisposable
         Assert.True(inbox.Results[first]);
         Assert.False(inbox.Results[second]);
 
-        // Billed once, exactly the compiled cost, and the effect fired once with that recipe
-        var cast = Assert.Single(log.Fired);
-        Assert.Equal(stats.Cost, cast.Stats.Cost);
-        Assert.Equal(0, cast.Slot);
-        Assert.Equal(stats.Cost, before - log.ManaAtSpend, 1e-4f);
+        // Billed once: the whole cost, less at most what regenerated since
+        var spent = before - player.Status.Mana.Current;
         var regen = player.Status.Mana.Max * (float)simulated / ManaConfig.RegenFullSeconds;
-        Assert.True(player.Status.Mana.Current <= before - stats.Cost + regen + 1e-3f);
+        Assert.InRange(spent, reading.ManaCost - regen - 1e-3f, reading.ManaCost + 1e-3f);
 
         // The accepted cast is rebroadcast as the cast gesture, not a punch
         Assert.Equal(NetPlayerAction.Cast, player.LastAction);
-
-        // A cast edits no cell
-        Assert.Equal(0, CellAt(arena.Front).Id);
-        Assert.Equal(Dirt, CellAt(arena.FloorAhead).Id);
     }
 
     [Fact]
@@ -5758,14 +5706,12 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Mage");
         var player = PlayerOf(client);
-        var stats = GiveBoundStaff(player, "wooden_staff", out _);
-        Assert.True(stats.Cost > 0f);
+        var reading = GiveBoundStaff(player, "wooden_staff", out _);
+        Assert.True(reading.ManaCost > 0f);
         Assert.True(player.Status.Mana.TrySpend(player.Status.Mana.Current, false));
-        var log = RecordCasts();
 
         var seq = SendWorld(client, WorldIntent.Cast(client.Server!.Value.Spawn, -Vector3.UnitZ, 0));
         Assert.False(AwaitResult(client, seq));
-        Assert.Empty(log.Fired);
     }
 
     [Fact]
@@ -5781,13 +5727,11 @@ public sealed class GameServerTests : IDisposable
             PumpFor(0.02);
         Assert.True(player.Creative);
         GiveBoundStaff(player, "wooden_staff", out _);
-        var log = RecordCasts();
         var before = player.Status.Mana.Current;
 
         var seq = SendWorld(client, WorldIntent.Cast(arena.Eye, arena.AimAtFront, 0));
         Assert.True(AwaitResult(client, seq));
-        Assert.Single(log.Fired);
-        Assert.Equal(before, log.ManaAtSpend);
+        Assert.Equal(before, player.Status.Mana.Current);
     }
 
     [Fact]

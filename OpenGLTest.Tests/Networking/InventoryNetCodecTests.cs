@@ -1,6 +1,6 @@
 using System.Linq;
-using VoxelEngine.Content.Spells;
-using VoxelEngine.Items;
+using VoxelEngine.Content.Arcana;
+using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Networking;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
@@ -37,25 +37,22 @@ public sealed class InventoryNetCodecTests
     }
 
     [Fact]
-    public void AStaffsBoundSpellsSurviveTheServerSnapshot()
+    public void AStaffsCirclesSurviveTheServerSnapshot()
     {
-        var staff = ItemRegistry.All.OfType<StaffItem>().First();
-        SpellPart[] recipe =
-        [
-            SpellPartRegistry.All.First(p => p.Kind == SpellPartKind.Element && p.IsAllowedBy(staff.AllowedTags)),
-            SpellPartRegistry.All.First(p => p.Kind == SpellPartKind.Shape && p.IsAllowedBy(staff.AllowedTags)),
-        ];
+        var staff = ContentRegistry.RequireItem("crystal_staff");
         var source = Inventory.Empty();
         Assert.True(source.Add(staff.Id));
         var instance = source.ToolEntries().Single(t => t.ItemId == staff.Id).InstanceId;
-        Assert.True(StaffBinding.TryBind(staff, default, staff.Slots - 1, SpellDesign.Single(recipe), out var spells, out _));
-        spells = StaffBinding.Cycle(staff, spells, -1);
-        source.GetToolStack(instance)!.Set(spells);
+        var circles = default(StaffCirclesComponent).With(2, SpellCircle.Of(ArcanaRegistry.Catalog.Base[0]));
+        var selected = new StaffComponent(2);
+        source.GetToolStack(instance)!.Set(circles);
+        source.GetToolStack(instance)!.Set(selected);
 
         var mirror = Inventory.Empty();
         mirror.Import(InventoryNetCodec.Decode(InventoryNetCodec.Encode(source.Export())));
 
-        Assert.Equal(spells, mirror.GetToolStack(instance)!.Get<StaffComponent>());
+        Assert.Equal(circles, mirror.GetToolStack(instance)!.Get<StaffCirclesComponent>());
+        Assert.Equal(selected, mirror.GetToolStack(instance)!.Get<StaffComponent>());
     }
 
     [Fact]
@@ -69,18 +66,5 @@ public sealed class InventoryNetCodecTests
         mirror.Import(InventoryNetCodec.Decode(InventoryNetCodec.Encode(source.Export())));
 
         Assert.Equal(source.Waystones.Entries, mirror.Waystones.Entries);
-    }
-
-    [Fact]
-    public void KnownSpellPartsSurviveTheServerSnapshot()
-    {
-        var keys = SpellPartRegistry.All.Take(3).Select(p => p.Key).ToArray();
-        var source = Inventory.Empty();
-        source.LearnParts(keys);
-
-        var mirror = Inventory.Empty();
-        mirror.Import(InventoryNetCodec.Decode(InventoryNetCodec.Encode(source.Export())));
-
-        Assert.Equal(keys.Order(System.StringComparer.Ordinal), mirror.KnownParts.Order(System.StringComparer.Ordinal));
     }
 }

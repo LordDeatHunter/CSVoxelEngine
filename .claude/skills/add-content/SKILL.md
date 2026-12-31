@@ -5,7 +5,7 @@ description: Add data-driven CSVoxelEngine content or create and edit models, sk
 
 # Adding content (JSON, not C#)
 
-`docs/agents/content-blocks-items.md` holds the full schemas. This skill is the procedure and the traps. Read the relevant schema table there before writing a file. Other schemas: trees in `docs/agents/trees.md`, recipes and molten materials in `docs/agents/recipes-and-metalworks.md`, spell parts and status effects in `docs/agents/spells-and-effects.md`.
+`docs/agents/content-blocks-items.md` holds the full schemas. This skill is the procedure and the traps. Read the relevant schema table there before writing a file. Other schemas: trees in `docs/agents/trees.md`, recipes and molten materials in `docs/agents/recipes-and-metalworks.md`, status effects in `docs/agents/spells-and-effects.md`, spells (aspects, forms, traits) in `docs/agents/arcana.md`.
 
 ## Where files go
 | Thing | Path |
@@ -18,7 +18,6 @@ description: Add data-driven CSVoxelEngine content or create and edit models, sk
 | tree species | `assets/data/trees/<species>.json` |
 | molten / melt / cast / craft / cook / crush | `assets/data/molten/`, `recipes/melt/`, `recipes/cast/`, `recipes/`, `recipes/cook/`, `recipes/crush/` |
 | tags | `assets/data/tags/<tag>.json` |
-| spell part | `assets/data/spell/<kind>/<name>.json` (kind = `element`, `shape`, `modifier`, `trigger`) |
 | status effect | `assets/data/effects/<name>.json` (HUD icon in `assets/textures/ui/`) |
 | spell effect strip | `assets/textures/arcana/fx/<aspect>_body`, `_impact` or `shape_<name>` (`.png` + `.json`), written by `tools/generate-arcana-fx.py` and `tools/generate-spell-shapes.py`; see "Effect strips" in `docs/agents/spells-and-effects.md`. Something bright uses `"blend": "glow"`; `additive` turns white against the sky |
 | sprite particle | `assets/data/particles/<name>.json` + its strip `assets/textures/particles/<name>.png` (square frames, 32 texels a block; see "Sprite particles" in `docs/agents/rendering.md`). Soft fire particles are for fire, smoke and dust only |
@@ -139,12 +138,10 @@ needs audio waits in `plans/TODO.md` (`M-26`).
 - Tree species: `wood` must be a `tree_wood` block; two species may share a wood only if they agree on `thickness.rim`. Species with no `worldgen` block never generate.
 - Entities: a new `Mob` kind's manager implements `IMobPopulation` and joins the world's `MobCaps` (the shared natural and hard caps); it gets no cap of its own.
 - Recipes: cook and crush are one per input; craft files are named by result, reverse by `<result>_from_<ingredient>`; a cast must melt back into exactly what it took (`MetalworksRecipeTests`).
-- Spell parts: every part needs a `costShare` in (0,1], a `complexity` >= 0 and at least one tag; `damageFactor`/`rangeFactor` only on modifiers; keep typical spells at 20-40% of `ManaConfig.StartMax`. What a spell does is data too, never a switch on a part name: an element's `impact` is a list of distinct flags (`ignite`, `freeze`, `thaw`, `prime`, `light`, `grow`) and only an element may carry one; `plant` (a loaded tree species) is element only and needs `grow`; a shape's `delivery` is `projectile` (the default) or `self` and only a shape may carry one. Every refusal names the file.
-- Status effects: at most 8 files (`StatusEffect.MaxKinds`, every wire form is a byte mask; the id is the file-name order). `durationSeconds` is required; `tickSeconds` is required exactly when the effect has a `damageShare` or a `blocks` flag and refused otherwise; factors only slow, in (0,1]; the effect must do something; `particle` is a `FireParticleKind` name or a sprite particle of `data/particles`; `icon` a `.png` path. An element part's `effect` must name a loaded effect, and only an element may carry one.
+- Status effects: at most 8 files (`StatusEffect.MaxKinds`, every wire form is a byte mask; the id is the file-name order). `durationSeconds` is required; `tickSeconds` is required exactly when the effect has a `damageShare` or a `blocks` flag and refused otherwise; factors only slow, in (0,1]; the effect must do something; `particle` is a `FireParticleKind` name or a sprite particle of `data/particles`; `icon` a `.png` path.
 - Status block flags: `flammable` never on a fluid or a multiblock cell; `freezesTo` only on a fluid and names a non-fluid; `meltsTo` only on a non-fluid and names another fluid. Flag only what a burn may safely remove (leaves, plants), never builds or stations.
 - Tools tab: a new tool or weapon lands in the Tools tab (32 places) by its own fields; one whose JSON does not show it (the handsaw) says `"toolsTab": true`.
 - Staffs: an item with a `staff` object (`slots` 1..`SpellConfig.StaffMaxSlots`, `tier` >= 1, non-blank distinct `tags`) stores in the Tools pool and may not declare `use` or `crucible`. It must be craftable (never loot only), and a higher tier needs more slots and a superset of the lower tier's tags. Their sprites are placeholders recorded in `USER_TODO.md`.
-- Nothing teaches the old spell runes anymore (the new magic is `assets/data/arcana`, see `docs/agents/arcana.md`); a reagent (`spell/reagent/`, an `item` and a `count`) is never learned. A trigger needs `onHit` (`burst`/`chain` with a `radius`, `chain` with `targets`, or `payload`); an `aura` shape needs a `radius`.
 - Mana items: `use.action: "restore_mana"` needs a `restoresMana` share in (0, 1] (`ItemLoader.ParseRestoresMana`), and no `use.result`, `use.fluid` or `use.block`. The one item is `mana_draught`, its sprite a placeholder recorded in `USER_TODO.md`.
 - Spell stations: any block with `spellBuilder: true` opens the circle screen on right-click with a staff in hand (a JSON flag, no code, no block entity). It must have an item and be craftable. Do not give it a `material`: its tile is shared with the sapphire crystal, and two blocks sharing a texture with a material warn.
 

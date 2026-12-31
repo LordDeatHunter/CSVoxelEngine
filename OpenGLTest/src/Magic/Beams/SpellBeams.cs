@@ -5,7 +5,7 @@ namespace VoxelEngine.Magic.Beams;
 
 /// <summary>
 /// The flashed beams on screen (GL-free, main thread): every <see cref="SpellFxKind.Beam"/> a world draws, a beam that
-/// is delivered once (a payload stage's), becomes a laser that holds for <see cref="SpellConfig.BeamHoldSeconds"/> and
+/// is delivered once (an echo's), becomes a laser that holds for <see cref="SpellConfig.BeamHoldSeconds"/> and
 /// fades out by <see cref="SpellConfig.BeamLifeSeconds"/>. A held channel's laser is not here: it is one beam per
 /// caster, followed every frame (<see cref="Channels.ChannelBeams"/>). <see cref="SpellBeamRibbon"/> builds the drawn
 /// ribbon of both.

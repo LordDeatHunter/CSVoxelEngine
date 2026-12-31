@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using VoxelEngine.Content.Spells;
 using VoxelEngine.Magic;
 using VoxelEngine.Magic.Arcana;
 
@@ -8,8 +7,8 @@ namespace VoxelEngine.VisualTest;
 
 /// <summary>
 /// A scenario's <c>channel</c> step: the cast button held for the step's seconds while the view turns evenly from
-/// where it looks onto the step's yaw and pitch, as a player sweeping a held spell does. With <c>parts</c> the staff
-/// in hand first gets that spell bound to its selected slot (free, as in creative). A spell that charges is cast as a
+/// where it looks onto the step's yaw and pitch, as a player sweeping a held spell does. With <c>circle</c> the staff
+/// in hand first gets that circle bound to its selected slot (free, as in creative). A spell that charges is cast as a
 /// tap whenever its pace allows, or with <c>charge</c> held that many seconds before each release. With <c>shots</c> it saves that
 /// many consecutive frames (<c>NN-name-KK.png</c>) from <c>shotAt</c> seconds in, which is what shows whether a held
 /// beam follows the view or jumps. With <c>sneak</c> the hold is a sneaking one: the circle is cast on yourself, once
@@ -78,14 +77,6 @@ internal sealed class ScenarioChannel
             if (!SpellCircle.TryParse(text, out var circle) || slot < 0
                 || HeldCircles.TryBind(world.Inventory, slot, circle, creative: true) != CircleVerdict.Ok)
                 throw new InvalidOperationException($"Step {index + 1} (channel): the circle '{text}' does not bind to the held staff.");
-            return;
         }
-        if (step.Parts.Length == 0) return;
-
-        if (!SpellDesign.TryParse(step.Parts, out _, out var missing))
-            throw new InvalidOperationException($"Step {index + 1} (channel): no spell part '{missing}'.");
-        if (slot < 0 || !HeldStaff.TryBind(world.Inventory, slot, step.Parts, creative: true))
-            throw new InvalidOperationException(
-                $"Step {index + 1} (channel): '{string.Join(", ", step.Parts)}' does not bind to the held staff.");
     }
 }

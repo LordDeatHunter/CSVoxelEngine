@@ -7,15 +7,15 @@ namespace VoxelEngine.Networking;
 
 /// <summary>
 /// One <see cref="NetMessage.SpellFx"/> frame, the only writer and reader of its fields: <c>(int count)</c>,
-/// then per effect <c>(byte kind, Vector3 from, Vector3 to, float size, float speed, byte r, byte g, byte b)</c>.
+/// then per effect <c>(byte kind, Vector3 from, Vector3 to, float size, byte r, byte g, byte b, int caster, byte sprite)</c>.
 /// The excepted player never travels: the server leaves that player out when it picks who gets the frame.
 /// The reader refuses, as <see cref="InvalidDataException"/>, a count past
 /// <see cref="NetworkConfig.NetSpellFxPerBroadcast"/>, an unknown kind, a vector that is not finite and a size
-/// or speed that is not finite or outside 0..<see cref="MaxMagnitude"/>.
+/// that is not finite or outside 0..<see cref="MaxMagnitude"/>.
 /// </summary>
 public static class SpellFxCodec
 {
-    /// <summary>The largest size or speed a frame may carry: far past any spell, small enough that a hostile frame cannot ask for millions of sparks.</summary>
+    /// <summary>The largest size a frame may carry: far past any spell, small enough that a hostile frame cannot ask for millions of sparks.</summary>
     public const float MaxMagnitude = 512f;
 
     public static void Write(PacketWriter writer, IReadOnlyList<SpellFx> effects)
@@ -27,7 +27,6 @@ public static class SpellFxCodec
             writer.Write(fx.From);
             writer.Write(fx.To);
             writer.Write(fx.Size);
-            writer.Write(fx.Speed);
             writer.Write(ToByte(fx.ColorSrgb.X));
             writer.Write(ToByte(fx.ColorSrgb.Y));
             writer.Write(ToByte(fx.ColorSrgb.Z));
@@ -51,12 +50,11 @@ public static class SpellFxCodec
             var from = reader.ReadVector3();
             var to = reader.ReadVector3();
             var size = reader.ReadFloat();
-            var speed = reader.ReadFloat();
-            if (!IsFinite(from) || !IsFinite(to) || !InRange(size) || !InRange(speed))
+            if (!IsFinite(from) || !IsFinite(to) || !InRange(size))
                 throw new InvalidDataException("spell effect with a non-finite or oversized field");
             var color = new Vector3(reader.ReadByte(), reader.ReadByte(), reader.ReadByte()) / 255f;
             var caster = reader.ReadInt();
-            into.Add(new SpellFx((SpellFxKind)kind, from, to, size, speed, color, CasterId: caster) { Sprite = reader.ReadByte() });
+            into.Add(new SpellFx((SpellFxKind)kind, from, to, size, color, CasterId: caster) { Sprite = reader.ReadByte() });
         }
     }
 

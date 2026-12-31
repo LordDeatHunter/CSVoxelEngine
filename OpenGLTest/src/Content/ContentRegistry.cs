@@ -13,7 +13,6 @@ using VoxelEngine.Content.Models;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Spells;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Content.Structures;
@@ -150,7 +149,7 @@ public static class ContentRegistry
     /// <summary>
     /// Parses <c>data/items</c>, <c>data/blocks</c>, <c>data/loot</c> and every model they
     /// reference, assigns ids (air = 0, then blocks by name, then items by name) and publishes
-    /// the runtime tables, plus the <c>data/effects</c> status effects and the <c>data/spell</c> parts, which take no block or item ids. Models are flattened here but not baked — that needs the atlas.
+    /// the runtime tables, plus the <c>data/effects</c> status effects, which take no block or item ids. Models are flattened here but not baked — that needs the atlas.
     /// </summary>
     public static void Load(string assetsRoot)
     {
@@ -242,7 +241,6 @@ public static class ContentRegistry
         ScarLoader.Load(assetsRoot);
         TreeSpeciesLoader.LoadTreeSpecies(Path.Combine(assetsRoot, "data", "trees"));
         StatusEffectLoader.LoadEffects(Path.Combine(assetsRoot, "data", "effects"));
-        SpellPartLoader.LoadSpellParts(Path.Combine(assetsRoot, "data", "spell"));
         ArcanaLoader.Load(Path.Combine(assetsRoot, "data", "arcana"));
         ArcanaSourceLoader.Load(Path.Combine(assetsRoot, "data", "arcana"), ArcanaRegistry.Catalog);
         StaffArcanaParser.ValidateFavorites();
@@ -811,7 +809,6 @@ public static class ContentRegistry
         StatueModel.Reset();
         Fossils.FossilRegistry.Reset();
         TreeSpeciesRegistry.Reset();
-        SpellPartRegistry.Reset();
         ArcanaRegistry.Reset();
         ArcanaSources.Reset();
         StatusEffectRegistry.Reset();

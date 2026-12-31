@@ -1,1 +1,0 @@
-{ "name": "Fire", "costShare": 0.12, "complexity": 1, "tags": ["basic"], "effect": "burning", "glow": 1.0, "impact": ["ignite", "thaw", "prime", "light"] }

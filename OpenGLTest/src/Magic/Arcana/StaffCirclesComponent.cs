@@ -3,8 +3,8 @@ using System;
 namespace VoxelEngine.Magic.Arcana;
 
 /// <summary>
-/// Stack component: the spell circles bound to one staff instance, one per slot, beside (never inside) today's
-/// <see cref="UI.InventoryPanel.StaffComponent"/>, whose selected slot it shares. The default holds none. Immutable:
+/// Stack component: the spell circles bound to one staff instance, one per slot, beside the
+/// <see cref="UI.InventoryPanel.StaffComponent"/> that says which of them is selected. The default holds none. Immutable:
 /// <see cref="With"/> builds a new one. Saved as each slot's circle text (<see cref="SpellCircle.ToText"/>) in
 /// <c>StaffData.Circles</c>; bound only through <see cref="CircleBinding.TryBind"/>.
 /// </summary>

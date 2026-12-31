@@ -28,11 +28,10 @@ public sealed class SpellFxCodecTests
     {
         SpellFx[] sent =
         [
-            SpellFx.Bolt(new Vector3(1f, 2f, 3f), Vector3.UnitX, 24f, 18f, Color, exceptPlayerId: 7, casterId: 7),
             SpellFx.Line(new Vector3(-4f, 0f, 9f), new Vector3(6f, 1f, 9f), Color),
-            SpellFx.Ring(new Vector3(0f, 70f, 0f), 4.5f, Color, exceptPlayerId: 3),
+            SpellFx.Ring(new Vector3(0f, 70f, 0f), 4.5f, Color),
             SpellFx.Impact(new Vector3(8f, 8f, 8f), Color),
-            SpellFx.Cast(new Vector3(2f, 64f, 2f), fizzled: true, Color),
+            SpellFx.Cast(new Vector3(2f, 64f, 2f), Color, exceptPlayerId: 7, casterId: 7),
         ];
 
         var read = RoundTrip(sent);
@@ -44,7 +43,6 @@ public sealed class SpellFxCodecTests
             Assert.Equal(sent[i].From, read[i].From);
             Assert.Equal(sent[i].To, read[i].To);
             Assert.Equal(sent[i].Size, read[i].Size);
-            Assert.Equal(sent[i].Speed, read[i].Speed);
             // A color travels as three bytes
             Assert.True(Vector3.Distance(sent[i].ColorSrgb, read[i].ColorSrgb) < 0.01f);
             Assert.Equal(0, read[i].ExceptPlayerId);
@@ -59,8 +57,7 @@ public sealed class SpellFxCodecTests
         { "infinite end", SpellFx.Line(Vector3.Zero, new Vector3(0f, float.PositiveInfinity, 0f), Color) },
         { "huge ring", SpellFx.Ring(Vector3.Zero, SpellFxCodec.MaxMagnitude * 2f, Color) },
         { "negative ring", SpellFx.Ring(Vector3.Zero, -1f, Color) },
-        { "non-finite speed", SpellFx.Bolt(Vector3.Zero, Vector3.UnitX, float.NaN, 10f, Color) },
-        { "unknown kind", new SpellFx((SpellFxKind)200, Vector3.Zero, Vector3.Zero, 0f, 0f, Color) },
+        { "unknown kind", new SpellFx((SpellFxKind)200, Vector3.Zero, Vector3.Zero, 0f, Color) },
     };
 
     [Theory]

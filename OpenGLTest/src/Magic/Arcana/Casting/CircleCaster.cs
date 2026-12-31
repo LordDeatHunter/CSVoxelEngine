@@ -10,8 +10,7 @@ namespace VoxelEngine.Magic.Arcana.Casting;
 
 /// <summary>
 /// The runtime of the spell circles, owned by <see cref="World"/>; main thread only. <see cref="CastFor"/> is the one
-/// seam a circle is cast through (<see cref="SpellCaster"/> hands it every cast of a slot that holds a circle): the
-/// playing gate, <see cref="CircleCastRules"/>, the held channel, and then, only where the world is authoritative, the
+/// seam a spell is cast through (behind <see cref="World.CastFor"/>): the playing gate, <see cref="CircleCastRules"/>, the held channel, and then, only where the world is authoritative, the
 /// spell's <see cref="ISpellForm"/> with its traits, aimed by the one aim rule (<see cref="SpellAim"/>) so that it
 /// leaves the staff's tip. The first cast of a spell writes it into the caster's study
 /// (<see cref="ArcanaStudy.Discover"/>) and reports it through <see cref="Discovered"/>. A client only predicts: it
@@ -47,6 +46,9 @@ internal sealed class CircleCaster
 
     /// <summary>What the forms and traits act on the world through; null where nothing is simulated (a client).</summary>
     internal FormWorld? Forms => _forms;
+
+    /// <summary>The local player's cast pace; a server paces each of its players itself.</summary>
+    internal CastPacing LocalPacing { get; } = new();
 
     /// <summary>The cosmetic side, called for every accepted cast where frames are drawn (a client's as a prediction).</summary>
     internal Action<CircleCast>? Feedback { get; set; }
@@ -92,7 +94,7 @@ internal sealed class CircleCaster
         // Where no frame draws the cast (a server), the others see its burst at the caster's staff and hear it; the
         // caster's own client predicted both at the click
         if (Feedback == null && !cast.Continuing)
-            _world.SpellFx.Emit(SpellFx.Cast(BurstPoint(cast), false, SpellLook.ColorOf(cast.Reading),
+            _world.SpellFx.Emit(SpellFx.Cast(BurstPoint(cast), SpellLook.ColorOf(cast.Reading),
                 player.PlayerId, player.PlayerId));
         return verdict;
     }
@@ -120,7 +122,7 @@ internal sealed class CircleCaster
         Feedback?.Invoke(cast);
         // Where no frame draws the cast (a server), the others see the burst at the caster's staff and hear it
         if (Feedback == null)
-            _world.SpellFx.Emit(SpellFx.Cast(BurstPoint(cast), false, SpellLook.ColorOf(cast.Reading),
+            _world.SpellFx.Emit(SpellFx.Cast(BurstPoint(cast), SpellLook.ColorOf(cast.Reading),
                 player.PlayerId, player.PlayerId));
         return CastVerdict.Cast;
     }

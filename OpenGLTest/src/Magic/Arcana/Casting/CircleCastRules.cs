@@ -8,19 +8,14 @@ namespace VoxelEngine.Magic.Arcana.Casting;
 
 /// <summary>
 /// The pure judgement of one cast of a spell circle, GL-free and shared by singleplayer, a client's prediction and a
-/// server's replay; the circle twin of <see cref="CastRules"/>, with the same verdicts in the same order: a staff in
-/// hand, the slot it has selected, a circle bound there that compiles, the caster's pace, then the price. A held form
+/// server's replay. The verdicts come in this order: a staff in hand, the slot it has selected, a circle bound there that compiles, the caster's pace, then the price. A held form
 /// is paced by the channel tick and bills one tick of its cost a second; any other form keeps the cast cooldown and
 /// bills its whole cost. The price is mana, or health for a spell that holds blood
 /// (<see cref="SpellReading.PaysWithHealth"/>), which is refused when it would kill. It is taken last, so every
-/// refusal leaves the pools and the pace as they were. Nothing is rolled: a circle never fizzles.
+/// refusal leaves the pools and the pace as they were.
 /// </summary>
 internal static class CircleCastRules
 {
-    /// <summary>Whether <paramref name="slot"/> of the staff in hand holds a spell circle (and so is cast as one).</summary>
-    public static bool HoldsCircle(Inventory inventory, int slot) =>
-        HeldStaff.TryGet(inventory, out _, out var stack) && stack.Get<StaffCirclesComponent>().CircleAt(slot) != null;
-
     /// <summary>The reading of the circle in the selected slot of the staff in hand; null without one.</summary>
     public static SpellReading? Ready(Inventory inventory) =>
         Prepare(inventory, HeldStaff.SelectedSlot(inventory), out _, out var reading) == CastVerdict.Cast ? reading : null;
@@ -34,8 +29,8 @@ internal static class CircleCastRules
         if (slot < 0 || slot >= staff.Slots || slot != stack.Get<StaffComponent>().Selected) return CastVerdict.WrongSlot;
         if (stack.Get<StaffCirclesComponent>().CircleAt(slot) is not { } circle) return CastVerdict.Unbound;
         if (!CircleCompiler.TryCompile(circle, out reading, out _) || !float.IsFinite(reading.Cost))
-            return CastVerdict.InvalidRecipe;
-        reading = staff.Arcana?.Favor(reading) ?? reading;
+            return CastVerdict.InvalidCircle;
+        reading = staff.Arcana.Favor(reading);
         return CastVerdict.Cast;
     }
 

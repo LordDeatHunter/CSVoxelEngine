@@ -46,7 +46,7 @@ internal sealed class CircleScreenRenderer : IDisposable
     private List<CircleNoteLine> _notes = [];
     private (int View, int Study, int Counts, int Tool, bool Creative) _notesFor = (-1, -1, 0, -1, false);
     private bool _bindable;
-    private (int Slot, int Study, StaffComponent Spells, StaffCirclesComponent Circles, string Text) _slotLabel = (-1, -1, default, default, "");
+    private (int Slot, int Study, StaffCirclesComponent Circles, string Text) _slotLabel = (-1, -1, default, "");
     private (object? Key, int Extra, string Text) _tip;
 
     private Vector2 Canvas => _ui.ScreenSize;
@@ -301,24 +301,15 @@ internal sealed class CircleScreenRenderer : IDisposable
 
     private void DrawSlots(CircleScreenView view, StaffItem staff, ItemStack stack, ArcanaStudy study)
     {
-        var spells = stack.Get<StaffComponent>();
         var circles = stack.Get<StaffCirclesComponent>();
         var plaque = _slots[CircleScreenLayout.SlotPlaque(staff.Slots)];
         for (var slot = 0; slot < staff.Slots; slot++)
         {
             var rect = CircleScreenLayout.Slot(Canvas, slot, staff.Slots);
-            var holdsCircles = staff.Arcana?.HasSlot(slot) == true;
-            _ui.DrawTexture(rect.Center, rect.Size, plaque, holdsCircles || spells.IsBound(slot) ? Rgba.White : Rgba.Gray(0.55f));
+            _ui.DrawTexture(rect.Center, rect.Size, plaque, Rgba.White);
             var well = new Vector2(rect.Center.X, rect.Top + 24f * Scale);
             if (circles.CircleAt(slot) is { Heart: { } heart })
-            {
                 _kit.DrawOrb(heart, well, Rgba.White, 0f);
-            }
-            else if (spells.IsBound(slot))
-            {
-                using var _ = _ui.UseFont(UiFont.Body);
-                _ui.DrawTextMiddle("rune", well, _kit.Px(SmallPx), BrassLight);
-            }
             using (_ui.UseFont(UiFont.Display))
                 _ui.DrawTextMiddle(_kit.Number(slot + 1), new Vector2(rect.Center.X, rect.Bottom - 9f * Scale), _kit.Px(BodyPx),
                     slot == view.Slot ? TealLight : BrassLight);
@@ -328,14 +319,9 @@ internal sealed class CircleScreenRenderer : IDisposable
                 _ui.DrawBorder(rect.Center, rect.Size + new Vector2(2f * Scale), Scale, BrassLight);
         }
 
-        if (_slotLabel.Slot != view.Slot || _slotLabel.Study != study.Version || !_slotLabel.Spells.Equals(spells)
-            || !_slotLabel.Circles.Equals(circles))
+        if (_slotLabel.Slot != view.Slot || _slotLabel.Study != study.Version || !_slotLabel.Circles.Equals(circles))
         {
-            var holds = StaffSlotText.Of(stack, view.Slot, study);
-            var text = circles.CircleAt(view.Slot) == null && spells.IsBound(view.Slot) ? holds + " (a rune spell)"
-                : staff.Arcana?.HasSlot(view.Slot) != true && !spells.IsBound(view.Slot) ? "keeps rune spells only"
-                : holds;
-            _slotLabel = (view.Slot, study.Version, spells, circles, $"Slot {view.Slot + 1}: {text}");
+            _slotLabel = (view.Slot, study.Version, circles, $"Slot {view.Slot + 1}: {StaffSlotText.Of(stack, view.Slot, study)}");
         }
         var label = CircleScreenLayout.SlotLabel(Canvas);
         using (_ui.UseFont(UiFont.Body))
