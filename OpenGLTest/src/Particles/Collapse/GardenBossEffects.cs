@@ -30,6 +30,8 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
     private readonly ushort _stoneId = ContentRegistry.RequireBlock("stone").Id;
     private float _dustDebt;
     private float _rumbleDebt;
+    // Where each stag stood last frame and how far it has come since its last hoof
+    private readonly Dictionary<AntleredOne, (Vector3 At, float Walked)> _strides = [];
 
     /// <summary>One frame of the show, seen from <paramref name="eye"/>.</summary>
     internal void Update(Vector3 eye, float deltaTime)
@@ -37,7 +39,11 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
         var bosses = world.GardenBosses;
         _waves.End(bosses);
         _deaths.Forget(bosses);
-        if (bosses.Count == 0) return;
+        if (bosses.Count == 0)
+        {
+            _strides.Clear();
+            return;
+        }
         _dustDebt += deltaTime;
         var dust = _dustDebt >= JuiceConfig.GardenDustSeconds;
         if (dust) _dustDebt = 0f;
@@ -47,6 +53,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
             while (boss.TryTakeStruck(out var mark)) Burst(mark, eye);
             _deaths.Update(boss, eye, deltaTime);
             while (boss.TryTakeCue(out var cue)) Play(cue, boss, eye);
+            if (boss is AntleredOne stag) Tread(stag);
             if (boss is OldBloom bloom)
             {
                 while (bloom.Leaves.TryTakeStruck(out var leaf)) Rustle(bloom, leaf);
@@ -70,6 +77,21 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
         var at = bloom.Feet + BloomLeaves.SideOf(leaf) * JuiceConfig.GardenLeafOut + new Vector3(0f, JuiceConfig.GardenLeafUp, 0f);
         debris.Spark(at, JuiceConfig.GardenLeafColor, 0.5f, 6, 2.6f, 0.12f);
         world.Sounds.PlayAt(SfxLibrary.BloomShrugGroup, at);
+    }
+
+    // A hoof every so far it has come: its fight places it, so it walks no stride of its own (Mob.FootfallSfx), and a client's
+    // mirror is told by the same
+    private void Tread(AntleredOne stag)
+    {
+        var (at, walked) = _strides.GetValueOrDefault(stag, (stag.Feet, 0f));
+        var leaping = stag.Move == AntlerMove.Leap && stag.Animation.IsActionPlaying;
+        if (!stag.IsDying && !leaping) walked += Vector3.Distance(at, stag.Feet);
+        if (walked >= (stag.Charging ? JuiceConfig.StagGallopStride : JuiceConfig.StagWalkStride))
+        {
+            walked = 0f;
+            world.Sounds.PlayAt(SfxLibrary.AntleredStepGroup, stag.Feet, volume: stag.Charging ? 1f : 0.7f);
+        }
+        _strides[stag] = (stag.Feet, walked);
     }
 
     // The hall keeps shaking while its ceiling comes down
@@ -106,7 +128,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 return;
             case GardenMarkKind.ThornSeed:
                 debris.Splash(at + new Vector3(0f, 0.2f, 0f), JuiceConfig.GardenLeafColor, 0.8f, 8, 4f, 0.13f);
-                world.Sounds.PlayAt(SfxLibrary.PlantGroup, at);
+                world.Sounds.PlayAt(SfxLibrary.BloomSeedGroup, at);
                 return;
             case GardenMarkKind.Slam:
                 _floor.Throw(at, 34, 5.5f);
@@ -122,7 +144,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 debris.Puff(at + new Vector3(0f, 0.6f, 0f), at, _stoneId, JuiceConfig.BoulderBurstChips,
                     JuiceConfig.BoulderBurstSpeed, JuiceConfig.BoulderBurstChipSize, Random.Shared, chunks.ColumnSource);
                 Shake(JuiceConfig.GardenBoulderShake, at, eye);
-                world.Sounds.PlayAt(SfxLibrary.StoneGroup, at);
+                world.Sounds.PlayAt(SfxLibrary.BoulderBurstGroup, at);
                 return;
             case GardenMarkKind.AntlerSweep:
                 _floor.Throw(at, 8, 3f);
@@ -132,7 +154,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
             case GardenMarkKind.HindKick:
                 _floor.Throw(at, 12, 4f);
                 Shake(JuiceConfig.GardenSwingShake, at, eye);
-                world.Sounds.PlayAt(SfxLibrary.StoneGroup, at);
+                world.Sounds.PlayAt(SfxLibrary.AntleredKickGroup, at);
                 return;
         }
     }
@@ -169,12 +191,12 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 var rump = boss.Position - boss.Heading * boss.BodyHalfExtent * 1.3f;
                 debris.Spark(rump, JuiceConfig.GardenHeartColor, 0.4f, 10, 6f, 0.14f);
                 debris.Spark(rump, JuiceConfig.GardenLeafColor, 0.6f, 8, 5f, 0.13f);
-                world.Sounds.PlayAt(SfxLibrary.WoodGroup, rump);
+                world.Sounds.PlayAt(SfxLibrary.AntleredWeakGroup, rump);
                 return;
             case GardenBossCue.Hoof:
                 _floor.Throw(boss.Feet + boss.Heading * boss.BodyHalfExtent, 6, 2.6f);
                 Shake(JuiceConfig.GardenRootShake, boss.Feet, eye);
-                world.Sounds.PlayAt(SfxLibrary.StoneGroup, boss.Feet);
+                world.Sounds.PlayAt(SfxLibrary.AntleredHoofGroup, boss.Feet);
                 return;
             case GardenBossCue.Ram:
                 var brow = boss.Position + boss.Heading * GardenBossConfig.AntleredClearance;
@@ -189,7 +211,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 return;
             case GardenBossCue.Wilt:
                 debris.Splat(boss.Feet + new Vector3(0f, 1f, 0f), JuiceConfig.GardenLeafColor, boss.BodyHalfExtent, 14, 3f, 0.16f);
-                world.Sounds.PlayAt(SfxLibrary.PlantGroup, boss.Feet);
+                world.Sounds.PlayAt(SfxLibrary.GardenRustleGroup, boss.Feet);
                 return;
             case GardenBossCue.Fall:
                 _floor.Throw(boss.Feet, 24, 4f);

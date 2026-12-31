@@ -3445,6 +3445,57 @@ def _(i, k):
     return patch("", out + [strain("stem", 0, 760, 40, 80, -7, 0.9), heft(580, 420, -1)], seed=6416, master=[hp(48), rev(0.3, 0.12, 700)])
 
 
+# --- the Antlered One: tons of stag on flagstones, breath like a bellows, boughs for antlers
+@group("antlered_snort", 2, -19)
+def _(i, k):
+    # Head down, and the air goes out through a nose as wide as a bucket; the antlers creak as it sets its neck
+    return patch("", [breath("blow", 0, 520, 760 + 60 * k, 300, 2, 0.6, (42, 11), 0.14), breath("in", 480, 480, 260, 840, -4, 0.8, (31, 8), 0.7), beast("chest", f"dire_boar_ambient_{(4, 2)[i]}", 0, -15, 0, 620, 2000, 0, 30), beast("again", f"dire_boar_ambient_{(1, 5)[i]}", 430, -17, -3, 620, 1700), strain("neck", 120, 760, 24, 74, -7, 1.1),
+                      boughs(260, 3 + i, -5, -8, 560), L("body", noise("brown"), env([(0, 0), (80, 1), (620, 0)]), -3, [hp(50), lp(220, slope=24)])], seed=6500 + i, master=[hp(48), shaper(3), rev(0.34, 0.13, 800)])
+
+
+@group("antlered_hoof", 3, -17)
+def _(i, k):
+    # A hoof like an anvil set down on purpose: horn on a flag that gives, grit scraped back
+    return patch("", [recorded("flag", f"hit_rock_{1 + i % 2}", 0, -10 + k, 0, 240, [shaper(6)], (24, 0)[i % 2], 1), recorded("horn", f"hit_wood_{1 + i}", 0, -12, -2, 260, [hp(70), lp(2300), shaper(5)], 0, 1), thud(120 + 9 * k, 230, 2), smack(0, 1000, 60, -5), heft(0, 480, 0), earth(110, 1 + i, -7, 0, 520), rub("scrape", 110, 340, 170, -5, 0.8, 2600, (0.2, 1.4))],
+                 seed=6504 + i, master=[hp(44), shaper(4), rev(0.34, 0.12, 780)])
+
+
+@group("antlered_step", 3, -22)
+def _(i, k):
+    # The same hoof at a walk or a gallop: no scrape
+    return patch("", [recorded("flag", f"hit_rock_{1 + i % 2}", 0, -7 + k, 0, 200, [lp(5200)], (24, 0)[i % 2], 1), thud(125 + 10 * k, 170, 1), heft(0, 300, 0), recorded("grit", f"hit_gravel_{1 + i}", 8, -4, 0, 300, [hp(80)], 0, 2)], seed=6508 + i, master=[hp(46), rev(0.3, 0.1, 620)])
+
+
+@group("antlered_kick", 2, -16)
+def _(i, k):
+    # Both hind hooves out behind it: a rush, a crack where they pass and stone thrown across the hall
+    r = random.Random(6512 + i)
+    return patch("", [swing("legs", 0, 300, 200, 1100 + 80 * k, 0, 0.6), recorded("flag", f"break_stone_{1 + i}", 90, -9, 1, 620, [hp(60), shaper(5)], 0, 1), recorded("hooves", f"hit_rock_{1 + i}", 88, -9, 0, 220, [shaper(6)], (24, 0)[i], 1), recorded("second", f"hit_rock_{2 - i}", 124, -11, -2, 220, [shaper(5)], (0, 24)[i], 1), thud(116, 260, 2, "blow", 90), smack(90, 900, 90, -3), heft(90, 620, 1),
+                      tumble("thrown", 130, 900, 190, -4)] + loose("stone", r, STONES, 260, 620, 4, -5, -7), seed=6512 + i, master=[hp(42), shaper(4), rev(0.38, 0.13, 950)])
+
+
+@group("antlered_free", 1, -17)
+def _(i, k):
+    # Antlers wrenched out of the wall: they grind, one bough goes, and the stones that held them drop
+    r = random.Random(6516)
+    return patch("", [rub("grind", 0, 620, 80, 0, 0.6, 1800, (0.4, 2.4)), strain("boughs", 0, 640, 40, 120, -1, 0.95), beast("grunt", "dire_boar_hit_4", 120, -14, -2, 800, 2100, 200), heft(600, 700, 0), thud(130, 210, 0, "out", 600), tumble("rubble", 610, 1000, 220, -3)] + timber(590, 1.3, -1, 1.2) + loose("stone", r, STONES[:3], 640, 700, 5, -4, -10),
+                 seed=6516, master=[hp(42), shaper(3), rev(0.38, 0.13, 950)])
+
+
+@group("antlered_skid", 1, -18)
+def _(i, k):
+    # Four hooves braced on flagstones and tons still moving
+    return patch("", [rub("hoof", 0, 760, 190, 0, 0.8, 2700, (0.2, 1.6)), rub("hoof2", 90, 640, 110, -1, 0.6, 1900, (0.4, 2.2)), earth(0, 2, -9, 1, 640), earth(260, 4, -7, -1, 620), L("mass", noise("brown"), env([(0, 0), (60, 1), (780, 0)], "linear"), 1, [hp(44), lp(230, slope=24), flutter(19, 8)]), breath("blow", 420, 480, 700, 300, -5, 0.7, (36, 10), 0.15), tumble("grit", 60, 900, 150, -7)],
+                 seed=6520, master=[hp(44), shaper(3), rev(0.34, 0.12, 800)])
+
+
+@group("antlered_weak", 2, -16)
+def _(i, k):
+    # A blow on the one soft place, the heart behind its ribs: a wet crack that goes deep, and it cries out. Nothing like its hide
+    return patch("", timber(0, 1.1, -3, 0.9) + [recorded("heart", f"squish_{3 + 3 * i}", 0, -8, 2, 460, [hp(70), lp(3200), shaper(5)], 0, 1), thud(140 + 10 * k, 200, 1), smack(0, 1100, 80, -3), heft(0, 360, -1), beast("cry", f"dire_boar_hit_{1 + i}", 40, -12, -7, 700, 2400, 0, 30), breath("air", 40, 700, 1300, 420, -3, 0.5, (30, 8), 0.12), splinter("give", 10, 420, 90, -4, (350, 3800))],
+                 seed=6524 + i, master=[hp(50), shaper(4), rev(0.36, 0.13, 900)])
+
+
 # ---------------------------------------------------------------- the forest ent
 # Its first sounds were a throat made of noise and saws over a soft crackle, level for a second and a half: a drone, not
 # wood. A big tree giving way is the opposite of level: silence and strain, single snaps with an edge of a millisecond and a
