@@ -1,5 +1,6 @@
 {
   "name": "Dart Frog",
+  "description": "A jungle frog in warning colors. Touching it bare-handed or barefoot leaves venom on you.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The jungle's frog in warning colors: its skin puts venom on whoever walks into it barefoot or strikes it

@@ -1,5 +1,6 @@
 {
   "name": "Ladybug",
+  "description": "A tiny red beetle of woods and jungle by day. Harmless.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The tiny red beetle of the woods and the jungle, by day (Beetle, WildlifeConfig). A critter: one hit point, it

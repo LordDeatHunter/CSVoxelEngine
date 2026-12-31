@@ -1,5 +1,6 @@
 {
   "name": "Crystal Snail",
+  "description": "A snail of the crystal caves whose shell is a cluster of glowing shards. It hides in it when somebody comes near.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The snail of the crystal caves, its shell a glowing shard (ShellCritter, WildlifeConfig).

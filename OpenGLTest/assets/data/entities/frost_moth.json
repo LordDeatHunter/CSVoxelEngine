@@ -1,5 +1,6 @@
 {
   "name": "Frost Moth",
+  "description": "A pale, faintly glowing moth of the frozen caves, drawn to anything that shines.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The pale moth of the frozen caves, glowing faintly and drawn to anything that glows (Moth, LightLure,

@@ -1,5 +1,6 @@
 {
   "name": "Ember Fly",
+  "description": "Hell's answer to the firefly: red swarms that rise like sparks over the magma caverns.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The firefly's kin of hell's magma caverns: red swarms that rise high like sparks, the lantern glowing (Firefly,

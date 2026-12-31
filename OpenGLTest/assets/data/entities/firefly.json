@@ -1,5 +1,6 @@
 {
   "name": "Firefly",
+  "description": "Drifts in slow glowing swarms over woods and meadows by night, and at any hour in the underground jungle.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // A small beetle whose lantern glows, drifting in slow swarms over the woods and meadows by night (Firefly,

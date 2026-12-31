@@ -1,5 +1,6 @@
 {
   "name": "Grasshopper",
+  "description": "Gets about only in leaps, over steppe, savanna and forest by day.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The grasshopper of the steppe, savanna and forest days: it moves only in leaps (its walk clip is one leap), away from

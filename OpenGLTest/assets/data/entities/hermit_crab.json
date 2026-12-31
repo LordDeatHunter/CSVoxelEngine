@@ -1,5 +1,6 @@
 {
   "name": "Hermit Crab",
+  "description": "A little beach crab living in a whelk's shell. It pulls in when somebody comes near.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The little crab of the beaches that lives in a whelk's shell (ShellCritter, WildlifeConfig).
