@@ -381,10 +381,10 @@ internal static class ChunkMesher
         }
 
         light.Sample(b, out sun, out block, out tint);
-        quad[1] = new Vertex(basePos + b, shade, shade, shade, alpha, uvb, tile, sun, block, normal, tint: tint);
+        quad[1] = quad[0].WithLight(shade, sun, block, tint) with { Position = basePos + b, Uv = uvb };
         light.Sample(c, out sun, out block, out tint);
-        quad[2] = new Vertex(basePos + c, shade, shade, shade, alpha, uvc, tile, sun, block, normal, tint: tint);
+        quad[2] = quad[0].WithLight(shade, sun, block, tint) with { Position = basePos + c, Uv = uvc };
         light.Sample(d, out sun, out block, out tint);
-        quad[3] = new Vertex(basePos + d, shade, shade, shade, alpha, uvd, tile, sun, block, normal, tint: tint);
+        quad[3] = quad[0].WithLight(shade, sun, block, tint) with { Position = basePos + d, Uv = uvd };
     }
 }

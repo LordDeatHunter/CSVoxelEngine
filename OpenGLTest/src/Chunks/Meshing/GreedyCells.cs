@@ -13,6 +13,20 @@ namespace VoxelEngine.Chunks.Meshing;
 /// </summary>
 internal sealed class GreedyCells
 {
+    // Per face, where the eight cells around the one in front of it lie: the side that corners j and j + 1 share at j, the
+    // diagonal of corner j at 4 + j
+    private static readonly int[][] AroundFace = Array.ConvertAll(AODeltas, deltas =>
+    {
+        var around = new int[8];
+        for (var j = 0; j < 4; j++)
+        {
+            var next = deltas.AsSpan((j + 1) % 4 * 3, 2);
+            around[j] = next.Contains(deltas[j * 3]) ? deltas[j * 3] : deltas[j * 3 + 1];
+            around[4 + j] = deltas[j * 3 + 2];
+        }
+        return around;
+    });
+
     private readonly CellTraits[] _traits = new CellTraits[PaddedCount];
 
     // Sun level in bits 0-3 and lamp level in bits 6-9, so four of them add up to the light part of a SmoothCornerLight code
@@ -114,32 +128,44 @@ internal sealed class GreedyCells
     /// </summary>
     internal void Corners(int f, int pIdx, ushort[] padded, out int ao, out ulong light, out ulong tint)
     {
-        var deltas = AODeltas[f];
-        var traits = _traits;
-        var levels = _light;
-        var front = levels[pIdx + FaceNeighborDelta[f]];
-        ao = 0;
-        light = 0;
-        for (var j = 0; j < 4; j++)
-        {
-            var (i1, i2, iC) = (pIdx + deltas[j * 3], pIdx + deltas[j * 3 + 1], pIdx + deltas[j * 3 + 2]);
-            var (side1, side2, corner) = (traits[i1], traits[i2], traits[iC]);
-            ao |= CornerAo[(int)(side1 & CellTraits.Ao) | (int)(side2 & CellTraits.Ao) << 1 | (int)(corner & CellTraits.Ao) << 2] << (2 * j);
-
-            var sum = front + ((side1 & CellTraits.PassesLight) != 0 ? levels[i1] : front)
-                            + ((side2 & CellTraits.PassesLight) != 0 ? levels[i2] : front)
-                            + (((side1 | side2) & corner & CellTraits.PassesLight) != 0 ? levels[iC] : front);
-            light |= (ulong)sum << (12 * j);
-        }
+        var front = _light[pIdx + FaceNeighborDelta[f]];
+        var around = AroundFace[f];
+        // The four cells beside the front one; corner j lies between the last side and this one
+        var side0 = Look(pIdx + around[0], front, out var level0);
+        var side1 = Look(pIdx + around[1], front, out var level1);
+        var side2 = Look(pIdx + around[2], front, out var level2);
+        var side3 = Look(pIdx + around[3], front, out var level3);
+        light = Corner(side3, side0, level3 + level0, pIdx + around[4], front, out ao);
+        light |= Corner(side0, side1, level0 + level1, pIdx + around[5], front, out var ao1) << 12;
+        light |= Corner(side1, side2, level1 + level2, pIdx + around[6], front, out var ao2) << 24;
+        light |= Corner(side2, side3, level2 + level3, pIdx + around[7], front, out var ao3) << 36;
+        ao |= ao1 << 2 | ao2 << 4 | ao3 << 6;
 
         tint = 0;
         if (!_colored) return;
+        var deltas = AODeltas[f];
         for (var j = 0; j < 4; j++)
         {
             var code = ChunkLighting.SmoothCornerLight(f, j, _sunLight, _blockLight, pIdx,
                 padded[pIdx + deltas[j * 3]], padded[pIdx + deltas[j * 3 + 1]], padded[pIdx + deltas[j * 3 + 2]]);
             tint |= (ulong)(code >> 12) << (10 * j);
         }
+    }
+
+    // The traits of a cell beside the front one, and its light, or the front one's where it has none of its own
+    private CellTraits Look(int at, int front, out int level)
+    {
+        var traits = _traits[at];
+        level = (traits & CellTraits.PassesLight) != 0 ? _light[at] : front;
+        return traits;
+    }
+
+    // One corner's light sum and AO, from its two sides, the sum of their light and the cell across from the front one
+    private ulong Corner(CellTraits a, CellTraits b, int sides, int across, int front, out int ao)
+    {
+        var corner = _traits[across];
+        ao = CornerAo[(int)(a & CellTraits.Ao) | (int)(b & CellTraits.Ao) << 1 | (int)(corner & CellTraits.Ao) << 2];
+        return (ulong)(front + sides + (((a | b) & corner & CellTraits.PassesLight) != 0 ? _light[across] : front));
     }
 
     private ushort Showing(int row, int beside) => (ushort)((_greedy[row] & ~_occluding[beside]) >> 1);

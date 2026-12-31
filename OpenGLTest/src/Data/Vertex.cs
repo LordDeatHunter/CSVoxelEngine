@@ -218,6 +218,7 @@ public struct Vertex
     private const int SubmergedBit = 1 << 3;
     private const int BiomeTintBit = 1 << 4;
     private const int SwayBit = 1 << 5;
+    private const int TintLowBits = 3 << 6;
     private const ushort TintMask = 0x3FF;
 
     /// <summary><see cref="Normal"/> bit 3: the face looks into a fluid.</summary>
@@ -235,6 +236,19 @@ public struct Vertex
         var v = this;
         v.PackedColor = (uint)(r | (g << 8) | (b << 16)) | (PackedColor & 0xFF000000u);
         v.Normal |= BiomeTintBit;
+        return v;
+    }
+
+    /// <summary>This vertex with another gray shade and light, as the constructor would pack them: the corners of one face
+    /// differ in nothing else but their place.</summary>
+    internal Vertex WithLight(byte shade, float sun, float block, ushort tint)
+    {
+        var v = this;
+        v.PackedColor = (uint)(shade | (shade << 8) | (shade << 16)) | (PackedColor & 0xFF000000u);
+        v.Sun = EncodeLight(sun);
+        v.Block = EncodeLight(block);
+        v.Normal = (byte)(Normal & ~TintLowBits | (tint & 3) << 6);
+        v.LightTint = (byte)((tint & TintMask) >> 2);
         return v;
     }
 

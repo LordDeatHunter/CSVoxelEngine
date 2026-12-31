@@ -41,10 +41,10 @@ internal ref struct CubeFaceQuad
         var alpha = LeafStyle.FaceAlpha(type);
         var sway = type.Sway ? 1f : 0f;
         var normal = CubeFaces[face].normal;
+        var any = new Vertex(default, 0, 0, 0, alpha, default, plainTile, 0f, 0f, normal, sway, submerged, waterSurface);
         for (var j = 0; j < 4; j++)
         {
-            var corner = new Vertex(default, shade[j], shade[j], shade[j], alpha, default, plainTile, sun[j], block[j], normal,
-                sway, submerged, waterSurface, lightTint[j]);
+            var corner = any.WithLight(shade[j], sun[j], block[j], lightTint[j]);
             _plain[j] = corner;
             if (!_hasTinted) continue;
             corner.Layer = tintedTile;

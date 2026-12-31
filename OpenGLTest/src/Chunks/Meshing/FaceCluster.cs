@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Data;
+using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Chunks.Meshing;
@@ -55,33 +56,30 @@ internal static class FaceCluster
             open[j] = shade[j] / (float)ChunkFaceTables.ShadeLut[(f << 2) | 3];
         var submerged = waterSurface != 0;
 
+        Span<ClusterPiece.Edge> edgesOfPiece = stackalloc ClusterPiece.Edge[ClusterGrowth.SidesMax];
         foreach (var piece in pieces[..count])
-        for (var facet = 0; facet < piece.FacetCount; facet++)
         {
-            var normal = frame.Direction(piece.Facet(facet, corners, uvs));
-            var brightness = Brightness(normal);
-            var strip = StripOf(normal);
-            for (var j = 0; j < 4; j++)
+            var edges = piece.Edges(edgesOfPiece);
+            for (var facet = 0; facet < piece.FacetCount; facet++)
             {
-                var over = new Vector2(corners[j].X + 0.5f, corners[j].Y + 0.5f);
-                var tip = MathUtils.Clamp01(corners[j].Z / (piece.Length * piece.Axis.Z));
-                var openHere = Bilinear(open, over);
-                var lit = (byte)(255f * brightness * MathUtils.Lerp(openHere * SurfaceShadingConfig.ClusterRootShade,
-                    piece.HasFlatTop ? openHere : 1f, tip));
-                var vertex = new Vertex(cell + frame.Position(corners[j]), lit, lit, lit, 255,
-                    TileUv(piece, facet, strip, uvs[j]), type.ClusterTile, Bilinear(sun, over), Bilinear(block, over),
-                    normal, submerged: submerged, waterSurface: waterSurface, tint: lightTint[NearestCorner(over)]);
-                if (!submerged) vertex.SetModelNormal(normal);
-                vertices.Add(vertex);
+                var normal = frame.Direction(piece.Facet(facet, edges, corners, uvs));
+                var brightness = Brightness(normal);
+                var strip = StripOf(normal);
+                var any = new Vertex(default, 0, 0, 0, 255, default, type.ClusterTile, 0f, 0f, normal, submerged: submerged,
+                    waterSurface: waterSurface);
+                if (!submerged) any.SetModelNormal(normal);
+                var quad = QuadIndices.AddQuad(vertices, indices, ref indexOffset);
+                for (var j = 0; j < quad.Length; j++)
+                {
+                    var over = new Vector2(corners[j].X + 0.5f, corners[j].Y + 0.5f);
+                    var tip = MathUtils.Clamp01(corners[j].Z / (piece.Length * piece.Axis.Z));
+                    var openHere = Bilinear(open, over);
+                    var lit = (byte)(255f * brightness * MathUtils.Lerp(openHere * SurfaceShadingConfig.ClusterRootShade,
+                        piece.HasFlatTop ? openHere : 1f, tip));
+                    quad[j] = any.WithLight(lit, Bilinear(sun, over), Bilinear(block, over), lightTint[NearestCorner(over)])
+                        with { Position = cell + frame.Position(corners[j]), Uv = TileUv(piece, facet, strip, uvs[j]) };
+                }
             }
-
-            indices.Add(indexOffset + 0);
-            indices.Add(indexOffset + 1);
-            indices.Add(indexOffset + 2);
-            indices.Add(indexOffset + 0);
-            indices.Add(indexOffset + 2);
-            indices.Add(indexOffset + 3);
-            indexOffset += 4;
         }
     }
 
@@ -98,9 +96,10 @@ internal static class FaceCluster
         var piece = pieces[random.Next(count)];
         Span<Vector3> corners = stackalloc Vector3[4];
         Span<Vector2> uvs = stackalloc Vector2[4];
+        var edges = piece.Edges(stackalloc ClusterPiece.Edge[ClusterGrowth.SidesMax]);
         // The last facets of a spike reach its tip
         var tip = random.NextSingle() < tipShare;
-        piece.Facet(tip ? piece.FacetCount - 1 : random.Next(piece.FacetCount), corners, uvs);
+        piece.Facet(tip ? piece.FacetCount - 1 : random.Next(piece.FacetCount), edges, corners, uvs);
         var along = tip ? 1f : MathUtils.Lerp(SurfaceShadingConfig.CrystalShoulderShare * 0.6f, 1f, random.NextSingle());
         return frame.Position(Vector3.Lerp(corners[0], corners[3], along));
     }
@@ -116,6 +115,7 @@ internal static class FaceCluster
         Span<ClusterPiece> pieces = stackalloc ClusterPiece[ClusterGrowth.PiecesMax];
         Span<Vector3> corners = stackalloc Vector3[4];
         Span<Vector2> uvs = stackalloc Vector2[4];
+        Span<ClusterPiece.Edge> edgesOfPiece = stackalloc ClusterPiece.Edge[ClusterGrowth.SidesMax];
         var scale = type.Cluster == ClusterShape.Spikes ? SurfaceShadingConfig.CrystalItemScale : 1f;
         for (var f = 0; f < 6; f++)
         {
@@ -124,9 +124,10 @@ internal static class FaceCluster
             foreach (var piece in pieces[..count])
             {
                 var small = piece with { Length = piece.Length * scale };
+                var edges = small.Edges(edgesOfPiece);
                 for (var facet = 0; facet < small.FacetCount; facet++)
                 {
-                    var normal = frame.Direction(small.Facet(facet, corners, uvs));
+                    var normal = frame.Direction(small.Facet(facet, edges, corners, uvs));
                     var strip = StripOf(normal);
                     var positions = new Vector3[4];
                     var tileUvs = new Vector2[4];

@@ -242,7 +242,15 @@ internal sealed class ShadowCasterMesh
     private int[] _nextQuad = [];
 
     // Where a rectangle comes in a merge pass: by face and plane, by its extent across the merge axis, then by its start along it
-    private readonly record struct MergeOrder(ulong Plane, ulong Across, uint Start, int Rectangle);
+    private readonly record struct MergeOrder(ulong Plane, ulong Across, uint Start, int Rectangle) : IComparable<MergeOrder>
+    {
+        public int CompareTo(MergeOrder other)
+        {
+            if (Plane != other.Plane) return Plane < other.Plane ? -1 : 1;
+            if (Across != other.Across) return Across < other.Across ? -1 : 1;
+            return Start.CompareTo(other.Start);
+        }
+    }
 
     private readonly List<MergeOrder> _order = new();
 
@@ -287,7 +295,7 @@ internal sealed class ShadowCasterMesh
             order.Add(new MergeOrder((ulong)r.Face << 32 | Ordered(r.Plane),
                 alongB ? (ulong)Ordered(r.AMin) << 32 | Ordered(r.AMax) : (ulong)Ordered(r.BMin) << 32 | Ordered(r.BMax),
                 Ordered(alongB ? r.BMin : r.AMin), order.Count));
-        CollectionsMarshal.AsSpan(order).Sort(Compare);
+        CollectionsMarshal.AsSpan(order).Sort();
 
         var from = CollectionsMarshal.AsSpan(_rectangles);
         var merged = _merged;
@@ -314,13 +322,6 @@ internal sealed class ShadowCasterMesh
             merged.Add(current);
         }
         (_rectangles, _merged) = (merged, _rectangles);
-    }
-
-    private static int Compare(MergeOrder x, MergeOrder y)
-    {
-        if (x.Plane != y.Plane) return x.Plane < y.Plane ? -1 : 1;
-        if (x.Across != y.Across) return x.Across < y.Across ? -1 : 1;
-        return x.Start.CompareTo(y.Start);
     }
 
     // A code that compares like the coordinate does (both zeros alike)
