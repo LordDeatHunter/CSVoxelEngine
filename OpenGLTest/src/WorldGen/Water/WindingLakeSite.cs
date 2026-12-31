@@ -12,13 +12,13 @@ internal readonly record struct WindingLakeSite(
     float Depth,
     float IsletThreshold,
     float Reach,
-    WindingLakeReach Main,
-    WindingLakeReach Arm0,
-    WindingLakeReach Arm1)
+    LakeReach Main,
+    LakeReach Arm0,
+    LakeReach Arm1)
 {
     /// <summary>Reach <paramref name="k"/> (0 = <see cref="Main"/>, 1 and 2 the arms); absent ones have
-    /// <see cref="WindingLakeReach.Exists"/> false.</summary>
-    internal WindingLakeReach ReachAt(int k) => k switch
+    /// <see cref="LakeReach.Exists"/> false.</summary>
+    internal LakeReach ReachAt(int k) => k switch
     {
         0 => Main,
         1 => Arm0,
