@@ -101,7 +101,7 @@ The walls cannot be mined before then. Type `/locate jungle_shrine` to find one.
 
 ## Fossils
 
-Skulls and rib cages of old bone stick out of the floor and walls of the underground jungle. Small ones lie by some of its
+Skulls and rib cages of [old bone](/game/blocks/old_bone) stick out of the floor and walls of the underground jungle. Small ones lie by some of its
 tar pits, and now and then a skull looks out of the foot of a rock formation in the desert. The two darker blocks in each are the fossil: break them with a pickaxe
 (a Tyrannosaurus Rex's needs a better one) for one or two parts of a raptor, pterodactyl, triceratops or Tyrannosaurus Rex.
 
