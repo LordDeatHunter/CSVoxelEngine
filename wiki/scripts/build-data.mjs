@@ -709,10 +709,10 @@ const questNeed = (r) => {
     build: () => `Build ${r.block && structures[r.block] ? `[${esc(structures[r.block].name)}](/game/structures/${r.block})` : of(r.block)}`,
     place: () => `Place ${many}${of(r.block)}`,
     break: () => `Break ${many}${r.tag ? esc(target) : of(r.block)}`,
-    quench: () => `Quench ${of(r.item)} in water`,
+    quench: () => `Quench ${many}${of(r.item)} in water`,
     kill: () => `Defeat ${many}[${esc(target)}](/game/mobs/${r.entity})`,
     bind: () => 'Bind a spell', discover: () => 'Cast a new spell', learn: () => 'Learn an aspect',
-    selfcast: () => 'Cast a spell on yourself', quench: () => `Quench ${many}${of(r.item)}`,
+    selfcast: () => 'Cast a spell on yourself',
     tame: () => r.entity ? `Tame ${many}[${esc(target)}](/game/mobs/${r.entity})` : `Tame ${many || 'any '}animal`,
     ride: () => r.entity ? `Ride ${many}[${esc(target)}](/game/mobs/${r.entity})` : `Ride ${many || 'any '}mount`,
     waystone: () => r.count > 1 ? `Discover ${r.count} waystones` : 'Discover a waystone'
