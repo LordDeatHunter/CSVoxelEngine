@@ -60,7 +60,7 @@ Nothing.
 
 - [ ] **`P-14` · Magic system core** — P2, L. **Tracked in `MAGIC.md` (`MG-*`).**
   Mana, staffs, status effects, the Codex Arcana and the spell circle shipped (`docs/agents/arcana.md`).
-  Open: `MAGIC.md`'s later items, including removing what is left of the rune parts.
+  Open: `MAGIC.md`'s later items.
 - [ ] **`P-15` · Skill tree / character build** — P2, L.
   Spend XP (`P-9`) across branches; informs both combat and non-combat perks. Needs `U-12`.
 - [ ] **`P-18` · Enchanting / item magic** — P3, L.

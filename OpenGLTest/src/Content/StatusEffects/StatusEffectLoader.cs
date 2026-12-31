@@ -13,8 +13,7 @@ namespace VoxelEngine.Content.StatusEffects;
 /// Loads <c>data/effects/&lt;name&gt;.json</c> into <see cref="StatusEffectRegistry"/>. A missing folder is
 /// no effects; ids are positions in file-name order, at most <see cref="StatusEffect.MaxKinds"/> of them,
 /// and every effect error names its file. <see cref="ReadEffects"/> and <see cref="Compile"/> touch no
-/// static state, so tests call them directly instead of replacing the published registry. Runs before the
-/// spell parts, whose element <c>effect</c> field names an effect.
+/// static state, so tests call them directly instead of replacing the published registry.
 /// </summary>
 internal static class StatusEffectLoader
 {

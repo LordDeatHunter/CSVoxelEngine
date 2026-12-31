@@ -1,17 +1,11 @@
-using System.Numerics;
-
 namespace VoxelEngine.Config;
 
 /// <summary>
-/// Spell recipe rules beside <see cref="ManaConfig"/>: when a recipe's summed complexity starts to risk a
-/// fizzle, and how fast that risk grows. The part costs themselves come from the part JSON
-/// (<c>assets/data/spell/&lt;kind&gt;/&lt;name&gt;.json</c>). The values are first guesses.
+/// How casts are paced and aimed, and how spells are drawn, beside <see cref="ManaConfig"/>; what the circles' forms and
+/// traits do is in <c>CircleCastConfig</c> and its siblings. The values are first guesses.
 /// </summary>
 public static class SpellConfig
 {
-    /// <summary>The most stages a spell design may hold, whatever the staff: the cast stage plus its nested payloads.</summary>
-    public const int MaxStages = 3;
-
     /// <summary>
     /// How often a channeled spell is delivered while the cast is held, in seconds. Matches the pace a held
     /// right button repeats its use at, so a held channel never skips a tick.
@@ -24,62 +18,20 @@ public static class SpellConfig
     /// </summary>
     public const float ChannelPaceShare = 0.9f;
 
-    /// <summary>The share of a cast's direct damage one delivery of a channeled spell deals.</summary>
-    public const float ChannelDamageShare = 0.35f;
-
     /// <summary>
     /// How long after its last delivery a channel still counts as held, in seconds: a delivery within it
-    /// continues the channel (no new fizzle roll, cast sound or gesture) rather than starting one.
+    /// continues the channel (no new cast sound or gesture) rather than starting one.
     /// </summary>
     public const float ChannelLapseSeconds = 0.5f;
 
     /// <summary>The least time between two spell impact sounds, in seconds: a volley or a held beam sounds once per gap.</summary>
     public const float ImpactSoundGapSeconds = 0.3f;
 
-    /// <summary>The most reagent sockets a staff may offer per stage.</summary>
-    public const int MaxReagentSockets = 4;
-
-    /// <summary>What each payload stage's cost is multiplied by once more per depth, so nesting is never free.</summary>
-    public const float StageCostFactor = 1.25f;
-
-    /// <summary>The complexity every payload stage adds on top of its parts'.</summary>
-    public const float StageComplexity = 1f;
-
-    /// <summary>The most mob hits one cast may land across all of its stages, bursts and chains: the per-cast simulation budget.</summary>
-    public const int MaxHitsPerCast = 24;
-
-    /// <summary>The share of a stage's direct damage a burst or a chain jump deals.</summary>
-    public const float SecondaryDamageShare = 0.6f;
-
-    /// <summary>How far, in blocks, a payload bolt or beam looks for a mob to aim at from where its stage landed.</summary>
-    public const float PayloadSeekBlocks = 10f;
-
-    /// <summary>How far, in blocks, a payload stage starts off the face its stage landed on.</summary>
-    public const float PayloadLiftBlocks = 0.4f;
-
-    /// <summary>The most cells out from its center an aura or a burst converts blocks (ignite, freeze, thaw).</summary>
-    public const int AreaImpactReachBlocks = 2;
-
     /// <summary>Sparks per block along a beam or a chain jump (cosmetic).</summary>
     public const float LineSparksPerBlock = 3f;
 
     /// <summary>Sparks on the rim of an aura or a burst, per block of radius (cosmetic).</summary>
     public const float RingSparksPerBlock = 10f;
-
-    /// <summary>The summed part complexity a recipe may reach before it can fizzle at all.</summary>
-    public const float FizzleFreeComplexity = 3f;
-
-    /// <summary>The fizzle chance added per unit of complexity past <see cref="FizzleFreeComplexity"/>.</summary>
-    public const float FizzleChancePerComplexity = 0.05f;
-
-    /// <summary>The highest fizzle chance any recipe reaches, however complex.</summary>
-    public const float FizzleMaxChance = 0.75f;
-
-    /// <summary>The share of the caster's max health a fizzle backfires for before it is scaled by the recipe's fizzle chance (a first guess).</summary>
-    public const float BackfireShare = 0.3f;
-
-    /// <summary>The phrase after the caster's name in the death line of a backfire.</summary>
-    public const string BackfireDeathMessage = "was killed by their own spell";
 
     /// <summary>The most spell slots a staff's JSON may declare (a first guess).</summary>
     public const int StaffMaxSlots = 8;
@@ -93,9 +45,6 @@ public static class SpellConfig
     /// <summary>How fast a spell bolt flies, in blocks per second (it flies straight, with no gravity).</summary>
     public const float ProjectileSpeed = 24f;
 
-    /// <summary>How far a spell bolt flies before it is spent, in blocks, before the recipe's range factor.</summary>
-    public const float ProjectileRangeBlocks = 24f;
-
     /// <summary>Half the edge of a spell bolt's collision box, in blocks.</summary>
     public const float ProjectileHalfExtent = 0.15f;
 
@@ -104,9 +53,6 @@ public static class SpellConfig
     /// one-cell fluid layer or a thin mob.
     /// </summary>
     public const float ProjectileMaxStepBlocks = 0.25f;
-
-    /// <summary>The most spell bolts one world keeps in flight; a new one past it replaces the oldest.</summary>
-    public const int MaxLiveProjectiles = 64;
 
     /// <summary>How far in front of the caster's eye a bolt starts, in blocks.</summary>
     public const float ProjectileLaunchOffsetBlocks = 0.6f;
@@ -119,7 +65,7 @@ public static class SpellConfig
     public const float AimLandingSlackBlocks = 0.5f;
 
     // --- A beam's laser (Magic/Beams: SpellBeams, SpellBeamRibbon, SpellBeamRenderer, spell-beam-fragment.glsl). A
-    // beam that is delivered once (a payload stage's) flashes: it holds BeamHoldSeconds and fades out by
+    // beam that is delivered once (an echo's) flashes: it holds BeamHoldSeconds and fades out by
     // BeamLifeSeconds. The ribbon is BeamHalfWidth to either side, its white core BeamCoreWidth of that, and its
     // outer layer is cut in BeamTexelsPerBlock steps along it. ---
     public const float BeamHoldSeconds = 0.12f;
@@ -155,17 +101,8 @@ public static class SpellConfig
     /// </summary>
     public const float NearSizeShare = 0.075f;
 
-    /// <summary>The direct damage a bolt deals a mob before the recipe's damage factor.</summary>
-    public const float BaseDamage = 4f;
-
     /// <summary>The cube radius, in cells, of the block conversions an impact makes around the cell it lands on.</summary>
     public const int ImpactReachBlocks = 1;
-
-    /// <summary>Seconds between two trail sparks of a flying bolt (cosmetic).</summary>
-    public const float BoltSparkSeconds = 0.03f;
-
-    /// <summary>Sparks a flying bolt leaves per trail puff (cosmetic).</summary>
-    public const int BoltSparkCount = 2;
 
     /// <summary>Launch speed of a bolt's trail sparks, in blocks per second (cosmetic).</summary>
     public const float BoltSparkSpeed = 0.6f;
@@ -179,17 +116,11 @@ public static class SpellConfig
     /// <summary>Launch speed of a bolt's impact sparks, in blocks per second (cosmetic).</summary>
     public const float ImpactSparkSpeed = 2.5f;
 
-    /// <summary>The sRGB spark color of an element whose status effect has no tint (or that applies none).</summary>
-    public static readonly Vector3 BoltDefaultColor = new(0.8f, 0.7f, 1.0f);
-
     /// <summary>Sparks that burst at the staff when a cast leaves it (cosmetic).</summary>
     public const int CastBurstSparkCount = 8;
 
     /// <summary>Launch speed of the cast burst's sparks, in blocks per second (cosmetic).</summary>
     public const float CastBurstSparkSpeed = 1.6f;
-
-    /// <summary>The sRGB color of the cast burst when the cast fizzles (cosmetic).</summary>
-    public static readonly Vector3 FizzleSparkColor = new(0.55f, 0.55f, 0.55f);
 
     /// <summary>The view's brief pinch on a cast, in degrees as <c>Camera.PunchFov</c> takes them (negative narrows;
     /// gentler than a light punch's -0.8, cosmetic).</summary>

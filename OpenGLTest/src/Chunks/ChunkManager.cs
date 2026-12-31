@@ -762,8 +762,14 @@ public class ChunkManager
     /// <inheritdoc cref="ChunkMeshScheduler.ReleaseRemesh"/>
     public void ReleaseRemesh(Vector3 pos) => _meshScheduler.ReleaseRemesh(pos);
 
-    /// <inheritdoc cref="ChunkMeshScheduler.IsRemeshHeld"/>
-    public bool IsRemeshHeld(Vector3 pos) => _meshScheduler.IsRemeshHeld(pos);
+    /// <inheritdoc cref="ChunkMeshScheduler.RemeshHeld"/>
+    public void RemeshHeld(Vector3 pos) => _meshScheduler.RemeshHeld(pos);
+
+    /// <inheritdoc cref="ChunkMeshScheduler.IsHeldMeshBuilt"/>
+    public bool IsHeldMeshBuilt(Vector3 pos) => _meshScheduler.IsHeldMeshBuilt(pos);
+
+    /// <inheritdoc cref="ChunkMeshScheduler.ShowHeldMesh"/>
+    public void ShowHeldMesh(Vector3 pos) => _meshScheduler.ShowHeldMesh(pos);
 
     /// <inheritdoc cref="ChunkMeshScheduler.ImmediateRemeshWithBorders"/>
     public void ImmediateRemeshWithBorders(Vector3 chunkPos, Vector3 cell) => _meshScheduler.ImmediateRemeshWithBorders(chunkPos, cell);

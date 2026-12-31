@@ -3,8 +3,8 @@ namespace VoxelEngine.Config;
 /// <summary>
 /// Mana tuning (<see cref="VoxelEngine.Player.PlayerMana"/>): a small pool that grows with the aspects
 /// the player has learned, and a slow refill. A typical spell should cost 20-40% of the pool, so the player has
-/// to choose what to cast (a spell's cost is its parts' summed costShare times <see cref="StartMax"/>, see
-/// <see cref="VoxelEngine.Content.Spells.SpellRecipe"/>).
+/// to choose what to cast (a spell's cost is its circle's,
+/// <see cref="VoxelEngine.Magic.Arcana.SpellReading.ManaCost"/>).
 /// </summary>
 public static class ManaConfig
 {

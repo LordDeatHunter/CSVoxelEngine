@@ -1,0 +1,11 @@
+{
+  "blend": "solid",
+  "life": [1.1, 1.65],
+  "drag": 3.3,
+  "rise": 1.25,
+  "wind": 0.25,
+  "alpha": 0.81,
+  "fadeIn": 0.2,
+  "fadeOut": 0.4,
+  "tints": ["#fff2dc", "#d6d6e3", "#ffffff"]
+}

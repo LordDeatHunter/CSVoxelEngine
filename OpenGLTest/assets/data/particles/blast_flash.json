@@ -1,0 +1,6 @@
+{
+  "blend": "additive",
+  "life": [0.28, 0.28],
+  "alpha": 0.88,
+  "fadeOut": 0.75
+}

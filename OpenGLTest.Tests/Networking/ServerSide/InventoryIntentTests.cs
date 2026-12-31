@@ -52,19 +52,11 @@ public sealed class InventoryIntentTests
         Assert.Equal(3, craft.Count);
         Assert.Equal(new ushort[] { 5, 6, 7 }, craft.Members);
 
-        var bind = RoundTrip(InventoryIntent.BindStaffSlot(2, ["element/fire", "shape/self"]));
-        Assert.Equal(NetInventoryAction.BindStaffSlot, bind.Action);
-        Assert.Equal(2, bind.Slot);
-        Assert.Equal(new[] { "element/fire", "shape/self" }, bind.Parts);
+        Assert.Equal(InventoryIntent.BindCircle(2, "fire:_,_,_,_"), RoundTrip(InventoryIntent.BindCircle(2, "fire:_,_,_,_")));
 
         var clear = RoundTrip(InventoryIntent.ClearStaffSlot(1));
         Assert.Equal(NetInventoryAction.ClearStaffSlot, clear.Action);
         Assert.Equal(1, clear.Slot);
-
-        // A bind with no list goes out empty
-        var empty = RoundTrip(new InventoryIntent(NetInventoryAction.BindStaffSlot, Slot: 0));
-        Assert.Equal(NetInventoryAction.BindStaffSlot, empty.Action);
-        Assert.Empty(empty.Parts!);
     }
 
     [Fact]

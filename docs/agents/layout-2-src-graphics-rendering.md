@@ -64,7 +64,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   placement, left and right click, throws, station clicks, mob strikes
       BlockEditor.cs           # World component: the removal edit paths (RemoveBlock, FellWood, tall blocks),
                                #   multiblock convert/revert, toppling-tree landing, the prediction report, LOD notify
-      FellRemesh.cs            # holds a fell's chunks on their mesh until the falling tree's worker mesh is in (a client's
+      FellRemesh.cs            # swaps a fell's chunks and its falling copy in one update once the workers built both (holds a client's
                                #   removed tree cells too, until their fell message claims them), with timeouts
       QuenchInteraction.cs     # a right-click on water wets the held flour into dough (recipes/quench)
       ArcanaWorksInteraction.cs # the arcana works' right-clicks: feed and stir an alembic; put an orb on an
@@ -227,9 +227,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PlaceMapItem.cs          # a map (tower or volcano, use.place): starts a read of the nearest unmarked place of its kind (MapReadings)
       WaystoneScrollItem.cs    # a waystone scroll: reading it discovers its waystone and leaves the paper
       SummonItem.cs            # the summon item (a dragonfly wing for the sandworm): wakes the boss use.entity names at the aimed cell or the user's own, desert only
-      StaffBinding.cs          # GL-free staff slot rules: bind a recipe valid against the staff's tags, clear,
-                               #   cycle (wrapping), select, resolve saved part keys
-      StaffItem.cs             # a spell staff: slots, tier and allowed part tags; its spells ride its ItemStack
+      StaffItem.cs             # a spell staff: its tier and circle limits; its circles ride its ItemStack
       WorldItemUse.cs          # World component: the one IItemUseWorld implementation, DispatchUse and the
                                #   dispatching player (bucket, pile, prime, heal, grow and plant wrappers)
     Juice/                     # game-feel rules: camera shake, kick, FOV and tilt terms, hit-stop,
@@ -297,7 +295,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   and chunk volume in Z order, water as sheets at their real surface, faces under it wet like a chunk's,
                                #   level-0 surface skirts on the chunk grid; null until every column is recorded
       LodWorkerPool.cs         # the LodGen threads: Start (refused while a straggler lives), the worker loop, the joining Stop
-    Magic/                     # the cast pipeline: the one SpellCaster seam and its GL-free rules (see the Cast intent)
+    Magic/                     # casting: what spells share and show; the spells themselves are in Arcana/ (see the Cast intent)
       Book/                    # the Codex Arcana, GL-free (see "The Codex Arcana" in arcana.md), namespace VoxelEngine.Magic.Book
         BookHold.cs            # the local player's per-frame hold: candidate, fill and undo, short click to the menu,
                                #   the scan intents a client sends, what the page shows
@@ -319,22 +317,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ScanTarget.cs          # what is scanned: kind, thing key, cell or id
         ScanTargetKind.cs      # Block, Mob, Moment, Item
         ScanTargetNames.cs     # a target's display name
-      CastRisk.cs              # the pure fizzle roll and backfire damage, with the gear resistance hook
       CastPacing.cs            # one caster's pace (the spell's interval: cast cooldown or channel tick; network slack
                                #   passed in) and whether the last delivery continued a held channel
       CastRefusalNotice.cs     # why a held cast cannot start (no mana, no health, a staff that cannot cast it, a spell
                                #   table under the aim), told on the HUD toast once a hold
-      CastRules.cs             # the pure cast judgement: held staff, selected bound slot, valid recipe, pacing,
-                               #   then mana spent (or, for a client's prediction, only checked)
       CastVerdict.cs           # why a cast was refused, or Cast
-      HeldStaff.cs             # the held staff's stack, its selected slot, and the select/cycle/bind/clear that write it
-                               #   (the spell table's prediction and the server's inventory rules share TryBind/TryClear)
-      KnownSpellParts.cs       # the one known-part rule (creative, or Inventory.KnowsPart) the spell builder, the client
-                               #   prediction and the server share
-      ReagentCost.cs           # GL-free: the reagent items a bind owes (only those new to the slot), CanPay and Pay
-      SpellBoltPreview.cs      # GL-free: cosmetic bolts, a casting client's own prediction or the ones a server
-                               #   announced (SpellProjectile's flight and stop test, sparks only; never strikes, applies
-                               #   or writes anything)
+      HeldStaff.cs             # the held staff's stack, its selected slot, and the select/cycle/clear that write it
       Arcana/                  # the arcana's GL-free rules (see arcana.md): circles, their compile, study, staffs, orbs
         ArcanaOrb.cs           # one placed orb: an aspect at tier 1 (normal) or 2 (greater)
         SpellCircle.cs         # a heart and four ring places; turned, mirrored, its text form and parse
@@ -348,7 +336,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ArcanaStudy.cs         # the player's study: scanned things, progress, learned (events), discovered spells and names
         ScanVerdict.cs, ScanOutcome.cs, RenameVerdict.cs # what a scan or a rename did
         StaffArcanaLimits.cs   # a staff's spells, ring places, groups and tier, and the check; its favorite aspect's bonus (Favor)
-        StaffCirclesComponent.cs # the circles bound on a staff stack, beside its StaffComponent
+        StaffCirclesComponent.cs # the circles bound on a staff stack, beside its StaffComponent (the selected slot)
         CircleBinding.cs       # the bind transaction: spend filled orbs, give empty ones back, all or nothing
         IOrbLedger.cs, InventoryOrbLedger.cs # what holds the orbs, and the inventory's ledger
         OrbItem.cs             # an orb item: empty or filled, normal or greater, its item name and capacity
@@ -418,30 +406,16 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Tip/                     # where magic leaves a staff: StaffTip (GL-free: the drawn tip and the rest-pose twin),
                                #   StaffTips (the local, a remote and a context's tip), SpellAim (the aim rule: crosshair
                                #   target, from the tip unless shut), TipGlows (the ready glow at every staff's tip)
-      SpellFx.cs, SpellFxKind.cs # one thing a spell shows as plain data: Bolt / Line / Ring / Impact / Cast / Beam / Wrap / Ping, its color, and
+      SpellFx.cs, SpellFxKind.cs # one thing a spell shows as plain data: Line / Ring / Impact / Cast / Beam / Wrap / Ping, its color, and
                                #   the player whose own client already predicted it
       WorldSpellFx.cs          # where a world's spell visuals go: played at once, or queued for a server's broadcast
-      SpellCast.cs             # what the effect hook receives: caster, staff, slot, design, stats, eye, aim and staff tip
-      SpellBlockImpact.cs      # what an element's impact flags do to a landed-on cell (prime, light, grow, and
-                               #   ignite/freeze/thaw through StatusEffectBlockWriter.ApplyAt), every write hooked
-      SpellCaster.cs           # World component: the one cast seam (playing gate, CastRules, the Effect hook and the
-                               #   cosmetic Feedback hook; never spends or fires on a client), behind World.CastFor/SpellEffect
-      SpellEffects.cs          # World component (authoritative only): the Effect hook; starts a SpellRun, flies the
-                               #   bolts its stages launch and hands their landings to SpellStages; the `cast` op's TestCast
-      SpellRun.cs              # one cast being carried out: caster, design, each stage's stats, the mob-hit budget
-      SpellStages.cs           # delivers one stage by its shape (bolt, beam, aura, self), lands it on mobs and cells
-                               #   (the impact sound) and runs its trigger: burst, chain, or the next stage as a payload
-      SpellTargeting.cs        # GL-free: the living mobs within a radius, nearest first (aura, burst, chain, payload aim)
-      SpellFeedback.cs         # World component (never on a headless server): the Feedback hook's cast/fizzle sound and
-                               #   spark burst for the local player's cast, a client's first-stage preview (bolt, beam
-                               #   line, aura ring), remote cast bursts
+      SpellTargeting.cs        # GL-free: the living mobs within a radius, nearest first
+      SpellFeedback.cs         # World component (never on a headless server): CircleCaster's Feedback hook, the cast
+                               #   sound and spark burst of the local player's cast; plays every SpellFx, owns what spells draw
       SpellFlight.cs           # what one bolt update ended in: Flying, HitMob, HitCell, Spent
-      SpellImpactRules.cs      # GL-free: a stage's direct and secondary damage, range and radius from its factors,
-                               #   the impacts that are block actions
       SpellProjectile.cs       # GL-free: one bolt in flight (straight, sub-stepped, BoxSweep and first non-air
                                #   cell, mob overlap, spent after its range); Resolve flies it to its end at once (a beam)
-      SpellSparks.cs           # GL-free: the shared spell sparks (the element's color, the trail, the impact, the cast
-                               #   burst, a beam or chain line, an aura or burst ring)
+      SpellSparks.cs           # GL-free: the shared spell sparks (the impact, the cast burst, a line, a ring)
     Mires/                     # ground a body sinks into (see "Quicksand and deep mud" in player-systems.md)
       MireProfile.cs           # one mire block's numbers
       MireContact.cs           # what a body is sunk in, read from the live cells; whether a point is under one
@@ -640,7 +614,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         WireCellState.cs       # the state a cell travels with: an untouched pebble pile as the explicit pile the server counts
     Particles/                 # every particle system (debris, bubbles, fire, leaves,
                                #   splashes, dust) and its renderer; the ParticleRing buffer
-      ExplosiveEffects.cs      # World component: a blast's boom, shake, smoke and sparks by its radius, or queued on a server; the sparks off lit fuses, the hiss of burning blocks
+      ExplosiveEffects.cs      # World component: a blast's boom, shake, flash, fireball, smoke and sparks by its radius, or queued on a server; the sparks off lit fuses, the hiss of burning blocks
       AmbientEffects.cs        # World component: the fire cells (campfires, lit kilns, goblin torches), cosmetic
                                #   world effects (steam puffs, lava vents, spring steam, torch flames, bubbles,
                                #   water splashes, blast shake)

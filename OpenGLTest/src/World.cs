@@ -99,8 +99,8 @@ namespace VoxelEngine;
 /// decay, saplings and the stations) and the per-job components it builds in its constructor:
 /// <see cref="LocalPlayer"/>, <see cref="Strikes"/>, <see cref="Ambient"/>, <see cref="Edits"/>,
 /// <see cref="LeftClick"/>, <see cref="Placer"/>, <see cref="Throws"/>,
-/// <see cref="Interactions"/>, <see cref="ItemUse"/>, <see cref="RightClick"/>, <see cref="Caster"/>,
-/// <see cref="Spells"/>, <see cref="Feedback"/>,
+/// <see cref="Interactions"/>, <see cref="ItemUse"/>, <see cref="RightClick"/>, <see cref="Circles"/>,
+/// <see cref="Feedback"/>,
 /// <see cref="ClientMirror"/>, <see cref="Persistence"/>, <see cref="Pickup"/>,
 /// <see cref="Director"/> and <see cref="Renderer"/>. It runs the frame (<see cref="Update"/>, which hands a multiplayer
 /// client to <see cref="UpdateClient"/> and a loading world to <see cref="UpdateLoading"/>) and
@@ -337,17 +337,11 @@ public class World
     /// <summary>The wires, the networks they make and the batteries (<see cref="Electricity.ElectricitySystem"/>).</summary>
     internal Electricity.ElectricitySystem Electricity { get; }
 
-    /// <summary>The cast seam: every staff cast, local or replayed for a server's player, passes it.</summary>
-    internal SpellCaster Caster { get; }
-
     /// <summary>Where each caster's staff tip is (<see cref="Magic.Tip.StaffTips"/>): what every spell leaves from.</summary>
     internal Magic.Tip.StaffTips StaffTips { get; }
 
-    /// <summary>What accepted casts do: the spell bolts in flight and the element impacts; null on a client.</summary>
-    internal SpellEffects? Spells { get; }
-
-    /// <summary>The spell circles' runtime: the cast seam of every slot that holds a circle, the forms' bodies in
-    /// flight and the discovery flourish (a client only predicts and mirrors).</summary>
+    /// <summary>The spell circles' runtime: the one cast seam, local or replayed for a server's player, the forms'
+    /// bodies in flight and the discovery flourish (a client only predicts and mirrors).</summary>
     internal Magic.Arcana.Casting.CircleCaster Circles { get; }
 
     /// <summary>The cosmetic side of casts (the cast burst and sounds, a client's preview bolts); null on a headless server.</summary>
@@ -966,7 +960,6 @@ public class World
             Electricity = new Electricity.ElectricitySystem(this, _chunkManager, Power, _kilns, clientMode, serverMode);
             RightClick.Taming.Mount = Rides.TryMount;
             if (_wildlife != null) _wildlife.RiderStrike = Rides.StrikeForRider;
-            Caster = new SpellCaster(this, clientMode);
             StaffTips = new Magic.Tip.StaffTips(this);
             ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, Explosions, _falling, _slimes, _goblins, _hellMobs,
                 _skyMobs, _wildlife, _caveMobs, _skeletons, _kings, _sandworms, _gardenBosses, _campfires, _querns, _kilns, _casting, _debris, _health, _remotePlayers, clientMode, serverMode);
@@ -989,12 +982,7 @@ public class World
             Director = new MobDirector(this, _chunkManager, _dropManager, _slimes, _goblins, _hellMobs, _skyMobs, _caveMobs, _skeletons, _kings, _sandworms, _gardenBosses,
                 _debris, serverMode ? null : _fire, _health, _mobs, serverMode, clientMode, statusBlocks, _campfires,
                 _mobCaps, _wildlife);
-            Spells = statusBlocks == null
-                ? null
-                : new SpellEffects(this, _chunkManager, statusBlocks, ItemUse, _debris, serverMode);
-            if (Spells != null) Caster.Effect = Spells.Cast;
-            Feedback = serverMode ? null : new SpellFeedback(this, _chunkManager, _debris, clientMode);
-            if (Feedback != null) Caster.Feedback = Feedback.OnCast;
+            Feedback = serverMode ? null : new SpellFeedback(this, _chunkManager, _debris);
             Circles = new Magic.Arcana.Casting.CircleCaster(this, _chunkManager, statusBlocks, clientMode);
             if (Feedback != null) Circles.Feedback = Feedback.OnCircleCast;
             // Singleplayer shows its own discovery; a server tells the caster's client (GameServer)
@@ -1383,19 +1371,11 @@ public class World
     public bool ThrowFor(PlayerContext player, float charge01) => Throws.ThrowFor(player, charge01);
 
     /// <summary>Casts <paramref name="player"/>'s held staff's <paramref name="slot"/> through the one cast
-    /// seam (see <see cref="SpellCaster.CastFor"/>), paced by <paramref name="pacing"/>; public for the
+    /// seam (see <see cref="Magic.Arcana.Casting.CircleCaster.CastFor"/>), paced by <paramref name="pacing"/>; public for the
     /// dedicated server.</summary>
     public CastVerdict CastFor(PlayerContext player, int slot, CastPacing pacing, double now, double slackSeconds,
         float charge = 0f, bool onSelf = false) =>
-        Caster.CastFor(player, slot, pacing, now, slackSeconds, charge, onSelf);
-
-    /// <summary>The effect every accepted cast fires (see <see cref="SpellCaster.Effect"/>): by default
-    /// <see cref="SpellEffects.Cast"/> in an authoritative world; tests may replace it.</summary>
-    public Action<SpellCast>? SpellEffect
-    {
-        get => Caster.Effect;
-        set => Caster.Effect = value;
-    }
+        Circles.CastFor(player, slot, pacing, now, slackSeconds, charge, onSelf);
 
     /// <summary>Throws <paramref name="inventory"/>'s selected slot onto the ground from an explicit
     /// eye (see <see cref="ThrowAction.ThrowSelected(bool, Vector3, Vector3, Inventory)"/>); public
@@ -2088,7 +2068,6 @@ public class World
         Swarms.Update((float)deltaTime);
         Throws.RefreshProjectiles();
         Shrapnel.AppendTo(_projectiles);
-        Spells?.Update((float)deltaTime);
         Circles.Update((float)deltaTime);
         if (!_serverMode) RightClick.Charge.Update();
         Ambient.UpdateSplashes((float)deltaTime);

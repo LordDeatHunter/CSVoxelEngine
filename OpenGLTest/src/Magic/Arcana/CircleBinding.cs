@@ -5,7 +5,7 @@ namespace VoxelEngine.Magic.Arcana;
 
 /// <summary>
 /// Binding a spell circle to a staff slot: the one transaction that spends orbs. Every check runs before anything
-/// changes, so a refused bind changes nothing: the staff can hold circles and has the slot, the circle fits its limits
+/// changes, so a refused bind changes nothing: the staff has the slot, the circle fits its limits
 /// (<see cref="StaffArcanaLimits.Check"/>), the player knows every orb in it, holds one filled orb per placed orb and has
 /// room for the empty orbs that come back (one per filled orb, of its tier). Creative binds for free. Binding over a
 /// slot that already holds a circle replaces it (its orbs were spent when it was bound). Casting afterwards costs only
@@ -23,7 +23,7 @@ public static class CircleBinding
         ArcanaStudy study, IOrbLedger ledger, bool creative, out StaffCirclesComponent result)
     {
         result = current;
-        if (staff.Arcana is not { } limits) return CircleVerdict.NotAnArcanaStaff;
+        var limits = staff.Arcana;
         if (!limits.HasSlot(slot)) return CircleVerdict.NoSuchSlot;
         var verdict = limits.Check(circle);
         if (verdict != CircleVerdict.Ok) return verdict;

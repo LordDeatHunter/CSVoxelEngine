@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace VoxelEngine.Magic.Beams;
 
-/// <summary>One beam's laser on screen: from where it leaves (a staff's tip, a payload's landing) to where it lands, in
+/// <summary>One beam's laser on screen: from where it leaves (a staff's tip) to where it lands, in
 /// its element's color and glow.</summary>
 public sealed class SpellBeam
 {

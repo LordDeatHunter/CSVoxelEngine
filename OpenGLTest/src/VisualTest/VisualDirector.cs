@@ -6,7 +6,6 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Content;
-using VoxelEngine.Content.Spells;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.PyramidMobs;
@@ -266,12 +265,6 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
             }
-
-            case "cast":
-                Cast(step);
-                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} cast {string.Join(" + ", step.Parts)}");
-                Advance();
-                break;
 
             case "channel":
                 if (_channel.Drive(world, step, _step, scenario, _keys, deltaTime, this))
@@ -1136,19 +1129,6 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 count++;
         }
         Log.WriteLine($"{label}: {count} mob(s)");
-    }
-
-    /// <summary>A <c>cast</c> step: the part keys (a <c>&gt;</c> entry starts a payload stage) are resolved here
-    /// rather than at parse time, so parsing stays registry-free; an unknown key or an invalid design stops the run.</summary>
-    private void Cast(VisualStep step)
-    {
-        if (!SpellDesign.TryParse(step.Parts, out var design, out var missing))
-            throw new InvalidOperationException($"Step {_step + 1} (cast): no spell part '{missing}'.");
-        var spells = world.Spells
-                     ?? throw new InvalidOperationException($"Step {_step + 1} (cast): this world casts no spells.");
-        if (!spells.TestCast(design))
-            throw new InvalidOperationException(
-                $"Step {_step + 1} (cast): '{string.Join(", ", step.Parts)}' is not a valid spell.");
     }
 
     // A UI step runs against the live UI; a refusal (no world playing, a creative row, no staff) stops the run

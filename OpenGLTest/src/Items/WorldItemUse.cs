@@ -112,7 +112,7 @@ internal sealed class WorldItemUse : IItemUseWorld
     }
 
     /// <summary>Lights the explosive block in <paramref name="cell"/> the way a firestarter strike
-    /// does, minus its chance roll; used by the scenario <c>prime</c> op, a spell's prime impact and a spreading fire.
+    /// does, minus its chance roll; used by the scenario <c>prime</c> op and a spreading fire.
     /// False when the cell holds none.</summary>
     internal bool Prime(Vector3 cell)
     {

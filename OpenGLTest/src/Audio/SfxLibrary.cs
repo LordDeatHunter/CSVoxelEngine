@@ -402,9 +402,6 @@ public static class SfxLibrary
     /// <summary>Group played where a spell bolt lands near the camera.</summary>
     public const string SpellImpactGroup = "spell_impact";
 
-    /// <summary>Group played when the caster's own spell fizzles.</summary>
-    public const string SpellFizzleGroup = "spell_fizzle";
-
     /// <summary>Group played ambiently from time to time by a skeleton near the camera.</summary>
     public const string SkeletonRattleGroup = "skeleton_rattle";
 

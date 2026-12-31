@@ -22,8 +22,7 @@ namespace VoxelEngine.UI.Hud;
 /// <summary>
 /// The hover tooltip's lines, GL-free: the display name, what the thing is (a block, a tool, a
 /// plain pickup), its description when its JSON has one, and whichever of the item's own numbers it actually has — tool power and hit
-/// pace, block and entity damage, a bow's full-draw damage, durability left, fuel seconds, a crucible's capacity and metals, a staff's tier and bound spells, the spell parts a scroll teaches (which is
-/// how the hint scroll shows its example combo). Any item's title takes its rarity's color
+/// pace, block and entity damage, a bow's full-draw damage, durability left, fuel seconds, a crucible's capacity and metals, a staff's tier and bound spells. Any item's title takes its rarity's color
 /// (<see cref="RarityStyle"/>), and <see cref="Hover"/> packs the lines with that rarity for the box. A slice of
 /// the UI work (U-1); the panel that draws these lives in <see cref="HudRenderer.DrawTooltip"/>.
 /// </summary>
@@ -104,7 +103,7 @@ public static class ItemTooltip
         if (!HotMetals.IsHot(id) && HotCarry.IsHot(id, stack)) lines.Add(HotCarry.BurnLine);
         if (item is StaffItem staff)
         {
-            lines.Add($"Staff tier {staff.Tier}   {stack?.Get<StaffComponent>().BoundCount ?? 0}/{staff.Slots} spells");
+            lines.Add($"Staff tier {staff.Tier}   {stack?.Get<StaffCirclesComponent>().BoundCount ?? 0}/{staff.Slots} spells");
             if (staff.Arcana is { Favorite: not null } arcana)
                 lines.Add($"Favors {SpellText.Favorite(arcana)}: {1f - ArcanaConfig.FavoriteCostFactor:P0} cheaper, "
                           + $"{ArcanaConfig.FavoritePowerFactor - 1f:P0} stronger");

@@ -7,7 +7,7 @@
   "music": "magma_elemental",
   // The volcano dungeon's living-magma boss (MagmaElemental), summoned by an ember heart thrown into the arena's lava
   // opening (VolcanoBoss): it rises out of the chamber's lava, attacks, dives back under and surfaces elsewhere. Its pool
-  // is never scaled. Weak to frost: frostburn, and a frost spell's own hit (MagmaElemental, FormWorld, SpellStages).
+  // is never scaled. Weak to frost: frostburn, and a frost spell's own hit (MagmaElemental, FormWorld).
   "immune": ["bleeding"],
   "hp": 4300,
   "fireProof": true,
