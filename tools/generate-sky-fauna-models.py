@@ -996,5 +996,6 @@ def fox_clips():
 
 if __name__ == "__main__":
     mob.save(manta(), manta_clips(), glow=GLOW)
-    mob.save(sheep(), sheep_clips())
+    mob.save(sheep(), sheep_clips(),
+             lids=dict(lo=(2, 15.5, -14.2), hi=(3.5, 17.5, -12.7), colors="110f1e 3a3955 51516d 70728a"))
     mob.save(fox(), fox_clips(), glow=FLAME)

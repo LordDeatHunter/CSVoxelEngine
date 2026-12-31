@@ -9,6 +9,7 @@ Signs (the kit's, the engine's own): +X is the model's right, -Z its front, a po
 limb forward and leans a torso back, a positive y turns to the model's left, a positive z lifts the right arm out.
 """
 import importlib.util
+import json
 import math
 import os
 from pathlib import Path
@@ -30,6 +31,7 @@ def load(module):
     return loaded
 
 
+eyelids = load("eyelids")
 ASSETS = HERE.parent / "OpenGLTest" / "assets"
 ENTITY_MODELS = ASSETS / "models" / "entity"
 ENTITY_MASKS = ASSETS / "textures" / "entities_emissive"
@@ -136,14 +138,21 @@ def planted(thigh, shin, drop, slide=0.0):
 
 # ---- output ---------------------------------------------------------------------------------------
 
-def save(rig, clips, glow=()):
-    """Writes models/entity/<name>.bbmodel and, for a skin with glowing swatches, its emissive mask."""
+def save(rig, clips, glow=(), lids=None):
+    """Writes models/entity/<name>.bbmodel and, for a skin with glowing swatches, its emissive mask. lids: what
+    eyelids.close needs to know of the eyes of a mob that sleeps."""
     specs = {name: clip.spec() for name, clip in clips.items()}
     if os.environ.get("MOB_PREVIEW_ALIASES"):
         # DevStudio plays death and spawn as life-cycle modes with the game's own fall and pop on top; a copy under
         # another name shows the bare clip. Never commit a model written this way.
         specs.update({"x_" + name: specs[name] for name in ("death", "spawn") if name in specs})
-    rig.save(ENTITY_MODELS / (rig.name + ".bbmodel"), specs)
+
+    def shut(text):
+        project = json.loads(text)
+        eyelids.close(project, **lids)
+        return json.dumps(project, separators=(",", ":")) + "\n"
+
+    rig.save(ENTITY_MODELS / (rig.name + ".bbmodel"), specs, shut if lids else None)
     if not glow:
         return
     lit = set(glow)

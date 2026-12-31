@@ -384,5 +384,6 @@ def upright(paint):
 
 
 if __name__ == "__main__":
-    mob.save(ostrich(), clips())
+    mob.save(ostrich(), clips(),
+             lids=dict(lo=(0.9, 39.9, -14.4), hi=(2.3, 41.7, -12.4), colors="2c2428 6d6162 8b7d7b a99a95"))
     egg().save(mob.ASSETS / "models" / "item" / "ostrich_egg.bbmodel", {})
