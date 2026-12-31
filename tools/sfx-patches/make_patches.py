@@ -3496,6 +3496,52 @@ def _(i, k):
                  seed=6524 + i, master=[hp(50), shaper(4), rev(0.36, 0.13, 900)])
 
 
+# --- the T-rex: `croc` and torn breath (see its own section), and more weight than the ground wants to carry
+@group("trex_growl", 3, -19)
+def _(i, k):
+    # Before a blow: the throat opens and the beats of it quicken
+    return patch("", [croc("growl", 0, 760 + 50 * i, 26 + 3 * k, 0, 1300, 0.6), beast("flesh", f"dire_boar_ambient_{(2, 5, 1)[i]}", 0, -14 + k, -1, 640, 1800), beast("more", f"dire_boar_ambient_{(4, 1, 3)[i]}", 260, -12 + k, -3, 560, 2100), breath("in", 60, 720, 700, 2100, 0, 0.5, (27, 8), 0.75), L("chest", noise("brown"), env([(0, 0), (520, 1), (800, 0)], "linear"), -2, [hp(42), lp(170, slope=24), flutter(21, 8)])],
+                 seed=6600 + i, master=[hp(40), shaper(4), rev(0.26, 0.1, 560)])
+
+
+@group("trex_windup", 2, -17)
+def _(i, k):
+    # A foot raked back through the dirt, twice, while the growl fills: whoever stands before it should not
+    return patch("", [croc("growl", 0, 1500, 26 + 2 * k, -5, 1500, 0.6), beast("flesh", f"dire_boar_ambient_{(5, 2)[i]}", 240, -16, -1, 760, 1700), beast("rise", f"dire_boar_ambient_{(1, 4)[i]}", 860, -12, 0, 700, 2300), breath("nose", 900, 640, 700, 2300, 1, 0.6, (33, 9), 0.7)]
+                 + [layer for n, at in enumerate((60, 760)) for layer in (earth(at, 1 + n + 2 * i, -11, 2, 760), thud(118, 200, 0, f"plant{n}", at), heft(at, 460, 0), clods(f"dirt{n}", at + 60, 620, 90, -4))], seed=6604 + i, master=[hp(38), shaper(4), rev(0.3, 0.11, 700)])
+
+
+@group("trex_tail", 2, -17)
+def _(i, k):
+    # Five blocks of tail come round: nothing but slow air and mass, and the dirt it drags up
+    return patch("", [swing("tail", 0, 620, 85, 470 + 40 * k, 4, 0.6), swing("tip", 120, 420, 380, 1500, -6, 0.6), recorded("air", f"swoosh_{1 + 2 * i}", 80, -17, 1, 620, None, 0, 60), L("mass", noise("brown"), env([(0, 0), (280, 1), (640, 0)], "linear"), 1, [hp(40), lp(200, slope=24)]), earth(250, 2 + i, -9, -4, 560), clods("dirt", 300, 620, 70, -8)],
+                 seed=6608 + i, master=[hp(38), rev(0.28, 0.1, 620)])
+
+
+@group("trex_stomp", 2, -14)
+def _(i, k):
+    # All of it on one foot: the ground goes down and comes back, and earth rains for a second
+    return patch("", [thud(84 + 6 * k, 380, 3), heft(0, 1100, 5, 190, 36), heft(130, 700, 0, 150), smack(0, 540, 130, -1), earth(0, 1 + i, -14, 3, 980), earth(120, 3 + i, -11, -1, 860), recorded("rock", f"break_stone_{1 + i}", 0, -14, -3, 720, [hp(45), lp(2300), shaper(5)], 0, 1), clods("rain", 180, 1400, 100, -3)],
+                 seed=6612 + i, master=[hp(34), shaper(6), rev(0.34, 0.12, 950)])
+
+
+@group("trex_ram", 2, -14)
+def _(i, k):
+    # Its skull into rock: bone and stone both crack, and the wall comes loose in pieces
+    r = random.Random(6616 + i)
+    return patch("", [recorded("wall", f"hit_rock_{1 + i}", 0, -15, 1, 340, [shaper(6)], (24, 0)[i], 1), recorded("split", f"break_stone_{2 + i}", 0, -12, 2, 860, [hp(45), shaper(6)], 0, 1), recorded("skull", f"skeleton_hit_{(4, 7)[i]}", 0, -15, -3, 480, [hp(60), lp(2400), shaper(5)], 0, 1), thud(92 + 7 * k, 340, 3), smack(0, 800, 120, -1), heft(0, 1000, 4, 200, 36),
+                      beast("grunt", f"dire_boar_hit_{3 + i}", 30, -15, -3, 900, 1900, 150, 20), tumble("rubble", 120, 1700, 260, -3, (240, 2800))] + loose("stone", r, STONES[:3], 240, 1200, 7, -2, -13, 620), seed=6616 + i, master=[hp(34), shaper(5), rev(0.42, 0.14, 1200)])
+
+
+@group("trex_thrash", 1, -16)
+def _(i, k):
+    # Something in its jaws shaken left and right, a snarl through shut teeth at every turn, then thrown (1.72 s in)
+    out = []
+    for n, at in enumerate((0, 400, 790, 1190)):
+        out += [croc(f"snarl{n}", at, 420, 33 + 3 * (n % 2), -1, 1500, 0.3), beast(f"flesh{n}", f"dire_boar_ambient_{1 + n}", at, -11 - n % 2, 0, 400, 2300, 0, 20), swing(f"side{n}", at + 60, 330, 130, 700, -1, 0.6), recorded(f"cloth{n}", f"hit_grass_{1 + n}", at + 90, -8, -7, 320, [hp(120)], 0, 40)]
+    return patch("", out + [swing("throw", 1600, 460, 140, 1150, 2, 0.6), torn("bark", 1620, 560, -11, -1, 220, 4200, "dire_boar_hit_3", (0.15, 0.45), 34, 0.12), L("mass", noise("brown"), env([(0, 0), (200, 1), (1700, 0.9), (2100, 0)], "linear"), -3, [hp(42), lp(190, slope=24), flutter(5, 9)])], seed=6620, master=[hp(40), shaper(4), rev(0.28, 0.1, 620)])
+
+
 # ---------------------------------------------------------------- the forest ent
 # Its first sounds were a throat made of noise and saws over a soft crackle, level for a second and a half: a drone, not
 # wood. A big tree giving way is the opposite of level: silence and strain, single snaps with an edge of a millisecond and a

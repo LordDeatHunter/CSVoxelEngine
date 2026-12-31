@@ -4,6 +4,16 @@
   "lore": "It wakes to running feet, breaking stone and fighting, never to somebody who sneaks. Awake it cannot be outrun in the open, but it turns slowly: stay off its nose and off its tail, keep a shield up against the bite, and never trust a wall it can ram. When it seizes somebody, hit it hard and it lets go.",
   "hitSfx": "trex_hit",
   "deathSfx": "trex_death",
+  "voice": {
+    "clips": {
+      "bite": { "sfx": "trex_growl" },
+      "grab": { "sfx": "trex_growl", "pitch": 0.88 },
+      "tail": { "sfx": "trex_growl", "volume": 0.8, "pitch": 1.1 },
+      "stomp": { "sfx": "trex_growl", "pitch": 0.8 },
+      "windup": { "sfx": "trex_windup" },
+      "thrash": { "sfx": "trex_thrash" }
+    }
+  },
   // Comes instead of any other dinosaur, the likelier the more of them players killed (WildlifeManager.TRexes), asleep
   // (TRexSlumber) until it is disturbed (TRex, TRexConfig)
   "miniboss": true,
