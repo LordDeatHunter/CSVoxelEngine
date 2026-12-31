@@ -58,12 +58,12 @@ public static class PebbleGenerator
     public static bool TryGetPebble(int x, int z, float surfaceWeight, out int count)
     {
         count = 0;
-        if (FeatureExclusion.Intersects(x, z, x, z)) return false;
         if (surfaceWeight <= 0f) return false;
-        if (PatchNoise.GetNoise(x, z) <= WorldFeatureConfig.PebblePatchThreshold) return false;
+        // The roll before the noise and the site lookups: it is a hash and fails most columns
         var roll = UnitHash(x, z, DensitySalt);
         var chance = WorldFeatureConfig.PebbleDensity * surfaceWeight;
-        if (roll >= chance || roll >= chance * TerrainErg.Retention(x, z)) return false;
+        if (roll >= chance || PatchNoise.GetNoise(x, z) <= WorldFeatureConfig.PebblePatchThreshold
+            || roll >= chance * TerrainErg.Retention(x, z) || FeatureExclusion.Intersects(x, z, x, z)) return false;
         count = CountAt(x, z);
         return true;
     }
@@ -76,11 +76,10 @@ public static class PebbleGenerator
     public static bool TryGetStonePebble(int x, int z, float surfaceWeight)
     {
         if (surfaceWeight <= 0f) return false;
-        if (FeatureExclusion.Intersects(x, z, x, z)) return false;
-        if (StonePatchNoise.GetNoise(x, z) <= WorldFeatureConfig.StonePebblePatchThreshold) return false;
         var roll = UnitHash(x, z, StoneDensitySalt);
         var chance = WorldFeatureConfig.StonePebbleDensity * surfaceWeight;
-        return roll < chance && roll < chance * TerrainErg.Retention(x, z);
+        return roll < chance && StonePatchNoise.GetNoise(x, z) > WorldFeatureConfig.StonePebblePatchThreshold
+               && roll < chance * TerrainErg.Retention(x, z) && !FeatureExclusion.Intersects(x, z, x, z);
     }
 
     /// <summary>Visible stones in the cell at (x, z): 1-3. Also the yield on mining.</summary>

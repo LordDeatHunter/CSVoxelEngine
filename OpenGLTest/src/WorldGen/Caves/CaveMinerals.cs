@@ -63,6 +63,8 @@ public static class CaveMinerals
     /// allocated at the first pile.</summary>
     internal static void Stamp(ushort[] blocks, ref byte[]? state, ColumnData column, int worldX0, int worldY0, int worldZ0)
     {
+        // Crust and pebbles both need an open cell of the chunk's own
+        if (!blocks.AsSpan().Contains(BlockType.Air)) return;
         var bottom = Math.Max(0, WorldGenerationConfig.BarrierTopY + 1 - worldY0);
         // A volcano's dungeon owns its box
         var volcano = VolcanoStamp.DungeonOver(worldX0, worldY0, worldZ0);

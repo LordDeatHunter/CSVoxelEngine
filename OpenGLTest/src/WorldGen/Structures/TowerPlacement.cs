@@ -64,6 +64,19 @@ public static class TowerPlacement
     /// center and radius. The footprint box (center ± radius + apron) follows from these alone, so a box reject needs no
     /// cache lookup.</summary>
     internal static bool TryRoll(int cellX, int cellZ, int attempt, out ulong hash, out int centerX, out int centerZ,
+        out int radius) =>
+        RollSpot(cellX, cellZ, attempt, out hash, out centerX, out centerZ, out radius) && !IsExcluded(centerX, centerZ, radius);
+
+    /// <summary>Whether other sites already own ground under a tower of this center and radius.</summary>
+    internal static bool IsExcluded(int centerX, int centerZ, int radius)
+    {
+        var outer = radius + WorldGenerationConfig.TowerApronDepth;
+        return FeatureExclusion.Intersects(centerX - outer, centerZ - outer, centerX + outer, centerZ + outer);
+    }
+
+    /// <summary><see cref="TryRoll"/> from the hash alone, <see cref="IsExcluded"/> not asked: what a caller with a cheap
+    /// test of its own on the spot begins with.</summary>
+    internal static bool RollSpot(int cellX, int cellZ, int attempt, out ulong hash, out int centerX, out int centerZ,
         out int radius)
     {
         centerX = 0;
@@ -78,9 +91,6 @@ public static class TowerPlacement
             WorldGenerationConfig.TowerMinRadius
             + (int)(SplitMix64.Unit(hash, 4) * (WorldGenerationConfig.TowerMaxRadius - WorldGenerationConfig.TowerMinRadius + 1)),
             WorldGenerationConfig.TowerMinRadius, WorldGenerationConfig.TowerMaxRadius);
-        var outer = radius + WorldGenerationConfig.TowerApronDepth;
-        if (FeatureExclusion.Intersects(centerX - outer, centerZ - outer,
-                centerX + outer, centerZ + outer)) return false;
         return true;
     }
 
@@ -105,8 +115,8 @@ public static class TowerPlacement
         site = null!;
         for (var attempt = 0; attempt < WorldGenerationConfig.TowerSiteTries; attempt++)
         {
-            if (!TryRoll(cellX, cellZ, attempt, out _, out var cx, out var cz, out var radius)) continue;
-            if (!BoxMeets(cx, cz, radius, minX, minZ, maxX, maxZ)) continue;
+            if (!RollSpot(cellX, cellZ, attempt, out _, out var cx, out var cz, out var radius)
+                || !BoxMeets(cx, cz, radius, minX, minZ, maxX, maxZ) || IsExcluded(cx, cz, radius)) continue;
             return TryGetSite(cellX, cellZ, out site)
                    && BoxMeets(site.CenterX, site.CenterZ, site.Radius, minX, minZ, maxX, maxZ);
         }

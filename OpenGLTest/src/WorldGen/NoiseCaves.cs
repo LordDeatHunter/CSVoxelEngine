@@ -115,6 +115,10 @@ public static class NoiseCaves
         }
     }
 
+    // A Dynamic world has no deep caverns: they ran into one endless bowl in the magma-touched deep, and its large caves
+    // are the chambers
+    private static bool HasCaverns => WorldSeed.Profile != WorldGenProfile.Dynamic;
+
     // Lattice points sit on world coordinates that are multiples of Stride, so adjacent chunks
     // sample identical values along their shared face. The shape channel is read only by a sub-biome
     // cell, so a chunk without one never samples it. Each channel is one batched call over the whole
@@ -136,7 +140,7 @@ public static class NoiseCaves
         }
 
         Sample(Cheese, xs, ScaleInto(scaled, ys, WorldGenerationConfig.CheeseYScale), zs, samples, ChCheese);
-        Sample(Cavern, xs, ScaleInto(scaled, ys, WorldGenerationConfig.CavernYScale), zs, samples, ChCavern);
+        if (HasCaverns) Sample(Cavern, xs, ScaleInto(scaled, ys, WorldGenerationConfig.CavernYScale), zs, samples, ChCavern);
         Sample(Pocket, xs, ScaleInto(scaled, ys, WorldGenerationConfig.CavePocketYScale), zs, samples, ChPocket);
         Sample(Thickness, xs, ys, zs, samples, ChThickness);
         Sample(NarrowMask, xs, ys, zs, samples, ChNarrowMask);
@@ -256,7 +260,7 @@ public static class NoiseCaves
         var corner = new LatticeCorner(x - lx + gx * Stride, y - ly + ly / Stride * Stride, z - lz + lz / Stride * Stride,
             ((ly % Stride) + 0.5f) * InvStride, ((lz % Stride) + 0.5f) * InvStride);
         corner.Fill(slice, Cheese, ChCheese, cell, 1f, WorldGenerationConfig.CheeseYScale);
-        corner.Fill(slice, Cavern, ChCavern, cell, 1f, WorldGenerationConfig.CavernYScale);
+        if (HasCaverns) corner.Fill(slice, Cavern, ChCavern, cell, 1f, WorldGenerationConfig.CavernYScale);
         corner.Fill(slice, Pocket, ChPocket, cell, 1f, WorldGenerationConfig.CavePocketYScale);
         corner.Fill(slice, Thickness, ChThickness, cell, 1f, 1f);
         corner.Fill(slice, NarrowMask, ChNarrowMask, cell, 1f, 1f);
@@ -340,7 +344,7 @@ public static class NoiseCaves
     {
         for (var ch = 0; ch < Channels; ch++)
         {
-            if (ch == ChShapeScale && !withShape) continue;
+            if (ch == ChShapeScale && !withShape || ch == ChCavern && !HasCaverns) continue;
             if (ch is ChDesertA or ChDesertB && !withDesert) continue;
             BlendChannel(samples.AsSpan(ch * GridCount, GridCount), slice.Slice(ch * SliceChannel, SliceChannel), gz, fz);
         }
@@ -403,10 +407,9 @@ public static class NoiseCaves
                 return true;
         }
 
-        // Deep caverns: the depth ramp scales the field down so they cannot exist shallow. A Dynamic world has none: they
-        // ran into one endless bowl in the magma-touched deep, and its large caves are the chambers
+        // Deep caverns: the depth ramp scales the field down so they cannot exist shallow
         var cavernScale = CavernScaleByDepth[ramp];
-        if (cavernScale > 0f && WorldSeed.Profile != WorldGenProfile.Dynamic)
+        if (cavernScale > 0f && HasCaverns)
         {
             var cavern = BlendX(slice, ChCavern, cell, fx);
             if (cavern * cavernScale > WorldGenerationConfig.CavernThreshold - intensity - cavernBoost)

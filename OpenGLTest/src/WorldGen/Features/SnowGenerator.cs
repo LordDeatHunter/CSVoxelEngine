@@ -216,14 +216,13 @@ public static class SnowGenerator
         {
             var worldX = worldX0 + x;
             var worldZ = worldZ0 + z;
-            if (FeatureExclusion.Intersects(worldX, worldZ, worldX, worldZ)) continue;
             var local = VoxelCoords.ColumnIndex(x, z);
             var height = column.Heights[local];
             var level = column.WaterLevel[local];
             // An oil pool neither freezes nor takes snow
             if (column.OilPool[local]) continue;
             // Every test before a write is pure, so the order is free: the chunk-local cell tests
-            // come first and the noise reads (the cold, the pack ice) wait for a column they admit.
+            // come first and the noise reads (the cold, the pack ice) and site lookups wait for a column they admit.
             int surfaceLy;
             if (height < level)
             {
@@ -233,7 +232,8 @@ public static class SnowGenerator
                 if (blocks[wi] != seaBlock) continue;
                 // Open water (a lead in the pack ice, a taiga lake, a hot spring) keeps its surface and no snow;
                 // only the top cell freezes, so the water under the lid stays liquid
-                if (!SurfaceFreezes(worldX, worldZ, height, column.Biomes[local], out var snowed)) continue;
+                if (!SurfaceFreezes(worldX, worldZ, height, column.Biomes[local], out var snowed)
+                    || FeatureExclusion.Intersects(worldX, worldZ, worldX, worldZ)) continue;
                 blocks[wi] = iceBlock;
                 // Bare ice: lake and river ice, and the sea's ice toward the frozen zone's edge
                 if (!snowed) continue;
@@ -253,7 +253,8 @@ public static class SnowGenerator
                 var groundSnowLy = surfaceLy + 1;
                 if ((uint)groundSnowLy >= Chunk.Size) continue;
                 if (blocks[Chunk.Idx(x, groundSnowLy, z)] != BlockType.Air) continue;
-                if (!HasSnow(worldX, worldZ, ColdWeightAt(worldX, worldZ, height))) continue;
+                if (!HasSnow(worldX, worldZ, ColdWeightAt(worldX, worldZ, height))
+                    || FeatureExclusion.Intersects(worldX, worldZ, worldX, worldZ)) continue;
                 // A wild massif's and a trailed range's steepest faces shed their snow in patches, so the rock shows through
                 if (RangeSites.ShedsSnow(worldX, worldZ)) continue;
                 // No snow settles on a lava lake's warm obsidian shore, nor on a hot spring's bank
