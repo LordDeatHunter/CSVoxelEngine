@@ -3586,6 +3586,44 @@ def _(i, k):
     return patch("", [recorded("squirt", f"squish_{1 + 6 * i}", 0, -4 + k, 1, 340, [hp(90), lp(4200), shaper(4)], 0, 2), swing("rope", 40, 380, 420, 1900 + 150 * k, 1, 0.6), breath("thread", 50, 460, 1500, 3400, -8, 0.6, (61, 10), 0.3), thud(170, 110, -1), recorded("air", f"swoosh_{1 + i}", 40, -4, -4, 300, None, 0, 10)], seed=6758 + i, master=[hp(65), rev(0.28, 0.1, 560)])
 
 
+# --- the King Crab: a shell as big as a boat, wet sand, froth
+@group("king_crab_threat", 2, -18)
+def _(i, k):
+    # Both claws up and shut on nothing, three times, froth boiling at its mouth
+    out = []
+    for n, at in enumerate((120, 470, 790 + 40 * i)):
+        out += [recorded(f"claw{n}", f"hit_wood_{1 + (n + i) % 3}", at, -5 + n % 2, -1, 280, [hp(75), lp(6400), shaper(5)], 0, 1), recorded(f"edge{n}", BONES[(n + 3 * i) % 8], at + 5, -9, -4, 300, [hp(100), lp(4200)], 0, 1), thud(160 + 10 * n, 110, -9, f"shut{n}", at), smack(at, 1200, 45, -7)]
+    return patch("", out + [L("froth", parts("bubble", env([(0, 30), (500, 130), (1300, 0)]), (330, 1700), (6, 28), chirp=5, jitter=13), env([(0, 0.3), (400, 1), (1350, 0)], "linear"), -6), breath("air", 0, 1200, 480, 1100, -7, 0.6, (29, 10), 0.4), rub("shell", 0, 900, 90, -7, 0.7, 1900, (0.3, 2))], seed=6800 + i, master=[hp(55), rev(0.18, 0.07, 360)])
+
+
+@group("king_crab_snap", 3, -17)
+def _(i, k):
+    # One claw shuts: a boulder of a nutcracker
+    return patch("", [recorded("claw", f"hit_wood_{1 + i}", 0, -6 + k, 1, 320, [hp(90), shaper(6)], 0, 1), recorded("edge", BONES[(0, 3, 6)[i]], 4, -8, 1, 340, [hp(80), shaper(5)], 0, 1), recorded("grit", f"hit_gravel_{1 + i}", 0, -8, -5, 260, [hp(90)], 0, 1), thud(140 + 10 * k, 160, -6), smack(0, 1000, 70, -1), heft(0, 300, -5)],
+                 seed=6804 + i, master=[hp(50), shaper(4), rev(0.2, 0.07, 380)])
+
+
+@group("king_crab_rear", 2, -19)
+def _(i, k):
+    # The claws go up over it: plates slide, wet sand runs off, it blows
+    return patch("", [rub("plates", 0, 760, 74 + 10 * i, 0, 0.65, 1900, (0.4, 2.4)), strain("joint", 60, 720, 26, 84, -6, 1.2), sand("run", 40, 1000, 260, -6, (900, 5200), 0.25), breath("air", 0, 850, 230, 780 + 50 * k, -2, 0.7, (24, 9), 0.75), L("froth", parts("bubble", env([(0, 20), (700, 90), (860, 0)]), (260, 1300), (8, 34), chirp=5, jitter=12), env([(0, 0.4), (700, 1), (880, 0)], "linear"), -7),
+                      L("mass", noise("brown"), env([(0, 0), (620, 1), (900, 0)], "linear"), -3, [hp(48), lp(200, slope=24), flutter(10, 6)])], seed=6808 + i, master=[hp(46), rev(0.2, 0.08, 420)])
+
+
+@group("king_crab_slam", 2, -15)
+def _(i, k):
+    # Both claws into wet sand: it takes the blow, throws it up and lets it rain
+    return patch("", [recorded("sand", f"hit_sand_{1 + i}", 0, -10, 3, 860, [hp(50), shaper(5)], 0, 1), recorded("shell", f"hit_wood_{2 + i}", 0, -9, -1, 340, [hp(60), lp(4000), shaper(5)], 0, 1), recorded("shell2", f"hit_wood_{1 + i}", 34, -7, -4, 320, [hp(65), lp(4400), shaper(5)], 0, 1), thud(118 + 7 * k, 260, 1), smack(0, 900, 120, 2), heft(0, 640, -1), sand("up", 20, 760, 380, 0, (900, 5600)), sand("rain", 420, 1100, 190, -11, (1500, 7000), 0.2)],
+                 seed=6812 + i, master=[hp(40), shaper(5), rev(0.24, 0.08, 560)])
+
+
+@group("king_crab_guard", 2, -19)
+def _(i, k):
+    # The claws close before its face like two doors
+    return patch("", [recorded("left", f"hit_wood_{1 + i}", 90, -8, 0, 340, [hp(60), lp(4400), shaper(5)], 0, 1), recorded("right", f"hit_wood_{3 - i}", 165, -7, -1, 340, [hp(60), lp(4800), shaper(5)], 0, 1), thud(150 + 9 * k, 140, -9, "one", 90), thud(138, 150, -9, "two", 165), smack(165, 1100, 80, 0), heft(165, 260, -12), rub("plates", 0, 420, 100, -3, 0.65, 2000, (0.3, 2)), rub("lock", 190, 300, 160, -7, 0.8)],
+                 seed=6816 + i, master=[hp(48), shaper(3), rev(0.18, 0.07, 360)])
+
+
 # ---------------------------------------------------------------- the forest ent
 # Its first sounds were a throat made of noise and saws over a soft crackle, level for a second and a half: a drone, not
 # wood. A big tree giving way is the opposite of level: silence and strain, single snaps with an edge of a millisecond and a
