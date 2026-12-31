@@ -17,7 +17,7 @@ title: "Bloomery"
 
 ## How to build
 
-Stack 8 [Bloomery Bricks](/game/blocks/bloomery_bricks) into a 2×2×2 cube and right-click a front face with a bare hand. The front ends up facing you.
+Stack 8 [Bloomery Bricks](/game/blocks/bloomery_bricks) into a 2×2×2 cube and right-click a front face with the [Tyrant's Windpipe](/game/items/trex_windpipe). Breaking the structure gives it back. The front ends up facing you.
 
 ## Smelting
 

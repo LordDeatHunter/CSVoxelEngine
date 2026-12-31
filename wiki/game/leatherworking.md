@@ -71,7 +71,7 @@ stack it, right-click it with the knife to pick a pattern, then strike it with t
 
 ## Centipede leather
 
-*Quest: Centipede Leather*
+*Quest: Plated Hide*
 
 The giant centipedes of the jungle's caves always leave one to three [centipede hides](/game/items/centipede_hide). They
 go through the same steps: the beam scrapes one in more strokes, a salted one dries in three and a half minutes into a

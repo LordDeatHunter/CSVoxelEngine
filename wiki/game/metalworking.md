@@ -87,7 +87,7 @@ Collect what is baked with an empty hand.
 
 ## 5. The alloy furnace
 
-*Quests: The Alloy Crucible, The Smeltery, On Tap, Bronze Age, Fine Alloys, Keeping Time, Lamplighter*
+*Quests: The Crucible, The Smeltery, On Tap, Bronze Age, Fine Alloys, Keeping Time, Lamplighter*
 
 Two fire bricks make an [alloy bricks](/game/blocks/alloy_bricks) block. Build a 3×3×3 shell of them, then right-click
 it with an [alloy crucible](/game/items/alloy_crucible) to set the crucible in and finish the
@@ -147,14 +147,16 @@ always comes back.
 
 ## 7. The bloomery and iron
 
-*Quests: Master's Tuyere, Bloomery, Hot Air, Iron Will*
+*Quests: Tyrant's Windpipe, Bloomery, Hot Air, Iron Will*
 
-Iron never melts; it is smelted solid into a bloom.
+Iron never melts; it is smelted solid into a bloom. The bloomery takes a
+[Tyrant's Windpipe](/game/items/trex_windpipe) to build, so the road to iron runs through the
+[underground jungle](/game/biomes#underground): every [Tyrannosaurus Rex](/game/bosses#minibosses) there drops one,
+and the more dinosaurs you hunt, the likelier the next is a T-rex.
 
 1. Two fire bricks and two cobblestone make two [bloomery bricks](/game/blocks/bloomery_bricks). Stack eight into a 2×2×2
-   cube and right-click it with a [master's tuyere](/game/items/masters_tuyere) to finish the
-   [bloomery](/game/structures/bloomery). The jungle's stalkers carry one in about eight, and the mining camps in jungle
-   caves often keep one in their chests.
+   cube and right-click it with a [Tyrant's Windpipe](/game/items/trex_windpipe) to finish the
+   [bloomery](/game/structures/bloomery). Breaking the bloomery gives the windpipe back.
 2. Mine [hematite](/game/blocks/hematite_ore) (at or below y −40, lead pickaxe or better) and crush it in the quern into
    [crushed iron](/game/items/crushed_iron).
 3. Craft a [bellows](/game/blocks/bellows) from two oak planks and two [leather](/game/items/leather) (see
