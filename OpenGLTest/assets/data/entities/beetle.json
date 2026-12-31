@@ -1,5 +1,6 @@
 {
   "name": "Beetle",
+  "description": "A slow beetle trundling over sand, grass and woodland floor by day. Harmless.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // A slow scarab trundling over the sand, the savanna and the woodland floor by day (Beetle, WildlifeConfig). A

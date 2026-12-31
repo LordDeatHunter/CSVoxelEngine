@@ -1,5 +1,6 @@
 {
   "name": "Frog",
+  "description": "Hops at the waterside and in damp jungle. Harmless.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // A small hopper of the waterside and the damp jungle (Frog, WildlifeConfig). A critter: one hit point, it never

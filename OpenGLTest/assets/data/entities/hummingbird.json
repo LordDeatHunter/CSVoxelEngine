@@ -1,5 +1,6 @@
 {
   "name": "Hummingbird",
+  "description": "Darts from flower to flower in the jungle by day.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The hummingbird of the jungle days: it hovers at a flower, darts to the next and hovers again (Hummingbird,

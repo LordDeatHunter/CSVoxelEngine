@@ -1,5 +1,6 @@
 {
   "name": "Wind Seed",
+  "description": "A tufted seed riding the air over the sky's meadows.",
   "hitSfx": "none",
   "deathSfx": "none",
   // The tufted seed that rides the air over the sky's meadows (WindSeed, WildlifeConfig.WindSeed*). It lives by the

@@ -1,5 +1,6 @@
 {
   "name": "Snail",
+  "description": "Creeps over damp ground by the water and all over the jungle, and hides in its shell when somebody comes near.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The slow snail of the damp ground: the waterside and the whole jungle (ShellCritter, WildlifeConfig).

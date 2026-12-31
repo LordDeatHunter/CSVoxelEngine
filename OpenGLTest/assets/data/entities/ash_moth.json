@@ -1,5 +1,6 @@
 {
   "name": "Ash Moth",
+  "description": "A gray moth that drifts in slow clouds over hell's ashlands. Harmless.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The gray moth of hell's ashlands, drifting in slow clouds and heeding no light (Moth, WildlifeConfig). A critter:

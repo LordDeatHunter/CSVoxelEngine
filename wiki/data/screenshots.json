@@ -26,22 +26,22 @@
   },
   "frozen": {
     "title": "Frozen tundra",
-    "caption": "Permafrost under snow, with sparse dead shrubs and leafless snags.",
+    "caption": "Permafrost under snow between icy slopes, with leafless snags.",
     "group": "biome"
   },
   "ocean_bay": {
     "title": "Ocean",
-    "caption": "A sandy shore sloping into water with waves, foam and sun glitter.",
+    "caption": "Open sea to the horizon, with waves and sun glitter.",
     "group": "biome"
   },
   "desert": {
     "title": "Desert",
-    "caption": "Dunes of sand over sandstone, with cacti and dead trees.",
+    "caption": "Dunes of sand under a hazy sky.",
     "group": "biome"
   },
   "tundra": {
     "title": "Frozen plain",
-    "caption": "A wide, white tundra under a low horizon.",
+    "caption": "White terraced slopes around a frozen lake.",
     "group": "biome"
   },
   "ragged_border": {
@@ -56,7 +56,7 @@
   },
   "savanna": {
     "title": "Savanna",
-    "caption": "Dry grassland with umbrella-crowned stone pines and wild cotton.",
+    "caption": "Dry grassland with umbrella-crowned stone pines.",
     "group": "biome"
   },
   "savanna_ground": {
@@ -106,7 +106,7 @@
   },
   "forest_highland": {
     "title": "Highlands",
-    "caption": "A continent-scale lift raises some regions into highlands.",
+    "caption": "Steep summits rising out of highland meadows.",
     "group": "terrain"
   },
   "range_along": {
@@ -261,13 +261,63 @@
   },
   "waystone_sky": {
     "title": "A sky waystone",
-    "caption": "A frost-stone plaza under a crystal-keyed arch, on the island of a sky ruin.",
+    "caption": "A stone plaza with a waystone on a sky island.",
     "group": "waystone"
   },
   "waystone_hell": {
     "title": "A hell waystone",
     "caption": "A basalt ring crowned with ember crystal, in the same hell layer as its ruin.",
     "group": "waystone"
+  },
+  "beach": {
+    "title": "A wide beach",
+    "caption": "A broad strip of sand with low dunes at the back, palms in loose groves and the tide line by the water.",
+    "group": "biome"
+  },
+  "wheat_field": {
+    "title": "A wheat field",
+    "caption": "Wild wheat grows in broad golden fields on the open plain, with patches of goldenrod.",
+    "group": "biome"
+  },
+  "leaning_rock": {
+    "title": "A leaning rock",
+    "caption": "Huge wedges of gray stone stand alone on open grassland. The back is a ramp to the tip.",
+    "group": "terrain"
+  },
+  "cliff_prow": {
+    "title": "A cliff prow",
+    "caption": "A long beak of rock runs out from a cliff, with open air under it.",
+    "group": "terrain"
+  },
+  "mountain_passage": {
+    "title": "A mountain passage",
+    "caption": "A wide way leads straight through a mountain, under an arch of rock.",
+    "group": "terrain"
+  },
+  "jungle_shrine": {
+    "title": "A jungle shrine",
+    "caption": "A stepped shrine of overgrown stone. The way down starts in the chamber on top.",
+    "group": "place"
+  },
+  "under_jungle": {
+    "title": "The underground jungle",
+    "caption": "Wide halls under the jungle, lit by their own blue-green haze.",
+    "group": "cave"
+  },
+  "sky_hamlet": {
+    "title": "A sky hamlet",
+    "caption": "A paved yard round a fire, with the homes of people long gone.",
+    "group": "sky"
+  },
+  "sky_waterfall": {
+    "title": "A waterfall off an island",
+    "caption": "A pond spills over the rim of its island and frays into mist.",
+    "group": "sky"
+  },
+  "bamboo_forest": {
+    "title": "A bamboo forest",
+    "caption": "Bamboo stands so close that you walk it by its narrow ways. Pandas live here.",
+    "group": "biome"
   },
   "aurora": {
     "title": "The aurora",

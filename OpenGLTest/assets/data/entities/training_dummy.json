@@ -1,5 +1,6 @@
 {
   "name": "Training Dummy",
+  "description": "A target you set up to try weapons and spells on. It shows the damage per second on its chest and never breaks.",
   // A thing a player sets up to try weapons and spells on (TrainingDummy): it counts every hit, writes the damage per
   // second on the sign on its chest and never dies. A fixture earns nothing: no loot, quests, life steal or combat.
   "fixture": true,

@@ -26,6 +26,7 @@ export default defineConfig({
         ] },
         { text: 'World', items: [
           { text: 'Biomes', link: '/game/biomes' },
+          { text: 'Wildlife', link: '/game/wildlife' },
           { text: 'Terrain', link: '/game/terrain' },
           { text: 'Layers', link: '/game/layers' },
           { text: 'Places', link: '/game/places' },

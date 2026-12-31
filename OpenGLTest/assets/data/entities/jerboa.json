@@ -1,5 +1,6 @@
 {
   "name": "Jerboa",
+  "description": "A long-eared hopper of the desert nights that bounds away from anybody near.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The long-eared hopper of the desert nights: it bounds away from whoever comes near (SkittishCritter,

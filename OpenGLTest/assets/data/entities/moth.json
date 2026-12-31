@@ -1,5 +1,6 @@
 {
   "name": "Moth",
+  "description": "The butterfly's night twin, gathering at torches, lamps and lit stations.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The butterfly's night twin: it gathers at torches, lamps and burning stations (Moth, LightLure, WildlifeConfig).

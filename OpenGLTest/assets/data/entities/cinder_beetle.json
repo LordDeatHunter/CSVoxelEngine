@@ -1,5 +1,6 @@
 {
   "name": "Cinder Beetle",
+  "description": "A big black beetle of the charred land and the magma caves, its shell cracked with glowing ember. Harmless.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The big black beetle of the Charred land and the magma caves, its shell cracked with glowing ember (Beetle,

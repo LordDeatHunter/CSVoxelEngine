@@ -27,15 +27,15 @@ const SCENARIOS = [
     ['steppe_desert', 'Steppe meets desert', 'Borders are slopes and ragged patches rather than lines: sand creeps into the dry grass.', 'border', [64.5, 60.5, -16.5], 45, -18, 10],
     ['savanna_desert', 'Savanna meets desert', 'The warm, dry edge where savanna grass gives way to dunes.', 'border', [192.5, 70.5, -112.5], 90, -20, 12],
     ['taiga', 'Taiga', 'A snowy spruce wood.', 'biome', [-315.5, 40.5, 55.5], 90, -28, 14],
-    ['frozen', 'Frozen tundra', 'Permafrost under snow, with sparse dead shrubs and leafless snags.', 'biome', [-720.5, 40.5, 415.5], 90, -28, 14],
-    ['ocean_bay', 'Ocean', 'A sandy shore sloping into water with waves, foam and sun glitter.', 'biome', [-15.5, 10.5, 895.5], 180, -12, 14]
+    ['frozen', 'Frozen tundra', 'Permafrost under snow between icy slopes, with leafless snags.', 'biome', [-1170.5, 19.5, 782.5], -90, -6, 14],
+    ['ocean_bay', 'Ocean', 'Open sea to the horizon, with waves and sun glitter.', 'biome', [640.5, 6.5, 0.5], 0, -4, 14]
   ]),
   day('far-biomes', 30, 'Biomes found far from the spawn.', [
-    ['desert', 'Desert', 'Dunes of sand over sandstone, with cacti and dead trees.', 'biome', [576.5, 50.5, 1184.5], 0, -15, 30],
-    ['tundra', 'Frozen plain', 'A wide, white tundra under a low horizon.', 'biome', [-764.5, 19.5, 1318.5], 90, -10, 30],
+    ['desert', 'Desert', 'Dunes of sand under a hazy sky.', 'biome', [382.5, 18.5, 37.5], -90, -6, 30],
+    ['tundra', 'Frozen plain', 'White terraced slopes around a frozen lake.', 'biome', [-1848.5, 32.5, 350.5], 90, -35, 30],
     ['ragged_border', 'A ragged border', 'A coherent noise breaks material lines into patches, never single columns.', 'border', [480.5, 160.5, 1600.5], 45, -30, 20],
     ['steppe_tundra', 'Steppe meets tundra', 'Dry grass fades into frozen ground, with a wide band between sand and snow.', 'border', [-416.5, 80.5, 1040.5], 159, -18, 20],
-    ['savanna', 'Savanna', 'Dry grassland with umbrella-crowned stone pines and wild cotton.', 'biome', [1392.5, 50.5, -1264.5], 90, -16, 30],
+    ['savanna', 'Savanna', 'Dry grassland with umbrella-crowned stone pines.', 'biome', [4958.5, 88.5, -986.5], -90, -16, 30],
     ['savanna_ground', 'Savanna, ground level', 'Cotton clumps and stone pines on the warm, dry plain.', 'biome', [1392.5, 28.5, -1236.5], 90, -6, 6],
     ['pack_ice', 'Pack ice', 'In cold seas the water freezes into a walkable sheet, broken into floes.', 'biome', [-951.5, 120.5, -2535.5], 144, -35, 30],
     ['pack_ice_low', 'Pack ice, ground level', 'Open leads and floes where the sea is just cold enough.', 'biome', [-1055.5, 3.5, -2455.5], 144, -6, 10]
@@ -49,11 +49,11 @@ const SCENARIOS = [
   ]),
   day('highlands', 30, 'Highland terrain and mountains.', [
     ['origin_valley', 'The spawn valley', 'Near the spawn the land is kept calm: gentle hills and a wide valley.', 'terrain', [0.5, 45.5, 60.5], -90, -14, 12],
-    ['forest_highland', 'Highlands', 'A continent-scale lift raises some regions into highlands.', 'terrain', [-3450.5, 110.5, 2000.5], 45, -16, 25],
+    ['forest_highland', 'Highlands', 'Steep summits rising out of highland meadows.', 'terrain', [-2040.5, 95.5, 8020.5], 130, 10, 25],
     ['range_along', 'A mountain range', 'Ranges are chains hundreds of blocks long, found only inside highlands.', 'terrain', [1017.5, 120.5, 3627.5], 54, -12, 25],
     ['range_across', 'Across a range', 'Looking across a range, with ridges and valleys running along it.', 'terrain', [1434.5, 110.5, 3696.5], 144, -10, 15],
     ['arid_plateau', 'An arid plateau', 'In dry land a highland becomes a lifted plateau instead of broken country.', 'terrain', [-4100.5, 70.5, -4200.5], 45, -14, 25],
-    ['massif', 'A massif', 'Rare massifs rise to an absolute summit with a pointed, spurred body.', 'terrain', [631.5, 50.5, -4900.5], 0, 0, 25],
+    ['massif', 'A massif', 'Rare massifs rise to an absolute summit with a pointed, spurred body.', 'terrain', [-4300.5, 150.5, 2815.5], 180, -4, 25],
     ['massif_summit', 'A massif summit', 'The crown of a massif, with snow even in a warm biome.', 'terrain', [1119.5, 140.5, -4990.5], 90, -20, 15],
     ['lone_peak', 'A lone peak', 'A single peak standing on flat ground.', 'terrain', [-2871.5, 30.5, 3061.5], 0, 3, 25]
   ]),
@@ -89,9 +89,23 @@ const SCENARIOS = [
   ]),
   day('waystones', 147, 'A natural waystone structure in each realm (poses from waystones.json).', [
     ['waystone_surface', 'A surface waystone', 'An open pavilion with a lantern over the waystone, a short walk from a ruined hall.', 'waystone', [37.2, 15.5, 72.0], -120, -6, 12],
-    ['waystone_underground', 'An underground waystone', 'A sealed, lamp-lit crypt with the waystone on a dais. You dig in to reach it.', 'waystone', [-205.6, -160.6, 124.6], -45, -15, 12],
-    ['waystone_sky', 'A sky waystone', 'A frost-stone plaza under a crystal-keyed arch, on the island of a sky ruin.', 'waystone', [-145.1, 386.0, -50.1], 45, -12, 20],
-    ['waystone_hell', 'A hell waystone', 'A basalt ring crowned with ember crystal, in the same hell layer as its ruin.', 'waystone', [-2601.5, -339.5, -422.5], 112, -23, 20]
+    ['waystone_underground', 'An underground waystone', 'A sealed, lamp-lit crypt with the waystone on a dais. You dig in to reach it.', 'waystone', [-205.6, -15.6, 124.6], -45, -15, 12],
+    ['waystone_sky', 'A sky waystone', 'A stone plaza with a waystone on a sky island.', 'waystone', [154.0, 456.0, 148.0], -59.2, -16.6, 20],
+    ['waystone_hell', 'A hell waystone', 'A basalt ring crowned with ember crystal, in the same hell layer as its ruin.', 'waystone', [-376.5, -767.5, -756.5], 112, -23, 20]
+  ]),
+  day('landmarks', 147, 'Beaches, wheat, rock landmarks, the jungle\'s shrine and halls and the sky people\'s places (default seed; poses from the scenarios of each).', [
+    ['beach', 'A wide beach', 'A broad strip of sand with low dunes at the back, palms in loose groves and the tide line by the water.', 'biome', [-94.5, 8.5, -3108.5], -39, -10, 30],
+    ['wheat_field', 'A wheat field', 'Wild wheat grows in broad golden fields on the open plain, with patches of goldenrod.', 'biome', [275.5, 13.2, -3051.5], -60, -8, 25],
+    ['leaning_rock', 'A leaning rock', 'Huge wedges of gray stone stand alone on open grassland. The back is a ramp to the tip.', 'terrain', [3599.5, 16, 4363.5], 179, 10, 25],
+    ['cliff_prow', 'A cliff prow', 'A long beak of rock runs out from a cliff, with open air under it.', 'terrain', [4418, 67, 444], 90, -2, 30],
+    ['mountain_passage', 'A mountain passage', 'A wide way leads straight through a mountain, under an arch of rock.', 'terrain', [-195.8, 50.7, -799.1], -10, 2, 25],
+    ['jungle_shrine', 'A jungle shrine', 'A stepped shrine of overgrown stone. The way down starts in the chamber on top.', 'place', [415.5, 20, -8778.5], -105, -2, 30],
+    ['under_jungle', 'The underground jungle', 'Wide halls under the jungle, lit by their own blue-green haze.', 'cave', [3784.5, -97.5, 799.5], 75, -6, 30],
+    ['sky_hamlet', 'A sky hamlet', 'A paved yard round a fire, with the homes of people long gone.', 'sky', [-423, 601, 769], -130.9, -31.4, 25],
+    ['sky_waterfall', 'A waterfall off an island', 'A pond spills over the rim of its island and frays into mist.', 'sky', [30, 430, 715], -133.5, -26.9, 25]
+  ]),
+  day('bamboo', 147, 'A bamboo forest. Run with VOXEL_SEED=42.', [
+    ['bamboo_forest', 'A bamboo forest', 'Bamboo stands so close that you walk it by its narrow ways. Pandas live here.', 'biome', [-564.5, 35.5, 254.5], -90, 5, 30]
   ]),
   day('night', 1494, 'The night sky.', [
     ['aurora', 'The aurora', 'Slow green and violet curtains in the night sky of cold lands.', 'night', [-1112.5, 40.5, 584.5], 270, 14, 24],
@@ -103,8 +117,11 @@ const SCENARIOS = [
 
 const manifest = {}
 for (const sc of SCENARIOS) {
-  const steps = [{ op: 'creative', on: true }, { op: 'fly', on: true }, ...sc.prelude]
-  let budget = sc.prelude.reduce((a, s) => a + (s.op === 'wait' ? s.seconds : 0), 0)
+  // Clear weather and no mist, and the time the rain takes to stop
+  const prelude = [...['/weather clear 3000', '/mist clear'].flatMap((text) => [{ op: 'chat', action: 'type', text }, { op: 'chat', action: 'send' }]),
+    { op: 'wait', seconds: 30 }, ...sc.prelude]
+  const steps = [{ op: 'creative', on: true }, { op: 'fly', on: true }, ...prelude]
+  let budget = prelude.reduce((a, s) => a + (s.op === 'wait' ? s.seconds : 0), 0)
   for (const [slug, title, caption, group, pos, yaw, pitch, settle] of sc.shots) {
     steps.push({ op: 'teleport', pos, yaw, pitch }, { op: 'wait', seconds: settle }, { op: 'teleport', pos, yaw, pitch },
       { op: 'screenshot', name: slug, hideHud: true })

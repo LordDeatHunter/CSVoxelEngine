@@ -14,7 +14,8 @@ Every world has a waystone near its spawn. Most of the others stand in a small s
 
 | Realm | Structure | Where |
 |---|---|---|
-| Surface | An open pavilion with a lantern over the waystone | On level, dry land beside a surface ruin |
+| Surface | An open pavilion with a lantern over the waystone | On level, dry land beside a surface ruin, or some way out from a [battle tower](/game/battle-tower)'s door |
+| Desert | A domed sandstone shrine on four banded pillars, holding the [Desert Waystone](/game/blocks/waystone_desert) | Where a pavilion would stand, in the desert |
 | Underground | A sealed, lamp-lit crypt with the waystone on a dais | Deep in the rock near an underground room; you dig in to reach it |
 | Hell | A basalt ring crowned with ember crystal | On a cavern floor in the same hell layer as its ruin |
 | Sky | A frost-stone plaza under a crystal-keyed arch | On the same island as a sky ruin |

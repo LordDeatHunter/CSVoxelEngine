@@ -1,5 +1,6 @@
 {
   "name": "Water Strider",
+  "description": "Skates across ponds, lakes and rivers in short jerks.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The skater of the ponds and rivers: it stands on the water and crosses it in jerks (WaterStrider,

@@ -1,5 +1,6 @@
 {
   "name": "Skull Crab",
+  "description": "A hermit crab of hell's ashlands that wears a skull. Leave it be: hurt, it comes out and pinches with a little poison.",
   "hitSfx": "squish",
   "deathSfx": "squish",
   "voice": {

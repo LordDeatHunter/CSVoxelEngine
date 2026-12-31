@@ -1,13 +1,15 @@
 # Bosses
 
-Bosses have a health bar at the top of the screen, and every strong attack shows itself before it lands. Each is made for a
-certain kit: see [where to go in what](/game/progression#where-to-go-in-what).
+Bosses have a health bar at the top of the screen, and every strong attack shows itself before it lands. Many of those
+wind-ups also have a sound of their own, so you can learn to move by ear while your eyes are elsewhere. Each boss is made for
+a certain kit: see [where to go in what](/game/progression#where-to-go-in-what). The forest ent and the pharaoh get more
+health for every extra player in the fight.
 
 | Boss | Health | Where | What for |
 |---|---|---|---|
-| [Forest Ent](#forest-ent) | 560 | forest, disguised as an oak | Heartwood Cudgel |
+| [Forest Ent](#forest-ent) | 640 | forest, disguised as an oak | Heartwood Cudgel |
 | [Skeleton King](/game/battle-tower#the-altar-and-the-skeleton-king) | 650 | battle tower roof | King's Jaw, Bone-breaker Blade |
-| [Pharaoh](#pharaoh) | 900 | desert pyramid | the treasury with its sealed retort |
+| [Pharaoh](#pharaoh) | 1300 | desert pyramid | the treasury with its sealed retort |
 | [Sandworm](#sandworm) | 1450 | desert, when called | sandworm fangs |
 | [Old Bloom](#old-bloom) | 3600 | Lost Garden | living staff, magmasteel |
 | [Antlered One](#antlered-one) | 4200 | Lost Garden | antler bow, magmasteel |
@@ -20,8 +22,13 @@ certain kit: see [where to go in what](/game/progression#where-to-go-in-what).
 An oak that is not one: it has two knots over a crooked split, and creaks when there is no wind. Any blow or fire wakes it.
 
 - An **axe** does three and a half times the damage, and it is weak to fire.
-- It slams, sweeps (a shield stops that), stomps lines of roots along the ground, grasps at you and shakes down acorns. When
-  it is badly hurt it rages.
+- Up close it slams an arm down, sweeps (a shield stops that one), and stomps lines of roots along the ground, also at
+  whoever stands behind it.
+- **Both fists** come down twice, each time with a wave along the ground: jump it.
+- Keep away and it digs its hands in, so roots rise under everybody in waves, or it shakes down acorns. Move off the marks.
+- Sometimes it **falls full length** along a marked strip. Step aside: it lies open while it gets up.
+- Badly hurt it rages: faster, with more roots, and every slam is followed by a backhand.
+- Leave the fight and it walks home, roots itself and sleeps again, whole. A creak in still woods is one that sleeps.
 
 It always drops the [Heartwood Cudgel](/game/items/heartwood_cudgel), with logs, planks, bark and acorns. A slain ent does
 not come back, but you can grow another: a squirrel you startle sometimes drops a
@@ -31,13 +38,18 @@ not come back, but you can grow another: a squirrel you startle sometimes drops 
 
 <ModelViewer kind="entity" id="pharaoh" />
 
-He sits on the throne in the burial chamber of a [desert pyramid](/game/places#desert-pyramid). Step in and the door shuts
-until the fight is over.
+He sits on the throne in the burial chamber of a [desert pyramid](/game/places#desert-pyramid). Step in and a stone slab
+comes down behind you until the fight is over. If everybody dies or leaves, he sits down again, whole.
 
-- A combo of three cuts, and a cursed bolt.
-- His crook wakes the sarcophagi or raises a sandstorm.
+- **Up close**: two cuts, then a cleave down a long strip (step aside) or a spin all round (get clear).
+- **Keep your distance** and he answers: he turns to sand and forms beside you, drags you to his feet with his crook,
+  throws his khopesh out and back, casts cursed orbs or sends scarabs after you. A jump clears the scarabs.
+- **Great works**: he wakes the sarcophagi, raises a sandstorm with one calm eye that moves (stay in it), and breaks
+  three **obelisks** out of the floor that join with sunbeams.
+- Shooting him from far off raises a ward of sand that sends your shots back as curses. Come closer.
 - A heavy hit staggers him.
-- At half health his mask cracks, and he rages.
+- At half health his mask cracks and he calls the **judgment of the sun**: a disc flares three times over the whole hall.
+  Only the shade behind an obelisk saves you. After that everything comes harder.
 
 He drops the [Pharaoh's Mask](/game/items/pharaohs_mask), which wards off the cursed bolt, along with wraps and gold, and
 the treasury opens behind him. About one time in three he also leaves the
