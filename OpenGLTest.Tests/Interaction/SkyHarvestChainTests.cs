@@ -152,7 +152,7 @@ public sealed class SkyHarvestChainTests : IDisposable
         Assert.Equal(0, inventory.CountFor(Item("tea_leaves")));
         var recipe = rack.Drying!.RecipeFor(Item("tea_leaves"))!;
         for (var t = 0f; t <= recipe.Seconds + 1f; t += 0.5f)
-            _world.World.Smithing.Update(0.5f, _world.Manager, _world.World.DropSpawner, WeatherState.Clear);
+            _world.World.Stations.Smithing.Update(0.5f, _world.Manager, _world.World.DropSpawner, WeatherState.Clear);
         Assert.True(Click(X, _ground + 1, Z, 0.6f));
         Assert.Equal(2, inventory.CountFor(Item("dried_tea")));
 

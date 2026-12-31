@@ -87,10 +87,10 @@ internal sealed class StationTakeOut(World world, ChunkManager chunks)
         if (type.CokeOven != null)
             return lights || vessel || held.FuelSeconds > 0f || ContentRegistry.DryBurnRecipeForInput(held.Id) != null;
         if (type.Bloomery != null) return lights;
-        if (type.Renderer == BlockRenderer.BranchPile) return lights && !world.Campfires.IsLit(cell.X, cell.Y, cell.Z);
+        if (type.Renderer == BlockRenderer.BranchPile) return lights && !world.Stations.Campfires.IsLit(cell.X, cell.Y, cell.Z);
         if (type.WorkStation is { } station)
             return Mining.IsStationTool(held, station)
-                   && world.Smithing.WorkStations.StateAt(cell.X, cell.Y, cell.Z)?.OfferedHere.Count > 1;
+                   && world.Stations.Smithing.WorkStations.StateAt(cell.X, cell.Y, cell.Z)?.OfferedHere.Count > 1;
         // A barrel gives its things to an empty hand only: a hide, bark or powder in hand goes in
         return type.Barrel != null || (vessel && (type.Drying != null || type.IsStump));
     }
@@ -99,23 +99,23 @@ internal sealed class StationTakeOut(World world, ChunkManager chunks)
     {
         var (x, y, z) = cell;
         var at = new Vector3(x, y, z);
-        if (type.Kiln != null) TakeFromKiln(world.Kilns.StateAt(x, y, z), output);
-        else if (type.Bloomery != null) world.Smithing.Bloomeries.TakeInputs(at, output);
-        else if (type.CokeOven != null) world.Smithing.CokeOvens.TakeInputs(at, output);
-        else if (type.HandStation != null) world.Querns.TakeInputs(x, y, z, output);
-        else if (type.WorkStation != null) world.Smithing.WorkStations.TakeInputs(at, output);
-        else if (type.Barrel != null) world.Smithing.Barrels.TakeItems(at, output);
-        else if (type.Drying != null) world.Smithing.Racks.TakeInputs(at, output);
-        else if (type.Renderer == BlockRenderer.BranchPile) world.Campfires.TakeInputs(x, y, z, output);
+        if (type.Kiln != null) TakeFromKiln(world.Stations.Kilns.StateAt(x, y, z), output);
+        else if (type.Bloomery != null) world.Stations.Smithing.Bloomeries.TakeInputs(at, output);
+        else if (type.CokeOven != null) world.Stations.Smithing.CokeOvens.TakeInputs(at, output);
+        else if (type.HandStation != null) world.Stations.Querns.TakeInputs(x, y, z, output);
+        else if (type.WorkStation != null) world.Stations.Smithing.WorkStations.TakeInputs(at, output);
+        else if (type.Barrel != null) world.Stations.Smithing.Barrels.TakeItems(at, output);
+        else if (type.Drying != null) world.Stations.Smithing.Racks.TakeInputs(at, output);
+        else if (type.Renderer == BlockRenderer.BranchPile) world.Stations.Campfires.TakeInputs(x, y, z, output);
         else if (type.IsStump)
         {
-            if (world.Stumps.TryTake(x, y, z) is not 0 and var log) output.Add(log);
+            if (world.Stations.Stumps.TryTake(x, y, z) is not 0 and var log) output.Add(log);
         }
         else if (type.ArcanaWork != null)
         {
-            if (world.Works.Alembics.TryTake(cell, out var id, out var count)) Add(output, id, count);
+            if (world.Stations.Works.Alembics.TryTake(cell, out var id, out var count)) Add(output, id, count);
         }
-        else if (world.Machines.TryTake(cell, out var held))
+        else if (world.Stations.Machines.TryTake(cell, out var held))
             foreach (var (id, count) in held)
                 Add(output, id, count);
     }

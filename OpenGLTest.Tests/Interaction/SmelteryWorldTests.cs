@@ -71,7 +71,7 @@ public sealed class SmelteryWorldTests : IDisposable
         player.Aim(eye, Vector3.Normalize(front - eye));
         Assert.True(inventory.PickBlock(copper));
         Assert.True(Use(out _));
-        var state = _world.World.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
+        var state = _world.World.Stations.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
         Assert.Equal(melt.AmountMl, state.Contents.PendingOf(melt.MaterialId));
         Assert.False(state.HasCrucible);
 
@@ -88,7 +88,7 @@ public sealed class SmelteryWorldTests : IDisposable
     public void BloomsAndCokePackInByHandAndABellowsAtATuyereHeatsTheCarburizer()
     {
         var anchor = BuildSmeltery();
-        var state = _world!.World.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
+        var state = _world!.World.Stations.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
         var profile = state.Profile.Carburize!;
         var player = _world.Player;
         var inventory = player.Inventory;
@@ -114,8 +114,8 @@ public sealed class SmelteryWorldTests : IDisposable
         Assert.True(state.Carburizer.HasPair);
 
         var coal = ContentRegistry.RequireItem("coal");
-        Assert.True(_world.World.Kilns.TryAddFuel(anchor, coal));
-        Assert.True(_world.World.Kilns.Ignite(anchor));
+        Assert.True(_world.World.Stations.Kilns.TryAddFuel(anchor, coal));
+        Assert.True(_world.World.Stations.Kilns.Ignite(anchor));
 
         // A bellows on the first tuyere cell of the structure as it was built
         var size = Smeltery.CubeSize();
@@ -126,7 +126,7 @@ public sealed class SmelteryWorldTests : IDisposable
         _world.Set((int)bellows.X, (int)bellows.Y, (int)bellows.Z, BlockType.Types.Values.First(b => b.IsBellows).Id);
         var feetOnTop = bellows + new Vector3(0.5f, 1f, 0.5f);
         state.Carburizer.Heat = 0.2f;
-        Assert.True(_world.World.PressBellows(feetOnTop, 0.3f, 1.2f));
+        Assert.True(_world.World.Stations.PressBellows(feetOnTop, 0.3f, 1.2f));
         Assert.True(state.Carburizer.Heat > 0.2f);
     }
 
@@ -161,7 +161,7 @@ public sealed class SmelteryWorldTests : IDisposable
     public void AFaucetAgainstItPoursIntoTheMoldBelowAndStopsOnASecondClick()
     {
         var anchor = BuildSmeltery();
-        var state = _world!.World.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
+        var state = _world!.World.Stations.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
         var copper = ContentRegistry.MoltenMaterialByName("copper")!.Id;
         var recipe = ContentRegistry.CastRecipesList.First(r => r.MaterialId == copper && r.AmountMl > 100);
         state.Contents = new CrucibleComponent(copper, recipe.AmountMl * 2, 0);
@@ -179,12 +179,12 @@ public sealed class SmelteryWorldTests : IDisposable
         var eye = target + new Vector3(2.5f, 0f, 0f);
         player.Aim(eye, Vector3.Normalize(target - eye));
         Assert.True(Use(out _));
-        var cast = _world.World.Casting.StateAt((int)mold.X, (int)mold.Y, (int)mold.Z);
+        var cast = _world.World.Stations.Casting.StateAt((int)mold.X, (int)mold.Y, (int)mold.Z);
         Assert.NotNull(cast);
         Assert.True(cast!.Pouring);
 
-        _world.World.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, player.Context, World.InteractionReach,
-            _world.World.Kilns);
+        _world.World.Stations.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, player.Context, World.InteractionReach,
+            _world.World.Stations.Kilns);
         Assert.True(cast.FilledMl > 0);
         Assert.Equal(recipe.AmountMl * 2 - cast.FilledMl, state.Contents.MoltenOf(copper));
 
@@ -192,8 +192,8 @@ public sealed class SmelteryWorldTests : IDisposable
         Assert.True(Use(out _));
         Assert.False(cast.Pouring);
         var kept = cast.FilledMl;
-        _world.World.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, player.Context, World.InteractionReach,
-            _world.World.Kilns);
+        _world.World.Stations.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, player.Context, World.InteractionReach,
+            _world.World.Stations.Kilns);
         Assert.Equal(kept, cast.FilledMl);
     }
 
@@ -203,7 +203,7 @@ public sealed class SmelteryWorldTests : IDisposable
     public void ABucketInHandFillsWithTheMoltenMetalAndNeverGoesIn()
     {
         var anchor = BuildSmeltery();
-        var state = _world!.World.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
+        var state = _world!.World.Stations.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
         var copper = ContentRegistry.MoltenMaterialByName("copper")!.Id;
         var inventory = _world.Player.Inventory;
         EmptyHand(inventory);
@@ -240,7 +240,7 @@ public sealed class SmelteryWorldTests : IDisposable
     public void AFluidPipePullingFromItPoursItsMetalIntoAMoldAtTheOtherEndWithNoStream()
     {
         var anchor = BuildSmeltery();
-        var state = _world!.World.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
+        var state = _world!.World.Stations.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
         var copper = ContentRegistry.MoltenMaterialByName("copper")!.Id;
         var recipe = ContentRegistry.CastRecipesList.First(r => r.MaterialId == copper && r.AmountMl > 100);
         state.Contents = new CrucibleComponent(copper, recipe.AmountMl * 2, 0);
@@ -250,23 +250,23 @@ public sealed class SmelteryWorldTests : IDisposable
         var mold = pipe + Vector3.UnitX;
         _world.Set((int)pipe.X, (int)pipe.Y, (int)pipe.Z, ContentRegistry.RequireBlock("fluid_pipe").Id);
         _world.Set((int)mold.X, (int)mold.Y, (int)mold.Z, recipe.MoldId);
-        var pipes = _world.World.FluidPipes;
-        void Transfer() => pipes.Update(PipeConfig.FluidTransferSeconds, _world.Manager, _world.World.Smithing.Barrels,
+        var pipes = _world.World.Stations.FluidPipes;
+        void Transfer() => pipes.Update(PipeConfig.FluidTransferSeconds, _world.Manager, _world.World.Stations.Smithing.Barrels,
             _ => false, (_, _) => false);
         var key = ((int)pipe.X, (int)pipe.Y, (int)pipe.Z);
 
         // Both ends deliver by default: nothing pours
         Transfer();
-        Assert.Null(_world.World.Casting.StateAt((int)mold.X, (int)mold.Y, (int)mold.Z));
+        Assert.Null(_world.World.Stations.Casting.StateAt((int)mold.X, (int)mold.Y, (int)mold.Z));
 
         // The smeltery's side pulls: the mold starts pouring the smeltery's metal, drawn without a faucet's stream
         const int west = 2;
         pipes.Ports.Set(key, west, SideRole.Input);
         Transfer();
-        var cast = _world.World.Casting.StateAt((int)mold.X, (int)mold.Y, (int)mold.Z);
+        var cast = _world.World.Stations.Casting.StateAt((int)mold.X, (int)mold.Y, (int)mold.Z);
         Assert.True(cast is { Pouring: true, FromFaucet: false });
-        _world.World.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, _world.Player.Context,
-            World.InteractionReach, _world.World.Kilns);
+        _world.World.Stations.Casting.Update(0.5f, _world.Manager, _world.World.DropSpawner, _world.Player.Context,
+            World.InteractionReach, _world.World.Stations.Kilns);
         Assert.True(cast!.FilledMl > 0);
         Assert.Equal(recipe.AmountMl * 2 - cast.FilledMl, state.Contents.MoltenOf(copper));
     }

@@ -203,7 +203,7 @@ public sealed class BlockFireServerTests : IDisposable
         var cell = (X: x + 4, Y: _top + 1, Z: z + 4);
         var flint = ContentRegistry.RequireItem("flint").Id;
         SetCell(cell.X, cell.Y, cell.Z, Block("wooden_chest"));
-        var chest = _world.Chests.Open(_world.GetChunkManager(), cell.X, cell.Y, cell.Z)!;
+        var chest = _world.Stations.Chests.Open(_world.GetChunkManager(), cell.X, cell.Y, cell.Z)!;
         Assert.Equal(9, ChestTransfer.Place(chest, flint, 9));
 
         Assert.True(Strike(cell.X, cell.Y, cell.Z));

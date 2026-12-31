@@ -56,8 +56,8 @@ public sealed class StationTakeOutTests : IDisposable
         Assert.True(Inventory.PickBlock(recipe.InputId));
         Assert.True(Click(at, crouched: false));
         Assert.True(Click(at, crouched: false));
-        World.Querns.Update(QuernManager.FullRotationSeconds, _world.Manager, World.DropSpawner, World.Power);
-        Assert.Equal(1, World.Querns.StateAt(8, _y, 6)!.Turns);
+        World.Stations.Querns.Update(QuernManager.FullRotationSeconds, _world.Manager, World.DropSpawner, World.Stations.Power);
+        Assert.Equal(1, World.Stations.Querns.StateAt(8, _y, 6)!.Turns);
         if (full) Inventory.AddUpTo(ContentRegistry.RequireItem("coal").Id, int.MaxValue);
 
         Assert.True(Click(at, crouched: true));
@@ -67,7 +67,7 @@ public sealed class StationTakeOutTests : IDisposable
 
         // The next crouched click finds nothing to take (yarn in hand goes back on), and the loom starts over
         Click(at, crouched: true);
-        var loom = World.Querns.StateAt(8, _y, 6)!;
+        var loom = World.Stations.Querns.StateAt(8, _y, 6)!;
         Assert.Equal(needed, Inventory.CountFor(recipe.InputId) + World.Drops.CountOf(recipe.InputId) + loom.Count);
         Assert.Equal(0, loom.Turns);
         Assert.Equal(0, World.Drops.CountOf(recipe.ResultId));
@@ -85,9 +85,9 @@ public sealed class StationTakeOutTests : IDisposable
         var copper = ContentRegistry.RequireItem("copper_ingot").Id;
         var fuel = ContentRegistry.RequireItem("coal");
         var melt = ContentRegistry.MeltRecipeForInput(copper)!;
-        var state = World.Kilns.StateAt(2, _y, 2)!;
-        for (var i = 0; i < 3; i++) Assert.True(World.Kilns.TryInsertMelt(anchor, copper));
-        for (var i = 0; i < 2; i++) Assert.True(World.Kilns.TryAddFuel(anchor, fuel));
+        var state = World.Stations.Kilns.StateAt(2, _y, 2)!;
+        for (var i = 0; i < 3; i++) Assert.True(World.Stations.Kilns.TryInsertMelt(anchor, copper));
+        for (var i = 0; i < 2; i++) Assert.True(World.Stations.Kilns.TryAddFuel(anchor, fuel));
         // Part of the first ingot has melted
         const int melted = 10;
         state.Contents = state.Contents.With(melt.MaterialId, melted, -melted);

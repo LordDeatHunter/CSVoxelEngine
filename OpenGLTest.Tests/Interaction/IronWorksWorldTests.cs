@@ -50,7 +50,7 @@ public sealed class IronWorksWorldTests : IDisposable
     public void ConvertingTracksTheBloomeryAndMiningItHandsBackWhatItHeld()
     {
         var anchor = BuildBloomery();
-        var bloomeries = _world!.World.Smithing.Bloomeries;
+        var bloomeries = _world!.World.Stations.Smithing.Bloomeries;
         var state = bloomeries.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z);
         Assert.NotNull(state);
 
@@ -71,7 +71,7 @@ public sealed class IronWorksWorldTests : IDisposable
     public void ALandingOnABellowsAtATuyereHeatsTheLitBloomeryAndALandingBesideItDoesNot()
     {
         var anchor = BuildBloomery();
-        var bloomeries = _world!.World.Smithing.Bloomeries;
+        var bloomeries = _world!.World.Stations.Smithing.Bloomeries;
         var state = bloomeries.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
         Assert.True(bloomeries.TryAddOre(anchor, Bloomery.Bloomery!.OreId));
         Assert.True(bloomeries.TryAddFuel(anchor, ContentRegistry.RequireItem("coke")));
@@ -90,10 +90,10 @@ public sealed class IronWorksWorldTests : IDisposable
         state.Heat = 0.2f;
         // Landing on the ground beside it (two cells off the bellows, away from the structure) heats nothing
         var away = Vector3.Normalize(new Vector3(tuyere.dx - (size - 1) * 0.5f, 0f, tuyere.dz - (size - 1) * 0.5f));
-        Assert.False(_world.World.PressBellows(feetOnTop + away * 2f, 0.3f, 1.2f));
+        Assert.False(_world.World.Stations.PressBellows(feetOnTop + away * 2f, 0.3f, 1.2f));
         Assert.Equal(0.2f, state.Heat);
 
-        Assert.True(_world.World.PressBellows(feetOnTop, 0.3f, 1.2f));
+        Assert.True(_world.World.Stations.PressBellows(feetOnTop, 0.3f, 1.2f));
         Assert.True(state.Heat > 0.2f);
     }
 
@@ -107,11 +107,11 @@ public sealed class IronWorksWorldTests : IDisposable
         _world.Set((int)cell.X, (int)cell.Y, (int)cell.Z, anvilBlock.Id);
 
         var recipe = ContentRegistry.WorkRecipes.First(r => r.InputId == Bloomery.Bloomery!.BloomId && r.ByproductId != 0);
-        var anvils = _world.World.Smithing.WorkStations;
+        var anvils = _world.World.Stations.Smithing.WorkStations;
         Assert.True(_world.World.Interactions.TryTrackWorkStationAt(cell, out _));
         for (var i = 0; i < recipe.InputCount; i++)
             Assert.True(anvils.TryStack(cell, recipe.TakenId));
-        Assert.True(_world.World.Smithing.Select(cell, recipe.ResultId));
+        Assert.True(_world.World.Stations.Smithing.Select(cell, recipe.ResultId));
 
         for (var hit = 1; hit < recipe.Hits; hit++)
             Assert.Equal(WorkHitKind.Struck, _world.World.WorkStationHitFor(cell, 0f, 0f).Kind);
@@ -136,14 +136,14 @@ public sealed class IronWorksWorldTests : IDisposable
         var world = _world.World;
         Assert.True(world.Interactions.TryTrackWorkStationAt(cell, out _));
         for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(world.Smithing.WorkStations.TryStack(cell, recipe.TakenId));
-        Assert.True(world.Smithing.Select(cell, recipe.ResultId));
+            Assert.True(world.Stations.Smithing.WorkStations.TryStack(cell, recipe.TakenId));
+        Assert.True(world.Stations.Smithing.Select(cell, recipe.ResultId));
 
         var hammer = ContentRegistry.RequireItem("bronze_hammer").Id;
         Assert.True(world.Inventory.Add(hammer));
         Assert.True(world.Inventory.PickBlock(hammer));
         world.Camera.TestTeleport(cell + new Vector3(0.5f, 0.5f, 2.5f), yaw: -90f, pitch: 0f);
-        return (cell, world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!);
+        return (cell, world.Stations.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!);
     }
 
     private void Swing(int frames, bool holding)
@@ -216,7 +216,7 @@ public sealed class IronWorksWorldTests : IDisposable
         Assert.True(Hold(metal));
         for (var i = 0; i < 3; i++)
             Assert.True(Click());
-        var state = _world.World.Smithing.WorkStations.StateAt(x, y, z)!;
+        var state = _world.World.Stations.Smithing.WorkStations.StateAt(x, y, z)!;
         Assert.Equal((metal, 3), (state.InputId, state.InputCount));
         Assert.Equal(0, inventory.CountFor(metal));
 
@@ -249,7 +249,7 @@ public sealed class IronWorksWorldTests : IDisposable
     public void ABloomerySurvivesTheWorldsSaveSnapshot()
     {
         var anchor = BuildBloomery();
-        var smithing = _world!.World.Smithing;
+        var smithing = _world!.World.Stations.Smithing;
         Assert.True(smithing.Bloomeries.TryAddOre(anchor, Bloomery.Bloomery!.OreId));
 
         var data = new VoxelEngine.Saves.StationSaveData();

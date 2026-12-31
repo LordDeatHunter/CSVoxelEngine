@@ -127,7 +127,7 @@ internal sealed class MobDirector
         // Its heavy blows break pieces of the arena's deck, and they grow back, through the full edit path
         if (caveMobs != null && !clientMode) _volcanoDeck = new VolcanoDeck(caveMobs, world.RandomTicks.Cells, dropManager);
         // What a shrine fox digs up is laid through the same path, and its chest filled there and then
-        if (wildlife != null && !clientMode) _foxCaches = new FoxCaches(world.RandomTicks.Cells, world.Chests);
+        if (wildlife != null && !clientMode) _foxCaches = new FoxCaches(world.RandomTicks.Cells, world.Stations.Chests);
         _skeletons = skeletons;
         _kings = kings;
         // The king's summons share their tower's living limit with its piles

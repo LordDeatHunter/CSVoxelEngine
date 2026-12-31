@@ -31,7 +31,7 @@ internal sealed class SignInput(InputManager inputManager, RenderManager renderM
     internal void Open(World w, (int X, int Y, int Z) cell)
     {
         if (!w.IsPlaying) return;
-        View.Open(cell, w.Signs.WritingAt(cell));
+        View.Open(cell, w.Stations.Signs.WritingAt(cell));
         Capture(w, true);
     }
 
@@ -49,7 +49,7 @@ internal sealed class SignInput(InputManager inputManager, RenderManager renderM
     {
         if (!View.IsOpen) return;
         if (Program.ActiveWorld is { IsPlaying: true } w && !session.SendSignWrite(View.Cell, new SignWriting(View.Lines, View.Align)))
-            w.Signs.TryWrite(w.LocalPlayer.LocalContext(), w.GetChunkManager(), View.Cell, View.Lines, View.Align);
+            w.Stations.Signs.TryWrite(w.LocalPlayer.LocalContext(), w.GetChunkManager(), View.Cell, View.Lines, View.Align);
         Close();
     }
 

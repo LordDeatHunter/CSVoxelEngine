@@ -21,7 +21,7 @@ namespace VoxelEngine.Interaction;
 internal sealed class CokeOvenInteraction(World world, ChunkManager chunks,
     Action<Inventory, IReadOnlyList<ushort>, Vector3> giveAll)
 {
-    private CokeOvenManager Ovens => world.Smithing.CokeOvens;
+    private CokeOvenManager Ovens => world.Stations.Smithing.CokeOvens;
 
     /// <summary>Resolves the oven a cell belongs to and makes sure it is tracked; false when it belongs to none.</summary>
     internal bool TryTrackAt(int x, int y, int z, out Vector3 anchor)

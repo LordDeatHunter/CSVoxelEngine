@@ -59,7 +59,7 @@ internal sealed class StationToolsInput(InputManager inputManager, RenderManager
         View.Slots.Clear();
         foreach (var upgrade in station.Upgrades)
         {
-            var tool = upgrade.IsSet(state) ? w.StationTools.ToolAt(main, upgrade) : null;
+            var tool = upgrade.IsSet(state) ? w.Stations.StationTools.ToolAt(main, upgrade) : null;
             View.Slots.Add(new StationToolSlot(upgrade.ItemId, upgrade.Label, tool,
                 tool != null && StationUpgradeInteraction.Fits(w.Inventory, tool)));
         }

@@ -27,7 +27,7 @@ internal sealed class TapDrips
     /// </summary>
     internal static (int X, int Y, int Z, int Face)? LocalHole(World world)
     {
-        if (!world.IsClientMode) return world.Taps.FlowingHoleOf(null);
+        if (!world.IsClientMode) return world.Stations.Taps.FlowingHoleOf(null);
         if (world.RightClick.TapHole is not { } hole || !world.LeftClick.HasSelectedBlock) return null;
         return world.LeftClick.SelectedBlockPosition.BlockCell() == (hole.X, hole.Y, hole.Z) ? hole : null;
     }

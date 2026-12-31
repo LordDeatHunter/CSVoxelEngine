@@ -29,7 +29,7 @@ public sealed class DryingRackServerTests : IDisposable
             using var reader = new PacketReader(payload);
             Assert.Equal(NetMessage.StationState, reader.Message);
             mirror.ClientMirror.ApplyNetworkStations(reader);
-            return mirror.Smithing.Racks.StateAt(cell.X, cell.Y, cell.Z);
+            return mirror.Stations.Smithing.Racks.StateAt(cell.X, cell.Y, cell.Z);
         }
         finally
         {
@@ -56,7 +56,7 @@ public sealed class DryingRackServerTests : IDisposable
         var middle = new Vector3(cell.X + 0.5f, cell.Y + 0.6f, cell.Z + 0.5f);
         void Click() => _server.Send(client, WorldIntent.Use(player.Position, Vector3.Normalize(middle - player.Position), null));
         Click();
-        RackState? OnServer() => _server.World.Smithing.Racks.StateAt(cell.X, cell.Y, cell.Z);
+        RackState? OnServer() => _server.World.Stations.Smithing.Racks.StateAt(cell.X, cell.Y, cell.Z);
         _server.TickUntil(() => OnServer() is { IsEmpty: false }, "the server never hung the meat");
         Assert.Equal(0, player.Inventory.CountFor(recipe.InputId));
         _server.TickUntil(() => Mirrored(watcher, cell)?.ItemOn(0) == recipe.InputId, "the watcher never saw the fresh meat");

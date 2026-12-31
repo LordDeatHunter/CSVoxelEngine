@@ -30,7 +30,7 @@ internal sealed class MilkStream
     /// </summary>
     internal static Animal? LocalAnimal(World world)
     {
-        if (!world.IsClientMode) return world.Milkings.FlowingAnimalOf(null);
+        if (!world.IsClientMode) return world.Stations.Milkings.FlowingAnimalOf(null);
         if (world.RightClick.MilkedAnimal is not { Milk: { LeftMl: >= 1f } milk, IsTamed: true } animal) return null;
         var player = world.LocalPlayer.LocalContext();
         var inventory = player.Inventory;

@@ -515,7 +515,7 @@ internal sealed class IntentReplay
     {
         if (!HoldsStationTool(player.Inventory.HeldItem, intent) || !AimsAt(player, intent, out _))
             return false;
-        return _state.World.Smithing.Select(intent.Cell, intent.Recipe);
+        return _state.World.Stations.Smithing.Select(intent.Cell, intent.Recipe);
     }
 
     // Whether the held item is the tool of the work station in the intent's cell

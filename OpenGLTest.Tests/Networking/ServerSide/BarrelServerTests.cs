@@ -28,7 +28,7 @@ public sealed class BarrelServerTests : IDisposable
             using var reader = new PacketReader(payload);
             Assert.Equal(NetMessage.StationState, reader.Message);
             mirror.ClientMirror.ApplyNetworkStations(reader);
-            return mirror.Smithing.Barrels.StateAt(cell.X, cell.Y, cell.Z)?.Contents;
+            return mirror.Stations.Smithing.Barrels.StateAt(cell.X, cell.Y, cell.Z)?.Contents;
         }
         finally
         {

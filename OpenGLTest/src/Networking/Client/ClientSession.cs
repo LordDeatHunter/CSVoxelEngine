@@ -651,7 +651,7 @@ internal sealed class ClientSession
                 w.ChestFilter.SetMatches(ChestNetCodec.ReadMatches(reader));
                 break;
             case NetMessage.SignTexts:
-                w.Signs.Replace(SignNetCodec.ReadAll(reader));
+                w.Stations.Signs.Replace(SignNetCodec.ReadAll(reader));
                 break;
             case NetMessage.GardenStatues:
                 w.Statues.Replace(StatueNetCodec.Read(reader));
@@ -930,7 +930,7 @@ internal sealed class ClientSession
             {
                 if (w.GetChunkManager().IsChestBarred(cell.X, cell.Y, cell.Z))
                     ChestTargets.Refuse(w, cell, ChestAccess.BarredMessage);
-                else if (ChestAccess.IsLocked(w.Chests, w.GetChunkManager(), cell.X, cell.Y, cell.Z, out var key)
+                else if (ChestAccess.IsLocked(w.Stations.Chests, w.GetChunkManager(), cell.X, cell.Y, cell.Z, out var key)
                          && w.Inventory.CountFor(key) == 0)
                     ChestTargets.Refuse(w, cell, ChestAccess.LockedMessage(key));
             }

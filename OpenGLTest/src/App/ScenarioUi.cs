@@ -286,7 +286,7 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         // A locked chest refusing a keyless player is an answer too (its toast and rattle show it), as a barred one's is,
         // not a bad step
         if (!panelInput.Chest.IsOpen && !world.GetChunkManager().IsChestBarred(x, y, z)
-            && !ChestAccess.IsLocked(world.Chests, world.GetChunkManager(), x, y, z, out _))
+            && !ChestAccess.IsLocked(world.Stations.Chests, world.GetChunkManager(), x, y, z, out _))
             throw new InvalidOperationException($"({x}, {y}, {z}) is not a chest in reach.");
     }
 
@@ -615,10 +615,10 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
             book.Update(world, rightHeld: false);
             return;
         }
-        var before = world.Sites.All.Count;
+        var before = world.Stations.Sites.All.Count;
         book.Update(world, rightHeld: true);
         book.Update(world, rightHeld: false);
-        if (world.Sites.All.Count == before) throw new InvalidOperationException("no building site could be set down where the player looks.");
+        if (world.Stations.Sites.All.Count == before) throw new InvalidOperationException("no building site could be set down where the player looks.");
     }
 
     public void Book(string action, string? section, string? text, int row)

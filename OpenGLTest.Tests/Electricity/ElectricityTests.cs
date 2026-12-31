@@ -146,12 +146,12 @@ public sealed class ElectricityTests : IDisposable
         var turned = 0f;
         for (var i = 0; i < 2400; i++)
         {
-            _test.World.Power.Update(0.05f, _test.Manager, authoritative: true);
+            _test.World.Stations.Power.Update(0.05f, _test.Manager, authoritative: true);
             Electricity.Networks.Update(0.05f, _test.Manager);
-            turned = Math.Max(turned, _test.World.Power.SpeedAt((6, _y, 4)));
+            turned = Math.Max(turned, _test.World.Stations.Power.SpeedAt((6, _y, 4)));
         }
         Assert.True(turned > 0f, "the battery never set the motors going");
-        Assert.True(_test.World.Power.SpeedAt((6, _y, 4)) < 0.05f, "the loop still turns itself");
+        Assert.True(_test.World.Stations.Power.SpeedAt((6, _y, 4)) < 0.05f, "the loop still turns itself");
         Assert.True(Electricity.Batteries.At((8, _y, 4)) < 1f, "the loop charged its own battery");
     }
 }

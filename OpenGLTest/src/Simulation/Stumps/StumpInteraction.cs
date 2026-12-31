@@ -37,7 +37,7 @@ internal sealed class StumpInteraction(World world, bool clientMode)
     {
         if (player.IsSneaking || !TryTarget(player, reach, out var cell)) return false;
 
-        var stumps = world.Stumps;
+        var stumps = world.Stations.Stumps;
         var inventory = player.Inventory;
         if (stumps.LogAt(cell.X, cell.Y, cell.Z) != null)
         {
@@ -67,7 +67,7 @@ internal sealed class StumpInteraction(World world, bool clientMode)
     /// </summary>
     internal bool TryHit(int x, int y, int z, bool split)
     {
-        if (world.Stumps.LogAt(x, y, z) is not { } log) return false;
+        if (world.Stations.Stumps.LogAt(x, y, z) is not { } log) return false;
         if (clientMode) return true;
 
         var block = BlockType.ById[log.LogId];
@@ -78,24 +78,24 @@ internal sealed class StumpInteraction(World world, bool clientMode)
             if (log.SplitHits >= block.SplitHits)
                 Split(x, y, z, log, table);
             else
-                world.Stumps.Wobble(x, y, z);
+                world.Stations.Stumps.Wobble(x, y, z);
         }
         else
         {
-            world.Stumps.Wobble(x, y, z);
+            world.Stations.Stumps.Wobble(x, y, z);
         }
         return true;
     }
 
     private void Split(int x, int y, int z, StumpLog log, LootTable table)
     {
-        world.Stumps.TryTake(x, y, z);
+        world.Stations.Stumps.TryTake(x, y, z);
         var rolled = new List<ushort>();
         table.Roll(new LootContext(x, y, z), rolled);
 
         var top = new Vector3(x + 0.5f + log.OffsetX, y + StumpConfig.StumpTop + StumpConfig.LogHeight / 2f, z + 0.5f + log.OffsetZ);
         foreach (var (id, count) in DropManager.Piles(rolled))
-            world.StationOutput.ThrowOut((x, y, z), id, count, (left, n) =>
+            world.Stations.StationOutput.ThrowOut((x, y, z), id, count, (left, n) =>
             {
                 var scatter = new Vector3(Random.Shared.NextSingle() - 0.5f, 0f, Random.Shared.NextSingle() - 0.5f) * StumpConfig.SplitScatter;
                 world.DropSpawner.SpawnAt(left, top, scatter + new Vector3(0f, StumpConfig.SplitLift, 0f), count: n);

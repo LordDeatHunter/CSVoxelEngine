@@ -184,10 +184,10 @@ internal sealed class BlockEditor
         // Everything else rolls its loot table, but only once a block was actually cleared
         else if (Simulation.Lanterns.LanternState.IsLantern(brokenId))
         {
-            var stack = !_clientMode ? _world.Lanterns.Open(_chunkManager, blockPos.BlockCell()) : null;
+            var stack = !_clientMode ? _world.Stations.Lanterns.Open(_chunkManager, blockPos.BlockCell()) : null;
             if (chunk.RemoveBlockAt(blockPos, _chunkManager) && !_clientMode)
             {
-                _world.Lanterns.Take(blockPos.BlockCell());
+                _world.Stations.Lanterns.Take(blockPos.BlockCell());
                 if (!pickedUp && stack != null)
                     _dropManager.SpawnInstance(stack, blockPos + new Vector3(.5f));
             }
@@ -197,7 +197,7 @@ internal sealed class BlockEditor
         {
             if (chunk.RemoveBlockAt(blockPos, _chunkManager) && !_clientMode)
             {
-                var vessel = _world.StandingCrucibles.Take(blockPos.BlockCell(), brokenId);
+                var vessel = _world.Stations.StandingCrucibles.Take(blockPos.BlockCell(), brokenId);
                 if (!pickedUp) _dropManager.SpawnInstance(vessel, blockPos + new Vector3(.5f));
             }
         }
@@ -212,19 +212,19 @@ internal sealed class BlockEditor
             if (BlockType.ById[brokenId]?.Renderer == BlockRenderer.BranchPile)
                 _campfires.NotifyBlockRemoved((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z, stationDrops);
             if (BlockType.ById[brokenId]?.Renderer == BlockRenderer.IngotPile)
-                _world.IngotPiles.NotifyBlockRemoved((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z, stationDrops);
+                _world.Stations.IngotPiles.NotifyBlockRemoved((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z, stationDrops);
             if (!_clientMode && Simulation.Building.BuildingSiteManager.IsSite(brokenId))
-                _world.Sites.NotifyBlockRemoved(blockPos.BlockCell(), _dropManager);
+                _world.Stations.Sites.NotifyBlockRemoved(blockPos.BlockCell(), _dropManager);
             if (!_clientMode && BlockType.ById[brokenId] is { IsSign: true })
-                _world.Signs.NotifyBlockRemoved(blockPos.BlockCell());
+                _world.Stations.Signs.NotifyBlockRemoved(blockPos.BlockCell());
             if (BlockType.ById[brokenId]?.HandStation != null)
                 _querns.NotifyBlockRemoved((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z, stationDrops);
             // A barrel keeps everything in it, however it goes and even in creative: what it holds is not loot
             if (BlockType.ById[brokenId]?.Barrel != null)
-                _world.Smithing.Barrels.NotifyBlockRemoved(blockPos, stationDrops);
+                _world.Stations.Smithing.Barrels.NotifyBlockRemoved(blockPos, stationDrops);
             // A broken chest spills what it holds (a ruin chest nobody opened rolls its loot first)
             if (BlockType.ById[brokenId]?.Chest is { } chest)
-                _world.Chests.NotifyBlockRemoved((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z, chest, brokenState,
+                _world.Stations.Chests.NotifyBlockRemoved((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z, chest, brokenState,
                     stationDrops);
             // A mined mold throws out a cast that had already set, even in creative - the mold
             // block itself is what creative withholds, not the metal someone poured into it
@@ -470,7 +470,7 @@ internal sealed class BlockEditor
                 return false;
         }
 
-        if (anchorType.Pedestal != null && !_world.Pedestals.HasRoom(anchorType, anchor, facing,
+        if (anchorType.Pedestal != null && !_world.Stations.Pedestals.HasRoom(anchorType, anchor, facing,
                 (x, y, z) => _falling.OverlapsAny(x, y, z) || _world.Railway.KeepsFree(x, y, z)))
         {
             if (!_serverMode) _world.Toast.Show("The space over the pedestal must be empty");
@@ -585,12 +585,12 @@ internal sealed class BlockEditor
         if (anchorType.Kiln != null)
             _kilns.Ensure(anchor, facing, anchorType.Id);
         if (anchorType.Bloomery != null)
-            _world.Smithing.Bloomeries.Ensure(anchor, facing, anchorType.Id);
+            _world.Stations.Smithing.Bloomeries.Ensure(anchor, facing, anchorType.Id);
         if (anchorType.CokeOven != null)
-            _world.Smithing.CokeOvens.Ensure(anchor, facing, anchorType.Id);
+            _world.Stations.Smithing.CokeOvens.Ensure(anchor, facing, anchorType.Id);
         // A client is sent the space's cells
         if (anchorType.Pedestal != null && !_clientMode)
-            _world.Pedestals.Raise(anchorType, anchor, facing);
+            _world.Stations.Pedestals.Raise(anchorType, anchor, facing);
     }
 
     /// <summary>Runs right after a structure came down, so the managers that owned it can hand
@@ -602,11 +602,11 @@ internal sealed class BlockEditor
         if (anchorType.Kiln != null)
             _kilns.NotifyBlockRemoved(anchor, blockPos, _clientMode ? null : _dropManager);
         if (anchorType.Bloomery != null)
-            _world.Smithing.Bloomeries.NotifyBlockRemoved(anchor, blockPos, _clientMode ? null : _dropManager);
+            _world.Stations.Smithing.Bloomeries.NotifyBlockRemoved(anchor, blockPos, _clientMode ? null : _dropManager);
         if (anchorType.CokeOven != null)
-            _world.Smithing.CokeOvens.NotifyBlockRemoved(anchor, blockPos, _clientMode ? null : _dropManager);
+            _world.Stations.Smithing.CokeOvens.NotifyBlockRemoved(anchor, blockPos, _clientMode ? null : _dropManager);
         if (anchorType.Pedestal != null && !_clientMode)
-            _world.Pedestals.TakeDown(anchorType, anchor, facing, _dropManager, blockPos);
+            _world.Stations.Pedestals.TakeDown(anchorType, anchor, facing, _dropManager, blockPos);
     }
 
     // Scratch for ThudTree: the landed blocks, split into canopy and trunk

@@ -97,7 +97,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
         var remaining = state.Remaining;
         var placed = LanternCodec.Export(state);
         placed.Cell = [2, (int)High, 2]; placed.Block = "block/lantern";
-        first.Lanterns.Restore([placed]);
+        first.Stations.Lanterns.Restore([placed]);
         var chunk = first.GetChunkManager().ChunkAt(2, (int)High, 2)!;
         var (lx, ly, lz) = VoxelCoords.LocalOf(2, (int)High, 2);
         chunk.SetBlockRaw(lx, ly, lz, lantern, 0);
@@ -116,7 +116,7 @@ public sealed partial class WorldLifecycleTests : IDisposable
         second.GetChunkManager().Headless = true;
         Assert.Equal(remaining, LanternState.Held(second.Inventory)!.Remaining);
         Assert.Equal(2, LanternState.Held(second.Inventory)!.Storage.CountOf(coal));
-        Assert.Equal(remaining, LanternState.Of(second.Lanterns.Peek((2, (int)High, 2)))!.Remaining);
+        Assert.Equal(remaining, LanternState.Of(second.Stations.Lanterns.Peek((2, (int)High, 2)))!.Remaining);
         Assert.True(RunUntil(second, () => second.IsPlaying && second.Drops.Any(d => d.Instance != null), LoadWallSeconds));
         var drop = second.Drops.First(d => d.Instance != null);
         Assert.Equal(remaining, LanternState.Of(drop.Instance)!.Remaining);

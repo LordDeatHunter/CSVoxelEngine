@@ -22,7 +22,7 @@ public static class ChestTargets
     {
         if (target.IsCart) return world.Railway.CartChest(target.CartId, eye, World.InteractionReach, opening: true);
         if (target.IsMount) return MountChests.Reach(world, target.MountId, eye);
-        return ChestAccess.TryOpen(world.Chests, world.GetChunkManager(), eye, target.X, target.Y, target.Z,
+        return ChestAccess.TryOpen(world.Stations.Chests, world.GetChunkManager(), eye, target.X, target.Y, target.Z,
             World.InteractionReach, opener);
     }
 
@@ -49,6 +49,6 @@ public static class ChestTargets
         var chunks = world.GetChunkManager();
         if (!ChestManager.TryProfileAt(chunks, target.X, target.Y, target.Z, out _)) return null;
         if (!ChestAccess.InReach(eye, target.X, target.Y, target.Z, World.InteractionReach)) return null;
-        return world.Chests.Peek(target.X, target.Y, target.Z);
+        return world.Stations.Chests.Peek(target.X, target.Y, target.Z);
     }
 }

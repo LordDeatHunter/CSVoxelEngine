@@ -119,7 +119,7 @@ internal sealed class BlockPlacer
         var inventory = player.Inventory;
         if (Simulation.Lanterns.LanternState.IsLantern(inventory.SelectedBlockId))
         {
-            if (!_clientMode) _world.Lanterns.Place(inventory, _placePopPosition);
+            if (!_clientMode) _world.Stations.Lanterns.Place(inventory, _placePopPosition);
             return;
         }
         if (Electricity.BatteryCharges.ProfileOf(inventory.SelectedBlockId) != null)
@@ -132,7 +132,7 @@ internal sealed class BlockPlacer
         if (BlockType.ById[inventory.SelectedBlockId] is { FilledFormOf: not 0 and var barrel })
         {
             var carried = inventory.GetToolStack(inventory.SelectedToolInstance);
-            _world.Smithing.Barrels.Place(_placePopPosition, barrel, carried);
+            _world.Stations.Smithing.Barrels.Place(_placePopPosition, barrel, carried);
             if (!player.IsCreative && carried != null) inventory.RemoveTool(carried.InstanceId);
             return;
         }

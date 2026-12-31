@@ -111,7 +111,7 @@ internal sealed class AmbientEffects
         _campfires = campfires;
         _kilns = kilns;
         _goblins = goblins;
-        _furnaces = new FurnaceEffects(fire, kilns, world.Smithing.Bloomeries, world.Smithing.CokeOvens, world.CharcoalPiles);
+        _furnaces = new FurnaceEffects(fire, kilns, world.Stations.Smithing.Bloomeries, world.Stations.Smithing.CokeOvens, world.Stations.CharcoalPiles);
         _blockFires = new BlockFireEffects(fire, world.Fires, world.Sounds);
         Sprites = new SpriteParticleSystem { BrightnessAt = SpriteBrightness };
         _emitter = new ParticleEmitter(fire, Sprites);
@@ -258,10 +258,10 @@ internal sealed class AmbientEffects
         _fireCells.Clear();
         _fireCells.AddRange(_campfires.LitCells);
         _fireCells.AddRange(_kilns.LitCells);
-        _fireCells.AddRange(_world.Smithing.Bloomeries.LitCells);
-        _fireCells.AddRange(_world.Smithing.CokeOvens.LitCells);
+        _fireCells.AddRange(_world.Stations.Smithing.Bloomeries.LitCells);
+        _fireCells.AddRange(_world.Stations.Smithing.CokeOvens.LitCells);
         // A log pile that caught fire flames out of its top
-        foreach (var pile in _world.CharcoalPiles.Piles.Values)
+        foreach (var pile in _world.Stations.CharcoalPiles.Piles.Values)
             if (pile.Phase == Simulation.Charcoal.CharcoalPilePhase.Burning)
                 _fireCells.AddRange(pile.Tops);
         if (!_serverMode) _furnaces.Update(deltaTime, Camera.RenderEye);

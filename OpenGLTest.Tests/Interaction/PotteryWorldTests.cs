@@ -35,7 +35,7 @@ public sealed class PotteryWorldTests : IDisposable
         ContentRegistry.WorkRecipes.Where(r => r.Station == Table.WorkStation!.Recipes).ToArray();
 
     private WorkStationManager.State Pool =>
-        _world.World.Smithing.WorkStations.StateAt((int)_cell.X, (int)_cell.Y, (int)_cell.Z)!;
+        _world.World.Stations.Smithing.WorkStations.StateAt((int)_cell.X, (int)_cell.Y, (int)_cell.Z)!;
 
     private static void EmptyHand(Inventory inventory)
     {

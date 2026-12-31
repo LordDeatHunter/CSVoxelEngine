@@ -533,10 +533,10 @@ internal sealed class ClientMirror
     /// kilns and pours it draws are the server's, which alone runs them.
     /// </summary>
     internal void ApplyNetworkStations(PacketReader reader) => StationNetCodec.ReadWorld(reader,
-        _campfires, _querns, _kilns, _casting, _world.Smithing, _world.Towers, _world.ChestLids, _world.Stumps, _world.StandingCrucibles, _world.IngotPiles,
-        _world.Power, _world.Machines, _world.Pipes.Ports, _world.FluidPipes.Ports, _world.Works, _world.Pyramids,
-        _world.Gardens, _world.Shrines, _world.CharcoalPiles, _world.Taps, _world.StationTools, _world.Electricity.Networks,
-        _world.Sites);
+        _campfires, _querns, _kilns, _casting, _world.Stations.Smithing, _world.Towers, _world.ChestLids, _world.Stations.Stumps, _world.Stations.StandingCrucibles, _world.Stations.IngotPiles,
+        _world.Stations.Power, _world.Stations.Machines, _world.Stations.Pipes.Ports, _world.Stations.FluidPipes.Ports, _world.Stations.Works, _world.Pyramids,
+        _world.Gardens, _world.Shrines, _world.Stations.CharcoalPiles, _world.Stations.Taps, _world.Stations.StationTools, _world.Electricity.Networks,
+        _world.Stations.Sites);
 
     /// <summary>
     /// A client mirrors the health the server's <see cref="NetMessage.PlayerStatus"/> reports: the
@@ -891,7 +891,7 @@ internal sealed class ClientMirror
             }
             var started = remote.SetTarget(entry.Eye, entry.Yaw, entry.Pitch, entry.Flags, entry.Action, entry.ActionSeq,
                 entry.Armor, entry.HeldId, entry.HeldLit, entry.OffhandId, entry.OffhandLit, entry.Dead, entry.Effects,
-                entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.OffhandMolten, entry.OffhandFill, entry.PourCell, _world.Casting, entry.Ledge);
+                entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.OffhandMolten, entry.OffhandFill, entry.PourCell, _world.Stations.Casting, entry.Ledge);
             remote.SetStaff(entry.Staff);
             remote.SetTap(entry.TapHole, _chunkManager);
             remote.SetMilking(entry.MilkedId != 0 ? _netMobs.GetValueOrDefault(entry.MilkedId) as Animal : null);

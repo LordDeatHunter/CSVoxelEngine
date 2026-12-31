@@ -33,7 +33,7 @@ internal sealed class SiteInteraction(World world, bool clientMode)
     internal bool TryUse(PlayerContext player, float reach)
     {
         if (player.IsSneaking || !TryTarget(player, reach, out var cell)) return false;
-        if (world.Sites.At(cell) is not { } site) return true;
+        if (world.Stations.Sites.At(cell) is not { } site) return true;
 
         var moves = SiteFill.Plan(site, player.Inventory, player.IsCreative);
         var completes = SiteFill.Completes(site, moves);
@@ -67,7 +67,7 @@ internal sealed class SiteInteraction(World world, bool clientMode)
         var state = world.GetChunkManager().GetStateGlobal(cell.X, cell.Y, cell.Z);
         if (!world.Interactions.ReplaceCell(at, recipe.ResultId, state)) return;
 
-        world.Sites.Take(cell);
+        world.Stations.Sites.Take(cell);
         // What a site saved under an older, dearer recipe holds too much of is not lost
         foreach (var part in recipe.Ingredients)
         {
@@ -101,7 +101,7 @@ internal sealed class SiteInteraction(World world, bool clientMode)
     internal bool TryPlace(PlayerContext player, Vector3 hit, Vector3 normal, CraftingRecipe recipe)
     {
         if (!recipe.BuiltAtSite || Plan(player, hit, normal, recipe) is not { } plan) return false;
-        if (!plan.Fits || world.Sites.IsFull)
+        if (!plan.Fits || world.Stations.Sites.IsFull)
         {
             Tell(player, plan.Fits ? "There are too many building sites" : plan.Refusal ?? "It does not fit there");
             return false;
@@ -112,7 +112,7 @@ internal sealed class SiteInteraction(World world, bool clientMode)
             return true;
         }
         if (!world.Placer.Write(plan.Main with { Id = BuildingSiteManager.BlockId })) return false;
-        world.Sites.Begin(plan.Main.Cell.BlockCell(), recipe);
+        world.Stations.Sites.Begin(plan.Main.Cell.BlockCell(), recipe);
         if (BlockType.PlaceSfxOf(BuildingSiteManager.BlockId) is { } sfx)
             world.Sounds.PlayAt(sfx, plan.Main.Cell + new Vector3(0.5f), player.PlayerId);
         return true;

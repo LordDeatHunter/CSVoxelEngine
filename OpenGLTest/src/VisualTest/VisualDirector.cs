@@ -617,7 +617,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 // The random tick, the weather draw and the drying racks this many times faster, for a scenario that films
                 // a snowfall or a cheese ripening
                 world.RandomTicks.Speed = step.Scale;
-                world.Smithing.Racks.Speed = step.Scale;
+                world.Stations.Smithing.Racks.Speed = step.Scale;
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} tickspeed {step.Scale}");
                 Advance();
                 break;
@@ -740,7 +740,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "chestfill":
             {
                 var cell = step.Pos!.Value;
-                var chest = world.Chests.Open(world.GetChunkManager(), (int)cell.X, (int)cell.Y, (int)cell.Z)
+                var chest = world.Stations.Chests.Open(world.GetChunkManager(), (int)cell.X, (int)cell.Y, (int)cell.Z)
                             ?? throw new InvalidOperationException($"chestfill: no chest at {cell}");
                 var put = ChestTransfer.Place(chest, ContentRegistry.Require(step.Block!), step.Count);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} chest fill {put} {step.Block} at {cell}");
@@ -955,7 +955,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         var type = ContentRegistry.RequireBlock("bloomery");
         var anchor = BuildStructure(step, type);
 
-        var bloomeries = world.Smithing.Bloomeries;
+        var bloomeries = world.Stations.Smithing.Bloomeries;
         bloomeries.Ensure(anchor, step.State & 3, type.Id);
         for (var i = 0; i < step.Ore; i++)
             bloomeries.TryAddOre(anchor, type.Bloomery!.OreId);
@@ -976,7 +976,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         // A one-cell stove is set down as itself, facing the step's state; a multiblock kiln is built and converted
         var anchor = type.Multiblock == null ? SetStove(step, type) : BuildStructure(step, type);
 
-        var kilns = world.Kilns;
+        var kilns = world.Stations.Kilns;
         kilns.Ensure(anchor, step.State & 3, type.Id);
         var fuel = ContentRegistry.RequireItem("coal");
         for (var i = 0; i < step.Fuel; i++)
@@ -1052,7 +1052,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         var chunk = chunks.ChunkAt((int)cell.X, (int)cell.Y, (int)cell.Z)
             ?? throw new InvalidOperationException($"Step {_step + 1} builds at {cell}, which is not in a loaded chunk.");
         chunk.PlaceBlockAt(cell, type.Id, chunks, 0);
-        var anvils = world.Smithing.WorkStations;
+        var anvils = world.Stations.Smithing.WorkStations;
         anvils.Ensure(cell, type.Id);
         if (step.Metal == null) return;
         // A scenario names the metal cold; an anvil takes it hot
@@ -1080,7 +1080,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             ?? throw new InvalidOperationException($"Step {_step + 1} builds at {cell}, which is not in a loaded chunk.");
         chunk.PlaceBlockAt(cell, type.Id, chunks, 0);
         var unknown = new List<string>();
-        world.Smithing.Barrels.Ensure(cell, type.Id).Contents = BarrelSaveCodec.Import(step.Barrel, type.Barrel!, unknown);
+        world.Stations.Smithing.Barrels.Ensure(cell, type.Id).Contents = BarrelSaveCodec.Import(step.Barrel, type.Barrel!, unknown);
         if (unknown.Count > 0) throw new InvalidOperationException($"Step {_step + 1} fills a barrel with {string.Join(", ", unknown)}, which no barrel holds.");
     }
 
@@ -1096,7 +1096,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         var chunk = chunks.ChunkAt((int)cell.X, (int)cell.Y, (int)cell.Z)
             ?? throw new InvalidOperationException($"Step {_step + 1} builds at {cell}, which is not in a loaded chunk.");
         chunk.PlaceBlockAt(cell, type.Id, chunks, 0);
-        var racks = world.Smithing.Racks;
+        var racks = world.Stations.Smithing.Racks;
         racks.Ensure(cell, type.Id);
         var state = racks.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
         var recipe = step.Metal == null ? profile.Recipes[0]

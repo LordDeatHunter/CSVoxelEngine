@@ -25,7 +25,7 @@ internal sealed class StationUpgradeInteraction(World world, ChunkManager chunks
     // How far past the click's own reach a click in the open window still counts, as on the other station screens
     private const float WindowSlack = 1f;
 
-    private StationToolManager Tools => world.StationTools;
+    private StationToolManager Tools => world.Stations.StationTools;
 
     /// <summary>Claims a right-click on a station with an item one of its upgrades takes, which sets it or is refused (see
     /// the class summary). False for any other click.</summary>

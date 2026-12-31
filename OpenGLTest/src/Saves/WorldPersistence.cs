@@ -727,21 +727,21 @@ internal sealed class WorldPersistence
         if (saved == null)
             return;
         GardenDealUpgrade.Apply(saved, saveStore?.IndexedChunks ?? []);
-        var skipped = _world.Lanterns.Restore(saved.Lanterns) + _campfires.Restore(saved.Campfires) + _querns.Restore(saved.Querns)
-            + _world.Machines.Restore(saved.Machines) + _world.Machines.RestorePicks(saved.MachinePicks)
-            + _world.Machines.Ports.Restore(saved.SideRoles)
-            + _world.Pipes.Ports.Restore(saved.PipeRoles) + _world.FluidPipes.Ports.Restore(saved.FluidPipeRoles)
-            + _kilns.Restore(saved.Kilns) + _casting.Restore(saved.Casts) + _world.Chests.Restore(saved.Chests)
-            + _world.Waystones.Restore(saved.Waystones) + _world.Smithing.Restore(saved)
-            + _world.Towers.Restore(saved.Towers) + _world.Stumps.Restore(saved.Stumps) + _world.IngotPiles.Restore(saved.IngotPiles)
-            + _world.Signs.Restore(saved.Signs) + _world.StationTools.Restore(saved.StationTools)
-            + _world.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Saplings.Restore(saved.Saplings)
-            + _world.Works.Restore(saved.ArcanaWorks) + _world.Pyramids.Restore(saved.Pyramids)
+        var skipped = _world.Stations.Lanterns.Restore(saved.Lanterns) + _campfires.Restore(saved.Campfires) + _querns.Restore(saved.Querns)
+            + _world.Stations.Machines.Restore(saved.Machines) + _world.Stations.Machines.RestorePicks(saved.MachinePicks)
+            + _world.Stations.Machines.Ports.Restore(saved.SideRoles)
+            + _world.Stations.Pipes.Ports.Restore(saved.PipeRoles) + _world.Stations.FluidPipes.Ports.Restore(saved.FluidPipeRoles)
+            + _kilns.Restore(saved.Kilns) + _casting.Restore(saved.Casts) + _world.Stations.Chests.Restore(saved.Chests)
+            + _world.Waystones.Restore(saved.Waystones) + _world.Stations.Smithing.Restore(saved)
+            + _world.Towers.Restore(saved.Towers) + _world.Stations.Stumps.Restore(saved.Stumps) + _world.Stations.IngotPiles.Restore(saved.IngotPiles)
+            + _world.Stations.Signs.Restore(saved.Signs) + _world.Stations.StationTools.Restore(saved.StationTools)
+            + _world.Stations.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Saplings.Restore(saved.Saplings)
+            + _world.Stations.Works.Restore(saved.ArcanaWorks) + _world.Pyramids.Restore(saved.Pyramids)
             + _world.Shrines.Restore(saved.JungleShrines)
             + _world.Gardens.Restore(saved.Gardens) + _world.Statues.Restore(saved.GardenStatues)
             + _world.Puzzles.Restore(saved.GardenPuzzles)
-            + _world.CharcoalPiles.Restore(saved.CharcoalPiles) + _world.Taps.Restore(saved.TapHoles)
-            + _world.Sites.Restore(saved.BuildingSites)
+            + _world.Stations.CharcoalPiles.Restore(saved.CharcoalPiles) + _world.Stations.Taps.Restore(saved.TapHoles)
+            + _world.Stations.Sites.Restore(saved.BuildingSites)
             + Simulation.Fire.FireSaves.Restore(_world.Fires, saved.BlockFires);
         _world.Fires.SpreadEnabled = !saved.FireSpreadOff;
         _world.Dens?.Restore(saved.Dens);
@@ -766,22 +766,22 @@ internal sealed class WorldPersistence
         {
             Campfires = _campfires.Capture(),
             Querns = _querns.Capture(),
-            Machines = _world.Machines.Capture(),
-            MachinePicks = _world.Machines.CapturePicks(),
-            SideRoles = _world.Machines.Ports.Capture(),
-            PipeRoles = _world.Pipes.Ports.Capture(),
-            FluidPipeRoles = _world.FluidPipes.Ports.Capture(),
+            Machines = _world.Stations.Machines.Capture(),
+            MachinePicks = _world.Stations.Machines.CapturePicks(),
+            SideRoles = _world.Stations.Machines.Ports.Capture(),
+            PipeRoles = _world.Stations.Pipes.Ports.Capture(),
+            FluidPipeRoles = _world.Stations.FluidPipes.Ports.Capture(),
             Kilns = _kilns.Capture(),
             Casts = _casting.Capture(),
-            Chests = _world.Chests.Capture(),
-            Lanterns = _world.Lanterns.Capture(),
-            Stumps = _world.Stumps.Capture(),
-            BuildingSites = _world.Sites.Capture(),
-            TapHoles = _world.Taps.Capture(),
-            IngotPiles = _world.IngotPiles.Capture(),
-            Signs = _world.Signs.Capture(),
-            StationTools = _world.StationTools.Capture(),
-            StandingCrucibles = _world.StandingCrucibles.Capture(),
+            Chests = _world.Stations.Chests.Capture(),
+            Lanterns = _world.Stations.Lanterns.Capture(),
+            Stumps = _world.Stations.Stumps.Capture(),
+            BuildingSites = _world.Stations.Sites.Capture(),
+            TapHoles = _world.Stations.Taps.Capture(),
+            IngotPiles = _world.Stations.IngotPiles.Capture(),
+            Signs = _world.Stations.Signs.Capture(),
+            StationTools = _world.Stations.StationTools.Capture(),
+            StandingCrucibles = _world.Stations.StandingCrucibles.Capture(),
             Waystones = _world.Waystones.Capture(),
             Towers = _world.Towers.Capture(),
             Saplings = _world.Saplings.Capture(),
@@ -790,20 +790,20 @@ internal sealed class WorldPersistence
             WaspNests = _world.WaspNests?.Capture(_world.LightingTime),
             Ents = _world.EntGrove?.Capture(),
             TempWebs = _world.TempWebs.Capture(),
-            ArcanaWorks = _world.Works.Capture(),
+            ArcanaWorks = _world.Stations.Works.Capture(),
             Pyramids = _world.Pyramids.Capture(),
             JungleShrines = _world.Shrines.Capture(),
             Gardens = _world.Gardens.Capture(),
             GardenDeal = GardenDealUpgrade.Version,
             GardenStatues = _world.Statues.Capture(),
             GardenPuzzles = _world.Puzzles.Save(),
-            CharcoalPiles = _world.CharcoalPiles.Capture(),
+            CharcoalPiles = _world.Stations.CharcoalPiles.Capture(),
             Railway = RailSaves.Capture(_world.Railway.Graph, _world.Railway.Carts, _world.Railway.Generated),
             Electricity = ElectricSaves.Capture(_world.Electricity.Graph, _world.Electricity.Batteries),
             BlockFires = Simulation.Fire.FireSaves.Capture(_world.Fires),
             FireSpreadOff = !_world.Fires.SpreadEnabled,
         };
-        _world.Smithing.Capture(data);
+        _world.Stations.Smithing.Capture(data);
         _saveStore.EnqueueFile(StationSaveCodec.FileName, StationSaveCodec.ToBytes(data));
     }
 

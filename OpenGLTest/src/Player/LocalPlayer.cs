@@ -374,7 +374,7 @@ internal sealed class LocalPlayer
         _playerFeet.Add(camPos with { Y = camPos.Y - Camera.EyeHeight });
         foreach (var remote in _world.RemotePlayers)
             _playerFeet.Add(remote.Eye with { Y = remote.Eye.Y - Camera.EyeHeight });
-        _world.Smithing.Bellows.Update((float)deltaTime, chunkManager, _playerFeet, PlayerPhysics.PlayerRadius);
+        _world.Stations.Smithing.Bellows.Update((float)deltaTime, chunkManager, _playerFeet, PlayerPhysics.PlayerRadius);
         var horizontalSpeed = 0f;
         var headingForward = 0f;
         var headingSide = 0f;
@@ -408,7 +408,7 @@ internal sealed class LocalPlayer
         Player.NockedAmmoId = heldBow != null ? BowShot.AmmoIn(heldBow, Inventory) : (ushort)0;
         // A held right-click pouring a crucible into a mold brings it down and tips it there (PourPose)
         var pouring = Simulation.Crucibles.PourView.LocalPouring(_world.RightClick.PourHoldCell,
-            _world.LeftClick.HasSelectedBlock ? _world.LeftClick.SelectedBlockPosition : null, _world.Casting, Inventory,
+            _world.LeftClick.HasSelectedBlock ? _world.LeftClick.SelectedBlockPosition : null, _world.Stations.Casting, Inventory,
             out var pourEnd);
         Player.SetPour(pouring, pourEnd);
         // A held right-click tapping a rubber tree holds the sap extractor to the hole (ReachPose)
@@ -793,7 +793,7 @@ internal sealed class LocalPlayer
         // A landing on a bellows works the bloomery beside it, more the farther the body fell
         if (_fall.LandedDrop > 0f && !Camera.IsInWater)
         {
-            _world.PressBellows(Camera.Position with { Y = feet }, PlayerPhysics.PlayerRadius, _fall.LandedDrop);
+            _world.Stations.PressBellows(Camera.Position with { Y = feet }, PlayerPhysics.PlayerRadius, _fall.LandedDrop);
             _world.TrampleEggSacs(LocalContext(), Camera.Position with { Y = feet }, _fall.LandedDrop);
             // The landing is heard by what it came down on, louder the farther the fall (a server's players hear
             // each other's from their accepted states)
@@ -807,7 +807,7 @@ internal sealed class LocalPlayer
         if (_health.UpdateHotGround(deltaTime, HotGround.Under(Camera.Position, chunkManager),
                 Camera.IsCreative || Camera.IsFlying || Camera.Ride != null || Camera.Seat != null))
             Toast.Show(HotGround.Warning);
-        _health.UpdateCampfire(PlayerBodyProbe.OnLitCampfire(Camera.Position, _world.Campfires)
+        _health.UpdateCampfire(PlayerBodyProbe.OnLitCampfire(Camera.Position, _world.Stations.Campfires)
                                || PlayerBodyProbe.InBlockFire(Camera.Position, _world.Fires),
             Camera.IsCreative || Camera.IsFlying);
         _health.UpdateBreath(deltaTime, PlayerBodyProbe.CannotBreathe(Camera.Position, chunkManager),

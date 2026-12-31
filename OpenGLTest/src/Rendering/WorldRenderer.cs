@@ -110,7 +110,7 @@ internal sealed class WorldRenderer
     private HudToast Toast => _world.Toast;
     private IReadOnlyList<Slime> Slimes => _world.Populations.Slimes;
     private IReadOnlyList<Goblin> Goblins => _world.Populations.Goblins;
-    private PowerPartScene PartScene => new(_chunkManager.PartChunks, _world.Power, _world.Machines.Motion, _world.Querns);
+    private PowerPartScene PartScene => new(_chunkManager.PartChunks, _world.Stations.Power, _world.Stations.Machines.Motion, _world.Stations.Querns);
 
     // Everyone holding the open Codex Arcana in view: the local player, then the remote ones
     private (ushort Id, byte State) BlockAt(int x, int y, int z) =>
@@ -255,7 +255,7 @@ internal sealed class WorldRenderer
         renderManager.Rails.Scene = _world.Railway;
         renderManager.Wires.Scene = _world.Electricity.Graph;
         renderManager.Statues.Scene = (_world.Statues, _world.StatueCrumbles);
-        renderManager.Fossils.Scene = _world.Pedestals.Standing;
+        renderManager.Fossils.Scene = _world.Stations.Pedestals.Standing;
         renderManager.EntOaks.Update(_world.Populations.ForestEnts, _chunkManager);
         renderManager.Players.LocalLash = _world.Whips.Local;
         if (_chunkManager.CaveCull.SeesSky)
@@ -332,16 +332,16 @@ internal sealed class WorldRenderer
         renderManager.Stations.RenderCampfireCooking(Camera, _campfires);
         renderManager.Stations.RenderQuerns(Camera, _querns);
         renderManager.Stations.PowerParts.Render(Camera, PartScene);
-        renderManager.Stations.StumpLogs.Render(Camera, _world.Stumps);
-        renderManager.Stations.BuildingSites.RenderSolid(Camera, _world.Sites, _world.SiteGhost, AimedCell, Inventory, BlockAt);
+        renderManager.Stations.StumpLogs.Render(Camera, _world.Stations.Stumps);
+        renderManager.Stations.BuildingSites.RenderSolid(Camera, _world.Stations.Sites, _world.SiteGhost, AimedCell, Inventory, BlockAt);
         renderManager.Stations.MilkJets.Render(Camera, _world.MilkStream.Jets, (float)Now);
-        renderManager.Stations.RenderIngotPiles(Camera, _world.IngotPiles);
+        renderManager.Stations.RenderIngotPiles(Camera, _world.Stations.IngotPiles);
         renderManager.Stations.RenderBonePiles(Camera, _world.Towers);
         renderManager.Stations.RenderKilns(Camera, _kilns);
-        renderManager.Stations.RenderStandingCrucibles(Camera, _world.StandingCrucibles);
-        renderManager.Smithing.RenderSmithing(Camera, _world.Smithing, _chunkManager);
+        renderManager.Stations.RenderStandingCrucibles(Camera, _world.Stations.StandingCrucibles);
+        renderManager.Smithing.RenderSmithing(Camera, _world.Stations.Smithing, _chunkManager);
         renderManager.Stations.RenderCastings(Camera, _casting);
-        renderManager.Stations.ArcanaWorks.Render(Camera, _world.Works, (float)Now);
+        renderManager.Stations.ArcanaWorks.Render(Camera, _world.Stations.Works, (float)Now);
         renderManager.Stations.GardenPanels.Render(Camera, _world.Gardens, _world.Puzzles, _chunkManager);
         renderManager.Chests.RenderChests(Camera, _chunkManager.ChestChunks, _world.ChestLids, _world.ChestFilter);
         renderManager.Rails.Render(Camera, _world.Railway, LeftClick.Rails.Mark, Now);
@@ -359,7 +359,7 @@ internal sealed class WorldRenderer
         renderManager.Mobs.RenderMobs(Camera, Slimes, Goblins, RiggedKinds(), _world.Populations.Sandworms);
         renderManager.EntOaks.Render(Camera);
         // A pour's stream takes the metal of the mold it runs into
-        renderManager.Players.Casting = _world.Casting;
+        renderManager.Players.Casting = _world.Stations.Casting;
         renderManager.Players.RenderRemotePlayers(Camera, _remotePlayers);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.EntityPass);
         FrameProfiler.End(ProfileSection.EntityPass);
@@ -618,8 +618,8 @@ internal sealed class WorldRenderer
         // (the whole sky's worth for a bar seen against the sky). They carry their own distance fog.
         renderManager.Screen.BindSceneForBillboards();
         renderManager.Billboards.RenderEntityHealthbars(Camera, Mobs);
-        renderManager.Billboards.RenderSignTexts(Camera, _world.Signs, _chunkManager);
-        renderManager.Billboards.RenderPedestalPlates(Camera, _world.Pedestals.Standing);
+        renderManager.Billboards.RenderSignTexts(Camera, _world.Stations.Signs, _chunkManager);
+        renderManager.Billboards.RenderPedestalPlates(Camera, _world.Stations.Pedestals.Standing);
         renderManager.Billboards.RenderDummySigns(Camera, _world.Dummies.All);
         renderManager.Billboards.RenderNameTags(Camera, _remotePlayers);
         renderManager.Billboards.RenderDamageNumbers(Camera, DamageNumbers);
@@ -677,7 +677,7 @@ internal sealed class WorldRenderer
 
     // What a building site under the crosshair says of itself, null for anything else
     private SiteSign? SiteSignNow() =>
-        _world.SiteGhost.Plan == null && AimedCell is { } cell && _world.Sites.At(cell) is { } site
+        _world.SiteGhost.Plan == null && AimedCell is { } cell && _world.Stations.Sites.At(cell) is { } site
             ? SiteSign.Of(site, Inventory, Camera.IsCreative)
             : null;
 
@@ -789,7 +789,7 @@ internal sealed class WorldRenderer
     // The pop of the cell at blockPos, still holding blockId, grown by grow: the cell's own chunk geometry
     private void RenderPop(RenderManager renderManager, Vector3 blockPos, ushort blockId, float grow)
     {
-        if (_pop.TryBuild(_chunkManager, blockPos, blockId, grow, _world.Power))
+        if (_pop.TryBuild(_chunkManager, blockPos, blockId, grow, _world.Stations.Power))
             renderManager.Selection.RenderBlockPop(Camera, _pop.Vertices, _pop.Indices, blockPos);
     }
 

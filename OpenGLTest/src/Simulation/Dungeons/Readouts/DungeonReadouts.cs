@@ -12,7 +12,7 @@ internal sealed class DungeonReadouts(IReadOnlyList<IDungeonReader> readers)
     /// world without any.</summary>
     internal static DungeonReadouts Of(World world, CaveMobManager? caveMobs)
     {
-        var cells = new DungeonCells(world.GetChunkManager(), world.Chests);
+        var cells = new DungeonCells(world.GetChunkManager(), world.Stations.Chests);
         var readers = new List<IDungeonReader>
         {
             new TowerReader(world.Towers),

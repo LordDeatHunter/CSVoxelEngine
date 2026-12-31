@@ -468,7 +468,7 @@ internal sealed class ServerBroadcasts
     internal void BroadcastStations()
     {
         using var writer = new PacketWriter(NetMessage.StationState);
-        _state.World.WriteStations(writer);
+        _state.World.Stations.WriteTo(writer);
         var snapshot = writer.ToArray();
         foreach (var client in _state.Clients.Values)
         {
