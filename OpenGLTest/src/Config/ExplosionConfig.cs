@@ -83,12 +83,22 @@ public static class ExplosionConfig
     public const float PitchMin = 0.6f;
     public const float PitchMax = 1.25f;
 
-    /// <summary>The smoke puffs and sparks a blast of <see cref="ReferenceRadius"/> throws, and the most any does.</summary>
-    public const int SmokePuffs = 26;
+    /// <summary>Sprite sizes relative to the strips at the reference radius. The flash reaches past the fireball.</summary>
+    public const float FlashScale = 4.8f;
+    public const float FireballScale = 4f;
+    public const float SmokeScale = 2.65f;
+
+    /// <summary>Initial upward speed of the fireball in blocks per second at the reference radius.</summary>
+    public const float FireballLift = 3.5f;
+
+    /// <summary>Smoke flies out from the center in a rising shell, then slows under the strip's drag.</summary>
+    public const float SmokeSpeed = 12f;
+    public const int SmokePuffs = 9;
+    public const int MinSmokePuffs = 4;
+    public const int MaxSmokePuffs = 18;
+
     public const int Sparks = 40;
-    public const int MaxSmokePuffs = 90;
     public const int MaxSparks = 120;
-    public const float SmokeScale = 2.4f;
     public const float SparkSpeed = 9f;
     public const float SparkSize = 0.09f;
 }
