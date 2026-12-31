@@ -10,7 +10,7 @@ namespace VoxelEngine.Chunks.Meshing;
 /// One cell's geometry exactly as the chunk mesh draws it: the same neighborhood resolve and padded snapshot as a
 /// chunk build (<see cref="ChunkMeshBuilder"/>), then <see cref="VoxelEmitter"/> over that one cell, so its neighbors
 /// cull, connect and shade it as in the world (a beam's stubs, a pane's arms, a trunk's taper, a chopped face).
-/// Opaque and blended quads come back in one list, in cell-local space (the cell spans 0..1). The light volume stays
+/// Opaque and blended quads come back in one list, in cell-local space (the cell spans 0..1). The light stays
 /// dark: a standalone copy is lit per draw (<c>uEntitySun</c>) and never reads vertex light, so no light flood runs,
 /// and the vertex light is the only thing that differs from the chunk mesh. Reuses its buffers, so a
 /// cell meshed every frame allocates nothing; one instance per thread, since it shares the thread's
@@ -20,8 +20,8 @@ internal sealed class CellMesher
 {
     private readonly ushort[] _padded = new ushort[PaddedCount];
     private readonly byte[] _paddedState = new byte[PaddedCount];
-    private readonly byte[] _sunLight = new byte[LightCount];
-    private readonly byte[] _blockLight = new byte[LightCount];
+    private readonly byte[] _sunLight = new byte[PaddedCount];
+    private readonly byte[] _blockLight = new byte[PaddedCount];
     private readonly List<Vertex> _blended = [];
     private readonly List<uint> _blendedIndices = [];
     // What a block meshed alone stands among: nothing, chopped by nobody and mid-swing nowhere

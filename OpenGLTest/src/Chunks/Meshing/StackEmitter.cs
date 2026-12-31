@@ -38,13 +38,12 @@ internal static class StackEmitter
         var variant = PebbleGenerator.VariantAt(worldX, worldZ);
 
         Span<FaceLight> lights = stackalloc FaceLight[6];
-        var lightBase = LightIdx(x, y, z);
         for (var i = 0; i < 6; i++)
         {
             // A face backed against rock or wood (a slope, a trunk) must not sample the
             // neighbor's zero light, or it renders black: light it from the pebble's own
             // cell instead, which sits open to the sky above the ground it rests on.
-            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight, lightBase, lightBase);
+            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight);
         }
 
         for (var b = 0; b < count; b++)
@@ -95,9 +94,8 @@ internal static class StackEmitter
         var variant = BranchPileGenerator.VariantAt(worldX, worldZ);
 
         Span<FaceLight> lights = stackalloc FaceLight[6];
-        var lightBase = LightIdx(x, y, z);
         for (var i = 0; i < 6; i++)
-            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight, lightBase, lightBase);
+            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight);
 
         for (var b = 0; b < count; b++)
         {
@@ -158,9 +156,8 @@ internal static class StackEmitter
         var height = SnowShape.Height(count, maxCount);
 
         Span<FaceLight> lights = stackalloc FaceLight[6];
-        var lightBase = LightIdx(x, y, z);
         for (var i = 0; i < 6; i++)
-            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight, lightBase, lightBase);
+            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight);
 
         var drawBottom = !BlockType.Occludes(padded[pIdx + ChunkFaceTables.FaceNeighborDelta[5]]);
         var min = new Vector3(0f, 0f, 0f);

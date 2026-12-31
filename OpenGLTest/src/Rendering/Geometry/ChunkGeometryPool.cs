@@ -110,6 +110,11 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// under 8192).</summary>
     public const int LargePoolMinVramMb = 7168;
 
+    /// <summary>Dedicated GPU memory, in MB, from which the opaque pool starts half again as large (a "4 GB" card): a loaded
+    /// world takes 1.2 to 1.4 GB of vertices, and each 32 MB grow on the way there cost a 60-70 ms frame on a T1000, because
+    /// the driver stalls on every commit, however small (2026-12-31).</summary>
+    public const int MediumPoolMinVramMb = 3584;
+
     /// <summary>
     /// The opaque and translucent pools' starting units for a GPU with <paramref name="vramMb"/> of memory (null: the
     /// driver does not say). The streamed ring of 2026-12 needs about 1 GB of opaque vertices, so the
@@ -120,10 +125,12 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// four times its base there: the cave and hell flights doubled it twice, to 256 MB, and the second doubling still
     /// cost a 73 ms frame.
     /// </summary>
-    public static (int Opaque, int Translucent) InitialUnitsFor(int? vramMb) =>
-        vramMb >= LargePoolMinVramMb
-            ? (OpaqueInitialUnits * 2, TranslucentInitialUnits * 4)
-            : (OpaqueInitialUnits, TranslucentInitialUnits);
+    public static (int Opaque, int Translucent) InitialUnitsFor(int? vramMb) => vramMb switch
+    {
+        >= LargePoolMinVramMb => (OpaqueInitialUnits * 2, TranslucentInitialUnits * 4),
+        >= MediumPoolMinVramMb => (OpaqueInitialUnits / 2 * 3, TranslucentInitialUnits),
+        _ => (OpaqueInitialUnits, TranslucentInitialUnits),
+    };
 
     /// <summary>The largest single <c>glNamedBufferSubData</c> an upload issues; a bigger mesh is written in pieces.
     /// On the Quadro T1000 (driver 597.06, 2026-12-05) writes this size or smaller ran at 6-7 GB/s, while the opaque

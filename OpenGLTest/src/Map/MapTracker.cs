@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Numerics;
 using VoxelEngine.Chunks;
 
@@ -98,7 +99,8 @@ public sealed class MapTracker(IMapCells cells)
     /// <summary>
     /// The frame's step for an eye at <paramref name="eye"/>: picks the layer (with its switch hold), queues the
     /// columns around a newly entered chunk column and rescans the due ones, nearest first, as
-    /// many as <see cref="MapConfig.TilesPerSecond"/> and <see cref="MapConfig.TilesPerFrame"/> allow. <see cref="Changed"/> lists them afterwards.
+    /// many as <see cref="MapConfig.TilesPerSecond"/>, <see cref="MapConfig.TilesPerFrame"/> and
+    /// <see cref="MapConfig.ScanBudgetMs"/> allow. <see cref="Changed"/> lists them afterwards.
     /// </summary>
     public void Update(Vector3 eye, float deltaTime)
     {
@@ -198,11 +200,16 @@ public sealed class MapTracker(IMapCells cells)
             if (_pick.Count > limit) _pick.RemoveAt(limit);
         }
 
-        _scanCredit -= _pick.Count;
         foreach (var column in _far) _dirty.Remove(column);
-        // Off the list first: a scan may put its southern neighbor back on it
-        foreach (var (x, z, _) in _pick) _dirty.Remove((x, z));
-        foreach (var (x, z, _) in _pick) Scan(x, z);
+        var started = Stopwatch.GetTimestamp();
+        foreach (var (x, z, _) in _pick)
+        {
+            // Off the list first: the scan may put its southern neighbor back on it
+            _dirty.Remove((x, z));
+            Scan(x, z);
+            _scanCredit--;
+            if (Stopwatch.GetElapsedTime(started).TotalMilliseconds >= MapConfig.ScanBudgetMs) break;
+        }
     }
 
     // Scans into a spare tile and swaps it in only when it found something, so an explored tile whose chunks have

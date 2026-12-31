@@ -377,6 +377,10 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
 
     private void RunMeshWork()
     {
+        // Below the main thread and, above all, the GL driver's own: with more workers than cores a builder at their
+        // priority kept the driver off its core for a time slice or two, and the frame that waited for it took 30 to 90 ms
+        var thread = Thread.CurrentThread;
+        thread.Priority = ThreadPriority.BelowNormal;
         try
         {
             while (_pendingMeshWork.TryDequeue(out var work))
@@ -384,6 +388,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         }
         finally
         {
+            thread.Priority = ThreadPriority.Normal;
             Interlocked.Decrement(ref _activeMeshRunners);
         }
 

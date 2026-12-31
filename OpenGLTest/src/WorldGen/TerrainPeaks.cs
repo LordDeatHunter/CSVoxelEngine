@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.WorldGen.Ranges;
 
@@ -57,6 +58,24 @@ internal static class TerrainPeaks
     private static readonly GenerationalCache<(int X, int Z), TerrainSite> KnollCache =
         new(WorldGenerationConfig.KnollCacheCapacity, WorldGenerationConfig.KnollCacheGenerations);
     private static readonly Func<(int X, int Z), TerrainSite> BuildKnollSiteFor = BuildKnollSite;
+
+    // The land height asks for all three kinds per column
+    private static int _epoch = 1;
+    [ThreadStatic] private static SiteSlots<TerrainSite>? t_massifs, t_peaks, t_knolls;
+
+    private static readonly Func<int, int, TerrainSite> MassifOf = MassifSiteAt, PeakOf = PeakSiteAt, KnollOf = KnollSiteAt;
+    private static readonly SiteRoll MassifRoll = static (int gx, int gz, out float x, out float z, out float reach) =>
+        reach = TerrainSites.TryRoll(gx, gz, WorldGenerationConfig.MassifCellBlocks, MassifSalt,
+            WorldGenerationConfig.MassifChance, WorldGenerationConfig.MassifSizeSkew, out _, out x, out z, out var size)
+            ? MathUtils.Lerp(WorldGenerationConfig.MassifMinRadius, WorldGenerationConfig.MassifMaxRadius, size) : 0f;
+    private static readonly SiteRoll PeakRoll = static (int gx, int gz, out float x, out float z, out float reach) =>
+        reach = TerrainSites.TryRoll(gx, gz, WorldGenerationConfig.PeakCellBlocks, PeakSalt,
+            WorldGenerationConfig.PeakChance, WorldGenerationConfig.PeakSizeSkew, out _, out x, out z, out var size)
+            ? MathUtils.Lerp(WorldGenerationConfig.PeakMinRadius, WorldGenerationConfig.PeakMaxRadius, size) : 0f;
+    private static readonly SiteRoll KnollRoll = static (int gx, int gz, out float x, out float z, out float reach) =>
+        reach = TerrainSites.TryRoll(gx, gz, WorldGenerationConfig.KnollCellBlocks, KnollSalt,
+            WorldGenerationConfig.KnollChance, 1f, out _, out x, out z, out var size)
+            ? MathUtils.Lerp(WorldGenerationConfig.KnollMinRadius, WorldGenerationConfig.KnollMaxRadius, size) : 0f;
 
     /// <summary>
     /// A soft ceiling for land a hashed site raised: the identity up to
@@ -180,24 +199,22 @@ internal static class TerrainPeaks
         const int cellBlocks = WorldGenerationConfig.MassifCellBlocks;
         TerrainSites.CellRange(x, cellBlocks, WorldGenerationConfig.MassifMaxRadius, out var minX, out var maxX);
         TerrainSites.CellRange(z, cellBlocks, WorldGenerationConfig.MassifMaxRadius, out var minZ, out var maxZ);
+        var slots = t_massifs ??= new SiteSlots<TerrainSite>(MassifRoll, MassifOf);
+        var epoch = _epoch;
         var best = 0f;
         for (var gx = minX; gx <= maxX; gx++)
         for (var gz = minZ; gz <= maxZ; gz++)
         {
-            if (!TerrainSites.TryRoll(gx, gz, cellBlocks, MassifSalt, WorldGenerationConfig.MassifChance,
-                    WorldGenerationConfig.MassifSizeSkew, out _, out var centerX, out var centerZ, out var size))
-                continue;
-
-            var nominal = MathUtils.Lerp(WorldGenerationConfig.MassifMinRadius, WorldGenerationConfig.MassifMaxRadius, size);
-            var dx = x - centerX;
-            var dz = z - centerZ;
+            ref var slot = ref slots.At(gx, gz, epoch);
+            var dx = x - slot.X;
+            var dz = z - slot.Z;
             var d2 = dx * dx + dz * dz;
-            if (d2 >= nominal * nominal) continue;
+            if (d2 >= slot.Reach * slot.Reach) continue;
 
-            var site = MassifSiteAt(gx, gz);
+            var site = slots.Judged(ref slot).Site;
             if (!site.Exists) continue;
 
-            var radius = TerrainSites.InwardWobble(nominal, WorldGenerationConfig.MassifShapeAmplitude,
+            var radius = TerrainSites.InwardWobble(site.Radius, WorldGenerationConfig.MassifShapeAmplitude,
                 TerrainNoise.MassifShapeNoise, x, z);
             if (d2 >= radius * radius) continue;
 
@@ -309,24 +326,22 @@ internal static class TerrainPeaks
         const int cellBlocks = WorldGenerationConfig.PeakCellBlocks;
         TerrainSites.CellRange(x, cellBlocks, WorldGenerationConfig.PeakMaxRadius, out var minX, out var maxX);
         TerrainSites.CellRange(z, cellBlocks, WorldGenerationConfig.PeakMaxRadius, out var minZ, out var maxZ);
+        var slots = t_peaks ??= new SiteSlots<TerrainSite>(PeakRoll, PeakOf);
+        var epoch = _epoch;
         var best = 0f;
         for (var gx = minX; gx <= maxX; gx++)
         for (var gz = minZ; gz <= maxZ; gz++)
         {
-            if (!TerrainSites.TryRoll(gx, gz, cellBlocks, PeakSalt, WorldGenerationConfig.PeakChance,
-                    WorldGenerationConfig.PeakSizeSkew, out _, out var centerX, out var centerZ, out var size))
-                continue;
-
-            var nominal = MathUtils.Lerp(WorldGenerationConfig.PeakMinRadius, WorldGenerationConfig.PeakMaxRadius, size);
-            var dx = x - centerX;
-            var dz = z - centerZ;
+            ref var slot = ref slots.At(gx, gz, epoch);
+            var dx = x - slot.X;
+            var dz = z - slot.Z;
             var d2 = dx * dx + dz * dz;
-            if (d2 >= nominal * nominal) continue;
+            if (d2 >= slot.Reach * slot.Reach) continue;
 
-            var site = PeakSiteAt(gx, gz);
+            var site = slots.Judged(ref slot).Site;
             if (!site.Exists) continue;
 
-            var radius = TerrainSites.InwardWobble(nominal, WorldGenerationConfig.PeakShapeAmplitude,
+            var radius = TerrainSites.InwardWobble(site.Radius, WorldGenerationConfig.PeakShapeAmplitude,
                 TerrainNoise.PeakShapeNoise, x, z);
             if (d2 >= radius * radius) continue;
 
@@ -394,16 +409,19 @@ internal static class TerrainPeaks
         const int cellBlocks = WorldGenerationConfig.KnollCellBlocks;
         TerrainSites.CellRange(x, cellBlocks, WorldGenerationConfig.KnollMaxRadius, out var minX, out var maxX);
         TerrainSites.CellRange(z, cellBlocks, WorldGenerationConfig.KnollMaxRadius, out var minZ, out var maxZ);
+        var slots = t_knolls ??= new SiteSlots<TerrainSite>(KnollRoll, KnollOf);
+        var epoch = _epoch;
         var best = 0f;
         for (var gx = minX; gx <= maxX; gx++)
         for (var gz = minZ; gz <= maxZ; gz++)
         {
-            var site = KnollSiteAt(gx, gz);
-            if (!site.Exists) continue;
-            var dx = x - site.CenterX;
-            var dz = z - site.CenterZ;
+            ref var slot = ref slots.At(gx, gz, epoch);
+            var dx = x - slot.X;
+            var dz = z - slot.Z;
             var d2 = dx * dx + dz * dz;
-            if (d2 >= site.Radius * site.Radius) continue;
+            if (d2 >= slot.Reach * slot.Reach) continue;
+            var site = slots.Judged(ref slot).Site;
+            if (!site.Exists) continue;
             var h = site.Height * MathF.Pow(1f - d2 / (site.Radius * site.Radius), 2f);
             if (site.OnIsland) h *= TerrainIslands.LandWeight(x, z, BiomeClassifier.PreIslandOceanWeight(x, z));
             best = MathF.Max(best, h);
@@ -424,5 +442,6 @@ internal static class TerrainPeaks
         MassifCache.Clear();
         PeakCache.Clear();
         KnollCache.Clear();
+        Interlocked.Increment(ref _epoch);
     }
 }

@@ -41,6 +41,16 @@ public static class SpiderDenSites
         return site != null;
     }
 
+    /// <summary>The den of cell (<paramref name="cellX"/>, <paramref name="cellZ"/>) whose center lies less than
+    /// <paramref name="within"/> from column (<paramref name="x"/>, <paramref name="z"/>) along either axis, or false. From the
+    /// cell's hash first, so only a den that near has its ground judged.</summary>
+    internal static bool TryGetNear(int cellX, int cellZ, int x, int z, int within, out DenSite site)
+    {
+        site = null!;
+        return TryPlace(cellX, cellZ, out var spot) && Math.Abs(spot.X - x) < within && Math.Abs(spot.Z - z) < within
+               && TryGetSite(cellX, cellZ, out site);
+    }
+
     /// <summary>The den whose cavern encloses <paramref name="point"/> (<see cref="DenSite.Encloses"/>), or false.</summary>
     public static bool TryFindAt(Vector3 point, out DenSite site)
     {
@@ -97,14 +107,19 @@ public static class SpiderDenSites
         roll >= SpiderDenConfig.Chance && roll < SpiderDenConfig.Chance + SpiderDenConfig.ExtraChance
         && WorldSeed.Profile == WorldGenProfile.Dynamic;
 
-    /// <summary>The den cells whose sites can reach the chunk at (<paramref name="worldX0"/>, <paramref name="worldZ0"/>).</summary>
+
+    /// <summary>The den cells whose hash puts a site within <see cref="SpiderDenConfig.Reach"/> of the chunk at
+    /// (<paramref name="worldX0"/>, <paramref name="worldZ0"/>): the only ones that can write into it.</summary>
     internal static IEnumerable<(int CellX, int CellZ)> CellsReaching(int worldX0, int worldZ0)
     {
         const int reach = SpiderDenConfig.Reach;
         const int shift = SpiderDenConfig.CellShift;
         for (var cx = (worldX0 - reach) >> shift; cx <= (worldX0 + Chunk.Size - 1 + reach) >> shift; cx++)
         for (var cz = (worldZ0 - reach) >> shift; cz <= (worldZ0 + Chunk.Size - 1 + reach) >> shift; cz++)
-            yield return (cx, cz);
+            if (TryPlace(cx, cz, out var spot)
+                && spot.X >= worldX0 - reach && spot.X <= worldX0 + Chunk.Size - 1 + reach
+                && spot.Z >= worldZ0 - reach && spot.Z <= worldZ0 + Chunk.Size - 1 + reach)
+                yield return (cx, cz);
     }
 
     /// <summary>

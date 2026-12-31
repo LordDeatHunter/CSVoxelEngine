@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Shapes;
 
@@ -37,7 +38,19 @@ internal static class LiftedLand
     private static bool Enabled => UplandsConfig.LiftedLandEnabled > 0f && WorldSeed.Profile == WorldGenProfile.Dynamic;
 
     /// <summary>Drops every cached verdict. Only for <see cref="WorldSeed.Apply(int, WorldGenProfile)"/>, while no worldgen thread runs.</summary>
-    internal static void ResetCache() => Cache.Clear();
+    internal static void ResetCache()
+    {
+        Cache.Clear();
+        Interlocked.Increment(ref _epoch);
+    }
+
+    // The land height and the soil ask per column
+    private static int _epoch = 1;
+    [ThreadStatic] private static SiteSlots<LiftedLandSite>? t_slots;
+
+    private static readonly Func<int, int, LiftedLandSite> SiteOf = SiteAt;
+    private static readonly SiteRoll RollOf = static (int gx, int gz, out float x, out float z, out float reach) =>
+        reach = TryRoll(gx, gz, out _, out x, out z, out var radius) ? ReachOf(radius) + UplandsConfig.LiftedLandWallMaxRun : 0f;
 
     /// <summary>The cached verdict of cell (gx, gz).</summary>
     internal static LiftedLandSite SiteAt(int gx, int gz) => Enabled ? Cache.GetOrAdd((gx, gz), BuildFor) : default;
@@ -91,16 +104,18 @@ internal static class LiftedLand
         TerrainSites.CellRange(z, cell, MaxReach, out var minZ, out var maxZ);
         var ix = (int)MathF.Floor(x);
         var iz = (int)MathF.Floor(z);
+        var slots = t_slots ??= new SiteSlots<LiftedLandSite>(RollOf, SiteOf);
+        var epoch = _epoch;
         for (var gx = minX; gx <= maxX; gx++)
         for (var gz = minZ; gz <= maxZ; gz++)
         {
-            var site = SiteAt(gx, gz);
-            if (!site.Exists) continue;
-            var dx = x - site.X;
-            var dz = z - site.Z;
+            ref var slot = ref slots.At(gx, gz, epoch);
+            var dx = x - slot.X;
+            var dz = z - slot.Z;
             var distance2 = dx * dx + dz * dz;
-            var reach = site.Reach + UplandsConfig.LiftedLandWallMaxRun;
-            if (distance2 >= reach * reach) continue;
+            if (distance2 >= slot.Reach * slot.Reach) continue;
+            ref readonly var site = ref slots.Judged(ref slot).Site;
+            if (!site.Exists) continue;
 
             var distance = MathF.Sqrt(distance2);
             var outline = site.Radius * site.Outline.Factor(dx, dz);
@@ -215,15 +230,21 @@ internal static class LiftedLand
     private static float ReachOf(float radius) =>
         radius * (1f + UplandsConfig.LiftedLandLobing) + UplandsConfig.LiftedLandRimJitter + 1f;
 
+    // The block cell (gx, gz) would hold, before its verdict
+    private static bool TryRoll(int gx, int gz, out ulong hash, out float x, out float z, out float radius)
+    {
+        var rolled = TerrainSites.TryRoll(gx, gz, UplandsConfig.LiftedLandCellBlocks, Salt, UplandsConfig.LiftedLandChance,
+            UplandsConfig.LiftedLandRadiusSkew, out hash, out x, out z, out var size);
+        radius = MathUtils.Lerp(UplandsConfig.LiftedLandMinRadius, UplandsConfig.LiftedLandMaxRadius, size);
+        return rolled;
+    }
+
     private static LiftedLandSite Build(int gx, int gz)
     {
         const int cell = UplandsConfig.LiftedLandCellBlocks;
         const float chance = UplandsConfig.LiftedLandChance;
         const float skew = UplandsConfig.LiftedLandRadiusSkew;
-        if (!TerrainSites.TryRoll(gx, gz, cell, Salt, chance, skew, out var hash, out var x, out var z, out var size))
-            return default;
-
-        var radius = MathUtils.Lerp(UplandsConfig.LiftedLandMinRadius, UplandsConfig.LiftedLandMaxRadius, size);
+        if (!TryRoll(gx, gz, out var hash, out var x, out var z, out var radius)) return default;
         var reach = ReachOf(radius);
         var clear = UplandsConfig.LiftedLandSpawnClearRadius + reach;
         if (x * x + z * z < clear * clear) return default;

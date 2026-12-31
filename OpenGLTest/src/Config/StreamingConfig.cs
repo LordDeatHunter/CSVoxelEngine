@@ -1,3 +1,5 @@
+using System;
+
 namespace VoxelEngine.Config;
 
 /// <summary>
@@ -69,15 +71,17 @@ public static class StreamingConfig
     // How many mesh generation tasks can run concurrently on the thread pool
     public const int MaxConcurrentMeshGenerations = 4;
 
-    // How many dedicated threads for block data generation
-    public const int MaxConcurrentBlockDataGenerations = 4;
+    // How many dedicated threads for block data generation: one a core on a machine that runs two threads a core. On six
+    // cores six fill the ring round a spawn in 36.5 s where four took 40 to 45, with twice the chunks after ten seconds;
+    // eight were slower than six (2026-12-31, i7-10750H)
+    public static readonly int MaxConcurrentBlockDataGenerations = Math.Clamp(Environment.ProcessorCount / 2, 4, 6);
 
     // How many dedicated threads build LOD region meshes (LodWorkerPool's LodGen pool).
     //
     // SHIPS AT 1: a pool was built, measured and declined. The thread census said 3 (12 hardware
     // threads on the reference machine, minus 1 render thread, minus MaxConcurrentMeshGenerations
-    // = 4 ThreadPool mesh runners at the pool's default Normal priority, minus
-    // MaxConcurrentBlockDataGenerations = 4 dedicated BelowNormal chunk-gen threads), and the
+    // = 4 ThreadPool mesh runners, then at the pool's default Normal priority, minus
+    // MaxConcurrentBlockDataGenerations, then 4 dedicated BelowNormal chunk-gen threads), and the
     // capture said otherwise: three BelowNormal workers reach a fixed region count 1.31x sooner
     // but slow chunk generation DISJOINTLY (chunks loaded at the 4th perf line 11156-12485
     // baseline against 8427-10253, p = 0.0143; seconds to the full 17077-chunk ring 5.0 -> 6.1)
@@ -105,7 +109,7 @@ public static class StreamingConfig
     // _building claim with both rollbacks, MaxLodBuildsInFlight, the Idle/Throttled split and the
     // raised MeshBufferPool ceilings -- so raising this constant is a one-token experiment. The
     // priority claim, if it is: the workers run at BelowNormal, so they cannot PREEMPT the
-    // Normal-priority render thread or the mesh runners. That claim is deliberately narrow because
+    // Normal-priority render thread. That claim is deliberately narrow because
     // the stronger one is false. Priority bounds preemption only, and two channels still reach the
     // frame regardless of who allocated: (1) GC -- a MeshBufferPool miss falls through to a fresh
     // ~786 KB List<Vertex>(LodRegion.MeshVertexCapacity) on the large object heap, and Workstation

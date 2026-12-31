@@ -26,10 +26,8 @@ public static class LilyPadGenerator
 
     private static bool TryGetPad(int x, int z, out ulong hash)
     {
-        hash = 0;
-        if (FeatureExclusion.Intersects(x, z, x, z)) return false;
         hash = SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ 0x71D5);
-        return SplitMix64.Unit(hash, 0) < WorldFeatureConfig.LilyPadChance;
+        return SplitMix64.Unit(hash, 0) < WorldFeatureConfig.LilyPadChance && !FeatureExclusion.Intersects(x, z, x, z);
     }
 
     /// <summary>

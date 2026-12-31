@@ -87,8 +87,6 @@ public static class IceSpikeGenerator
     internal static bool TryGetSpike(int x, int z, out Cluster cluster)
     {
         cluster = default;
-        if (FeatureExclusion.Intersects(x, z, x, z)) return false;
-
         var own = PlacementHash(x, z);
         if (own >= WorldGenerationConfig.IceSpikeChance)
             return false;
@@ -102,7 +100,8 @@ public static class IceSpikeGenerator
                 return false;
         }
 
-        if (TerrainGenerator.BiomeAt(x, z) != Biome.Frozen)
+        // After the hashes: every column in reach of a chunk is asked, and nearly all fail the roll
+        if (TerrainGenerator.BiomeAt(x, z) != Biome.Frozen || FeatureExclusion.Intersects(x, z, x, z))
             return false;
 
         var column = ColumnCache.Get(VoxelCoords.WorldToChunk(x), VoxelCoords.WorldToChunk(z));

@@ -34,9 +34,8 @@ internal static class MeadowGrass
     internal static bool Grows(int x, int z, Biome biome)
     {
         if (biome is not (Biome.Forest or Biome.Steppe or Biome.Savanna or Biome.Taiga)) return false;
-        if (FeatureExclusion.Intersects(x, z, x, z)) return false;
         TerrainGenerator.Climate(x, z, out _, out var wetness);
         var roll = SplitMix64.Unit(SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ DensitySalt), 0);
-        return roll < ShareAt(_field.GetNoise(x, z), wetness);
+        return roll < ShareAt(_field.GetNoise(x, z), wetness) && !FeatureExclusion.Intersects(x, z, x, z);
     }
 }

@@ -16,16 +16,19 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       HardwareProbe.cs         # the thin GL adapter: GL renderer and vendor, GpuMemory, cores and RAM -> HardwareInfo
       Mesh.cs                  # an indexed triangle mesh in the shared Vertex layout (ushort or uint indices), with its vertex
                                #   bounds (BoundsMin/BoundsMax) for the entity draw culls
+      MeshVertexArray.cs       # the one vertex array all meshes draw with, pointed at a mesh's buffers per draw
       Shader.cs                # a compiled GL program from vertex/fragment sources, with
                                #   an optional defines prefix (the CHUNK_DRAW variants); CreateCompute builds a
                                #   compute program (the Hi-Z build and cull)
       TextureFolder.cs         # the block tiles under textures/blocks and its group folders, by file name; refuses two of one name
       TextureAtlas.cs          # loads the individual block textures in
-                               #   assets/textures/blocks/*.png into one TEXTURE_2D_ARRAY at startup, and the
+                               #   assets/textures/blocks/*.png into one TEXTURE_2D_ARRAY at startup (Prepare decodes on any
+                               #   thread, Upload is the GL part), and the
                                #   index-parallel material and emissive-mask arrays (BuildMaterial, BuildEmissive);
                                #   cuts the spritesheets and turf sheets into tiles and paints the PaintedTiles;
                                #   TileOpaque marks the fully opaque slices the shadow caster merge may use
       TextureLoader.cs         # uploads textures for the shared Vertex layout
+      ImageFile.cs             # reads a PNG as top-first RGBA, decoded ahead by the startup workers when it is queued
       PngFile.cs               # writes GL read-back pixels (bottom-first) as a PNG: screenshots and the menu backdrop
       TileMaterials.cs         # the per-atlas-layer material table the world fragment shader indexes by fLayer:
                                #   metallic, roughness, normal strength and emissive strength

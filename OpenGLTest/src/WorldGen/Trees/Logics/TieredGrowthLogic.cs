@@ -18,7 +18,7 @@ namespace VoxelEngine.WorldGen.Trees.Logics;
 /// the pulses go into the unfinished arms instead of dying at the top. The droop is the one step down any growth logic
 /// takes (<see cref="MayDescend"/>); it is only taken over <see cref="TreeGraph.FeatureLevels"/>, so a tree rebuilt
 /// from the world never reads a drooped tip as a feature. Otherwise only lowers or zeroes the grower's weights, so the
-/// sides under <c>lowestBranchHeight</c> stay closed. Stateless.
+/// sides under <c>lowestBranchHeight</c> stay closed. Stateless but for a memo of the hashes (<see cref="TierPlan"/>).
 /// </para>
 /// </summary>
 internal sealed class TieredGrowthLogic : IGrowthLogic
@@ -42,11 +42,10 @@ internal sealed class TieredGrowthLogic : IGrowthLogic
     /// <inheritdoc />
     public void AdjustWeights(in GrowthSignal signal, Span<float> weights)
     {
-        var tiers = signal.Species.Tiers!;
         var graph = signal.Graph;
         if (signal.IsInTrunk)
         {
-            AdjustTrunk(in signal, tiers, weights);
+            AdjustTrunk(in signal, weights);
             return;
         }
 
@@ -61,19 +60,18 @@ internal sealed class TieredGrowthLogic : IGrowthLogic
         var side = signal.IncomingDir;
         var run = Math.Abs(signal.NodeX - graph.RootX) + Math.Abs(signal.NodeZ - graph.RootZ);
         var height = signal.Height;
-        var energy = signal.Energy + run + height;
-        var key = TreeTiers.KeyOf(graph.RootX, graph.RootY, graph.RootZ, energy);
-        var length = tiers.ArmLength(key, energy, signal.Species.LowestBranchHeight, height, side);
-        var droops = Droops(signal.Species, tiers, height, length);
+        var plan = TierPlan.Of(signal.Species, graph, signal.Energy + run + height);
+        var length = plan.ArmLength(height, side);
+        var droops = plan.Droops(height, length);
         var step = droops && run == length - 1 ? TreeDirections.Down : side;
 
         var outward = weights[side];
-        var twig = tiers.TwigSide(key, height, side, run);
+        var twig = plan.TwigSide(height, side, run);
         var twigWeight = twig >= 0 ? weights[twig] : 0f;
         weights.Clear();
 
         var next = graph.ChildIn(signal.Node, step);
-        if (run < length && (next < 0 || !ArmComplete(in signal, tiers, key, height, side, next, run + 1, length, droops)))
+        if (run < length && (next < 0 || !ArmComplete(in signal, plan, height, side, next, run + 1, length, droops)))
             weights[step] = step == side ? outward : 1f;
         if (twig >= 0 && graph.ChildIn(signal.Node, twig) < 0)
             weights[twig] = twigWeight;
@@ -81,26 +79,24 @@ internal sealed class TieredGrowthLogic : IGrowthLogic
 
     // The trunk forks only at a tier, toward the tier's sides with an arm, and stops pulling once it stands at full
     // height
-    private static void AdjustTrunk(in GrowthSignal signal, TreeTiers tiers, Span<float> weights)
+    private static void AdjustTrunk(in GrowthSignal signal, Span<float> weights)
     {
         var graph = signal.Graph;
         var height = signal.Height;
         var energy = signal.Energy + height;
-        var key = TreeTiers.KeyOf(graph.RootX, graph.RootY, graph.RootZ, energy);
-        var lowest = signal.Species.LowestBranchHeight;
-        var mask = height >= lowest && tiers.IsTier(key, lowest, height) ? tiers.ArmMask(key, height) : 0;
+        var plan = TierPlan.Of(signal.Species, graph, energy);
+        var mask = plan.ArmMask(height);
 
         for (var side = 0; side < TreeDirections.Up; side++)
         {
-            var length = (mask & (1 << side)) == 0 ? 0 : tiers.ArmLength(key, energy, lowest, height, side);
+            var length = (mask & (1 << side)) == 0 ? 0 : plan.ArmLength(height, side);
             if (length == 0)
             {
                 weights[side] = 0f;
                 continue;
             }
             var arm = graph.ChildIn(signal.Node, side);
-            var droops = Droops(signal.Species, tiers, height, length);
-            if (arm >= 0 && ArmComplete(in signal, tiers, key, height, side, arm, 1, length, droops))
+            if (arm >= 0 && ArmComplete(in signal, plan, height, side, arm, 1, length, plan.Droops(height, length)))
                 weights[side] = 0f;
         }
 
@@ -109,21 +105,16 @@ internal sealed class TieredGrowthLogic : IGrowthLogic
             weights[TreeDirections.Up] = MathF.Min(weights[TreeDirections.Up], 1f);
     }
 
-    // Whether the arm of the tier at height droops: a long enough arm, and its drooped tip above the levels a tree
-    // rebuilt from the world reads as features
-    private static bool Droops(TreeSpecies species, TreeTiers tiers, int height, int length) =>
-        tiers.Droops(length) && height - 1 >= TreeGraph.FeatureLevels(species);
-
     // Whether the arm from node (run cells out) is finished: every cell out to the arm's length grown, with its twig,
     // or blocked (another arm's twig, the terrain), so an arm that can never finish stops drawing pulses. A drooped
     // tip grows no twig.
-    private static bool ArmComplete(in GrowthSignal signal, TreeTiers tiers, ulong key, int height, int side,
-        int node, int run, int length, bool droops)
+    private static bool ArmComplete(in GrowthSignal signal, TierPlan plan, int height, int side, int node,
+        int run, int length, bool droops)
     {
         var graph = signal.Graph;
         while (true)
         {
-            var twig = droops && run == length ? -1 : tiers.TwigSide(key, height, side, run);
+            var twig = droops && run == length ? -1 : plan.TwigSide(height, side, run);
             if (twig >= 0 && CanGrow(in signal, node, twig))
                 return false;
             if (run >= length)

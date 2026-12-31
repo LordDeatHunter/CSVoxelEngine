@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using VoxelEngine.Data;
 
 namespace VoxelEngine.Rendering.Geometry;
 
@@ -25,6 +28,22 @@ public static class QuadIndices
             (quad[0], quad[1], quad[2]) = (start, start + 1, start + 2);
             (quad[3], quad[4], quad[5]) = (start, start + 2, start + 3);
         }
+    }
+
+    /// <summary>Appends one quad to a mesh whose next vertex is <paramref name="indexOffset"/>, and returns its four
+    /// vertices to fill in before anything else is added.</summary>
+    internal static Span<Vertex> AddQuad(List<Vertex> vertices, List<uint> indices, ref uint indexOffset)
+    {
+        var index = indices.Count;
+        CollectionsMarshal.SetCount(indices, index + IndicesPerQuad);
+        var quad = CollectionsMarshal.AsSpan(indices).Slice(index, IndicesPerQuad);
+        (quad[0], quad[1], quad[2]) = (indexOffset, indexOffset + 1, indexOffset + 2);
+        (quad[3], quad[4], quad[5]) = (indexOffset, indexOffset + 2, indexOffset + 3);
+        indexOffset += VerticesPerQuad;
+
+        var vertex = vertices.Count;
+        CollectionsMarshal.SetCount(vertices, vertex + VerticesPerQuad);
+        return CollectionsMarshal.AsSpan(vertices).Slice(vertex, VerticesPerQuad);
     }
 
     /// <summary>Whether a mesh of <paramref name="vertexCount"/> vertices is indexed by exactly the pattern.</summary>

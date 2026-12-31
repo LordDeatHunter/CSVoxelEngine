@@ -93,7 +93,7 @@ internal sealed class MobPasses : IDisposable
         _owner = owner;
         if (EntityRegistry.TryGet("slime") is { } slimeType)
         {
-            var slimeModel = EntityModel.Load(slimeType.ModelPath);
+            var slimeModel = EntityModel.FromData(slimeType.Model, slimeType.ModelPath);
             _slimeMesh = slimeModel.BuildMesh(gl);
             _slimeTexture = TextureLoader.Upload(gl, slimeModel.TexturePixels,
                 slimeModel.TextureWidth, slimeModel.TextureHeight, srgb: true);

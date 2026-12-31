@@ -37,12 +37,10 @@ public class Chunk : IDisposable
     // Voxel light travels up to LightPropagationRadius blocks through air, so it is
     // computed over a wider volume centered on this chunk: a lamp just across the
     // border must still light this chunk's faces. The 3x3x3 neighbor chunks cover it
-    // (LightBorder < Size). A padded-snapshot index (px,py,pz) maps to light index
-    // (px+LightBorder-1, py+LightBorder-1, pz+LightBorder-1).
+    // (LightBorder < Size). Only LightFlood sees the volume: what it hands on is the padded
+    // snapshot's cells.
     internal const int LightBorder = LightingConfig.LightPropagationRadius;
     internal const int LightSize = Size + LightBorder * 2;
-    internal const int LightSq = LightSize * LightSize;
-    internal const int LightCount = LightSize * LightSq;
 
     // Tile layout lives on TextureAtlas (set once when the atlas is stitched at startup);
     // meshing only reads it, so background mesh threads need no synchronization.
@@ -360,7 +358,7 @@ public class Chunk : IDisposable
     /// </summary>
     internal ushort[]? RestoredPlayerPlaced { get; set; }
 
-    /// <summary>Lamp level bits of a <c>blockLight</c> byte (see <see cref="ChunkLighting.ComputeLight"/>).</summary>
+    /// <summary>Lamp level bits of a <c>blockLight</c> byte (see <see cref="LightFlood"/>).</summary>
     internal const int BlockLevelMask = 15;
 
     /// <summary>Flat index of a chunk-local block; shared with the WorldGen carvers.</summary>

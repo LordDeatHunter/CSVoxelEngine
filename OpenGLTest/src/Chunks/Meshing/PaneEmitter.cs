@@ -73,9 +73,8 @@ internal static class PaneEmitter
         var hiddenBottom = HiddenCaps(padded, paddedState, pIdx, type, 5);
 
         Span<FaceLight> lights = stackalloc FaceLight[6];
-        var lightBase = LightIdx(x, y, z);
         for (var i = 0; i < 6; i++)
-            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight, lightBase, lightBase);
+            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight);
 
         if (!profile.HasPost(mask))
         {

@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using System.Threading;
 
 namespace VoxelEngine.Chunks;
@@ -219,6 +220,113 @@ internal sealed class ChunkBlocks
         }
 
         destination[..length].Fill(_uniform);
+    }
+
+    /// <summary>
+    /// The cells whose id <paramref name="flagged"/> marks, as one 16-bit mask per z row: bit z of
+    /// <paramref name="rows"/><c>[x * 16 + y]</c>. A set question over a whole chunk costs a palette walk and one
+    /// vector step per row, and nothing but the walk when all of the palette answers the same.
+    /// </summary>
+    internal void RowMasks(bool[] flagged, Span<ushort> rows)
+    {
+        rows = rows[..(Chunk.BlockCount / Chunk.Size)];
+        if (_indices is { } indices)
+        {
+            int count;
+            do
+            {
+                count = Volatile.Read(ref _paletteCount);
+                IndexedRowMasks(indices, _palette!.AsSpan(0, count), flagged, rows);
+                // An id added meanwhile may already be named by an index the scan read: look again (invariant 3)
+                Volatile.ReadBarrier();
+            }
+            while (Volatile.Read(ref _paletteCount) != count);
+            return;
+        }
+
+        if (_direct is not { } direct)
+        {
+            rows.Fill(flagged[_uniform] ? ushort.MaxValue : (ushort)0);
+            return;
+        }
+
+        for (var row = 0; row < rows.Length; row++)
+        {
+            var mask = 0;
+            var ids = direct.AsSpan(row * Chunk.Size, Chunk.Size);
+            for (var z = 0; z < ids.Length; z++)
+                if (flagged[ids[z]]) mask |= 1 << z;
+            rows[row] = (ushort)mask;
+        }
+    }
+
+    /// <summary>The cells that hold <paramref name="id"/>, as one 16-bit mask per z row like
+    /// <see cref="RowMasks(bool[], Span{ushort})"/>.</summary>
+    internal void RowMasks(ushort id, Span<ushort> rows)
+    {
+        rows = rows[..(Chunk.BlockCount / Chunk.Size)];
+        if (_indices is { } indices)
+        {
+            var slot = IdSpan.IndexOf(id);
+            if (slot < 0)
+            {
+                rows.Clear();
+                return;
+            }
+            var wanted = Vector128.Create((byte)slot);
+            for (var row = 0; row < rows.Length; row++)
+                rows[row] = (ushort)Vector128.Equals(Vector128.Create<byte>(indices.AsSpan(row * Chunk.Size, Chunk.Size)), wanted)
+                    .ExtractMostSignificantBits();
+            return;
+        }
+
+        if (_direct is not { } direct)
+        {
+            rows.Fill(_uniform == id ? ushort.MaxValue : (ushort)0);
+            return;
+        }
+
+        for (var row = 0; row < rows.Length; row++)
+            rows[row] = (ushort)Vector256.Equals(Vector256.Create<ushort>(direct.AsSpan(row * Chunk.Size, Chunk.Size)), Vector256.Create(id))
+                .ExtractMostSignificantBits();
+    }
+
+    private static void IndexedRowMasks(byte[] indices, ReadOnlySpan<ushort> palette, bool[] flagged, Span<ushort> rows)
+    {
+        // The flagged slots as a bit set two byte shuffles can look sixteen cells up in: byte (slot & 15) of its half
+        // holds bit (slot >> 4 & 7)
+        Span<byte> set = stackalloc byte[2 * Vector128<byte>.Count];
+        set.Clear();
+        var hits = 0;
+        for (var slot = 0; slot < palette.Length; slot++)
+        {
+            if (!flagged[palette[slot]]) continue;
+            set[(slot >> 7) * Vector128<byte>.Count + (slot & 15)] |= (byte)(1 << (slot >> 4 & 7));
+            hits++;
+        }
+        if (hits == 0 || hits == palette.Length)
+        {
+            rows.Fill(hits == 0 ? (ushort)0 : ushort.MaxValue);
+            return;
+        }
+
+        var lowHalf = Vector128.Create<byte>(set);
+        var highHalf = Vector128.Create<byte>(set[Vector128<byte>.Count..]);
+        var bitOf = Vector128.Create((byte)1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128);
+        var nibble = Vector128.Create((byte)15);
+        var bothHalves = palette.Length > 128;
+        ref var cells = ref MemoryMarshal.GetArrayDataReference(indices);
+        for (var row = 0; row < rows.Length; row++)
+        {
+            var slots = Vector128.LoadUnsafe(ref cells, (nuint)(row * Chunk.Size));
+            var column = slots & nibble;
+            var members = Vector128.ShuffleNative(lowHalf, column);
+            if (bothHalves)
+                members = Vector128.ConditionalSelect(Vector128.LessThan(slots, Vector128.Create((byte)128)), members,
+                    Vector128.ShuffleNative(highHalf, column));
+            var bit = Vector128.ShuffleNative(bitOf, slots >>> 4);
+            rows[row] = (ushort)Vector128.Equals(members & bit, bit).ExtractMostSignificantBits();
+        }
     }
 
     /// <summary>A new dense array of every cell (Idx order).</summary>

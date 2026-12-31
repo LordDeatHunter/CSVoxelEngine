@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using VoxelEngine.Chunks;
 
 namespace VoxelEngine.WorldGen.Trees.Shape;
@@ -204,6 +205,9 @@ public static class LeafCluster
     // One tree's leaves while Collect gathers them
     [ThreadStatic] private static Dictionary<long, int>? t_index;
     [ThreadStatic] private static List<(int X, int Y, int Z, int H)>? t_cells;
+    // The leaves of a plain tip and of a leader, as offsets
+    [ThreadStatic] private static List<(int X, int Y, int Z, int H)>? t_tip;
+    [ThreadStatic] private static List<(int X, int Y, int Z, int H)>? t_leader;
 
     /// <summary>
     /// Appends the tree's leaf cells to <paramref name="output"/>: every cell inside a live
@@ -228,49 +232,57 @@ public static class LeafCluster
         var cells = t_cells ??= [];
         index.Clear();
         cells.Clear();
+        var tipOffsets = Offsets(species, radius, leader: false, t_tip ??= []);
+        var leaderOffsets = Offsets(species, radius, leader: true, t_leader ??= []);
 
         for (int i = 0; i < graph.Count; i++)
         {
             if (!IsLiveTip(graph, species, i))
                 continue;
             int tx = graph[i].X, ty = graph[i].Y, tz = graph[i].Z;
-            bool leader = IsLeader(graph, i);
-            int top = Math.Max(radius, leader ? species.LeafSpire : 0);
-
-            for (int dx = -radius; dx <= radius; dx++)
-            for (int dy = -radius; dy <= top; dy++)
-            for (int dz = -radius; dz <= radius; dz++)
+            foreach (var (dx, dy, dz, h) in IsLeader(graph, i) ? leaderOffsets : tipOffsets)
             {
-                int h = HydrationFromTip(species, radius, leader, dx, dy, dz);
-                if (h < 1)
-                    continue;
                 int x = tx + dx, y = ty + dy, z = tz + dz;
-                if (graph.Occupies(x, y, z) || !space.IsFree(x, y, z))
-                    continue;
-
                 long key = CellKey.Pack(x, y, z);
-                if (exclude != null && exclude.Contains(key))
-                    continue;
+                // A cell another tip leafed already is known to be free
                 if (index.TryGetValue(key, out int at))
                 {
                     if (h > cells[at].H)
                         cells[at] = (x, y, z, h);
+                    continue;
                 }
-                else
-                {
-                    index[key] = cells.Count;
-                    cells.Add((x, y, z, h));
-                }
+                if (graph.Occupies(x, y, z) || !space.IsFree(x, y, z) || (exclude != null && exclude.Contains(key)))
+                    continue;
+                index[key] = cells.Count;
+                cells.Add((x, y, z, h));
             }
         }
 
         for (int i = 0; i < cells.Count; i++)
         {
             var c = cells[i];
-            var bare = !index.ContainsKey(CellKey.Pack(c.X, c.Y - 1, c.Z)) && !graph.Occupies(c.X, c.Y - 1, c.Z);
+            var bare = species.FruitLeavesId != 0 && !index.ContainsKey(CellKey.Pack(c.X, c.Y - 1, c.Z))
+                                                  && !graph.Occupies(c.X, c.Y - 1, c.Z);
             output.Add(new TreeCell(c.X, c.Y, c.Z, LeafBlockAt(species, c.X, c.Y, c.Z, c.H, bare),
                 LeafState.Encode(Math.Min(c.H, LeafState.MaxHydration), false)));
         }
+    }
+
+    // Every offset a tip gives a hydration of at least 1, with it, in x, y, z order
+    private static ReadOnlySpan<(int X, int Y, int Z, int H)> Offsets(TreeSpecies species, int radius, bool leader,
+        List<(int X, int Y, int Z, int H)> into)
+    {
+        into.Clear();
+        int top = Math.Max(radius, leader ? species.LeafSpire : 0);
+        for (int dx = -radius; dx <= radius; dx++)
+        for (int dy = -radius; dy <= top; dy++)
+        for (int dz = -radius; dz <= radius; dz++)
+        {
+            int h = HydrationFromTip(species, radius, leader, dx, dy, dz);
+            if (h >= 1)
+                into.Add((dx, dy, dz, h));
+        }
+        return CollectionsMarshal.AsSpan(into);
     }
 
     private const int FruitSalt = 0x46525554; // FRUT

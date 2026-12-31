@@ -19,7 +19,7 @@ internal sealed class DungeonReadouts(IReadOnlyList<IDungeonReader> readers)
             new PyramidReader(world.Pyramids, () => world.CaveMobs),
             new GardenReader(world.Gardens, () => world.GardenBosses),
             new VolcanoReader(() => world.CaveMobs, (site, floor) => caveMobs?.IsGarrisonRoused(site, floor) == true, cells),
-            new RoomDungeonReader(cells),
+            new RoomDungeonReader(cells, eye => world.Director.KnowsSitesAt(eye)),
         };
         if (world.Dens is { } dens) readers.Add(new DenReader(dens, cells, () => world.LightingTime));
         if (world.Igloos is { } igloos) readers.Add(new IglooReader(igloos, () => world.LightingTime));

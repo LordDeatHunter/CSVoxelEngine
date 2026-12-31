@@ -26,8 +26,8 @@ internal sealed class FluidWakeScanner
     /// Interior frontiers were found on the generation worker (<see cref="Chunk.FluidFrontier"/>);
     /// the borders need both chunks loaded, so they are scanned here — always for a restored
     /// chunk and for a chunk loading beside one, since poured water can sit at any height. At most
-    /// <see cref="SimulationConfig.MaxWakeChunksPerFrame"/> chunks are woken per call; the
-    /// rest wait in the queue for the next frame.
+    /// <see cref="SimulationConfig.MaxWakeChunksPerFrame"/> chunks with fluid in or beside them are woken per call,
+    /// and <see cref="SimulationConfig.MaxWakeLooksPerFrame"/> looked at; the rest wait in the queue for the next frame.
     ///
     /// Main thread, called once a frame right before <see cref="FluidManager.Update"/> so the cells it
     /// schedules ride the same tick as this frame's block edits.
@@ -35,19 +35,17 @@ internal sealed class FluidWakeScanner
     internal void WakeLoadedChunks(ChunkManager chunks)
     {
         var woken = 0;
-        var backlog = SimulationConfig.MaxFluidBacklogCells;
-        while (woken < SimulationConfig.MaxWakeChunksPerFrame
-               && _schedule.Count < backlog
-               && chunks.TryDequeueLoaded(out var chunk))
+        for (var looks = 0; looks < SimulationConfig.MaxWakeLooksPerFrame
+                            && woken < SimulationConfig.MaxWakeChunksPerFrame
+                            && _schedule.Count < SimulationConfig.MaxFluidBacklogCells
+                            && chunks.TryDequeueLoaded(out var chunk); looks++)
         {
-            woken++;
-            // An unload can race the queue: only the chunk still registered at its position
-            // owns those cells, and a stale one's blocks are nobody's business
-            if (!chunks.Chunks.TryGetValue(chunk.Position, out var live) || live != chunk) continue;
+            if (chunk == null) continue;
 
             var frontier = chunk.FluidFrontier;
             if (frontier != null)
             {
+                woken++;
                 foreach (var index in frontier)
                 {
                     // Scheduling the fluid cell alone is enough: its tick runs Spread, and Flow
@@ -72,7 +70,7 @@ internal sealed class FluidWakeScanner
                 && chunk.LowerBoundY > Math.Max(column.MaxWaterLevel, WorldGenerationConfig.SeaLevel))
                 continue;
 
-            WakeBorders(chunk, chunks);
+            if (WakeBorders(chunk, chunks) && frontier == null) woken++;
         }
     }
 
@@ -86,9 +84,13 @@ internal sealed class FluidWakeScanner
     /// level (only ever poured, brought back by a restored chunk) wakes against any replaceable
     /// neighbor. Blocks are read straight off both chunks (they are loaded, so their cells are
     /// there) rather than through <c>GetBlockGlobal</c>, which would call an unloaded chunk air.
+    /// Returns whether there was a face to read.
     /// </summary>
-    private void WakeBorders(Chunk chunk, ChunkManager chunks)
+    private bool WakeBorders(Chunk chunk, ChunkManager chunks)
     {
+        // Most faces have no fluid on either side, and the palettes say so without reading a cell
+        var mayFlow = MayHoldFlow(chunk);
+        var isRead = mayFlow;
         var pos = chunk.Position;
         var ownColumn = chunks.WorldSource.GetColumn((int)pos.X, (int)pos.Z);
         var ownHeights = ownColumn.Heights;
@@ -103,7 +105,9 @@ internal sealed class FluidWakeScanner
 
         foreach (var (dx, _, dz) in FluidNeighborhood.Horizontals)
         {
-            if (!TryGetLoadedNeighbor(chunks, cx, cy, cz, dx, 0, dz, out var neighbor)) continue;
+            if (!TryGetLoadedNeighbor(chunks, cx, cy, cz, dx, 0, dz, out var neighbor)
+                || !mayFlow && !MayHoldFlow(neighbor)) continue;
+            isRead = true;
 
             // The two 16x16 planes that touch: this chunk's face cells sit at `near` on the
             // axis the face cuts, the neighbor's directly across at `far`
@@ -144,7 +148,7 @@ internal sealed class FluidWakeScanner
 
         // Water only ever falls through a vertical face, so each of these schedules one side:
         // the fluid sitting over the hole, never the air sitting over the fluid.
-        if (TryGetLoadedNeighbor(chunks, cx, cy, cz, 0, -1, 0, out var below))
+        if (mayFlow && TryGetLoadedNeighbor(chunks, cx, cy, cz, 0, -1, 0, out var below))
         {
             for (var lx = 0; lx < Chunk.Size; lx++)
             for (var lz = 0; lz < Chunk.Size; lz++)
@@ -159,8 +163,9 @@ internal sealed class FluidWakeScanner
             }
         }
 
-        if (TryGetLoadedNeighbor(chunks, cx, cy, cz, 0, 1, 0, out var above))
+        if (TryGetLoadedNeighbor(chunks, cx, cy, cz, 0, 1, 0, out var above) && MayHoldFlow(above))
         {
+            isRead = true;
             for (var lx = 0; lx < Chunk.Size; lx++)
             for (var lz = 0; lz < Chunk.Size; lz++)
             {
@@ -173,6 +178,16 @@ internal sealed class FluidWakeScanner
                     _schedule.ScheduleLocal(above, lx, 0, lz);
             }
         }
+
+        return isRead;
+    }
+
+    /// <summary>Whether any cell of the chunk may hold fluid that ticks: its palette can name one that is gone, never miss one.</summary>
+    private static bool MayHoldFlow(Chunk chunk)
+    {
+        foreach (var id in chunk.Storage.IdSpan)
+            if (FluidWakeRules.HoldsFlow(id)) return true;
+        return false;
     }
 
     /// <summary>Whether any of the chunk's six loaded face neighbors was restored from a save.</summary>

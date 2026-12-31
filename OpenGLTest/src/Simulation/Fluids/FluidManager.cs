@@ -136,9 +136,10 @@ public class FluidManager
                 if (_tickCells.Count == 0) continue;
             }
 
-            // Spend what is left of the frame's cell budget on the current tick, then yield
-            var slice = Math.Min(SimulationConfig.MaxFluidCellsPerFrame - processed,
-                _tickCells.Count - _tickCursor);
+            // Spend the frame's share of the current tick, within what is left of its cell budget, then yield
+            var slice = Math.Min(Math.Min(SimulationConfig.MaxFluidCellsPerFrame - processed, _tickCells.Count - _tickCursor),
+                FrameShare(_tickCells.Count, deltaTime));
+
             var end = _tickCursor + slice;
             for (; _tickCursor < end; _tickCursor++)
                 TickCell(_tickCells[_tickCursor], drops);
@@ -151,6 +152,12 @@ public class FluidManager
 
         _cells.FlushDirty(chunks);
     }
+
+    // How many of a tick's cells a frame of this length takes, so that they are spread evenly over the first three quarters
+    // of the time to the next tick instead of all landing in its first frames
+    private static int FrameShare(int tickCells, float deltaTime) =>
+        Math.Max(SimulationConfig.MinFluidCellsPerFrame,
+            (int)MathF.Ceiling(tickCells * deltaTime / (SimulationConfig.FluidTickSeconds * 0.75f)));
 
     /// <summary>
     /// Starts a new tick: snapshots the cells scheduled since the last one into

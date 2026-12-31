@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using VoxelEngine.Startup;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Content;
@@ -16,6 +17,9 @@ internal static class ContentFiles
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true
     };
+
+    /// <summary>The content's JSON files as text, which more than one loader may read.</summary>
+    internal static readonly FilesAhead<string> Texts = new(File.ReadAllText, shared: true);
 
     internal static bool TryResolve(string name, out ushort id)
     {
@@ -75,7 +79,7 @@ internal static class ContentFiles
     {
         try
         {
-            return JsonSerializer.Deserialize<T>(File.ReadAllText(path), JsonOptions)
+            return JsonSerializer.Deserialize<T>(Texts.Take(path), JsonOptions)
                    ?? throw new InvalidOperationException($"'{path}' is empty.");
         }
         catch (JsonException e)

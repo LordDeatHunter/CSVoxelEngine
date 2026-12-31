@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using VoxelEngine.WorldGen.Ranges;
 
 namespace VoxelEngine.WorldGen.Volcanoes;
@@ -13,7 +14,28 @@ internal static class VolcanoSites
         new(WorldGenerationConfig.VolcanoSiteCacheCapacity, WorldGenerationConfig.VolcanoSiteCacheGenerations);
     private static readonly Func<(int X, int Z), VolcanoSite> BuildFor = static key => Build(key);
 
-    internal static void ResetCache() => Sites.Clear();
+    internal static void ResetCache()
+    {
+        Sites.Clear();
+        Interlocked.Increment(ref _epoch);
+    }
+
+    // The land height and the surface ask per column (At)
+    private static int _epoch = 1;
+    [ThreadStatic] private static SiteSlots<VolcanoSite>? t_slots;
+
+    private static readonly Func<int, int, VolcanoSite> SiteOf = SiteAt;
+    private static readonly SiteRoll RollOf = static (int gx, int gz, out float x, out float z, out float reach) =>
+        reach = TryRoll(gx, gz, out _, out x, out z, out var radius) ? radius : 0f;
+
+    // The volcano cell (gx, gz) would hold, before its verdict
+    private static bool TryRoll(int gx, int gz, out ulong hash, out float x, out float z, out float radius)
+    {
+        var rolled = TerrainSites.TryRoll(gx, gz, WorldGenerationConfig.VolcanoCellBlocks, Salt,
+            WorldGenerationConfig.VolcanoChance, WorldGenerationConfig.VolcanoSizeSkew, out hash, out x, out z, out var size);
+        radius = MathUtils.Lerp(WorldGenerationConfig.VolcanoMinRadius, WorldGenerationConfig.VolcanoMaxRadius, size);
+        return rolled;
+    }
 
     internal static VolcanoSite SiteAt(int gx, int gz) => WorldSeed.Profile == WorldGenProfile.Dynamic
         ? Sites.GetOrAdd((gx, gz), BuildFor) : default;
@@ -21,12 +43,8 @@ internal static class VolcanoSites
     internal static VolcanoSite Build((int X, int Z) cell)
     {
         if (WorldSeed.Profile != WorldGenProfile.Dynamic
-            || !TerrainSites.TryRoll(cell.X, cell.Z, WorldGenerationConfig.VolcanoCellBlocks, Salt,
-                WorldGenerationConfig.VolcanoChance, WorldGenerationConfig.VolcanoSizeSkew,
-                out var hash, out var x, out var z, out var size)) return default;
+            || !TryRoll(cell.X, cell.Z, out var hash, out var x, out var z, out var radius)) return default;
 
-        var radius = MathUtils.Lerp(WorldGenerationConfig.VolcanoMinRadius,
-            WorldGenerationConfig.VolcanoMaxRadius, size);
         if (MathF.Sqrt(x * x + z * z) < WorldGenerationConfig.DynamicReliefSpawnClearEnd + radius)
             return default;
         if (WildMassifs.IsNear(x, z, radius)) return default;
@@ -105,18 +123,16 @@ internal static class VolcanoSites
             WorldGenerationConfig.VolcanoMaxRadius, out var minX, out var maxX);
         TerrainSites.CellRange(z, WorldGenerationConfig.VolcanoCellBlocks,
             WorldGenerationConfig.VolcanoMaxRadius, out var minZ, out var maxZ);
+        var slots = t_slots ??= new SiteSlots<VolcanoSite>(RollOf, SiteOf);
+        var epoch = _epoch;
         for (var gx = minX; gx <= maxX; gx++)
         for (var gz = minZ; gz <= maxZ; gz++)
         {
-            if (!TerrainSites.TryRoll(gx, gz, WorldGenerationConfig.VolcanoCellBlocks, Salt,
-                    WorldGenerationConfig.VolcanoChance, WorldGenerationConfig.VolcanoSizeSkew,
-                    out _, out var centerX, out var centerZ, out var size)) continue;
-            var radius = MathUtils.Lerp(WorldGenerationConfig.VolcanoMinRadius,
-                WorldGenerationConfig.VolcanoMaxRadius, size);
-            var dx = x - centerX;
-            var dz = z - centerZ;
-            if (dx * dx + dz * dz >= radius * radius) continue;
-            var site = SiteAt(gx, gz);
+            ref var slot = ref slots.At(gx, gz, epoch);
+            var dx = x - slot.X;
+            var dz = z - slot.Z;
+            if (dx * dx + dz * dz >= slot.Reach * slot.Reach) continue;
+            ref readonly var site = ref slots.Judged(ref slot).Site;
             if (site.Exists) return site;
         }
         return default;

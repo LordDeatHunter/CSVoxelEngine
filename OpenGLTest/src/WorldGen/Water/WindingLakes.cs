@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.WorldGen.Ranges;
 
@@ -73,7 +74,16 @@ internal static class WindingLakes
     {
         Cache.Clear();
         ProspectCache.Clear();
+        Interlocked.Increment(ref _epoch);
     }
+
+    // The land height asks per column for every cell a lake kilometers long could reach it from
+    private static int _epoch = 1;
+    [ThreadStatic] private static SiteSlots<WindingLakeSite>? t_slots;
+
+    private static readonly Func<int, int, WindingLakeSite> SiteOf = SiteAt;
+    private static readonly SiteRoll RollOf = static (int gx, int gz, out float x, out float z, out float reach) =>
+        reach = TryRoll(gx, gz, out _, out x, out z, out var size) ? NominalReach(size) : 0f;
 
     private static readonly GenerationalCache<(int X, int Z), WindingLakeSite[]> ProspectCache =
         new(BigWaterConfig.WindingLakeSiteCacheCapacity, BigWaterConfig.WindingLakeSiteCacheGenerations);
@@ -428,16 +438,17 @@ internal static class WindingLakes
         var found = false;
         TerrainSites.CellRange(x, BigWaterConfig.WindingLakeCellBlocks, MaxReach, out var minX, out var maxX);
         TerrainSites.CellRange(z, BigWaterConfig.WindingLakeCellBlocks, MaxReach, out var minZ, out var maxZ);
+        var slots = t_slots ??= new SiteSlots<WindingLakeSite>(RollOf, SiteOf);
+        var epoch = _epoch;
         for (var gx = minX; gx <= maxX; gx++)
         for (var gz = minZ; gz <= maxZ; gz++)
         {
-            if (!TryRoll(gx, gz, out _, out var centerX, out var centerZ, out var size)) continue;
-            var cx = x - centerX;
-            var cz = z - centerZ;
+            ref var slot = ref slots.At(gx, gz, epoch);
+            var cx = x - slot.X;
+            var cz = z - slot.Z;
             var d2 = cx * cx + cz * cz;
-            var cull = NominalReach(size);
-            if (d2 >= cull * cull) continue;
-            var candidate = SiteAt(gx, gz);
+            if (d2 >= slot.Reach * slot.Reach) continue;
+            ref readonly var candidate = ref slots.Judged(ref slot).Site;
             if (!candidate.Exists || d2 >= candidate.Reach * candidate.Reach) continue;
             if (!Locate(candidate, x, z, out var e, out var s) || e >= edge) continue;
             site = candidate;

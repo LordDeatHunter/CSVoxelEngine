@@ -1,3 +1,5 @@
+using System;
+
 namespace VoxelEngine.WorldGen.Water;
 
 /// <summary>
@@ -16,6 +18,21 @@ internal static class WaterSeal
 {
     private static readonly (int X, int Z)[] Neighbors = [(1, 0), (-1, 0), (0, 1), (0, -1)];
 
+    // The levels a thread asked for last, one slot to each place of a square that repeats over the world and holds a chunk
+    // column with its border: every column is the neighbor of four
+    private struct LevelSlot
+    {
+        internal int Epoch, Level;
+        internal float X, Z;
+    }
+
+    private const int SlotSide = 32;
+    [ThreadStatic] private static LevelSlot[]? t_levels;
+    private static int _epoch = 1;
+
+    /// <summary>Drops every remembered level. Only for <see cref="WorldSeed.Apply"/>, while no worldgen thread runs.</summary>
+    internal static void ResetCache() => _epoch++;
+
     /// <summary>
     /// Applies the bank rule to the column (x, z), whose own surface-water fields are given: its lake weight and surface,
     /// its river level and channel reach (<see cref="WaterBodies.SampleSurfaceWater(float, float, float, out float, out int, out int, out float, out int, out int, out float, out bool, out float)"/>)
@@ -31,10 +48,20 @@ internal static class WaterSeal
 
         for (var k = 0; k < 4; k++)
         {
-            var level = WaterBodies.PotentialLevel(x + Neighbors[k].X, z + Neighbors[k].Z);
+            var level = LevelAt(x + Neighbors[k].X, z + Neighbors[k].Z);
             if (level > WorldGenerationConfig.SeaLevel && level != WaterBodies.NoWater && height < level)
                 Raise(ref bed, ref height, level);
         }
+    }
+
+    private static int LevelAt(float x, float z)
+    {
+        ref var slot = ref (t_levels ??= new LevelSlot[SlotSide * SlotSide])[
+            ((int)x & (SlotSide - 1)) * SlotSide + ((int)z & (SlotSide - 1))];
+        if (slot.Epoch == _epoch && slot.X == x && slot.Z == z) return slot.Level;
+        var level = WaterBodies.PotentialLevel(x, z);
+        slot = new LevelSlot { Epoch = _epoch, Level = level, X = x, Z = z };
+        return level;
     }
 
     /// <summary>Whether the column (x, z) can hold raised water or border it: inside a pond's bowl (a pond's weight passes

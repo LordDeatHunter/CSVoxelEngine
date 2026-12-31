@@ -17,6 +17,9 @@ public static class SimulationConfig
     // makes fluid appear frozen).
     public const int MaxFluidCellsPerFrame = 2048;
 
+    // A tick of up to this many cells, a bucket's or a small stream's, runs within one frame
+    public const int MinFluidCellsPerFrame = 256;
+
     // Ceiling on fluid cells queued for the next tick. Chunk wakes stop scheduling once it is
     // reached, so the queue can never grow past what the tick can work through.
     public const int MaxFluidBacklogCells = 8192;
@@ -25,6 +28,10 @@ public static class SimulationConfig
     // schedules the chunk's fluid frontier and scans its six borders, so a streaming burst is
     // spread over frames; leftovers simply stay queued for the next one.
     public const int MaxWakeChunksPerFrame = 16;
+
+    // Loaded chunks the wake looks at per frame. Most hold no fluid and cost a microsecond or two, and a fast flight
+    // loads up to 2,500 a second: at 16 a frame in all, the queue grew for as long as the flight went on.
+    public const int MaxWakeLooksPerFrame = 256;
 
     // How far a spreading fluid looks for a hole to fall into before spreading evenly
     public const int FluidSlopeSearchDistance = 4;

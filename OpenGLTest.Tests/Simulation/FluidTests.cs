@@ -135,19 +135,16 @@ public sealed class FluidTests
     }
 
     [Fact]
-    public void WakeLoadedChunksHonorsThePerFrameCap()
+    public void DryChunksDoNotHoldUpTheWakeOfThoseBehindThem()
     {
         var manager = new ChunkManager(null!);
-        const int extra = 3;
-        // Chunk y=10 sits above sea level, so the wake skips the border scan and stays cheap
-        for (var i = 0; i < SimulationConfig.MaxWakeChunksPerFrame + extra; i++)
-            manager.QueueChunk(new Vector3(i, 10, 0));
+        // Far over the sea and the land: a flight loads hundreds of these a second
+        for (var i = 0; i < SimulationConfig.MaxWakeChunksPerFrame * 3; i++)
+            manager.QueueChunk(MeshTestWorld.HighAbove + new Vector3(i % 4, i / 4, 0));
 
         new FluidManager().WakeLoadedChunks(manager);
 
-        var remaining = 0;
-        while (manager.TryDequeueLoaded(out _)) remaining++;
-        Assert.Equal(extra, remaining);
+        Assert.False(manager.TryDequeueLoaded(out _));
     }
 
     // --- Border wake of restored (poured) water ---

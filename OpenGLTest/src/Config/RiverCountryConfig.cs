@@ -33,8 +33,8 @@ public static class RiverCountryConfig
     public const float ReliefGone = 0.4f;
     // The weight is a grid of nodes 2^GridShift blocks apart, blended between them
     public const int GridShift = 4;
-    public const int NodeCacheCapacity = 8192;
-    public const int NodeCacheGenerations = 4;
+    // Each worldgen thread keeps the last nodes it read, in a square of 2^NodeSlotShift by 2^NodeSlotShift
+    public const int NodeSlotShift = 6;
     // At this weight a jungle column is river country: its trees, plants and ground. A hashed roll frays the line by up to
     // LineFray each way, so the two kinds of forest mix across it
     public const float Line = 0.5f;

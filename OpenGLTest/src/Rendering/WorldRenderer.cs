@@ -257,8 +257,8 @@ internal sealed class WorldRenderer
         renderManager.Statues.Scene = (_world.Statues, _world.StatueCrumbles);
         renderManager.Fossils.Scene = _world.Pedestals.Standing;
         renderManager.EntOaks.Update(_world.ForestEnts, _chunkManager);
+        renderManager.Players.LocalLash = _world.Whips.Local;
         if (_chunkManager.CaveCull.SeesSky)
-            renderManager.Players.LocalLash = _world.Whips.Local;
             renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _explosions.Primed, _falling.Drawn, _toppling, Player, Slimes,
                 _lodManager.RegionList, goblins: Goblins, hellMobs: _world.HellMobs,
                 skyMobs: _world.SkyMobs, sandworms: _world.Sandworms, skeletons: _world.Skeletons,

@@ -174,9 +174,8 @@ public static class CaveCrates
         const int reach = CrateConfig.OutpostNearRadius + half;
         foreach (var (cellX, cellZ) in OutpostSites.CellsReaching(worldX0, worldZ0))
         {
-            if (!OutpostSites.TryGetSite(cellX, cellZ, out var site)) continue;
-            if (Math.Abs(site.CenterX - worldX0 - half) <= reach && Math.Abs(site.CenterZ - worldZ0 - half) <= reach
-                                                                 && Math.Abs(site.FloorY - worldY0 - half) <= reach)
+            if (OutpostSites.TryGetNear(cellX, cellZ, worldX0 + half, worldZ0 + half, reach + 1, out var site)
+                && Math.Abs(site.FloorY - worldY0 - half) <= reach)
                 return true;
         }
         return false;

@@ -42,34 +42,13 @@ internal static class FootShelves
     /// <summary>The cached verdict of cell (gx, gz).</summary>
     internal static FootShelfSite SiteAt(int gx, int gz) => Active ? Cache.GetOrAdd((gx, gz), BuildFor) : default;
 
-    // A thread's last window of verdicts, stamped with the cache epoch (see RockTowers): the land height asks per column
-    private const int WindowCells = 5;
-    private static int _epoch;
-    [ThreadStatic] private static FootShelfSite[]? _window;
-    [ThreadStatic] private static int _windowX;
-    [ThreadStatic] private static int _windowZ;
-    [ThreadStatic] private static int _windowEpoch;
+    // The land height asks per column, and a verdict costs a score of land heights
+    private static int _epoch = 1;
+    [ThreadStatic] private static SiteSlots<FootShelfSite>? t_slots;
 
-    private static FootShelfSite[] Window(int minX, int minZ, int maxX, int maxZ)
-    {
-        var window = _window;
-        var epoch = Volatile.Read(ref _epoch);
-        if (window is not null && _windowEpoch == epoch && minX >= _windowX && minZ >= _windowZ
-            && maxX < _windowX + WindowCells && maxZ < _windowZ + WindowCells)
-            return window;
-        // Built aside: a verdict reads the land height, though never through a shelf
-        window ??= new FootShelfSite[WindowCells * WindowCells];
-        var x = minX - (WindowCells - 1 - (maxX - minX)) / 2;
-        var z = minZ - (WindowCells - 1 - (maxZ - minZ)) / 2;
-        for (var i = 0; i < WindowCells; i++)
-        for (var j = 0; j < WindowCells; j++)
-            window[i * WindowCells + j] = SiteAt(x + i, z + j);
-        _window = window;
-        _windowX = x;
-        _windowZ = z;
-        _windowEpoch = epoch;
-        return window;
-    }
+    private static readonly Func<int, int, FootShelfSite> SiteOf = SiteAt;
+    private static readonly SiteRoll RollOf = static (int gx, int gz, out float x, out float z, out float reach) =>
+        reach = TryRoll(gx, gz, out _, out x, out z, out var radius) ? ReachOf(radius) : 0f;
 
     /// <summary><paramref name="height"/> brought up to the shelf at (x, z); <paramref name="height"/> itself, bit for bit,
     /// where none stands over it.</summary>
@@ -85,17 +64,19 @@ internal static class FootShelves
         if (!Active) return default;
         TerrainSites.CellRange(x, FootShelfConfig.CellBlocks, MaxReach, out var minX, out var maxX);
         TerrainSites.CellRange(z, FootShelfConfig.CellBlocks, MaxReach, out var minZ, out var maxZ);
-        var window = Window(minX, minZ, maxX, maxZ);
+        var slots = t_slots ??= new SiteSlots<FootShelfSite>(RollOf, SiteOf);
+        var epoch = _epoch;
         var best = default(FootShelfColumn);
         for (var gx = minX; gx <= maxX; gx++)
         for (var gz = minZ; gz <= maxZ; gz++)
         {
-            ref readonly var site = ref window[(gx - _windowX) * WindowCells + gz - _windowZ];
-            if (!site.Exists) continue;
-            var dx = x - site.X;
-            var dz = z - site.Z;
+            ref var slot = ref slots.At(gx, gz, epoch);
+            var dx = x - slot.X;
+            var dz = z - slot.Z;
             var distance2 = dx * dx + dz * dz;
-            if (distance2 >= site.Reach * site.Reach) continue;
+            if (distance2 >= slot.Reach * slot.Reach) continue;
+            ref readonly var site = ref slots.Judged(ref slot).Site;
+            if (!site.Exists) continue;
             var column = ColumnOf(site, x, z, dx, dz, MathF.Sqrt(distance2));
             if (!best.Exists || column.Height > best.Height) best = column;
         }
@@ -133,12 +114,18 @@ internal static class FootShelves
     private static float ReachOf(float radius) => radius * (1f + FootShelfConfig.Lobing)
                                                   + FootShelfConfig.MaxWall / FootShelfConfig.SkirtGrade;
 
+    // The shelf cell (gx, gz) would hold, before its verdict
+    private static bool TryRoll(int gx, int gz, out ulong hash, out float x, out float z, out float radius)
+    {
+        var rolled = TerrainSites.TryRoll(gx, gz, FootShelfConfig.CellBlocks, Salt, FootShelfConfig.NearChance, 1f,
+            out hash, out x, out z, out var size);
+        radius = MathUtils.Lerp(FootShelfConfig.MinRadius, FootShelfConfig.MaxRadius, size);
+        return rolled;
+    }
+
     private static FootShelfSite Build((int X, int Z) cell)
     {
-        if (!TerrainSites.TryRoll(cell.X, cell.Z, FootShelfConfig.CellBlocks, Salt, FootShelfConfig.NearChance, 1f,
-                out var hash, out var x, out var z, out var size))
-            return default;
-        var radius = MathUtils.Lerp(FootShelfConfig.MinRadius, FootShelfConfig.MaxRadius, size);
+        if (!TryRoll(cell.X, cell.Z, out var hash, out var x, out var z, out var radius)) return default;
         var reach = ReachOf(radius);
         var clear = FootShelfConfig.SpawnClearRadius + reach;
         if (x * x + z * z < clear * clear) return default;

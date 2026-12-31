@@ -52,26 +52,29 @@ internal static class Wetland
         if (wet <= 0f) return;
 
         var province = ProvinceNoise.GetNoise(x, z);
+        var swampProvince = MathUtils.SmoothStep(WetlandConfig.SwampProvinceStart, WetlandConfig.SwampProvinceEnd, province);
+        var notCold = 1f - MathUtils.SmoothStep(WetlandConfig.ColdFadeStart, WetlandConfig.ColdFadeEnd,
+            BiomeClassifier.ColdOf(temperature));
+        var swampClimate = MathF.Min(MathF.Min(swampProvince, wet), notCold);
+        var coast = MathUtils.SmoothStep(WetlandConfig.MangroveCoastStart, WetlandConfig.MangroveCoastEnd, oceanWeight);
+        var mangroveProvince = MathUtils.SmoothStep(WetlandConfig.MangroveProvinceStart,
+            WetlandConfig.MangroveProvinceEnd, province);
+        var mangroveClimate = MathF.Min(MathF.Min(mangroveProvince, wet), MathF.Min(BiomeClassifier.WarmOf(temperature), coast));
+        // Most land has the climate of neither, which costs far less to see than the relief below
+        if (swampClimate <= 0f && mangroveClimate <= 0f) return;
+
         // A marsh is lowland: the relief's highlands, cordilleras and tablelands (pure noise masks, never a height read)
         // fade it out
         var highland = TerrainRelief.HighlandWeight(x, z);
-        var upland = MathF.Max(MathF.Max(highland, TerrainRelief.CordilleraSupport(x, z)),
-            TerrainShelves.TablelandMask(x, z, highland, oceanWeight, out _));
+        var cordillera = TerrainRelief.CordilleraSupport(x, z);
+        var upland = MathF.Max(MathF.Max(highland, cordillera),
+            TerrainShelves.TablelandMask(x, z, highland, cordillera, oceanWeight, out _));
         var lowland = 1f - MathUtils.SmoothStep(WetlandConfig.UplandStart, WetlandConfig.UplandEnd, upland);
         if (lowland <= 0f) return;
         // A sea cliff coast (SeaCliffs) owns its shore: its sunk sea floor and its plateau are never pulled onto the marsh
         var land = (1f - oceanWeight) * clear * lowland * (1f - SeaCliffs.Region(x, z, oceanWeight));
-        var swampProvince = MathUtils.SmoothStep(WetlandConfig.SwampProvinceStart, WetlandConfig.SwampProvinceEnd, province);
-        var notCold = 1f - MathUtils.SmoothStep(WetlandConfig.ColdFadeStart, WetlandConfig.ColdFadeEnd,
-            BiomeClassifier.ColdOf(temperature));
-        swamp = MathF.Min(MathF.Min(swampProvince, wet), notCold) * land;
-
-        var coast = MathUtils.SmoothStep(WetlandConfig.MangroveCoastStart, WetlandConfig.MangroveCoastEnd, oceanWeight);
-        if (coast <= 0f) return;
-        var mangroveProvince = MathUtils.SmoothStep(WetlandConfig.MangroveProvinceStart,
-            WetlandConfig.MangroveProvinceEnd, province);
-        mangrove = MathF.Min(MathF.Min(mangroveProvince, wet), MathF.Min(BiomeClassifier.WarmOf(temperature), coast))
-            * land;
+        swamp = swampClimate * land;
+        mangrove = mangroveClimate * land;
     }
 
     /// <summary>

@@ -1,6 +1,8 @@
 using System;
 using System.Buffers;
+using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.Intrinsics;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Chambers;
@@ -115,6 +117,10 @@ public static class NoiseCaves
         }
     }
 
+    // A Dynamic world has no deep caverns: they ran into one endless bowl in the magma-touched deep, and its large caves
+    // are the chambers
+    private static bool HasCaverns => WorldSeed.Profile != WorldGenProfile.Dynamic;
+
     // Lattice points sit on world coordinates that are multiples of Stride, so adjacent chunks
     // sample identical values along their shared face. The shape channel is read only by a sub-biome
     // cell, so a chunk without one never samples it. Each channel is one batched call over the whole
@@ -136,7 +142,7 @@ public static class NoiseCaves
         }
 
         Sample(Cheese, xs, ScaleInto(scaled, ys, WorldGenerationConfig.CheeseYScale), zs, samples, ChCheese);
-        Sample(Cavern, xs, ScaleInto(scaled, ys, WorldGenerationConfig.CavernYScale), zs, samples, ChCavern);
+        if (HasCaverns) Sample(Cavern, xs, ScaleInto(scaled, ys, WorldGenerationConfig.CavernYScale), zs, samples, ChCavern);
         Sample(Pocket, xs, ScaleInto(scaled, ys, WorldGenerationConfig.CavePocketYScale), zs, samples, ChPocket);
         Sample(Thickness, xs, ys, zs, samples, ChThickness);
         Sample(NarrowMask, xs, ys, zs, samples, ChNarrowMask);
@@ -176,13 +182,20 @@ public static class NoiseCaves
     // (Grid x Grid z-blends and Grid x Size y-blends a channel) instead of seven blends a cell and channel. The
     // operations and their order per value are the per-cell trilinear blend's (z, then y, then x), so the carve
     // is bit-identical to blending each cell from its 8 lattice corners. A slice with no
-    // gated solid cell never blends at all
+    // gated solid cell never blends at all. A block column is then decided whole (CavesOf), and only the cells of the
+    // echo caves' tubes one by one
     private static void CarveBlocks(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0, float[] samples,
         CaveBiomeMap? caves, bool withShape, bool withDesert, ulong[]? keep)
     {
         Span<float> slice = stackalloc float[Channels * SliceChannel];
         Span<float> fade = stackalloc float[Chunk.Size];
         for (var y = 0; y < Chunk.Size; y++) fade[y] = BarrierFade(worldY0 + y);
+        Span<float> gates = stackalloc float[Chunk.Size];
+        Span<float> cheeseThresholds = stackalloc float[Chunk.Size];
+        Span<float> pocketThresholds = stackalloc float[Chunk.Size];
+        Span<float> cheeseBoosts = stackalloc float[Chunk.Size];
+        Span<float> tunnelBoosts = stackalloc float[Chunk.Size];
+        var tubes = caves is not null && (withDesert || caves.Has(CaveBiome.JungleEcho));
         for (var z = 0; z < Chunk.Size; z++)
         {
             var gz = z / Stride;
@@ -199,32 +212,115 @@ public static class NoiseCaves
                 var gx = x / Stride;
                 var fx = ((x % Stride) + 0.5f) * InvStride;
 
-                for (var y = 0; y < Chunk.Size; y++)
+                // Bit y set: a solid cell under the surface gate. Above the surface all is air already
+                var solid = 0u;
+                // Those of them only the scalar rule knows: every cell where there are deep caverns, else the desert's and
+                // the jungle's tubes
+                var scalar = 0u;
+                var top = Math.Min(height - worldY0, Chunk.SizeMask);
+                for (var y = 0; y <= top; y++)
                 {
-                    var depth = height - (worldY0 + y);
-                    if (depth < 0) break; // above the surface: already air
-
                     var idx = Chunk.Idx(x, y, z);
                     if (blocks[idx] == BlockType.Air || ChamberCaves.IsKept(keep, idx)) continue;
 
                     // Surface gate: caves close up near the surface unless this is an entrance zone
-                    var ramp = Math.Min(depth, MaxRampDepth);
+                    var ramp = Math.Min(height - (worldY0 + y), MaxRampDepth);
                     var gate = MathF.Max(SurfaceFadeByDepth[ramp], entrance) * fade[y];
                     if (gate <= 0f) continue;
 
-                    if (!blended)
-                    {
-                        BlendSlice(samples, slice, gz, fz, withShape, withDesert);
-                        blended = true;
-                    }
+                    solid |= 1u << y;
+                    gates[y] = gate;
+                    cheeseThresholds[y] = CheeseThresholdByDepth[ramp];
+                    pocketThresholds[y] = PocketThresholdByDepth[ramp];
+                    if (!withShape && !tubes) continue;
 
-                    var biome = caves is null ? CaveBiome.Plain : (CaveBiome)caves.Cells[idx];
-                    if (CellCarves(slice, gx * SliceRow + y, fx, biome, ramp, gate, intensity,
-                            worldX0 + x, worldY0 + y, worldZ0 + z, depth))
-                        blocks[idx] = BlockType.Air;
+                    var biome = (CaveBiome)caves!.Cells[idx];
+                    if (biome is CaveBiome.DesertEcho or CaveBiome.JungleEcho) scalar |= 1u << y;
+                    cheeseBoosts[y] = CaveShape.CheeseBoost(biome);
+                    tunnelBoosts[y] = CaveShape.TunnelBoost(biome);
                 }
+                if (solid == 0) continue;
+
+                if (!blended)
+                {
+                    BlendSlice(samples, slice, gz, fz, withShape, withDesert);
+                    blended = true;
+                }
+
+                var row = gx * SliceRow;
+                if (HasCaverns) scalar = solid;
+                var carved = solid & ~scalar;
+                if (carved != 0)
+                    carved &= CavesOf(slice, row, fx, gates, cheeseThresholds, pocketThresholds, intensity, withShape,
+                        cheeseBoosts, tunnelBoosts);
+                for (; scalar != 0; scalar &= scalar - 1)
+                {
+                    var y = BitOperations.TrailingZeroCount(scalar);
+                    var biome = caves is null ? CaveBiome.Plain : (CaveBiome)caves.Cells[Chunk.Idx(x, y, z)];
+                    var depth = height - (worldY0 + y);
+                    if (CellCarves(slice, row + y, fx, biome, Math.Min(depth, MaxRampDepth), gates[y], intensity,
+                            worldX0 + x, worldY0 + y, worldZ0 + z, depth))
+                        carved |= 1u << y;
+                }
+
+                for (; carved != 0; carved &= carved - 1)
+                    blocks[Chunk.Idx(x, BitOperations.TrailingZeroCount(carved), z)] = BlockType.Air;
             }
         }
+    }
+
+    /// <summary>
+    /// <see cref="CellCarves"/> for a whole block column in a world without deep caverns, the desert's and the jungle's
+    /// tubes aside: bit y is set where the cell at slice row <paramref name="row"/> + y is cave. Every operation and its
+    /// order is the scalar rule's, so each bit is its answer; the entries of a cell the caller masks out may hold anything.
+    /// </summary>
+    private static uint CavesOf(ReadOnlySpan<float> slice, int row, float fx, ReadOnlySpan<float> gates,
+        ReadOnlySpan<float> cheeseThresholds, ReadOnlySpan<float> pocketThresholds, float intensity, bool withShape,
+        ReadOnlySpan<float> cheeseBoosts, ReadOnlySpan<float> tunnelBoosts)
+    {
+        const float maskStart = WorldGenerationConfig.NarrowSpaghettiMaskStart;
+        const float maskSpan = WorldGenerationConfig.NarrowSpaghettiMaskEnd - maskStart;
+        var carved = 0u;
+        for (var y = 0; y < Chunk.Size; y += Vector256<float>.Count)
+        {
+            var cell = row + y;
+            var gate = Vector256.Create(gates[y..]);
+            var closed = Vector256<float>.One - gate;
+            // A plain cell's boosts are 0, which leave its thresholds and radii as they are
+            var cheeseBoost = Vector256<float>.Zero;
+            var tunnelScale = Vector256<float>.One;
+            if (withShape)
+            {
+                var k = Vector256<float>.One + Vector256.Create(WorldGenerationConfig.CaveShapeScaleVariation)
+                    * BlendColumn(slice, ChShapeScale, cell, fx);
+                cheeseBoost = Vector256.Create(cheeseBoosts[y..]) * k * gate;
+                tunnelScale += Vector256.Create(tunnelBoosts[y..]) * k;
+            }
+            var cheese = Vector256.GreaterThan(BlendColumn(slice, ChCheese, cell, fx),
+                Vector256.Create(cheeseThresholds[y..]) - Vector256.Create(intensity) + closed - cheeseBoost);
+            var pocket = Vector256.GreaterThan(BlendColumn(slice, ChPocket, cell, fx),
+                Vector256.Create(pocketThresholds[y..]) + closed - Vector256.Create(intensity));
+
+            var a = BlendColumn(slice, ChSpaghettiA, cell, fx);
+            var b = BlendColumn(slice, ChSpaghettiB, cell, fx);
+            var radius = gate * (Vector256.Create(WorldGenerationConfig.SpaghettiRadius)
+                                 + Vector256.Create(WorldGenerationConfig.SpaghettiRadiusVariation) * BlendColumn(slice, ChThickness, cell, fx)
+                                 + Vector256.Create(intensity * 0.5f)) * tunnelScale;
+            var wide = Vector256.LessThan(a * a + b * b, radius * radius);
+
+            // A mask of 0 leaves a radius of 0, which no tube is inside of
+            var t = (BlendColumn(slice, ChNarrowMask, cell, fx) - Vector256.Create(maskStart)) / Vector256.Create(maskSpan);
+            t = Vector256.Min(Vector256.Max(t, Vector256<float>.Zero), Vector256<float>.One);
+            var narrowMask = t * t * (Vector256.Create(3f) - Vector256.Create(2f) * t);
+            a = BlendColumn(slice, ChNarrowA, cell, fx);
+            b = BlendColumn(slice, ChNarrowB, cell, fx);
+            radius = gate * narrowMask * Vector256.Create(WorldGenerationConfig.NarrowSpaghettiRadius + intensity * 0.25f)
+                * tunnelScale;
+            var narrow = Vector256.LessThan(a * a + b * b, radius * radius);
+
+            carved |= (cheese | pocket | wide | narrow).ExtractMostSignificantBits() << y;
+        }
+        return carved;
     }
 
     /// <summary>
@@ -256,7 +352,7 @@ public static class NoiseCaves
         var corner = new LatticeCorner(x - lx + gx * Stride, y - ly + ly / Stride * Stride, z - lz + lz / Stride * Stride,
             ((ly % Stride) + 0.5f) * InvStride, ((lz % Stride) + 0.5f) * InvStride);
         corner.Fill(slice, Cheese, ChCheese, cell, 1f, WorldGenerationConfig.CheeseYScale);
-        corner.Fill(slice, Cavern, ChCavern, cell, 1f, WorldGenerationConfig.CavernYScale);
+        if (HasCaverns) corner.Fill(slice, Cavern, ChCavern, cell, 1f, WorldGenerationConfig.CavernYScale);
         corner.Fill(slice, Pocket, ChPocket, cell, 1f, WorldGenerationConfig.CavePocketYScale);
         corner.Fill(slice, Thickness, ChThickness, cell, 1f, 1f);
         corner.Fill(slice, NarrowMask, ChNarrowMask, cell, 1f, 1f);
@@ -340,7 +436,7 @@ public static class NoiseCaves
     {
         for (var ch = 0; ch < Channels; ch++)
         {
-            if (ch == ChShapeScale && !withShape) continue;
+            if (ch == ChShapeScale && !withShape || ch == ChCavern && !HasCaverns) continue;
             if (ch is ChDesertA or ChDesertB && !withDesert) continue;
             BlendChannel(samples.AsSpan(ch * GridCount, GridCount), slice.Slice(ch * SliceChannel, SliceChannel), gz, fz);
         }
@@ -403,10 +499,9 @@ public static class NoiseCaves
                 return true;
         }
 
-        // Deep caverns: the depth ramp scales the field down so they cannot exist shallow. A Dynamic world has none: they
-        // ran into one endless bowl in the magma-touched deep, and its large caves are the chambers
+        // Deep caverns: the depth ramp scales the field down so they cannot exist shallow
         var cavernScale = CavernScaleByDepth[ramp];
-        if (cavernScale > 0f && WorldSeed.Profile != WorldGenProfile.Dynamic)
+        if (cavernScale > 0f && HasCaverns)
         {
             var cavern = BlendX(slice, ChCavern, cell, fx);
             if (cavern * cavernScale > WorldGenerationConfig.CavernThreshold - intensity - cavernBoost)
@@ -470,5 +565,14 @@ public static class NoiseCaves
         var i = channel * SliceChannel + cell;
         var x0 = slice[i];
         return x0 + (slice[i + SliceRow] - x0) * fx;
+    }
+
+    /// <summary><see cref="BlendX"/> of the cells from <paramref name="cell"/> up, one a lane.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static Vector256<float> BlendColumn(ReadOnlySpan<float> slice, int channel, int cell, float fx)
+    {
+        var i = channel * SliceChannel + cell;
+        var x0 = Vector256.Create(slice[i..]);
+        return x0 + (Vector256.Create(slice[(i + SliceRow)..]) - x0) * Vector256.Create(fx);
     }
 }

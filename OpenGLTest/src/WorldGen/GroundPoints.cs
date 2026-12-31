@@ -64,17 +64,28 @@ internal static class GroundPoints
         return (LowestCache.GetOrAdd((x, z), BuildLowestFor) >= y && !MayBeCutUnder(x, z, y)) || HeightAt(x, z) >= y;
     }
 
+    /// <summary>A cheap first guess at <see cref="IsAtLeast"/>, from the bare land before any cut or rock form.</summary>
+    internal static bool IsLandAtLeast(int x, int z, int y)
+    {
+        if (WorldSeed.Profile != WorldGenProfile.Dynamic || y <= WorldGenerationConfig.DynamicLowestGroundY) return true;
+        return ColumnCache.TryPeek(x >> Chunk.SizeShift, z >> Chunk.SizeShift, out var column)
+            ? HeightIn(column!.Heights, x, z) >= y
+            : LowestCache.GetOrAdd((x, z), BuildLowestFor) >= y;
+    }
+
     /// <summary>Whether solid ground covers row <paramref name="y"/> of world column (<paramref name="x"/>,
     /// <paramref name="z"/>): <see cref="IsAtLeast"/>, but the rock over a mountain passage that runs by covers nothing under
     /// it (<see cref="MountainPassages.CoverTop"/>). What every underground site and tunnel asks.</summary>
-    internal static bool Covers(int x, int z, int y) => IsAtLeast(x, z, y) && y <= MountainPassages.CoverTop(x, z, y);
+    internal static bool Covers(int x, int z, int y) =>
+        IsAtLeast(x, z, y) && (y <= MountainPassages.LowestGroundY || y <= MountainPassages.CoverTop(x, z, y));
 
     // Whether one of the cuts ComputeLowest leaves out could take column (x, z) under row y. A waterfall's slot is cut a
-    // little under its water, which stands at the sea level or over it
+    // little under its water, which stands at the sea level or over it, and no anomaly digs under its lowest sinkhole floor
     private static bool MayBeCutUnder(int x, int z, int y) =>
         (y > WorldGenerationConfig.SeaLevel - BigWaterConfig.WaterfallSlotDepth
          && (WaterfallSites.TryGetAt(x, z, out _) || SpireFalls.TryGetAt(x, z, out _)))
-        || AnomalySites.Meets(x, z, x, z) || DesertSinkholes.MayLower(x, z) || MountainPassages.Meets(x, z, x, z);
+        || (y > AnomalyConfig.SinkholeMinFloorY && AnomalySites.Meets(x, z, x, z)) || DesertSinkholes.MayLower(x, z)
+        || (y > MountainPassages.LowestGroundY && MountainPassages.Meets(x, z, x, z));
 
     /// <summary>The generated ground height of world column (<paramref name="x"/>, <paramref name="z"/>).</summary>
     internal static int HeightAt(int x, int z) =>

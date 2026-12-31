@@ -594,6 +594,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   a client's hold on the spot the server landed it on (BeginLanding)
         WaystoneArrivalHold.cs # GL-free: a server player's trip waiting for its destination (HoldEye; Step: the spot once
                                #   loaded, on top after the timeout)
+    Startup/                   # what the game loads as it opens, off the main thread (see "Startup order" in content-blocks-items.md)
+      FilesAhead.cs            # one kind of file, decoded on a worker before its loader takes it; a plain load when not queued
+      StartupContent.cs        # the content tables, block tiles and baked models on a thread of their own; Finish waits for them
+      StartupFiles.cs          # queues the JSON, bbmodel, PNG and WAV files in loading order and runs the workers over them
     Status/                    # status effects at run time (MG-4b), see "Status effect schema"
       StatusEffectSet.cs       # GL-free per-target set: apply (refresh, never stack), tick (DoT, block actions), the
                                #   lowest move/attack factor, the client mirror mask, the tint
@@ -959,6 +963,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   CarvesAt, the exact point twin (tree footing)
       SharedCacheBuilds.cs     # which threads share GenerationalCache misses (the chunk and LOD workers and RunJoined pool jobs join; never main)
       InsectHome.cs            # the one predicate for the underground jungle's cells
+      SiteSlots.cs             # one thread's memo of hashed-site cells: the roll at once, the verdict only within its reach
       SplitMix64.cs            # deterministic integer-hash PRNG so worms don't depend on System.Random internals
       TerrainGenerator.cs      # the 2D column build: the palette, LandHeight (with the relief layer, trenches and ravines), Compute ->
                                #   ColumnData, Climate, and the column queries (forwarding to BiomeClassifier, WaterBodies, TerrainNoise);
@@ -986,6 +991,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       TreeGenerator.cs         # the tree worldgen front end: which columns root which species (worldgen
                                #   rules, TryGetTree), the reach and leaf tables, the cache reset; forwards Stamp
       TreeStamper.cs           # stamping the batch shapes that cross a chunk into its blocks and state bytes
+      TreeTrunks.cs            # the trees rooted in each chunk column (TryGetTree once a block column), cached for the
+                               #   batches and the neighbor cells that grow against them, the solo shapes and the sticks
       WaterBodies.cs           # the surface-water model: WaterLevelAt (ocean, rivers at their own level, lakes on their own rim), lake bowls,
                                #   river channels and the river valleys they run in (WithRiverValley), IsWaterColumn and the
                                #   desert gate SurfaceWaterGate; lake candidates
@@ -1211,11 +1218,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Chambers/                # the domed cave chambers (Dynamic only), namespace VoxelEngine.WorldGen.Chambers (see
                                #   "Cave chambers" in biomes.md)
         ChamberSites.cs        # the jittered site grid: candidates (cover, barrier, owned boxes), links to near
-                               #   neighbors, the built site per cell (GenerationalCache), Gather by box
+                               #   neighbors, the built site per cell (GenerationalCache), Gather by box, AnyTouches
         ChamberSite.cs         # one built chamber: cell, main dome, domes, shafts, owned passages, forms, themes, links, box
         ChamberCandidate.cs    # a cell's candidate room before linking: fits, center, floor, radius, height, hash
         ChamberDome.cs         # a dome over a gently tilted, rolling floor with scree at the foot: its signed distance
         ChamberPassage.cs      # a passage between two rooms (arch, slope, squeeze, drop with a lip): its signed distance
+        NeighborCells.cs       # a chamber cell's 26 neighbors, enumerated without an allocation
         ChamberPassages.cs     # picks the kinds and sizes of the passages between two linked rooms
         PassageKind.cs         # the passage kinds
         ChamberShaft.cs        # a drifting vertical shaft (the sinkhole's drop into a lower room): its signed distance
@@ -1427,7 +1435,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         OutpostHut.cs          # one hut: an outpost template, its turns and origin
         OutpostGallery.cs      # one gallery: heading, first and last step, rope side, chest; the lane-to-column rule
         OutpostBridge.cs       # what the terrain asks of one gallery: open floor per step, prop drops, rope lengths
-        OutpostSites.cs        # where the outposts are (cheap, cached per cell), nearest search, Reaches, Prepare
+        OutpostSites.cs        # where the outposts are (cheap, cached per cell), nearest search, Prepare, and
+                               #   the hash-only spot (TryPlace) with the lookups that ask it first (TryGetNear, TryGetReaching)
         OutpostPlans.cs        # the bridge plan of a site, read through CaveTerrainProbe and cached per cell
         OutpostStamp.cs        # a chunk's share: the propped hall, the galleries with frames, decks, rails, props
                                #   and ropes, the hut stamps, the waystone shrine (ShrineOf); its band
@@ -1820,6 +1829,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ITreeSpace.cs, VirtualTreeSpace.cs,
           WorldTreeSpace.cs, TreeCellReader.cs  # what a tree may grow
                                                 #   into: worldgen heightmap view, live-world view, world reads
+        CellSet.cs             # the cells a batch's trees occupy, as bits in 16³ bricks
+        GrowthGround.cs        # the generated ground (or water) height under a growing tree, the last columns kept
         WoodState.cs, LeafState.cs  # the wood and leaf meanings of the per-block state byte
         TreeGraph.cs, TreeGrower.cs  # the node graph; Pulse / GrowToMaturity / GrowSteps / GrowFurther
         TreeSpecies.cs, TreeSpeciesCompiler.cs,
@@ -1828,6 +1839,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         TreeFooting.cs                        # Dynamic placement gate: dry, uncarved ground under the trunk, no structure in reach
         TreeStump.cs                          # what a trunk cut above its root leaves: the root cell as the wood's stump (FellWood)
         TreeRoot.cs                           # a tree's root from any attached wood cell, up the stored parent directions
+        TierPlan.cs            # one tree's tiers, arms and twigs, hashed once while a thread grows it
         TreeTiers.cs                          # growth.tiers compiled: the tiered logic's pure-hash tier, arm and twig rules
         Features/              # features[]: post-growth stages (roots, buttress, prop roots, root flares) and their registry
           RootsFeature.cs, ButtressFeature.cs  # roots down into carved air; buttress fins

@@ -920,7 +920,7 @@ tower or cave, `fSun` 0) is lit by torch, point and emissive light alone: no sky
 clock (local lights keep their own variation, e.g. the block-light flicker). Before, a 12 % floor multiplied the day-varying `uAmbient`, so sealed rooms brightened by day.
 Outdoors and under real openings the gate is the baked skylight gradient, which still follows the clock.
 GL-free twin `SkyAmbient`.
-Verified in-game with `visual-examples/sealed-room.json` (a 9x6x9 `tower_bricks` shell, `coversSky`: by `ChunkLighting`'s seeding rule sun is seeded at every
+Verified in-game with `visual-examples/sealed-room.json` (a 9x6x9 `tower_bricks` shell, `coversSky`: by `LightFlood`'s seeding rule sun is seeded at every
 air cell at or above the terrain height unless a `coversSky` block covers it, so an ordinary roof does not
 seal a room above the heightmap; the scenario writes with `setblock`, the player placement path was not traced or run),
 at `VOXEL_TIME` 255 (lighting time ~310, sun elevation 0.94) and 1454 (~1507, -0.94). Interior skylight

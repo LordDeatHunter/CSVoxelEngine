@@ -657,7 +657,7 @@ stamps (lava, pools, cave lava lakes, formations, gravel pockets) stay below it;
 under the sky never grows cobwebs or glow plants. `ColumnData.LowestSurfaceY` (the lowest band base) replaces
 `MinHeight` where a chunk's buried test matters (`Chunk.SurfaceMinY` for the shadow caster skip, the far-LOD
 scanner's band floor). **Coherence**: the far LOD shows the real blocks; skylight is seeded from the raised height
-like any cave mouth and spreads sideways one level per block (`ChunkLighting`, the same flood `LightFloodTests`
+like any cave mouth and spreads sideways one level per block (`LightFlood`, the same flood `LightFloodTests`
 checks against a naive one), so under a one-to-three-block overhang it is 14 to 12 and only the downward faces and
 their ambient occlusion read darker; the cleanup's depth cap keeps every hollow at skylight 15 minus
 `MaxAlcoveDepth` or more (a pocket straddling a chunk side can stay darker, see Cleanup). A structure that accepts a
@@ -2134,7 +2134,9 @@ and a site is built only when it joins at least one neighbor (`MayJoin`: within 
 blocks, rock over the middle; joined by the pair roll under `LinkChance` or as either end's nearest, so the answer is
 the same from both ends; the lower key owns the passage). Judging a site reads whole terrain columns, so `ChamberSites`
 asks the hashes first: `Gather` passes over a cell whose rolls keep it clear of the box (`MayReach`, over the roomy
-`MostBox` of `ChamberLayout` and `ChamberPassages`), which keeps far queries (the railways' outposts) cheap. A new
+`MostBox` of `ChamberLayout` and `ChamberPassages`), and `AnyTouches` (what the railways' far outposts ask) builds a whole
+site only where the themes' forms could decide it: the candidate's own rooms (`LeastBox`) with one neighbor it joins, or
+one passage's two ends, answer the rest. A new
 room part or passage kind must stay inside those boxes, or a chunk misses it. A room (`ChamberLayout`, salt 0x6C03) is a main dome
 (`ChamberDome`: a half-ellipsoid with its own aspect, heading and lean over a tilted floor with scree at the wall foot,
 its outline swollen into two to four lobes) plus up to `MaxSatellites` smaller domes on its rim with floors above or

@@ -36,6 +36,11 @@ internal static class ChamberSites
         new(ChamberConfig.CacheCapacity, ChamberConfig.CacheGenerations);
     private static readonly Func<(int X, int Y, int Z), ChamberSite?> BuildSiteFor = static key => BuildSite(key);
 
+    // MostReach of a cell, null where it rolls no chamber: a chunk asks it of every cell round it
+    private static readonly GenerationalCache<(int X, int Y, int Z), ChamberBox?> MostReaches =
+        new(ChamberConfig.CacheCapacity, ChamberConfig.CacheGenerations);
+    private static readonly Func<(int X, int Y, int Z), ChamberBox?> BuildMostReachFor = static key => MostReach(key);
+
     /// <summary>The lowest site cell row any chamber can sit in: its floor stays over the barrier.</summary>
     private static readonly int LowestCellY =
         MathUtils.FloorToInt((WorldGenerationConfig.BarrierTopY + ChamberConfig.BarrierMargin) / (float)Height);
@@ -45,6 +50,7 @@ internal static class ChamberSites
     {
         Candidates.Clear();
         Sites.Clear();
+        MostReaches.Clear();
     }
 
     /// <summary>The chamber cell (<paramref name="x"/>, <paramref name="y"/>, <paramref name="z"/>) holds, or false.</summary>
@@ -79,7 +85,7 @@ internal static class ChamberSites
 
     /// <summary>Whether any chamber's own box (<see cref="ChamberSite.Box"/>) or one of its passages, padded, meets
     /// <paramref name="box"/>. What a structure asks of each depth it tries, so it stops at the first that does and judges
-    /// only the sites whose rolls leave their rooms or a passage of theirs at the box (<see cref="MayTouch"/>).</summary>
+    /// no more of a site than the answer needs (<see cref="Touches"/>).</summary>
     internal static bool AnyTouches(in ChamberBox box)
     {
         var (x0, y0, z0) = CellOf(box.MinX, box.MinY, box.MinZ);
@@ -87,41 +93,63 @@ internal static class ChamberSites
         for (var cx = x0 - GatherCells; cx <= x1 + GatherCells; cx++)
         for (var cy = Math.Max(y0 - GatherCells, LowestCellY); cy <= y1 + GatherCells; cy++)
         for (var cz = z0 - GatherCells; cz <= z1 + GatherCells; cz++)
-        {
-            if (!MayTouch((cx, cy, cz), box) || !TryGetSite(cx, cy, cz, out var site)) continue;
-            if (site.Box.Intersects(box)) return true;
-            foreach (var passage in site.Passages)
-                if (passage.Bounds.Grow(ChamberLayout.Pad).Intersects(box))
-                    return true;
-        }
+            if (Touches((cx, cy, cz), box)) return true;
         return false;
     }
 
-    // MayReach without joining the boxes: a structure asks about the rooms and each passage on their own
-    private static bool MayTouch((int X, int Y, int Z) cell, in ChamberBox box)
+    // Whether the rooms or a passage of the site of a cell meet the box. A whole site takes the ground over all its
+    // neighbors, for its links and themes; most answers need only its own, one neighbor's it joins, or one passage's ends
+    private static bool Touches((int X, int Y, int Z) cell, in ChamberBox box)
     {
         var self = Roll(cell);
         if (!self.Fits) return false;
-        if (ChamberLayout.MostBox(self).Intersects(box)) return true;
+        var mayMeetRooms = ChamberLayout.MostBox(self).Intersects(box);
+        if (mayMeetRooms && ChamberLayout.LeastBox(self).Intersects(box) && Stands(cell)) return true;
+        List<ChamberPassage>? passages = null;
         foreach (var n in Neighbors(cell))
         {
             // A passage belongs to its lesser cell
             if (Ordered(cell, n).Lo != cell) continue;
             var other = Roll(n);
-            if (InReach(self, other) && ChamberPassages.MostBox(self, other).Intersects(box)) return true;
+            if (!InReach(self, other) || !ChamberPassages.MostBox(self, other).Intersects(box) || !Joined(cell, n)) continue;
+            passages ??= [];
+            passages.Clear();
+            ChamberPassages.Build(self, other, PairHash(cell, n), passages);
+            if (AnyTouches(passages, box)) return true;
         }
+        // What the themes add to the rooms only the whole site knows
+        return mayMeetRooms && TryGetSite(cell.X, cell.Y, cell.Z, out var site) && site.Box.Intersects(box);
+    }
+
+    // Whether a cell holds a site at all: its candidate fits and may join a neighbor, the nearest of which it always joins
+    private static bool Stands((int X, int Y, int Z) cell)
+    {
+        var self = CandidateAt(cell);
+        if (!self.Fits) return false;
+        foreach (var n in Neighbors(cell))
+            if (InReach(self, Roll(n)) && MayJoin(self, CandidateAt(n))) return true;
+        return false;
+    }
+
+    private static bool AnyTouches(IReadOnlyList<ChamberPassage> passages, in ChamberBox box)
+    {
+        foreach (var passage in passages)
+            if (passage.Bounds.Grow(ChamberLayout.Pad).Intersects(box))
+                return true;
         return false;
     }
 
     /// <summary>Whether the site of <paramref name="cell"/> could reach <paramref name="box"/> by the hashes alone, its own
     /// and its neighbors': never false for a site whose <see cref="ChamberSite.Reach"/> meets the box. Reads no terrain.</summary>
-    internal static bool MayReach((int X, int Y, int Z) cell, in ChamberBox box)
+    internal static bool MayReach((int X, int Y, int Z) cell, in ChamberBox box) =>
+        MostReaches.GetOrAdd(cell, BuildMostReachFor) is { } most && most.Intersects(box);
+
+    // Joined into one box as a site's own reach is, so a query in a corner between two passages is not lost
+    private static ChamberBox? MostReach((int X, int Y, int Z) cell)
     {
         var self = Roll(cell);
-        if (!self.Fits) return false;
-        // Joined into one box as a site's own reach is, so a query in a corner between two passages is not lost
+        if (!self.Fits) return null;
         var most = ChamberLayout.MostBox(self);
-        if (most.Intersects(box)) return true;
         foreach (var n in Neighbors(cell))
         {
             // A passage belongs to its lesser cell
@@ -129,7 +157,7 @@ internal static class ChamberSites
             var other = Roll(n);
             if (InReach(self, other)) most = most.Union(ChamberPassages.MostBox(self, other));
         }
-        return most.Intersects(box);
+        return most;
     }
 
     /// <summary>The candidate of a cell (cached).</summary>
@@ -139,12 +167,17 @@ internal static class ChamberSites
     internal static ulong CellHash(int x, int y, int z, int salt) =>
         SplitMix64.Hash(x ^ (y * 0x9E37), z, WorldGenerationConfig.Seed ^ salt);
 
+    /// <summary>What the passage between two joined cells is shaped from, the lesser cell first.</summary>
+    internal static ulong PairHash((int X, int Y, int Z) lo, (int X, int Y, int Z) hi) =>
+        CellHash(lo.X, lo.Y, lo.Z, PairSalt) ^ CellHash(hi.X, hi.Y, hi.Z, PairSalt + 1);
+
     /// <summary>The chance a chamber whose floor lies at <paramref name="floorY"/> is rolled.</summary>
     internal static float ChanceAt(float floorY) => MathUtils.Lerp(ChamberConfig.ChanceShallow, ChamberConfig.ChanceDeep,
         MathUtils.InverseLerp(ChamberConfig.ChanceShallowY, ChamberConfig.ChanceDeepY, floorY));
 
-    // What the cell's hash rolls, before the ground over it is asked: a pure hash, so it is cheap enough not to cache
-    private static ChamberCandidate Roll((int X, int Y, int Z) cell)
+    /// <summary>What the cell's hash rolls, before the ground over it is asked: a pure hash, so it is cheap enough not to
+    /// cache. The cell's candidate is this or none.</summary>
+    internal static ChamberCandidate Roll((int X, int Y, int Z) cell)
     {
         if (cell.Y < LowestCellY) return ChamberCandidate.None;
         var h = CellHash(cell.X, cell.Y, cell.Z, CandidateSalt);
@@ -188,16 +221,24 @@ internal static class ChamberSites
         return rolled;
     }
 
+
     // The ground over the center and eight points round it, at reach, keeps MinCover over the top
     private static bool Covered(float x, float z, float reach, float top)
     {
         var ground = (int)MathF.Ceiling(top) + ChamberConfig.MinCover;
-        if (!GroundPoints.Covers((int)x, (int)z, ground)) return false;
+        Span<(int X, int Z)> points = stackalloc (int, int)[9];
+        points[0] = ((int)x, (int)z);
         for (var i = 0; i < 8; i++)
         {
             var (sin, cos) = MathF.SinCos(i * MathF.PI / 4f);
-            if (!GroundPoints.Covers((int)(x + cos * reach), (int)(z + sin * reach), ground)) return false;
+            points[i + 1] = ((int)(x + cos * reach), (int)(z + sin * reach));
         }
+        // A point whose bare land lies too low first: it settles nearly every candidate that fails, before the cuts and
+        // passages round the others are judged
+        foreach (var (px, pz) in points)
+            if (!GroundPoints.IsLandAtLeast(px, pz, ground) && !GroundPoints.Covers(px, pz, ground)) return false;
+        foreach (var (px, pz) in points)
+            if (!GroundPoints.Covers(px, pz, ground)) return false;
         return true;
     }
 
@@ -227,21 +268,31 @@ internal static class ChamberSites
         var self = CandidateAt(cell);
         nearest = default;
         if (!self.Fits) return false;
-        var best = float.MaxValue;
+        // The neighbors in reach by the rolls, then the nearest first, so the ground is read over no farther one
+        Span<(float Distance, (int X, int Y, int Z) Cell)> near = stackalloc (float, (int, int, int))[26];
+        var count = 0;
         foreach (var n in Neighbors(cell))
         {
-            // The rolls first: only a neighbor they leave nearest is worth reading the ground over
             var other = Roll(n);
             if (!InReach(self, other)) continue;
             var dx = self.X - other.X;
             var dy = self.FloorY - other.FloorY;
             var dz = self.Z - other.Z;
-            var d = dx * dx + dy * dy + dz * dz;
-            if (d >= best || !MayJoin(self, CandidateAt(n))) continue;
-            best = d;
-            nearest = n;
+            near[count++] = (dx * dx + dy * dy + dz * dz, n);
         }
-        return best < float.MaxValue;
+        while (true)
+        {
+            var best = -1;
+            for (var i = 0; i < count; i++)
+                if (near[i].Distance < (best < 0 ? float.MaxValue : near[best].Distance)) best = i;
+            if (best < 0) return false;
+            if (MayJoin(self, CandidateAt(near[best].Cell)))
+            {
+                nearest = near[best].Cell;
+                return true;
+            }
+            near[best].Distance = float.MaxValue;
+        }
     }
 
     /// <summary>Whether two neighboring cells' chambers are joined: the same answer from either end.</summary>
@@ -249,20 +300,12 @@ internal static class ChamberSites
     {
         if (!InReach(Roll(a), Roll(b)) || !MayJoin(CandidateAt(a), CandidateAt(b))) return false;
         var (lo, hi) = Ordered(a, b);
-        var roll = SplitMix64.Unit(SplitMix64.Mix(CellHash(lo.X, lo.Y, lo.Z, PairSalt) ^ CellHash(hi.X, hi.Y, hi.Z, PairSalt + 1)), 0);
-        if (roll < ChamberConfig.LinkChance) return true;
+        if (SplitMix64.Unit(SplitMix64.Mix(PairHash(lo, hi)), 0) < ChamberConfig.LinkChance) return true;
         return (TryNearest(a, out var na) && na == b) || (TryNearest(b, out var nb) && nb == a);
     }
 
     /// <summary>The 26 neighbors of a cell, in a fixed order.</summary>
-    internal static IEnumerable<(int X, int Y, int Z)> Neighbors((int X, int Y, int Z) cell)
-    {
-        for (var dx = -1; dx <= 1; dx++)
-        for (var dy = -1; dy <= 1; dy++)
-        for (var dz = -1; dz <= 1; dz++)
-            if (dx != 0 || dy != 0 || dz != 0)
-                yield return (cell.X + dx, cell.Y + dy, cell.Z + dz);
-    }
+    internal static NeighborCells Neighbors((int X, int Y, int Z) cell) => new(cell);
 
     /// <summary>The two cells, the lower key first (y, then z, then x).</summary>
     internal static ((int X, int Y, int Z) Lo, (int X, int Y, int Z) Hi) Ordered((int X, int Y, int Z) a, (int X, int Y, int Z) b)
@@ -282,8 +325,7 @@ internal static class ChamberSites
             if (!Joined(cell, n)) continue;
             links++;
             if (Ordered(cell, n).Lo != cell) continue;
-            ChamberPassages.Build(self, CandidateAt(n), CellHash(cell.X, cell.Y, cell.Z, PairSalt) ^ CellHash(n.X, n.Y, n.Z, PairSalt + 1),
-                passages);
+            ChamberPassages.Build(self, CandidateAt(n), PairHash(cell, n), passages);
         }
         return links == 0 ? null : ChamberLayout.Build(cell, self, passages.ToArray(), links);
     }

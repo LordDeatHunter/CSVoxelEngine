@@ -1,3 +1,4 @@
+using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 
@@ -24,6 +25,9 @@ public static class CaveFormationRocks
     // being one
     private static readonly byte[] KindOf;
     private static readonly bool[] Embedded;
+    // The lowest and highest id of a part
+    private static readonly ushort FirstPart = ushort.MaxValue;
+    private static readonly ushort LastPart;
 
     static CaveFormationRocks()
     {
@@ -37,6 +41,12 @@ public static class CaveFormationRocks
                 KindOf[CaveFormationGenerator.HangingPart(rock, p)] = Hanging;
                 KindOf[CaveFormationGenerator.StandingPart(rock, p)] = Standing;
             }
+        for (var id = 0; id < count; id++)
+        {
+            if (KindOf[id] == 0) continue;
+            FirstPart = Math.Min(FirstPart, (ushort)id);
+            LastPart = (ushort)id;
+        }
         foreach (var tag in family.EmbeddedTags)
             foreach (var id in ContentRegistry.Tags[tag])
                 if (id < count) Embedded[id] = true;
@@ -53,6 +63,8 @@ public static class CaveFormationRocks
     /// <summary>Re-rocks or removes every formation chain of the chunk <paramref name="blocks"/>.</summary>
     public static void Apply(ushort[] blocks)
     {
+        // Most chunks hold no part
+        if (!blocks.AsSpan().ContainsAnyInRange(FirstPart, LastPart)) return;
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)
         {

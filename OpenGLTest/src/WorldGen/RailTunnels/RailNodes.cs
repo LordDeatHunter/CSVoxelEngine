@@ -95,9 +95,7 @@ public static class RailNodes
     {
         // An outpost that rolled a station has it past its gallery; any other cell may hold a lone one (out of reach of
         // an outpost there, above or below its hall)
-        if (OutpostSites.TryGetSite(cellX, cellZ, out var site) && site.Lead == OutpostLead.Station)
-            return OutpostSpot(site);
-        return LoneSpot(cellX, cellZ);
+        return OutpostSites.TryGetStationSite(cellX, cellZ, out var site) ? OutpostSpot(site) : LoneSpot(cellX, cellZ);
     }
 
     // An outpost's station stands just past the end of one gallery, its track across the gallery and its platform toward
@@ -133,11 +131,9 @@ public static class RailNodes
 
     // Whether the cell rolled a station of its own (an outpost rolling one, or a lone station's chance), before any
     // spot is judged: what a lone station turns its track toward
-    private static bool Rolled(int cellX, int cellZ)
-    {
-        if (OutpostSites.TryGetSite(cellX, cellZ, out var site) && site.Lead == OutpostLead.Station) return true;
-        return SplitMix64.Unit(SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ Salt), 3) < RailTunnelConfig.StationChance;
-    }
+    private static bool Rolled(int cellX, int cellZ) =>
+        SplitMix64.Unit(SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ Salt), 3) < RailTunnelConfig.StationChance
+        || OutpostSites.TryGetStationSite(cellX, cellZ, out _);
 
     // Under enough ground, over the barrier, off a volcano's ground, out of every dungeon, never under a desert pyramid and
     // away from a den or the underground jungle
@@ -164,9 +160,8 @@ public static class RailNodes
         for (var cx = node.CellX - 1; cx <= node.CellX + 1; cx++)
         for (var cz = node.CellZ - 1; cz <= node.CellZ + 1; cz++)
         {
-            if (!OutpostSites.TryGetSite(cx, cz, out var site)) continue;
-            if (Math.Abs(site.CenterX - node.X) < keep && Math.Abs(site.CenterZ - node.Z) < keep
-                                                    && Math.Abs(site.FloorY - node.BedY) < 2 * StationLayout.Height + 8)
+            if (OutpostSites.TryGetNear(cx, cz, node.X, node.Z, keep, out var site)
+                && Math.Abs(site.FloorY - node.BedY) < 2 * StationLayout.Height + 8)
                 return false;
         }
         return true;
@@ -176,9 +171,7 @@ public static class RailNodes
 
     private static int FindForced(int cellX, int cellZ)
     {
-        if (!OutpostSites.TryGetSite(cellX, cellZ, out var site) || site.Lead != OutpostLead.Station
-                                                                 || Spot(cellX, cellZ) is not { } station)
-            return -1;
+        if (!OutpostSites.TryGetStationSite(cellX, cellZ, out var site) || Spot(cellX, cellZ) is not { } station) return -1;
         var first = (int)(SplitMix64.Mix(site.Hash ^ (LinkSalt + 1)) & 3);
         for (var i = 0; i < Neighbors.Length; i++)
         {
@@ -190,12 +183,12 @@ public static class RailNodes
     }
 
     // Whether the cell's station stands as a candidate: its spot exists and it rolled, or an outpost's station next to it
-    // must reach it
-    private static bool Candidate(int cellX, int cellZ)
+    // must reach it. The spot, the dearest answer by far, is asked only of a cell that is due a station
+    private static bool Candidate(int cellX, int cellZ) => IsDue(cellX, cellZ) && Spot(cellX, cellZ) != null;
+
+    private static bool IsDue(int cellX, int cellZ)
     {
-        if (Spot(cellX, cellZ) == null) return false;
-        var outpostStation = OutpostSites.TryGetSite(cellX, cellZ, out var site) && site.Lead == OutpostLead.Station;
-        if (Rolled(cellX, cellZ) && (!outpostStation || ForcedOf(cellX, cellZ) >= 0)) return true;
+        if (OutpostSites.TryGetStationSite(cellX, cellZ, out _) ? ForcedOf(cellX, cellZ) >= 0 : Rolled(cellX, cellZ)) return true;
         for (var k = 0; k < Neighbors.Length; k++)
         {
             var (dx, dz) = Neighbors[k];
@@ -210,13 +203,12 @@ public static class RailNodes
     public static bool Linked(int ax, int az, int bx, int bz)
     {
         if (!Active || Math.Abs(ax - bx) + Math.Abs(az - bz) != 1) return false;
-        if (!Candidate(ax, az) || !Candidate(bx, bz)) return false;
-        var a = Spot(ax, az)!;
-        var b = Spot(bx, bz)!;
-        if (!RailLinks.Feasible(a, b)) return false;
-        if (Forces(ax, az, bx - ax, bz - az) || Forces(bx, bz, ax - bx, az - bz)) return true;
+        // The roll first: it is a hash, and a pair it leaves apart needs no station judged unless an outpost's reaches for it
         var (lx, lz, dir) = RailLinks.KeyOf(ax, az, bx, bz);
-        return SplitMix64.Unit(SplitMix64.Hash(lx * 2 + dir, lz, WorldGenerationConfig.Seed ^ (int)LinkSalt), 0) < RailTunnelConfig.LinkChance;
+        var rolled = SplitMix64.Unit(SplitMix64.Hash(lx * 2 + dir, lz, WorldGenerationConfig.Seed ^ (int)LinkSalt), 0)
+                     < RailTunnelConfig.LinkChance;
+        if (!rolled && !Forces(ax, az, bx - ax, bz - az) && !Forces(bx, bz, ax - bx, az - bz)) return false;
+        return Candidate(ax, az) && Candidate(bx, bz) && RailLinks.Feasible(Spot(ax, az)!, Spot(bx, bz)!);
     }
 
     private static bool Forces(int cellX, int cellZ, int dx, int dz)

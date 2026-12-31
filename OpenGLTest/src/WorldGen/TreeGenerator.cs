@@ -55,6 +55,7 @@ public static class TreeGenerator
         /// <summary>The weighted trees of the jungle's river country, which grow nowhere else.</summary>
         internal required TreeSpecies[] RiverCountry { get; init; }
         internal required float MaxDensity { get; init; }
+        internal required int MinSpacing { get; init; }
         internal required int ReachHorizontal { get; init; }
         internal required int ReachUp { get; init; }
         internal required int ReachDown { get; init; }
@@ -204,6 +205,7 @@ public static class TreeGenerator
         var reachUp = 0;
         var reachDown = 0;
         var maxDensity = 0f;
+        var minSpacing = eligible.Length == 0 ? 0 : eligible.Min(s => s.Worldgen!.Spacing);
         foreach (var species in eligible)
         {
             maxDensity = Math.Max(maxDensity, species.Worldgen!.DensityFor(profile));
@@ -224,6 +226,7 @@ public static class TreeGenerator
             Oasis = eligible.FirstOrDefault(s => s.Worldgen!.Oasis),
             RiverCountry = riverCountry,
             MaxDensity = maxDensity,
+            MinSpacing = minSpacing,
             ReachHorizontal = reachHorizontal,
             ReachUp = reachUp,
             ReachDown = reachDown,
@@ -259,8 +262,8 @@ public static class TreeGenerator
     /// <summary>
     /// Whether (x, z) passes every placement gate over the heightmap, before the footing. The gates
     /// run cheapest first and are side-effect free: the placement hash against the profile's highest
-    /// density, species choice, the spawn clearing, species density and openness thinning,
-    /// lowest-hash spacing, then water, soil, ground height and slope.
+    /// density and closest spacing, species choice, species density and lowest-hash spacing, the keep-clear sites and
+    /// the spawn clearing, openness thinning, then water, soil, ground height and slope.
     /// </summary>
     internal static bool TryGetSite(int x, int z, out TreeSpecies species, out int baseY)
     {
@@ -270,10 +273,21 @@ public static class TreeGenerator
         var own = PlacementHash(x, z);
         if (own >= MaxDensity)
             return false;
+        // Every species keeps at least this spacing. Hashes only, so nearly every column leaves before any noise is read
+        var minSpacing = ActiveTable.MinSpacing;
+        if (!WinsSpacing(x, z, own, minSpacing))
+            return false;
 
         var found = SpeciesAt(x, z);
         if (found?.Worldgen == null)
             return false;
+        var rules = found.Worldgen;
+        var density = rules.DensityFor(WorldSeed.Profile);
+        if (own >= density)
+            return false;
+        if (rules.Spacing > minSpacing && !WinsSpacing(x, z, own, rules.Spacing))
+            return false;
+
         var reach = TreeRasterizer.ReachOf(found).Horizontal;
         if (FeatureExclusion.Intersects(x - reach, z - reach, x + reach, z + reach)
             || WaystonePlacement.SpawnIntersects(x - reach, z - reach, x + reach, z + reach))
@@ -281,7 +295,6 @@ public static class TreeGenerator
         // A trunk never stands in a jungle shaft's mouth (its crown may hang over one)
         if (JungleShafts.IntersectsDisc(x, z, TreeRasterizer.BlockRadius(found.MaxPx) + 1))
             return false;
-        var rules = found.Worldgen;
 
         // Keep the origin spawn in the open (see TreeSpawnClearRadius)
         if (rules.SpawnClear
@@ -289,9 +302,6 @@ public static class TreeGenerator
             && Math.Abs(z) <= WorldGenerationConfig.TreeSpawnClearRadius)
             return false;
 
-        var density = rules.DensityFor(WorldSeed.Profile);
-        if (own >= density)
-            return false;
         if (own >= density * TerrainErg.Retention(x, z))
             return false;
         // An oasis palm thins from the water's edge out through the green ring (OasisGenerator.PalmShare)
@@ -343,8 +353,6 @@ public static class TreeGenerator
         if (WheatFields.ClearsTree(x, z, own / density))
             return false;
 
-        if (!WinsSpacing(x, z, own, rules.Spacing))
-            return false;
         // A landmark species stands alone among the biome's common trees
         if (rules.LandmarkSpacing > 0 && YieldsToLandmark(found, x, z, own))
             return false;

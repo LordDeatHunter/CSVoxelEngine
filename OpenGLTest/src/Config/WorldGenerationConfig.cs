@@ -1246,6 +1246,9 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int TreeShapeCacheCapacity = 4096;
     public const int TreeShapeCacheGenerations = 4;
 
+    // The trees rooted in one chunk column (TreeTrunks): the generation disc and the ring of cells its batches grow against
+    public const int TreeTrunkCacheCapacity = 8192;
+
     // The tree batch cell: every tree rooted in one 64x64 XZ cell grows together (TreeBatch), the
     // same 64-block cell size as CarverCellShift's worm cells. TreeGenerator's static constructor
     // requires 2 * ReachHorizontal <= TreeCellBlocks, so a batch's neighbor obstacles always come

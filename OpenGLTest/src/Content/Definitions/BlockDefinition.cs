@@ -602,7 +602,7 @@ public sealed class BlockDefinition
     public bool? SitePlaceable { get; set; }
 
     /// <summary>Whether the block hides the sky from every cell under it inside a chunk's light
-    /// volume: the battle tower's interior darkness (see <c>ChunkLighting.ComputeLight</c>).
+    /// volume: the battle tower's interior darkness (see <c>LightFlood</c>).
     /// Default false; only on a solid, opaque, plain model block that does not pass light.</summary>
     public bool? CoversSky { get; set; }
 

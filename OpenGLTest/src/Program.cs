@@ -14,6 +14,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Rendering;
 using VoxelEngine.Saves;
 using VoxelEngine.Settings;
+using VoxelEngine.Startup;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
@@ -128,6 +129,7 @@ public static class Program
         // effective latency mode via DevDiagnostics.PrintBuildDiagnostics, so a perf capture records it.
         GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
 
+        StartupContent.Begin("assets");
         GameSettings.ResetToDefaults();
         graphicsSaved = GameSettings.Load();
         GameSettings.EnsurePlayerName();
@@ -151,10 +153,12 @@ public static class Program
         timeOffset = DevDiagnostics.ReadTimeOffset();
 
         inputManager = new InputManager(windowManager.Window);
+        // Before the renderer, which waits for the content: the clips need none of it
+        sfx = new SfxManager();
         renderManager = new RenderManager(windowManager.Window);
         RecommendedGraphics.Startup(renderManager.Hardware, graphicsSaved);
         DevDiagnostics.ApplyGraphicsOverride();
-        sfx = new SfxManager();
+        StartupFiles.Clear();
         worldStore = new WorldStore(WorldStore.DefaultRoot);
         serverStore = new ServerStore(ServerStore.DefaultPath);
         menu = new MainMenuController(worldStore, serverStore, Random.Shared.Next, () => GameSettings.PlayerName, name =>

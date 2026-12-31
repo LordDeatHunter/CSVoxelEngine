@@ -36,9 +36,8 @@ internal static class BeamEmitter
         var mask = BeamShape.ConnectionMask(paddedState[pIdx], ids, states);
 
         Span<FaceLight> lights = stackalloc FaceLight[6];
-        var lightBase = LightIdx(x, y, z);
         for (var i = 0; i < 6; i++)
-            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight, lightBase, lightBase);
+            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight);
 
         var (endTile, barkTile) = Tiles(type);
 

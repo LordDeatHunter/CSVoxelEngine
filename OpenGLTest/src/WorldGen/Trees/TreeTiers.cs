@@ -53,15 +53,9 @@ public sealed class TreeTiers
     public static ulong KeyOf(int rootX, int rootY, int rootZ, int energy) =>
         SplitMix64.Mix(SplitMix64.Hash(rootX, rootZ, rootY) + (ulong)(uint)energy * 0x9E3779B97F4A7C15UL);
 
-    /// <summary>Whether the trunk carries a tier at <paramref name="height"/> over the root: the first tier stands at
-    /// <paramref name="lowest"/> and each next one <see cref="GapMin"/>..<see cref="GapMax"/> cells over the last.</summary>
-    public bool IsTier(ulong key, int lowest, int height)
-    {
-        var t = lowest;
-        while (t < height)
-            t += GapMin + Pick(key, GapSalt, t, GapMax - GapMin + 1);
-        return t == height;
-    }
+    /// <summary>The height over the root of the tier after the one at <paramref name="height"/>, <see cref="GapMin"/>..<see
+    /// cref="GapMax"/> cells up. The first tier stands at the species' lowest branch height.</summary>
+    public int NextTier(ulong key, int height) => height + GapMin + Pick(key, GapSalt, height, GapMax - GapMin + 1);
 
     /// <summary>The sides (bits by <see cref="TreeDirections"/> index) the tier at <paramref name="height"/> grows arms
     /// on: <see cref="ArmsMin"/>..<see cref="ArmsMax"/> of the four, in a hashed order.</summary>

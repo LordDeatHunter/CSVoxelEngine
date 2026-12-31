@@ -11,7 +11,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-27 (the far land: piece culling, 8192 blocks, the even ladder); on 2026-12-22 the FPS audit's entries (F57-F93, G21-G25) and every older open one were worked through on the
+and 2026-11-05). Last updated 2026-12-31 (the whole-game pass on the laptop); on 2026-12-22 the FPS audit's entries (F57-F93, G21-G25) and every older open one were worked through on the
 desktop: landed, ruled out with numbers, or left below because they need another machine or a new renderer.
 
 ## In progress
@@ -665,6 +665,37 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
 
+- **The whole-game pass on the laptop** (2026-12-31, Quadro T1000 Max-Q 4 GB, i7-10750H, 1920x1080 High, OpenGL, branch perf-pass). Every worldgen
+  and mesh change is exact: the `RingFillProbe` hashes at depth 0 and 12 and 1,464 hashed mesh builds equal the old build's.
+  Whole builds against each other (5ee4b6d61 and the branch):
+  - **Launch** to playing: 9.8 and 10.1 s to 5.0 and 5.0 s. **Ring fill** (`RingFillProbe`, 4 threads): 11.4 to 6.0 s cold, 6.5 to 3.0 s warm, 400 to
+    185 MB allocated.
+  - **Frames** (`perf-bench`, 2 pairs, 1% low / p99): after a teleport 12 to 29 fps / 76 to 33 ms, streaming 10 to 22 fps / 80 to 42 ms, caves 17 to
+    25 fps / 50 to 27 ms. The mean goes 31.2 to 24.8 ms, 21.0 to 23.1 and 15.1 to 13.6.
+  - **The mean fps of a fast flight falls** (four minutes, 69 to 55 fps; frames over 45 ms 52 to 8) because the old build never had the world
+    loaded: 5,400 chunks on average against 14,200, all of them drawn. **Standing in a loaded world** gains nothing (35 and 34 fps): the GPU takes 28.6 ms,
+    the CPU's work went from 5.1 to 4.4.
+  - **Garbage** over the same flight: longest pause 12.3 to 8.9 ms, pauses over 10 ms 3 to 0, their sum 9.5 to 25.3 ms a second (more world is made).
+    Eight minutes of flying with the far land's records on disk (one run): the heap stays at 1.0 to 1.3 GB and the working set at 2.2 GB from the
+    third minute on, 5,508 pauses with 1.7 ms the median, 4.2 the 95th percentile, two over 10 ms and the longest 22.8 (one gen1). A scripted run without a
+    world folder never drops those records and climbs to 1.35 GB live: measure memory with one.
+  - **One vertex array for every mesh**: 31.2 to 21.1 ms a frame (8 arm pairs), `shadowNear` CPU 7.9 to 1.3, `entityPass` 6.75 to 2.2. The driver
+    stalled on switching vertex arrays; `MeshVertexArray` binds buffers to one instead.
+  - **Hitches**: the dungeon strip judged sites on the main thread (one 1.4 s stop after a spawn). Mesh builders at normal priority kept the driver's
+    own thread off its core: 1% low 22 to 33 fps streaming, 8 to 16 in a settling world. Each 32 MB commit of the opaque pool cost a 60-70 ms frame, so
+    a 4 GB card starts at 1.5 GB: 1% low 14 to 20 (2 pairs). The map scans stop after 1 ms; a fluid tick is spread over the frames to the next.
+  - **Mesh builds**: 1,058 to 389 us (`MeshBuildCostProbe`'s chunks, one thread): light flood as bits, faces from bit rows, visibility from runs.
+  - **Worldgen**: site hashes are asked before the ground, trees found once per chunk column, zero-weighted noises skipped, noise caves carved by
+    vectors, tree growth without a hash per question.
+  - **Launch**: content, images, sounds and models load on worker threads while the window opens; textures that never sample mipmaps have none; a
+    saved world no longer searches a spawn.
+  - **The heap over time**: the queue of loaded chunks waiting for their water to wake drained 16 a frame while a fast flight loads up to 2,500 a second,
+    and held every chunk flown past (570,000 of them, 3 GB, after four minutes; the old build has it too, slower). It holds positions now, and dry
+    chunks do not count toward the 16. A gen0 budget of 1 MB a heap instead of 4 (F96): pauses are the copying of survivors, so p95 9.6 to 4.4 ms and the
+    longest 13 to 8, for about 1% more time in collections (80 s flights, 2 against 3 runs).
+  - **Traps**: a build error leaves the old binary, so stop a bench on it. An arm that ends in noise on the mean can still halve the slow frames:
+    read p99 and the frames over 45 ms. `WorldgenCostProbe.ChunkFillCostPerStage` measures a Legacy world.
+
 - **The far land skips what looks away or lies out of view** (2026-12-27, RTX 3070, 1920x1080 High, 17f5dc8ee against the branch at 2048 blocks on the same
   rings, rings filled). A region's mesh is ordered by 128-block height slab and face direction (`LodPiece`), and every pass drops the pieces that cannot draw a
   pixel. The ceiling (no LOD pass at all) was 0.9-1.4 ms, 75-93% of it vertex work. Frame time, OpenGL, 3 pairs: landmass 3.82 -> 3.11 ms (-19%),
@@ -777,7 +808,7 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   uncapped, gen0 grew to about 1 GB over F91's eight heaps before each collection, which then stopped every thread to copy 110-255 MB of
   survivors. `System.GC.Gen0MaxBudget` 4 MB a heap collects 32 MB at a time: longest pause during play 87 and 90 ms to 11 and 11 ms (2 runs
   each; up to 183 ms seen uncapped), frames over 50 ms 2 and 2 to 0 and 0, mean and p99 within the runs' spread. **Price**: 4-6 collections
-  before, 69-77 after, about 0.3 s of pauses in all against 0.13. 16 MB a heap still paused 29 ms; `GCgen0size` only raises the floor and
+  before, 69-77 after, about 0.3 s of pauses in all against 0.13. 1 MB since 2026-12-31 (the laptop pass). 16 MB a heap still paused 29 ms; `GCgen0size` only raises the floor and
   changed nothing; the workstation GC paused 12 ms at most but collects ten times a second and has F91's one lock.
 
 - **Eight GC heaps instead of one (F91)** (2026-12-22, i5-12600KF and RTX 3070, .NET 10.0.5, 2 rounds): random 4-16 ms waits of the main
@@ -1618,6 +1649,11 @@ and steps the far key light by under half a texel between renders).
 
 ### Ruled out (do not retry without new evidence)
 
+- From the laptop pass (2026-12-31, T1000 Max-Q, i7-10750H): eight generation threads (38.2 s to a full ring against 36.5 on six); smaller commits of the
+  sparse pool (8 and 2 MB stall as long as 32 MB, only more often); the main thread above normal priority; orphaning the text buffer; skipping
+  the shore field's inland tiles (its 1 ms budget goes to real shores); listing texture folders once instead of asking per tile; more than six file
+  threads at launch; `TieredPGO` and `QuickJitForLoops` off (noise at launch); one climate or river sample per column (at most 2.4% of it).
+
 - Instancing or batching the plain draws of `Graphics/Mesh.cs` and the particles (2026-12-27, RTX 3070): `entityPass` is at most 0.1 ms GPU and 0.06 ms
   CPU, the particles less. The chunks, the far land, its shadows, water and clouds are indirect already.
 - Back-face culling the far water (2026-12-27): the whole `waterPass` is 0.12-0.24 ms, and it is seen from below.
@@ -1717,7 +1753,7 @@ and steps the far key light by under half a texel between renders).
 - Temporal upscaling (F84, 2026-12-22, RTX 3070, the world target supersampled on a 1080p window): 4K runs at 166 fps settled, 148 flying and 305 in
   caves, 1440p at 276, 219 and 497. A card that needs help at 4K has the Render Scale option (F44), which does not ghost on leaves.
 - Rebalancing the generation and mesh threads (G7, 2026-12-22, i5-12600KF, `RingFillProbe`, radius 14): a warm ring takes 15.4, 8.8, 5.7, 5.6
-  and 5.6 s on 1, 2, 4, 6 and 8 threads, so more than the present four gain nothing, and a full ring comes 1.2-1.6 s after a teleport.
+  and 5.6 s on 1, 2, 4, 6 and 8 threads, so more than four gain nothing there, and a full ring comes 1.2-1.6 s after a teleport. (The slower i7-10750H gains from six: 2026-12-31.)
 - Bigger, more finely striped worldgen cache maps (G13, 2026-12-22, `RingFillProbe`, 3 interleaved pairs): twice the capacity and 64 lock
   stripes moved the ring fill by -5%, +43% and -1%, which is noise. The waits were for shared builds, not for the maps (G26).
 - Slimmer chunk varyings (F49, 2026-12-22, RTX 3070, 1080p, 3 interleaved pairs): the face bits as one flat `uint`, decoded per fragment into
@@ -1953,7 +1989,7 @@ and steps the far key light by under half a texel between renders).
   evidence (a GPU without the blit penalty, or a far larger opaque, non-sway share of the overdraw).
 - Fluid 16-slot chunk cache: no spike reduction (16 vs 256 slots identical); a per-tick cap freezes fluid.
 - Mud 6-face gate: not outcome-equivalent (diagonal dirt can be wet).
-- VSync and limiters, GL debug context, per-frame `GetError`, worker priorities, uniform location
+- VSync and limiters, GL debug context, per-frame `GetError`, worker priorities (but see the mesh builders', 2026-12-31), uniform location
   lookups, indexed mesh upload: audited, not the problem.
 - R3, half-res water scene copy: `RenderTargets.CopyScene` copies full-res depth unconditionally and
   that depth is needed downstream; only the color copy could shrink, inside a 0.09 ms waterPass, and

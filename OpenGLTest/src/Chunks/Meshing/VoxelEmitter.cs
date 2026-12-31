@@ -28,8 +28,8 @@ namespace VoxelEngine.Chunks.Meshing;
 /// </summary>
 internal ref struct VoxelEmitter
 {
-    /// <summary>The padded block and state snapshot (<see cref="Chunk.PaddedCount"/> cells) and the light volume
-    /// (<see cref="Chunk.LightCount"/> cells) the emitters read.</summary>
+    /// <summary>The padded block and state snapshot and its light (<see cref="LightFlood"/>), each
+    /// <see cref="Chunk.PaddedCount"/> cells in the same order.</summary>
     internal ushort[] PaddedIds;
     internal byte[] PaddedStates;
     internal byte[] SunLight;
@@ -129,19 +129,11 @@ internal ref struct VoxelEmitter
         var paddedState = PaddedStates;
         var sunLight = SunLight;
         var blockLight = BlockLight;
-        var columns = Columns;
         var pool = Pool;
         var chopDamage = ChopDamage;
-        var swinging = Swinging;
         var worldX0 = WorldX0;
         var worldY0 = WorldY0;
         var worldZ0 = WorldZ0;
-        var chunkBaseY = worldY0;
-        var fields = Fields;
-        Span<byte> tShade = CornerShade;
-        Span<float> tSun = CornerSun;
-        Span<float> tBlock = CornerBlock;
-        Span<ushort> tTint = CornerTint;
 
         var pIdx = PaddedIndex(x, y, z);
         var blockId = padded[pIdx];
@@ -230,7 +222,7 @@ internal ref struct VoxelEmitter
         // Layered snow renders as one box whose height is its stack depth; see EmitSnowLayers
         if (type.Renderer == BlockRenderer.SnowLayers)
         {
-            StackEmitter.EmitSnowLayers(worldX0, chunkBaseY, worldZ0, Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight, blockLight,
+            StackEmitter.EmitSnowLayers(worldX0, worldY0, worldZ0, Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight, blockLight,
                 x, y, z, type, basePos);
             return;
         }
@@ -287,6 +279,32 @@ internal ref struct VoxelEmitter
             return;
         }
 
+        EmitModel(x, y, z, type, cullSameFullWood);
+    }
+
+    // The baked model of cell (x, y, z)'s state. Apart from Emit, whose frame every cell of a sea would clear otherwise
+    private void EmitModel(int x, int y, int z, BlockType type, bool cullSameFullWood)
+    {
+        var padded = PaddedIds;
+        var paddedState = PaddedStates;
+        var sunLight = SunLight;
+        var blockLight = BlockLight;
+        var columns = Columns;
+        var pool = Pool;
+        var worldX0 = WorldX0;
+        var worldY0 = WorldY0;
+        var worldZ0 = WorldZ0;
+        var chunkBaseY = worldY0;
+        ref readonly var fields = ref Fields;
+        Span<byte> tShade = CornerShade;
+        Span<float> tSun = CornerSun;
+        Span<float> tBlock = CornerBlock;
+        Span<ushort> tTint = CornerTint;
+
+        var pIdx = PaddedIndex(x, y, z);
+        var blockId = padded[pIdx];
+        var basePos = new Vector3(x, y, z);
+
         // A multiblock part is a solid, occluding cell that draws nothing: the anchor's
         // model already covers the whole volume it belongs to. Only a long structure's cells each draw their own piece.
         if (type.Renderer == BlockRenderer.MultiblockPart)
@@ -308,7 +326,7 @@ internal ref struct VoxelEmitter
         // gate that moves is drawn by the garden pass until it is gone or stands still, as a fight's slab is by its own
         // and a turning channel tile by the channel pass and a struck bell by the bell pass
         if ((type.SideHinged || type.IsBellows || type.Withers || type.MovesInPlace || type.IsFightSeal)
-            && swinging.Contains(worldX0 + x, worldY0 + y, worldZ0 + z))
+            && Swinging.Contains(worldX0 + x, worldY0 + y, worldZ0 + z))
             return;
 
         // ...and the anchor draws that whole model, pre-rotated to the facing its state
@@ -338,7 +356,6 @@ internal ref struct VoxelEmitter
                          && padded[pIdx + FaceNeighborDelta[4]] != blockId && padded[pIdx + FaceNeighborDelta[5]] != blockId
             ? type.SwayTopY - type.SwayBaseY
             : 0f;
-        var lightBase = LightIdx(x, y, z);
         var quads = model.Quads;
         // A sub-cell model block (a cross-shaped plant) can be climate-tinted on every quad, in the color of the turf
         // under it; a greedy block here is the per-voxel replay and reads type.BiomeTint instead (see below), so the
@@ -393,12 +410,12 @@ internal ref struct VoxelEmitter
                         || TreeWoodEmitter.RimFaceFull(padded, paddedState, pIdx + FaceNeighborDelta[cullFace], blockId,
                             TreeWoodShape.Opposite(cullFace)))) continue;
 
-                // Light of the air cell in front of the face, from the wide light volume
+                // Light of the air cell in front of the face
                 // (so lamps across the chunk border still reach): the flat fallback for
                 // quads that do not smooth; a full face averages per corner below.
                 // A neighbor that would read as black light is exactly one that occludes,
                 // and that face is already gone, so no fallback is needed here.
-                lightCell = lightBase + LightFaceDelta[cullFace];
+                lightCell = pIdx + FaceNeighborDelta[cullFace];
                 submerged = stemHeight == 0f && BlockType.HoldsFluid(neighbor);
                 // The water surface the caustics measure depth from: this face's own body
                 // of water, resolved exactly as the greedy pass keys it
@@ -411,7 +428,7 @@ internal ref struct VoxelEmitter
                 // An interior quad of a sub-cell model has no neighbor to read: light it
                 // from its own cell, which passes light precisely because the model is not
                 // a full cube (the generalized form of the pebble trick).
-                lightCell = lightBase;
+                lightCell = pIdx;
             }
 
             var dstVertices = type.Translucent ? TVertices ??= pool.RentTranslucentVertices() : Vertices;
@@ -452,7 +469,7 @@ internal ref struct VoxelEmitter
                 // A biome-tinted block BakesGreedy, so this is one of its six plain cube
                 // faces (smooth, positions and UVs in CubeFaces order): the corners are
                 // computed exactly as below and handed to the emitter the greedy pass uses.
-                if (type.BiomeTint is { } bt)
+                if (type.BiomeTint != null)
                 {
                     for (var j = 0; j < 4; j++)
                     {
@@ -462,14 +479,13 @@ internal ref struct VoxelEmitter
                         var ao = VertexAO(BlockType.OccludesAO(side1Id), BlockType.OccludesAO(side2Id),
                             BlockType.OccludesAO(cornerId));
                         tShade[j] = ShadeLut[(face << 2) | ao];
-                        var code = SmoothCornerLight(face, j, sunLight, blockLight, lightBase, side1Id, side2Id, cornerId);
+                        var code = SmoothCornerLight(face, j, sunLight, blockLight, pIdx, side1Id, side2Id, cornerId);
                         tSun[j] = (code & 63) / SmoothLightDivisor;
                         tBlock[j] = ((code >> 6) & 63) / SmoothLightDivisor;
                         tTint[j] = (ushort)(code >> 12);
                     }
-                    ChunkMesher.EmitTintedCubeFace(dstVertices, dstIndices, ref dstOffset, face, basePos, Vector3.One,
-                        tShade, tSun, tBlock, tTint, bt, fields.Field(bt.Palette), submerged, waterSurface, sway,
-                        LeafStyle.FaceAlpha(type));
+                    new CubeFaceQuad(type, face, tShade, tSun, tBlock, tTint, submerged, waterSurface, in fields)
+                        .Emit(dstVertices, dstIndices, ref dstOffset, basePos, Vector3.One);
                     if (LeafFringe.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
                         LeafFringe.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
                             tShade, tSun, tBlock, tTint, in fields);
@@ -495,7 +511,7 @@ internal ref struct VoxelEmitter
                     var vTint = flatTint;
                     if (smooth)
                     {
-                        var code = SmoothCornerLight(face, j, sunLight, blockLight, lightBase, side1Id, side2Id, cornerId);
+                        var code = SmoothCornerLight(face, j, sunLight, blockLight, pIdx, side1Id, side2Id, cornerId);
                         vSun = (code & 63) / SmoothLightDivisor;
                         vBlock = ((code >> 6) & 63) / SmoothLightDivisor;
                         vTint = (ushort)(code >> 12);

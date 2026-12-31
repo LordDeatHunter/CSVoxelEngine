@@ -185,7 +185,7 @@ internal static class BiomeClassifier
         var semiDry = SemiDryOf(humidity);
         // Min, not a product: the dune blend reaches 0.5 exactly where Classify turns desert.
         desertWeight = MathF.Min(warm, dry) * (1f - oceanWeight) * gate;
-        aridWeight = semiDry * (1f - oceanWeight) * gate;
+        aridWeight = AridOf(semiDry, oceanWeight);
         var jungle = JungleOf(temperature, humidity);
         jungleWeight = jungle * (1f - oceanWeight) * gate;
         Wetland.Weights(x, z, temperature, humidity, oceanWeight, out swampWeight, out mangroveWeight);
@@ -309,6 +309,10 @@ internal static class BiomeClassifier
     internal static float SemiDryOf(float humidity) =>
         1f - MathUtils.SmoothStep(WorldGenerationConfig.HumiditySemiDryStart,
             WorldGenerationConfig.HumiditySemiDryEnd, humidity);
+
+    /// <summary>The arid weight of a column: its <see cref="SemiDryOf"/> ramp times its land share.</summary>
+    internal static float AridOf(float semiDry, float oceanWeight) =>
+        semiDry * (1f - oceanWeight) * (WorldGenerationConfig.BiomesEnabled ? 1f : 0f);
 
     /// <summary>The two humidity ramps as one 0..1 axis, the way the tint climate reads warmth: 0
     /// fully dry, exactly 0.5 between the dry and the semi-dry ramp, 1 wet.</summary>

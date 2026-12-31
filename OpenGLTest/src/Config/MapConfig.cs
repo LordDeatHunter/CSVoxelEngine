@@ -34,6 +34,9 @@ public static class MapConfig
     // because a column streaming in changes once for every chunk meshed in it, and a high framerate would scan it for each
     public const int TilesPerSecond = 720;
     public const int TilesPerFrame = 12;
+    // The frame's scans stop once they took this long, after one at least: a tile is 0.1 ms on a desktop and 0.4 on a laptop
+    // whose cores are all busy, so twelve of them were 5 ms there
+    public const double ScanBudgetMs = 1.0;
     // Explored tiles kept for the session at most; past it the farthest go first
     public const int MaxTiles = 16384;
 

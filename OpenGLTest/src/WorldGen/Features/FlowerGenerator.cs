@@ -54,12 +54,11 @@ public static class FlowerGenerator
 
     /// <summary>Whether the surface column (x, z) grows a flower, before the terrain checks.</summary>
     public static bool TryGetFlower(int x, int z) =>
-        !FeatureExclusion.Intersects(x, z, x, z)
-        &&
         // The spread hash runs first: it rejects most columns before any clump lookup (an oasis grows its own
         // flowers, OasisFlora)
         IsSpreadSpot(x, z)
-        && PlantClumps.TryGetMember(Clumps, WorldGenerationConfig.Seed, x, z, OpennessGate, out _, out _);
+        && PlantClumps.TryGetMember(Clumps, WorldGenerationConfig.Seed, x, z, OpennessGate, out _, out _)
+        && !FeatureExclusion.Intersects(x, z, x, z);
 
     /// <summary>Whether the flower scatter of the world's profile claims the surface column (x, z) of stored biome
     /// <paramref name="biome"/>, before the terrain checks: other ground litter keeps off such a column.</summary>
