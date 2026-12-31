@@ -565,7 +565,7 @@ subscribe an event to a sound (chest lids, door swings, the bell's strokes, a fu
 follows its source and eases out `AudioConfig.LoopHoldSeconds` after the last hold, so a pause, a broken machine or a closed
 world needs no stop call. All sources of a group share one voice, as loud as the loudest and placed between them by loudness,
 taken from the `SfxVoices` pool, and at a pitch between theirs (`Hold`'s `pitch`); a one-shot never takes a looping voice over. They are never sent, each side holds what it
-sees: fires (`BlockFireEffects`, `fire_crackle`), the electric machines (`MachineHums`), a hook's reel, a humming mob, the giant wasps' wings (`WaspBuzz`),
+sees: fires (`BlockFireEffects`, `fire_crackle`), the electric machines (`MachineHums`), a hook's reel, a humming mob, the wings of wasps and dragonflies (`WingBeats`),
 lit campfires and working alembics (`Audio/Ambient/StationLoops`), open lava (`LavaBubbleSystem`, `lava_simmer` at the nearest vent), a rolling scorchback (`FireMobSounds`), a wound
 fishing reel (`FishingSounds`) and a codex's quill.
 

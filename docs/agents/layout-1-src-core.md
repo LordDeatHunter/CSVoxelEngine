@@ -496,7 +496,7 @@ OpenGLTest/
       GardenMobConfig.cs       # the Lost Garden's room mobs: cap and despawn, then per kind body, wake radius, blows, shots,
                                #   charge, drift, and the chips and shakes of their show
       GiantScarabConfig.cs     # the giant scarab: body, snap, horn charge and its throw, the shell's arc, cave and night surface spawns
-      WaspConfig.cs            # the giant wasp, its nests and buzz, and the insects' home: spawns, danger, nests hung
+      WaspConfig.cs            # the giant wasp, its nests, and the insects' home: spawns, danger, nests hung
       RaptorConfig.cs, PterodactylConfig.cs, TriceratopsConfig.cs  # the dinosaurs: body and pace; the pack, the ring, leap and
                                #   bite; circles, ledges and the dive; temper, charge, crash and ram
       TRexConfig.cs            # the T-rex: when one comes, its sleep, pace, blows, hold, stones, rage, what it tramples and its show
@@ -1294,7 +1294,7 @@ OpenGLTest/
                                #   scuttler: neutral until hurt, then raises its claws and pinches), KingCrab (the beach
                                #   miniboss: threatens, pinches, a telegraphed slam, claws up guard its front), FlyingAnimal
                                #   (lands, rests, takes off; posture for mirrors), Crow (flock pest: swoops, pecks, caws),
-                               #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw, the duck's quacks and the boar and dire boar grunts), WaspBuzz (the loops of the wasps' wings),
+                               #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw, the duck's quacks and the boar and dire boar grunts),
                                #   GiantWasp (its nest's guard: circles, dives, stings, backs off, goes home),
                                #   Dragonfly (waterside hunter: darts and bites), JungleStalker (hides, crouches, pounces,
                                #   retreats; also the frost stalker, by StalkerTuning: one record of numbers per kind),
@@ -1403,7 +1403,7 @@ OpenGLTest/
         SkeletonKingHome.cs    # where a king is leashed: its tower (or none), the altar-top feet, the leash radius
         TowerDifficulty.cs     # GL-free: the floor tier's pack size (PackSize) and piles per pile spot (PilesPerSpot), clamp
         TowerFloorRef.cs       # the tower (by placement cell) and floor whose lock a bound skeleton counts toward
-      Voices/                  # what mobs sound like besides hit and death: EntityVoice (the entity file's voice compiled), MobVoices (plays it), VoiceCrowd (quiets a pack making one sound)
+      Voices/                  # what mobs sound like besides hit and death: EntityVoice (the entity file's voice compiled), MobVoices (plays it), WingBeats (the loop of a flyer's wings), VoiceCrowd (quiets a pack making one sound)
       Sandworms/               # the desert boss (see "Sandworm"): the mob, its chain, its brain, its body and its pose
         Sandworm.cs            # the mob: the head is its position, the exposed segments by the sand surface, the segment hit tests and
                                #   damage split, its tint and hit sound, the contact test; also the client mirror mode (phase, target and velocity from the server)
