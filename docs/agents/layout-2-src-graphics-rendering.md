@@ -614,7 +614,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         WireCellState.cs       # the state a cell travels with: an untouched pebble pile as the explicit pile the server counts
     Particles/                 # every particle system (debris, bubbles, fire, leaves,
                                #   splashes, dust) and its renderer; the ParticleRing buffer
-      ExplosiveEffects.cs      # World component: a blast's boom, shake, smoke and sparks by its radius, or queued on a server; the sparks off lit fuses, the hiss of burning blocks
+      ExplosiveEffects.cs      # World component: a blast's boom, shake, flash, fireball, smoke and sparks by its radius, or queued on a server; the sparks off lit fuses, the hiss of burning blocks
       AmbientEffects.cs        # World component: the fire cells (campfires, lit kilns, goblin torches), cosmetic
                                #   world effects (steam puffs, lava vents, spring steam, torch flames, bubbles,
                                #   water splashes, blast shake)
