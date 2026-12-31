@@ -297,6 +297,14 @@ great range at (-180, -1160) 0.98 -> 0.97 ms: +2 to 4 % off it, nothing on it. T
 per cached cell: all 400 great cells within +-10000 took about 2 s for the bodies and 2.6 s with their trails, some 0.1 s
 for a range that stands.
 
+#### 2026-12-31 Grand lake column cost (headless, branch grand-lakes, shared and loaded desktop)
+
+`TerrainGenerator.Compute` over 10x10 chunk columns at seed 1337, best of 12 rounds, with
+`VOXEL_WORLDGEN_OFF=GrandLakes,ShoreForms,RollingGreatLakes` and without, both processes side by side so they share the load; the best
+of three such pairs. In a grand lake 1.51 -> 2.27 ms a column, on its raised side 2.22 -> 2.80, far from any (3000, 3000) 2.38 -> 2.39.
+Near the spawn the difference stayed inside the noise. A cell's verdict costs 5 to 90 ms, up to about 0.9 s where it has to ask for
+many mountain range verdicts, which the ranges then find cached.
+
 #### 2026-12-30 Mountain passage column cost (headless, branch mountain-passages, shared and loaded desktop)
 
 Warm `TerrainGenerator.Compute` of the chunk column in the middle of a passage against two plain ones 12 chunk columns away,
