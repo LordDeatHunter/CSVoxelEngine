@@ -13,13 +13,13 @@ kit, ramp, hash2, grid, pick = mob.kit, mob.ramp, mob.hash2, mob.grid, mob.pick
 rock = mob.load("garden_stone")
 
 STONE, MOSS = rock.STONE, rock.MOSS
-LEAF = ramp("263f32 31553a 57803d 719844 91ae54 b1c568")  # the bush of garden_greens.py
-BARK = ramp("1c1114 341d1c 55321f 7d4d2c a87440 cf9f5f")
-HUSK = ramp("4a2c17 75461f a8752c d3a443 f0cf72 fdeeb0")
-POD = ramp("271630 432750 6a4068 96597c c28394 e3b3ac")
-THORN = ramp("5a1c2e 8a2f3c c04a48 e87a58 ffc794")
-PETAL = ramp("4f1238 861b4c c2355f ec5f70 ffa08c ffd3b4")
-FLUFF = ramp("7f907c b3bfa0 dfe3c6 fffdf0")
+LEAF = ramp("334c32 456338 5e7d3f 779548 8ca953 a7bc68")
+BARK = ramp("3d2623 522f24 69412c 845637 a16f46 bd905d")
+HUSK = ramp("694025 87582b a97834 c79848 dfb961 f4db93")
+POD = ramp("41253e 593052 744564 925974 ad7684 c99896")
+THORN = ramp("762934 96383e bc5148 dc7358 f3a375")
+PETAL = ramp("732040 96304e b9445d da5f6b ef867c f8ad92")
+FLUFF = ramp("99a188 bdc5a8 dadfbe f5f2d8")
 GLOW = ramp("f28a26 ffc24d fff2b0")
 INK = ramp("1c1518")[0]
 
@@ -118,7 +118,7 @@ def leaf(seed=0, ink=LEAF):
     def paint(t, along, across):
         out = abs(across)
         if out < 0.16:
-            return level(ink, 0.92 - 0.25 * (1 - along))
+            return level(ink, 0.81 - 0.22 * (1 - along))
         if out > 0.8:
             return level(ink, 0.2)
         vein = (along * 6 - out * 1.8 + seed * 0.37) % 1 < 0.28
@@ -139,11 +139,11 @@ def petal(seed=0):
         out = abs(across)
         share = 0.2 + 0.62 * along + (0.05 if across > 0 else -0.07)
         if out < 0.13 and along < 0.85:
-            share -= 0.26
+            share -= 0.18
         elif (along * 5 - out * 1.7 + seed * 0.21) % 1 < 0.24 and along < 0.9:
-            share -= 0.17
+            share -= 0.13
         elif out > 0.8 or along > 0.93:
-            share += 0.17
+            share += 0.12
         return level(PETAL, share)
     return paint
 
@@ -160,9 +160,9 @@ def bark(seed=0, ink=BARK):
     def paint(t):
         a, b = grid(t)
         a += math.floor(2.5 * rock.noise((b / 5, a / 9), seed))
-        ridge = (0.14, 0.62, 0.8, 0.48)[a % 4] + 0.08 * (hash2(a // 4, b // 6, seed) % 3 - 1)
+        ridge = (0.31, 0.52, 0.68, 0.48)[a % 4] + 0.08 * (hash2(a // 4, b // 6, seed) % 3 - 1)
         if (b + hash2(a // 4, 3, seed) % 7) % 7 == 0 and a % 4 != 2:
-            ridge = 0.14
+            ridge = 0.24
         return level(ink, ridge + form(t))
     return paint
 

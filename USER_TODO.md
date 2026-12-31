@@ -390,11 +390,9 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator a
   `snow_boots.png` (32x32), all from `tools/generate-fur-gear-art.py`: leather under rows of white-gray fur locks. A
   replacement keeps the groups and pivots each slot asks for (Head; Torso and both UpperArms; both Shins), the hood open
   over the face, the cloak's back ending at the hips, and no two faces on one plane; icon and model share the two ramps.
-- [ ] **Frost stalker and frost wisp** — `models/entity/frost_stalker.png` (the jungle stalker's skin with its ranks
-  reversed onto a gray winter pelt, ice-blue eyes), the skin embedded in `models/entity/frost_wisp.bbmodel` and its
-  glow mask `entities_emissive/frost_wisp.png` (the fire wisp's, on the frostburn ramp) and `items/weapons/frost_bolt.png` (the
-  firebolt on that ramp), all repaints from `tools/generate-frost-lands-art.py`: both mobs want a skin drawn for them
-  (the stalker's coat is noisy where the jungle's leaf dapple was), and better a shape of their own.
+- [ ] **Frost wisp** — the skin embedded in `models/entity/frost_wisp.bbmodel`, its glow mask
+  `entities_emissive/frost_wisp.png` and `items/weapons/frost_bolt.png` are repaints from
+  `tools/generate-frost-lands-art.py`. Give the wisp a distinct silhouette and a skin drawn for it.
 - [ ] **Lost Garden walls and floor** — `blocks/garden/garden_earth.png`, `garden_loose_earth.png`, `garden_stony_earth.png`,
   `garden_cobble.png`, `garden_leaves.png` (cutout) with `garden_leaves_fringe.png`. Keep them seamless, the four earth and stone tiles on one shared earth and close in
   brightness so they mix cell by cell, the greens those of `tools/garden_greens.py` (the bush's and the grass top's; nothing tints them), and the loose earth the plain one with a tell.

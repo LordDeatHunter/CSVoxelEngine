@@ -33,8 +33,8 @@ OLIVE = ramp("20291f 3a4727 5b6a2e 83903c b0b358")
 ROSE = ramp("7d3145 b54a55 de7468 f5a88a")
 PEARL = ramp("8b9384 b9bfa6 dcdcc0 f5f1dd")
 # The trout model's back and stripe: the sprite's hues with calmer lights, since daylight in the engine saturates them
-BACK = ramp("20291f 3a4727 57632f 76803f 979a5c")
-BLUSH = ramp("74303f a34d52 c66d63 dc9a86")
+BACK = ramp("38402c 485331 5f6b39 778148 92965c")
+BLUSH = ramp("87454b a85a59 c47368 db9080")
 EYE = ramp("14141c 3a2f24 d8a13a f6e3a0")
 
 UMBER = ramp("292330 463c42 685851 8c7762 b09a78")
@@ -110,14 +110,14 @@ def trout_paint(t):
     if -1.3 < level < 1.2 and 0 <= t.pz - gill < 0.25:
         return BACK[0]
     if level > 0.62 + jag:
-        if speckle(along, up, 3, 55):
+        if speckle(along, up, 3, 40):
             return BACK[0]
         if level > 1.35:
             return BACK[2]
         return BACK[4 if hash2(along // 3, up, 6) % 5 == 0 else 3]
     if level > -0.38 + jag * 0.5:
-        if speckle(along, up, 4, 45):
-            return BACK[0]
+        if speckle(along, up, 4, 32):
+            return BLUSH[0]
         tone = 2 if level > 0.12 else 1
         streak = hash2(along // 4, up, 9) % 6
         return BLUSH[min(3, tone + 1) if streak == 0 else max(0, tone - 1) if streak == 1 else tone]
@@ -159,7 +159,7 @@ def trout():
     rig.plate("anal", "Tail", [[0, y - 0.95, 4.4], [0, y - 2.0, 5.3], [0, y - 1.7, 6.2], [0, y - 0.7, 6.0]], 0.12, rays(ROSE))
     for up in (1, -1):
         rig.plate("fork", "TailFin", [[0, y, 7.3], [0, y + 0.72 * up, 7.3], [0, y + 2.5 * up, 10.2], [0, y, 9.5]], 0.14,
-                  tail_paint(OLIVE, BACK[0], ROSE, y, 7.3))
+                  tail_paint(BACK, BACK[0], BLUSH, y, 7.3))
     return rig
 
 

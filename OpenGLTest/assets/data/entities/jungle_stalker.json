@@ -9,7 +9,7 @@
   },
   "mireProof": true,
   // The jungle's big cat (PR-11): creeps up hidden, crouches, pounces (JungleStalker,
-  // WildlifeConfig). Placeholder model and skin from tools/generate-jungle-mob-models.py (USER_TODO.md).
+  // WildlifeConfig). Model and skin from tools/generate-jungle-mob-models.py.
   "blood": { "color": [150, 20, 20] },
   // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
   "homeTier": 2,

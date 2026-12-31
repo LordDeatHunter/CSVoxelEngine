@@ -25,60 +25,22 @@ STONE = [(30, 30, 40), (52, 54, 68), (78, 82, 98), (108, 114, 130)]
 EMBER = [(150, 52, 22), (226, 110, 30), (255, 190, 80)]
 # The frostburn ramp: violet-black to a cold white
 COLD = [(26, 24, 48), (36, 62, 120), (52, 110, 190), (88, 170, 236), (160, 222, 255), (232, 248, 255)]
-# The frost stalker's coat: a gray winter pelt with slate markings, a step off the yeti's bluer fur and dark enough
-# to stand out on sunlit snow
-PELT = [(30, 36, 52), (54, 64, 88), (82, 96, 122), (108, 124, 150), (136, 152, 176), (166, 180, 202)]
 
 
 def luma(c):
     return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
 
 
-def recolor(source, ramp, target):
-    """Writes `source` (an item sprite) to `target` with every opaque pixel mapped onto `ramp` by luminance rank."""
-    image = Image.open(os.path.join(ROOT, "items", source + ".png")).convert("RGBA")
+def repaint(image, ramp):
+    """Map opaque pixels onto the ramp by luminance rank, preserving alpha."""
     pixels = image.load()
     w, h = image.size
     cells = [(x, y) for y in range(h) for x in range(w) if pixels[x, y][3] > 0]
-    levels = sorted({round(luma(pixels[x, y])) for x, y in cells})
-    for x, y in cells:
-        step = levels.index(round(luma(pixels[x, y]))) * len(ramp) // len(levels)
-        r, g, b = ramp[min(step, len(ramp) - 1)]
-        pixels[x, y] = (r, g, b, pixels[x, y][3])
-    image.save(os.path.join(ROOT, "items", target + ".png"))
-
-
-def repaint(image, ramp, invert=False, keep=None, keep_ramp=None):
-    """Maps every opaque pixel of `image` onto `ramp` by luminance rank (reversed with `invert`, so a dark coat
-    with light flecks becomes a light coat with dark flecks). Pixels `keep` picks go onto `keep_ramp` instead."""
-    pixels = image.load()
-    w, h = image.size
-    cells = [(x, y) for y in range(h) for x in range(w) if pixels[x, y][3] > 0]
-    kept = [c for c in cells if keep and keep(pixels[c])]
-    rest = [c for c in cells if not (keep and keep(pixels[c]))]
-    for group, target, flip in ((rest, ramp, invert), (kept, keep_ramp, False)):
-        levels = sorted({round(luma(pixels[c])) for c in group})
-        for c in group:
-            step = levels.index(round(luma(pixels[c]))) * len(target) // len(levels)
-            step = min(step, len(target) - 1)
-            r, g, b = target[len(target) - 1 - step if flip else step]
-            pixels[c] = (r, g, b, pixels[c][3])
+    levels = sorted({round(luma(pixels[c])) for c in cells})
+    colors = {level: ramp[i * len(ramp) // len(levels)] for i, level in enumerate(levels)}
+    for c in cells:
+        pixels[c] = (*colors[round(luma(pixels[c]))], pixels[c][3])
     return image
-
-
-def is_warm(c):
-    return c[0] > 180 and c[0] > c[2] * 1.6
-
-
-def frost_stalker_model():
-    """models/entity/frost_stalker.bbmodel + .png: the jungle stalker's rig and clips with a pale winter coat (its
-    dark coat's ranks reversed onto the pelt ramp) and ice-blue eyes in place of the amber ones."""
-    skin = Image.open(os.path.join(MODELS, "jungle_stalker.png")).convert("RGBA")
-    repaint(skin, PELT, invert=True, keep=is_warm, keep_ramp=COLD[3:]).save(os.path.join(MODELS, "frost_stalker.png"))
-    with open(os.path.join(MODELS, "jungle_stalker.bbmodel"), encoding="utf-8") as f:
-        text = f.read()
-    with open(os.path.join(MODELS, "frost_stalker.bbmodel"), "w", encoding="utf-8", newline="") as f:
-        f.write(text.replace("jungle_stalker", "frost_stalker"))
 
 
 def frost_wisp_model():
@@ -89,7 +51,9 @@ def frost_wisp_model():
     texture = model["textures"][0]
     skin = Image.open(io.BytesIO(base64.b64decode(texture["source"].split(",")[1]))).convert("RGBA")
     out = io.BytesIO()
-    repaint(skin, COLD).save(out, format="PNG")
+    # The whole wisp is luminous. Keep its blue bands closer together than the bolt's outline and core.
+    ice = [(35, 56, 94), (50, 88, 143), (65, 127, 192), (96, 169, 225), (147, 214, 246), (216, 245, 255)]
+    repaint(skin, ice).save(out, format="PNG")
     texture["source"] = "data:image/png;base64," + base64.b64encode(out.getvalue()).decode("ascii")
     texture["name"] = "frost_wisp.png"
     model["name"] = "frost_wisp"
@@ -162,8 +126,8 @@ def hearth_stone_sprite():
 def main():
     fur_pelt_tile()
     hearth_stone_sprite()
-    recolor("firebolt", COLD[1:], "frost_bolt")
-    frost_stalker_model()
+    bolt = Image.open(os.path.join(ROOT, "items", "firebolt.png")).convert("RGBA")
+    repaint(bolt, COLD[1:]).save(os.path.join(ROOT, "items", "frost_bolt.png"))
     frost_wisp_model()
 
 

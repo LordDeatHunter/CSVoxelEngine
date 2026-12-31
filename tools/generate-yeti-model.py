@@ -23,9 +23,9 @@ Clip, swing, planted = mob.Clip, mob.swing, mob.planted
 quad, frame = mob.quad, mob.frame
 
 # A gray-blue coat whose lightest tone stays well under white, so full daylight still shows every lock
-FUR = ramp("2f3f5a 465c7c 627c9c 829bb8 a5bad0 c9d7e4")
-HIDE = ramp("171c2a 262f42 3a465c 53627b")
-HORN = ramp("3b3443 5f5562 8a7e82 b8ac9f ddd3bf")
+FUR = ramp("405573 556e8b 6e88a4 89a1ba a3bbce bfd2df")
+HIDE = ramp("1f2636 2e394c 414f64 5a6980")
+HORN = ramp("4e4654 6c626b 8d8385 aca198 cbbda9")
 MAW = ramp("3b1522 6e2233 a5424b")
 EYE = ramp("1f74b8 55c6f2 cdf5ff")
 GLOW = EYE[1:]

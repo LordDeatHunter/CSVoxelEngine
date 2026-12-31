@@ -39,7 +39,7 @@ N = 32
 AMBER = ramp("5c3a14 86571c b17c29 cf9c3d e2ba62")
 UMBER = ramp("20140f 33221a 4a3326 654a38 836450")
 EYE = ramp("2c1110 4c1d17 763023 a34d35 cc7f58")
-WING = ramp("5a4128 846242 ab8a63 cbb18a e0cfae")
+WING = ramp("6f5034 926f49 af9064 c5aa7d d9c39b")
 PAPER = ramp("4c3f33 6b5b4a 8a7863 a6937a bfae93 d6c8ae")
 HONEY = ramp("5f3510 8c5216 b9771f d99c33 edc05c f7dd93")
 DARK = ramp("1c130f 2c1f18 40301f")
@@ -59,7 +59,7 @@ def chitin(colors, base=2):
 
 def banded(first, width, dark_share=0.45):
     """The abdomen: amber plates, each edged behind by a dark band that runs to a point along the back."""
-    amber, umber = chitin(AMBER, 3), chitin(UMBER, 1)
+    amber, umber = chitin(AMBER, 3), chitin(UMBER, 2)
 
     def paint(t):
         along = (t.pz - first) / width
@@ -67,7 +67,7 @@ def banded(first, width, dark_share=0.45):
         place = along - math.floor(along)
         if place > 1 - dark_share - point:
             return umber(t)
-        return AMBER[1] if place > 1 - dark_share - point - 0.12 else amber(t)
+        return AMBER[2] if place > 1 - dark_share - point - 0.12 else amber(t)
     return paint
 
 

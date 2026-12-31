@@ -2,8 +2,8 @@
   "name": "Frost Stalker",
   "description": "The frost lands' pale cat. It hunts in a pack, and its bite leaves frostburn.",
   // The frost lands' pale cat: hunts in a pack in the open, crouches, pounces, and its bite leaves frostburn
-  // (JungleStalker on StalkerTuning.Frost, FrostMobConfig). The jungle stalker's rig with a skin of its own from
-  // tools/generate-frost-lands-art.py (USER_TODO.md).
+  // (JungleStalker on StalkerTuning.Frost, FrostMobConfig). Shares the jungle stalker's rig. The winter model and
+  // coat come from tools/generate-jungle-mob-models.py.
   "blood": { "color": [150, 20, 20] },
   "hitSfx": "frost_stalker_hit",
   "deathSfx": "frost_stalker_death",

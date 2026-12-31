@@ -708,13 +708,17 @@ no rest rotations, so parts the clips fold lie flat along an axis.
     that deals `SpitterGlobDamage` and venom on a hit; one that splats on the ground (`MobMissiles.Landings`) leaves a
     puddle (`WildlifeManager.Puddles`, authoritative only) that envenoms whoever stands in it every pulse while it lasts,
     and breathes the bloom's miasma (`AmbientEffects.UpdateBloomClouds`).
-  The spitter inflates its throat sac on the jaw track before release. Both rigs and skins come from `tools/generate-jungle-mob-models.py` (on the critter generator), network
+  The spitter inflates its throat sac on the jaw track before release. Both rigs and the cat skin come from
+  `tools/generate-jungle-mob-models.py`. The spitter keeps its hand-painted skin. Network
   kinds 31 and 32 (protocol 81). `visual-examples/jungle-predators.json` (`VOXEL_TIME=147`).
 
 ### Wildlife
 
-The stag and jungle cat use 256×256 skins from `tools/generate-critter-models.py` and
-`tools/generate-jungle-mob-models.py` respectively. The other mammals embed their skins. Both boars
+The stag and both stalkers use 256×256 skins beside their models. The other mammals embed their skins.
+For mob textures, use the sandworm's plates as a contrast reference. Keep neighboring shades close on fur,
+scales and shells, with stronger accents for eyes and distinctive markings. Check the result in DevStudio
+and daylight. The checked-in PNGs include palette and pattern edits beyond the original generators, so
+compare new exports with the live skins before replacing them. Both boars
 carry their curved tusks on the animated jaw. The bats use cutout membranes on the arm bones.
 
 The animals of the wild are `Animal`s (`Entities/Wildlife/`): `RealmMob`s that are not hostile by nature, run by one
@@ -800,8 +804,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
   `takeoff` clip, with a kick upward) when the rest is over, when hurt, or when it heeds somebody it will not sit
   still for (`StaysPerchedNear`). The locomotion pair follows the state through `SetGait`, and since a mirror
   cannot tell a hovering body from a sitting one, the state rides `Animal.Posture` in the entry's item byte.
-- **Crow** (`Crow`): a thief in flocks. `tools/generate-critter-models.py` builds the 192×192 skin and the rig,
-  including separate wing tips, an articulated bill and the `flap` and `sleep` clips. It never attacks until hurt; for `CrowAngerSeconds` after a blow, a player
+- **Crow** (`Crow`): a thief in flocks. Its 192×192 skin sits beside the rig from `tools/generate-critter-models.py`,
+  which includes separate wing tips, an articulated bill and the `flap` and `sleep` clips. It never attacks until hurt; for `CrowAngerSeconds` after a blow, a player
   within `CrowNoticeRangeBlocks` draws it: it circles overhead and swoops (its `swoop` clip flown at the chest),
   raking whoever is within `CrowStrikeReach` at the impact; a hurt crow, or any crow going after a player, also calls its flock
   (`WildlifeManager.RallyFlocks`, so a calm crow that wanders into earshot joins too): every calm, unprovoked crow within `CrowFlockCallRangeBlocks` gets the same anger
@@ -989,8 +993,10 @@ take a new species from it instead of naming it; adding one means a class (or a 
     the gauge) inside `WispBoltRangeBlocks`, and every living wisp within `WispDrainRadiusBlocks` drains
     `WispDrainPerSecond` of warmth from a target it could hurt (`FrostAttacks.Drain`, health untouched, several
     wisps add up). Drops frostburn shards.
-  - The stalker's skin, the wisp's embedded skin and glow mask and the bolt sprite are repaints by
-    `tools/generate-frost-lands-art.py` (`USER_TODO.md`).
+  - Both stalker models and coats come from `tools/generate-jungle-mob-models.py`. They share pivots and clips.
+    The frost cat has a thicker tail, deeper ruff and larger paws. Its slate rosettes and blue eyes are painted directly.
+  - The wisp's embedded skin and glow mask and the bolt sprite are repaints by
+    `tools/generate-frost-lands-art.py` (`USER_TODO.md`). The wisp uses a narrower range of blues than the bolt.
   - `visual-examples/yeti-scale.json`, `yeti-ranged.json`, `yeti-melee.json`,
     `frost-mobs.json`, `frost-mobs-hunt.json`. Their sounds are their files' `voice` and
     `yeti_roar`, `yeti_slam` and `frost_boulder_burst`, which `FrostMobEffects` plays with the shows.

@@ -1,22 +1,23 @@
-"""Deterministic generator of the two jungle mobs' models: rig, clips and skin.
+"""Deterministic generator of both stalkers and the venom spitter: rig, clips and skin.
 
 Writes, under OpenGLTest/assets/models/entity:
   jungle_stalker.bbmodel + jungle_stalker.png    a big dark jungle cat that stalks, crouches and pounces
-  venom_spitter.bbmodel + venom_spitter.png      a squat poison toad that hops and spits venom
+  frost_stalker.bbmodel + frost_stalker.png      its winter cousin with a deeper ruff and a brush tail
+  venom_spitter.bbmodel                           a squat poison toad that hops and spits venom
 
 The UV, PNG, JSON and clip machinery is the critter generator's (tools/generate-critter-models.py, itself on the hell
-mobs' generator), loaded from that file: no randomness and no image library, so re-running reproduces every file byte
+mobs' generator), loaded from that file: no randomness and no image library, so re-running reproduces the generated files byte
 for byte. Run from the repo root:
-    python -I tools/generate-jungle-mob-models.py           (writes the four files)
+    python -I tools/generate-jungle-mob-models.py           (keeps the hand-painted toad skin)
     python -I tools/generate-jungle-mob-models.py --check   (exit 1 if any file differs)
 
-Rigs. Both face -Z, stand with their feet on y = 0 (16 px = 1 block), and keep the six groups
+Rigs. All face -Z, stand with their feet on y = 0 (16 px = 1 block), and keep the six groups
 EntityContract.HumanoidParts asks for (ArmR/ArmL the forelegs, LegR/LegL the hind legs), everything under Torso.
-  jungle_stalker  Neck > Head with EarR/EarL; Tail > TailTip; ArmLowerR/L and LegLowerR/L under the legs.
+  both stalkers   Neck > Head with EarR/EarL; Tail > TailTip; ArmLowerR/L and LegLowerR/L under the legs.
   venom_spitter   Head with Jaw under it; LegLowerR/L (the long hind feet) under the hind legs.
 
-Clips. Both have idle, walk, hurt, death and spawn.
-  jungle_stalker  run, crouch (the telegraph before a pounce, held low), pounce ("impact" where the paws land)
+Clips. All have idle, walk, hurt, death and spawn.
+  both stalkers   run, crouch (the telegraph before a pounce, held low), pounce ("impact" where the paws land)
   venom_spitter   spit ("release" as the glob leaves the mouth)
 """
 import importlib.util
@@ -34,31 +35,10 @@ both, hold = critters.both, critters.hold
 front_dist = critters.front_dist
 
 
-# ---- the jungle stalker --------------------------------------------------------------------------
+# ---- the stalkers --------------------------------------------------------------------------------
 
-CAT_COAT = hell.palette("090b18 141928 252c40 39415a 535f76")
-CAT_FUR = hell.surface(CAT_COAT)
-CAT_EYE = hell.surface(hell.palette("130e19 9b541d f09623 ffce39 fff7a8"),
-                       hell.sides(("00000", "43033", "32022", "11111")))
-CAT_PAW = hell.surface(CAT_COAT, {"north": ("232322", "332332", "110110", "440440")})
-
-
-def rosettes(face, x, y, w, h, ax, ay):
-    if face in ("east", "west", "up"):
-        u = front_dist(face, x, y, w, h) if face != "up" else x
-        row = y // 6
-        col, dx = divmod(u + 4 * row, 9)
-        mark = ("..00..", ".0..1.", "01..0.", ".000..")
-        dy = y % 6
-        if dy < len(mark) and dx < 6 and hash2(row, col, 41) % 5:
-            tone = mark[dy][dx]
-            if tone != ".":
-                return CAT_COAT[int(tone) + (face == "up")]
-    return CAT_FUR(face, x, y, w, h, ax, ay)
-
-
+# Shared bone names and pivots keep the entire prowl and pounce cycle in sync.
 STALKER = {
-    "name": "jungle_stalker",
     "uuid": 0x8C,
     "skin": 256, "texels_per_unit": 2,
     "bones": ("Torso", "Neck", "Head", "EarR", "EarL", "Tail", "TailTip", "ArmR", "ArmL", "ArmLowerR", "ArmLowerL",
@@ -70,33 +50,121 @@ STALKER = {
                 "TailTip": (0, 14, 22),
                 **sides({"Ear": (2.5, 19, -16.5), "Arm": (3, 10, -9), "ArmLower": (3, 5, -9),
                          "Leg": (3, 10, 9), "LegLower": (3, 5, 9.25)})},
-    "shapes": {
-        "body": (.84, 1), "neck": (1.2, .98), "head": (.83, 1), "ear": (1, .65, -22.5, 0, 0),
-        "muzzle": (.87, 1), "foreleg": (.76, 1.26), "hind_leg": (.8, 1.42),
-        "forepaw": (1, .8), "hind_paw": (1, .8), "ruff": (.48, 1, -22.5, 0, 1),
-    },
-    "cubes": [
-        ("body", "Torso", (-4, 9, -12), (4, 16, 12), rosettes),
-        ("neck", "Neck", (-3.1, 11, -15), (3.1, 17, -9), CAT_FUR),
-        ("head", "Head", (-3.5, 13, -21), (3.5, 19, -14), CAT_FUR),
-        ("muzzle", "Head", (-2.6, 12.9, -23), (2.6, 15.8, -20),
-         hell.surface(CAT_COAT, {"north": ("33300333", "42400424", "34300343", "00011000", "12222221")})),
-        ("nose", "Head", (-1.35, 15, -23.55), (1.35, 16.1, -22.5), hell.surface(CAT_COAT[:2] + CAT_COAT[:3])),
-        *pair("eye", "Head", (.94, 15.8, -21.3), (3.13, 17.6, -20), CAT_EYE, shared=True),
-        *pair("ruff", "Head", (2.6, 12.8, -19), (4.1, 16.4, -15.4), CAT_FUR, shared=True),
-        *pair("ear", "Ear", (1.2, 18.6, -17.5), (3.5, 21.3, -16),
-              hell.surface(CAT_COAT, {"north": ("0110", "0440", "0330", "1221")})),
-        ("tail", "Tail", (-1, 13, 11.6), (1, 15, 22.3), CAT_FUR),
-        ("tail_tip", "TailTip", (-.85, 13.1, 21.6), (.85, 14.9, 30),
-         hell.surface(CAT_COAT, hell.sides(("221100221100", "332211332211", "110000110000")))),
-        *pair("foreleg", "Arm", (1.5, 4.6, -10.8), (4.5, 14, -7.4), rosettes),
-        *pair("hind_leg", "Leg", (1.5, 4.6, 7.1), (4.5, 14, 10.9), rosettes),
-        *pair("foreleg_lower", "ArmLower", (1.75, .7, -10.25), (4.25, 5.3, -7.75), CAT_FUR),
-        *pair("hind_leg_lower", "LegLower", (1.75, .7, 7.75), (4.25, 5.3, 10.25), CAT_FUR),
-        *pair("forepaw", "ArmLower", (1.35, 0, -11.9), (4.65, 1.9, -7.55), CAT_PAW),
-        *pair("hind_paw", "LegLower", (1.35, 0, 6.1), (4.65, 1.9, 10.45), CAT_PAW),
-    ],
 }
+
+
+def stalker(winter):
+    """A lean panther and a winter cat with a high collar, heavier paws and a brush tail."""
+    coat = hell.palette("293145 414960 53617b 64748e 798aa1 8e9eb2 a3b3c2 becdd6 d9e4e8" if winter else
+                        "101220 191b29 202537 293144 333e52 3e495c 4b596c 607185 8091a4")
+    iris = hell.palette("3886c3 75cbf5 c2f5ff" if winter else "c37524 ffb52a ffe564")
+    ink = dict(zip("abc", iris), g=(255, 255, 241), t=(215, 216, 202), s=(156, 161, 168))
+    marks = ((".111.", "11.02", "1..11", ".21.."), ("12.", "211"), (".11.", "12.1", ".11."))
+
+    def fur(tone=4, *, spots=False, bands=False, panels=None):
+        def paint(face, x, y, w, h, ax, ay):
+            if panels and face in panels:
+                tile = panels[face]
+                row = tile[y * len(tile) // h]
+                c = row[x * len(row) // w]
+                if c != ".":
+                    return coat[int(c)] if c.isdigit() else ink[c]
+
+            # Broad runs following the spine, with a soft break to the paler underside.
+            u = front_dist(face, x, y, w, h)
+            u, v = (x if u is None else u), (x if face in ("up", "down") else y)
+            patch = hash2((u + v // 2) // 4, v // 2, h) % 12
+            level = tone + (patch >= 10) - (patch < 3)
+            if face == "down":
+                level -= 1
+            elif face == "up":
+                level += 1
+            elif y >= h - 2:
+                level += 1 if spots and h >= 14 else -1
+            elif y < h // 4:
+                level -= 1
+
+            if bands and face not in ("north", "south"):
+                level -= 2 if (u + v // 4) % 9 < 4 else 0
+            if spots and face in ("east", "west", "up"):
+                # Offset broken rosettes. The winter coat carries more, in a darker slate.
+                row, dy = divmod(v, 6)
+                col, dx = divmod(u + 4 * row, 8)
+                seed = hash2(row, col, w)
+                mark = marks[seed % len(marks)]
+                dx -= seed % 3
+                dy -= seed % 2
+                if 0 <= dy < len(mark) and 0 <= dx < len(mark[dy]) and (winter or seed % 4):
+                    c = mark[dy][dx]
+                    if c != ".":
+                        level = tone - (3 if winter else 2) + int(c) + (face == "up")
+            return coat[max(0, min(level, len(coat) - 1))]
+        return paint
+
+    def mirrored(tile, tone=4, edge=None):
+        sides = {"east": edge, "west": edge} if edge else {}
+        return [fur(tone, panels={"north": rows, **sides}) for rows in (tile, [row[::-1] for row in tile])]
+
+    # Each paired panel runs from the bridge of the nose to the outside edge.
+    eyes = mirrored(("110000", "00aabb", "bg0bcb", "bc0cc2", "123211"), 1,
+                    ("00", "aa", "bc", "b1", "11"))
+    ears = mirrored(("111111", "125521", "136631", "256651", "245541", "334432"), 2,
+                    ("1111", "1221", "1552", "1442", "2222", "1221"))
+    pads = mirrored(("45665", "56776", "76467", "67665", "12212"), 6)
+    paws = fur(4, panels={"north": ("..5555..", "55655655", "56166165", "34144143")})
+    head = fur(panels={"north": (
+        "3222343223432223", "4332243223422334", "5453344334433545", "6655443443445566",
+        "3211254444521123", "1211124444211121", "2111234554321112", "3222234554322223",
+        "4565424554245654", "3145555665555413", "4312444554442134", "5542344554432455",
+        "4555555665555554", "3444455555544443")})
+    flank = fur(spots=True)
+    brush = fur(bands=True)
+    ruff = fur(5 if winter else 4, panels=hell.sides((
+        "333222233", "444332223", "665544333", "556666544", "345556655", "334445565", "223334455")))
+    radius = 1.85 if winter else 1.3
+    width = 5.25 if winter else 4.83
+    toe = 5.1 if winter else 4.85
+    shapes = {
+        "body": (.91, 1), "chest": (.82, 1), "neck": (1, .95, 0, -22.5),
+        "head": (.93, 1), "ear": (1, .77, -22.5, 0, 0), "ruff": (.72, 1, 0, -22.5, 1),
+        "bib": (.68, 1, 0, -22.5, 1), "tail_hook": (1, 1, 0, -22.5),
+        "foreleg": (.73, 1), "hind_leg": (.72, 1, 0, 22.5),
+        "shin": (.86, 1, 0, -22.5), "hind_leg_lower": (.84, 1, 0, 22.5),
+        "forepaw": (1, .9), "hind_paw": (1, .9), "fang": (.62, 1),
+    }
+    cubes = [
+        ("body", "Torso", (-3.85, 9, -9), (3.85, 16.2, 11.8), flank),
+        ("neck", "Neck", (-3.8, 10.2, -16.5), (3.8, 17.1, -8.9), fur()),
+        ("head", "Head", (-4, 12, -21.7), (4, 19, -14), head),
+        ("muzzle", "Head", (-2.35, 11.5, -23.25), (2.35, 13.2, -20.6),
+         fur(5, panels={"north": ("000000000", "111111111", "466676664", "455666554")})),
+        ("nose", "Head", (-1.2, 14.15, -24.05), (1.2, 15.2, -23.15),
+         fur(1, panels={"north": ("23332", "10101", "00000")})),
+        *pair("eye", "Head", (.96, 14.95, -21.92), (3.98, 17.45, -20.88), *eyes, shared=True),
+        *pair("ruff", "Head", (2.8, 11.2 if winter else 11.9, -20.6), (width, 15.4, -16.15), ruff, shared=True),
+        *pair("ear", "Ear", (1.55, 18.4, -18.8), (4.5, 21.35 if winter else 21.65, -16.8), *ears),
+        ("tail", "Tail", (-radius, 14-radius, 10.8), (radius, 14+radius, 22.4), brush),
+        ("tail_tip", "TailTip", (-radius+.12, 14.12-radius, 21.45), (radius-.12, 13.88+radius, 27.75), brush),
+        *pair("foreleg", "Arm", (1.45, 4.55, -11.1), (5.15, 14.6, -6.1), flank),
+        *pair("hind_leg", "Leg", (1.1, 6.2, 5.7), (5.25, 15.05, 12.25), flank),
+        *pair("foreleg_lower", "ArmLower", (1.6, 1.05, -10.55), (4.4, 5.7, -7.65), fur(3)),
+        *pair("hind_leg_lower", "LegLower", (1.58, .85, 8.15), (4.42, 5.75, 10.95), fur(3)),
+        *pair("forepaw", "ArmLower", (6-toe, 0, -12.65), (toe, 2.15, -7.9), paws),
+        *pair("hind_paw", "LegLower", (6-toe, 0, 5.65), (toe, 2.15, 10.4), paws),
+        ("chest", "Torso", (-4.6, 7.25, -12.7), (4.6, 16.95, -2.1), flank),
+        ("rump", "Torso", (-4.2, 8.3, 5.2), (4.2, 16.55, 12.4), flank),
+        ("bib", "Neck", (-3, 7.6, -14.1), (3, 13.7, -10.4), fur(6 if winter else 5)),
+        *pair("shin", "Leg", (1.45, 4.35, 7.2), (4.55, 8.55, 10.5), fur()),
+        *pair("whisker_pad", "Head", (.01, 12.9, -23.64), (2.55, 14.86, -21.3), *pads, shared=True),
+        *pair("fang", "Head", (1.42, 11.2 if winter else 11.65, -23.48), (2.17, 13.1, -22.65),
+              hell.surface([ink["s"]] + [ink["t"]] * 4), shared=True),
+        ("bridge", "Head", (-1.06, 14.8, -23.46), (1.06, 15.85, -21.25), fur()),
+        ("tail_hook", "TailTip", (-radius+.16, 14.72-radius, 26.98), (radius-.16, 14.4+radius, 30.65), fur(2)),
+    ]
+    if winter:
+        shapes["collar"] = (.78, 1, 0, -22.5, 1)
+        cubes.extend(pair("collar", "Neck", (2.6, 9.2, -15.7), (5.04, 16.55, -10.2), ruff, shared=True))
+    return dict(STALKER, name="frost_stalker" if winter else "jungle_stalker", shapes=shapes, cubes=cubes)
 
 
 def stalker_clips():
@@ -277,10 +345,14 @@ def spitter_clips():
 
 def outputs():
     files = []
-    for rig, clips in ((STALKER, stalker_clips()), (SPITTER, spitter_clips())):
+    for rig, clips in ((stalker(False), stalker_clips()), (stalker(True), stalker_clips()),
+                       (SPITTER, spitter_clips())):
         files.append((os.path.join(hell.ENTITY_DIR, rig["name"] + ".bbmodel"),
                       critters.project_text(rig, clips).encode("utf-8"), True))
-        files.append((os.path.join(hell.ENTITY_DIR, rig["name"] + ".png"), hell.skin(rig), False))
+        # Only supply a base coat for the toad if its hand-painted skin is missing.
+        skin = os.path.join(hell.ENTITY_DIR, rig["name"] + ".png")
+        if rig is not SPITTER or not os.path.exists(skin):
+            files.append((skin, hell.skin(rig), False))
     return files
 
 

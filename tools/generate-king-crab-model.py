@@ -22,9 +22,9 @@ ramp, hash2, wave = kit.ramp, kit.hash2, kit.wave
 TARGET = HERE.parent / "OpenGLTest" / "assets" / "models" / "entity" / "king_crab.bbmodel"
 DENSITY = 2  # the small crab's: two texels to a model unit, 32 to a block
 
-SHELL = ramp("2b1322 521829 7e2127 a62f25 cb4e27 ea8640")
-SPINE = ramp("7e2127 b45f36 d9a463 efd59a")
-UNDER = ramp("6a4146 a4735c d3a779 f0d5a3")
+SHELL = ramp("4e1c28 67232a 8a2d2b ac3e2b cb542e e47941")
+SPINE = ramp("953b2e b6663c d49556 e9bd7c")
+UNDER = ramp("815049 a87154 c99468 e5bd8b")
 CHITIN = ramp("1c1522 3b2733 63434a")
 SHELLFISH = ramp("4d4c5c 858690 bcbba9 e8e2c8")
 EYES = ramp("14111c a3461c f6b52f fff2ae")
@@ -92,7 +92,7 @@ def carapace(t):
     bump = knob(u, v if t.ny > 0.3 else t.y, 4, 70, 3)
     tone = 4 if t.ny > 0.9 else 3 if t.py > 13 else 2
     if bump == "lit":
-        return SHELL[5]
+        return SHELL[min(tone + 1, 5)]
     if bump == "shade":
         return SHELL[tone - 1]
     patch = hash2((t.x + t.y // 3 * 2) // 5, t.y // 3, 19) % 6

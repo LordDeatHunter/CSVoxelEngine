@@ -219,8 +219,8 @@ tools/                                # asset generators: models, animation clip
   generate-critter-models.py          # deterministic dragonfly, crow and deer .bbmodels (their own bone sets around the
                                       #   humanoid six, clips) and skins with cutout texels, on the hell script's machinery;
                                       #   models only, no mob class yet; --check
-  generate-jungle-mob-models.py       # deterministic jungle stalker and venom spitter .bbmodels, clips and skins, on the
-                                      #   critter script's machinery; USER_TODO.md; --check
+  generate-jungle-mob-models.py       # both stalker models, clips and coats, plus the venom spitter rig and clips
+                                      #   (keeps the painted toad skin). Supports --check
   generate-garden-figure-model.py     # placeholder block models and tile of the statue a player places; USER_TODO.md; --check, --boxes prints its hitboxes
   garden_greens.py                    # the bush's ramp and the bush, sunflower and buttercup leaves every plant generator draws with (a library)
   garden_icon_art.py                  # shared relief artwork for open blossoms and puzzle icons
@@ -287,7 +287,7 @@ tools/                                # asset generators: models, animation clip
                                       #   (ui/icons/); USER_TODO.md; --check
   generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
                                       #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots
-  generate-frost-lands-art.py         # the frost lands' placeholder art: the fur pelt tile, the hearth stone and frost bolt sprites
+  generate-frost-lands-art.py         # the frost wisp skin and glow mask, fur pelt tile, hearth stone and frost bolt sprites
   generate-fur-gear-art.py            # the yeti fur hood, cloak and snow boots: their worn models under models/armor (leather
                                       #   under rows of fur locks) and their icons; USER_TODO.md; --check
   generate-emissive-masks.py          # the placeholder emissive masks (blocks_emissive/, items_emissive/), each picked from
