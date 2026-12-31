@@ -48,6 +48,9 @@ internal static class CliffStrata
     private static readonly ushort[] CraggyCold =
         [Stone, Stone, FrostStone, Stone, Stone, Stone, Stone, Permafrost, Stone, Stone, Stone, Stone];
 
+    /// <summary>The alpine land's faces (<c>WorldGen/Alps</c>): gray stone with beds of pale limestone, no earth bands.</summary>
+    private static readonly ushort[] Alpine = [Stone, Stone, Limestone, Stone, Stone, Stone, Limestone, Limestone, Stone];
+
     private static readonly ushort[] Karst = [Limestone, Limestone, Overgrown, Limestone, Limestone, Stone, Limestone];
 
     /// <summary>Whether the biome's exposed rock wears these bands (the arid ones have their own, the sea floor
@@ -139,7 +142,7 @@ internal static class CliffStrata
             {
                 RockTowerKind.Dolomite => Dolomite,
                 RockTowerKind.Karst => Karst,
-                _ => craggy ? CraggyPaletteOf(biome) : PaletteOf(biome),
+                _ => column.Alpine?[columnIndex] is > CraggySurface.Land ? Alpine : craggy ? CraggyPaletteOf(biome) : PaletteOf(biome),
             };
             for (var y = firstY; y <= lastY; y++)
             {

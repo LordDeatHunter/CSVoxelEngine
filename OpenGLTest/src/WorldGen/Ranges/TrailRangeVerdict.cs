@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.WorldGen.Alps;
 using VoxelEngine.WorldGen.Water;
 
 namespace VoxelEngine.WorldGen.Ranges;
@@ -128,13 +129,35 @@ internal static class TrailRangeVerdict
             highest = body.Crest[k];
             tops = body.Base[k];
         }
-        var trails = new List<RangeTrail>(2);
-        for (var t = 0; t < TrailRangeConfig.TrailTries && trails.Count == 0; t++)
-            if (TrailTracer.Trace(body, SplitMix64.Mix(body.Hash + 1000 + (ulong)t), tops + TrailRangeConfig.GoalShare * highest) is { } trail
-                && trail.Nodes[^1].Y - trail.Nodes[0].Y >= TrailRangeConfig.LeastClimbShare * highest)
-                trails.Add(trail);
-        return trails.Count == 0 ? null
-            : new TrailRangeSite(lattice.Tier, body, 700f + 90f * SplitMix64.Unit(body.Hash, 42), trails.ToArray());
+        // A range stands by the trail up its own body, so a meadow, which reshapes one side, never adds or drops a range
+        if (Trail(body, tops, highest) is not { } trail) return null;
+        if (lattice.Tier.Great && MeadowSide(body) is var side and not 0)
+        {
+            var green = body.WithMeadow(side);
+            if (Trail(green, tops, highest) is { } climb) (body, trail) = (green, climb);
+        }
+        return new TrailRangeSite(lattice.Tier, body, 700f + 90f * SplitMix64.Unit(body.Hash, 42), [trail]);
+    }
+
+    private static RangeTrail? Trail(CraggyRangeSite body, float tops, float highest)
+    {
+        var face = new CraggyTrailFace(body);
+        for (var t = 0; t < TrailRangeConfig.TrailTries; t++)
+            if (TrailTracer.Trace(face, SplitMix64.Mix(body.Hash + 1000 + (ulong)t), tops + TrailRangeConfig.GoalShare * highest) is { } trail
+                && trail.Nodes[^1].Y - trail.Nodes[0].Y >= TrailRangeConfig.LeastClimbShare * highest) return trail;
+        return null;
+    }
+
+    // The side of a great range that carries a high meadow, or 0: some of them, and only where grass grows all along it
+    private static int MeadowSide(CraggyRangeSite body)
+    {
+        if (AlpineConfig.MeadowsEnabled <= 0f || SplitMix64.Unit(body.Hash, 50) >= AlpineConfig.MeadowChance) return 0;
+        for (var k = 0; k < CraggyRangeSite.Knots; k++)
+        {
+            var (x, z) = body.CrestPoint(body.KnotAlong(k));
+            if (!AlpineRegions.GrowsMeadows(TerrainGenerator.BiomeAt(x, z)) || BiomeClassifier.ColdWeight(x, z) >= 0.2f) return 0;
+        }
+        return SplitMix64.Unit(body.Hash, 51) < 0.5f ? -1 : 1;
     }
 
     // Whether two bodies of a class would run into each other

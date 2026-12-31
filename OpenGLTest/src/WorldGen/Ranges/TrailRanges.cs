@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.Alps;
 
 namespace VoxelEngine.WorldGen.Ranges;
 
@@ -80,9 +81,25 @@ internal static class TrailRanges
         if (surface == CraggySurface.Green
             && baseHeight + rise >= MathF.Max(CraggyRangeConfig.GreenTopHeight, baseHeight + TrailRangeConfig.GreenRise))
             surface = CraggySurface.Bare;
+        // The high meadow: a whole ramp of turf on one side, the shoulders and ledges on the other
+        if (body.MeadowSide != 0 && fade >= 1f && !hollow)
+            surface = Meadow(body, spot, flank, surface, flat, tier.Ceiling - baseHeight, ref rise);
         var column = new CraggyColumn(baseHeight + rise, fade, surface, flat >= 1f,
-            hollow, gate) { OwnCeiling = tier.Ceiling };
+            hollow, gate) { OwnCeiling = tier.Ceiling, Alpine = body.MeadowSide != 0 && fade >= 1f };
         return trailed && trail.Distance < TrailRangeConfig.ShapeReach ? TrailShape.Cut(column, trail, x, z) : column;
+    }
+
+    private static CraggySurface Meadow(CraggyRangeSite body, in CraggySpot spot, in CraggyRanges.Flank flank,
+        CraggySurface surface, float flat, float room, ref float rise)
+    {
+        var salt = (int)(body.Hash & 1023) + spot.Side;
+        var turf = AlpineTurf.At(spot.Contour, (1f - spot.Climb) * spot.Width, spot.Climb, salt);
+        if (spot.Side != body.MeadowSide)
+            return surface != CraggySurface.Bare || flat >= 1f || flank.Slope < CraggyRangeConfig.BareSlope ? turf.Surface : surface;
+        if (flank.Slope > AlpineConfig.MeadowMaxSlope) return CraggySurface.Bare;
+        // The fins and ribs stand off the paths and grow in from the foot
+        rise = MathF.Min(rise + turf.Lift * (1f - flat) * MathUtils.SmoothStep(14f, 40f, flank.Rise) * spot.Facing, room);
+        return turf.Surface;
     }
 
     /// <summary>The cells the hollows take out of a trailed range's column (<see cref="CraggyRanges.HollowCells"/>).</summary>
@@ -99,24 +116,13 @@ internal static class TrailRanges
     internal static bool IsNear(float x, float z, float distance) =>
         Active && (Great.IsNear(x, z, distance) || Mid.IsNear(x, z, distance));
 
-    /// <summary>Whether a trail runs through or right beside the box: nothing that stands on the ground may block one.</summary>
-    internal static bool HasTrailIn(int minX, int minZ, int maxX, int maxZ)
-    {
-        if (!Active) return false;
-        // A box wider than the lookup reaches is walked in tiles
-        const int tile = 16;
-        const float around = 0.71f * tile + 1f;
-        for (var x = minX; x <= maxX; x += tile)
-        for (var z = minZ; z <= maxZ; z += tile)
-        {
-            var toX = Math.Min(x + tile - 1, maxX);
-            var toZ = Math.Min(z + tile - 1, maxZ);
-            var (midX, midZ) = (0.5f * (x + toX), 0.5f * (z + toZ));
-            var distance = MathF.Min(around, 0.5f * MathF.Sqrt((toX - x) * (toX - x) + (toZ - z) * (toZ - z)) + 1f);
-            if (Great.HasTrailNear(midX, midZ, distance) || Mid.HasTrailNear(midX, midZ, distance)) return true;
-        }
-        return false;
-    }
+    /// <summary>Whether a trail runs within <paramref name="distance"/> of (x, z).</summary>
+    internal static bool HasTrailNear(float x, float z, float distance) =>
+        Active && (Great.HasTrailNear(x, z, distance) || Mid.HasTrailNear(x, z, distance));
+
+    /// <summary>0..1 how far the meadow tint covers the grass at (x, z): nothing off the great ranges that carry one.</summary>
+    internal static float MeadowTint(float x, float z) =>
+        Active && Great.At(x, z, out var spot) is { Body.MeadowSide: not 0 } ? MathUtils.SmoothStep(0.05f, 0.3f, spot.Climb) : 0f;
 
     /// <summary>Whether a great range takes the place of a craggy one: their bodies would run into each other.</summary>
     internal static bool TakesPlaceOf(CraggyRangeSite craggy) => Active && Great.Crowds(craggy);
@@ -125,9 +131,11 @@ internal static class TrailRanges
     /// ranges, more over a warm or a dry climate.</summary>
     internal static float SnowLift(float x, float z)
     {
-        if (!Active || Great.At(x, z, out var spot) is null) return 0f;
+        if (!Active || Great.At(x, z, out var spot) is not { } site) return 0f;
         var warm = TerrainStrata.IsArid(TerrainGenerator.BiomeAt(x, z));
-        return (warm ? TrailRangeConfig.WarmSnowLift : TrailRangeConfig.SnowLift) * MathUtils.SmoothStep(0f, 0.15f, spot.Climb);
+        var lift = warm ? TrailRangeConfig.WarmSnowLift : TrailRangeConfig.SnowLift;
+        if (site.Body.MeadowSide == spot.Side) lift = MathF.Max(lift, AlpineConfig.MeadowSnowLift);
+        return lift * MathUtils.SmoothStep(0f, 0.15f, spot.Climb);
     }
 
     /// <summary>Whether a trailed range's steep face at (x, z) sheds its snow, in patches, so rock shows through the white.</summary>

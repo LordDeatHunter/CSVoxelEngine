@@ -8,7 +8,7 @@ namespace VoxelEngine.WorldGen.Sky;
 /// The solid cloud patches (<c>L-11</c>): patchy slabs of the translucent, soft
 /// <c>cloud_block</c> in the sky band <see cref="WorldGenerationConfig.CloudSlabBottomY"/>..
 /// <see cref="WorldGenerationConfig.CloudSlabTopY"/>, above every ordinary peak and the drawn cloud layer; a great range
-/// (<see cref="TrailRanges"/>) stands through them, and they part round it (<see cref="TrailRanges.CloudGap"/>). A
+/// (<see cref="TrailRanges"/>) or an alpine horn stands through them, and they part round it (<see cref="RangeSites.CloudGap"/>). A
 /// <see cref="CloudLayer"/> over a coherent 2D noise above <see cref="WorldGenerationConfig.CloudPatchThreshold"/>:
 /// one cell at a patch's edge up to the whole band in its core. A pure function of (x, z) and the seed:
 /// <see cref="TryGetColumn"/> is the one rule the stamp and the point query share, so
@@ -33,7 +33,7 @@ public static class CloudPatchGenerator
         _layer = new CloudLayer(WorldGenerationConfig.CloudSlabBottomY, WorldGenerationConfig.CloudSlabTopY,
             TerrainGenerator.MakeNoise(166, WorldGenerationConfig.CloudPatchFrequency, octaves: 2),
             TerrainGenerator.MakeNoise(167, WorldGenerationConfig.CloudPatchDetailFrequency),
-            WorldGenerationConfig.CloudPatchThreshold, WorldGenerationConfig.CloudPatchCoreValue, TrailRanges.CloudGap);
+            WorldGenerationConfig.CloudPatchThreshold, WorldGenerationConfig.CloudPatchCoreValue, RangeSites.CloudGap);
 
     /// <summary>How many cells the band spans.</summary>
     public static int SlabHeight => _layer.Height;

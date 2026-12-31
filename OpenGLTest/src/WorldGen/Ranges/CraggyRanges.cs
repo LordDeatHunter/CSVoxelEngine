@@ -190,6 +190,13 @@ internal static class CraggyRanges
     /// wetland, the Charred province, the jungle's river country and a river's channel, so each keeps its own land.</summary>
     internal static float Gate(float x, float z, in CraggyClimate climate)
     {
+        var gate = ClimateGate(x, z, climate);
+        return gate <= 0f ? 0f : gate * WaterBodies.RiverClearance(x, z);
+    }
+
+    /// <summary><see cref="Gate"/> but for the rivers.</summary>
+    internal static float ClimateGate(float x, float z, in CraggyClimate climate)
+    {
         if (climate.Biome is Biome.Charred or Biome.Ocean) return 0f;
         var gate = (1f - MathUtils.SmoothStep(0f, 0.2f, climate.Ocean))
                    * (1f - MathUtils.SmoothStep(0f, 0.35f, climate.Desert))
@@ -197,8 +204,7 @@ internal static class CraggyRanges
         if (gate <= 0f) return 0f;
         gate *= 1f - MathUtils.SmoothStep(0f, WorldGenerationConfig.VolcanicClassifyThreshold * 0.8f,
             BiomeClassifier.VolcanicProvince(x, z, climate.Ocean));
-        gate *= TerrainRelief.DynamicSpawnClear(x, z) * JungleRivers.ReliefKept(x, z);
-        return gate <= 0f ? 0f : gate * WaterBodies.RiverClearance(x, z);
+        return gate * TerrainRelief.DynamicSpawnClear(x, z) * JungleRivers.ReliefKept(x, z);
     }
 
     /// <summary>The smooth flank at a column: its rise over the base, its slope (blocks per block), the form noise that
@@ -208,7 +214,7 @@ internal static class CraggyRanges
     internal static Flank FlankOf(CraggyRangeSite site, in CraggySpot spot, float x, float z, float gate)
     {
         var form = _formNoise.GetNoise(x, z);
-        var even = EvenAt(x, z);
+        var even = EvenAt(site, spot, x, z);
         var climb = MathF.Min(spot.Climb, 1f) * gate;
         var crest = site.CrestAt(spot.Along);
         var step = 2f / spot.Width;
@@ -225,12 +231,16 @@ internal static class CraggyRanges
     {
         spot = Locate(site, x, z);
         if (spot.Climb <= 0f) return 0f;
-        return site.CrestAt(spot.Along) * Section(MathF.Min(spot.Climb, 1f), _formNoise.GetNoise(x, z), EvenAt(x, z));
+        return site.CrestAt(spot.Along) * Section(MathF.Min(spot.Climb, 1f), _formNoise.GetNoise(x, z), EvenAt(site, spot, x, z));
     }
 
     // How far the flank's walls melt into an even slope at (x, z)
-    private static float EvenAt(float x, float z) =>
-        CraggyRangeConfig.MaxEvenShare * MathUtils.SmoothStep(0.05f, 0.5f, _formNoise.GetNoise(x - 9001f, z + 9001f));
+    private static float EvenAt(CraggyRangeSite site, in CraggySpot spot, float x, float z)
+    {
+        var even = CraggyRangeConfig.MaxEvenShare * MathUtils.SmoothStep(0.05f, 0.5f, _formNoise.GetNoise(x - 9001f, z + 9001f));
+        // A meadow's ramp is even all over, and runs out round the range's ends
+        return site.MeadowSide == spot.Side ? MathUtils.Lerp(even, MathF.Max(even, AlpineConfig.MeadowEven), spot.Facing) : even;
+    }
 
     /// <summary>
     /// The share of the crest's rise at <paramref name="climb"/> (0 foot, 1 crest line): a gentle apron, a wall, a

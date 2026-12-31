@@ -6,21 +6,21 @@ namespace VoxelEngine.WorldGen.Ranges;
 /// <summary>
 /// Lays one trail up a trailed range's flank along a <see cref="TrailWalk"/>: moved into the face where the trail is to be
 /// carved and out of it where it is to extrude, its switchbacks rounded, its height held to a grade that never climbs a block
-/// in a block, and refused when it kinks or two of its legs come too close. A pure function of the body and the hash.
+/// in a block, and refused when it kinks or two of its legs come too close. A pure function of the face and the hash.
 /// </summary>
 internal static class TrailTracer
 {
     private const float Step = TrailWalk.Step;
 
-    /// <summary>A trail up <paramref name="body"/> reaching height <paramref name="goal"/>, or null when this hash's walk
-    /// does not get there.</summary>
-    internal static RangeTrail? Trace(CraggyRangeSite body, ulong hash, float goal)
+    /// <summary>A trail up <paramref name="face"/> reaching height <paramref name="goal"/>, or null when this hash's walk
+    /// does not get there. An <paramref name="open"/> one is never carved under rock nor built out of the slope.</summary>
+    internal static RangeTrail? Trace(ITrailFace face, ulong hash, float goal, bool open = false)
     {
-        var walk = new TrailWalk(body, hash, goal);
-        return walk.Run() ? Lay(hash, walk.Strides, walk.Turns) : null;
+        var walk = new TrailWalk(face, hash, goal);
+        return walk.Run() ? Lay(hash, walk.Strides, walk.Turns, open) : null;
     }
 
-    private static RangeTrail? Lay(ulong hash, List<TrailStride> walk, List<int> turns)
+    private static RangeTrail? Lay(ulong hash, List<TrailStride> walk, List<int> turns, bool open)
     {
         var points = new List<TrailNode>(walk.Count + 8 * turns.Count);
         var nextTurn = 0;
@@ -32,7 +32,7 @@ internal static class TrailTracer
             var (inset, free) = (0f, 1f);
             if (nextTurn > 0) Hold(walk, turns[nextTurn - 1], i - turns[nextTurn - 1] - 1, 1f, ref inset, ref free);
             if (nextTurn < turns.Count) Hold(walk, turns[nextTurn], turns[nextTurn] - i, -1f, ref inset, ref free);
-            free *= MathUtils.SmoothStep(8f, 24f, MathF.Min(i, walk.Count - 1 - i) * Step);
+            free *= open ? 0f : MathUtils.SmoothStep(8f, 24f, MathF.Min(i, walk.Count - 1 - i) * Step);
             var (carve, extrude) = kinds.At(i * Step);
             carve *= free;
             extrude *= free;

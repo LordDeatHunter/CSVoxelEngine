@@ -44,6 +44,17 @@ internal sealed class CraggyRangeSite(float x, float z, float headingX, float he
 
     internal CraggyLedge[] Ledges { get; init; } = [];
 
+    /// <summary>The side of the crest, -1 or 1, that is one even ramp under a high meadow (<see cref="Alps.AlpineTurf"/>),
+    /// or 0 on a range without one.</summary>
+    internal int MeadowSide { get; private init; }
+
+    /// <summary>The same range with a meadow ramp on one side.</summary>
+    internal CraggyRangeSite WithMeadow(int side) =>
+        new(X, Z, headingX, headingZ, HalfLength, Width, bend, bendPhase, widthPhase, Hash)
+        {
+            Crest = Crest, Base = Base, Ledges = Ledges, ExtraReach = ExtraReach, MeadowSide = side,
+        };
+
     /// <summary>The farthest a column of the range can lie from its middle, the outline's warp included.</summary>
     internal float Reach => ReachOf(HalfLength, Width) + ExtraReach;
 

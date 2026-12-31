@@ -1,5 +1,5 @@
 {
   // The soil a sapling that needs soil roots in (TreeGrowthWriter, a species with worldgen minSoil): the grass and
   // dirt of the ground and the sky grass and skysoil of the islands.
-  "items": ["block/grass", "block/dirt", "block/sky_grass", "block/skysoil"]
+  "items": ["block/grass", "block/alpine_turf", "block/dirt", "block/sky_grass", "block/skysoil"]
 }

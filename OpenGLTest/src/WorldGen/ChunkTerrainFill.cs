@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.WorldGen.Alps;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Caves;
@@ -711,6 +712,9 @@ internal static class ChunkTerrainFill
 
         if (WorldFeatureConfig.FoliageEnabled && Admits(stampGates, FoliageGenerator.WriteBand(column), lowerBoundY))
             FoliageGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
+        // The high turf's own tufts and flowers
+        if (column.Alpine is not null && Admits(stampGates, AlpineFlora.WriteBand(column), lowerBoundY))
+            AlpineFlora.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.Foliage);
 
         // The oasis's own undergrowth, flowers and bank rocks, after the plain cover so it clears the desert scrub
