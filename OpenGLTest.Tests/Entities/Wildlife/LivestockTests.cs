@@ -70,6 +70,7 @@ public sealed class LivestockTests
     [InlineData(Boar.BuffaloName)]
     [InlineData("mouse")]
     [InlineData(Deer.OstrichName)]
+    [InlineData(Boar.MooseName)]
     public void AWildOneComesForItsFoodAndStopsShortOfWhoeverHoldsIt(string name)
     {
         var (manager, animal) = Wild(name);
@@ -244,17 +245,39 @@ public sealed class LivestockTests
         Assert.True(player.DamageTaken > 0, "it let off somebody who hurt it");
     }
 
-    [Fact]
-    public void ATamedOneTakesAWrongWithoutAGrudge()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FoodHeldOutCallsOffACrowdedOnesAngerButNotAHurtOnes(bool hurt)
     {
-        var (manager, buffalo) = Wild(Boar.BuffaloName);
-        buffalo.Tame("");
+        var (manager, moose) = Wild(Boar.MooseName);
+        var chunks = Ground();
+        var player = PlayerAt(8f + WildlifeConfig.MooseCrowdRangeBlocks - 0.5f, 8f);
+        Run(manager, chunks, [player], 0.3f);
+        Assert.True(Assert.IsType<Boar>(moose).IsProvoked);
+
+        if (hurt) moose.Resent(player.Eye);
+        player.HeldItem = FoodOf(moose);
+        Run(manager, chunks, [player], 6f);
+
+        Assert.Equal(hurt, player.DamageTaken > 0);
+    }
+
+    [Theory]
+    [InlineData(Boar.BuffaloName)]
+    [InlineData(Boar.MooseName)]
+    public void ATamedOneNeverTurnsOnAnybodyCloseOrWrongingIt(string name)
+    {
+        var (manager, animal) = Wild(name);
+        animal.Tame("");
         var owner = PlayerAt(11f, 8f);
 
-        buffalo.Resent(owner.Eye);
+        Run(manager, Ground(), [owner], 3f);
+        animal.Resent(owner.Eye);
         Run(manager, Ground(), [owner], 5f);
 
-        Assert.Null(buffalo.Quarry);
+        Assert.False(Assert.IsType<Boar>(animal).IsProvoked);
+        Assert.Null(animal.Quarry);
         Assert.Equal(0, owner.DamageTaken);
     }
 }
