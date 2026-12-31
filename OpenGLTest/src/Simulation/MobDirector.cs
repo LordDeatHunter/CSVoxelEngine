@@ -84,6 +84,10 @@ internal sealed class MobDirector
     private readonly CampfireManager _campfires;
     private readonly MobCaps _caps;
 
+    /// <summary>Whether the dungeon, garden and ent sites around <paramref name="eye"/> are known; if not, they are asked for
+    /// in the background (<see cref="SiteWarmup"/>).</summary>
+    internal bool KnowsSitesAt(Vector3 eye) => _sites.Ready(eye);
+
     private Camera Camera => _world.Camera;
     private IReadOnlyList<ServerPlayer> ServerPlayers => _world.ServerPlayers;
     private double LightingTime => _world.LightingTime;

@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.Player;
 using VoxelEngine.WorldGen.Structures.Dungeons;
@@ -8,8 +10,9 @@ namespace VoxelEngine.Simulation.Dungeons.Readouts;
 
 /// <summary>A buried room-set dungeon (<c>data/dungeons</c>) on the strip, for every kind with a <c>banner</c>: the floor,
 /// counted from the top as a body comes down, its sleepers or egg sacs and its chests. Its shaft or tunnel is still
-/// outside.</summary>
-internal sealed class RoomDungeonReader(DungeonCells cells) : IDungeonReader
+/// outside. <paramref name="sitesKnown"/> is whether the dungeons around an eye have been judged yet
+/// (<see cref="SiteWarmup"/>).</summary>
+internal sealed class RoomDungeonReader(DungeonCells cells, Func<Vector3, bool> sitesKnown) : IDungeonReader
 {
     // Sites whose contents are remembered before the memo starts over
     private const int MemoCapacity = 64;
@@ -26,6 +29,8 @@ internal sealed class RoomDungeonReader(DungeonCells cells) : IDungeonReader
 
     public DungeonReadout? Read(Vector3 eye, DungeonReadout? last)
     {
+        // Judging a cold site here would hold the game up for as long as a second: the strip stays as it is until then
+        if (!sitesKnown(eye)) return IsRoomDungeon(last?.Theme) ? last : null;
         var (x, y, z) = (eye - new Vector3(0f, Camera.EyeHeight, 0f)).BlockCell();
         foreach (var site in DungeonPlacement.SitesNear(x, z, 0))
         {
@@ -37,6 +42,13 @@ internal sealed class RoomDungeonReader(DungeonCells cells) : IDungeonReader
                 main, chests);
         }
         return null;
+    }
+
+    private static bool IsRoomDungeon(string? theme)
+    {
+        foreach (var spec in DungeonRegistry.All)
+            if (spec.Name == theme) return true;
+        return false;
     }
 
     /// <summary>The layout floor (0 the lowest) whose room holds feet in a cell, or null outside every room.</summary>
