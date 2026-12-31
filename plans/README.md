@@ -11,7 +11,7 @@ The one guide for every file in this folder. Agents: the `plan-docs` skill
 | [PERF.md](PERF.md) | Frame time, worldgen, meshing and streaming performance, with baselines |
 | [BIOMEGEN.md](BIOMEGEN.md) | Biome, climate and terrain-shape generation: handoff map and remaining work |
 | [CLEANUP.md](CLEANUP.md) | The code cleanup campaign the `cleanup-campaign` workflow runs |
-| [MAGIC.md](MAGIC.md) | The magic system (Arc A): mana, staffs, the station-built spell builder |
+| [MAGIC.md](MAGIC.md) | The magic system (Arc A): what is left after the spell circles, staffs and orbs |
 | [SANDWORM.md](SANDWORM.md) | The summoned desert sandworm boss: shipped, with the balance and polish follow-ups |
 | [WAYSTONES.md](WAYSTONES.md) | Natural waystones next to ruins, teleported between for mana: shipped, the decisions and future ideas |
 | [TREES.md](TREES.md) | Residue of the tree rework |

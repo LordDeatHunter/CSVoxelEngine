@@ -13,7 +13,7 @@ wooden gears, cast bronze gears, the steel saw blade), the powered quern, the lo
 the recipe picker and the all-woodworking sawmill, item ports on every station, molten metal down fluid pipes, the
 windmill, the ore washer, machine structures with the stamp mill, the trip hammer, the assembler and the boiler-fed
 steam engine. What is left is the residue that batch knowingly skipped and the machines parked while it was chosen.
-Last updated 2026-12-23.
+Last updated 2026-12-31.
 
 ## In progress
 
@@ -23,20 +23,17 @@ Nothing.
 
 ### Residue of the first batch
 
-- [ ] **`MA-1` Machine models and animation.** P2, L. Every machine, the gearbox, the windmill, the boiler and the steam
-  engine are placeholder boxes (`USER_TODO.md`), and nothing moves but what the power pass spins whole: no stamps
-  rising, no trip hammer lifting, no washer churning, no steam. Pairs with `V-13`. The windmill's icon draws its whole
-  sail span past the slot.
-- [ ] **`MA-2` Film the unfilmed.** P3, S. The ore washer and the trip hammer have no scenario.
+- [ ] **`MA-1` Machine steam and icon.** P3, S. The boiler and the steam engine puff no steam. Pairs with `V-13`. The
+  windmill's icon draws its whole sail span past the slot.
 - [ ] **`MA-3` Boiler semantics.** P3, M. The boiler is a kiln flagged `boiler`, so it also takes a crucible and melts;
   it has no steam or pressure quantity (lit and watered is all), and its water is never used up.
 - [ ] **`MA-4` Stamp mill depth.** P3, S. It works the quern's recipes at a unit a second; the planned extra byproduct
-  (gravel, a second crushed unit) is not there, and its output leaves only through the anchor cell's sides.
+  (gravel, a second crushed unit) is not there.
 - [ ] **`MA-5` Washer trace as a chance.** P3, S. Every wash gives one trace's flecks; the recipe schema has no chance
   field for a rarer trace. Iron is not washed.
 - [ ] **`MA-6` Pipes and the hand-collected results.** P3, S. A work station's finished result that waits for the hand
-  item its recipe names cannot leave by pipe, and the trip hammer needs a recipe picked by hand unless the stack offers
-  one; a crucible kiln has no drain, so only the smeltery pours down a pipe.
+  item its recipe names cannot leave by pipe, and the trip hammer needs a recipe picked by hand the first time unless the stack
+  offers only one (after that it repeats the last); a crucible kiln has no drain, so only the smeltery pours down a pipe.
 - [ ] **`MA-7` Assembler feed.** P3, S. It crafts only out of the chests on its pulling sides (pipes feed those chests),
   needs a picked recipe (auto does nothing) and ignores items with their own wear, but for the tool a recipe wears.
 - [ ] **`MA-8` Loopback coverage.** P3, S. The molten pour, the windmill, the washer, the stamp mill, the trip hammer and

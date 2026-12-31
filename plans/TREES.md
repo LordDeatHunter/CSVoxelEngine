@@ -6,7 +6,7 @@
 
 The nine-phase tree rework is finished and its design lives in `docs/agents/trees.md` (`### Trees`, the tree
 species schema); the history is in `git log` on `tree-rework`. Only the residue below is left, and
-`TODO.md` mirrors it. Last updated 2026-12-21.
+`TODO.md` mirrors it. Last updated 2026-12-31.
 
 ## In progress
 
@@ -48,5 +48,4 @@ own, already under the density, so its scan costs a few thousand hashes per baob
 - Duplicate batch builds (two threads on the same cell) are gone since PERF G17 (2026-12-04): the chunk and LOD
   workers share a miss (`SharedCacheBuilds`), and the console's `shared` token counts the batch misses served by a
   peer's build. The miss path of the main thread, which never joins, is unchanged.
-- Every tree is grown twice on the near side (solo as a neighbor obstacle, again in its batch);
-  the far rings grow nothing, which more than pays for it.
+- Every tree is grown twice on the near side (solo as a neighbor obstacle, again in its batch).

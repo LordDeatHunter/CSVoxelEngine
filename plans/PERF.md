@@ -16,7 +16,7 @@ desktop: landed, ruled out with numbers, or left below because they need another
 
 ## In progress
 
-Nothing. (C1, the column fill use-gating, landed as PR #8; its numbers are under Reference, "Landed results".)
+Nothing.
 
 ## Open
 
@@ -36,19 +36,12 @@ So the GPU is what is left, and most of it is `worldPass` (1.1 ms), then `shadow
 
 #### GPU
 
-- [ ] **`F24` The generated world on a low-end GPU** - P1, M. **Measured** (2026-12-03, Quadro T1000 Max-Q 4 GB laptop,
-  Release, `tools/perf-lab.ps1`, VOXEL_TIME=147, one run): the settled generated world (`perf-lab/worldgen.json`,
-  hovering at the origin, 17,077 chunks, 889 visible) is GPU-bound at 96 ms (10 fps): `reflect` 32.0, `lodPass` 24.1,
-  `worldPass` 13.2, `shadowNear` 12.2, `shadowFar` 9.9 GPU ms. Every isolated lab row runs at 65-320 fps: void 3.1 ms,
-  flat 6.5 (`lodPass` 1.2 GPU), flat without LOD 5.3, a sea-level 192x192 pool in view 11.7, 81 grown oaks 15.0
-  (`shadowNear` 3.5 GPU, `chunkApply` 3.2 CPU), 300 mobs 7.6 (`entityPass` + `shadowNear` CPU 4.3), big stone
-  shapes 7.6. So no single lab feature explains the 96 ms: the cost is in what worldgen adds on top, first the mirror
-  (it redraws the opaque world) and the far LOD (20x the flat floor's).
-  - **Next**: (1) at the worldgen pose, pair runs with `GameSettings.WaterReflections` off and the reflection quality
-    lowered to price the mirror; (2) find what makes the generated LOD 20x the flat one (tree proxies, region count,
-    terrain relief) with `VOXEL_WORLDGEN_OFF` (`dev-tools.md`; on the RTX 3070 trees are 29% of the settled frame, see Landed results); (3) once priced, a GPU-tier default (reflection
-    and shadow quality, LOD distance) for 4 GB / Max-Q class cards. **Verify**: perf-lab worldgen-settled GPU column,
-    interleaved pairs. **Invariant**: no visual change at the default quality on a desktop GPU.
+- [ ] **`F24` The generated world on a low-end GPU** - P1, M. A loaded world is GPU-bound on a Quadro T1000 Max-Q: 34-35 fps
+  standing, GPU 28.6 ms at High (2026-12-31, "Landed results"). The mirror is gated (F26), the far land is real blocks (F27)
+  and a 4 GB card is recommended Medium.
+  - **Next**: split that 28.6 ms by pass with `tools/perf-lab.ps1` (`perf-lab/worldgen.json`), at High and at Medium, before
+    picking a target.
+    **Verify**: interleaved pairs, GPU column. **Invariant**: no visual change at the default quality on a desktop GPU.
 
 #### Large or last
 
@@ -70,19 +63,14 @@ So the GPU is what is left, and most of it is `worldPass` (1.1 ms), then `shadow
   when the falling tree's mesh is in, so the standing tree goes in the same frame its copy appears. **Hook:** queue them on the workers and
   show the copy once `Chunk.ShownEdits` has caught up, as `FallingCubeShow` does for a falling cube.
 - [ ] **`F97` The first block broken after launch** - P3, S. 8-14 ms in `breaking` on a release publish, 2-3 ms for every later one: first
-  use of code and assets. The first frame that aims at a block is the same kind: 17-22 ms, `selectPass` 9-10 and `uiPass` 6-7 of it (2026-12-27, every run). **Hook:** warm the break path while the world loads.
+  use of code and assets. The first frame that aims at a block is the same kind: 17-22 ms, `selectPass` 9-10 and `uiPass`
+  6-7 of it (2026-12-27, every run). The crumble pieces are warmed as a world opens (`BlockCrumbles.WarmUp`). **Left:**
+  re-measure the first break, and warm the first aimed-at block (`selectPass`, `uiPass`) and whatever of the break path is
+  still cold.
 
 ### B. Worldgen, meshing and streaming
 
-Ranked by the G1 split (`WorldgenCostProbe`, medians of 3).
-After G3 (2026-11-03) a warm fill (every cache hot) costs 0.11-0.65 ms per filled chunk (0.13-0.85 just before
-it, 0.38-1.13 before G6), led by `NoiseCaves`: 26-34% of the probe mix, then `Fill` 14-16%, G3's three lattice
-stamps about 21% together (42% before G3) and the snow canopy pass about 6%; the 18 feature stamps G6 gated are
-noise. On a deep-stone or cave-heavy fill `NoiseCaves` (about 0.19 ms) now costs about as much as the three ore
-and pocket stamps together (about 0.18 ms). A cold fill (every cache cleared)
-costs 49-145 ms, of which 69% is tree batch growth, 24% worm cells and 6% neighbor columns (G5). No open item
-targets the first two: they amortize over a 64x64 cell in game, and only a cold-start measurement in game would
-justify one.
+No open items. The last pass (2026-12-31, "Landed results") halved the ring fill; re-rank with `WorldgenCostProbe` before adding one.
 
 ## Reference
 

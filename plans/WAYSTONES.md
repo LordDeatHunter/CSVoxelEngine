@@ -4,11 +4,12 @@
 
 ## Status
 
-Port of the Fabric Waystones mod (`C:\Users\DH\projects\fabric\FabricWaystones`): rare natural waystone structures beside
-ruins in all four realms, discovered by right-click, teleporting between discovered ones for mana, in singleplayer and on
+Port of the Fabric Waystones mod (`C:\Users\DH\projects\fabric\FabricWaystones`): rare natural waystones beside ruins in all
+four realms and inside some larger places, discovered by right-click, teleporting between discovered ones for mana, in
+singleplayer and on
 a server (protocol 24). W-1..W-7 are shipped; the design lives in `docs/agents/player-systems.md` ("Waystones", "The waystone screen and the
 trip", "Waystones on a server", "Waystone satellites") and the player guide in `wiki/game/waystones.md`. What is left
-here is future work. Last updated 2026-12-21.
+here is future work. Last updated 2026-12-31.
 
 ## In progress
 
@@ -18,14 +19,15 @@ Nothing.
 
 ### Future (not planned now)
 
-- [ ] **`W-8` Craftable waystones** - P3, M. A recipe, `hasItem`, ownership and a random name on first use; the blocks
-  then drop themselves instead of `loot/waystone.json`. **Hook:** `assets/data/blocks/waystones/waystone_*.json`,
+- [ ] **`W-8` Craftable waystones** - P3, M. A recipe; the blocks then drop themselves instead of `loot/waystone.json`. The
+  realm waystones already have creative-catalog items (the jungle and pyramid ones have none), and a placed one gets a
+  random name and its first discoverer on first use. **Hook:** `assets/data/blocks/waystones/waystone_*.json`,
   `WaystoneManager.Discover`.
-- [ ] **`W-9` Dungeons as a proximity POI** - P3, S. Raise the satellite chance near dungeons once the engine has them.
+- [ ] **`W-9` Dungeons as a proximity POI** - P3, S. Raise the satellite chance near buried dungeons.
   **Hook:** `WaystonePlacement.TryRollSatellite`.
 - [ ] **`W-10` Portable pocket-wormhole item** - P3, M. Open the teleport list away from a waystone. **Hook:**
   `WaystoneTeleport.IsAtWaystone` (the "from" rule), `WaystoneSessions.TripFor`, `WaystoneInput`.
-- [ ] **`W-11` Global waystones, owner rename, break permissions, cooldowns, forget entry** - P3, M. **Hook:**
+- [ ] **`W-11` Global waystones, break permissions, cooldowns, forget entry** - P3, M. **Hook:**
   `WaystoneRecord`, `WaystoneManager.MayRename`, `DiscoveredWaystones`.
 - [ ] **`W-12` A refused trip's reason on the wire** - P3, S. The client pre-judges with the same rule, so only a race
   gets the generic `WaystoneText.TripRefused` toast. **Hook:** `NetMessage.IntentResult` or a waystone message.
@@ -41,7 +43,8 @@ Nothing.
 - Teleport needs mana strictly above 50% of max (`PlayerMana.MoreThanHalf`, on the whole-unit `NetMana` the server uses)
   and drains it to 0; creative and flying players are free.
 - Structures in all four realms (surface, underground, hell, sky), each with its own layout, generated only beside ruins
-  (no stand-alone waystones). The underground one is a sealed chamber; the player digs in.
+  (beside ruins, or built into a larger place: pyramid, jungle shrine, outpost, sky terrace). The underground one is a
+  sealed chamber; the player digs in.
 - Any distance, any realm; the player must stand at a waystone. Arrival is beside the destination on the nearest free
   two-cell standing spot, facing away.
 - Names are the mod's algorithm (4 x consonant + vowel, first letter capitalized, e.g. "Kafuziro"; no easter egg), kept in
@@ -56,8 +59,7 @@ Nothing.
 
 ### Deviations from the original plan
 
-- "Drops itself" is impossible without an item (a drop of a `hasItem: false` block can never be picked up), so all four
-  blocks roll `loot/waystone.json` (stone bricks); W-8 gives them an item and a self drop.
+- A broken waystone rolls `loot/waystone.json` (stone bricks), not itself; W-8 gives the self drop.
 - Placement takes several tries (`WaystoneSiteTries`): one roll rarely found a site in hell or on an island. A hell
   satellite scans its pocket from the top and is level within its `groundLayer` (a foundation of that depth), since
   strictly level 7x7 hell floors are rare; a sky satellite's distance is rolled across its island's room; an underground

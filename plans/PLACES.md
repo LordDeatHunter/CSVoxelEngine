@@ -7,7 +7,7 @@ Ruins, dungeons and minibiomes beyond the first batch, plus the follow-ups that 
 2026-12-02: five surface ruins and the burial barrow, the buried-dungeon engine (shaft and adit access) with the sunken
 catacombs, goblin hideout (sleepers, map marks), collapsed mineshaft (linked to outposts) and deep forge hall, cenotes,
 floating orchards, bigger lake islands and sky citadels (`docs/agents/layers-and-structures.md`, "Structure templates and
-ruins", "Buried dungeons", "Sky citadels"). Last updated 2026-12-27.
+ruins", "Buried dungeons", "Sky citadels"). Last updated 2026-12-31.
 
 ## In progress
 
@@ -17,14 +17,10 @@ Nothing.
 
 ### Parked places (proposed, not picked for the first batch)
 
-- [ ] **`PL-1` Beached shipwreck** - P3, S. A tilted plank hull on an ocean shore with a broken mast and a cargo chest.
-  **Hook:** a surface template; needs a coast rule in `RuinPlacement.TrySurfaceGround`, which refuses water columns.
 - [ ] **`PL-2` Fallen colossus** - P3, S. Broken statue pieces (a head, a hand, a pedestal) half sunk in savanna or desert.
   **Hook:** a surface template with `maxStep`, like `fossil_ribcage`.
 - [ ] **`PL-3` Wayside shrine** - P3, S. A tiny roofed niche with a candle and an offering bowl, common breadcrumbs along the
   land. **Hook:** a surface template; may want its own denser cell than `RuinCellShift`.
-- [ ] **`PL-4` Step shrine** - P3, M. A small stepped pyramid in jungle or desert, one inner chamber down a corridor.
-  **Hook:** a shaft- or adit-access dungeon (`data/dungeons`) with a pyramid `entrance`.
 - [ ] **`PL-5` Drowned temple** - P2, L. A pillared temple half sunk in ocean sediment, flooded rooms and a few air pockets.
   **Hook:** the dungeon engine needs an ocean-floor access and water-filled rooms (a room set whose air cells become water).
 - [ ] **`PL-6` Surface minibiomes** - P3, M each. Giant mushroom grove (forest, taiga), petrified forest (savanna, desert,
@@ -50,18 +46,12 @@ Nothing.
 
 ### Follow-ups of the first batch
 
-- [ ] **`PL-10` Rope bridges and ladders** - P3, M. The citadel's bridges are plank decks with fence rails and the mineshaft
-  climbs a rope, because no rope-bridge or ladder block exists. **Hook:** new blocks, then `SkyCitadels.BridgeCell` and
-  `mineshaft_headframe`.
+- [ ] **`PL-10` Rope bridges** - P3, M. The citadel's bridges are plank decks with fence rails, because no rope-bridge block
+  exists. The mineshaft still climbs a rope although a wall ladder exists now (`windcedar_ladder`).
+  **Hook:** a new block, then `SkyCitadels.BridgeCell`; `mineshaft_headframe` for a ladder.
 - [ ] **`PL-12` Forget a cleared hideout's mark** - P3, S. A hideout whose sleepers are all gone stays pinned. **Hook:**
   `DungeonDiscovery`, reading the beds' `SleeperBed.VacatedBit`.
 - [ ] **`PL-13` Sky trees inside a citadel footprint** - P3, S. A tree's crown above a keep's template height can float after
-  the stamp. **Hook:** `SkyTrees.Build` refusing a root inside `SkyCitadels` footprints (as `TreeGenerator` refuses cenotes).
-
-## Reference
-
-- Pre-existing test failures seen during the batch, failing on the tree before it too (not caused by it):
-  `TowerPlacementTests.TheGeneratedChunksHoldEveryTowerCell` (a tower chest's seal bit),
-  `ChunkSaveStoreTests` (two `wholeFile: True` cases),
-  `TreeWorldgenTests.EveryStampedWoodCellCarriesAGraphState`, `UnbreakableTests.AFelledTreeLeavesItStanding`.
-- `tools/generate-map-icons.py --check` already differs on `tower_map.png` (likely hand-edited); do not re-run it.
+  the stamp. **Hook:** `SkyStands.Grow` (Dynamic worlds) and `SkyTrees.Build` (Legacy) refusing a root inside `SkyCitadels`
+  footprints (as
+  `TreeGenerator` refuses cenotes).

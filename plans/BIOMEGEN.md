@@ -14,43 +14,8 @@ Paths are relative to the repo root; code is under `OpenGLTest/src/`. Read `docs
 (`.claude/skills/biome-worldgen/SKILL.md`) for the principles, the new-biome checklist and the
 seed-offset and tuning traps before any change here.
 
-Done: the semi-dry ramp, Steppe and Savanna; a domain-warped climate sample; a permafrost tundra with
-dead shrubs; a ragged pack-ice edge; the terrain-shape phases A to D
-(relief highlands and ranges, massifs and lone peaks, islands and archipelagos, great lakes) and
-phase E's great-lake river ramps and outflows, and the Dynamic lowland tablelands (badlands in the
-desert). Each is documented where it lives: §4 (the island
-fold), §6 (each mechanism), §7 (constants), §9 (invariants 11-18, 21 the winding lakes), §10 (tests), §11 (limits). Their
-perf numbers are in `PERF.md`, their shots in `visual-examples/terrain-shape.json`. Also done: the
-cave biomes, a 3D cave biome field under the surface biomes (§12), and the Dynamic sea floor's
-habitats (coral reefs with coral mounds, sea moss meadows, glowing deep plains), documented under
-"Ocean habitats" in `docs/agents/biomes.md` with their constants in `WorldFeatureConfig`.
-Also done: the temperate uplands (double hills and earth pillars, `WorldGen/Uplands/`, §6 step 1 and 5,
-invariant 20).
-Also done: irregular rivers (width, pools, meanders, braids) and the winding lakes (`WorldGen/Water/`,
-§6 Water, invariant 21).
-Also done: river mouths, every river that reaches a coast cut through the beach into the sea (§6 Water, invariant 25).
-Also done: the rock-sided land: lifted land (§6 step 2b) and the karst islets (§6 step 5, invariant 22).
-Also done: the desert rock formations (buttes, slender and great arches, wave rock, cave rocks; `WorldGen/DesertRocks/`,
-documented under "Desert rock formations" in `docs/agents/biomes.md`, §11).
-Also done: the frozen wasteland's own land shape, rough cracked plains, spiky ranges and blocky massifs
-(`WorldGen/Frost/`, §6 step 1c, invariant 23).
-Also done: the wild massifs, biome-independent horn massifs with saddle tarns (§6 "Wild massifs", invariant 24).
-Also done: the lifted land's battered walls, a 0-4 block sloped rock face varying along each wall (§6 step 2b).
-Also done: the mega arches' per-site variety (any heading, wandering legs of uneven thickness and spacing, a stepped
-and sloping deck, per-span rise and soffit, five top profiles, a spire leg at either end) and their vines on mild, moist
-sites (documented under "Mega arches" in `docs/agents/biomes.md`, §11).
-Also done: the craggy ranges, the common mountains with ledge paths and hollows, and the foot shelves round them (§6
-"Craggy ranges", invariant 26).
-Also done: the great ranges, twice as high and through the clouds, and the mountain trails, carved and extruding (§6
-"Trailed ranges", invariant 27).
-Also done: the cliff prows, turf-topped rock shelves reaching 42-76 blocks out of a wall over a hollow (`WorldGen/Prows/`,
-documented under "Cliff prows" in `docs/agents/biomes.md`, §11).
-Also done: the mountain passages, wide open ways through a mountain at the level of the land outside (`WorldGen/Passages/`,
-documented under "Mountain passages" in `docs/agents/biomes.md`, invariant 28).
-Also done: the giant leaning rocks, bare gray wedges alone on the open grasslands (`WorldGen/LeaningRocks/`, documented under
-"Giant leaning rocks" in `docs/agents/biomes.md`, §11).
-Also done: the wild wheat fields ("Wheat fields" in `docs/agents/biomes.md`, noise offsets 811-813, salt `WHET`).
-Last updated 2026-12-30.
+Shipped features are documented in `docs/agents/biomes.md` and in the Reference below.
+Last updated 2026-12-31.
 
 ## In progress
 

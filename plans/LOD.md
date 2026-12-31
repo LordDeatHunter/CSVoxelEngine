@@ -4,7 +4,7 @@
 
 Replaces the heightmap far LOD (terrain noise shell, column caps, surface overrides, `lod-edits.bin`, the instanced
 tree proxies and their tile masks) with a voxel LOD downsampled from the world's real, final blocks: worldgen output,
-saved chunks and live edits. Backlog origin: `M-29` in `TODO.md`. Last updated 2026-12-27 (the outermost ring and the piece culling landed; L-2..L-6 on 2026-12-04).
+saved chunks and live edits. Last updated 2026-12-31 (the outermost ring and the piece culling landed; L-2..L-6 on 2026-12-04).
 
 The user's requirements, verbatim in spirit: the LOD is the actual final generated world, grouped into bigger
 blocks (a placed ash wall seen from afar is an ash LOD cell); the world far out is generated slowly and passively
@@ -46,9 +46,6 @@ Nothing.
   faces turn stone below them.
 - **Band per column**: from one chunk under the lowest surface of the 3x3 column neighborhood up to the first all-air
   chunk above `MaxHeight` plus tree reach, plus the sky layers' chunks. All-air chunks are not stored.
-- **Cost** (scout, 2026-12-03): a warm surface chunk fill is 1-3 ms, a column 0.2-0.4 ms; the scanner runs on one
-  below-normal thread so it never competes with the near ring's four chunk workers. Estimated full coverage to 2048
-  blocks: minutes once per world, nearest first, then persisted.
 - **Traps**: the scanner must be stopped and joined before `WorldSeed.Apply` (like `ChunkGenerationWorker.Stop`);
   it must use `IWorldSource.Fill`/`GetColumn`, never `GeneratedWorldSource`, so imported maps and test worlds work;
   `WorldgenStats` counts its fills in the `wgen` token; never call `ChunkManager.QueueChunk` from it (registers).

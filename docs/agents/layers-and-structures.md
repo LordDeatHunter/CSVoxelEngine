@@ -60,7 +60,7 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   attack clip"); all four realm kinds and the three cave mobs (shardling, sporeling, magmaborn) are saved in
   `entities.json`.
 - **Far LOD**: hell never shows at distance (the far LOD scanner records only the band around the surface and the sky-island layer) and the clouds pop in within the
-  load sphere (TODO `M-29`). The sky islands show as their real blocks at cell resolution, because the scanner records their layer.
+  load sphere (`plans/LOD.md` `L-7`). The sky islands show as their real blocks at cell resolution, because the scanner records their layer.
 - **Budgets**: content ids are `ushort` (up to 65,535 shared by blocks and items), so they are no longer a
   budget; entities take no id. Status effects: 3 of the 8 slots (`burning`, `frostburn`, `spore`). Seed offsets
   162 (barrier ramps), 163 (hell caverns), 164 and 165 (hell biomes and pools), 166 and 167 (cloud patches),

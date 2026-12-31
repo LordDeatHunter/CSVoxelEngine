@@ -4,7 +4,7 @@
 
 ## Status
 
-Handoff for the ongoing cleanup, so a new session can pick it up. Last updated 2026-12-21. Finished
+Handoff for the ongoing cleanup, so a new session can pick it up. Last updated 2026-12-31. Finished
 tasks are not listed: `git log -- plans/CLEANUP.md` and the commit messages are the record (god-class
 splits of World, RenderManager, UIRenderer, Program, Chunk, Camera, PlayerModel, GameServer,
 ChunkManager, ChunkMesher, LodRegion, LodManager, FluidManager, Inventory, TerrainGenerator,
@@ -19,34 +19,32 @@ Nothing.
 
 ### 1. God classes (one workflow run each)
 
-- [ ] `src/World.cs` (~1,000 lines, has a stated reason): check whether anything is still worth
-  extracting; AGENTS.md names no next candidate.
-- [ ] DevStudio `DevStudioUi.cs` / `DevStudioProgram.cs` (~665 lines each): borderline.
-- [ ] Test files over 700 lines (GameServerTests, NetworkEntitySyncTests, WorldLifecycleTests,
-  ChunkSaveStoreTests): thin or split by rule area. Lower priority.
-- [ ] `ChunkMeshScheduler.cs` (566) is over the ~550 target; if it grows, move the immediate-remesh
-  paths out next.
+- [ ] `src/World.cs` (2,321 lines on 2026-12-31; its stated reason was written for ~1,000): split.
+- [ ] Other source files past 1,000 lines (2026-12-31): `BlockDefinition` 1,687, `RenderManager` 1,553, `BlockType` 1,483,
+  `VisualScenario` 1,456, `ChunkTerrainFill` 1,298, `LeftClickAction` 1,244, `VisualDirector` 1,243, `TerrainGenerator`
+  1,241, `ItemLoader` 1,161, `PlayerModel` 1,157, `UIRenderer` 1,139, `ClientSession` 1,098, `NetProtocol` 1,087,
+  `Inventory` 1,022, `BlockInteractions` 1,008, and the config files `WorldGenerationConfig` 1,778, `WildlifeConfig` 1,128,
+  `MobConfig` 1,068.
+- [ ] DevStudio files past 700 lines: `QuestEditorPage.cs` 986, `QuestEditorState.cs` 874, `PlayerPreviewState.cs` 844,
+  `DebugSceneRenderer.cs` 734, `EntityPreviewState.cs` 704.
+- [ ] Test files over 700 lines (GameServerTests ~7,000, NetworkEntitySyncTests, WorldLifecycleTests,
+  ChunkSaveStoreTests, ChestServerTests): thin or split by rule area. Lower priority.
+- [ ] `ChunkMeshScheduler.cs` (829) is past the smell line: move the immediate-remesh paths out.
 
 `RenderManager.cs` and `UIRenderer.cs` have stated reasons; `Core/FastNoiseLite.cs` is vendored:
 never touch it.
 
 ### 2. Dead code
 
-- [ ] Triage the public zero-reference members (delete or give a use): `Vector2Utils.Ceil/Floor/Round`;
-  `Vector3Utils.Ceil/Round/IsNearZero`; `MathUtils.SinDeg`;
-  `Vector3Directions.EdgeDirections/DiagonalDirections/AllDirections`; `Rgba.Black/Transparent`;
-  `ImportedMapSource.ColumnCount`;
+- [ ] Triage the public zero-reference members (delete or give a use): all of `Vector2Utils`
+  (`Floor/Ceil/Round/Lerp/Damp`, the whole file);
+  `Vector3Utils.Ceil/Round/IsNearZero/WithY/LerpUnclamped`;
+  `Vector3Directions.EdgeDirections/DiagonalDirections/AllDirections`; `ImportedMapSource.ColumnCount`;
   `NetworkConfig.NetRemotePlayerReachBlocks`; `WaterRenderConfig.WaterReflectionScale`;
-  `FrameProfiler.ConsoleLine`; `PostEffects.Neutral`;
-  `ItemFactory.RegisterCustom`; `BreakProgress.IsActive`; `PlayerRig.TotalHeight/SwatchUv`;
-  `ChunkGeometryPool.CapacityUnits`; `FluidState.MaxLevel`;
-  `GenerationalCache.Generations`;
-  `ItemDisplayEditor.CanSave`; `AnimationClip.Tracks`.
+  `FrameProfiler.ConsoleLine`; `PostEffects.Neutral`; `ItemFactory.RegisterCustom`;
+  `BreakProgress.IsActive`; `PlayerRig.SwatchUv`; `GenerationalCache.Generations`;
+  `ItemDisplayEditor.CanSave`; `FluidWakeRules.IsCarvedFlowTarget`.
 - [ ] `NetMessage.PlayerJoined` / `PlayerLeft` are unused wire ids: never delete, document as reserved.
-- [ ] Members used only by tests (`Vector2Utils.Lerp/Damp`, `Vector3Utils.FlattenY/WithY/LerpUnclamped`):
-  production code or a test helper?
-- [ ] `FluidWakeRules.IsCarvedFlowTarget` has no production caller: keep the rule or assert through
-  `IsWakeTarget`.
 - Deliberate, leave: `ChunkTerrainFill`'s `var hasWater = false;` (const-true `WaterEnabled`).
 
 ### 3. Duplication
@@ -67,26 +65,16 @@ never touch it.
 ### 5. Small doc and code follow-ups
 
 Docs and build:
-- [ ] Stale comments still unchecked: `ChunkManager.cs` prose naming the scheduler's and
-  `PlayerPlacedIndex`'s private fields, `LodManager.cs` (~73, 211-212).
-- [ ] Spot-check `InventoryPanelInput.cs` for mojibake from its cp1252 -> UTF-8 re-encode.
+- [ ] Source, test and shader comments still cite `PERF_TODO <id>`, the former name of `plans/PERF.md` (e.g.
+  `ChunkManager.cs:131` and `:249`, `ChunkGenerationWorker.cs`, `Camera.cs`): rename the citations or drop the ids.
 
 Code:
 - [ ] `PunchPose.TorsoRotation` calls `SecondaryMotion.ComputeMods` once per arm solve and
   `GetPartMatrix` recomputes `GetPose` per part (perf candidates).
 - [ ] `TerrainNoise` builds every channel twice on the first `WorldSeed.Apply` (static ctor, then
   `Reseed`); `TreeBatches` vs `TreeBatch` are near-namesakes (rename to `TreeShapeCaches`?).
-- [ ] `Camera.IsCreative`/`IsFlying` are `internal set`; `Inventory` exposes six internal accessors:
-  narrow if possible.
-- [ ] `OpenGLTest.Tests/Simulation` holds 23 files (target ~22).
-
-### Not verified in game
-
-The `RenderManager` and `UIRenderer` splits and the GLSL local renames in the spelling sweep
-(`contact-ao`, `post`, `vignette`) were gated by build and unit tests only.
-
-- [ ] Run `VOXEL_SCRIPT=OpenGLTest/visual-examples/basic.json` or `linear-lighting.json` with
-  `VOXEL_TIME=147` from `OpenGLTest/` (see the `visual-verify` skill).
+- [ ] `Inventory` exposes six internal accessors: narrow if possible.
+- [ ] `OpenGLTest.Tests/Simulation` holds 30 files at its top level (target ~22).
 
 ## Reference
 
@@ -114,7 +102,7 @@ procedure for applying them lives in the **`code-cleanup` skill**
   one run at a time: tasks share the working tree. Never spawn ad-hoc general-purpose agents.
 - **Launch with `scriptPath`**, not `name`. A named workflow is cached when the session starts,
   so an edit to the script would be ignored. The path is:
-  `scriptPath: C:\Users\DH\Documents\CodeProjects\OpenGL\CSVoxelEngine\.claude\workflows\cleanup-campaign.js`
+  `scriptPath: C:\Users\DH\projects\csharp\CSVoxelEngine\.claude\workflows\cleanup-campaign.js`
 - **No args** runs the next task of this file: the "In progress" task when there is one, else
   the first worthwhile entry of "Open". A task string runs that task instead. `tasks: n`
   runs n tasks back to back (stopping at the first one not accepted), `dryRun: true` stops after
@@ -134,12 +122,12 @@ procedure for applying them lives in the **`code-cleanup` skill**
   lists each item with an assessment; Opus decides from that and reads only the hunks it doubts.
 - **After an accepted task** the workflow stages the task's paths explicitly (never
   `.claude/worktrees/`, `.sisyphus/`, `.run/` or `.gitattributes`), commits with a one-line
-  subject plus the `Co-Authored-By` trailer, records the commit here (Done row, queue, line counts,
-  follow-ups) and ends the run with one `Update cleanup plan` commit. A task that is not accepted
+  subject plus the `Co-Authored-By` trailer, records the commit here (queue, line counts,
+  follow-ups; finished tasks are deleted) and ends the run with one `Update cleanup plan` commit. A task that is not accepted
   stays uncommitted in the tree, its gaps are written into "In progress", and the next run refuses
   to start until the tree is clean. Never change git config.
 - **Toolchain.** The code uses C# 14, so it needs the .NET 10 SDK, which is the system `dotnet`.
-  `~/.dotnet/dotnet.exe` is a 9.0.100 SDK and fails with CS0079/CS0131/CS0411.
+  A 9.x SDK fails with CS0079/CS0131/CS0411.
   - Build: `dotnet build VoxelEngine.sln -c Release --no-incremental`
   - Test: `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build`
   - Baseline: 0 warnings, 2441 tests.
