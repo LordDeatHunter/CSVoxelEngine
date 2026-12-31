@@ -21,8 +21,22 @@ export interface EntityRig {
   seek(seconds: number): void
   /** Whether the active clip loops by its own authoring, for the switch's starting state. */
   clipLoops(): boolean
+  /** What this model can wear (see WORN), each hidden until setWorn shows it. */
+  worn: WornKind[]
+  setWorn(kind: WornKind, on: boolean): void
 }
 export interface Built { dispose: () => void; note?: string; rig?: EntityRig }
+
+// Gear a mount's model holds, shown in the game only when worn (Animal.PosePartsAt): a saddle group per seat, and chests.
+const WORN = { Saddle: /^saddle\d*$/, Chests: /^chests$/ }
+export type WornKind = keyof typeof WORN
+const isWorn = (group: string) => Object.values(WORN).some((r) => r.test(group))
+
+// Groups only a fight ever shows (GardenProps, PharaohProps) and a heart's dead stand-in (OldBloom): never drawn here.
+const FIGHT_PROPS = /^(Root|Thorn|Boulder|Seed|Vine|Obelisk|Scarab|Sun|Hook|HeartDead|Signs\d+)_\d+$/
+
+/** The z side a mob's face is on: -1, but the dung beetle is built head toward +Z (DevStudio's EntityPreviewState). */
+export const mobFront = (modelFile: string) => (modelFile === 'dung_beetle.bbmodel' ? 1 : -1)
 
 // Face corners per Minecraft convention: [x, y, z] picks from (min=0 / max=1) per axis, with uv corner index.
 // Each corner is [axisX(0|1), axisY(0|1), axisZ(0|1), uCorner(0|1), vCorner(0|1)] over from/to.
@@ -112,14 +126,16 @@ export async function createStage(host: HTMLElement, onFrame?: (dt: number) => v
   }
   loop()
 
-  /** Frames a bounding box: camera looks at its center from a 3/4 angle. */
-  const frame = (box: InstanceType<THREE['Box3']>) => {
+  /** Frames a bounding box: camera looks at its center from a 3/4 angle, from the +Z side or (side -1) the -Z one. */
+  const frame = (box: InstanceType<THREE['Box3']>, side = 1) => {
     const size = box.getSize(new T.Vector3())
     const center = box.getCenter(new T.Vector3())
     const r = Math.max(size.x, size.y, size.z) * 0.5 || 0.5
     const dist = r / Math.tan((camera.fov * Math.PI) / 360) * 1.6
     controls.target.copy(center)
-    camera.position.set(center.x + dist * 0.6, center.y + dist * 0.45, center.z + dist * 0.8)
+    camera.position.set(center.x + dist * 0.6, center.y + dist * 0.45, center.z + dist * 0.8 * side)
+    // The sun stays on the side first looked at
+    sun.position.z = Math.abs(sun.position.z) * side
     controls.update()
   }
 
@@ -359,8 +375,10 @@ export async function entityRoot(T: THREE, model: any, modelFile: string, base: 
         continue
       }
       const info = n.origin ? n : groups.get(n.uuid) ?? n
+      if (FIGHT_PROPS.test(info.name)) continue
       const origin = info.origin as Vec3
       const node = new T.Group()
+      node.visible = !isWorn(info.name)
       const rest: Vec3 = [(origin[0] - parentOrigin[0]) / 16, (origin[1] - parentOrigin[1]) / 16, (origin[2] - parentOrigin[2]) / 16]
       node.position.set(...rest)
       parent.add(node)
@@ -416,7 +434,7 @@ export async function buildEntity(host: HTMLElement, modelFile: string, base: st
 
   const root = await entityRoot(T, model, modelFile, base, bones)
   scene.add(root)
-  stage.frame(new T.Box3().setFromObject(root))
+  stage.frame(new T.Box3().setFromObject(root), mobFront(modelFile))
 
   const rig: EntityRig = {
     clipNames: clips.map((c) => c.name),
@@ -436,7 +454,9 @@ export async function buildEntity(host: HTMLElement, modelFile: string, base: st
     length() { return active?.length ?? 0 },
     time() { return active ? clipTime(elapsed, active.length, modeOf(active)) : 0 },
     seek(sec) { if (active) { elapsed = Math.max(0, sec); pose(active) } },
-    clipLoops() { return active ? modeOf(active) === 'loop' : false }
+    clipLoops() { return active ? modeOf(active) === 'loop' : false },
+    worn: (Object.keys(WORN) as WornKind[]).filter((kind) => [...bones.keys()].some((name) => WORN[kind].test(name))),
+    setWorn(kind, on) { for (const [name, b] of bones) if (WORN[kind].test(name)) b.node.visible = on }
   }
   return { dispose: stage.dispose, rig }
 }

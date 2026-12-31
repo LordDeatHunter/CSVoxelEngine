@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
-import { buildBlock, buildItem, buildEntity, type EntityRig } from './viewer3d'
+import { buildBlock, buildItem, buildEntity, type EntityRig, type WornKind } from './viewer3d'
 
 const props = defineProps<{ kind: 'block' | 'item' | 'entity'; id: string }>()
 
@@ -18,6 +18,8 @@ let scrubbing = false
 let ticker: ReturnType<typeof setInterval> | null = null
 const models = ref<string[]>([])
 const modelIndex = ref(0)
+const worn = ref<WornKind[]>([])
+const wearing = ref<Partial<Record<WornKind, boolean>>>({})
 
 let dispose: (() => void) | null = null
 let rig: EntityRig | null = null
@@ -49,6 +51,8 @@ async function mount() {
       result = await buildEntity(host.value, entity.models[modelIndex.value], base)
       rig = result.rig ?? null
       clips.value = rig?.clipNames ?? []
+      worn.value = rig?.worn ?? []
+      wearing.value = {}
       clip.value = clips.value.includes('idle') ? 'idle' : ''
       onClip()
     }
@@ -71,6 +75,7 @@ function onClip() {
 function onSpeed() { rig?.setSpeed(speed.value) }
 function togglePause() { paused.value = !paused.value; rig?.setPaused(paused.value) }
 function toggleLoop() { looping.value = !looping.value; rig?.setLoop(looping.value) }
+function toggleWorn(kind: WornKind) { wearing.value[kind] = !wearing.value[kind]; rig?.setWorn(kind, !!wearing.value[kind]) }
 function onScrubStart() { scrubbing = true }
 function onScrub() { rig?.seek(time.value) }
 function onScrubEnd() { scrubbing = false }
@@ -107,6 +112,9 @@ onBeforeUnmount(() => { cancelled = true; dispose?.(); if (ticker) clearInterval
         <input v-model.number="speed" type="range" min="0" max="3" step="0.1" @input="onSpeed" />
         <output>{{ speed.toFixed(1) }}x</output>
       </label>
+      <button v-for="w in worn" :key="w" type="button" class="mv-btn mv-switch" role="switch" :aria-checked="!!wearing[w]" @click="toggleWorn(w)">
+        <span class="mv-knob" /> {{ w }}
+      </button>
     </div>
     <div v-if="kind === 'entity' && clips.length && clip" class="mv-controls mv-timeline">
       <button type="button" class="mv-btn mv-icon" :aria-label="paused ? 'Play' : 'Pause'" :title="paused ? 'Play' : 'Pause'" @click="togglePause">

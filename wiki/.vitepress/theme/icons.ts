@@ -2,7 +2,7 @@
 // portraits are rendered once each, from the real models, by one offscreen WebGL renderer into a data URL
 // and then cached.
 import { withBase } from 'vitepress'
-import { blockGroup, entityRoot } from './viewer3d.ts'
+import { blockGroup, entityRoot, mobFront } from './viewer3d.ts'
 
 const dataCache = new Map<string, Promise<any>>()
 
@@ -82,8 +82,8 @@ async function renderMob(id: string): Promise<string | null> {
   if (!file) return null
   const model = await (await fetch(`${assetBase()}/models/entity/${file}`)).json()
   const root = await entityRoot(T, model, file, assetBase(), new Map())
-  // Mobs face -Z: look at the front from a little to the side and above, in the rest pose.
-  return snapshot(T, root, [0.75, 0.45, -1])
+  // Look at the face from a little to the side and above, in the rest pose.
+  return snapshot(T, root, [0.75, 0.45, mobFront(file)])
 }
 
 function cached(key: string, render: () => Promise<string | null>): Promise<string | null> {
