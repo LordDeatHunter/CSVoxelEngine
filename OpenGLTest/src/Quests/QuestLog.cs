@@ -6,6 +6,7 @@ using System.Linq;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Quests;
@@ -26,7 +27,7 @@ namespace VoxelEngine.Quests;
 /// </list>
 /// The authoritative world (singleplayer, or the server per player) feeds the events; a client's log is a
 /// mirror that only <see cref="Import"/> writes. A player in a group (<see cref="Networking.ServerSide.PlayerGroups"/>)
-/// shares progress: every counted event (a craft, break, placement, build or kill) also advances the logs of the other
+/// shares progress: every counted event (a craft, break, placement, build, kill, tame or ride) also advances the logs of the other
 /// members online (<see cref="SetPartners"/>), and <see cref="MergeFrom"/> brings in what the others have done (held
 /// and studied items, offline members). GL-free; main thread only.
 /// </summary>
@@ -39,6 +40,7 @@ public sealed class QuestLog
     private Func<ushort, int>? _held;
     private Action<ushort>? _made;
     private ArcanaStudy? _arcana;
+    private DiscoveredWaystones? _waystones;
     // The logs of the other group members online, which every counted event here advances too
     private IReadOnlyList<QuestLog> _partners = [];
 
@@ -108,7 +110,7 @@ public sealed class QuestLog
 
     /// <summary>
     /// Makes <paramref name="inventory"/> this log's source of held counts and of the arcana study, and listens
-    /// to its gains, crafts, learned aspects and discovered spells.
+    /// to its gains, crafts, learned aspects, discovered spells and discovered waystones.
     /// </summary>
     public void Bind(Inventory inventory)
     {
@@ -119,6 +121,8 @@ public sealed class QuestLog
         _arcana = inventory.Arcana;
         _arcana.Learned += _ => Advance(r => r.Kind == QuestRequirementKind.Learn, (_, _) => LearnedAspects());
         _arcana.SpellDiscovered += _ => Advance(r => r.Kind == QuestRequirementKind.Discover, (_, _) => _arcana.Spells.Count);
+        _waystones = inventory.Waystones;
+        _waystones.Added += () => Advance(r => r.Kind == QuestRequirementKind.Waystone, (_, _) => _waystones.Count);
     }
 
     /// <summary>A spell circle was cast on its caster (the authoritative side calls it for an accepted self cast).</summary>
@@ -155,7 +159,16 @@ public sealed class QuestLog
     /// <summary>A multiblock pressed into its structure by hand; <paramref name="anchorId"/> is the structure's anchor block.</summary>
     public void OnBuilt(ushort anchorId) => Add(QuestRequirementKind.Build, anchorId, 1);
 
-    public void OnKilled(string entity) => AdvanceShared(r => r.CountsKill(entity), (_, have) => have + 1);
+    public void OnKilled(string entity) => AddEntity(QuestRequirementKind.Kill, entity);
+
+    /// <summary>A wild animal became this player's (the authoritative side calls it for the feeding that tamed it).</summary>
+    public void OnTamed(string entity) => AddEntity(QuestRequirementKind.Tame, entity);
+
+    /// <summary>This player got on a mount (the authoritative side calls it for a ride it granted).</summary>
+    public void OnRode(string entity) => AddEntity(QuestRequirementKind.Ride, entity);
+
+    private void AddEntity(QuestRequirementKind kind, string entity) =>
+        AdvanceShared(r => r.CountsEntity(kind, entity), (_, have) => have + 1);
 
     private void Add(QuestRequirementKind kind, ushort id, int count)
     {
@@ -266,7 +279,7 @@ public sealed class QuestLog
     }
 
     // A quest that just unlocked counts what the player already holds toward its obtain requirements and what
-    // they have already learned and discovered toward its spell circle ones
+    // they have already learned and discovered toward its spell circle and waystone ones
     private void CheckHeld(QuestType quest)
     {
         if (_held == null) return;
@@ -279,6 +292,7 @@ public sealed class QuestLog
                 QuestRequirementKind.Obtain => HeldOf(requirement),
                 QuestRequirementKind.Learn => LearnedAspects(),
                 QuestRequirementKind.Discover => _arcana?.Spells.Count ?? 0,
+                QuestRequirementKind.Waystone => _waystones?.Count ?? 0,
                 _ => 0,
             };
             progress[r] = Math.Max(progress[r], Math.Min(requirement.Count, have));

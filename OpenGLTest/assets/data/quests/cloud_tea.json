@@ -1,0 +1,11 @@
+{
+  "title": "Tea Above the Clouds",
+  "description": "People once lived on the sky islands, and tea still grows round their homes. Pick the pale tips, dry them on a rack under the open sky and brew them on a kettle hearth, in a cup of fired fireclay. It mends you while you stand still.",
+  "icon": "item/cloud_tea",
+  "page": "adventure",
+  "pos": [16, -1.75],
+  "parents": ["sky"],
+  "requirements": [
+    { "type": "obtain", "item": "item/cloud_tea" }
+  ]
+}

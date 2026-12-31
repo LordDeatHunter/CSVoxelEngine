@@ -1,5 +1,6 @@
 {
   "title": "Firestarter",
+  "description": "A vine and a branch make a firestarter. Strike it on a branch pile, a campfire or a kiln until the fire catches.",
   "icon": "item/firestarter",
   "page": "starting_out",
   "pos": [2, -2],

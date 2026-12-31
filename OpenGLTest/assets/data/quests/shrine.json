@@ -1,0 +1,10 @@
+{
+  "title": "Dots and Bars",
+  "description": "A stair under the jungle's stepped shrines leads down past darts and spikes to three bowls of stones. A dot is one, a bar is five: click a bowl to pass a stone on, crouch and click to pass it back. The walls give way to no pickaxe until the doors have opened, so bring back some of the stone.",
+  "icon": "block/shrine_stone_carved",
+  "page": "adventure",
+  "pos": [14, 3],
+  "requirements": [
+    { "type": "break", "block": "shrine_stone", "count": 4 }
+  ]
+}

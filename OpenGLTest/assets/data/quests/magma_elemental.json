@@ -1,0 +1,12 @@
+{
+  "title": "Heart of the Mountain",
+  "description": "A stair winds down inside a volcano to an arena over a lake of lava. One locked chest on the way holds an ember heart: throw it into the lava at the middle. Its crust shrugs off blows until it slumps, but frost bites through.",
+  "icon": "entity/magma_elemental",
+  "page": "adventure",
+  "pos": [4.5, 5],
+  "parents": ["volcano_map"],
+  "unlock": "always",
+  "requirements": [
+    { "type": "kill", "entity": "magma_elemental" }
+  ]
+}

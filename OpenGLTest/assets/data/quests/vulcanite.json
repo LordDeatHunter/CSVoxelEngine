@@ -1,0 +1,12 @@
+{
+  "title": "Fire in the Rock",
+  "description": "Vulcanite veins the basalt above hell and in it, thickest by the lava. An iron pickaxe digs it. Hammer three shards into refined vulcanite: it makes the best pickaxe short of magmasteel, and springs for the coil bow, which draws quicker than any other.",
+  "icon": "item/vulcanite_shard",
+  "page": "metalworks",
+  "pos": [23, -0.5],
+  "parents": ["rimesteel"],
+  "unlock": "always",
+  "requirements": [
+    { "type": "craft", "item": "item/refined_vulcanite" }
+  ]
+}

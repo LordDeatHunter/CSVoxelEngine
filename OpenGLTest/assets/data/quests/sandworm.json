@@ -1,9 +1,9 @@
 {
   "title": "Desert Terror",
-  "description": "Something huge moves under the desert sand.",
+  "description": "Something huge sleeps under the desert sand, and it never comes by itself. Beat a dragonfly's wing in the desert air to call it, and be ready to run.",
   "icon": "item/sandworm_fang",
-  "page": "starting_out",
-  "pos": [18, -4],
+  "page": "adventure",
+  "pos": [9.5, 5],
   "requirements": [
     { "type": "kill", "entity": "sandworm" }
   ]

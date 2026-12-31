@@ -1020,7 +1020,7 @@ members or who of them is online changed. A group shares **quest progress** and 
 towers and the discovered dungeons), and its members ride each other's **tamed mounts** (see "Taming and mounts" in
 `entities.md`; the bond in the `EntityList` ends with the owner's name since version 184); waystone discoveries and the waystone pins stay each player's own. `GroupSessions.Tick` runs
 `PlayerGroups.Sync` before the changed quests and inventories go out: every counted quest event (craft, break, place,
-build, kill) of a member also advances the other members online (`QuestLog.SetPartners`), so counts add up; whenever a
+build, kill, quench, tame, ride) of a member also advances the other members online (`QuestLog.SetPartners`), so counts add up; whenever a
 member changed or who is online changed, every member's progress merges into the group's share and back
 (`QuestLog.MergeFrom`: completions and the higher count, never lowering), which also hands an offline member the
 group's progress when they return; and every member's tower, volcano, pyramid and garden marks join the group's, kind by kind, and go

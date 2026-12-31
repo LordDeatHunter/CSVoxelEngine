@@ -1,6 +1,6 @@
 {
   "title": "Bronze Kit",
-  "description": "Haft a bronze pickaxe and a bronze sword at the workbench.",
+  "description": "Haft a bronze pickaxe and a bronze sword at the workbench. Vine does not hold bronze: each head is bound with two spider silk or yarn.",
   "icon": "item/bronze_sword",
   "page": "metalworks",
   "pos": [13, 5],

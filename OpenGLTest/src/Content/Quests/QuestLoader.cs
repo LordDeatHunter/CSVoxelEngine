@@ -213,15 +213,20 @@ internal static class QuestLoader
             "discover" => QuestRequirementKind.Discover,
             "selfcast" => QuestRequirementKind.SelfCast,
             "quench" => QuestRequirementKind.Quench,
+            "tame" => QuestRequirementKind.Tame,
+            "ride" => QuestRequirementKind.Ride,
+            "waystone" => QuestRequirementKind.Waystone,
             _ => throw new InvalidOperationException(
-                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, build, kill, learn, bind, discover, selfcast or quench.")
+                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, build, kill, learn, bind, discover, selfcast, quench, tame, ride or waystone.")
         };
 
         switch (kind)
         {
             case QuestRequirementKind.Learn or QuestRequirementKind.Bind or QuestRequirementKind.Discover
-                or QuestRequirementKind.SelfCast:
-                return CompileCircleRequirement(definition, kind, count, quest, path);
+                or QuestRequirementKind.SelfCast or QuestRequirementKind.Waystone:
+                return CompileUntargetedRequirement(definition, kind, count, quest, path);
+            case QuestRequirementKind.Tame or QuestRequirementKind.Ride:
+                return CompileAnimalRequirement(definition, kind, count, quest, path);
             case QuestRequirementKind.Kill:
                 if (definition.Entity == null || EntityRegistry.TryGet(definition.Entity) is not { } entity)
                     throw new InvalidOperationException($"Quest '{quest}' in '{path}' names entity '{definition.Entity}', which is not a registered entity.");
@@ -246,8 +251,27 @@ internal static class QuestLoader
         }
     }
 
-    // A spell-circle requirement names nothing, so a target on it is a mistake; its row shows the thing the step is done with
-    private static QuestRequirement CompileCircleRequirement(QuestRequirementDefinition definition,
+    // A tame or a ride takes any animal, or the one it names, which must then be one that can be tamed or ridden
+    private static QuestRequirement CompileAnimalRequirement(QuestRequirementDefinition definition,
+        QuestRequirementKind kind, int count, string quest, string path)
+    {
+        if (definition.Item != null || definition.Block != null || definition.Tag != null)
+            throw new InvalidOperationException(
+                $"Quest '{quest}' in '{path}' gives a '{definition.Type}' requirement a target that is not an entity.");
+        if (definition.Entity == null)
+        {
+            ContentFiles.TryResolve("item/saddle", out var icon);
+            return new QuestRequirement(kind, icon, null, count, "");
+        }
+        if (EntityRegistry.TryGet(definition.Entity) is not { Tame: not null } entity
+            || (kind == QuestRequirementKind.Ride && entity.Mount == null))
+            throw new InvalidOperationException(
+                $"Quest '{quest}' in '{path}' names entity '{definition.Entity}', which is not an animal to {definition.Type}.");
+        return new QuestRequirement(kind, 0, entity.Name, count, entity.DisplayName);
+    }
+
+    // A spell-circle or waystone requirement names nothing, so a target on it is a mistake; its row shows the thing the step is done with
+    private static QuestRequirement CompileUntargetedRequirement(QuestRequirementDefinition definition,
         QuestRequirementKind kind, int count, string quest, string path)
     {
         if (definition.Item != null || definition.Block != null || definition.Tag != null || definition.Entity != null)
@@ -260,6 +284,7 @@ internal static class QuestLoader
         {
             QuestRequirementKind.Learn => "item/codex_arcana",
             QuestRequirementKind.Bind => "block/spell_table",
+            QuestRequirementKind.Waystone => "block/waystone_surface",
             _ => "item/wooden_staff",
         };
         ContentFiles.TryResolve(icon, out var id);

@@ -3,7 +3,7 @@
   "description": "Deep in the desert, small black pools stand between the dunes, ringed with tar-stained sand. Scoop the oil up with a bucket. Mind your step: oil is thick to wade and hard to swim in.",
   "icon": "item/oil_bucket",
   "page": "starting_out",
-  "pos": [22.5, 0],
+  "pos": [10.5, -4],
   "requirements": [
     { "type": "obtain", "item": "oil_bucket" }
   ]

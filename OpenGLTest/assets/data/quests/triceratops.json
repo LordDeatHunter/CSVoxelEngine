@@ -1,0 +1,11 @@
+{
+  "title": "Hard-Headed",
+  "description": "A triceratops in the underground jungle eats from no hand while it has any fight left. Stand before rock and step aside when it charges. After two or three crashes it lies worn out: feed it fruit or grain then. It carries two riders and a pair of chests.",
+  "icon": "entity/triceratops",
+  "page": "adventure",
+  "pos": [10.5, -3.75],
+  "parents": ["tame"],
+  "requirements": [
+    { "type": "tame", "entity": "triceratops" }
+  ]
+}

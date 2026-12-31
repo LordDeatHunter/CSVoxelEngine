@@ -1,0 +1,11 @@
+{
+  "title": "Crack the Whip",
+  "description": "Plait three raw hides over a branch with vines at the workbench. Hold left click to wind the whip up and let go to lash one enemy from well out of its reach: let go too soon and nothing happens, two full seconds hit the hardest.",
+  "icon": "item/hide_whip",
+  "page": "metalworks",
+  "pos": [6, 16.5],
+  "parents": ["hide"],
+  "requirements": [
+    { "type": "craft", "item": "item/hide_whip" }
+  ]
+}

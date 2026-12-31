@@ -1,0 +1,10 @@
+{
+  "title": "Smoke Them Out",
+  "description": "Gray paper nests hang under ceilings and great trees, and every wasp in one comes for whoever touches it. Light a campfire a few blocks below: in the smoke they let you take the nest down. Its honey heals for a good while.",
+  "icon": "item/wasp_honey",
+  "page": "adventure",
+  "pos": [11.5, 2],
+  "requirements": [
+    { "type": "obtain", "item": "item/wasp_honey" }
+  ]
+}

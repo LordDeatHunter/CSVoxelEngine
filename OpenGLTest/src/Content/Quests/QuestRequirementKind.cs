@@ -39,4 +39,14 @@ public enum QuestRequirementKind
 
     /// <summary>Cool a hot metal piece in water, named by its cold form, counted per piece.</summary>
     Quench,
+
+    /// <summary>Win a wild animal's trust: any kind, or the one named, counted per animal.</summary>
+    Tame,
+
+    /// <summary>Get on a saddled mount: any kind, or the one named, counted per ride.</summary>
+    Ride,
+
+    /// <summary>Discover waystones: read from the player's discovered list, whenever one joins it (and once when the quest
+    /// unlocks).</summary>
+    Waystone,
 }

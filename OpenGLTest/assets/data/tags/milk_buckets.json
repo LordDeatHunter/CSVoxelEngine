@@ -1,0 +1,4 @@
+{
+  // Every bucket of milk, whichever bucket it is in: the "Milk and Cheese" quest accepts either.
+  "items": ["item/milk_bucket", "item/wooden_milk_bucket"]
+}

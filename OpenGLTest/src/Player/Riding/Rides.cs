@@ -74,6 +74,7 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
         }
         if (spec.Glides && seat == 0) animal.RideStart = start;
         world.Sounds.PlayAt("swoosh", animal.Position);
+        player.Quests?.OnRode(animal.Type.Name);
         return true;
     }
 

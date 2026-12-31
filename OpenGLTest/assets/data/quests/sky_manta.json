@@ -1,0 +1,11 @@
+{
+  "title": "Wings of Your Own",
+  "description": "Sky mantas circle between the islands. Hold out the gel of a sky jellyfish and one comes to hang in the air beside you. Tame, with a saddle on, it carries two and flies as high as you like above the clouds.",
+  "icon": "entity/sky_manta",
+  "page": "adventure",
+  "pos": [12.5, -2],
+  "parents": ["saddle", "sky"],
+  "requirements": [
+    { "type": "tame", "entity": "sky_manta" }
+  ]
+}
