@@ -48,10 +48,10 @@ internal static class ShoreFormLayout
             case ShoreFormKind.Knob:
                 into.Add(new ShoreForm(kind,
                 [
-                    pen.Node(-0.12f, 0f, 0.3f * fat, low + 1f), pen.Node(0.24f, bend * 0.15f, 0.17f * fat, low),
-                    pen.Node(0.55f, bend * 0.6f, 0.06f * fat, low - 1f),
-                    pen.Node(0.68f, bend * 0.85f, 0.11f * fat, 0.6f * GrandLakeConfig.KnobCrest),
-                    pen.Node(0.84f, bend * 1.1f, 0.18f * fat, GrandLakeConfig.KnobCrest),
+                    pen.Node(-0.12f, 0f, 0.3f * fat, low + 1f), pen.Node(0.2f, bend * 0.15f, 0.17f * fat, low),
+                    pen.Node(0.45f, bend * 0.5f, 0.065f * fat, low - 1f),
+                    pen.Node(0.56f, bend * 0.75f, 0.15f * fat, 0.6f * GrandLakeConfig.KnobCrest),
+                    pen.Node(0.74f, bend, 0.25f * fat, GrandLakeConfig.KnobCrest),
                 ]));
                 break;
             case ShoreFormKind.Tongue:
