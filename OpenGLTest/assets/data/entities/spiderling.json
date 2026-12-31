@@ -3,6 +3,11 @@
   "description": "Hatches from an egg sac, seldom alone. Frail, but quick.",
   "hitSfx": "squish",
   "deathSfx": "squish",
+  "voice": {
+    "clips": {
+      "bite": { "sfx": "fang_bite", "event": "impact", "volume": 0.6, "pitch": 1.45 }
+    }
+  },
   // What a spider egg sac hatches (its block's hatch, SpiderDenManager.Hatch): the giant spider's own model at a
   // fraction of its size, the same Spider class as a spiderling (SpiderConfig): frail and weak, but quick, and they
   // come several at once. Too young to shoot a web. Never spawns in the open

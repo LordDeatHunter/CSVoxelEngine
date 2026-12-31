@@ -3,6 +3,11 @@
   "description": "A cave crawler as wide as a player is tall. It walks walls and ceilings as easily as the floor.",
   "hitSfx": "squish",
   "deathSfx": "squish",
+  "voice": {
+    "clips": {
+      "bite": [{ "sfx": "fang_hiss" }, { "sfx": "fang_bite", "event": "impact" }]
+    }
+  },
   // The cave crawler: it walks floors, walls and ceilings and its legs are posed against the blocks around it
   // (Spider, CrawlerLegs). The base pool at depth tier 0; CaveDifficulty scales it with the tier it spawned at
   "blood": { "color": [50, 150, 255], "size": 2 },

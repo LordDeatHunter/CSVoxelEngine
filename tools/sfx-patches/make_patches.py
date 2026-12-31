@@ -4044,6 +4044,65 @@ def _(i, k):
                  seed=2216 + i, master=[shaper(3), hp(100), rev(0.18, 0.08, 300)])
 
 
+# ---------------------------------------------------------------- the attacks of the common mobs, by family
+# Named by an entity file's `voice.clips`, one group for a whole family and the file's `pitch` for the size. They are heard all
+# through a fight, so they lie under the hits (-19 to -24), and each is made of three things: the effort, the air, and what closes
+def jaws(at, i, down, gain):
+    """Teeth meeting: a dry clack with the flesh of the mouth round it, no ring and nothing glassy."""
+    return [recorded(f"teeth{at}", f"hit_wood_{1 + i % 3}", at, down, gain, 120, [hp(210), lp(4200), shaper(5)], (56, 45, 52)[i % 3], 1),
+            recorded(f"bone{at}", f"skeleton_hit_{(1, 6, 7)[i % 3]}", at + 7, down - 5, gain - 4, 90, [hp(300), lp(3800)], 6, 1),
+            thud(230 + 14 * K[i], 95, gain - 2, f"jaw{at}", at), recorded(f"wet{at}", f"squish_{2 + i}", at + 12, -3, gain - 5, 190, [hp(180), lp(3000)], 0, 2)]
+
+
+@group("rodent_bite", 3, -23)
+def _(i, k):
+    # A rat: a thin chatter let out on the leap, then two nips of small teeth in fur
+    nip = 120 + 12 * i
+    return patch("", [recorded("chitter", f"dire_boar_hit_{(2, 3, 4)[i]}", 0, 6 + k, -4, 170, [hp(500), lp(3600), flutter(46, 9)], (300, 190, 210)[i]),
+                      breath("huff", 0, 170, 900, 2300, -7, 0.8, (44, 8), 0.5),
+                      recorded("nip", f"skeleton_hit_{(1, 6, 7)[i]}", nip, 2, 0, 65, [hp(400), lp(3200)], 6, 1), recorded("again", f"skeleton_hit_{(7, 1, 6)[i]}", nip + 58 + 9 * i, 1, -5, 60, [hp(400), lp(3200)], 6, 1),
+                      thud(340 + 20 * k, 60, 4, "body", nip), recorded("fur", f"squish_{3 + i}", nip + 8, 2, -5, 130, [hp(300), lp(3600)], 0, 2)],
+                 seed=5101 + i, master=[hp(150), lp(4600), rev(0.12, 0.05, 180)])
+
+
+@group("fang_hiss", 3, -24)
+def _(i, k):
+    # Something with too many legs rears up: air through bristles, breaking up, and the legs shifting under it
+    r, legs, at = random.Random(5110 + i), [], 0
+    for n in range(5):
+        legs.append(recorded(f"leg{n}", f"skeleton_hit_{(1, 6, 7)[r.randrange(3)]}", round(at), 3 + 4 * r.random(), -9 - 5 * r.random(), 50, [hp(450), lp(5000)], 6, 1))
+        at += 24 + 42 * r.random()
+    return patch("", legs + [breath("hiss", 0, 330 + 30 * i, 900, 2300 + 150 * k, 0, 0.8, (52, 13), 0.45), breath("body", 0, 300, 420, 900, -4, 0.8, (31, 9), 0.4),
+                             recorded("bristle", "hit_plant_2", 20, 3, -8, 240, [hp(500), lp(5200)])], seed=5111 + i, master=[hp(200), lp(6000), rev(0.14, 0.06, 220)])
+
+
+@group("fang_bite", 3, -21)
+def _(i, k):
+    # Two fangs driven in together: a short dry crunch of shell, then wet
+    return patch("", [recorded("fangs", f"skeleton_hit_{(6, 1, 7)[i]}", 0, -1 + k, -1, 90, [hp(220), lp(3200)], 6, 1), recorded("other", f"skeleton_hit_{(1, 7, 6)[i]}", 17 + 4 * i, -4, -3, 95, [hp(220), lp(3000)], 6, 1),
+                      thud(270 + 18 * k, 90, 3), L("shell", parts("burst", env([(0, 700), (80, 0)]), (600, 2600), (2, 10), q=1.6), env([(0, 1), (95, 0)]), -4),
+                      recorded("wet", f"squish_{4 + i}", 16, -1, 0, 250, [hp(200), lp(3400)], 0, 2), breath("spit", 60, 190, 700, 1700, -11, 0.8, (40, 9), 0.3)],
+                 seed=5121 + i, master=[hp(120), shaper(3), rev(0.13, 0.05, 200)])
+
+
+@group("claw_pinch", 3, -21)
+def _(i, k):
+    # A claw thrown out and shut: horn on horn, dull and hollow in the shell, the joint creaking just before
+    shut = 62 + 6 * i
+    return patch("", [creak("joint", 0, shut, -9, 70, 130, (500, 2100)), swing("arm", 0, 150, 420, 1200, -9), recorded("claw", f"hit_wood_{1 + i}", shut, -1 + k, 0, 140, [hp(170), lp(3600)], (56, 45, 52)[i], 1),
+                      recorded("edge", f"skeleton_hit_{(7, 1, 6)[i]}", shut + 9, -6, -4, 100, [hp(180), lp(2800)], 6, 1), thud(260 + 16 * k, 80, -1, "shell", shut),
+                      recorded("legs", f"skeleton_hit_{(1, 6, 7)[i]}", shut + 95 + 14 * i, -2, -12, 70, [hp(250), lp(3200)], 6, 1)], seed=5131 + i, master=[hp(140), shaper(3), rev(0.13, 0.05, 200)])
+
+
+@group("tail_sting", 3, -21)
+def _(i, k):
+    # The tail comes over like a whip with a weight on it, and the point goes in
+    stab = 120 + 8 * i
+    return patch("", [swing("tail", 0, 210, 380, 1500 + 110 * k, 0, 1.1), swing("lash", 40, 130, 1100, 2600, -9), creak("plates", 0, 120, -9, 60, 140, (480, 2000)),
+                      thud(300 + 20 * k, 70, 1, "jab", stab), recorded("point", f"skeleton_hit_{(1, 7, 6)[i]}", stab, -6, -3, 100, [hp(180), lp(2800)], 6, 1),
+                      recorded("wet", f"squish_{2 + i}", stab + 8, 1, -1, 190, [hp(260), lp(3800)], 0, 2)], seed=5141 + i, master=[hp(130), rev(0.13, 0.05, 200)])
+
+
 # ---------------------------------------------------------------- electric machines
 def mains(id, hz, gain, top, wobble=0.004):
     """The hum of iron in a changing field: a hundred times a second and its overtones, never quite steady."""
