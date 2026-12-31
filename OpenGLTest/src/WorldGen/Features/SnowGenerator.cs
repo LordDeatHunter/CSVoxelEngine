@@ -219,6 +219,8 @@ public static class SnowGenerator
             var local = VoxelCoords.ColumnIndex(x, z);
             var height = column.Heights[local];
             var level = column.WaterLevel[local];
+            // The dry towers stand high over warm, dry land and stay bare
+            if (column.DryTowers is { } towers && towers.Cells[local] != DryTowers.DryTowerCell.None) continue;
             // An oil pool neither freezes nor takes snow
             if (column.OilPool[local]) continue;
             // Every test before a write is pure, so the order is free: the chunk-local cell tests

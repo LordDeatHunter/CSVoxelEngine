@@ -243,7 +243,7 @@ public static class MirePits
                || WaterfallSites.Meets(minX, minZ, maxX, maxZ) || SpireFalls.Meets(minX, minZ, maxX, maxZ)
                || SpireSites.Meets(minX, minZ, maxX, maxZ) || MegaArchSites.Meets(minX, minZ, maxX, maxZ)
                || AnomalySites.Meets(minX, minZ, maxX, maxZ) || MonolithSites.Meets(minX, minZ, maxX, maxZ)
-               || CliffProwSites.Meets(minX, minZ, maxX, maxZ)
+               || CliffProwSites.Meets(minX, minZ, maxX, maxZ) || DryTowers.DryTowerSites.Meets(minX, minZ, maxX, maxZ)
                || HotSpringGenerator.Meets(minX, minZ, maxX, maxZ) || RangeSites.IsRangeNear(x, z, reach)
                || HillOutcrops.IsNear(x, z) || BigBoulders.IsNear(x, z) || EntSites.IsNear(x, z)
                || CenoteGenerator.IsNear(x, z) || JungleShafts.IntersectsDisc(x, z, reach);

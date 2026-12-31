@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.DryTowers;
 using VoxelEngine.WorldGen.LeaningRocks;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.Chunks;
@@ -1122,6 +1123,9 @@ public static class TerrainGenerator
             funky = KarstIsletColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, dirtDepth, biomes, funky);
         // And the giant leaning rocks, which keep clear of all of those; the probe columns skip them for the same reason
         if (waterfalls) funky = LeaningRockColumns.Apply(chunkX, chunkZ, heights, funky);
+        // And the dry towers with their scree slopes, which keep clear of every form before and after them
+        DryTowerCells? dryTowers = null;
+        if (waterfalls) funky = DryTowerColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, entrance, funky, out dryTowers);
         // And the craggy ranges' hollows, after every pass that cleans or folds into the bands: they only take rock out from
         // under heights the height term already gave
         funky = CraggyHollows.Apply(chunkX, chunkZ, ranges.Hollowed, heights, funky);
@@ -1140,7 +1144,7 @@ public static class TerrainGenerator
 
         return new ColumnData(heights, dirtDepth, entrance, intensity, biomes, bed, waterLevel,
             cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore, seaCliffs, scorchCover, cornerSkyFrost,
-            oilPool, ranges.OnRange) { Trails = ranges.Trails, RiverGround = riverGround, Passages = passages };
+            oilPool, ranges.OnRange) { Trails = ranges.Trails, RiverGround = riverGround, Passages = passages, DryTowers = dryTowers };
     }
 
     /// <summary>
