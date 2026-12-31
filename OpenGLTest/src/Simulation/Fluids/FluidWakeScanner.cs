@@ -89,6 +89,8 @@ internal sealed class FluidWakeScanner
     /// </summary>
     private void WakeBorders(Chunk chunk, ChunkManager chunks)
     {
+        // Most faces have no fluid on either side, and the palettes say so without reading a cell
+        var mayFlow = MayHoldFlow(chunk);
         var pos = chunk.Position;
         var ownColumn = chunks.WorldSource.GetColumn((int)pos.X, (int)pos.Z);
         var ownHeights = ownColumn.Heights;
@@ -103,7 +105,8 @@ internal sealed class FluidWakeScanner
 
         foreach (var (dx, _, dz) in FluidNeighborhood.Horizontals)
         {
-            if (!TryGetLoadedNeighbor(chunks, cx, cy, cz, dx, 0, dz, out var neighbor)) continue;
+            if (!TryGetLoadedNeighbor(chunks, cx, cy, cz, dx, 0, dz, out var neighbor)
+                || !mayFlow && !MayHoldFlow(neighbor)) continue;
 
             // The two 16x16 planes that touch: this chunk's face cells sit at `near` on the
             // axis the face cuts, the neighbor's directly across at `far`
@@ -144,7 +147,7 @@ internal sealed class FluidWakeScanner
 
         // Water only ever falls through a vertical face, so each of these schedules one side:
         // the fluid sitting over the hole, never the air sitting over the fluid.
-        if (TryGetLoadedNeighbor(chunks, cx, cy, cz, 0, -1, 0, out var below))
+        if (mayFlow && TryGetLoadedNeighbor(chunks, cx, cy, cz, 0, -1, 0, out var below))
         {
             for (var lx = 0; lx < Chunk.Size; lx++)
             for (var lz = 0; lz < Chunk.Size; lz++)
@@ -159,7 +162,7 @@ internal sealed class FluidWakeScanner
             }
         }
 
-        if (TryGetLoadedNeighbor(chunks, cx, cy, cz, 0, 1, 0, out var above))
+        if (TryGetLoadedNeighbor(chunks, cx, cy, cz, 0, 1, 0, out var above) && MayHoldFlow(above))
         {
             for (var lx = 0; lx < Chunk.Size; lx++)
             for (var lz = 0; lz < Chunk.Size; lz++)
@@ -173,6 +176,14 @@ internal sealed class FluidWakeScanner
                     _schedule.ScheduleLocal(above, lx, 0, lz);
             }
         }
+    }
+
+    /// <summary>Whether any cell of the chunk may hold fluid that ticks: its palette can name one that is gone, never miss one.</summary>
+    private static bool MayHoldFlow(Chunk chunk)
+    {
+        foreach (var id in chunk.Storage.IdSpan)
+            if (FluidWakeRules.HoldsFlow(id)) return true;
+        return false;
     }
 
     /// <summary>Whether any of the chunk's six loaded face neighbors was restored from a save.</summary>
