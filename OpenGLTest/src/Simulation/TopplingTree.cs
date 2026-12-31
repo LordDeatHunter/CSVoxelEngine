@@ -71,6 +71,9 @@ public class TopplingTree : IDisposable
     /// <summary>How many wood cells fell.</summary>
     public int WoodCells => WoodIn(_parts.SelectMany(part => part.Blocks));
 
+    /// <summary>Whether it fell off its stump, a whole tree tipping over, and not as a cut limb or branches dropping.</summary>
+    public bool Stood { get; }
+
     /// <summary>Whether it has hit the ground (or come to rest without).</summary>
     public bool HasLanded => _landed;
 
@@ -121,6 +124,8 @@ public class TopplingTree : IDisposable
         var pinned = terrain != null
                      && terrain.HoldsPin((int)MathF.Floor(pivot.X), (int)MathF.Floor(pivot.Y) - 1, (int)MathF.Floor(pivot.Z))
                      && StandsAboveCut(blocks, pivot);
+
+        Stood = pinned;
 
         var all = new List<int>(blocks.Count);
         for (var i = 0; i < blocks.Count; i++)

@@ -8,7 +8,7 @@ namespace VoxelEngine.Audio.Ambient;
 /// <summary>
 /// A felled tree heard until it lies: the trunk giving way as it starts to tip, then its groan and the rush of its crown for
 /// as long as it falls, faster and louder with its speed and eased out under the landing's crash
-/// (<c>BlockEditor.ThudTree</c>), and a crack where a piece snaps off. All of it deeper and louder the more wood
+/// (<see cref="PlayCrash"/>), and a crack where a piece snaps off. All of it deeper and louder the more wood
 /// fell. Every side runs the same fall (<see cref="TopplingTree"/>), so nothing is sent. Never built on a headless server.
 /// Main thread only.
 /// </summary>
@@ -19,6 +19,7 @@ internal sealed class FellSounds(World world)
         public readonly float Size = size;
         public float BreakIn;
         public bool Seen;
+        public bool Landed;
     }
 
     private readonly Dictionary<TopplingTree, Fell> _fells = [];
@@ -29,8 +30,17 @@ internal sealed class FellSounds(World world)
     internal static float SizeOf(int wood) => MathUtils.Clamp01(
         MathF.Log(Math.Max(wood, 1) / AudioConfig.FellSmallWoodCells) / MathF.Log(AudioConfig.FellGiantWoodCells / AudioConfig.FellSmallWoodCells));
 
+    /// <summary>A fell of <paramref name="wood"/> cells hitting the ground at <paramref name="at"/>. Only a tree that
+    /// <paramref name="stood"/> on its stump shakes the ground, a giant far more than a sapling; a cut limb just clatters.</summary>
+    internal static void PlayCrash(WorldSounds sounds, Vector3 at, int wood, bool stood)
+    {
+        var size = SizeOf(wood);
+        Play(sounds, SfxLibrary.TreeCrashGroup, at, size);
+        if (stood) sounds.PlayAt(SfxLibrary.TreeBoomGroup, at, volume: size, pitch: PitchOf(size), range: RangeOf(size));
+    }
+
     /// <summary>Plays <paramref name="group"/> as a tree of <paramref name="size"/> (<see cref="SizeOf"/>) sounds.</summary>
-    internal static void Play(WorldSounds sounds, string group, Vector3 at, float size) => sounds.PlayAt(group, at,
+    private static void Play(WorldSounds sounds, string group, Vector3 at, float size) => sounds.PlayAt(group, at,
         volume: MathUtils.Lerp(AudioConfig.FellSmallVolume, 1f, size), pitch: PitchOf(size), range: RangeOf(size));
 
     /// <summary>One frame of every falling tree.</summary>
@@ -47,10 +57,17 @@ internal sealed class FellSounds(World world)
                 if (!tree.HasLanded) Play(world.Sounds, SfxLibrary.TreeGiveGroup, tree.Parts[0].Body.Center, fell.Size);
             }
             fell.Seen = true;
-            if (!tree.HasLanded) HoldFall(tree.Parts[0].Body, fell.Size);
             fell.BreakIn -= deltaTime;
+            if (!tree.HasLanded) HoldFall(tree.Parts[0].Body, fell.Size);
+            else if (!fell.Landed)
+            {
+                // The crash is full of breaking wood itself
+                fell.Landed = true;
+                fell.BreakIn = AudioConfig.TreeBreakAfterCrashSeconds;
+            }
             if (fell.BreakIn > 0f || !tree.TryTakeBreak(out var at, out var wood)) continue;
-            fell.BreakIn = AudioConfig.TreeBreakGapSeconds;
+            // Never evenly spaced: cracks in step are a rattle
+            fell.BreakIn = MathUtils.Lerp(AudioConfig.TreeBreakMinGapSeconds, AudioConfig.TreeBreakMaxGapSeconds, Random.Shared.NextSingle());
             // A twig off a giant is still a twig
             Play(world.Sounds, SfxLibrary.TreeBreakGroup, at, MathF.Min(fell.Size, SizeOf(wood * AudioConfig.TreeBreakWoodWeight)));
         }
