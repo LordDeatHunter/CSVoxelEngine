@@ -575,7 +575,8 @@ fishing reel (`FishingSounds`) and a codex's quill.
 
 **Sounds read off the state** (`Audio/Ambient/`, ticked by `WorldVoices`, never on a server and never sent): fishing's cast, bite and
 reel from the lines every side shows, a status effect gained, ticking and gone from each body's effects and the respawn cue from a dead
-player standing up again (`BodyStateSounds`), a scorchback's crash and a firebolt's burst (`FireMobSounds`), and the thunder ("Weather" in `rendering.md`).
+player standing up again (`BodyStateSounds`), a scorchback's crash and a firebolt's burst (`FireMobSounds`), a felled tree's fall and breaks (`FellSounds`, "Felling" in
+`trees.md`) and the thunder ("Weather" in `rendering.md`).
 
 **World intents.** A client never writes a cell: every world action is a `WorldIntent` the server
 replays for the sending player through the singleplayer rules. Each `ServerPlayer` owns a

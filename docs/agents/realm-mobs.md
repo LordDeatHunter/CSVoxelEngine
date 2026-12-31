@@ -602,7 +602,7 @@ strikes in the openings (his pool stands between the Skeleton King's and the san
   - great works, on a clock and one at a time: `summon` first (the chamber's sleeping sarcophagi, or at once another work
     with none left, `PharaohCombat.GuardsCalled`), then in shuffled rounds `obelisks` (three break out of the floor and
     join with sunbeams), `scarabs` and `storm` (driving sand everywhere but in an eye that wanders to him and back);
-  - past half health the mask cracks (`phase`, the `MaskShard` group hidden from then on) and at once the `judgment` of the
+  - past half health the mask cracks (`phase`, the `MaskShard` group hidden from then on; a blow then plays `pharaoh_hit_bare`, without the gold of `pharaoh_hit`) and at once the `judgment` of the
     sun: a disc under the ceiling flares three times over the whole hall, and only the shade behind an obelisk saves. From
     then on it also comes in the rounds, obelisks fire turning rays, two swarms run, the fan has five orbs, and a combo may
     run straight into a sand step (`RageFollowChance`);

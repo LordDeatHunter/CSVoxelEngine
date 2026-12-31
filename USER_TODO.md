@@ -1081,7 +1081,12 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
   -36 LUFS. Nobody has listened to them, only sfxer's judge has. Weak: all but the stone (a drum, a laser or static to the judge). Wanted: recorded steps.
 - [ ] **Fishing** - `fishing_cast_1..2`, `fishing_bite_1..2` and `fishing_reel` (a loop), sfxer patches. Nobody has listened to them, only sfxer's judge has. Weak: the cast and the
   reel (static). Wanted: a real rod and reel.
-- [ ] **Tree crash** - `tree_crash_1..3`, sfxer patches. Nobody has listened to them, only sfxer's judge has.
+- [ ] **Felled trees** - `tree_give_1..3` (the trunk letting go), `tree_fall` and `tree_rush` (loops: its groan, its crown in the air),
+  `tree_break_1..4` and `tree_crash_1..3`, sfxer patches. Nobody has listened to them, only sfxer's judge has.
+  Weak: the groan (static). Wanted: a recorded felling.
+- [ ] **The pharaoh struck** - `pharaoh_hit_1..4`, `pharaoh_hit_bare_1..3` (his mask off) and `pharaoh_death`, sfxer patches over the game's
+  recorded bone and linen. Nobody has listened to them, only sfxer's judge has. The judge hears a splat in the hits, as it does in the
+  recorded skeleton's, and a laser in the death.
 - [ ] **Status effects and respawn** - `effect_boon_1..2`, `effect_harm_1..2`, `effect_end_1..2`, `effect_tick_1..3`, `effect_burn_1..3` and `respawn`, sfxer
   patches. Nobody has listened to them, only sfxer's judge has. Weak: the harm, the end and the tick (a laser).
 - [ ] **Shaft-driven machines** - `machine_gears`, `machine_saw`, `machine_stamp`, `machine_wash`, `machine_steam` and `machine_sails` (loops),

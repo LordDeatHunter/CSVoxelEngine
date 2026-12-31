@@ -277,6 +277,9 @@ public static class SfxLibrary
     /// <summary>The pharaoh rising from its throne.</summary>
     public const string PharaohRiseGroup = "pharaoh_rise";
 
+    /// <summary>A blow on the pharaoh once his mask is off.</summary>
+    public const string PharaohBareHitGroup = "pharaoh_hit_bare";
+
     // The pharaoh's fight (PharaohEffects): his blade cut and thrown, his body running to sand and standing up again, the
     // crook cast, a curse let go, an obelisk breaking out, a sunbeam, his scarabs and his storm (one gust or wave of them,
     // played over and over while they last), the sun drawing light and flaring, the ward, and his mask breaking
@@ -563,6 +566,12 @@ public static class SfxLibrary
 
     /// <summary>The loop of a reel winding.</summary>
     public const string FishingReelGroup = "fishing_reel";
+
+    // A felled tree (FellSounds): its trunk giving way, the loops of its groan and its crown's rush, a piece snapping off
+    public const string TreeGiveGroup = "tree_give";
+    public const string TreeFallGroup = "tree_fall";
+    public const string TreeRushGroup = "tree_rush";
+    public const string TreeBreakGroup = "tree_break";
 
     /// <summary>A felled tree coming down.</summary>
     public const string TreeCrashGroup = "tree_crash";

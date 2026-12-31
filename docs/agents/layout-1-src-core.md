@@ -141,6 +141,7 @@ OpenGLTest/
         BodyStateSounds.cs     # status effects gained, ticking and gone, and the respawn cue
         FishingSounds.cs       # the cast, the bite and the reel of every line shown
         FireMobSounds.cs       # the scorchback's roll and crash, the firebolt's burst
+        FellSounds.cs          # a felled tree: giving way, groaning and rushing while it falls, cracking where it breaks
         StationLoops.cs        # the loops of lit campfires and working alembics
         BookSounds.cs          # the codex and the guide: opening, closing, pages, the quill
       WorldVoices.cs           # ticks the sounds each side makes from what it shows: calls, mob voices, hums, ropes

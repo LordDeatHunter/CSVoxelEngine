@@ -183,10 +183,22 @@ public static class AudioConfig
     public const float FishingReelInSeconds = 0.6f;
     public const float FishingReelInPitch = 1.25f;
 
-    // --- A felled tree (BlockEditor) ---
-    // The loudness and pitch of the smallest tree's crash; one of JuiceConfig.TreeThudFullWoodCells is heard as recorded
-    public const float TreeCrashSmallVolume = 0.4f;
-    public const float TreeCrashSmallPitch = 1.3f;
+    // --- A felled tree (FellSounds, BlockEditor.ThudTree) ---
+    // The wood cells of the smallest and the biggest fell, and how loud, how high and how far each sounds
+    public const float FellSmallWoodCells = 4f;
+    public const float FellGiantWoodCells = 600f;
+    public const float FellSmallVolume = 0.35f;
+    public const float FellSmallPitch = 1.35f;
+    public const float FellGiantPitch = 0.8f;
+    public const float FellSmallRangeBlocks = 24f;
+    public const float FellGiantRangeBlocks = 72f;
+    // The speed (blocks/s) of the trunk's middle at which the crown's rush is full, and the groan's pitch at rest and there
+    public const float TreeRushFullSpeed = 9f;
+    public const float TreeGroanSlowPitch = 0.75f;
+    public const float TreeGroanFastPitch = 1.6f;
+    // The least time between two cracks of one tree, and how many falling cells one cell of a broken piece sounds like
+    public const float TreeBreakGapSeconds = 0.18f;
+    public const int TreeBreakWoodWeight = 6;
 
     // --- Status effects (BodyStateSounds) ---
     public const float EffectRangeBlocks = 14f;

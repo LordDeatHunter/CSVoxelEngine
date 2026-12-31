@@ -26,6 +26,7 @@ internal sealed class WorldVoices
     private readonly BookSounds _books;
     private readonly BodyStateSounds _bodies;
     private readonly FireMobSounds _fireMobs;
+    private readonly FellSounds _fells;
 
     internal WorldVoices(World world)
     {
@@ -40,6 +41,7 @@ internal sealed class WorldVoices
         _books = new BookSounds(world);
         _bodies = new BodyStateSounds(world);
         _fireMobs = new FireMobSounds(world);
+        _fells = new FellSounds(world);
     }
 
     /// <summary>One frame, after the bodies moved.</summary>
@@ -56,5 +58,6 @@ internal sealed class WorldVoices
         _books.Tick();
         _bodies.Tick(deltaTime, listener);
         _fireMobs.Tick();
+        _fells.Tick(deltaTime);
     }
 }

@@ -2966,6 +2966,41 @@ def _(i, k):
                       thud(150, 240, -2), SAND_BED("dust", 200, 1500, -11)], seed=1511, master=[shaper(6), rev(0.55, 0.24, 1700)])
 
 
+def PHARAOH_GRUNT(i, at, ms, gain, shift=0):
+    """The dead king struck: a dry gust and a few slow pulses through the chest of `pharaoh_rise`."""
+    chest = {"type": "formant", "mix": 0.4, "bands": [{"hz": 260, "q": 4, "gain_db": 0}, {"hz": 610, "q": 5, "gain_db": -2}, {"hz": 1150, "q": 5, "gain_db": -6}, {"hz": 2500, "q": 6, "gain_db": -12}], "shift_semitones": 2 + shift + (0, 1.5, -1.5, 0.7)[i]}
+    return recorded("grunt", f"mummy_groan_{(1, 2, 3, 1)[i]}", at, -1 + shift + (0, 1, -2, 2)[i], gain, ms, [hp(150), lp(3000), chest], (120, 160, 90, 260)[i])
+
+
+@group("pharaoh_hit", 4, -17)
+def _(i, k):
+    # A blade through dry linen into old bone: the crack of it first, fibers tearing, a puff of dust and a short dry breath in
+    # the voice of his rise. The gold is one dead tap of the collar, there and gone, never a ring
+    return patch("", [recorded("bone", f"skeleton_hit_{(2, 5, 3, 4)[i]}", 0, -3 + k, 1, 260, [hp(260)], (5, 7, 18, 8)[i], 1), sticks("crack", 5205 + i, [(0, 0), (19 + 4 * i, -5), (52, -9)], -6, 420, 2600, 900, (3, 12), 12),
+                      recorded("wraps", f"hit_grass_{(1, 3, 4, 5)[i]}", 0, -3, -2, 200, attack=1), rub("linen", 6, 190, 1500, -4, 0.8, 4600, (0.1, 0.7)), breath("dust", 20, 330, 900, 3200, -13, 0.7, (31, 5), 0.15), PHARAOH_GRUNT(i, 45, 330, -4),
+                      hits("collar", noise(), [(3, 0)], -13, env([(0, 1), (4, 0.4), (30, 0)]), [bp(1500 + 160 * k, 1.8)])], seed=5201 + i, master=[hp(170), shaper(8), rev(0.24, 0.08, 460)])
+
+
+@group("pharaoh_hit_bare", 3, -17)
+def _(i, k):
+    # His mask gone: no gold left to touch, the bone nearer and louder, the breath torn and longer out of an open dead mouth
+    return patch("", [recorded("bone", f"skeleton_hit_{(5, 2, 4)[i]}", 0, -1 + k, 1, 300, [hp(260)], (7, 5, 8)[i], 1), sticks("crack", 5215 + i, [(0, 0), (14 + 5 * i, -3), (41, -6), (88, -10)], -5, 420, 2800, 950, (3, 12), 12),
+                      recorded("wraps", f"hit_grass_{(4, 1, 3)[i]}", 0, -1, -4, 200, attack=1), rub("linen", 6, 170, 1700, -7, 0.8, 5000, (0.1, 0.7)), PHARAOH_GRUNT(i, 35, 480, -2, 3), breath("gasp", 50, 460, 700, 2100 + 150 * k, -6, 1.0, (33, 9), 0.3)],
+                 seed=5211 + i, master=[hp(180), shaper(9), rev(0.26, 0.09, 500)])
+
+
+@group("pharaoh_death", 1, -15)
+def _(i, k):
+    # The last breath of his rise let go: the rattle sinks and slows until it is single clicks, the wrappings slacken, the
+    # bones come down inside them and three thousand years of dust run out over the floor
+    chest = {"type": "formant", "mix": 0.92, "bands": [{"hz": 300, "q": 4, "gain_db": 0}, {"hz": 680, "q": 5, "gain_db": -2}, {"hz": 1250, "q": 5, "gain_db": -7}, {"hz": 2600, "q": 6, "gain_db": -13}]}
+    sink = env([(0, 0), (50, 1), (700, 0.7), (1500, 0.35), (1900, 0)], "linear")
+    return patch("", [recorded("blow", "skeleton_hit_5", 0, -6, -4, 320, [hp(130), lp(3600)], 7, 1), recorded("groan", "dire_boar_ambient_4", 20, -13, -3, 1000, [hp(140), lp(1900), chest]),
+                      L("rattle", {"type": "friction", "rate_hz": env([(0, 54), (700, 34), (1500, 13), (1900, 7)], "linear"), "roughness": 0.8, "grain_ms": [3, 11], "cascade": 0.25, "gain_jitter_db": 8}, sink, -1, [hp(80), chest, lp(2800), shaper(7)]),
+                      L("breath", noise("pink"), sink, 1, [chest, flutter(21, 8), lp(3600)]), splinter("bones", 1050, 620, 90, -4, (500, 3000)),
+                      recorded("wraps", "hit_grass_3", 1120, -7, -2, 300), SAND_BED("dust", 1000, 1500, 0, (900, 4600))], seed=5221, master=[hp(90), shaper(4), rev(0.42, 0.17, 1300)])
+
+
 # ---------------------------------------------------------------- the battle tower's end
 D3 = 146.83  # the altar's note; the film above it sings the same chord
 
@@ -4223,6 +4258,48 @@ def _(i, k):
                       recorded("wood", f"break_wood_{1 + i}", trunk - 60, -9, 0, 420, attack=1), recorded("trunk", f"hit_wood_{1 + i}", trunk, -5, -3, 420, skip=30, attack=2), thud(125 + 8 * k, 300, 0, "weight", trunk),
                       L("ground", noise("brown"), env([(0, 0), (10, 1), (520, 0)]), -4, [hp(55), lp(270, slope=24)], start=trunk), clods("soil", trunk + 40, 700, 180, -9),
                       dry_leaves("settle", 700, 1300, 130, -10, (1400, 6200))], seed=4301 + i, master=[hp(55), shaper(5), rev(0.34, 0.11, 700)])
+
+
+@group("tree_give", 3, -16)
+def _(i, k):
+    # The last fibers of the hinge let go: a few slow heavy cracks running together, the trunk groaning as it starts to lean
+    r = random.Random(4310 + i)
+    cracks = [(0, 0), (120 + 40 * r.random(), -4), (300 + 60 * r.random(), -2), (430 + 50 * r.random(), -5), (540 + 40 * r.random(), -3), (620 + 30 * r.random(), -6)]
+    return patch("", [recorded("snap", f"break_wood_{1 + i}", 0, -8 + k, 1, 420, attack=1), sticks("fibers", 4311 + i, cracks, 1, 300, 2600, 760, (6, 26), 22), splinter("splinters", 60, 760, 70, -4, (420, 2600)),
+                      strain("groan", 90, 900, 14 + 2 * i, 48, 0, 0.8), L("weight", noise("brown"), env([(0, 0), (8, 1), (420, 0)]), -5, [hp(55), lp(260, slope=24)])], seed=4311 + i, master=[hp(55), shaper(6), rev(0.3, 0.1, 620)])
+
+
+@group("tree_fall", 1, -21)
+def _(i, k):
+    # The hinge under the whole weight of the tree, held: an uneven groan with fibers parting in it. The game plays it faster
+    # as the tree picks up speed
+    r, snaps, at = random.Random(4320), [], 40
+    while at < 3900:
+        snaps.append((round(at), -12 * r.random()))
+        at += 60 + 330 * r.random()
+    p = patch("", [L("groan", parts("burst", {"random": {"rate_hz": 1.6, "depth": 9}, "base": 24}, (150, 620), (5, 18), q=1.6, reg=0.6, jitter=8, spread=0.2), None, -6),
+                   L("grain", {"type": "friction", "rate_hz": {"random": {"rate_hz": 2.2, "depth": 14}, "base": 34}, "roughness": 1, "grain_ms": [0.4, 2.2], "cascade": 0.35, "gain_jitter_db": 11}, None, 3,
+                     [{"type": "resonator", "mix": 0.85, "modes": [{"hz": hz, "gain_db": db, "decay_ms": d} for hz, db, d in TIMBER]}, hp(130), lp(4200), flutter(9, 5)]),
+                   sticks("fibers", 4321, snaps, 1, 340, 3000, 850, (5, 20), 18)], seed=4321, master=[hp(70), shaper(5), rev(0.2, 0.07, 420)], duration=4000)
+    p["master"]["loop"] = True
+    return p
+
+
+@group("tree_rush", 1, -21)
+def _(i, k):
+    # A crown swept through the air: thousands of leaves and the wind they drag
+    p = patch("", [L("leaves", parts("burst", 420, (900, 5600), (2, 13), q=2, jitter=15), None, 0, [flutter(9, 5)]), L("air", noise("pink"), None, -3, [bp({"random": {"rate_hz": 1.8, "depth": 160}, "base": 520}, 0.7), flutter(7, 4)]),
+                   L("low", noise("brown"), None, -4, [hp(60), lp(240, slope=24), flutter(5, 4)])], seed=4331, master=[hp(60)], duration=4000)
+    p["master"]["loop"] = True
+    return p
+
+
+@group("tree_break", 4, -15)
+def _(i, k):
+    # A length of trunk snapped across: one sharp heavy crack, the split running on along the grain, splinters thrown out
+    return patch("", [recorded("snap", f"break_wood_{1 + i % 3}", 0, -6 + 1.5 * k, 1, 340, attack=1), sticks("crack", 4341 + i, [(0, 0), (14 + 5 * i, -2), (47 + 9 * i, -5), (96, -9)], 4, 260, 3400, 900, (7, 30), 24),
+                      splinter("split", 15, 330, 210, -1, (450, 3600)), L("weight", noise("brown"), env([(0, 0), (4, 1), (200, 0)]), -2, [hp(60), lp(330, slope=24)]),
+                      sticks("splinters", 4345 + i, [(230, -4), (310 + 20 * i, -7), (420, -9), (520 + 15 * i, -12)], -4, 700, 4600, 1900, (2, 9), 9)], seed=4341 + i, master=[hp(60), shaper(8), rev(0.26, 0.09, 520)])
 
 
 # ---------------------------------------------------------------- status effects
