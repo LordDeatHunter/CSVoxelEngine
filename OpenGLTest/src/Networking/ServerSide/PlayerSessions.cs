@@ -229,7 +229,7 @@ internal sealed class PlayerSessions
     }
 
     /// <summary>The lily pads <paramref name="player"/>'s accepted move from <paramref name="previousEye"/> swam through
-    /// break (<see cref="World.BreakSwumPads"/>); the cell edits reach every client like any break.</summary>
+    /// break (<see cref="Interaction.Players.PlayerActions.BreakSwumPads"/>); the cell edits reach every client like any break.</summary>
     private void BreakSwumPads(ServerPlayer player, Vector3 previousEye, ChunkManager chunks)
     {
         if (player.IsDead || player.Flying || !PlayerBodyProbe.IsKnown(player.Position, chunks)) return;

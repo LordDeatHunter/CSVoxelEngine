@@ -79,7 +79,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.Inventory.Select(0);
         // The session tags the cosmetic copy with the sequence id its intent went out under
         var seq = 0;
-        _world.IntentRaised = intent =>
+        _world.Intents.IntentRaised = intent =>
         {
             if (intent.Kind != NetIntentKind.Throw) return;
             seq = 7;
@@ -122,12 +122,12 @@ public sealed class NetworkEntitySyncTests : IDisposable
 
         TellLook(dressed.Id, look);
         _world.ClientMirror.SyncRemotePlayers([dressed, untold], selfId: 1);
-        Assert.Equal(look, _world.RemotePlayers.Single(r => r.Id == dressed.Id).Look);
-        Assert.Equal(PlayerLook.Default, _world.RemotePlayers.Single(r => r.Id == untold.Id).Look);
+        Assert.Equal(look, _world.Others.Players.Single(r => r.Id == dressed.Id).Look);
+        Assert.Equal(PlayerLook.Default, _world.Others.Players.Single(r => r.Id == untold.Id).Look);
 
         // Further lists and somebody else leaving take nothing from it
         _world.ClientMirror.SyncRemotePlayers([dressed], selfId: 1);
-        Assert.Equal(look, Assert.Single(_world.RemotePlayers).Look);
+        Assert.Equal(look, Assert.Single(_world.Others.Players).Look);
 
         // Once it left, nothing of it is kept
         _world.ClientMirror.SyncRemotePlayers([], selfId: 1);
@@ -155,13 +155,13 @@ public sealed class NetworkEntitySyncTests : IDisposable
         var first = new RemotePlayerSnapshot(7, "Other", eye, 0f, 0f, Action: NetPlayerAction.Slice,
             ActionSeq: 4, HeldId: lantern, HeldLit: true);
         _world.ClientMirror.SyncRemotePlayers([first], selfId: 1);
-        var remote = Assert.Single(_world.RemotePlayers);
+        var remote = Assert.Single(_world.Others.Players);
         Assert.Empty(_world.Sounds.Pending); // First sighting records a swing already in progress.
 
         var next = first with { Eye = eye + Vector3.UnitX, ActionSeq = 5 };
         _world.ClientMirror.SyncRemotePlayers([next], selfId: 1);
         Assert.Equal(new SoundEvent(SfxLibrary.SwooshGroup, next.Eye), Assert.Single(_world.Sounds.Pending));
-        Assert.Same(remote, Assert.Single(_world.RemotePlayers));
+        Assert.Same(remote, Assert.Single(_world.Others.Players));
         Assert.Equal(lantern, remote.HeldId);
         Assert.True(remote.HeldLit);
         Assert.True(remote.Model.HoldingLantern);
@@ -1038,7 +1038,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         if (_world.Inventory.IdAt(0) != dynamite) _world.Inventory.EquipStackable(0, dynamite);
         _world.Inventory.Select(0);
         var seq = 0;
-        _world.IntentRaised = intent =>
+        _world.Intents.IntentRaised = intent =>
         {
             if (intent.Kind == NetIntentKind.Throw) _world.Throws.TagNewestThrow(++seq);
         };

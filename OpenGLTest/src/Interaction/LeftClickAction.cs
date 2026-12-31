@@ -523,7 +523,7 @@ internal sealed class LeftClickAction
             if (!justPressed || !_world.Interactions.StageWork.TryUse(World.InteractionReach, player)) return;
             Camera.NotifyPlayerAction();
             LocalPlayer.PunchSwing();
-            _world.RaiseIntent(WorldIntent.Hammer(Camera.AimEye, _selectedAimDirection, _selectedBlockPosition));
+            _world.Intents.RaiseIntent(WorldIntent.Hammer(Camera.AimEye, _selectedAimDirection, _selectedBlockPosition));
             // The button still held after the last cut must not swing at what the block stood on
             _awaitRelease = true;
             return;
@@ -665,7 +665,7 @@ internal sealed class LeftClickAction
             _popElapsed = BlockPopSeconds;
             // A connected client: the server starts its own count of this break here, and judges
             // the completion against it (BreakProgress)
-            _world.RaiseIntent(WorldIntent.BreakStart(Camera.AimEye, _selectedAimDirection, _breakingBlockPosition));
+            _world.Intents.RaiseIntent(WorldIntent.BreakStart(Camera.AimEye, _selectedAimDirection, _breakingBlockPosition));
         }
 
         // Zero hardness covers two cases: a real block of hardness 0 (pebbles) pops on first
@@ -860,7 +860,7 @@ internal sealed class LeftClickAction
         else
             _debris.Burst(cell, stationId, ParticleConfig.BlockDebrisPerHit, columns: _chunkManager.ColumnSource);
         Camera.AddHitKick(Vector3.Zero, BreakKick.Strength(finishes ? WorkKickHardness * 2f : WorkKickHardness, false));
-        _world.RaiseIntent(WorldIntent.Hammer(Camera.AimEye, _selectedAimDirection, cell));
+        _world.Intents.RaiseIntent(WorldIntent.Hammer(Camera.AimEye, _selectedAimDirection, cell));
         return true;
     }
 
@@ -894,7 +894,7 @@ internal sealed class LeftClickAction
         PlayHitSfx(log.LogId, cell);
         _debris.Burst(cell, log.LogId, ParticleConfig.BlockDebrisPerHit, columns: _chunkManager.ColumnSource);
         _world.RightClick.Stump.TryHit(cell, split: false);
-        _world.RaiseIntent(WorldIntent.StumpHit(Camera.AimEye, _selectedAimDirection, cell));
+        _world.Intents.RaiseIntent(WorldIntent.StumpHit(Camera.AimEye, _selectedAimDirection, cell));
     }
 
     /// <summary>
@@ -922,7 +922,7 @@ internal sealed class LeftClickAction
         Camera.AddHitKick(Vector3.Zero, BreakKick.Strength(finishes ? SplitKickHardness : SplitKickHardness / 2f, false));
         _world.RightClick.Stump.TryHit(cell, split: true);
         _awaitRelease = finishes;
-        _world.RaiseIntent(WorldIntent.StumpHit(Camera.AimEye, _selectedAimDirection, cell));
+        _world.Intents.RaiseIntent(WorldIntent.StumpHit(Camera.AimEye, _selectedAimDirection, cell));
     }
 
     // The hardness the camera kick of a split is sized as: a heavy blow, like felling a trunk
@@ -966,7 +966,7 @@ internal sealed class LeftClickAction
             // Only the mined cell counts, never the torches and pebbles it was holding up
             player.Quests?.OnBroke(mined);
         }
-        _world.RaiseIntent(WorldIntent.BreakComplete(Camera.AimEye, _selectedAimDirection, cell));
+        _world.Intents.RaiseIntent(WorldIntent.BreakComplete(Camera.AimEye, _selectedAimDirection, cell));
         // Completed, so the StopBreaking that follows sends no abort
         _isBreaking = false;
     }
@@ -976,7 +976,7 @@ internal sealed class LeftClickAction
     private void RaiseBreakAbort()
     {
         if (_isBreaking)
-            _world.RaiseIntent(WorldIntent.BreakAbort(Camera.AimEye, _selectedAimDirection, _breakingBlockPosition, _breakDamage));
+            _world.Intents.RaiseIntent(WorldIntent.BreakAbort(Camera.AimEye, _selectedAimDirection, _breakingBlockPosition, _breakDamage));
     }
 
     // The engine side face (0 -Z, 1 +Z, 2 -X, 3 +X) a horizontal normal points out of, or -1 for a vertical one
@@ -1085,7 +1085,7 @@ internal sealed class LeftClickAction
             var weight = LocalPlayer.PunchSwing();
             if (_clientMode)
             {
-                _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, NetAttackKind.Punch));
+                _world.Intents.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, NetAttackKind.Punch));
                 // The predicted connect sparks too, like the hit-stop's freeze below
                 Strikes.SpawnHitSparks(target, player.Eye, held, at);
             }
@@ -1118,7 +1118,7 @@ internal sealed class LeftClickAction
         Camera.NotifyPlayerAction();
         LocalPlayer.PunchSwing();
         if (_clientMode)
-            _world.RaiseIntent(WorldIntent.CartStrike(player.Eye, player.ViewDirection, cartId));
+            _world.Intents.RaiseIntent(WorldIntent.CartStrike(player.Eye, player.ViewDirection, cartId));
         return true;
     }
 
@@ -1147,7 +1147,7 @@ internal sealed class LeftClickAction
         bool connected;
         if (_clientMode)
         {
-            _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, kind, charge));
+            _world.Intents.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, kind, charge));
             connected = HasBladeTarget(player.Eye, _selectedAimDirection, cone, HeldItem(), out var predicted);
             if (connected) Strikes.SpawnHitSparks(predicted.Mob, player.Eye, HeldItem(), predicted.At);
         }

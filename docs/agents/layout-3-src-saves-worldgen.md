@@ -192,7 +192,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   renderer), FishingCast (the wind-up and launch), FishingLure (the cast bobber's
                                #   physics and the one-fish bite), FishingMinigame (the reel bar), FishingOutcome,
                                #   FishingBarState (the bar a client draws, and its wire form), FishingSession (one
-                               #   angler's line), FishingManager (the authoritative lures, attraction, fights, catches)
+                               #   angler's line), FishingManager (the authoritative lures, attraction, fights, catches),
+                               #   FishingView (World component: the lures and bar this side shows)
       Lanterns/                # per-instance fuel/storage (LanternState, LanternComponent), target/precedence/access
                                #   (LanternTarget, LanternAccess, LanternInteraction), placed ownership/ticking
                                #   (LanternManager, which also stocks generated lanterns and swaps a cell between the
@@ -248,6 +249,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         BellSwing.cs           # one bell mid-swing as drawn: cell, id, lean, and its matrix about the hook
         BellSwings.cs          # GL-free: the bells mid-swing on this side, SwingingCells, the Rung event and the final remesh
       Doors/                   # the swinging doors
+        WorldOpenables.cs      # World component: the chest lids and search, the doors and the bells, and their frame
         DoorSwings.cs          # GL-free: the doors that are mid-swing (started by the toggle and by a server's block
                                #   change), their eased progress, the reverse midway, SwingingCells and the final remesh
         DoorSwing.cs           # one door mid-swing as reported each tick: lower cell, id, target state, how open, done
@@ -290,9 +292,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         CokeOvenSnapshots.cs   # their save rows and their part of the station snapshot
         CokeOvenState.cs       # one oven's contents and the batch rules
         SmithingReadout.cs     # GL-free look-at status lines of a bloomery, a coke oven, and a work station
-        SmithingStations.cs    # the bloomeries, coke ovens, work stations and barrels as one unit (World.Smithing): update, save, wire, and
+        SmithingStations.cs    # the bloomeries, coke ovens, work stations and barrels as one unit (World.Stations.Smithing): update, save, wire, and
                                #   Select (a recipe pick)
       WorkStations/            # the work station, namespace VoxelEngine.Simulation.WorkStations (see "Work stations")
+        WorldStations.cs       # World component: every station and block entity manager, their wiring and their part of the frame
         WorkStationManager.cs  # anvils, fleshing beams and leather tables keyed by cell: a stack of one input (stack, take
                                #   back, the recipes Offered), the picked recipe (TrySelect, or the only one offered) and its
                                #   tool hits (gated by the tool's gap), save and wire
@@ -574,6 +577,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         PlaceMarks.cs          # the places of one kind a player marked (columns, marking order; a VersionedSet), saved as [x, z] pairs
         PlaceMarking.cs        # the rules: find the nearest unmarked place (thread-safe), the skip snapshot, forget conquered towers
         MapReadings.cs         # a map's read on the authoritative side: background search, mark and spend, toasts, a tower's fall
+      Growing/TreeTending.cs   # World component: the sapling clock and the trees ash, spells and scripts push on
+      Landmarks/WorldLandmarks.cs # World component: the managers of the towers, pyramids, shrines, gardens, dens, igloos, nests and ents
+      Populations/MobPopulations.cs # World component: every mob manager and its live mobs, and a client's mirror frame
       Waystones/               # the waystone registry and discovery, namespace VoxelEngine.Simulation.Waystones (see "Waystones")
         DiscoveredWaystones.cs # GL-free: one player's discovered waystones (cell + name at discovery) and their version
         WaystoneDiscovery.cs   # what one player's activation came to: the record, may rename, new to the player
@@ -592,6 +598,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   chunks), WaystoneArrivalSpot.cs and WaystoneArrivalStatus.cs are its seam and answer
         WaystoneTravel.cs      # World component: the local trip, holding the camera over an unloaded destination, then landing;
                                #   a client's hold on the spot the server landed it on (BeginLanding)
+        WaystoneVisits.cs      # World component: the registry and what players do there: discover, rename, travel
         WaystoneArrivalHold.cs # GL-free: a server player's trip waiting for its destination (HoldEye; Step: the spot once
                                #   loaded, on top after the timeout)
     Startup/                   # what the game loads as it opens, off the main thread (see "Startup order" in content-blocks-items.md)
@@ -692,6 +699,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         DungeonThemes.cs       # each dungeon's DungeonTheme: name, emblem, color, its boss's DungeonBossFace
       Hud/                     # HUD widgets: chat, clock, compass, crosshair state,
                                #   toasts, hotbar feedback, look label, tooltips, screenshots
+        Passing/HudState.cs    # World component: what the HUD shows for a while (toasts, pickups, damage numbers, hit marker)
         LookAspects.cs         # the look label's aspect line for the Codex Arcana's holder: amounts when studied, else unstudied
         BossBarPieces.cs       # which bars the boss bar shows, how wide and how full: a dead pool's bar closes (HudRenderer)
         BossBarState.cs        # what one frame's boss bar draws: the boss's name, health share and pools (BossSelection)

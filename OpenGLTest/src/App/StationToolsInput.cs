@@ -82,7 +82,7 @@ internal sealed class StationToolsInput(InputManager inputManager, RenderManager
     internal void Take(World w, int index)
     {
         if (session.Client != null)
-            w.RaiseIntent(WorldIntent.TakeStationTool(w.Camera.AimEye, w.Camera.LastAimDirection, View.Cell, index));
+            w.Intents.RaiseIntent(WorldIntent.TakeStationTool(w.Camera.AimEye, w.Camera.LastAimDirection, View.Cell, index));
         else
             w.Interactions.Upgrades.TryTake(View.Cell, index, w.LocalPlayer.LocalContext());
         Update(w);

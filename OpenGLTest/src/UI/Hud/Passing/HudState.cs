@@ -1,5 +1,6 @@
 using VoxelEngine.Entities;
 
+
 namespace VoxelEngine.UI.Hud.Passing;
 
 /// <summary>
@@ -13,7 +14,7 @@ internal sealed class HudState
     /// <summary>The selected item's name over the hotbar, fed from the inventory's selection every frame.</summary>
     internal HotbarNameFade HotbarName { get; } = new();
 
-    /// <summary>The hotbar's pickup pops and flying pickup icons, fed by <see cref="DropPickup"/>.</summary>
+    /// <summary>The hotbar's pickup pops and flying pickup icons, fed by <see cref="Simulation.DropPickup"/>.</summary>
     internal HotbarPickupPop HotbarPops { get; } = new();
 
     /// <summary>The floating damage numbers over struck mobs (see <see cref="DamageNumberPool"/>): from

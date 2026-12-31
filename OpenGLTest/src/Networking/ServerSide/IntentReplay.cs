@@ -606,7 +606,7 @@ internal sealed class IntentReplay
 
     /// <summary>
     /// Casts the held staff's slot the intent names through the one cast seam
-    /// (<see cref="World.CastFor"/>): a staff in hand, the slot its selected one and bound to a
+    /// (<see cref="SpellCaster.CastFor"/>): a staff in hand, the slot its selected one and bound to a
     /// valid recipe, the player's own cast pace, then the mana billed last (free in creative). The
     /// pool is sent at once on a spend or a refusal for mana. <paramref name="charge"/> is how much of a full charge
     /// the server's own clock made of the hold, 0 for a plain cast; <paramref name="onSelf"/> casts it on the player.

@@ -216,8 +216,7 @@ internal sealed class ClientSession
                 },
                 // Every action is predicted locally and sent as an intent; the cells it changed are
                 // tagged with that intent, so the server's answer to it is told from older messages
-                BlockEdited = StagePredictedCell,
-                IntentRaised = SendWorldIntent
+                Intents = { BlockEdited = StagePredictedCell, IntentRaised = SendWorldIntent },
             };
             // A fresh connection starts in no group until the server says otherwise
             Group.Reset();
@@ -1048,8 +1047,8 @@ internal sealed class ClientSession
         Waystones.Clear();
         if (ActiveWorld == null) return;
         ActiveWorld.ClientMirror.ClearRemotePlayers();
-        ActiveWorld.BlockEdited = null;
-        ActiveWorld.IntentRaised = null;
+        ActiveWorld.Intents.BlockEdited = null;
+        ActiveWorld.Intents.IntentRaised = null;
     }
 
     /// <summary>The player's group as the quest book and the map screen show it (<see cref="GroupView"/>), fed by the

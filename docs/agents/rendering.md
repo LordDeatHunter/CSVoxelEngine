@@ -366,7 +366,7 @@ slab and full from the islands' bottom up, and only where `fSun` fails. Chunks a
 `CaveClimate.Target` maps each `CaveBiome` to a `CaveAtmosphere` (`Effects/Sky/`, GL-free): a strength in
 0..1 plus a dim sRGB fog color, fog near/far distances and a per-channel ambient tint, those four stored at
 full strength and every effect lerped from neutral by the strength, so plain caves (strength 0) change
-nothing. `FrameLighting.SetLighting` (its optional `eyeCaveBiome`, `World.EyeCaveBiome` from `Program`) eases
+nothing. `FrameLighting.SetLighting` (its optional `eyeCaveBiome`, `World.LocalPlayer.EyeCaveBiome` from `Program`) eases
 `_cave` toward it beside `_hellT`/`_altitudeT` (`CaveClimate.Ease` at `SkyConfig.CaveFogEaseRate`: a fade-out
 keeps the hue, a fade-in from nothing takes the target hue at once) and, gated by `1 - _hellT`, applies it
 three ways: `CaveClimate.Apply` shifts the sRGB `SkyPalette` after `LayerClimate.Apply` (zenith and horizon
@@ -424,7 +424,7 @@ see `tower-and-bosses.md`), cave motes, `iron_skin`, `static_charge` and the dri
 brightness (`SurfaceAtmosphere.TowardHue`, so night stays dark: the desert's tan horizon, the jungle's green haze, the
 Charred province's ashen red-brown smoke, the frozen plain's pale glare), its own dry fog range (the jungle and the
 Charred close in, the steppe stays open) and a ground mist (density, height falloff, hue, and a twilight boost that
-thickens a forest's or taiga's mist at dawn and dusk). The biome is the one under the eye (`World.EyeSurfaceBiome`:
+thickens a forest's or taiga's mist at dawn and dusk). The biome is the one under the eye (`World.LocalPlayer.EyeSurfaceBiome`:
 `EyeSurfaceBiomeProbe`, memoized per column, undithered worldgen biome or a supplied column's stored one), computed
 only where the world is authoritative and sent to a client in `PlayerStatus` like the cave biome. `EyeAtmosphere`
 (owned by `FrameLighting`) eases toward it (`AtmosphereConfig.EaseRate`) faded by how much of the open surface air the
@@ -690,7 +690,7 @@ motion into it, pushed by the canopy's own gusts (`LeafParticleSystem.Update`'s 
 `Wind.Gust`, the C# twin of the sway's `0.6 + 0.4 sin(phase)`; a landed leaf stays put;
 `visual-examples/leaf-wind.json` at `VOXEL_TIME` 147 and 1347, 1200 s apart so the wind has turned 180 degrees; 1347 is night under the 2400 s day), and the cloud layer and its shadows are carried by it
 (`CloudCopies.Drift`, wrapped modulo the field on both axes; `uCloudDrift` is a `vec2`). `World`
-gets the same lighting clock through `World.TimeOffset`, which `Program` sets from `VOXEL_TIME`, so
+gets the same lighting clock through `World.Clock.TimeOffset`, which `Program` sets from `VOXEL_TIME`, so
 leaves, smoke and clouds agree; `FrameLighting.WindDirection` exposes the unit direction for future
 rain and snow.
 

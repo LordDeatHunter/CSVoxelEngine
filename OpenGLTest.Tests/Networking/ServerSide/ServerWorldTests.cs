@@ -216,7 +216,7 @@ public sealed class ServerWorldTests : IDisposable
         // worldgen, so the far column needs no loaded chunk to be found
         ServerPlayer OnGround(int id, string name, int x, int z)
         {
-            world.TryGroundHeight(x, z, out var ground);
+            world.GetChunkManager().TryGroundHeight(x, z, out var ground);
             return new ServerPlayer(id, name, new Vector3(x + 0.5f, ground + 1 + Camera.EyeHeight, z + 0.5f));
         }
 

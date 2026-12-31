@@ -81,7 +81,7 @@ refunds nothing, and creative pays nothing. Shipped: `feather` (speed, range), `
 (cost), `cloud_shard` (range). `ReagentCostTests`.
 
 **What a cast does (MG-5).** `Magic/SpellEffects` (owned by `World`, built only where the world is
-authoritative, so never on a client) is the `World.SpellEffect` hook: it starts a `SpellRun` (the caster,
+authoritative, so never on a client) is the `World.Caster.Effect` hook: it starts a `SpellRun` (the caster,
 the design, each stage's own stats and the cast's hit budget) and hands stage 0 to `SpellStages.Deliver`,
 which reads the stage's shape. A `projectile` shape launches a
 `SpellProjectile` from the staff's tip toward what the crosshair points at (see "The staff's tip and the aim rule" below): straight at `SpellConfig.ProjectileSpeed` with no gravity,
@@ -276,7 +276,7 @@ falling cube overlaps, and stops at `MaxBlockWritesPerPulse` per body and `MaxBl
 all. Each write is `Chunk.SetBlockRaw` (saved, journaled to clients on a server) followed by every
 edit-path hook: `UnmarkPlayerPlaced`, an asynchronous `MarkLightDirty`, `FluidManager.ScheduleAround`,
 `LeafDecayManager.ScheduleAround`, `FallingBlockManager.TryTopple` above (the far LOD re-reads the chunk through `Chunk.MarkModified`). No loot, no
-`World.BlockEdited`.
+`World.Intents.BlockEdited`.
 
 **Visuals.** An affected mob is tinted by `uStatusTint` (a `vec4` in `test-fragment.glsl` mixed into
 the albedo before the hit flash at `StatusEffectConfig.MobTintStrength`, zero by default and reset every

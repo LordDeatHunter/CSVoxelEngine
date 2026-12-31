@@ -37,7 +37,7 @@ namespace VoxelEngine.Tests.Core;
 /// chunk the workers stream there is all air, so meshes are empty (a null pool can apply them),
 /// and no mob can spawn naturally (the spawn search needs solid ground). Updates are driven with
 /// the measured wall-clock delta, so the config timeouts mean real seconds, and
-/// <see cref="World.LoadTimedOut"/> is asserted false so a load is proven by readiness.
+/// <see cref="Chunks.Streaming.WorldStreaming.LoadTimedOut"/> is asserted false so a load is proven by readiness.
 /// </remarks>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]

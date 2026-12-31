@@ -279,9 +279,9 @@ public sealed class ImportedWorldStreamingTests : IDisposable
             Assert.Equal(BlockType.Air, CellOf(world, above));
 
             // The ground and the spawn follow the map's surface, not worldgen's
-            Assert.True(world.TryGroundHeight(CellX, CellZ, out var ground));
+            Assert.True(world.GetChunkManager().TryGroundHeight(CellX, CellZ, out var ground));
             Assert.Equal(plateau, ground);
-            Assert.True(world.TryGroundHeight(0, 0, out var spawnGround));
+            Assert.True(world.GetChunkManager().TryGroundHeight(0, 0, out var spawnGround));
             Assert.Equal(plateau, spawnGround);
             Assert.True(world.Camera.Position.Y > plateau, "the eye did not settle above the map's surface");
 

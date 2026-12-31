@@ -173,7 +173,7 @@ workers first; only after successful joins does it shut down the writer and rele
 A timed-out worker leaves the store and seed locked. A timed-out writer keeps the folder locked
 until it exits. The original exception propagates, and no fallback player snapshot is queued. The world then
 streams in `WorldPhase.Loading` behind an animated loading screen (`LoadingScreenView` /
-`LoadingScreenRenderer.DrawLoadingScreen`: a progress bar eased monotonically toward `World.LoadProgress`, a
+`LoadingScreenRenderer.DrawLoadingScreen`: a progress bar eased monotonically toward `World.Streaming.LoadProgress`, a
 wall-clock spinner, the world name and `Generating terrain...` for a new world vs `Loading
 world...` for a saved one) and is **never rendered** until `IsLoaded`; after that the picture
 still covers the first `HudConfig.LoadingCoveredFrames` world frames (each pass pays its first use there) and then

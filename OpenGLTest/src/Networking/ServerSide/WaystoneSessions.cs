@@ -5,7 +5,7 @@ using VoxelEngine.Simulation.Waystones;
 namespace VoxelEngine.Networking.ServerSide;
 
 /// <summary>
-/// The server's side of waystones. The registry and every rule are the world's (<see cref="World.Waystones.Registry"/>,
+/// The server's side of waystones. The registry and every rule are the world's (<see cref="Simulation.Waystones.WaystoneVisits.Registry"/>,
 /// <see cref="WaystoneTeleport"/>, <see cref="WaystoneArrival"/>); this runs them for each connected player and tells the
 /// client what it needs to draw: a replayed right-click on a waystone discovers it for that player and answers with a
 /// <see cref="NetMessage.WaystoneOpened"/> (the popup or the list); a <see cref="NetMessage.WaystoneRename"/> is taken
@@ -39,7 +39,7 @@ internal sealed class WaystoneSessions(ServerState state)
         client.Send(writer.ToArray());
     }
 
-    /// <summary>A player asks to rename a waystone: only its first discoverer may (<see cref="World.RenameWaystoneFor"/>
+    /// <summary>A player asks to rename a waystone: only its first discoverer may (<see cref="WaystoneVisits.RenameWaystoneFor"/>
     /// sanitizes the name). Either way its client gets the rows back, so a refused rename shows the truth again.</summary>
     internal void OnRename(ClientConnection client, PacketReader reader)
     {

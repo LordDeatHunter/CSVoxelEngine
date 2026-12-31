@@ -17,7 +17,7 @@ namespace VoxelEngine.Interaction;
 /// What a landed hit does to a mob: its damage and shove, the pale hit sparks off its body and the
 /// floating damage number and sound over it. Every strike path (punch, slice, thrown items) and the client's
 /// snapshot health drops go through it. Owned by <see cref="World"/>, whose
-/// <see cref="World.DamageNumbers"/> pool it fills; main thread only.
+/// <see cref="UI.Hud.Passing.HudState.DamageNumbers"/> pool it fills; main thread only.
 /// </summary>
 internal sealed class MobStrikes
 {

@@ -318,7 +318,7 @@ internal sealed class ThrowAction
             launched = TryLaunchThrow(Inventory, item, charge01, Camera.Position, aim, Camera.IsCreative, thrower: 0,
                 _world.LocalPlayer.LocalContext().Health);
         if (!launched) return false;
-        _world.RaiseIntent(WorldIntent.Throw(Camera.AimEye, aim, charge01));
+        _world.Intents.RaiseIntent(WorldIntent.Throw(Camera.AimEye, aim, charge01));
         Camera.NotifyPlayerAction();
         _world.Sounds.Play(SfxLibrary.ThrowGroup);
         Player.ReleaseThrow(charge01, _throwOffhand);

@@ -19,7 +19,6 @@ Nothing.
 
 ### 1. God classes (one workflow run each)
 
-- [ ] `src/World.cs` (2,321 lines on 2026-12-31; its stated reason was written for ~1,000): split.
 - [ ] Other source files past 1,000 lines (2026-12-31): `BlockDefinition` 1,687, `RenderManager` 1,553, `BlockType` 1,483,
   `VisualScenario` 1,456, `ChunkTerrainFill` 1,298, `LeftClickAction` 1,244, `VisualDirector` 1,243, `TerrainGenerator`
   1,241, `ItemLoader` 1,161, `PlayerModel` 1,157, `UIRenderer` 1,139, `ClientSession` 1,098, `NetProtocol` 1,087,
@@ -31,7 +30,7 @@ Nothing.
   ChunkSaveStoreTests, ChestServerTests): thin or split by rule area. Lower priority.
 - [ ] `ChunkMeshScheduler.cs` (829) is past the smell line: move the immediate-remesh paths out.
 
-`RenderManager.cs` and `UIRenderer.cs` have stated reasons; `Core/FastNoiseLite.cs` is vendored:
+`World.cs`, `RenderManager.cs` and `UIRenderer.cs` have stated reasons; `Core/FastNoiseLite.cs` is vendored:
 never touch it.
 
 ### 2. Dead code

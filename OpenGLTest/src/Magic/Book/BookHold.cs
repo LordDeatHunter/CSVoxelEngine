@@ -150,13 +150,13 @@ internal sealed class BookHold(World world)
         _begun = true;
         _resultSeconds = 0f;
         _turnPending = false;
-        if (world.IsClientMode) world.RaiseIntent(WorldIntent.Scan(player.Eye, player.Forward, target, complete: false));
+        if (world.IsClientMode) world.Intents.RaiseIntent(WorldIntent.Scan(player.Eye, player.Forward, target, complete: false));
     }
 
     private void Complete(PlayerContext player, in ScanTarget target)
     {
         var verdict = world.Scans.Complete(player, world.Scans.Local, target, _clock, out var outcome, LocalSlack);
-        if (world.IsClientMode) world.RaiseIntent(WorldIntent.Scan(player.Eye, player.Forward, target, complete: true));
+        if (world.IsClientMode) world.Intents.RaiseIntent(WorldIntent.Scan(player.Eye, player.Forward, target, complete: true));
         _begun = false;
         _fill = 0f;
         _spent = true;
@@ -176,7 +176,7 @@ internal sealed class BookHold(World world)
         world.Scans.Local.Reset();
         if (!world.IsClientMode) return;
         var player = world.LocalPlayer.LocalContext();
-        world.RaiseIntent(WorldIntent.ScanCancel(player.Eye, player.Forward));
+        world.Intents.RaiseIntent(WorldIntent.ScanCancel(player.Eye, player.Forward));
     }
 
     // What the left page shows: a finished scan until its page turns, else the hold, else the thing looked at

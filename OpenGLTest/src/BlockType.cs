@@ -777,7 +777,7 @@ public sealed record BlockType
     public bool SpellBuilder { get; init; }
 
     /// <summary>Whether this block is a waystone: discovered by a right-click, a teleport destination once
-    /// discovered. Its name, first discoverer and lost flag live in <see cref="World.Waystones.Registry"/>, created on first
+    /// discovered. Its name, first discoverer and lost flag live in <see cref="Simulation.Waystones.WaystoneVisits.Registry"/>, created on first
     /// use; the block keeps no state of its own.</summary>
     public bool Waystone { get; init; }
 

@@ -168,7 +168,7 @@ internal sealed class MobDirector
     /// (<paramref name="x"/>, <paramref name="z"/>), night or not; how many goblins rose, -1 when none could be pitched.</summary>
     internal int PitchGoblinCamp(int x, int z)
     {
-        if (_camps == null || !_world.TryGroundHeight(x, z, out var groundY)) return -1;
+        if (_camps == null || !_world.GetChunkManager().TryGroundHeight(x, z, out var groundY)) return -1;
         return _camps.Pitch(_chunkManager, x, groundY, z);
     }
 

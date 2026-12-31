@@ -123,26 +123,29 @@ touch a file that violates one of them, fixing it is in scope.
   move the stray responsibilities out into a well-named class (composition, not `partial`).
   No source file goes past ~1000 lines without a stated reason. `World.cs`,
   `Program.cs`
-  are the current offenders — keep shrinking them, never
-  grow them. `World.cs` (about 1,000 lines, down from 4,700) has a stated reason: it is the
-  composition root that builds and owns the per-job components (`BlockEditor`, `BlockPlacer`,
-  `LeftClickAction`, `RightClickAction`, `ThrowAction`, `BlockInteractions`, `WorldItemUse`,
-  `MobStrikes`, `AmbientEffects`, `LocalPlayer`, `ClientMirror`, `WorldPersistence`,
-  `DropPickup`, `MobDirector`, `WorldRenderer`) and keeps the order-sensitive `Update`/`UpdateClient` frame
-  orchestration. `RenderManager.cs` (1,032 lines, down from 4,588) has a stated reason
+  are kept small on purpose — never grow them. `World.cs` (about 1,050 lines) has a stated reason: it is the
+  composition root that builds and owns the per-job components and keeps the order-sensitive
+  `Update`/`UpdateClient` frame orchestration. The groups it builds own their parts whole: `WorldStreaming`
+  (generation workers, far LOD, loading gate), `MobPopulations` (every mob manager), `WorldStations` (every
+  station and block entity), `WorldLandmarks` (towers, pyramids, gardens, dens...), `WorldParticles`, `WorldShows`,
+  `WorldOpenables`, `HudState`, `WorldClock`, `PlayerActions`, `PlayerAccounts`, `WaystoneVisits`, `TreeTending`, beside the single jobs (`BlockEditor`,
+  `BlockPlacer`, `LeftClickAction`, `RightClickAction`, `ThrowAction`, `BlockInteractions`, `WorldItemUse`,
+  `MobStrikes`, `AmbientEffects`, `LocalPlayer`, `ClientMirror`, `WorldPersistence`, `DropPickup`, `MobDirector`,
+  `WorldRenderer`). A new manager goes into the group it belongs to and callers reach it there
+  (`world.Stations.Kilns`): add no forwarders to `World`. `RenderManager.cs` (1,553 lines, down from 4,588) has a stated reason
   too: it is the GL resource owner whose `LoadResources`/`Dispose` fix the creation and
   disposal order, plus the world programs' one-time and per-frame uniforms
   (`InitWorldProgram`, `ApplyFrameUniforms`, `SetDrawUniforms`); its passes live in the
   components it builds and exposes as internal properties (`GpuPassTimer`, `TextureUnits`,
   `RenderTargets`, `FrameLighting`, `SkyPasses`, `ScreenPasses`, `BillboardPasses`,
   `SelectionPasses`, `StationPasses`, `SmithingPasses`, `ObjectPasses`, `PlayerPasses`, `MobPasses`,
-  `ShadowPass`, `TerrainPasses`, `ReflectionPass`, `UiPasses`). `UIRenderer.cs` (801
+  `ShadowPass`, `TerrainPasses`, `ReflectionPass`, `UiPasses`). `UIRenderer.cs` (1,139
   lines, down from 2,504) has a stated reason too: it owns the UI's GL resources and their
   creation and disposal order (the ui program, the count font, the text batch buffers, the
   item-icon textures and frame meshes) and the shared draw primitives every page and DevStudio
   use; its pages live in the components it builds and exposes as internal properties
   (`HudRenderer`, `TopStripRenderer`, `InventoryPanelRenderer`, `CraftCardRenderer`,
-  `MenuRenderer`, `LoadingScreenRenderer`, `ChatRenderer`, `MapRenderer`). `Chunk.cs` (690 lines, down from 1,944) is under the smell line now: its ids live in `Chunks/ChunkBlocks` (palette storage) and it owns the volatile reference to them, the volatile state byte and light snapshot, the raw writers and edit API, the save/network snapshots and its GPU slices, with its worldgen fill in `WorldGen/ChunkTerrainFill`, its restore from a snapshot in `Chunks/ChunkRestore`, its mesh build in `Chunks/Meshing/ChunkMeshBuilder` and `ChunkLighting`, and the face and AO tables in `ChunkFaceTables`. `Camera.cs` (684 lines, down from 1,175) is under the smell line now: it is the player's public facade, the one type `PlayerPhysics`, `World` and its components, the renderer passes, the server and the tests compile against, and it owns the pose, the mouse look, the eye fluid state, the mode setters and the `IMobTarget` side; its view juice, F5 rig, mode toggles, view-projection cache, spawn overrides and falling-cube shove live in `HeadMotion`, `ShoulderRig`, `ModeToggles`, `ViewProjectionCache`, `SpawnOverrides` and `BodyCollision`, and about 290 of its lines are the XML docs of the members it forwards to them. `Program.cs` (628 lines, down from 2,297) has a
+  `MenuRenderer`, `LoadingScreenRenderer`, `ChatRenderer`, `MapRenderer`). `Chunk.cs` (938 lines, down from 1,944) is past the smell line again: its ids live in `Chunks/ChunkBlocks` (palette storage) and it owns the volatile reference to them, the volatile state byte and light snapshot, the raw writers and edit API, the save/network snapshots and its GPU slices, with its worldgen fill in `WorldGen/ChunkTerrainFill`, its restore from a snapshot in `Chunks/ChunkRestore`, its mesh build in `Chunks/Meshing/ChunkMeshBuilder` and `ChunkLighting`, and the face and AO tables in `ChunkFaceTables`. `Camera.cs` (902 lines, down from 1,175) is past the smell line again: it is the player's public facade, the one type `PlayerPhysics`, `World` and its components, the renderer passes, the server and the tests compile against, and it owns the pose, the mouse look, the eye fluid state, the mode setters and the `IMobTarget` side; its view juice, F5 rig, mode toggles, view-projection cache, spawn overrides and falling-cube shove live in `HeadMotion`, `ShoulderRig`, `ModeToggles`, `ViewProjectionCache`, `SpawnOverrides` and `BodyCollision`, and about 290 of its lines are the XML docs of the members it forwards to them. `Program.cs` (815 lines, down from 2,297) has a
   stated reason too: it is the process entry point and the app's composition root: `Main` registers the
   window callbacks, `OnLoad` builds the platform managers and the components (`DevDiagnostics`,
   `ClientSession`, `InventoryPanelInput`, `ChatInput`, `MenuInput`, `GameplayInput`, `InputEvents`), it

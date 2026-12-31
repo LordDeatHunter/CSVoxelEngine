@@ -24,7 +24,7 @@ namespace VoxelEngine.Magic;
 /// firestarter's path minus its chance roll.</item>
 /// <item><see cref="SpellImpact.Light"/> only lights a station (a fueled kiln, a full branch-pile
 /// campfire), writing no cell and removing no station.</item>
-/// <item><see cref="SpellImpact.Grow"/> goes through <see cref="World.TryGrowTree"/> and its
+/// <item><see cref="SpellImpact.Grow"/> goes through <see cref="Simulation.Growing.TreeTending.TryGrowTree"/> and its
 /// <c>TreeGrowthWriter</c>, which schedules fluids and leaf decay and remeshes.</item>
 /// </list>
 /// </summary>

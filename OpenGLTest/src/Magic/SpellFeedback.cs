@@ -95,7 +95,7 @@ internal sealed class SpellFeedback
         if (playerId == _world.Angling.LocalAnglerId)
             return (_world.Camera.Position - Vector3.UnitY * Camera.EyeHeight,
                 _world.Camera.ShoulderBlend < 0.5f ? _world.Camera.Forward : null);
-        foreach (var remote in _world.RemotePlayers)
+        foreach (var remote in _world.Others.Players)
             if (remote.Id == playerId)
                 return (remote.Eye - Vector3.UnitY * Camera.EyeHeight, null);
         return null;

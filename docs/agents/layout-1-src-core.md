@@ -10,11 +10,10 @@ OpenGLTest/
     Program.cs                 # entry point and composition root: window callbacks, the components, the AppScreen
                                #   flow (Menu/Loading/Playing/Saving), the deferred open/save/connect and the world lifecycle;
                                #   the frame-order OnUpdate/OnRender orchestration
-    World.cs                   # the composition root: owns Camera, ChunkManager, ChunkGenerationWorker, LodManager,
-                               #   the simulations and the per-job components (BlockEditor, BlockPlacer, LeftClickAction,
-                               #   RightClickAction, ThrowAction, SpellCaster, LocalPlayer, ClientMirror, WorldPersistence, MobDirector, WorldRenderer,
-                               #   ...); runs Update/UpdateClient/UpdateLoading, the Loading phase and SaveAndDispose,
-                               #   and holds the dedicated server's public facade (BreakBlockFor, TryUseSelected, ...)
+    World.cs                   # the composition root: owns Camera, ChunkManager and the block simulations, builds the per-job
+                               #   components (WorldStreaming, MobPopulations, WorldStations, WorldLandmarks, WorldParticles, WorldShows,
+                               #   HudState, BlockEditor, LeftClickAction, RightClickAction, LocalPlayer, ClientMirror, WorldPersistence,
+                               #   MobDirector, WorldRenderer, ...); runs Update/UpdateClient/UpdateLoading, the Loading phase and SaveAndDispose
     WorldPhase.cs              # Loading / Playing / Disposed
     WorldLoadGate.cs           # GL-free: when a loading world may play (ready sphere meshed, or timeout); load progress
     WorldSeed.cs               # the runtime world seed: Apply reseeds worldgen + resets caches/LOD edits; BeginWorld/EndWorld
@@ -291,6 +290,7 @@ OpenGLTest/
         ChunkScanFrontier.cs   # the shared resume point for the chunk-generation workers' closest-first offset scan (PERF_TODO C3)
         StreamingFocus.cs      # the published focus chunks (camera, or every connected player on a server):
                                #   an immutable array swapped only when a focus changes chunk
+        WorldStreaming.cs      # World component: the foci, the generation workers, the far LOD, the loading gate and budgets, the teardown
     Commands/                  # GL-free chat commands, shared by singleplayer, the server and a client's autocomplete (see "Chat")
       CommandNode.cs           # one step of a command tree: children tried in order, Handler, Permission (holds for the subtree),
                                #   MultiplayerOnly (a root's), Description, Syntax
@@ -1028,7 +1028,9 @@ OpenGLTest/
                                #   (contrast S-curve on the luma, vibrance that spares saturated colors and near-whites)
         Shockwave.cs           # one expanding cylindrical shell the post pass bends the screen with (a conquered tower floor's pulse)
         UnderwaterWobble.cs    # GL-free twin of the post pass's underwater screen sway: the offset and its wrapped clock
+      Shows/WorldShows.cs      # World component: the staged effects of bosses, dungeons and gardens and their frame; none on a server
       Sky/                     # sun, moon, stars, aurora, glare, silver lining, wind and the day cycle
+        WorldClock.cs          # World component: the window or headless clock and the lighting clock set off from it
         Aurora.cs              # GL-free twin of the aurora's fade (eye coldness x star visibility) and its wrapped noise drift
         CloudSilverLining.cs   # GL-free twin of the clouds' silver lining: sun gate, forward lobe, thinness along the view
         DayCycle.cs            # GL-free sun direction, dayness and night factor of the lighting clock

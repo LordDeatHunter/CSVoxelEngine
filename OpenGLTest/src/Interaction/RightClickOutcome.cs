@@ -2,7 +2,7 @@ using VoxelEngine.Player;
 
 namespace VoxelEngine.Interaction;
 
-/// <summary>What claimed a right-click (<see cref="World.TryUseSelected(float, PlayerContext, out RightClickOutcome, bool)"/>).</summary>
+/// <summary>What claimed a right-click (<see cref="RightClickAction.TryUseSelected(float, PlayerContext, out RightClickOutcome, bool, bool)"/>).</summary>
 public enum RightClickOutcome
 {
     /// <summary>Nothing claimed the click.</summary>

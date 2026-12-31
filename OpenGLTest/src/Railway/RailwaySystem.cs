@@ -182,7 +182,7 @@ internal sealed class RailwaySystem
     {
         var player = _world.LocalPlayer.LocalContext();
         Clicks.Turn(player, Clicks.TurnOf(player) + steps);
-        if (_clientMode) _world.RaiseIntent(WorldIntent.RailTurn(player.Eye, player.ViewDirection, Clicks.TurnOf(player)));
+        if (_clientMode) _world.Intents.RaiseIntent(WorldIntent.RailTurn(player.Eye, player.ViewDirection, Clicks.TurnOf(player)));
     }
 
     /// <summary>Forgets what a player who left was laying and mining.</summary>

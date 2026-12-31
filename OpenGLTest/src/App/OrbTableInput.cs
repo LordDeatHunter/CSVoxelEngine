@@ -194,7 +194,7 @@ internal sealed class OrbTableInput
     internal void Do(World w, OrbTableMove move)
     {
         if (_session.Client != null)
-            w.RaiseIntent(WorldIntent.OrbTable(w.Camera.AimEye, w.Camera.LastAimDirection, View.Cell, move));
+            w.Intents.RaiseIntent(WorldIntent.OrbTable(w.Camera.AimEye, w.Camera.LastAimDirection, View.Cell, move));
         else
             w.Interactions.Arcana.OrbTable.Apply(View.Cell, w.LocalPlayer.LocalContext(), move);
         Update(w);

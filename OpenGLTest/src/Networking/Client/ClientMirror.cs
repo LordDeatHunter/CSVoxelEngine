@@ -198,7 +198,7 @@ internal sealed class ClientMirror
     /// correction confirming a prediction costs nothing. A quern that arrives registers its block
     /// entity so it draws, whether a player placed a site-locked block is noted for its lock
     /// (<see cref="NetCellChange.Placed"/>), and a defeated tower's falling cells play its collapse show
-    /// (<see cref="World.CollapseEffects"/>). Never raises <see cref="World.BlockEdited"/>, so it
+    /// (<see cref="Effects.Shows.WorldShows.CollapseEffects"/>). Never raises <see cref="ClientIntents.BlockEdited"/>, so it
     /// cannot loop.
     /// </summary>
     internal void ApplyNetworkBlockChanges(IReadOnlyList<NetCellChange> changes)

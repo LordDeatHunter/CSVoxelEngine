@@ -84,6 +84,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BlockInteractions.cs     # World component: the campfire, quern, kiln and cast mold right-clicks, openables
       BlockPlacer.cs           # World component: placement by a PlacementPlan (PlaceBlockAtFace and its callers), the place pop,
                                #   pick block, the last placement hit
+      Players/PlayerActions.cs # World component: any player's block actions: aim, break, reap, place, swim through pads
       BlockRaycaster.cs        # the DDA block raycast + line-of-sight segment test, split out of Camera.cs
       BlockSupport.cs          # GL-free needsSupport rule: the cell holding a block up (below, or
                                #   behind the front of a support "attached" block)
@@ -425,7 +426,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SpellBlockImpact.cs      # what an element's impact flags do to a landed-on cell (prime, light, grow, and
                                #   ignite/freeze/thaw through StatusEffectBlockWriter.ApplyAt), every write hooked
       SpellCaster.cs           # World component: the one cast seam (playing gate, CastRules, the Effect hook and the
-                               #   cosmetic Feedback hook; never spends or fires on a client), behind World.CastFor/SpellEffect
+                               #   cosmetic Feedback hook; never spends or fires on a client), behind World.Caster.CastFor/SpellEffect
       SpellEffects.cs          # World component (authoritative only): the Effect hook; starts a SpellRun, flies the
                                #   bolts its stages launch and hands their landings to SpellStages; the `cast` op's TestCast
       SpellRun.cs              # one cast being carried out: caster, design, each stage's stats, the mob-hit budget
@@ -547,6 +548,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   message dispatch, every send, the disconnect
         ClientMirror.cs        # World component, client mode: applies the server's cells, entities, stations,
                                #   health and player list (ApplyNetwork*, SyncRemotePlayers)
+        ClientIntents.cs       # World component: the predicted cells and intents a client's world reports for its connection to send
+        OtherPlayers.cs        # World component: the other players this side draws, seated and eased each frame
         ClientPrediction.cs    # GL-free: a client's pending predictions vs the server's answers (sequence ids)
         ExplosiveMirrors.cs    # the server's primed blocks and lit sticks as a client sees them, and its own throws ahead of the answer
         LureMirror.cs          # the server's fishing lures as a client sees them: reconciled by id, airborne ones flown on
@@ -640,6 +643,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         WireCellState.cs       # the state a cell travels with: an untouched pebble pile as the explicit pile the server counts
     Particles/                 # every particle system (debris, bubbles, fire, leaves,
                                #   splashes, dust) and its renderer; the ParticleRing buffer
+      WorldParticles.cs        # World component: the cosmetic particle and trail systems and their shared frame
       ExplosiveEffects.cs      # World component: a blast's boom, shake, smoke and sparks by its radius, or queued on a server; the sparks off lit fuses, the hiss of burning blocks
       AmbientEffects.cs        # World component: the fire cells (campfires, lit kilns, goblin torches), cosmetic
                                #   world effects (steam puffs, lava vents, spring steam, torch flames, bubbles,
@@ -786,6 +790,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
     Player/                    # the player: camera, physics, water phases, body probes, health,
                                #   fall tracking, the rig and model (its posing components live in Posing/),
                                #   sprint toggle, death messages
+      Accounts/PlayerAccounts.cs # World component: whose inventory, pool or context it is: quest credit, toasts, resent snapshots
       Breath.cs                # GL-free air under water: drain, refill, drowning ticks, the wire step (see "Drowning")
       BodyCollision.cs         # GL-free, state-free player-body collision rule (BodyCollides, which the server's
                                #   MovementRules and PlayerBodyProbe judge by), the stepped axis moves and auto-step, stepping by BoxSweep.StepSize,

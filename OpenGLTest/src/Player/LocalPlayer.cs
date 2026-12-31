@@ -372,7 +372,7 @@ internal sealed class LocalPlayer
         // The bellows under any player's feet squash, and the ones just left swell back (display only)
         _playerFeet.Clear();
         _playerFeet.Add(camPos with { Y = camPos.Y - Camera.EyeHeight });
-        foreach (var remote in _world.RemotePlayers)
+        foreach (var remote in _world.Others.Players)
             _playerFeet.Add(remote.Eye with { Y = remote.Eye.Y - Camera.EyeHeight });
         _world.Stations.Smithing.Bellows.Update((float)deltaTime, chunkManager, _playerFeet, PlayerPhysics.PlayerRadius);
         var horizontalSpeed = 0f;
@@ -512,7 +512,7 @@ internal sealed class LocalPlayer
             Player.Wrap.Emit(Player, Camera.Position, Camera.PlayerYaw, Camera.Pitch,
                 Player.FirstPersonBack * (1f - Camera.ShoulderBlend), _world.Particles.Fire, _world.Sounds, local: true,
                 viewerLook: Camera.ShoulderBlend < 0.5f ? Camera.Forward : null);
-            foreach (var remote in _world.RemotePlayers)
+            foreach (var remote in _world.Others.Players)
             {
                 remote.Model.Eating.EmitBites(remote.Model, remote.HeldId, remote.OffhandId, remote.Eye, remote.Yaw,
                     remote.Pitch, 0f, _debris, _world.Sounds, local: false);

@@ -1,6 +1,7 @@
 using VoxelEngine.Quests;
 using VoxelEngine.UI.InventoryPanel;
 
+
 namespace VoxelEngine.Player.Accounts;
 
 /// <summary>
@@ -40,7 +41,7 @@ internal sealed class PlayerAccounts(World world, PlayerHealth health)
     }
 
     /// <summary>Toasts <paramref name="text"/> to the player who owns <paramref name="inventory"/>: the local one, or a
-    /// connected one through the toasts its server sends (<see cref="ServerPlayer.Toasts"/>).</summary>
+    /// connected one through the toasts its server sends (<see cref="Networking.ServerSide.ServerPlayer.Toasts"/>).</summary>
     internal void ToastFor(Inventory inventory, string text)
     {
         foreach (var connected in world.ServerPlayers)

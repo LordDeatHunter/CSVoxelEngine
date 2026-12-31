@@ -93,7 +93,7 @@ before the work stations): a right-click on either half with an item an upgrade 
 through `BlockInteractions.WriteCellState` (the edit hooks: saved, journaled to every client, remeshed at once) and spends
 one (`BlockInteractions.SpendStationInput`; creative spends nothing); one already set is claimed, spends nothing and
 toasts on the clicker's own screen; anything else falls through and opens the crafting page. **The tool itself** (the exact
-stack, with its uses) is kept beside the block in `World.StationTools` (`Simulation/WorkStations/StationToolManager`, keyed
+stack, with its uses) is kept beside the block in `World.Stations.StationTools` (`Simulation/WorkStations/StationToolManager`, keyed
 by the main half's cell and the upgrade's name; saved in `stations.json`, sent with the works). The state bit alone says
 whether an upgrade is there: a tool whose bit is clear is swept away, and a bit without a tool (an older save) stands for an
 unworn one. **Wear**: a craft of a recipe naming an upgrade wears that tool by one, if it has durability, on the server and
@@ -293,7 +293,7 @@ half a plate each, and the electric parts (connector, pole, lamp, wire; see `ele
 copper wire) follow their own stage. `MachineLadderTests` holds the rule, not the numbers: each step costs clearly more ore
 than the one before, nothing needs what only itself or a later machine makes, and every machine is on the ladder. A new machine goes onto the test's `Ladder` and into this table.
 
-**Building sites** (`Simulation/Building/`, `World.Sites`). From the stamp mill up a machine is not crafted in the list but
+**Building sites** (`Simulation/Building/`, `World.Stations.Sites`). From the stamp mill up a machine is not crafted in the list but
 built in the world. The recipe says so with `"site": true` (`CraftingRecipe.BuiltAtSite`); nothing asks for a block by id.
 Flagged: the stamp mill frame, sawmill, mechanical bellows, assembler, steam engine, boiler plating, dynamo, electric motor,
 both batteries and the nickel coils. The recipe keeps its `station`, so an assembler still makes the machine by itself; a player
@@ -502,7 +502,7 @@ the furnace breaks; a bloom offered without it is refused with the hint; see "Th
 pair becomes a `steel_bloom` after `seconds` of good heat (`KilnCarburizer`, GL-free). It runs the bloomery's heat model
 (`BloomeryRules`, `BloomeryConfig`): lighting starts it at the ignition heat, the heat decays, a landing on a bellows at
 one of its tuyeres (the cell beside the middle of either side wall, at the floor; `TuyereCells`, shared with the
-bloomery) adds to it at most once per pump cooldown (`World.PressBellows` -> `KilnManager.PressBellows`), the unit
+bloomery) adds to it at most once per pump cooldown (`World.Stations.PressBellows` -> `KilnManager.PressBellows`), the unit
 progresses in the band and runs back under it, never losing a bloom. An empty hand collects the finished steel blooms
 (before the bake chamber's results and the metal list). Breaking the furnace drops what it held. Saved as
 `KilnData.Carburize` and sent at the end of each kiln record (protocol 78; the retort as `KilnData.Retort`, absent in a
@@ -779,7 +779,7 @@ hearth floor beside the bowl (`StationPasses.DrawBakeStack` at `KilnLayout.BakeL
 one side, the baked results on the other, up to `KilnRenderer.MaxBakeShown` each; `visual-examples/kiln-bake.json`
 films both (the kiln op's `bake` loads raw fire bricks). `KilnBakeTests`.
 
-**The coke oven** (`coke_oven` / `coke_oven_part`, `CokeOvenManager`, `World.Smithing.CokeOvens`) dry-burns: it is the only
+**The coke oven** (`coke_oven` / `coke_oven_part`, `CokeOvenManager`, `World.Stations.Smithing.CokeOvens`) dry-burns: it is the only
 place that makes coke, and the fast way to charcoal. A tower 2x2 and 4 high, the first structure of mixed blocks: four
 `stone_bricks` (the firebox, its arch in front), eight `fire_bricks` (the block of four fire brick items) and four
 `bronze_plating` (bronze plates from the anvil) on top, so nothing in it needs iron or coke. Its anchor's `cokeOven` object is
@@ -814,7 +814,7 @@ bucket, a long fire in a kiln, and the **boiler**: its `kiln.liquid`/`liquidMl` 
 and on the wire) that a bucket fills whole and `FluidPipeManager.MoveLiquid` by up to `PipeConfig.LiquidMlPerTransfer` a
 transfer. The fire takes solid fuel first, then sips of `KilnConfig.LiquidSipMl`.
 
-**Charcoal piles** (`Simulation/Charcoal/`, `World.CharcoalPiles`, tuning `CharcoalConfig`). Stack whole
+**Charcoal piles** (`Simulation/Charcoal/`, `World.Stations.CharcoalPiles`, tuning `CharcoalConfig`). Stack whole
 logs (the `log` tag, a full-cube state: a placed log or a full-girth trunk cell, never a branch or twig;
 `CharcoalPileShape.IsLog`), bury every face in a `charcoal_cover` block (dirt, grass, sand, gravel, mud, silt, the clays,
 ash; under the pile any full solid block seals too) and strike a fire starter (or a fire spell) on a log through the one
@@ -880,7 +880,7 @@ Breaking the structure drops the stored fuel, the crucible and its unmelted char
 molten metal inside is lost.
 
 **The bloomery and the anvil** (`Simulation/Smithing/`, namespace `VoxelEngine.Simulation.Smithing`, tuning in
-`BloomeryConfig`) make iron. `SmithingStations` owns both registries as one unit (`World.Smithing`), so the frame, the
+`BloomeryConfig`) make iron. `SmithingStations` owns both registries as one unit (`World.Stations.Smithing`), so the frame, the
 save and the station broadcast each plumb one object. The flow is crushed iron + fuel -> **bloomery** (kept hot by
 landing on a **bellows** at one of its tuyeres) -> `bloom` -> blooms stacked on the **anvil**, a recipe picked with the
 smithing hammer's right-click and hammered out with its left (**the forge**, below) -> the part or armor + `slag`. There
@@ -918,7 +918,7 @@ is no wrought iron: the bloom is the forge metal.
   sit beside the back lower cell of each side wall, where `models/block/bloomery.json` stands a brass-rimmed nozzle out of the
   inset hearth tier to the face of the volume, its end the `bloomery_tuyere` tile (`BloomeryLayoutTests` holds a nozzle
   to every tuyere cell). Heat comes only from a body
-  **landing** on it: `World.PressBellows(feet, halfWidth, fall)` finds the bellows a hair under the feet
+  **landing** on it: `World.Stations.PressBellows(feet, halfWidth, fall)` finds the bellows a hair under the feet
   (`BellowsProbe`: the middle, then the footprint's corners) and calls `BloomeryManager.PressBellows(cell, fall)`, which
   adds `BloomeryRules.LandingHeat(fall)` (nothing under `BellowsMinFallBlocks`, so a settle or an auto-step never pumps;
   `BellowsBaseHeat` plus `BellowsHeatPerBlock` a block fallen, capped at `BellowsMaxHeat`) to every lit bloomery with a
@@ -938,7 +938,7 @@ is no wrought iron: the bloom is the forge metal.
   (`recipes/forge/<result>.json`, see the top of this file), so another solid metal plugs in with its own files.
 - **Persistence and the wire.** The bloomeries save into `stations.json` (`Bloomeries`) beside the work stations
   (`Anvils`, see "Work stations") and ride the **end** of the `StationState` frame, after the cast molds
-  (`World.WriteStations`, `ClientMirror.ApplyNetworkStations`); a bloomery carries no overheat or slag. A client's copies
+  (`World.Stations.WriteTo`, `ClientMirror.ApplyNetworkStations`); a bloomery carries no overheat or slag. A client's copies
   are display-only mirrors that never tick.
 - **Look and feel.** `RenderManager.Smithing.RenderSmithing` (`SmithingPasses`) draws the ore charge as a pile in the
   throat, its top piece shrinking as the unit smelts (`BloomeryLayout.ChargeStack`), the fuel as a bed on the hearth
@@ -1005,7 +1005,7 @@ back to the key cell's side of the gearboxes before the strongest one wins. The 
 (`StationBars.PowerDetail`: "Speed 3, load 4 of 8", "Disengaged"). The crank carries 4, the water wheel 8; the ore washer
 draws 4, the sawmill 8, the mechanical bellows 2; the windmill carries 12, the steam engine 32
 (`SteamEngineWorldTests`, `visual-examples/steam.json`).
-`PowerManager` (`World.Power`) rescans the loaded chunks whose palette holds a power block every `SweepSeconds` and rebuilds
+`PowerManager` (`World.Stations.Power`) rescans the loaded chunks whose palette holds a power block every `SweepSeconds` and rebuilds
 the networks, so no edit path needs a hook. On the authoritative side a right-click on a `hand_crank` (`BlockInteractions.
 TryTurnCrank`, so a client's `Use` intent turns it on the server) starts its spin over: its network turns at its output
 scaled by the spin left, running down to still over `CrankSpinSeconds`; a `water_wheel` turns at its output while water
@@ -1057,7 +1057,7 @@ the round outline of the one it would place shows, red where something is in the
 cells. A refused prediction is corrected `WheelShape.Reach` cells round its target. `WheelEditsTests`,
 `PowerTests`, `GameServerTests.AWaterWheelPlacedInWaterTurns...`; `visual-examples/water-wheel.json`.
 
-**Powered machines** (`Simulation/Power/MachineManager`, `World.Machines`, tuning `MachineConfig`, plans/TODO.md P-21) are
+**Powered machines** (`Simulation/Power/MachineManager`, `World.Stations.Machines`, tuning `MachineConfig`, plans/TODO.md P-21) are
 power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows" | "wash" | "hammer" | "assemble" | "drive" | "coil" | "cut"`, `MachineKind`; a `drive` is the railway's track drive and a `dynamo` the electric networks' source, which `MachineManager` skips: see "Drives and buffers" in railway.md and electricity.md) and, for a stamp mill or a
 sawmill, `seconds` a unit at speed 1 (`PowerProfile.Machine`/`Seconds`, `BlockSchemaParser.ParseMachine` refuses either on
 the wrong block). They join their network like a shaft, and also take a shaft's end against any side (`PowerNetworks.Joins`), and their casings stand
@@ -1114,7 +1114,7 @@ wrench picks one (`MachineKinds.HasRecipes`: it has side roles and a recipe grid
 (plain stacks only, and any instance of a tool the recipe wears: "Tools a recipe wears"), pushing the result out like a stamp mill (`MachineManager.Assemble`; the label says
 what it makes; `MachineTests`, `visual-examples/assembler.json`). A `mechanical_bellows` set at a tuyere
 strokes every `BellowsStrokeSeconds` at speed 1, each stroke a press of `BellowsStrokeFallBlocks` through the same
-`World.PumpBellowsAt` a landing body uses (`BloomeryManager.PressBellows`, `KilnManager.PressBellows`). What a machine holds
+`World.Stations.PumpBellowsAt` a landing body uses (`BloomeryManager.PressBellows`, `KilnManager.PressBellows`). What a machine holds
 is saved (`StationSaveData.Machines`) and rides the station snapshot ahead of the machines' side roles
 (`MachineManager.WriteNet`/`ReadNet`, protocol 117; since protocol 163 a stack count and each stack; since protocol 148 the stroke clocks of the bellows, trip hammers
 and assemblers follow the picks, so a client's hammer falls with the server's hit), so a client's look-at label reads the same: a stamp mill or sawmill shows
@@ -1158,7 +1158,7 @@ hold: singleplayer takes one every `MachineConfig.ReportSeconds`, a client is se
 (`MachineScreenRenderer.DrawSupplies`: the shaft, an ore washer's water), where a new need gets its entry. `MachinePortTests`,
 the machine screen case in `ChestServerTests`; `visual-examples/machine-screen.json` (`VOXEL_TIME=147`).
 
-**Item pipes and the wrench** (`Simulation/Logistics/PipeManager`, `World.Pipes`, tuning `PipeConfig`, plans/TODO.md P-20).
+**Item pipes and the wrench** (`Simulation/Logistics/PipeManager`, `World.Stations.Pipes`, tuning `PipeConfig`, plans/TODO.md P-20).
 A block with `renderer: "pipe"` and a `pipe` object (`{"kind": "item" | "fluid" | "gas"}` (gas: see "The arcana works" in `arcana.md`), `PipeKind`, `BlockFieldRules.ParsePipe`,
 `BlockType.PipeKindById`) is a pipe: `PipeShape` (GL-free) gives it a 6 px core and an arm toward every pipe of its kind and
 every container it reaches into (an item pipe: a chest, a stamp mill, a sawmill or a station with ports, below), on the sides
@@ -1188,7 +1188,7 @@ everything waiting at that out-port, or on auto at each out-port in turn, hands 
 on top of the station, like a machine's output (an orb table's Filled orbs stay on it, `StationPorts.PutBack`). **Output** (`StationPort.Product`) is the port of the stations that
 throw their product out the moment it is made instead of holding it: a quern's crush, a spinning wheel's yarn and a loom's fabric (hand turned or shaft driven), a
 work station's finished work (by hand, or a trip hammer's stroke through `BlockInteractions.WorkStationHit`) and a stump's split. They all go through one helper,
-`Simulation/Logistics/StationOutput` (`World.StationOutput`, authoritative only): `PipeManager.DeliverFromStation` hands
+`Simulation/Logistics/StationOutput` (`World.Stations.StationOutput`, authoritative only): `PipeManager.DeliverFromStation` hands
 the result, then each byproduct, to the item pipes against any cell of the station, first the sides that pull from it
 (on auto or on Output, the wrench's PULL), then every other linked side that is not NONE, each to the delivering ends of
 its network that are not the station itself; what none takes drops where it always did, as one pile per kind. One case waits instead (`StationOutput.TryThrowOut`,
@@ -1220,7 +1220,7 @@ pipes' roles save as `StationSaveData.PipeRoles`. `item_pipe` (eight from three 
 (two iron plates, a steel gear and a rubber bar) are made at the workbench. `PipeTests`, the wrench case in `GameServerTests`;
 `visual-examples/pipes.json` (`VOXEL_TIME=147`, with the `sideconfig` scenario op).
 
-**Fluid pipes** (`Simulation/Logistics/FluidPipeManager`, `World.FluidPipes`, plans/TODO.md P-20) are the `fluid` pipe kind,
+**Fluid pipes** (`Simulation/Logistics/FluidPipeManager`, `World.Stations.FluidPipes`, plans/TODO.md P-20) are the `fluid` pipe kind,
 which never joins an item pipe (both walk their networks through `PipeNetworks`). A fluid pipe reaches into fluid cells,
 fluid outlets (a block with the `fluidOutlet` flag, `BlockType.IsFluidOutlet`), barrels, ore washers and any cell
 of a boiler (`PipeShape.IsPort`; the washer and the boiler only drink from it, see `FluidPipeManager.SuppliesWater`).
@@ -1277,7 +1277,7 @@ recipe across all folders.
   and the gap since the last hit run down (`State.CooldownLeft`, ticked in `Update`, with
   `BloomeryConfig.HammerSlackSeconds` of jitter allowed on a server); the hit that reaches `hits` takes the input off the
   stack (and its second input) and throws the result and byproduct out, into the pipes against the station first and on top of it what they
-  leave (`BlockInteractions.WorkStationHit`, `World.WorkStationHitFor`, `StationOutput`; see "Item pipes and the wrench").
+  leave (`BlockInteractions.WorkStationHit`, `World.Interactions.WorkStationHit`, `StationOutput`; see "Item pipes and the wrench").
 - **Persistence and the wire.** Saved in `stations.json` as `Anvils` (`AnvilData`, the anvil's old names kept so older
   saves load: `Metal`/`Count` the stack, `Selected`/`Hits`/`Cooldown` the pick, `Extra`/`ExtraCount` the second input, `Repeat` the last result), clamped on load and a pick
   that no longer resolves forgotten (a station holding only a last result still saves; `Finished`/`FinishedCount`, in older saves
@@ -1532,6 +1532,6 @@ so a staff in hand never casts at the table. Then `TryOpenWaystone`: a click on 
 is in hand unless sneaking (`PlayerContext.IsSneaking`, so a server's replay agrees), is claimed as `RightClickOutcome.Waystone` the same way, its cell kept in
 `RightClickAction.LastWaystoneCell`; the local player's `GameplayInput` hands it to `WaystoneInput.OpenFromStation`,
 which discovers it and opens the waystone screen (see "Waystones"); a server replaying a client's `Use` discovers it for that
-player instead (`World.LastWaystoneCell`, see "Waystones on a server"). Then `TryUseAltar`: a click on a battle tower's
-altar, on the same terms, is claimed as `RightClickOutcome.Altar` and judged or begun through `World.UseAltar` (see
+player instead (`World.RightClick.LastWaystoneCell`, see "Waystones on a server"). Then `TryUseAltar`: a click on a battle tower's
+altar, on the same terms, is claimed as `RightClickOutcome.Altar` and judged or begun through `World.Landmarks.UseAltar` (see
 "Battle tower").

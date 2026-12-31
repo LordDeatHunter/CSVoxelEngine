@@ -15,7 +15,7 @@ namespace VoxelEngine.Particles;
 
 /// <summary>
 /// The cosmetic particle and trail systems of a world and their frame, the singleplayer one and a client's alike: what
-/// <see cref="AmbientEffects"/>, the edits and the strikes spawn into and <see cref="WorldRenderer"/> draws. Owned by
+/// <see cref="AmbientEffects"/>, the edits and the strikes spawn into and <see cref="Rendering.WorldRenderer"/> draws. Owned by
 /// <see cref="World"/>; main thread only.
 /// </summary>
 internal sealed class WorldParticles
@@ -143,7 +143,7 @@ internal sealed class WorldParticles
             return;
         var held = _world.LocalPlayer.HasHeld ? ItemRegistry.TryGet(_world.LocalPlayer.HeldId) : null;
         SliceTrails.Update(_world.Clock.Now, _world.Player, held, _world.Camera.Position, _world.Camera.PlayerYaw, _world.Camera.Pitch,
-            HeldItemPose.BackOffset(_world.Camera.ShoulderBlend), _world.RemotePlayers);
+            HeldItemPose.BackOffset(_world.Camera.ShoulderBlend), _world.Others.Players);
         Whips.Update(deltaTime, _world, held);
     }
 }

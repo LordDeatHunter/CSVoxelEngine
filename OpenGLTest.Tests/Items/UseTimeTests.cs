@@ -123,7 +123,7 @@ public sealed class UseTimeTests : IDisposable
     {
         var world = NewClientWorld(out var bandage);
         var lowered = 0;
-        world.IntentRaised = intent =>
+        world.Intents.IntentRaised = intent =>
         {
             if (intent.Kind == VoxelEngine.Networking.NetIntentKind.Shoot && intent.Charge <= 0f) lowered++;
         };

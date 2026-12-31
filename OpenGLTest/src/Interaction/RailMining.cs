@@ -96,7 +96,7 @@ internal sealed class RailMining(World world, BlockDebrisSystem debris, HitMarke
             return true;
         }
         if (clientMode)
-            world.RaiseIntent(WorldIntent.TrackStrike(player.Eye, player.ViewDirection, at.SpanId, at.Along));
+            world.Intents.RaiseIntent(WorldIntent.TrackStrike(player.Eye, player.ViewDirection, at.SpanId, at.Along));
         broke = blow == TrackBlow.Broke;
         debris.Spark(point + new Vector3(0f, 0.15f, 0f), SparkColor, 0.3f, broke ? 10 : 4, 2.5f, 0.05f);
         world.Camera.AddHitKick(Vector3.Zero, BreakKick.Strength(RailConfig.TrackHardness, broke));

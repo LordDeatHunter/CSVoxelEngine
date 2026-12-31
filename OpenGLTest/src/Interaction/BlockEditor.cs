@@ -58,7 +58,7 @@ internal sealed class BlockEditor
 
     private bool IsPlaying => _world.IsPlaying;
     private Camera Camera => _world.Camera;
-    private Action<int, int, int, ushort, byte>? BlockEdited => _world.BlockEdited;
+    private Action<int, int, int, ushort, byte>? BlockEdited => _world.Intents.BlockEdited;
 
     internal BlockEditor(World world, ChunkManager chunkManager, BlockDebrisSystem debris, DropManager dropManager,
         WorldStations stations, FluidManager fluidManager, LeafDecayManager leafDecay, LeafParticleSystem leaves,
@@ -739,7 +739,7 @@ internal sealed class BlockEditor
     }
 
     /// <summary>
-    /// Reports a player-driven edit of <paramref name="cell"/> through <see cref="World.BlockEdited"/>
+    /// Reports a player-driven edit of <paramref name="cell"/> through <see cref="Networking.Client.ClientIntents.BlockEdited"/>
     /// with the id and state the cell holds now, so a multiplayer client tags it as part of the
     /// prediction its next intent carries, whatever path made it. Nothing is subscribed in
     /// singleplayer or on a server.

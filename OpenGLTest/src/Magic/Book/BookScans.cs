@@ -42,7 +42,7 @@ internal sealed class BookScans(World world)
         var player = world.LocalPlayer.LocalContext();
         if (Complete(player, Local, target, 0, out var outcome) != BookScanVerdict.Scanned || outcome == null) return null;
         if (world.IsClientMode)
-            world.RaiseIntent(Networking.WorldIntent.Scan(player.Eye, player.Forward, target, complete: true));
+            world.Intents.RaiseIntent(Networking.WorldIntent.Scan(player.Eye, player.Forward, target, complete: true));
         NoteLocal(target, outcome);
         return outcome;
     }

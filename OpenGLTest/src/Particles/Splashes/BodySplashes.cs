@@ -37,7 +37,7 @@ internal sealed class BodySplashes(World world, ChunkManager chunks, BlockDebris
         var eyeHeight = new Vector3(0f, Camera.EyeHeight, 0f);
         var feet = camera.Position - eyeHeight;
         Follow(_player, feet, feet, 1f, deltaTime, camera.IsInWater);
-        foreach (var other in world.RemotePlayers)
+        foreach (var other in world.Others.Players)
             Follow(other.Splash, other.Eye - eyeHeight, other.Eye - eyeHeight, 1f, deltaTime);
         foreach (var mob in mobs)
         {

@@ -91,8 +91,8 @@ public sealed class ClientIntentFlowTests : IDisposable
 
         _client = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
         _client.GetChunkManager().Headless = true;
-        _client.BlockEdited = (x, y, z, _, _) => _prediction.Stage(x, y, z);
-        _client.IntentRaised = SendIntent;
+        _client.Intents.BlockEdited = (x, y, z, _, _) => _prediction.Stage(x, y, z);
+        _client.Intents.IntentRaised = SendIntent;
         _streamer = new ClientChunkStreamer(_client.GetChunkManager(),
             (cx, cy, cz) => Send(NetMessage.ChunkRequest, w => { w.Write(cx); w.Write(cy); w.Write(cz); }),
             (cx, cz) => Send(NetMessage.ColumnRequest, w => { w.Write(cx); w.Write(cz); }));

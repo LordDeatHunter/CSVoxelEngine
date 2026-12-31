@@ -23,7 +23,7 @@ internal sealed class WorldClock(IWindow? window, bool clientMode)
     /// <summary>
     /// THE lighting clock: the window (or headless) clock plus <see cref="TimeOffset"/>. Program's
     /// <c>SetLighting</c> and HUD read it, the wind here reads it, and the save stores it as
-    /// <see cref="PlayerSaveData.LightingClock"/>.
+    /// <see cref="Saves.PlayerSaveData.LightingClock"/>.
     /// </summary>
     public double LightingTime => Now + TimeOffset;
 

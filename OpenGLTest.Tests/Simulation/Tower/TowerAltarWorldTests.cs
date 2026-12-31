@@ -9,7 +9,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Simulation.Tower;
 
 /// <summary>A right-click on a tower's roof altar through the real chain (<see
-/// cref="RightClickAction.TryUseSelected(float, out RightClickOutcome)"/>, <see cref="World.UseAltar"/>).</summary>
+/// cref="RightClickAction.TryUseSelected(float, out RightClickOutcome)"/>, <see cref="Simulation.Landmarks.WorldLandmarks.UseAltar"/>).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class TowerAltarWorldTests : IDisposable
@@ -84,7 +84,7 @@ public sealed class TowerAltarWorldTests : IDisposable
     {
         var (world, record) = WorldWithAltar(clientMode: true);
         var intents = new System.Collections.Generic.List<WorldIntent>();
-        world.IntentRaised += intents.Add;
+        world.Intents.IntentRaised += intents.Add;
 
         Assert.Equal(RightClickOutcome.Altar, Click(world));
         Assert.Equal(AltarVerdict.Begin, world.RightClick.LastAltarVerdict);

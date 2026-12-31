@@ -18,8 +18,8 @@ internal sealed class ClientCommandHost(World world, ChatView chat) : ICommandHo
     {
         get
         {
-            var names = new List<string>(world.RemotePlayers.Count + 1) { chat.LocalName };
-            foreach (var remote in world.RemotePlayers)
+            var names = new List<string>(world.Others.Players.Count + 1) { chat.LocalName };
+            foreach (var remote in world.Others.Players)
                 names.Add(remote.Name);
             return names;
         }

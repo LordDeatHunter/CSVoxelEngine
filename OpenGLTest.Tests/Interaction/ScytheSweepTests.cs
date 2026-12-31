@@ -12,7 +12,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Interaction;
 
 /// <summary>
-/// The scythe (<see cref="ReapSwing"/>, <see cref="ScytheSweep"/>, <see cref="World.ReapFor"/>): its one slow swing
+/// The scythe (<see cref="ReapSwing"/>, <see cref="ScytheSweep"/>, <see cref="Interaction.Players.PlayerActions.ReapFor"/>): its one slow swing
 /// strikes and reaps once, at its impact, and starts no second swing before it is over; the harvest cuts the grass within its radius and nothing else,
 /// never the ground it grows on; a scythe mines no block at all; and it hits about as hard as its metal's sword, far
 /// less often.

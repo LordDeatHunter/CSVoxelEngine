@@ -9,7 +9,7 @@ namespace VoxelEngine.Tests.Farming;
 
 /// <summary>
 /// Farming through the authoritative world's own right-click and scythe paths (<see cref="TillItem"/>,
-/// <see cref="PlantCropItem"/>, <see cref="CropHarvest"/>, <see cref="World.ReapFor"/>), acted by a server player as a
+/// <see cref="PlantCropItem"/>, <see cref="CropHarvest"/>, <see cref="Interaction.Players.PlayerActions.ReapFor"/>), acted by a server player as a
 /// replayed intent would be: a hoe tills only a block whose top is open, clearing the tall grass on it; seeds plant only
 /// on farmland; a right-click on a ripe crop yields its harvest and resets it, leaving the block, and leaves an unripe one
 /// alone; a scythe picks the ripe crops in its sweep without breaking any; a crop pops when its farmland goes; picking a

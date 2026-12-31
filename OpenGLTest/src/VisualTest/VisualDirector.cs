@@ -680,7 +680,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                         if (gear.Info.Eyewear != null) worn[ArmorLook.EyewearIndex] = gear.Id;
                         else if ((int)gear.Info.Slot < GearConfig.ArmorSlotCount) worn[(int)gear.Info.Slot] = gear.Id;
                 var standInId = StandInId + 1 + step.Slot;
-                var standIn = world.RemotePlayers.FirstOrDefault(r => r.Id == standInId) ?? world.AddStandIn(standInId, step.Text ?? "Stand-in");
+                var standIn = world.Others.Players.FirstOrDefault(r => r.Id == standInId) ?? world.Others.AddStandIn(standInId, step.Text ?? "Stand-in");
                 if (step.Look is { } character) standIn.Look = character;
                 standIn.SetTarget(step.Pos!.Value, step.Yaw ?? 0f, step.Pitch ?? 0f,
                     action: step.Action switch
@@ -708,7 +708,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 var seat = Entities.Taming.Taming.SeatFor(bond, mount.Type.Mount!, maySteer: false);
                 if (seat < 0) throw new InvalidOperationException($"Step {_step + 1}: the {step.Entity} has no free seat behind, or no saddle.");
                 bond.Seat(seat, StandInId);
-                world.AddStandIn(StandInId, "Passenger");
+                world.Others.AddStandIn(StandInId, "Passenger");
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} passenger on the {step.Entity} (seat {seat})");
                 Advance();
                 break;
@@ -1211,7 +1211,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
     {
         if (step.SnapToGround)
         {
-            if (!world.TryGroundHeight((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), out var ground))
+            if (!world.GetChunkManager().TryGroundHeight((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), out var ground))
                 throw new InvalidOperationException(
                     $"Step {_step + 1} spawns on column ({feet.X}, {feet.Z}), whose ground height is unavailable.");
             feet.Y = ground + 1;
@@ -1227,7 +1227,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
     {
         var gx = (int)MathF.Floor(point.X);
         var gz = (int)MathF.Floor(point.Z);
-        if (!world.TryGroundHeight(gx, gz, out var growGround))
+        if (!world.GetChunkManager().TryGroundHeight(gx, gz, out var growGround))
             throw new InvalidOperationException(
                 $"Step {_step + 1} grows on column ({gx}, {gz}), whose ground height is unavailable.");
         var result = world.Trees.TryGrowTree(step.Species!, gx, growGround + 1, gz, step.GrowSteps);

@@ -102,7 +102,7 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
     {
         if (session.Client != null)
         {
-            w.RaiseIntent(WorldIntent.FishCast(w.Camera.AimEye, w.Camera.ViewDirection, charge));
+            w.Intents.RaiseIntent(WorldIntent.FishCast(w.Camera.AimEye, w.Camera.ViewDirection, charge));
             return true;
         }
         return w.Fishing.Cast(w.LocalPlayer.LocalContext(), charge, w.GetChunkManager());
@@ -112,7 +112,7 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
     {
         if (session.Client != null)
         {
-            w.RaiseIntent(WorldIntent.FishReel(w.Camera.AimEye, w.Camera.ViewDirection));
+            w.Intents.RaiseIntent(WorldIntent.FishReel(w.Camera.AimEye, w.Camera.ViewDirection));
             return;
         }
         w.Fishing.Reel(w.LocalPlayer.LocalContext());
@@ -126,7 +126,7 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
         _sentLeft = left;
         _sentRight = right;
         if (session.Client == null) w.Fishing.SetInput(w.Angling.LocalAnglerId, left, right);
-        else w.RaiseIntent(WorldIntent.FishInput(w.Camera.AimEye, w.Camera.ViewDirection, left, right));
+        else w.Intents.RaiseIntent(WorldIntent.FishInput(w.Camera.AimEye, w.Camera.ViewDirection, left, right));
     }
 
     /// <summary>No fight runs: the next one starts from released buttons, as the game does.</summary>
@@ -198,7 +198,7 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
     {
         if (!RodBaiting.Apply(w.Inventory, baitId)) return false;
         if (session.Client != null)
-            w.RaiseIntent(WorldIntent.FishBait(w.Camera.AimEye, w.Camera.ViewDirection, baitId));
+            w.Intents.RaiseIntent(WorldIntent.FishBait(w.Camera.AimEye, w.Camera.ViewDirection, baitId));
         w.Hud.Toast.Show(baitId == 0 ? "The hook is bare" : $"Baited with {Inventory.DisplayName(baitId)}");
         CloseMenu();
         return true;

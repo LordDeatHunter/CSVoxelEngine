@@ -332,7 +332,7 @@ written with (ink, headings, wrapped text, buttons) is `BookPageKit`; a book's c
 
 ## The arcana works
 
-The machines that make filled orbs (`Simulation/Arcana`, tuning in `ArcanaWorksConfig`), owned by `World.Works`
+The machines that make filled orbs (`Simulation/Arcana`, tuning in `ArcanaWorksConfig`), owned by `World.Stations.Works`
 (`ArcanaWorks`): the alembic smelts things into gas, gas pipes carry it, the orb table fills orbs with it. A block is
 an arcana work by data: `"arcanaWork": { "kind": "alembic" | "orb_table", "tier": 1 }` (`ArcanaWorkParser`,
 `ArcanaWorkProfile.Of(id)`, which resolves an alembic's glass half to the alembic). Greater gas needs a tier 2 alembic,
@@ -621,7 +621,7 @@ more, discovered once; a pulse shatters generated glass and leaves placed glass)
 and stations (taking orbs from the orb table), chests, the spell table, waystones, the forge, the altar), so a self cast
 happens exactly when nothing usable is aimed at, and a sneaking click on a block that does nothing with a sneak still
 self-casts. An old rune spell in the slot keeps its own shapes (no self flag). The pass goes through the one seam:
-`World.CastFor(..., onSelf: true)` → `SpellCaster.CastFor` → `CircleCaster.CastFor` → `CircleCastRules.TryCast(...,
+`World.Caster.CastFor(..., onSelf: true)` → `SpellCaster.CastFor` → `CircleCaster.CastFor` → `CircleCastRules.TryCast(...,
 onSelf)` (same mana or blood, same pacing, a held heart is one cast at its whole per-second cost on the cast cooldown,
 `CircleCast.OnSelf`) → `CircleCaster.CastSelf`: no channel is held, the first self cast discovers the spell like any
 cast, the quest book counts it (`QuestLog.OnSelfCast`, requirement type `selfcast`, quest `circle_self`), and
@@ -743,7 +743,7 @@ a client sends `WorldIntent.ChargeStart` and `ChargeRelease` (the slot). The ser
 Protocol 167 adds the field forms' shapes and the `time_slowed` effect.
 **Self casts** (protocol 169): `WorldIntent.Cast` and `ChargeStart` carry a self flag after the slot
 (`WorldIntent.OnSelf`, the `Material` byte; `ChargeRelease` writes it too and the server reads the charge's own);
-`IntentReplay` passes it to `World.CastFor` and notes `NetPlayerAction.SelfCast` for the pose; the wrap and the ping are
+`IntentReplay` passes it to `World.Caster.CastFor` and notes `NetPlayerAction.SelfCast` for the pose; the wrap and the ping are
 `SpellFx` kinds 6 and 7 (the reader's range grew with them); the status effect masks (`PlayerStatus`, the player list,
 `NetEntity`, `ClientMirror`, `RemotePlayer`, `WireIds`) are four bytes now, for up to 32 effects. A client predicts only
 the gesture and the sound; the effects, the bodies and the wrap come from its server.

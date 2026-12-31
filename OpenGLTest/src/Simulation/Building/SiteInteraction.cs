@@ -108,7 +108,7 @@ internal sealed class SiteInteraction(World world, bool clientMode)
         }
         if (clientMode)
         {
-            world.RaiseIntent(WorldIntent.PlaceSite(player.Eye, player.Forward, hit, normal, recipe.ResultId));
+            world.Intents.RaiseIntent(WorldIntent.PlaceSite(player.Eye, player.Forward, hit, normal, recipe.ResultId));
             return true;
         }
         if (!world.Placer.Write(plan.Main with { Id = BuildingSiteManager.BlockId })) return false;

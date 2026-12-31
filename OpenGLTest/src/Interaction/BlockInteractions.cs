@@ -745,7 +745,7 @@ internal sealed class BlockInteractions
     /// One tool hit on the work station at <paramref name="cell"/>, if it has a recipe to work and the gap since the
     /// last hit has run down (<paramref name="slackSeconds"/> of jitter allowed). The last hit throws the recipe's result
     /// and byproduct out: into the item pipes against the station
-    /// first (<see cref="World.StationOutput"/>), what they leave dropped on top of it. It also counts the result
+    /// first (<see cref="WorldStations.StationOutput"/>), what they leave dropped on top of it. It also counts the result
     /// as a craft for the striker's <paramref name="quests"/> (a forged head, a scraped hide, a cut leather piece).
     /// Returns what the hit did; the caller supplies the tool's own pace. A <paramref name="machine"/>'s hit (a trip
     /// hammer's) picks the station's last result again when nothing is picked (<see cref="WorkStationManager.TryHit"/>).

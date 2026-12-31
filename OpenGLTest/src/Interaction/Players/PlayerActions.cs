@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
-using VoxelEngine.Player.Swimming;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Swimming;
 
 namespace VoxelEngine.Interaction.Players;
 
@@ -25,7 +25,7 @@ internal sealed class PlayerActions(World world, ChunkManager chunks)
 
     /// <summary>Breaks the block in <paramref name="cell"/> for <paramref name="player"/> with every
     /// consequence a local break has (see <see cref="BlockEditor.BreakBlockFor"/>); the
-    /// dedicated server's entry point. A finished mine also discovers the block for the player (<see cref="Inventory.MarkKnown"/>),
+    /// dedicated server's entry point. A finished mine also discovers the block for the player (<see cref="UI.InventoryPanel.Inventory.MarkKnown"/>),
     /// and a server resends the snapshot that carries it. <paramref name="predicted"/> is false for a break the
     /// player's own client did not show (a blade swing's cut), whose sound is then sent to them as well.</summary>
     public bool BreakBlockFor(PlayerContext player, Vector3 cell, bool predicted = true)

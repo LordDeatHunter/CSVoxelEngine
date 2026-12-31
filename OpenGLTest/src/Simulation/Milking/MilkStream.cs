@@ -46,7 +46,7 @@ internal sealed class MilkStream
     {
         _running.Clear();
         if (LocalAnimal(world) is { } local) _running.Add(local);
-        foreach (var remote in world.RemotePlayers)
+        foreach (var remote in world.Others.Players)
             if (remote.MilkedAnimal is { } animal && !_running.Contains(animal))
                 _running.Add(animal);
 

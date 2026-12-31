@@ -109,7 +109,7 @@ internal sealed class CartRiding(RailwaySystem rail, World world, bool clientMod
             seat.WantsOff = false;
             if (clientMode)
             {
-                world.RaiseIntent(WorldIntent.Dismount(Camera.Position, Camera.GetForwardVector()));
+                world.Intents.RaiseIntent(WorldIntent.Dismount(Camera.Position, Camera.GetForwardVector()));
                 cart.Rider = 0;
                 End(StandingEye(cart, ahead: false));
             }
@@ -121,7 +121,7 @@ internal sealed class CartRiding(RailwaySystem rail, World world, bool clientMod
         if (packed == _sentInput && _sentCart == cart.Id) return;
         _sentInput = packed;
         _sentCart = cart.Id;
-        world.RaiseIntent(WorldIntent.RailSteer(Camera.Position, Camera.GetForwardVector(), packed));
+        world.Intents.RaiseIntent(WorldIntent.RailSteer(Camera.Position, Camera.GetForwardVector(), packed));
     }
 
     /// <summary>A server's frame: each rider is held on its seat; a rider who died or left lets its cart go.</summary>

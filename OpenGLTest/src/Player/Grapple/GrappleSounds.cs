@@ -36,10 +36,10 @@ internal sealed class GrappleSounds(World world, Random random)
     internal void Tick(float deltaTime)
     {
         Tick(LocalId, GrappleLook.Of(world.Camera.Grapple), world.Camera.Position, world.Camera.IsGrounded, deltaTime);
-        foreach (var remote in world.RemotePlayers)
+        foreach (var remote in world.Others.Players)
             Tick(remote.Id, remote.Grapple, remote.Eye, remote.IsGrounded, deltaTime);
         // A player who left with the hook out takes the rope along
-        if (_ropes.Count > world.RemotePlayers.Count + 1) _ropes.Clear();
+        if (_ropes.Count > world.Others.Players.Count + 1) _ropes.Clear();
     }
 
     private void Tick(int id, GrappleLook look, Vector3 eye, bool grounded, float deltaTime)

@@ -8,113 +8,59 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Chunks.Streaming;
-using VoxelEngine.Commands;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Models;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Shows;
 using VoxelEngine.Effects.Sky;
-using VoxelEngine.Interaction.Players;
-using VoxelEngine.Player.Accounts;
-using VoxelEngine.Simulation.Explosives;
-using VoxelEngine.Simulation.Growing;
-using VoxelEngine.Simulation.Landmarks;
-using VoxelEngine.Simulation.Populations;
-using VoxelEngine.Simulation.Weathering;
 using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.Crawlers;
-using VoxelEngine.Entities.Ents;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Hazards;
-using VoxelEngine.Entities.HellMobs;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Entities.Sandworms;
-using VoxelEngine.Entities.SkyMobs;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Interaction;
+using VoxelEngine.Interaction.Players;
 using VoxelEngine.Interaction.Wheels;
 using VoxelEngine.Items;
-using VoxelEngine.Lod;
 using VoxelEngine.Magic;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Particles;
-using VoxelEngine.Particles.Collapse;
-using VoxelEngine.Particles.Crumble;
-using VoxelEngine.Particles.Footprints;
-using VoxelEngine.Particles.Garden;
-using VoxelEngine.Particles.Sandworms;
 using VoxelEngine.Player;
-using VoxelEngine.Player.Swimming;
-using VoxelEngine.Quests;
+using VoxelEngine.Player.Accounts;
 using VoxelEngine.Rendering;
 using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Saves;
-using VoxelEngine.Settings;
 using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Dens;
-using VoxelEngine.Simulation.Dummies;
-using VoxelEngine.Simulation.Ents;
-using VoxelEngine.Simulation.Igloos;
-using VoxelEngine.Simulation.Museum;
-using VoxelEngine.Simulation.Bells;
 using VoxelEngine.Simulation.Doors;
+using VoxelEngine.Simulation.Dummies;
+using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Garden;
+using VoxelEngine.Simulation.Growing;
+using VoxelEngine.Simulation.Landmarks;
 using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Garden.Puzzles;
-using VoxelEngine.Simulation.Pyramids;
-using VoxelEngine.Simulation.Shrines;
+using VoxelEngine.Simulation.Populations;
 using VoxelEngine.Simulation.RandomTicks;
-using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Scenes;
 using VoxelEngine.Simulation.Swarms;
-using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Simulation.Waystones;
+using VoxelEngine.Simulation.Weathering;
 using VoxelEngine.Simulation.WorkStations;
-using VoxelEngine.UI.Hud.Passing;
-using VoxelEngine.Weather;
-using VoxelEngine.Whips;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Dens;
-using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.Status;
-using VoxelEngine.UI;
 using VoxelEngine.UI.Chest;
-using VoxelEngine.UI.Hud;
+using VoxelEngine.UI.Hud.Passing;
 using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
+using VoxelEngine.Weather;
+using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine;
 
 /// <summary>
-/// The world's composition root. It owns the camera, the chunk manager and its generation and
-/// far-LOD workers, the simulations (drops, explosives, falling blocks, the mob managers, fluids, leaf
-/// decay, saplings and the stations) and the per-job components it builds in its constructor:
-/// <see cref="LocalPlayer"/>, <see cref="Strikes"/>, <see cref="Ambient"/>, <see cref="Edits"/>,
-/// <see cref="LeftClick"/>, <see cref="Placer"/>, <see cref="Throws"/>,
-/// <see cref="Interactions"/>, <see cref="ItemUse"/>, <see cref="RightClick"/>, <see cref="Caster"/>,
-/// <see cref="Spells"/>, <see cref="Feedback"/>,
-/// <see cref="ClientMirror"/>, <see cref="Persistence"/>, <see cref="Pickup"/>,
-/// <see cref="Director"/> and <see cref="Renderer"/>. It runs the frame (<see cref="Update"/>, which hands a multiplayer
-/// client to <see cref="UpdateClient"/> and a loading world to <see cref="UpdateLoading"/>) and
-/// the lifecycle (the constructor and <see cref="SaveAndDispose"/>), and keeps the small public
-/// facade the dedicated server needs. Every <see cref="Item"/> override runs its effects through
-/// <see cref="WorldItemUse"/>, the one <see cref="IItemUseWorld"/> implementation, instead of
-/// growing a branch in the world.
+/// The world's composition root. It owns the camera, the chunk manager, the drops, fluids, leaf decay and falling blocks, and
+/// builds the components that do the rest: <see cref="Streaming"/>, <see cref="Populations"/>, <see cref="Stations"/>,
+/// <see cref="Landmarks"/>, <see cref="Particles"/>, <see cref="Shows"/>, <see cref="Hud"/>, <see cref="LocalPlayer"/>, the
+/// player's actions, the spells, <see cref="ClientMirror"/>, <see cref="Persistence"/>, <see cref="Director"/> and
+/// <see cref="Renderer"/>. It runs the frame (<see cref="Update"/>, which hands a multiplayer client to
+/// <see cref="UpdateClient"/> and a loading world to <see cref="UpdateLoading"/>) and the lifecycle (the constructor and
+/// <see cref="SaveAndDispose"/>). A caller goes to the component, never through a forwarder here.
 /// </summary>
 public class World
 {
@@ -136,9 +82,6 @@ public class World
 
     // Trees currently toppling over after their base log was mined
     private readonly List<TopplingTree> _toppling = [];
-
-    // Other players on this client's server (multiplayer only); empty in singleplayer.
-    private readonly List<RemotePlayer> _remotePlayers = [];
 
     // Null on the headless path (tests), where Now runs off the summed Update deltas instead
     private readonly IWindow? _window;
@@ -182,7 +125,7 @@ public class World
     /// <summary>The ambient cosmetic effects: steam, lava embers, torch flames, bubbles, splashes, blast shake.</summary>
     internal AmbientEffects Ambient { get; }
 
-    /// <summary>What a player in a dungeon is told of it (<see cref="DungeonHud"/>, the server's sessions); null on a
+    /// <summary>What a player in a dungeon is told of it (<see cref="Effects.Dungeons.DungeonHud"/>, the server's sessions); null on a
     /// client, which has no seed to find dungeons by.</summary>
     internal Simulation.Dungeons.Readouts.DungeonReadouts? DungeonReadouts { get; }
 
@@ -253,6 +196,12 @@ public class World
 
     // The sounds each side makes from what it shows (calls, clips, hums, ropes); null on a headless server
     private readonly WorldVoices? _voices;
+
+    /// <summary>The other players this side draws.</summary>
+    internal OtherPlayers Others { get; }
+
+    /// <summary>What a client's own actions report for its connection to send on.</summary>
+    internal ClientIntents Intents { get; } = new();
 
     /// <summary>The multiplayer client's mirror of its server: cell changes, entities, stations, health, remote players.</summary>
     internal ClientMirror ClientMirror { get; }
@@ -405,7 +354,7 @@ public class World
     /// the clock runs off the summed <see cref="Update"/> deltas.
     /// <para>
     /// The constructor registers the world as live (<see cref="WorldSeed.BeginWorld"/>), so
-    /// <see cref="WorldSeed.Apply(int, WorldGenProfile)"/> refuses to run from here on: its worker threads read the
+    /// <see cref="WorldSeed.Apply(int, WorldGen.WorldGenProfile)"/> refuses to run from here on: its worker threads read the
     /// worldgen statics unsynchronized. <see cref="SaveAndDispose"/> is the teardown; it stops the
     /// workers and calls <see cref="WorldSeed.EndWorld"/> last. A constructor that throws stops what
     /// it started, closes its store and ends the world itself when workers joined.
@@ -563,6 +512,7 @@ public class World
             Actions = new PlayerActions(this, _chunkManager);
             Trees = new TreeTending(this, _chunkManager, _fluidManager, _leafDecay, _falling);
             Waystones = new WaystoneVisits(this, _chunkManager);
+            Others = new OtherPlayers(this, _chunkManager);
             LeftClick = new LeftClickAction(this, _chunkManager, Particles.Debris, Particles.Leaves, Hud.HitMarker, _mobs, clientMode);
             Placer = new BlockPlacer(this, _chunkManager, _falling, Stations.Querns, _fluidManager, _leafDecay, Particles.Debris,
                 clientMode, serverMode);
@@ -585,7 +535,7 @@ public class World
             Caster = new SpellCaster(this, clientMode);
             StaffTips = new Magic.Tip.StaffTips(this);
             ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, Explosions, _falling, Populations, Stations, Particles.Debris,
-                _health, _remotePlayers, clientMode, serverMode);
+                _health, Others.Players, clientMode, serverMode);
             Persistence = new WorldPersistence(this, saveStore, _chunkManager, _dropManager, Populations, _health, serverMode,
                 savedPlayer, savedEntities, Stations, savedStations, new InFlightSaves(Explosions, _falling, Throws.Thrown, _toppling));
             // A tamed animal out of every player's play is set aside whole, never faded (a client mirrors only)
@@ -621,7 +571,7 @@ public class World
             WorldSoundHooks.Wire(Sounds, serverMode, clientMode, Openables.ChestLids, Openables.DoorSwings, Openables.BellSwings,
                 Explosions, Populations.SlimeManager, Populations.WildlifeManager, Stations.Querns, Stations.Smithing.Bellows);
             Renderer = new WorldRenderer(this, _window, _chunkManager, Streaming.Lod, _dropManager, Explosions, _falling, Populations,
-                Stations, _toppling, _projectiles, _remotePlayers, Particles, _health, Hud);
+                Stations, _toppling, _projectiles, Others.Players, Particles, _health, Hud);
 
             // A store means a real world opened from (or created into) a save: it streams first and
             // plays once the chunks around the player are there. Larger, still bounded budgets
@@ -667,57 +617,11 @@ public class World
         }
     }
 
-    /// <summary>
-    /// The terrain height of the column at (<paramref name="x"/>, <paramref name="z"/>) from the
-    /// world's source (<see cref="ChunkManager.WorldSource"/>: worldgen by default): the top solid
-    /// cell before player edits, the same lookup the mob spawn ring uses. A source answers every
-    /// column, so it is always available.
-    /// </summary>
-    public bool TryGroundHeight(int x, int z, out int height)
-    {
-        var column = _chunkManager.WorldSource.GetColumn(VoxelCoords.WorldToChunk(x), VoxelCoords.WorldToChunk(z));
-        height = column.Heights[VoxelCoords.ColumnIndex(VoxelCoords.WorldToLocal(x), VoxelCoords.WorldToLocal(z))];
-        return true;
-    }
-
-    /// <summary>The other players on this client's server, drawn each frame. Empty in singleplayer.</summary>
-    public IReadOnlyList<RemotePlayer> RemotePlayers => _remotePlayers;
-
-    /// <summary>Adds a stand-in for another player, drawn as a remote one is (a scenario's passenger, which singleplayer
-    /// has no other way to show).</summary>
-    internal RemotePlayer AddStandIn(int id, string name)
-    {
-        var remote = new RemotePlayer(id, name, Player.Rig);
-        _remotePlayers.Add(remote);
-        return remote;
-    }
-
-    /// <summary>
-    /// Raised on a multiplayer client for every cell its own action just changed locally (id 0 for
-    /// a removal), with the id and state the cell now holds: the prediction the intent raised right
-    /// after it (<see cref="IntentRaised"/>) will be judged on, so the client can tell the server's
-    /// answer to it from an older message (<see cref="ClientPrediction"/>). Null in singleplayer
-    /// and on the server.
-    /// </summary>
-    public Action<int, int, int, ushort, byte>? BlockEdited { get; set; }
-
-    /// <summary>
-    /// Raised on a multiplayer client for every action the server has to replay: a mining start or
-    /// completion, a placement, a claimed right-click, a throw, a landed attack. The client applied
-    /// the action locally as a prediction first (its changed cells were reported through
-    /// <see cref="BlockEdited"/> just before); the server answers with what really happened. Null
-    /// in singleplayer and on the server.
-    /// </summary>
-    public Action<WorldIntent>? IntentRaised { get; set; }
-
-    /// <summary>Hands an intent to a connected client's sender; nothing in singleplayer or on a server.</summary>
-    internal void RaiseIntent(in WorldIntent intent) => IntentRaised?.Invoke(intent);
-
     /// <summary>The local player has seen enough of the scene it watches: the authoritative side lets it go, and the others
     /// watch on.</summary>
     internal void SkipScene()
     {
-        if (_clientMode) RaiseIntent(WorldIntent.SceneSkip(Camera.Position, Camera.Forward));
+        if (_clientMode) Intents.RaiseIntent(WorldIntent.SceneSkip(Camera.Position, Camera.Forward));
         else Stage.Skip(Camera);
     }
 
@@ -790,11 +694,7 @@ public class World
         Electricity.Update((float)deltaTime);
         LocalPlayer.UpdatePlayerModel(deltaTime, _chunkManager);
 
-        // Each other rider sits on its mount as this client shows it
-        Rides.PinRemoteRiders(_remotePlayers);
-        Railway.Riding.PinRemoteRiders(_remotePlayers);
-        foreach (var remotePlayer in _remotePlayers)
-            remotePlayer.Update(deltaTime, _chunkManager);
+        Others.Update(deltaTime);
         Particles.UpdateHeldTrails((float)deltaTime);
 
         // The purely cosmetic systems a client's own edits still feed (mining debris, leaf bursts
@@ -978,10 +878,7 @@ public class World
         Ambient.UpdateProjectileTrails((float)deltaTime);
         Feedback?.Update((float)deltaTime);
         // Remote player poses ease toward the last broadcast and drive their own walk cycles; a rider sits on its seat
-        Rides.PinRemoteRiders(_remotePlayers);
-        Railway.Riding.PinRemoteRiders(_remotePlayers);
-        for (var i = 0; i < _remotePlayers.Count; i++)
-            _remotePlayers[i].Update(deltaTime, _chunkManager);
+        Others.Update(deltaTime);
         Particles.UpdateHeldTrails((float)deltaTime);
         FrameProfiler.End(ProfileSection.Entities);
 
@@ -1097,10 +994,10 @@ public class World
     /// to the store, BEFORE <see cref="ChunkSaveStore.Shutdown"/>, since a store that stopped
     /// accepting drops every later write.</item>
     /// <item>Only when every join and the drain succeeded: every chunk and LOD slice goes back to
-    /// the shared pools (<see cref="ChunkManager.ReleaseAll"/>, <see cref="LodManager.ReleaseAll"/>),
+    /// the shared pools (<see cref="ChunkManager.ReleaseAll"/>, <see cref="Lod.LodManager.ReleaseAll"/>),
     /// the toppling-tree meshes are disposed and <see cref="WorldSeed.EndWorld"/> runs last. A
     /// timed-out join leaves all of that in place (freeing a slice a straggler may still write to
-    /// would be worse) and the seed locked, until the next <see cref="WorldSeed.Apply(int, WorldGenProfile)"/> finds the
+    /// would be worse) and the seed locked, until the next <see cref="WorldSeed.Apply(int, WorldGen.WorldGenProfile)"/> finds the
     /// straggler ended and does it then (<see cref="WorldSeed.FinishLater"/>).</item>
     /// <item><paramref name="renderManager"/>, when given, forgets its references into this world
     /// (<see cref="RenderManager.ForgetWorld"/>); its pools and programs stay alive.</item>

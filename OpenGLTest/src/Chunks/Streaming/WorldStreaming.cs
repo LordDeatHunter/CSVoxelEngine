@@ -29,7 +29,7 @@ internal sealed class WorldStreaming
     internal LodManager Lod { get; }
 
     /// <summary>
-    /// Where chunks stream: around every connected player on a server (<see cref="ServerPlayers"/>),
+    /// Where chunks stream: around every connected player on a server (<see cref="World.ServerPlayers"/>),
     /// and around the camera otherwise - in singleplayer, on a client, and on a server while nobody
     /// is online. Refreshed every frame right before the chunk update (<see cref="UpdateFocus"/>);
     /// the chunk manager and the generation workers both read it, so chunks load around each player

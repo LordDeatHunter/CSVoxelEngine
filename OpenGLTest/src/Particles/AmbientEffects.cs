@@ -211,7 +211,7 @@ internal sealed class AmbientEffects
                     AddHeldLight(_world.Camera.Position, _world.Camera.PlayerYaw, _world.Camera.Pitch, _world.Player, offhand: true, HeldBlockId(offhand: true));
                 AddBodyLight(_world.Camera.Position, _world.Camera.Effects);
             }
-            foreach (var remote in _world.RemotePlayers)
+            foreach (var remote in _world.Others.Players)
             {
                 if (!remote.IsDead) AddBodyLight(remote.Eye, remote.Effects);
                 if (remote.HeldLit || HotMetals.IsHot(remote.HeldId)) AddHeldLight(remote.Eye, remote.Yaw, remote.Pitch, remote.Model, offhand: false, remote.HeldId);
@@ -353,7 +353,7 @@ internal sealed class AmbientEffects
 
     /// <summary>
     /// Sheds the particles of the mobs' active status effects: every live mob (<see cref="World.Mobs"/>,
-    /// the server's mirrors on a client) and every other player (<see cref="World.RemotePlayers"/>, a client's) with an
+    /// the server's mirrors on a client) and every other player (<see cref="Networking.Client.OtherPlayers.Players"/>, a client's) with an
     /// effect, within <see cref="ParticleConfig.FireParticleRadius"/>
     /// of the eye, nearest first and at most <see cref="StatusEffectConfig.MaxParticleEmitters"/> of them,
     /// puffs each of its effects' particle kind (a burning mob's embers) on the campfire particle
@@ -380,7 +380,7 @@ internal sealed class AmbientEffects
         // The viewer's own body sheds them too while it is seen (the shoulder view)
         if (Camera.ShoulderBlend > 0.5f && Camera.Effects is { Mask: not 0 } own)
             _statusEmitters.Add((0f, Camera.Position - new Vector3(0f, Camera.EyeHeight * 0.5f, 0f), Camera.EyeHeight, own));
-        var remotes = _world.RemotePlayers;
+        var remotes = _world.Others.Players;
         for (var i = 0; i < remotes.Count; i++)
         {
             var remote = remotes[i];
@@ -648,7 +648,7 @@ internal sealed class AmbientEffects
         if (_serverMode)
             return;
         Ripples.Update(deltaTime);
-        _mires?.Update(Camera, _world.RemotePlayers, _mobs);
+        _mires?.Update(Camera, _world.Others.Players, _mobs);
         _mireBubbles?.Update(deltaTime, Camera.RenderEye);
         LavaBubbles?.Update(deltaTime, Camera.RenderEye);
         _splashes?.Update(deltaTime);

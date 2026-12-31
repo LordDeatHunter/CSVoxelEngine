@@ -42,7 +42,7 @@ internal sealed class ChargeCasting(World world, bool clientMode)
         player.Charge.Begin(ChargeLook.Of(reading), player.Inventory.SelectedToolInstance, slot, world.Clock.Now,
             player.Health?.Health ?? 0, onSelf);
         if (clientMode)
-            world.RaiseIntent(WorldIntent.ChargeStart(world.Camera.AimEye, world.Camera.LastAimDirection, slot, onSelf));
+            world.Intents.RaiseIntent(WorldIntent.ChargeStart(world.Camera.AimEye, world.Camera.LastAimDirection, slot, onSelf));
         return true;
     }
 
@@ -59,7 +59,7 @@ internal sealed class ChargeCasting(World world, bool clientMode)
         var cast = verdict == CastVerdict.Cast;
         if (!cast) world.RightClick.Refusals.Refused(verdict, world.Hud.Toast);
         if (clientMode)
-            world.RaiseIntent(WorldIntent.ChargeRelease(world.Camera.AimEye, world.Camera.LastAimDirection, slot));
+            world.Intents.RaiseIntent(WorldIntent.ChargeRelease(world.Camera.AimEye, world.Camera.LastAimDirection, slot));
         if (cast) world.LocalPlayer.CastSwing(onSelf);
         return cast;
     }
@@ -71,7 +71,7 @@ internal sealed class ChargeCasting(World world, bool clientMode)
         if (!player.Charge.IsHeld) return;
         player.Charge.Drop();
         if (clientMode)
-            world.RaiseIntent(WorldIntent.UseRelease(world.Camera.AimEye, world.Camera.LastAimDirection));
+            world.Intents.RaiseIntent(WorldIntent.UseRelease(world.Camera.AimEye, world.Camera.LastAimDirection));
     }
 
     /// <summary>The button is up: the next press may charge again.</summary>

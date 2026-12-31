@@ -196,7 +196,7 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
     /// A scythe's swing (<see cref="ReapSwing"/>, <see cref="SwordSwing.ScytheReap"/>): a press, or the button held
     /// once the last swing is over, starts the sweep; at its impact, halfway through the sweep, the mobs it reaches are
     /// struck like a sword's cut and the grass, ferns and webs round the block under the crosshair (else ahead of the
-    /// feet) are reaped (<see cref="World.ReapFor"/>; a client asks the server with a
+    /// feet) are reaped (<see cref="Interaction.Players.PlayerActions.ReapFor"/>; a client asks the server with a
     /// <see cref="NetIntentKind.Reap"/> intent), unless the scythe has no sweep. The hotbar is
     /// locked meanwhile (<see cref="LeftClickAction.IsBlowInFlight"/>).
     /// </summary>
@@ -215,7 +215,7 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
                 var center = ScytheSweep.Center(leftClick.HasSelectedBlock ? leftClick.SelectedBlockPosition : null, player.Eye,
                     player.ViewDirection);
                 world.Actions.ReapFor(player, center);
-                world.RaiseIntent(WorldIntent.Reap(player.Eye, player.ViewDirection, center));
+                world.Intents.RaiseIntent(WorldIntent.Reap(player.Eye, player.ViewDirection, center));
                 break;
         }
     }
@@ -266,6 +266,6 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
     private void RaiseHeavyCharge(bool lowered)
     {
         if (clientMode)
-            world.RaiseIntent(WorldIntent.HeavyCharge(Camera.AimEye, Camera.LastAimDirection, lowered));
+            world.Intents.RaiseIntent(WorldIntent.HeavyCharge(Camera.AimEye, Camera.LastAimDirection, lowered));
     }
 }

@@ -40,7 +40,7 @@ internal sealed class BlockPlacer
     private bool IsPlaying => _world.IsPlaying;
     private Camera Camera => _world.Camera;
     private IReadOnlyList<ServerPlayer> ServerPlayers => _world.ServerPlayers;
-    private Action<int, int, int, ushort, byte>? BlockEdited => _world.BlockEdited;
+    private Action<int, int, int, ushort, byte>? BlockEdited => _world.Intents.BlockEdited;
     private BlockEditor Edits => _world.Edits;
     private LocalPlayer LocalPlayer => _world.LocalPlayer;
     private LeftClickAction LeftClick => _world.LeftClick;
@@ -272,7 +272,7 @@ internal sealed class BlockPlacer
         else
         {
             if (Camera.OverlapsPlayer(cell)) return true;
-            foreach (var player in _world.RemotePlayers)
+            foreach (var player in _world.Others.Players)
                 if (!player.IsDead && PlayerContext.BodyOverlapsCell(player.Eye, cell))
                     return true;
         }

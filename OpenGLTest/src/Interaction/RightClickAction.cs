@@ -194,16 +194,16 @@ internal sealed class RightClickAction
         if (!claimed || !_clientMode) return claimed;
 
         if (outcome == RightClickOutcome.Place)
-            _world.RaiseIntent(WorldIntent.Place(Camera.AimEye, Camera.LastAimDirection, Placer.LastPlaceHit, Placer.LastPlaceNormal));
+            _world.Intents.RaiseIntent(WorldIntent.Place(Camera.AimEye, Camera.LastAimDirection, Placer.LastPlaceHit, Placer.LastPlaceNormal));
         else if (outcome == RightClickOutcome.Wire)
         {
-            if (_world.Electricity.Clicks.TakeIntent() is { } wire) _world.RaiseIntent(wire);
+            if (_world.Electricity.Clicks.TakeIntent() is { } wire) _world.Intents.RaiseIntent(wire);
         }
         else if (outcome == RightClickOutcome.Cast)
-            _world.RaiseIntent(WorldIntent.Cast(Camera.AimEye, Camera.LastAimDirection, _castSlot, _castOnSelf));
+            _world.Intents.RaiseIntent(WorldIntent.Cast(Camera.AimEye, Camera.LastAimDirection, _castSlot, _castOnSelf));
         else
         {
-            _world.RaiseIntent(WorldIntent.Use(Camera.AimEye, Camera.LastAimDirection,
+            _world.Intents.RaiseIntent(WorldIntent.Use(Camera.AimEye, Camera.LastAimDirection,
                 LeftClick.HasSelectedBlock ? LeftClick.SelectedBlockPosition : null));
             // The server holds the button from this Use on, so letting go has to reach it too
             _useIntentThisHold = true;
@@ -263,7 +263,7 @@ internal sealed class RightClickAction
             var channeled = local.Channel.IsHeld;
             local.Channel.Stop();
             if (_clientMode && (_useIntentThisHold || channeled))
-                _world.RaiseIntent(WorldIntent.UseRelease(Camera.AimEye, Camera.LastAimDirection));
+                _world.Intents.RaiseIntent(WorldIntent.UseRelease(Camera.AimEye, Camera.LastAimDirection));
             _useIntentThisHold = false;
         }
         local.UseHeld = held;
@@ -704,7 +704,7 @@ internal sealed class RightClickAction
         _useOffhand = holder.OffhandActive;
         Player.StartUseCharge(item.UsePose, holder.OffhandActive, id);
         if (_clientMode)
-            _world.RaiseIntent(WorldIntent.UseCharge(Camera.AimEye, Camera.LastAimDirection, _useOffhand));
+            _world.Intents.RaiseIntent(WorldIntent.UseCharge(Camera.AimEye, Camera.LastAimDirection, _useOffhand));
         return true;
     }
 
@@ -759,7 +759,7 @@ internal sealed class RightClickAction
         IsUseCharging = false;
         Player.CancelUseCharge();
         if (lowered && _clientMode)
-            _world.RaiseIntent(WorldIntent.Shoot(Camera.AimEye, Camera.LastAimDirection, 0f, _useOffhand));
+            _world.Intents.RaiseIntent(WorldIntent.Shoot(Camera.AimEye, Camera.LastAimDirection, 0f, _useOffhand));
     }
 
     /// <summary>
@@ -782,7 +782,7 @@ internal sealed class RightClickAction
         var context = LocalPlayer.LocalContext();
         context.ViewDirection = AimSpread.Stray(Camera.LastAimDirection, Camera.Velocity, Random.Shared);
         var shot = _world.Throws.ShootFor(context, charge01, _useOffhand);
-        _world.RaiseIntent(WorldIntent.Shoot(Camera.AimEye, context.ViewDirection, shot ? charge01 : 0f, _useOffhand));
+        _world.Intents.RaiseIntent(WorldIntent.Shoot(Camera.AimEye, context.ViewDirection, shot ? charge01 : 0f, _useOffhand));
         if (!shot) return;
         Camera.NotifyPlayerAction();
         _world.Sounds.Play(SfxLibrary.BowShootGroup);

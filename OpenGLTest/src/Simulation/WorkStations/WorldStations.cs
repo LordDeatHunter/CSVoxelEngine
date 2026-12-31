@@ -60,7 +60,7 @@ internal sealed class WorldStations
     /// <summary>The crucibles standing on the ground (authoritative on a server and in singleplayer, a mirror on a client).</summary>
     public Simulation.Crucibles.StandingCrucibleManager StandingCrucibles { get; } = new();
 
-    /// <summary>The lit campfires, for a body that stands in one (<see cref="PlayerBodyProbe.OnLitCampfire"/>).</summary>
+    /// <summary>The lit campfires, for a body that stands in one (<see cref="Player.PlayerBodyProbe.OnLitCampfire"/>).</summary>
     public CampfireManager Campfires { get; } = new();
 
     /// <summary>The kilns and alloy furnaces, for the look-at label's progress bars.</summary>
@@ -196,7 +196,7 @@ internal sealed class WorldStations
     /// <summary>A body whose feet are at <paramref name="feet"/> (footprint <paramref name="halfWidth"/> to each side)
     /// landed after a fall of <paramref name="fallBlocks"/>: when it came down on a bellows
     /// (<see cref="BellowsProbe"/>), the lit bloomeries and carburizing smelteries with a tuyere against it heat up. The local player's landings
-    /// come from <see cref="LocalPlayer"/>, the mobs' from <see cref="UpdateMetalworks"/> and a server's players' from their
+    /// come from <see cref="Player.LocalPlayer"/>, the mobs' from <see cref="UpdateMetalworks"/> and a server's players' from their
     /// accepted states. A client never presses.</summary>
     public bool PressBellows(Vector3 feet, float halfWidth, float fallBlocks) =>
         !_world.IsClientMode && BellowsProbe.TryFind(_chunks, feet, halfWidth, out var cell) && PumpBellowsAt(cell, fallBlocks);

@@ -163,7 +163,7 @@ internal sealed class ForgeInput
         var cell = new Vector3(x, y, z);
         if (!w.Stations.Smithing.Select(cell, recipe.ResultId)) return;
         if (session.Client != null)
-            w.RaiseIntent(WorldIntent.Forge(w.Camera.Position, w.Camera.LastAimDirection, cell, recipe.ResultId));
+            w.Intents.RaiseIntent(WorldIntent.Forge(w.Camera.Position, w.Camera.LastAimDirection, cell, recipe.ResultId));
         var name = Inventory.DisplayName(recipe.ResultId);
         w.Hud.Toast.Show(View.BareHanded
             ? $"Shape the {name}: hold the left button ({recipe.Hits} hits)"
@@ -179,7 +179,7 @@ internal sealed class ForgeInput
         var cell = new Vector3(x, y, z);
         if (!w.Interactions.Smeltery.Select(cell, materialId)) return;
         if (session.Client != null)
-            w.RaiseIntent(WorldIntent.SelectMetal(w.Camera.Position, w.Camera.LastAimDirection, cell, materialId));
+            w.Intents.RaiseIntent(WorldIntent.SelectMetal(w.Camera.Position, w.Camera.LastAimDirection, cell, materialId));
         var name = ContentRegistry.MoltenMaterialById(materialId)?.MetalName ?? "metal";
         w.Hud.Toast.Show($"The faucet pours {name}");
     }
