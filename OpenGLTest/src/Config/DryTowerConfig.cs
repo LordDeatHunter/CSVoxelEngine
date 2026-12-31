@@ -19,8 +19,7 @@ public static class DryTowerConfig
     // The farthest a column of a group may lie from its center: the longest row and the longest scree slope. A center keeps
     // it off its cell's edges, so two groups never overlap
     public const int Reach = 310;
-    // Cheap rings of points judged before a spot's group is laid out
-    public const float InnerRing = 90f;
+    // A ring of points whose climate is judged before a spot's group is laid out
     public const float OuterRing = 150f;
     // The whole slope is sampled every SampleStep blocks. It is a rise over the land, so it may run over hills
     // (MaxGroundSpread), across a ravine and, thinning to nothing, down to a river; from the feet out to InnerSlope of its

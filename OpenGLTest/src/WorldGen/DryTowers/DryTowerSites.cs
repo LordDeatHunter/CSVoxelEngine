@@ -130,18 +130,10 @@ internal static class DryTowerSites
         rock = DryTowerRock.Gray;
         const float clear = WorldGenerationConfig.DynamicReliefSpawnClearEnd + DryTowerConfig.Reach;
         if (x * x + z * z < clear * clear || !IsDryLand(x, z)) return false;
-        // The climate of every ring point costs far less than one lake verdict, so it is asked first
         for (var k = 0; k < TerrainSites.RimPoints; k++)
         {
             TerrainSites.RimPoint(x, z, DryTowerConfig.OuterRing, k, out var rx, out var rz);
             if (!IsDryLand(rx, rz)) return false;
-        }
-        for (var k = 0; k < TerrainSites.RimPoints; k++)
-        {
-            TerrainSites.RimPoint(x, z, DryTowerConfig.InnerRing, k, out var rx, out var rz);
-            // On the same grid as the ground's samples, whose lake verdicts it shares
-            const int step = DryTowerConfig.SampleStep;
-            if (TerrainGenerator.SurfaceWaterWeight(Snap((int)rx, step), Snap((int)rz, step)) > 0f) return false;
         }
         var biome = TerrainGenerator.BiomeWeights(x, z, out var ocean, out _);
         if (TerrainGenerator.ColdWeight(x, z) >= WorldGenerationConfig.SnowColdThreshold) return false;
@@ -157,7 +149,8 @@ internal static class DryTowerSites
         TerrainGenerator.BiomeWeights(x, z, out var ocean, out _) is Biome.Steppe or Biome.Savanna or Biome.Desert
         && ocean <= 0f;
 
-    // The whole slope lies on dry land, its inner part and each tower's foot on ground that is level, dry and uncut
+    // The whole slope lies on dry land, its inner part and each tower's foot on ground that is level, dry and uncut. The
+    // climate and the heights cost far less than a lake or a landform verdict, so they are asked first
     private static bool Fits(DryTowerGroup group)
     {
         foreach (var tower in group.Towers)
@@ -165,9 +158,9 @@ internal static class DryTowerSites
             TerrainSites.RimRange(tower.X, tower.Z, 20f, TerrainGenerator.LandHeightAt, out var least, out var most);
             if (most - least > DryTowerConfig.MaxTowerGroundSpread) return false;
         }
-        if (CoreMeets(group, EarlyLandforms)) return false;
         var (low, high) = (float.MaxValue, float.MinValue);
         var (innerLow, innerHigh) = (float.MaxValue, float.MinValue);
+        var inner = new List<(int X, int Z)>();
         const int step = DryTowerConfig.SampleStep;
         for (var x = Snap(group.MinX, step); x <= group.MaxX; x += step)
         for (var z = Snap(group.MinZ, step); z <= group.MaxZ; z += step)
@@ -180,10 +173,13 @@ internal static class DryTowerSites
             if (high - low > DryTowerConfig.MaxGroundSpread) return false;
             if (down > DryTowerConfig.InnerSlope) continue;
             (innerLow, innerHigh) = (MathF.Min(innerLow, ground), MathF.Max(innerHigh, ground));
-            if (innerHigh - innerLow > DryTowerConfig.MaxInnerSpread
-                || TerrainGenerator.SurfaceWaterWeight(x, z) > 0f || TerrainGenerator.CutDepthAt(x, z) != 0) return false;
+            if (innerHigh - innerLow > DryTowerConfig.MaxInnerSpread) return false;
+            inner.Add((x, z));
         }
-        return innerLow >= WorldGenerationConfig.SeaLevel + DryTowerConfig.MinGroundAboveSea;
+        return innerLow >= WorldGenerationConfig.SeaLevel + DryTowerConfig.MinGroundAboveSea
+               && !inner.Exists(static p => TerrainGenerator.SurfaceWaterWeight(p.X, p.Z) > 0f)
+               && !CoreMeets(group, EarlyLandforms)
+               && !inner.Exists(static p => TerrainGenerator.CutDepthAt(p.X, p.Z) != 0);
     }
 
     // The group on the ground the other landforms leave it, or null when one of them stands too near its towers

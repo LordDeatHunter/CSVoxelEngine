@@ -391,13 +391,13 @@ warm with it (`LandHeight` at 6.1 us) against 51.5 and 17.7 without (at 12.0 us,
 
 #### 2026-12-31 Dry towers column cost (headless, branch dry-towers)
 
-Release, seed 1337, Dynamic, on a machine busy with other sessions, two runs with `VOXEL_WORLDGEN_OFF=DryTowers` and two without:
-`TerrainGenerator.Compute` warm over the 81 chunk columns round the group at (3477, 4168) takes 2.8 and 5.4 ms a column with the
-towers, 8.4 and 3.2 without, so no difference shows above the noise. The site search is the cost, once per 1536-block cell (2304 chunk
-columns) that holds dry land: 0.2-2.3 s for the candidates and, where a chunk column meets one, up to 3.6 s for the landforms
-round them, whose verdicts that land needs anyway. The workers that need the cell wait for it: filling the 441 columns round that
-group from cold on four threads took 6.4 and 6.4 s against 5.3 and 2.3. The candidates share the column functions' cached samples
-because every tile lies on one world grid; funky terrain, the dearest test, is read at a tile's corner only.
+Release, seed 1337, Dynamic, on a machine busy with other sessions, two runs with `VOXEL_WORLDGEN_OFF=DryTowers` and two without.
+Filling the 2109 chunks round (3361, 24, 4265), beside a group, on four threads as the workers do, warm: 1.7-2.1 s with the towers,
+1.7-1.9 s without, so they cost nothing measurable per chunk. The site search is the cost, once per 1536-block cell (2304
+chunk columns) that holds dry land, and the workers that need the cell wait for it: from cold the same chunks take 17.5 and 18.4 s
+against 16.5 and 16.6, the 60th of them 12.9 and 13.8 s against 12.5 and 12.5. The search asks its tests by price (climate, heights,
+then lakes, then the other landforms) and lays every sample on one world grid, so a cell's candidates share the cached ones.
+`FunkyTerrain.Reshapes` no longer asks a lake verdict where the dry land would not be funky anyway: the same answer, for every caller.
 
 #### 2026-12-30 Giant leaning rocks column cost (headless, branch leaning-rocks)
 
