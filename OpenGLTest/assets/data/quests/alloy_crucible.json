@@ -2,8 +2,8 @@
   "title": "The Crucible",
   "description": "The Skeleton King's roof treasure at the top of the battle tower holds an Alloy Crucible: every alloy furnace is built around one. Goblin hideouts sometimes stash another.",
   "icon": "item/alloy_crucible",
-  "page": "starting_out",
-  "pos": [14, -2],
+  "page": "adventure",
+  "pos": [0, -2],
   "gateways": { "metalworks": [9, 5.5] },
   "parents": ["skeletons"],
   "requirements": [

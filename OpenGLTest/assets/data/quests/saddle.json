@@ -1,0 +1,12 @@
+{
+  "title": "In the Saddle",
+  "description": "No one makes saddles any more: look in the chests of spider dens, goblin hideouts, underground ruins, battle towers and volcanoes. Put it on a tame camel, ostrich, moose, dragonfly, triceratops or sky manta and get on with an empty hand. Crouch to get off.",
+  "icon": "item/saddle",
+  "page": "adventure",
+  "pos": [10.5, -2],
+  "parents": ["tame"],
+  "requirements": [
+    { "type": "obtain", "item": "item/saddle" },
+    { "type": "ride" }
+  ]
+}

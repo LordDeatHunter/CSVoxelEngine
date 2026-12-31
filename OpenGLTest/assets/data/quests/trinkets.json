@@ -1,0 +1,11 @@
+{
+  "title": "Made to Be Worn",
+  "description": "You can wear four trinkets at once. Make one at a workbench holding the King's Jaw: a locket against poison, a pendant that warms, a choker that opens wounds. What each one does stands in its tooltip.",
+  "icon": "item/antivenom_locket",
+  "page": "adventure",
+  "pos": [6.5, 0],
+  "parents": ["kings_jaw"],
+  "requirements": [
+    { "type": "craft", "tag": "crafted_trinkets", "label": "Any Trinket" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Rude Awakening",
+  "description": "A pharaoh sits on his throne deep in every desert pyramid, and the door shuts behind you. Watch the marks on the floor. When he falls his treasury opens.",
+  "icon": "item/pharaohs_mask",
+  "page": "adventure",
+  "pos": [4.5, 3.5],
+  "parents": ["pyramid_map"],
+  "unlock": "always",
+  "requirements": [
+    { "type": "kill", "entity": "pharaoh" }
+  ]
+}

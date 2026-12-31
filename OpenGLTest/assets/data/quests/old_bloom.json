@@ -1,0 +1,13 @@
+{
+  "title": "Full Bloom",
+  "description": "Nothing hurts it while its petals are shut. Clear away what it calls, and strike the hearts when it opens.",
+  "icon": "entity/old_bloom",
+  "page": "adventure",
+  "pos": [18.5, -1],
+  "parents": ["lost_garden"],
+  "reveal": "anyParentShown",
+  "mystery": true,
+  "requirements": [
+    { "type": "kill", "entity": "old_bloom" }
+  ]
+}

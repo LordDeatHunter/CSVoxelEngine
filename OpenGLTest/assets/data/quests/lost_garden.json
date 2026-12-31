@@ -1,0 +1,11 @@
+{
+  "title": "A Garden Turned to Stone",
+  "description": "Somewhere on the widest islands lies a wooded hill with a dark mouth in its side. Chests in the sky's ruins, homes and citadels sometimes hold a map to it.",
+  "icon": "item/lost_garden_map",
+  "page": "adventure",
+  "pos": [16, 0],
+  "parents": ["sky"],
+  "requirements": [
+    { "type": "obtain", "item": "item/lost_garden_map" }
+  ]
+}

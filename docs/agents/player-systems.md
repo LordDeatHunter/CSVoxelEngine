@@ -1094,9 +1094,12 @@ it, `QuestUnlockTests`; `torches` unlocks on either parent), `readable` (default
 nameless: a bare "?" node with no icon and "???" for its title in the details panel and in a child's parent list,
 `QuestLog.IsMystery`, until it unlocks; `bellows`, Hot Air, shows so once either of its parents is done, `reveal:
 anyParentDone`, and unlocks with both), `anyOf` (default false; true completes the
-quest once any one requirement is met instead of all) and `requirements`, each `{ "type": obtain|craft|break|place|build|kill|learn|bind|discover|selfcast,
+quest once any one requirement is met instead of all) and `requirements`, each `{ "type": obtain|craft|break|place|build|kill|quench|tame|ride|waystone|learn|bind|discover|selfcast,
 "item"|"block"|"entity": name, "count": n }` (count default 1; a `build` names a multiblock anchor block,
-such as `mud_brick_kiln`, `alloy_furnace`, `coke_oven` or `bloomery`, the loader refusing any other block; `learn`, `bind`, `discover` and `selfcast` are the spell circles' and take only a count: a learn reads how many base aspects the player's `ArcanaStudy` knows and a discover how many spells it has first cast, both reread when the study gains one and when the quest unlocks, a bind counts each bind the authoritative side accepted, `QuestLog.OnCircleBound`, and a selfcast each accepted cast on yourself, `QuestLog.OnSelfCast`; the `circle_*` quests lead from the Codex Arcana through an alembic and an orb to a first cast and on to a first cast on yourself (`circle_self`), `QuestCircleTests`). An obtain or craft requirement may name a `tag` (a
+such as `mud_brick_kiln`, `alloy_furnace`, `coke_oven` or `bloomery`, the loader refusing any other block; `tame` and `ride` name an
+entity that can be tamed or ridden, or none for any animal, and count each feeding that tamed (`TamingInteraction` -> `QuestLog.OnTamed`) and each
+ride the authoritative side granted (`Rides.TryMount` -> `QuestLog.OnRode`); `waystone` takes only a count and reads how many waystones the player has
+discovered, reread when one joins the list (`DiscoveredWaystones.Added`) and when the quest unlocks; `learn`, `bind`, `discover` and `selfcast` are the spell circles' and take only a count: a learn reads how many base aspects the player's `ArcanaStudy` knows and a discover how many spells it has first cast, both reread when the study gains one and when the quest unlocks, a bind counts each bind the authoritative side accepted, `QuestLog.OnCircleBound`, and a selfcast each accepted cast on yourself, `QuestLog.OnSelfCast`; the `circle_*` quests lead from the Codex Arcana through an alembic and an orb to a first cast and on to a first cast on yourself (`circle_self`), `QuestCircleTests`). An obtain or craft requirement may name a `tag` (a
 `data/tags` file, optional `label` for its display name) instead of an `item`: any member counts and an obtain sums the held
 counts across them (`copper_tin_casts` for the first-pour quest). The loader refuses, naming the file, a duplicate or blank id, an unknown or repeated parent, a parent cycle, an unknown or
 missing page, a gateway to the quest's own page, a parent that does not stand on the quest's own page, an unknown
@@ -1105,13 +1108,13 @@ icon, item, block or entity, a count below 1, a bad shape, type or position, and
 
 **Pages.** The book is split into pages, one file each: `assets/data/quests/pages/<id>.json` (`QuestPageDefinition`: `name`,
 `order` in the list, `icon` like a quest's), compiled by `QuestPageCompiler` into `QuestBook.Pages`; a book without page
-files (the tests' small ones) is one page that nothing has to name. Shipped: `starting_out` (adventure, survival, food,
-dungeons), `metalworks` (metal and leather), `machines` (the primitive machines) and `arcana`. A quest belongs to one page
+files (the tests' small ones) is one page that nothing has to name. Shipped: `starting_out` (survival, farming, food), `adventure`
+(the tower, the found maps and their bosses, minibosses, mounts, waystones, the frost, hell and the sky), `metalworks` (metal and leather), `machines` (the primitive machines) and `arcana`. A quest belongs to one page
 and may stand on others too: a **gateway** (`gateways`), one quest with one state and one completion, with a place of its own
 on each page (`QuestType.Places`, `PlaceOn(page)`), drawn `QuestConfig.GatewayScale` times larger, with a sign of the page it
 leads to (`LeadsTo`). A line is only ever drawn between two quests of the open page: every parent must stand on its child's own page,
-at home or as a gateway, which the loader enforces. The shipped gateways are `ore_chunk`, `quern`, `alloy_crucible` and
-`kings_jaw` (starting out -> metalworks), `metal_plate`, `anvil`, `saw_bench` and `steel_parts` (metalworks -> machines),
+at home or as a gateway, which the loader enforces. The shipped gateways are `ore_chunk` and `quern` (starting out ->
+metalworks), `tame` (starting out -> adventure), `spider` (adventure -> starting out), `alloy_crucible` and `kings_jaw` (adventure -> metalworks), `metal_plate`, `anvil`, `saw_bench` and `steel_parts` (metalworks -> machines),
 `leather` (metalworks -> arcana) and `field_guide` (starting out -> arcana).
 
 A page's headings are
@@ -1131,7 +1134,11 @@ the leather steps, its `leather` quest a parent of the bellows, and `centipede_l
 centipede tunic) after the barrel. The **Machines** branch (page `machines`, `labels/machines.json`) leaves the bronze kit for the handsaw, sets it on a workbench
 (`saw_bench`, a sawn plank; the wooden shield hangs off it) and climbs the power tiers (crank, water wheel, gearbox, windmill, ore washer, stamp mill), with the wirecutter (laid on the bench), spring coiler and cutter on a line of their own from the crank
 (the stamp mill needs the coiler's springs), then from the steel tools through the
-steel parts to the sawmill, mechanical bellows, pipes, assembler and steam; the `workbench` quest sits in Survival, and `kings_jaw` (obtain the King's Jaw) follows `skeleton_king`. The wiki's hand-written guides `wiki/game/metalworking.md` and `wiki/game/leatherworking.md` walk the same steps
+steel parts to the sawmill, mechanical bellows, pipes, assembler and steam; the `workbench` quest sits in Survival, and `kings_jaw` (obtain the King's Jaw) follows `skeleton_king`.
+On the electric line `insulated_wire` (from the assembler) comes before `dynamo`, which is wound with it.
+
+On the **Adventure** page the bosses behind a found map (`broodmother`, `pharaoh`, `magma_elemental`) are `unlock: always`, so beating one without its
+map still counts, and the Lost Garden's two are `mystery` until its map is found. The wiki's hand-written guides `wiki/game/metalworking.md` and `wiki/game/leatherworking.md` walk the same steps
 and name each step's quests, so a renamed or moved quest is renamed there too.
 
 The rules are `QuestLog`'s (GL-free, one per player; `QuestLogTests`):

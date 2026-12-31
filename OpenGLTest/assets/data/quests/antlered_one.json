@@ -1,0 +1,13 @@
+{
+  "title": "Horns Down",
+  "description": "It charges with its head down, and antlers stick in pillars. Its back is the soft side. When it is over, stay a while.",
+  "icon": "entity/antlered_one",
+  "page": "adventure",
+  "pos": [18.5, 1],
+  "parents": ["lost_garden"],
+  "reveal": "anyParentShown",
+  "mystery": true,
+  "requirements": [
+    { "type": "kill", "entity": "antlered_one" }
+  ]
+}

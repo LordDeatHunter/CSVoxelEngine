@@ -2,8 +2,8 @@
   "title": "Follow the Silk",
   "description": "Any chest underground may hide a den map. Right-click it to mark the nearest spider den on your map.",
   "icon": "item/den_map",
-  "page": "starting_out",
-  "pos": [12, 3],
+  "page": "adventure",
+  "pos": [2.5, 2],
   "parents": ["tower_map"],
   "requirements": [
     { "type": "obtain", "item": "item/den_map" }

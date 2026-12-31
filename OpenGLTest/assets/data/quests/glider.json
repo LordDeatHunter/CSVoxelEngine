@@ -1,0 +1,14 @@
+{
+  "title": "Falling with Style",
+  "description": "A glider goes in a slot of its own, and Space in the air opens it. The treasure of a jungle shrine holds a giant banana peel once in a long while, and the guardians of a garden in the sky leave a better one.",
+  "icon": "item/leaf_glider",
+  "page": "adventure",
+  "pos": [16, 3],
+  "parents": ["shrine", "lost_garden"],
+  "unlock": "anyParentDone",
+  "anyOf": true,
+  "requirements": [
+    { "type": "obtain", "item": "item/giant_banana_peel" },
+    { "type": "obtain", "item": "item/leaf_glider" }
+  ]
+}

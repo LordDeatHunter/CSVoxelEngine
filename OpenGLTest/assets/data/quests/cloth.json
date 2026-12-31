@@ -1,0 +1,13 @@
+{
+  "title": "Spun and Woven",
+  "description": "Saw gears and shafts, and build a spinning wheel and a loom from them at the workbench. Two cotton on the wheel turn into yarn, and four yarn on the loom into fabric. Yarn does whatever spider silk does, and a shaft against either one turns it for you.",
+  "icon": "item/fabric",
+  "page": "machines",
+  "pos": [2.5, -2.5],
+  "parents": ["saw_bench"],
+  "requirements": [
+    { "type": "craft", "item": "spinning_wheel" },
+    { "type": "craft", "item": "loom" },
+    { "type": "obtain", "tag": "fabric", "label": "Any Fabric" }
+  ]
+}

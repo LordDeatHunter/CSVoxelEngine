@@ -1,0 +1,11 @@
+{
+  "title": "Head of the Camp",
+  "description": "Every goblin camp has a chieftain by its fire, and more of them sleep in the hideouts. It holds its shield up to your blows: get round it, or wait for its swing.",
+  "icon": "entity/goblin_chieftain",
+  "page": "adventure",
+  "pos": [9.5, 2],
+  "parents": ["goblins"],
+  "requirements": [
+    { "type": "kill", "entity": "goblin_chieftain" }
+  ]
+}

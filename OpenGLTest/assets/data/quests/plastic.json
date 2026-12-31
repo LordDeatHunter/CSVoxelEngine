@@ -3,7 +3,7 @@
   "description": "Cook a bucket of oil down with a coal at the workbench: it sets into plastic bars and you keep the bucket. Plastic stands in for glass in pipes, lanterns and compasses, and for silk on a fishing rod.",
   "icon": "item/plastic_bar",
   "page": "starting_out",
-  "pos": [24.5, 0],
+  "pos": [12.5, -4],
   "parents": ["find_oil"],
   "requirements": [
     { "type": "craft", "item": "plastic_bar" }

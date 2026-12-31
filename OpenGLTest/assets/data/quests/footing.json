@@ -1,0 +1,14 @@
+{
+  "title": "Light on Your Feet",
+  "description": "Three pieces to climb with, all made at a workbench holding the King's Jaw. Grippy gloves catch a ledge while you hold Space and pull you up over it, spring boots jump a block higher for no stamina, and cloud boots jump once more in the air.",
+  "icon": "item/grippy_gloves",
+  "page": "metalworks",
+  "pos": [30.5, 7],
+  "parents": ["kings_jaw"],
+  "anyOf": true,
+  "requirements": [
+    { "type": "craft", "item": "item/grippy_gloves" },
+    { "type": "craft", "item": "item/spring_boots" },
+    { "type": "craft", "item": "item/cloud_boots" }
+  ]
+}

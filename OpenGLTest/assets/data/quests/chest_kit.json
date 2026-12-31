@@ -1,0 +1,11 @@
+{
+  "title": "Room to Grow",
+  "description": "Right-click a wooden chest with a copper chest kit: it turns into a copper chest where it stands, with more room and everything still inside. Stronger metals have kits of their own, each for the chest one step below.",
+  "icon": "item/copper_chest_kit",
+  "page": "starting_out",
+  "pos": [6, 6],
+  "parents": ["storage"],
+  "requirements": [
+    { "type": "craft", "item": "item/copper_chest_kit" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  // The accessories made at a workbench holding the King's Jaw: the "Made to Be Worn" quest accepts any one. The two rings joined
+  // of found ones have a quest of their own.
+  "items": [
+    "item/antivenom_locket", "item/bone_charm", "item/focus_ring", "item/hearth_pendant", "item/jelly_pendant",
+    "item/quicksilver_band", "item/reserve_charm", "item/shark_tooth_choker", "item/stinger_brooch", "item/wisp_charm"
+  ]
+}

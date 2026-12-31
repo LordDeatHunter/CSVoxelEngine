@@ -1,0 +1,12 @@
+{
+  "title": "Milk and Cheese",
+  "description": "Hold a bucket to a tame cow, buffalo or goat and keep right-click down. Pour a full bucket into a casting basin and it sets into a soft cheese: put it down and cut it with a knife.",
+  "icon": "item/soft_cheese_slice",
+  "page": "starting_out",
+  "pos": [12, -0.5],
+  "parents": ["tame"],
+  "requirements": [
+    { "type": "obtain", "tag": "milk_buckets", "label": "Any Bucket of Milk" },
+    { "type": "obtain", "item": "item/soft_cheese_slice" }
+  ]
+}

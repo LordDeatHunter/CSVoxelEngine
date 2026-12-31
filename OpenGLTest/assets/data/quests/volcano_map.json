@@ -2,8 +2,8 @@
   "title": "Smoke on the Map",
   "description": "Chests deep underground, in cave outposts, spider dens, buried ruins and dungeons, sometimes keep a volcano map. Right-click it to mark the nearest volcano on your map.",
   "icon": "item/volcano_map",
-  "page": "starting_out",
-  "pos": [16, 2],
+  "page": "adventure",
+  "pos": [2.5, 5],
   "parents": ["tower_map"],
   "requirements": [
     { "type": "obtain", "item": "item/volcano_map" }
