@@ -395,6 +395,8 @@ Release, single thread, seed 1337, Dynamic, `ColumnCache.Get` cold over 361 chun
 against off (`VOXEL_WORLDGEN_OFF=DesertHollow`): 7.23 against 6.70, 5.44 against 4.05 and 2.92 against 2.20 ms a chunk column at three
 hollows; 2.75 against 2.69 in red desert without one, 1.80 against 1.67 at the spawn. One run each on a busy machine, the cold verdicts
 included. Asking the neighbors' shapes afresh for every hanging run cost 6-9 ms more, hence the kept ones in `DesertHollow`.
+Again on 2027-01-01 with the broken-up and raised rims, 625 chunk columns (25 x 25) a site: 5.07 against 4.35 and 7.31 against 6.49 at two
+raised hollows, 4.99 against 4.38 and 3.92 against 3.61 at two level ones, 3.09 against 3.18 at the spawn.
 
 #### 2026-12-30 Giant leaning rocks column cost (headless, branch leaning-rocks)
 
