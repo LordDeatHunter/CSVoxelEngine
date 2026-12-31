@@ -5,6 +5,24 @@
   "mireProof": true,
   "hitSfx": "ent_hit",
   "deathSfx": "ent_death",
+  "voice": {
+    "clips": {
+      "slam": { "sfx": "ent_heave" },
+      "sweep": { "sfx": "ent_heave", "pitch": 1.15 },
+      "grasp": [
+        { "sfx": "ent_heave", "volume": 0.8 },
+        { "sfx": "ent_pound", "event": "impact", "volume": 0.6 }
+      ],
+      "shake": { "sfx": "ent_heave", "volume": 0.7, "pitch": 1.2 },
+      "stomp": { "sfx": "ent_heave", "pitch": 0.88 },
+      "topple": { "sfx": "ent_lean" },
+      "quake": [
+        { "sfx": "ent_heave" },
+        { "sfx": "ent_heave", "at": 1.2, "volume": 0.8, "pitch": 1.2 }
+      ],
+      "backhand": { "sfx": "ent_heave", "pitch": 1.3 }
+    }
+  },
   // The forest's hidden boss (ForestEnt): it sleeps as one of the oaks until somebody strikes it. Fought before the
   // battle tower's roof, so its pool lies under the Skeleton King's; a second and later player near it as it wakes add to it
   // (GardenBossConfig). Dry wood: fire burns it harder, and an axe, the tool

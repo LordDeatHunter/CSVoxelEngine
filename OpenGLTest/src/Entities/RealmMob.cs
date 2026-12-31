@@ -124,7 +124,7 @@ public abstract class RealmMob : RiggedMob
     }
 
     /// <summary>The attack variant the current <see cref="AttackCount"/> names: the attack started last.</summary>
-    protected int CurrentVariant => VariantOf(AttackCount);
+    protected internal int CurrentVariant => VariantOf(AttackCount);
 
     private int VariantOf(int count)
     {

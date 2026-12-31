@@ -213,7 +213,7 @@ public static class JuiceConfig
     public const float SlamShakeNearBlocks = 6f;
     public const float SlamShakeRangeBlocks = 40f;
 
-    // --- The Skeleton King's wind-up telegraphs and block rise (GroundHeave.Tremble / Spike, AmbientEffects.KingHazardLooks):
+    // --- The Skeleton King's wind-up telegraphs and block rise (GroundHeave.Tremble / Spike, SkeletonKingEffects):
     // while an attack winds up, the ground columns it will hit shiver at TelegraphTrembleHertz, from TelegraphTrembleStartShare
     // of TelegraphTrembleHeight to all of it as the blow nears, under the attack's ground marks (below); every block rise
     // burst throws its column RiseSpikeHeight up over RiseSpikeSeconds. ---
@@ -247,7 +247,10 @@ public static class JuiceConfig
     /// <summary>The disc a summon spot, a rain spot or a cage spot is marked with.</summary>
     public const float GroundMarkSpotRadius = 0.9f;
 
-    // --- The Skeleton King's eruption and ward looks (AmbientEffects.KingHazardLooks) ---
+    // --- The Skeleton King's eruption and ward looks (SkeletonKingEffects) ---
+
+    /// <summary>The least time between two of an eruption's bursts that are heard.</summary>
+    public const float KingBurstSoundSeconds = 0.15f;
     /// <summary>Trauma of one eruption burst at the near distance.</summary>
     public const float EruptionShakeStrength = 0.15f;
 
@@ -318,6 +321,10 @@ public static class JuiceConfig
     public static readonly System.Numerics.Vector3 GardenRageColor = new(1f, 0.45f, 0.15f);
     public const float GardenRageTint = 0.16f;
     public const float GardenDustSeconds = 0.07f;
+
+    /// <summary>How far the Antlered One comes between two hooves that are heard, at a walk and at a gallop.</summary>
+    public const float StagWalkStride = 1.5f;
+    public const float StagGallopStride = 2.8f;
     public const float GardenDustSize = 0.09f;
     public const float GardenChipSize = 0.13f;
     public const int GardenCrestChips = 12;

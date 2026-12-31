@@ -1,0 +1,874 @@
+{
+  "name": "bloom_close",
+  "seed": 6416,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "boughs60",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/hit_grass_1.wav",
+        "pitch_semitones": -8,
+        "start_ms": 0
+      },
+      "gain_db": -1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 260,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 8500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            20,
+            1
+          ],
+          [
+            273.0,
+            0.85
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 60
+    },
+    {
+      "id": "leaf0",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -1.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 150,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 120
+    },
+    {
+      "id": "smack120",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 837.0,
+          "q": 0.4,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1.5,
+            1
+          ],
+          [
+            27.0,
+            0.35
+          ],
+          [
+            90,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 120
+    },
+    {
+      "id": "wet0",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/squish_1.wav",
+        "pitch_semitones": -11,
+        "start_ms": 0
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 70,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            234.0,
+            0.85
+          ],
+          [
+            360,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 115
+    },
+    {
+      "id": "boughs230",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/hit_grass_2.wav",
+        "pitch_semitones": -8,
+        "start_ms": 0
+      },
+      "gain_db": -1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 260,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 8500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            20,
+            1
+          ],
+          [
+            273.0,
+            0.85
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 230
+    },
+    {
+      "id": "leaf1",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -0.5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 142,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 290
+    },
+    {
+      "id": "smack290",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 837.0,
+          "q": 0.4,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1.5,
+            1
+          ],
+          [
+            27.0,
+            0.35
+          ],
+          [
+            90,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 290
+    },
+    {
+      "id": "wet1",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/squish_3.wav",
+        "pitch_semitones": -11,
+        "start_ms": 0
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 70,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            234.0,
+            0.85
+          ],
+          [
+            360,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 285
+    },
+    {
+      "id": "boughs350",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/hit_grass_3.wav",
+        "pitch_semitones": -8,
+        "start_ms": 0
+      },
+      "gain_db": -1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 260,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 8500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            20,
+            1
+          ],
+          [
+            273.0,
+            0.85
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 350
+    },
+    {
+      "id": "leaf2",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 134,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 410
+    },
+    {
+      "id": "smack410",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 837.0,
+          "q": 0.4,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1.5,
+            1
+          ],
+          [
+            27.0,
+            0.35
+          ],
+          [
+            90,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 410
+    },
+    {
+      "id": "wet2",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/squish_5.wav",
+        "pitch_semitones": -11,
+        "start_ms": 0
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 70,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            234.0,
+            0.85
+          ],
+          [
+            360,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 405
+    },
+    {
+      "id": "boughs520",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/hit_grass_4.wav",
+        "pitch_semitones": -8,
+        "start_ms": 0
+      },
+      "gain_db": -1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 260,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 8500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            20,
+            1
+          ],
+          [
+            273.0,
+            0.85
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 520
+    },
+    {
+      "id": "leaf3",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0.5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 126,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 580
+    },
+    {
+      "id": "smack580",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 837.0,
+          "q": 0.4,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1.5,
+            1
+          ],
+          [
+            27.0,
+            0.35
+          ],
+          [
+            90,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 580
+    },
+    {
+      "id": "wet3",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/squish_7.wav",
+        "pitch_semitones": -11,
+        "start_ms": 0
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 70,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            234.0,
+            0.85
+          ],
+          [
+            360,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 575
+    },
+    {
+      "id": "stem",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              40
+            ],
+            [
+              532.0,
+              80
+            ],
+            [
+              760,
+              52.0
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 1,
+        "grain_ms": [
+          0.4,
+          2.2
+        ],
+        "cascade": 0.35,
+        "gain_jitter_db": 11
+      },
+      "gain_db": -7,
+      "fx": [
+        {
+          "type": "resonator",
+          "mix": 0.85,
+          "modes": [
+            {
+              "hz": 100.8,
+              "gain_db": -15,
+              "decay_ms": 40
+            },
+            {
+              "hz": 155.7,
+              "gain_db": -8,
+              "decay_ms": 36
+            },
+            {
+              "hz": 232.2,
+              "gain_db": -2,
+              "decay_ms": 30
+            },
+            {
+              "hz": 351.9,
+              "gain_db": 0,
+              "decay_ms": 25
+            },
+            {
+              "hz": 549.0,
+              "gain_db": -1,
+              "decay_ms": 19
+            },
+            {
+              "hz": 846.0,
+              "gain_db": -3,
+              "decay_ms": 13
+            },
+            {
+              "hz": 1332.0,
+              "gain_db": -7,
+              "decay_ms": 9
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 130,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4200,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 9,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.15
+          ],
+          [
+            228.0,
+            0.7
+          ],
+          [
+            570.0,
+            1
+          ],
+          [
+            760,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "heft580",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 42,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 240,
+          "q": 0.707,
+          "slope": 24
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            7,
+            1
+          ],
+          [
+            105.0,
+            0.5
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 580
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 48,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.3,
+        "decay_ms": 700,
+        "mix": 0.12,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -17,
+      "peak_db": -1
+    }
+  }
+}

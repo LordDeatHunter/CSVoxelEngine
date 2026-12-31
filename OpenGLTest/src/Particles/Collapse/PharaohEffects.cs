@@ -267,7 +267,7 @@ internal sealed class PharaohEffects(World world, BlockDebrisSystem debris, Chun
                     sprites.Puff(Puff, mark.Origin + mark.Forward * along + new Vector3(0f, 0.3f, 0f), 1, 0.7f);
                 }
                 Shake(JuiceConfig.PharaohBlowShake, at, eye);
-                world.Sounds.PlayAt(SfxLibrary.GardenSlamGroup, at, volume: 0.7f);
+                world.Sounds.PlayAt(SfxLibrary.PharaohSlamGroup, at);
                 return;
             case PharaohMarkKind.Spin or PharaohMarkKind.Landing:
                 _floor.Throw(at, 18, 4.4f);
@@ -277,7 +277,7 @@ internal sealed class PharaohEffects(World world, BlockDebrisSystem debris, Chun
                     sprites.Throw(Puff, at + new Vector3(cos, 0.25f, sin), new Vector3(cos, 0.1f, sin) * mark.Outer * 1.7f);
                 }
                 Shake(JuiceConfig.PharaohBlowShake, at, eye);
-                if (mark.Kind == PharaohMarkKind.Landing) world.Sounds.PlayAt(SfxLibrary.GardenSlamGroup, at, volume: 0.7f);
+                if (mark.Kind == PharaohMarkKind.Landing) world.Sounds.PlayAt(SfxLibrary.PharaohSlamGroup, at);
                 return;
             case PharaohMarkKind.Crook:
                 for (var along = 1f; along < mark.Outer; along += 0.8f)
@@ -331,7 +331,7 @@ internal sealed class PharaohEffects(World world, BlockDebrisSystem debris, Chun
             case PharaohCue.Strike:
                 _floor.Throw(body.Feet + body.Heading, 14, 3.6f);
                 Shake(JuiceConfig.PharaohCutShake, at, eye);
-                world.Sounds.PlayAt(SfxLibrary.StoneGroup, body.Feet);
+                world.Sounds.PlayAt(SfxLibrary.CrookStrikeGroup, body.Feet);
                 return;
             case PharaohCue.Storm:
                 sprites.Puff(Puff, at, 20, 3f, size: 1.4f);

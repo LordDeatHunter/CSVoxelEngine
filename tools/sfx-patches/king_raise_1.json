@@ -1,0 +1,542 @@
+{
+  "name": "king_raise_1",
+  "seed": 6000,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "joints",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_rattle_1.wav",
+        "pitch_semitones": -11.0,
+        "start_ms": 0
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 90,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 3800,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            160,
+            1
+          ],
+          [
+            747.5,
+            0.85
+          ],
+          [
+            1150,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "in",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                190
+              ],
+              [
+                918.0,
+                760.0
+              ],
+              [
+                1080,
+                161.5
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 19,
+              "depth": 7
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            918.0,
+            1
+          ],
+          [
+            1080,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 60
+    },
+    {
+      "id": "shoulder",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              16
+            ],
+            [
+              686.0,
+              60
+            ],
+            [
+              980,
+              20.8
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 1,
+        "grain_ms": [
+          0.4,
+          2.2
+        ],
+        "cascade": 0.35,
+        "gain_jitter_db": 11
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "resonator",
+          "mix": 0.85,
+          "modes": [
+            {
+              "hz": 78.4,
+              "gain_db": -15,
+              "decay_ms": 40
+            },
+            {
+              "hz": 121.1,
+              "gain_db": -8,
+              "decay_ms": 36
+            },
+            {
+              "hz": 180.6,
+              "gain_db": -2,
+              "decay_ms": 30
+            },
+            {
+              "hz": 273.7,
+              "gain_db": 0,
+              "decay_ms": 25
+            },
+            {
+              "hz": 427.0,
+              "gain_db": -1,
+              "decay_ms": 19
+            },
+            {
+              "hz": 658.0,
+              "gain_db": -3,
+              "decay_ms": 13
+            },
+            {
+              "hz": 1036.0,
+              "gain_db": -7,
+              "decay_ms": 9
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 130,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4200,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 9,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.15
+          ],
+          [
+            294.0,
+            0.7
+          ],
+          [
+            735.0,
+            1
+          ],
+          [
+            980,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "load",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 50,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 210,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 11,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            850,
+            1
+          ],
+          [
+            1080,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "click120_0",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_3.wav",
+        "pitch_semitones": -5.4,
+        "start_ms": 0
+      },
+      "gain_db": -8.2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 80,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 3,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            169.0,
+            0.85
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 132
+    },
+    {
+      "id": "click120_1",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "pitch_semitones": -4.1,
+        "start_ms": 0
+      },
+      "gain_db": -10.2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 80,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 3,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            169.0,
+            0.85
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 248
+    },
+    {
+      "id": "click120_2",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_5.wav",
+        "pitch_semitones": -5.2,
+        "start_ms": 0
+      },
+      "gain_db": -6.3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 80,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 3,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            169.0,
+            0.85
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 494
+    },
+    {
+      "id": "click120_3",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "pitch_semitones": -4.1,
+        "start_ms": 0
+      },
+      "gain_db": -5.4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 80,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 3,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            169.0,
+            0.85
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 624
+    },
+    {
+      "id": "click120_4",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "pitch_semitones": -8.8,
+        "start_ms": 0
+      },
+      "gain_db": -6.4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 80,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 3,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            169.0,
+            0.85
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 876
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 48,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.34,
+        "decay_ms": 800,
+        "mix": 0.13,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

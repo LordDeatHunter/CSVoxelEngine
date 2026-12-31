@@ -92,5 +92,9 @@ public sealed class VoiceDefinition
         /// <summary>How fast it is played, so one group serves a family: below 1 for a bigger kind, above for a smaller one;
         /// omitted is 1, as recorded.</summary>
         public float? Pitch { get; set; }
+
+        /// <summary>The attack variant it belongs to (<see cref="Entities.RealmMob.CurrentVariant"/>), where several attacks
+        /// share the clip (a spider's bite and its web); omitted is all of them.</summary>
+        public int? Attack { get; set; }
     }
 }

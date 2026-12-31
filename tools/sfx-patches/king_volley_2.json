@@ -1,0 +1,713 @@
+{
+  "name": "king_volley_2",
+  "seed": 6021,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "bone0",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -2.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                467.62831289824
+              ],
+              [
+                85.5,
+                1723.8993121891106
+              ],
+              [
+                190,
+                374.102650318592
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 40,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            85.5,
+            1
+          ],
+          [
+            190,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 18
+    },
+    {
+      "id": "tick0",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "pitch_semitones": -0.5,
+        "start_ms": 0
+      },
+      "gain_db": -7.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 170,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            110.5,
+            0.85
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 18
+    },
+    {
+      "id": "bone1",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -2.6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                460.44454255400655
+              ],
+              [
+                85.5,
+                1957.2827795600122
+              ],
+              [
+                190,
+                368.35563404320527
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 40,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            85.5,
+            1
+          ],
+          [
+            190,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 110
+    },
+    {
+      "id": "tick1",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_5.wav",
+        "pitch_semitones": -1.9,
+        "start_ms": 0
+      },
+      "gain_db": -7.6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 170,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            110.5,
+            0.85
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 110
+    },
+    {
+      "id": "bone2",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -3.2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                454.1379071335722
+              ],
+              [
+                85.5,
+                1789.6500500502925
+              ],
+              [
+                190,
+                363.3103257068578
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 40,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            85.5,
+            1
+          ],
+          [
+            190,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 184
+    },
+    {
+      "id": "tick2",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_2.wav",
+        "pitch_semitones": -3.9,
+        "start_ms": 0
+      },
+      "gain_db": -8.2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 170,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            110.5,
+            0.85
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 184
+    },
+    {
+      "id": "bone3",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -3.8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                503.9344227040461
+              ],
+              [
+                85.5,
+                1712.293400498605
+              ],
+              [
+                190,
+                403.1475381632369
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 40,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            85.5,
+            1
+          ],
+          [
+            190,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 280
+    },
+    {
+      "id": "tick3",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "pitch_semitones": -1.0,
+        "start_ms": 0
+      },
+      "gain_db": -8.8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 170,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            110.5,
+            0.85
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 280
+    },
+    {
+      "id": "bone4",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -4.4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                449.5781260553419
+              ],
+              [
+                85.5,
+                1564.6697610474798
+              ],
+              [
+                190,
+                359.66250084427355
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 40,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            85.5,
+            1
+          ],
+          [
+            190,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 369
+    },
+    {
+      "id": "tick4",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "pitch_semitones": -1.4,
+        "start_ms": 0
+      },
+      "gain_db": -9.4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 170,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            110.5,
+            0.85
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 369
+    },
+    {
+      "id": "bone5",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -5.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                453.75102393829513
+              ],
+              [
+                85.5,
+                1917.2781522659034
+              ],
+              [
+                190,
+                363.0008191506361
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 40,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            85.5,
+            1
+          ],
+          [
+            190,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 468
+    },
+    {
+      "id": "tick5",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_4.wav",
+        "pitch_semitones": -2.6,
+        "start_ms": 0
+      },
+      "gain_db": -10.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 170,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            110.5,
+            0.85
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 468
+    },
+    {
+      "id": "arm",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 190,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            110,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "arm_air",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/swoosh_3.wav",
+        "pitch_semitones": -12,
+        "start_ms": 0
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            20,
+            1
+          ],
+          [
+            273.0,
+            0.85
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 60,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.3,
+        "decay_ms": 620,
+        "mix": 0.11,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -18,
+      "peak_db": -1
+    }
+  }
+}

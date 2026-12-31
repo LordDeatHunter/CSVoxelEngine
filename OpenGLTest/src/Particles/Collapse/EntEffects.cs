@@ -138,7 +138,7 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
                 Ground(at, 26, 5f);
                 heave.Raise(chunks, at);
                 Shake(JuiceConfig.GardenSlamShake, at, eye);
-                world.Sounds.PlayAt(SfxLibrary.GardenSlamGroup, at);
+                world.Sounds.PlayAt(SfxLibrary.EntPoundGroup, at);
                 return;
             // The whole trunk
             case GardenMarkKind.Topple:
@@ -150,7 +150,7 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
             case GardenMarkKind.AntlerSweep:
                 Ground(at, 8, 3f);
                 Shake(JuiceConfig.GardenSwingShake, at, eye);
-                world.Sounds.PlayAt(SfxLibrary.AntlerSweepGroup, at);
+                world.Sounds.PlayAt(SfxLibrary.EntRakeGroup, at);
                 return;
             case GardenMarkKind.RootWhip or GardenMarkKind.RootSpoke:
                 Ground(at, 9, 3.2f);
@@ -161,7 +161,7 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
                 Ground(at, 6, 3f);
                 Chips(at + new Vector3(0f, 0.5f, 0f), _barkId, 10, 4f);
                 Shake(JuiceConfig.GardenRootShake, at, eye);
-                world.Sounds.PlayAt(SfxLibrary.WoodGroup, at);
+                world.Sounds.PlayAt(SfxLibrary.EntAcornGroup, at);
                 return;
         }
     }
@@ -200,7 +200,7 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
                 world.Sounds.PlayAt(SfxLibrary.EntRoarGroup, face);
                 return;
             case GardenBossCue.Lash:
-                world.Sounds.PlayAt(SfxLibrary.VineLashGroup, face);
+                world.Sounds.PlayAt(SfxLibrary.EntSwingGroup, face);
                 return;
             // Its crown is shaken
             case GardenBossCue.Hoof:

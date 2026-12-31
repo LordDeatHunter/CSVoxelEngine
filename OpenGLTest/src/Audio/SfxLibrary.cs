@@ -281,13 +281,15 @@ public static class SfxLibrary
     public const string PharaohBareHitGroup = "pharaoh_hit_bare";
 
     // The pharaoh's fight (PharaohEffects): his blade cut and thrown, his body running to sand and standing up again, the
-    // crook cast, a curse let go, an obelisk breaking out, a sunbeam, his scarabs and his storm (one gust or wave of them,
+    // crook cast and struck on the floor, his blade let into it, a curse let go, an obelisk breaking out, a sunbeam, his scarabs and his storm (one gust or wave of them,
     // played over and over while they last), the sun drawing light and flaring, the ward, and his mask breaking
     public const string KhopeshSweepGroup = "khopesh_sweep";
     public const string KhopeshThrowGroup = "khopesh_throw";
     public const string SandDissolveGroup = "sand_dissolve";
     public const string SandFormGroup = "sand_form";
     public const string CrookCastGroup = "crook_cast";
+    public const string CrookStrikeGroup = "crook_strike";
+    public const string PharaohSlamGroup = "pharaoh_slam";
     public const string CurseCastGroup = "curse_cast";
     public const string ObeliskRiseGroup = "obelisk_rise";
     public const string SunBeamGroup = "sun_beam";
@@ -311,6 +313,16 @@ public static class SfxLibrary
 
     /// <summary>One of the Old Bloom's hearts bursting.</summary>
     public const string HeartBurstGroup = "heart_burst";
+
+    /// <summary>A thorn seed of the Old Bloom burying itself in the floor.</summary>
+    public const string BloomSeedGroup = "bloom_seed";
+
+    // The Antlered One's hooves: one set down on purpose, one at a walk or a gallop, both hind ones out behind it; and a
+    // blow on its soft back
+    public const string AntleredHoofGroup = "antlered_hoof";
+    public const string AntleredStepGroup = "antlered_step";
+    public const string AntleredKickGroup = "antlered_kick";
+    public const string AntleredWeakGroup = "antlered_weak";
 
     /// <summary>The Antlered One's antlers swung sideways.</summary>
     public const string AntlerSweepGroup = "antler_sweep";
@@ -454,6 +466,11 @@ public static class SfxLibrary
     /// <summary>Group of a T-rex's jaws snapping shut on somebody or on nothing.</summary>
     public const string TRexBiteGroup = "trex_bite";
 
+    // The rest of a T-rex's fight: its tail coming round, a foot or its whole body coming down, its skull into rock
+    public const string TRexTailGroup = "trex_tail";
+    public const string TRexStompGroup = "trex_stomp";
+    public const string TRexRamGroup = "trex_ram";
+
     /// <summary>Group of a T-rex's roar: as it wakes, before a charge, to stagger and as it starts to rage.</summary>
     public const string TRexRoarGroup = "trex_roar";
 
@@ -523,6 +540,17 @@ public static class SfxLibrary
     /// <summary>A forest ent's whole trunk comes down.</summary>
     public const string EntToppleGroup = "ent_topple";
 
+    // A forest ent's blows: an arm through the air, dragged through the turf, a fist or a foot coming down, an acorn landing
+    public const string EntSwingGroup = "ent_swing";
+    public const string EntRakeGroup = "ent_rake";
+    public const string EntPoundGroup = "ent_pound";
+    public const string EntAcornGroup = "ent_acorn";
+
+    // What the Skeleton King's hazards do: a spike of bone up through the roof, a ring of them at once, bones out of the sky
+    public const string KingBurstGroup = "king_burst";
+    public const string KingCageGroup = "king_cage";
+    public const string KingRainGroup = "king_rain";
+
     /// <summary>Group played when a sandworm roars at the head of its call.</summary>
     public const string WormRoarGroup = "worm_roar";
 
@@ -552,6 +580,15 @@ public static class SfxLibrary
 
     /// <summary>Group played when a plate on a sandworm's back turns a blow.</summary>
     public const string WormPlateGroup = "worm_plate";
+
+    // The sandworm about to strike: its throat, the length of it going up, venom on its way up; and the strike: its jaws
+    // shutting, a moment of the stream it spews, a glob of venom landing
+    public const string WormGrowlGroup = "worm_growl";
+    public const string WormRearGroup = "worm_rear";
+    public const string WormGulpGroup = "worm_gulp";
+    public const string WormChompGroup = "worm_chomp";
+    public const string WormSpewGroup = "worm_spew";
+    public const string WormSplatGroup = "worm_splat";
 
     /// <summary>A line cast out.</summary>
     public const string FishingCastGroup = "fishing_cast";
@@ -639,6 +676,9 @@ public static class SfxLibrary
 
     /// <summary>A wave or a jet of the Magma Elemental's lava.</summary>
     public const string MagmaSurgeGroup = "magma_surge";
+
+    /// <summary>The Magma Elemental's lance: a jet the length of its hall.</summary>
+    public const string MagmaLanceGroup = "magma_lance";
 
     /// <summary>Lava bursting up out of the floor.</summary>
     public const string MagmaEruptGroup = "magma_erupt";

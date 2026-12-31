@@ -29,6 +29,9 @@ internal sealed class SandwormEffects
     private readonly Dictionary<Sandworm, State> _states = [];
     private readonly List<Sandworm> _gone = [];
     private float _poolChips;
+    // The seconds the freshest pool of each kind had left last frame
+    private float _freshSand;
+    private float _freshVenom;
 
     private sealed class State
     {
@@ -72,6 +75,7 @@ internal sealed class SandwormEffects
             if (worm.Phase != state.Phase)
             {
                 ChangePhase(worm, state.Phase);
+                Warn(worm);
                 state.Phase = worm.Phase;
                 state.Seconds = -1f;
                 state.Chips = 0f;
@@ -175,6 +179,23 @@ internal sealed class SandwormEffects
         {
             _sand.Throw(head, SandwormConfig.DiveChips, SandwormConfig.TelegraphSpeedMax, SandwormConfig.TelegraphRadiusMin * 2f);
             _world.Sounds.PlayAt(SfxLibrary.WormEruptGroup, head);
+        }
+    }
+
+    // What is heard before a blow: its throat, or the length of it going up; and its jaws shut on whatever it came up under
+    private void Warn(Sandworm worm)
+    {
+        switch (worm.Phase)
+        {
+            case SandwormPhase.Leap or SandwormPhase.Dash or SandwormPhase.Spit or SandwormPhase.Quicksand:
+                _world.Sounds.PlayAt(SfxLibrary.WormGrowlGroup, worm.Position);
+                return;
+            case SandwormPhase.TailSlam:
+                _world.Sounds.PlayAt(SfxLibrary.WormRearGroup, worm.SurfacePoint);
+                return;
+            case SandwormPhase.Air:
+                _world.Sounds.PlayAt(SfxLibrary.WormChompGroup, worm.Position);
+                return;
         }
     }
 
@@ -291,10 +312,24 @@ internal sealed class SandwormEffects
         }
     }
 
+    // A glob landing is heard: the freshest pool of its kind has longer left than the freshest one had, which a snapshot
+    // a little behind this side's clock never makes it by itself
+    private void Splat(IReadOnlyList<QuicksandPool> pools, SandwormPoolKind kind, ref float freshest)
+    {
+        const float landed = 0.25f;
+        var (left, at) = (0f, Vector3.Zero);
+        for (var i = 0; i < pools.Count; i++)
+            if (pools[i].Kind == kind && pools[i].Left > left) (left, at) = (pools[i].Left, pools[i].Center);
+        if (left > freshest + landed) _world.Sounds.PlayAt(SfxLibrary.WormSplatGroup, at);
+        freshest = left;
+    }
+
     // Quicksand never lies quite still
     private void Simmer(float dt)
     {
         var pools = _world.Populations.Quicksand;
+        Splat(pools, SandwormPoolKind.Quicksand, ref _freshSand);
+        Splat(pools, SandwormPoolKind.Venom, ref _freshVenom);
         if (pools.Count == 0) return;
         var count = SandSpray.Whole(ref _poolChips, SandwormConfig.QuicksandChipsPerSecond, dt);
         for (var i = 0; i < pools.Count && count > 0; i++)

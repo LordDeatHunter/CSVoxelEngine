@@ -4,6 +4,38 @@
   "lore": "Throw an ember heart into the lava in the middle of the arena and it answers. It cannot be burned, but frost bites it twice as hard, straight through its crust. It is safe while it is under the surface. The marks it leaves on the ground show where it strikes next.",
   "hitSfx": "fire_mob_hit",
   "deathSfx": "fire_mob_death",
+  "voice": {
+    "clips": {
+      "slam_r": { "sfx": "magma_heave" },
+      "slam_l": { "sfx": "magma_heave" },
+      "crush": { "sfx": "magma_heave", "at": 0.15, "pitch": 0.85 },
+      "sweep_r": { "sfx": "magma_heave", "pitch": 1.12 },
+      "sweep_l": { "sfx": "magma_heave", "pitch": 1.12 },
+      "smash": { "sfx": "magma_heave", "pitch": 0.9 },
+      "surge": [
+        { "sfx": "magma_charge" },
+        { "sfx": "magma_surge", "event": "impact" }
+      ],
+      "erupt": { "sfx": "magma_charge" },
+      "geyser": { "sfx": "magma_charge", "pitch": 1.1 },
+      "lance": { "sfx": "magma_charge", "pitch": 1.15 },
+      "spit": [
+        { "sfx": "magma_charge", "volume": 0.7, "pitch": 1.3 },
+        { "sfx": "magma_spit", "event": "release" },
+        { "sfx": "magma_spit", "event": "release2" },
+        { "sfx": "magma_spit", "event": "release3" }
+      ],
+      "barrage": [
+        { "sfx": "magma_charge", "volume": 0.7, "pitch": 1.3 },
+        { "sfx": "magma_spit", "event": "release" },
+        { "sfx": "magma_spit", "event": "release2" },
+        { "sfx": "magma_spit", "event": "release3" },
+        { "sfx": "magma_spit", "event": "release4" },
+        { "sfx": "magma_spit", "event": "release5" }
+      ],
+      "slump": { "sfx": "magma_slump" }
+    }
+  },
   "music": "magma_elemental",
   // The volcano dungeon's living-magma boss (MagmaElemental), summoned by an ember heart thrown into the arena's lava
   // opening (VolcanoBoss): it rises out of the chamber's lava, attacks, dives back under and surfaces elsewhere. Its pool

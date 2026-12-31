@@ -745,6 +745,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GardenBossEffects.cs   # the garden bosses' show: ceiling dust, a burst, jolt and sound per struck mark and cue
         GardenBossDeaths.cs    # the show after a garden boss's death: the Old Bloom's dust, the stag's motes, leaves, lights and sounds;
                                #   the forest ent's leaves and crumbs
+        SkeletonKingEffects.cs # the Skeleton King's show: a wind-up's shivering ground, the club's heave, spikes, chips and jolts, and the
+                               #   sounds of an eruption, a cage and a rain
         EntEffects.cs          # the forest ents' show: a sleeper's creak, waking in soil and leaves, a burst, jolt and sound per mark and cue,
                                #   the leaves its crown sheds block by block
       Sandworms/               # the sandworm's show (never on a server)

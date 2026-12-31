@@ -62,14 +62,16 @@ internal sealed class TRexEffects(World world, BlockDebrisSystem debris, ChunkMa
             Shake(rex.SnoutPoint, eye, TRexConfig.BlowShake);
             world.Sounds.PlayAt(SfxLibrary.TRexBiteGroup, rex.SnoutPoint);
         }
-        if (shows.HasFlag(TRexShows.Tail)) world.Sounds.PlayAt(SfxLibrary.AntlerSweepGroup, rex.Position);
+        if (shows.HasFlag(TRexShows.Tail)) world.Sounds.PlayAt(SfxLibrary.TRexTailGroup, rex.Position);
         if (shows.HasFlag(TRexShows.Stomp))
         {
             heave.Raise(chunks, rex.StompPoint);
-            Slam(rex.StompPoint, eye, TRexConfig.StompDustCount, TRexConfig.StompShake);
+            Slam(rex.StompPoint, eye, TRexConfig.StompDustCount, TRexConfig.StompShake, SfxLibrary.TRexStompGroup);
         }
-        if (shows.HasFlag(TRexShows.Ram)) Slam(rex.SnoutPoint, eye, TRexConfig.StompDustCount, TRexConfig.StompShake);
-        if (shows.HasFlag(TRexShows.Thud)) Slam(rex.Feet, eye, TRexConfig.ThudDustCount, TRexConfig.ThudShake);
+        if (shows.HasFlag(TRexShows.Ram))
+            Slam(rex.SnoutPoint, eye, TRexConfig.StompDustCount, TRexConfig.StompShake, SfxLibrary.TRexRamGroup);
+        if (shows.HasFlag(TRexShows.Thud))
+            Slam(rex.Feet, eye, TRexConfig.ThudDustCount, TRexConfig.ThudShake, SfxLibrary.TRexStompGroup);
         if (shows.HasFlag(TRexShows.Roar))
         {
             Breathe(rex, TRexConfig.BreathCount);
@@ -80,11 +82,11 @@ internal sealed class TRexEffects(World world, BlockDebrisSystem debris, ChunkMa
         if (shows.HasFlag(TRexShows.Stir)) world.Sounds.PlayAt(SfxLibrary.TRexStirGroup, rex.SnoutPoint);
     }
 
-    private void Slam(Vector3 at, Vector3 eye, int dust, float shake)
+    private void Slam(Vector3 at, Vector3 eye, int dust, float shake, string sound)
     {
         Dust(at, dust, 2.4f);
         Shake(at, eye, shake);
-        world.Sounds.PlayAt(SfxLibrary.YetiSlamGroup, at);
+        world.Sounds.PlayAt(sound, at);
     }
 
     private void Dust(Vector3 at, int count, float speed) => GroundDust.Burst(at, count, speed, chunks, debris);

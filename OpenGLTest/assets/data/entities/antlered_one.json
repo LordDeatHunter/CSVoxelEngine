@@ -5,6 +5,20 @@
   "mireProof": true,
   "hitSfx": "antlered_one_hit",
   "deathSfx": "antlered_one_death",
+  "voice": {
+    "clips": {
+      "paw": [
+        { "sfx": "antlered_snort" },
+        { "sfx": "antlered_snort", "event": "go", "at": -0.25 }
+      ],
+      "antlers": { "sfx": "antlered_snort" },
+      "stomp": { "sfx": "antlered_snort", "pitch": 0.88 },
+      "kick": { "sfx": "antlered_snort", "pitch": 1.15 },
+      "leap": { "sfx": "antlered_snort", "pitch": 0.94 },
+      "free": { "sfx": "antlered_free" },
+      "skid": { "sfx": "antlered_skid" }
+    }
+  },
   "music": "antlered_one",
   // The Lost Garden's other boss (AntleredOne): a huge mossy stag with trees for antlers. Its front turns nearly every
   // blow and its back takes them whole, so its pool is hit at less than full strength most of the fight; the players in

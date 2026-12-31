@@ -4,6 +4,20 @@
   "mireProof": true,
   "hitSfx": "squish",
   "deathSfx": "squish",
+  "voice": {
+    "clips": {
+      "pinch": [
+        { "sfx": "king_crab_rear", "volume": 0.7, "pitch": 1.5 },
+        { "sfx": "king_crab_snap", "event": "impact" }
+      ],
+      "slam": [
+        { "sfx": "king_crab_rear" },
+        { "sfx": "king_crab_slam", "event": "impact" }
+      ],
+      "threaten": { "sfx": "king_crab_threat" },
+      "guard": { "sfx": "king_crab_guard" }
+    }
+  },
   // The sandy beaches' miniboss, about three blocks across: it notices players near it, threatens, pinches up close
   // and slams both claws down in front of it, and holds its claws up so a frontal blow lands only in part
   // (KingCrab, KingCrabConfig). Spawns rarely on crab beaches (WildlifeSpawnRules, the crab beach boost)

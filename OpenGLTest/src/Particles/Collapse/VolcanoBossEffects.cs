@@ -79,7 +79,7 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
                     debris.Splash(mark.Origin + mark.Forward * along + new Vector3(0f, 0.3f, 0f), JuiceConfig.MagmaSparkColor,
                         mark.Inner, 5, 7f, 0.16f);
                 Shake(JuiceConfig.MagmaSurgeShake, at, eye);
-                world.Sounds.PlayAt(SfxLibrary.MagmaSurgeGroup, mark.Origin);
+                world.Sounds.PlayAt(SfxLibrary.MagmaLanceGroup, mark.Origin);
                 return;
             case MagmaMarkKind.Geyser:
                 debris.Splash(at, JuiceConfig.MagmaSparkColor, 1f, 14, 10f, 0.18f);

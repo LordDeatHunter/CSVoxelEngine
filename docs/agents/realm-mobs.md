@@ -389,7 +389,8 @@ shardling's cast with a wider wind-up to clear its hood.
     exactly the listed marks, runs their clocks between snapshots and takes one that vanished with its clock all but
     out as struck. A client joining mid-fight gets all of it from its first snapshot.
   - **The show** (`Particles/Collapse/VolcanoBossEffects`, from `AmbientEffects.UpdateBossEffects`, never on a server):
-    a burst, a jolt by distance (`JuiceConfig.Magma*Shake`) and a `magma_*` sound per struck mark and per cue, sparks
+    a burst, a jolt by distance (`JuiceConfig.Magma*Shake`) and a `magma_*` sound per struck mark and per cue (the wind-ups `magma_heave` for a blow and `magma_charge` for whatever
+    it drives out of the lake, each bomb's launch and the slump are the entity file's `voice`), sparks
     over it while it glides, chips where a boulder ends. Its **lava** is real lava, stirred (`VolcanoBossEffects.Stir`
     into `Particles/LavaStirs`, see "Lava stirs" in `rendering.md`) from the body's mirrored position, move, wind-up
     and marks, so no wire data: a mound with the texture dragged along and a wake that widens and settles while it
@@ -769,7 +770,9 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   coming apart, while the body falls to leaves and petals. `GardenBossDeaths` is the show. The decay itself is any mob's to
   use: "A decaying body" in `meshing-and-chunks.md`. DevStudio shows the clips and the pose, not the decay.
 - **Models**: `tools/generate-garden-boss-models.py [old_bloom] [antlered_one]` over `tools/garden_boss_kit.py`; both
-  deterministic, with their glow masks. Sounds: `old_bloom_*`, `bloom_*`, `antlered_*` and `root_burst`. The leap's clip moves
+  deterministic, with their glow masks. Sounds: `old_bloom_*`, `bloom_*`, `antlered_*` and `root_burst`; the wind-ups (`bloom_rear` from the stalk, `bloom_stir`
+  under the floor, `antlered_snort`) are the entity files' `voice`, the stag's hooves `antlered_step`, by the ground it
+  covers (`GardenBossEffects.Tread`), since its fight places it and it walks no stride of its own. The leap's clip moves
   only the limbs while the fight carries the body. The stag's mask follows `Head`, its chin and beard follow
   `Jaw`, and both crowns and their lanterns belong to `AntlerR` and `AntlerL` for `StagDecay`. A rounded growth
   of glowing sap between split bark marks the vulnerable rear and stays on `Body` when the tail swings.
@@ -841,7 +844,8 @@ Keep the triceratops' two saddle groups and chests aligned with the mount defini
   (every hook runs, nothing drops); rock, thick trunks and what a player placed stay.
 - **Rage** under `RageShare` of its health: faster, harder, shorter waits. **Death**: a slow fall, `DeathSeconds`.
 - **Wire and save**: up, charging and raging ride the posture byte, the rest are counted actions. `Particles/TRexEffects` shows and
-  sounds it on every side from what the body reports (`TakeShows`). A save keeps up and raging (`SavedHabit`).
+  sounds it on every side from what the body reports (`TakeShows`); the growl before a blow, the wind-up of a charge and the shaking
+  are the entity file's `voice`. A save keeps up and raging (`SavedHabit`).
 
 **Voices** go out from the side that simulates (`Animal.Voice`, taken by `WildlifeManager`), so every client hears them:
 `jungle_raptor_call`, `pterodactyl_call`, `pterodactyl_dive`, `triceratops_roar`; only the triceratops' `triceratops_ambient` is each
