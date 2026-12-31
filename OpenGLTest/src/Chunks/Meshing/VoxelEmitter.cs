@@ -28,8 +28,8 @@ namespace VoxelEngine.Chunks.Meshing;
 /// </summary>
 internal ref struct VoxelEmitter
 {
-    /// <summary>The padded block and state snapshot (<see cref="Chunk.PaddedCount"/> cells) and the light volume
-    /// (<see cref="Chunk.LightCount"/> cells) the emitters read.</summary>
+    /// <summary>The padded block and state snapshot and its light (<see cref="LightFlood"/>), each
+    /// <see cref="Chunk.PaddedCount"/> cells in the same order.</summary>
     internal ushort[] PaddedIds;
     internal byte[] PaddedStates;
     internal byte[] SunLight;
@@ -338,7 +338,6 @@ internal ref struct VoxelEmitter
                          && padded[pIdx + FaceNeighborDelta[4]] != blockId && padded[pIdx + FaceNeighborDelta[5]] != blockId
             ? type.SwayTopY - type.SwayBaseY
             : 0f;
-        var lightBase = LightIdx(x, y, z);
         var quads = model.Quads;
         // A sub-cell model block (a cross-shaped plant) can be climate-tinted on every quad, in the color of the turf
         // under it; a greedy block here is the per-voxel replay and reads type.BiomeTint instead (see below), so the
@@ -393,12 +392,12 @@ internal ref struct VoxelEmitter
                         || TreeWoodEmitter.RimFaceFull(padded, paddedState, pIdx + FaceNeighborDelta[cullFace], blockId,
                             TreeWoodShape.Opposite(cullFace)))) continue;
 
-                // Light of the air cell in front of the face, from the wide light volume
+                // Light of the air cell in front of the face
                 // (so lamps across the chunk border still reach): the flat fallback for
                 // quads that do not smooth; a full face averages per corner below.
                 // A neighbor that would read as black light is exactly one that occludes,
                 // and that face is already gone, so no fallback is needed here.
-                lightCell = lightBase + LightFaceDelta[cullFace];
+                lightCell = pIdx + FaceNeighborDelta[cullFace];
                 submerged = stemHeight == 0f && BlockType.HoldsFluid(neighbor);
                 // The water surface the caustics measure depth from: this face's own body
                 // of water, resolved exactly as the greedy pass keys it
@@ -411,7 +410,7 @@ internal ref struct VoxelEmitter
                 // An interior quad of a sub-cell model has no neighbor to read: light it
                 // from its own cell, which passes light precisely because the model is not
                 // a full cube (the generalized form of the pebble trick).
-                lightCell = lightBase;
+                lightCell = pIdx;
             }
 
             var dstVertices = type.Translucent ? TVertices ??= pool.RentTranslucentVertices() : Vertices;
@@ -462,7 +461,7 @@ internal ref struct VoxelEmitter
                         var ao = VertexAO(BlockType.OccludesAO(side1Id), BlockType.OccludesAO(side2Id),
                             BlockType.OccludesAO(cornerId));
                         tShade[j] = ShadeLut[(face << 2) | ao];
-                        var code = SmoothCornerLight(face, j, sunLight, blockLight, lightBase, side1Id, side2Id, cornerId);
+                        var code = SmoothCornerLight(face, j, sunLight, blockLight, pIdx, side1Id, side2Id, cornerId);
                         tSun[j] = (code & 63) / SmoothLightDivisor;
                         tBlock[j] = ((code >> 6) & 63) / SmoothLightDivisor;
                         tTint[j] = (ushort)(code >> 12);
@@ -495,7 +494,7 @@ internal ref struct VoxelEmitter
                     var vTint = flatTint;
                     if (smooth)
                     {
-                        var code = SmoothCornerLight(face, j, sunLight, blockLight, lightBase, side1Id, side2Id, cornerId);
+                        var code = SmoothCornerLight(face, j, sunLight, blockLight, pIdx, side1Id, side2Id, cornerId);
                         vSun = (code & 63) / SmoothLightDivisor;
                         vBlock = ((code >> 6) & 63) / SmoothLightDivisor;
                         vTint = (ushort)(code >> 12);

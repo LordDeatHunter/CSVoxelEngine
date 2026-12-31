@@ -42,14 +42,13 @@ internal static class TreeWoodEmitter
         Span<ushort> nbIds = stackalloc ushort[6];
         Span<byte> nbStates = stackalloc byte[6];
         Span<FaceLight> lights = stackalloc FaceLight[6];
-        var lightBase = LightIdx(x, y, z);
         for (var i = 0; i < 6; i++)
         {
             nbIds[i] = padded[pIdx + ChunkFaceTables.FaceNeighborDelta[i]];
             nbStates[i] = paddedState[pIdx + ChunkFaceTables.FaceNeighborDelta[i]];
             // Backed against an occluder, the cell's own light (like pebbles), so a limb
             // pressed against rock never goes black
-            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight, lightBase, lightBase);
+            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight);
         }
 
         var mask = TreeWoodShape.ConnectionMask(type.Id, state, nbIds, nbStates);
@@ -224,9 +223,8 @@ internal static class TreeWoodEmitter
     {
         var id = type.Id;
         Span<FaceLight> lights = stackalloc FaceLight[6];
-        var lightBase = LightIdx(x, y, z);
         for (var i = 0; i < 6; i++)
-            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight, lightBase, lightBase);
+            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight);
 
         Span<BlockHitbox> boxes = stackalloc BlockHitbox[TreeWoodShape.MaxRimBoxes];
         var count = TreeWoodShape.RimBoxes(mask, boxes);
@@ -368,9 +366,8 @@ internal static class TreeWoodEmitter
     {
         var id = type.Id;
         Span<FaceLight> lights = stackalloc FaceLight[6];
-        var lightBase = LightIdx(x, y, z);
         for (var i = 0; i < 6; i++)
-            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight, lightBase, lightBase);
+            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight);
 
         const float Px = 1f / RimPx;
         var depth = Math.Clamp(depthPx, 1, WoodDamage.MaxDepthPx) * Px;

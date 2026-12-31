@@ -35,9 +35,8 @@ internal static class PipeEmitter
         var mask = PipeShape.ConnectionMask(padded[pIdx], paddedState[pIdx], ids, states);
 
         Span<FaceLight> lights = stackalloc FaceLight[6];
-        var lightBase = LightIdx(x, y, z);
         for (var i = 0; i < 6; i++)
-            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight, lightBase, lightBase);
+            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight);
 
         PipeShape.CoreBox(out var coreMin, out var coreMax);
         for (var face = 0; face < PipeShape.Directions; face++)

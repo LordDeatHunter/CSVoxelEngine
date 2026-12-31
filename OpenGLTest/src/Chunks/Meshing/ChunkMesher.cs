@@ -174,7 +174,6 @@ internal static class ChunkMesher
                         anyCaster = true;
                     }
 
-                    var lightBase = LightIdx(x, y, z);
                     var ao = 0;
                     var light = 0UL;
                     var tint = 0UL;
@@ -185,7 +184,7 @@ internal static class ChunkMesher
                         var cornerId = padded[pIdx + aoDeltas[j * 3 + 2]];
                         ao |= ChunkFaceTables.VertexAO(BlockType.OccludesAO(side1Id), BlockType.OccludesAO(side2Id),
                             BlockType.OccludesAO(cornerId)) << (2 * j);
-                        var code = SmoothCornerLight(f, j, sunLight, blockLight, lightBase,
+                        var code = SmoothCornerLight(f, j, sunLight, blockLight, pIdx,
                             side1Id, side2Id, cornerId);
                         light |= (ulong)(code & 0xFFF) << (12 * j);
                         tint |= (ulong)(code >> 12) << (10 * j);

@@ -260,6 +260,37 @@ internal sealed class ChunkBlocks
         }
     }
 
+    /// <summary>The cells that hold <paramref name="id"/>, as one 16-bit mask per z row like
+    /// <see cref="RowMasks(bool[], Span{ushort})"/>.</summary>
+    internal void RowMasks(ushort id, Span<ushort> rows)
+    {
+        rows = rows[..(Chunk.BlockCount / Chunk.Size)];
+        if (_indices is { } indices)
+        {
+            var slot = IdSpan.IndexOf(id);
+            if (slot < 0)
+            {
+                rows.Clear();
+                return;
+            }
+            var wanted = Vector128.Create((byte)slot);
+            for (var row = 0; row < rows.Length; row++)
+                rows[row] = (ushort)Vector128.Equals(Vector128.Create<byte>(indices.AsSpan(row * Chunk.Size, Chunk.Size)), wanted)
+                    .ExtractMostSignificantBits();
+            return;
+        }
+
+        if (_direct is not { } direct)
+        {
+            rows.Fill(_uniform == id ? ushort.MaxValue : (ushort)0);
+            return;
+        }
+
+        for (var row = 0; row < rows.Length; row++)
+            rows[row] = (ushort)Vector256.Equals(Vector256.Create<ushort>(direct.AsSpan(row * Chunk.Size, Chunk.Size)), Vector256.Create(id))
+                .ExtractMostSignificantBits();
+    }
+
     private static void IndexedRowMasks(byte[] indices, ReadOnlySpan<ushort> palette, bool[] flagged, Span<ushort> rows)
     {
         // The flagged slots as a bit set two byte shuffles can look sixteen cells up in: byte (slot & 15) of its half

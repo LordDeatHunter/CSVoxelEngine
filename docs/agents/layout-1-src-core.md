@@ -216,9 +216,9 @@ OpenGLTest/
         ChunkFaceTables.cs     # the mesher's per-face tables (neighbor/AO deltas, the AO neighbor table AONeighbors,
                                #   ShadeLut, SmoothLightDivisor) and the shared corner/UV helpers (BoxFaceCorners,
                                #   TiledUv, CropUv, VertexAO)
-        ChunkLighting.cs       # the wide light-volume snapshot and flood (sun + colored lamp) + corner light queries;
-                               #   the sky cover rule (no sun under a coversSky block, gated by AnySkyCover; BT-10)
-        ChunkMeshBuilder.cs    # the per-chunk mesh build: neighborhood resolve, padded and light snapshots, the light flood,
+        ChunkLighting.cs       # the corner light queries over a build's light, and the build's 3x3 column terrain
+        LightFlood.cs          # the light volume and flood (sky + colored lamps), as bits a level at a time; the sky cover rule (BT-10)
+        ChunkMeshBuilder.cs    # the per-chunk mesh build: neighborhood resolve, padded snapshot, the light flood,
                                #   the greedy pass and the VoxelEmitter loop over the rest (behind Chunk.GenerateMeshData)
         ChunkMeshData.cs       # CPU-side mesh of one chunk (opaque + translucent lists, light snapshot, vents, flame points, visibility set)
         ChunkOccupancy.cs      # bounds of a chunk's camera geometry and which of their 4^3 boxes hold any, for the occlusion cull

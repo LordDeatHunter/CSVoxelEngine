@@ -125,15 +125,16 @@ emitters still read seed-hashed worldgen per cell, see the multiplayer "Known ga
 streamed column makes the build return `null`, which the caller treats like a vanished neighbor
 (see the threading rules).
 `ChunkMeshBuilder.GenerateMeshDataFromSnapshot` runs two passes over the padded 18³
-block snapshot. The id snapshots (the padded `ushort[]` and the light flood's id copy, both rented
-from `ArrayPool<ushort>`) are dense `ushort`, decoded from the palette storage (`ChunkBlocks`, see the
+block snapshot. The snapshot (a `ushort[]` rented from `ArrayPool<ushort>`) is dense `ushort`, decoded from the palette
+storage (`ChunkBlocks`, see the
 threading rules) of each chunk in the neighborhood, captured once per build in `MeshScratch.NeighborBlocks`
 (`TryResolveNeighbors` fills it beside `Neighbors`/`NeighborStates`): `FillPaddedSnapshot` copies each row's
 16 middle cells with one `ChunkBlocks.CopyRun` (a fill for a Uniform storage, a gather for an Indexed one, a
-span copy for a Direct one) and reads the two halo cells with `Get`, and `ChunkLighting.FillLightSnapshot`
-copies its runs with `CopyRun` the same way. The per-voxel pass reads ids from the padded snapshot, never
+span copy for a Direct one) and reads the two halo cells with `Get`. The light flood and `ChunkVisibility` need no ids, only
+which cells pass light, glow or occlude, so they ask the storages for bits (`ChunkBlocks.RowMasks`: one 16-bit mask per z row,
+from the palette alone when all of it answers the same, else two byte shuffles a row). The per-voxel pass reads ids from the padded snapshot, never
 the live chunk, so one build sees one consistent set of cells. The state, sun and block-light snapshots
-stay `byte`. The enclosed early return (`IsFullyEnclosed`: a full chunk whose cells all occlude and whose
+are `byte` and in the same padded layout, so one index names a cell in all four. The enclosed early return (`IsFullyEnclosed`: a full chunk whose cells all occlude and whose
 six face neighbors seal the shared planes builds nothing, not even a light volume) answers from the palette
 first: a Uniform or Indexed storage whose every `IdSpan` id occludes passes in O(1) or a palette's length,
 and a face neighbor whose palette all occludes seals its face; otherwise (a stale air entry left by edits,
@@ -157,21 +158,16 @@ an occluder darkens only through AO and light never leaks round a sealed diagona
 third, 40-bit key (`MeshScratch.PlaneTintKeys`). **Colored block light** is a dominant-color
 palette tint, not RGB propagation: each block-light cell stores `level | slot << 4` (level bits
 0-3, `BlockLightPalette` slot bits 4-6, so every level read masks `& 15`), seeded from
-`BlockType.LightSlot`; a chunk with no tinted seed runs the unchanged `SpreadLight`, one with any
-runs its twin `SpreadBlockLight`, where the brighter source wins and a tie at equal level goes to
-the **lower slot** (re-queued so it propagates), which makes the result depend only on the seed
-set, never on BFS order. Both floods stop spreading from a cell whose level is at or under its Manhattan distance
-to the **read box** (the chunk's cells plus `ChunkLighting.ReadMargin`, the one cell the corner samples reach past
-them; the per-cell `SpreadFloor` table): no path is shorter than that distance, so such a cell cannot light a read
-cell, while every cell on a path that does is above it. The read box therefore matches the full flood byte for byte,
-color slots included, and the rest of the 46^3 volume is left partial and must never be read (`LightFloodTests`
-compares the read box against a naive full flood; cave and hell builds ~29% cheaper in game, 2026-12-01).
-The seeding is cheap too: `RaiseSeedsUnderSkyCover` and `SeedSun` walk whole z rows (contiguous memory) instead of
-columns, a row of plain air skips the cover test in one vectorized check, and a row above every start and lateral start
-of its x plane is one 46-byte fill with nothing queued; the lamp scan reads only the neighborhood slots whose palette
-can hold an emitter (`ChunkLighting.EmitterChunks`, called after the snapshot copy since palettes are append-only) and
-searches their rows for the up to `MaxLampIds` emitting ids those palettes list with a vectorized `IndexOfAny`. Neither
-changes the result, since the flood depends on the seed set alone, never on its order.
+`BlockType.LightSlot`; the brighter source wins and a tie at equal level goes to the **lower slot**, which makes the
+result depend only on the seed set, never on the order of the flood. **The flood** (`LightFlood`, one per thread in
+`MeshScratch.Light`) holds the 46^3 volume as bits, a `ulong` per z row: the cells that pass light, the cells lit so far,
+the lamps by level and slot, and the cells lit at the level above. It takes one step a level from 15 down: every cell beside
+one lit at the level above that passes light and is still dark is lit at this one, four rows at a time, the lower slot
+first. Only the **read box** (the padded snapshot's cells: the chunk and the one cell the corner samples reach past it) is
+written out, so a step at level L covers only the rows within L - 1 of that box: light from farther out is gone before it gets
+there. The read box therefore matches a flood of the whole volume byte for byte, color slots included (`LightFloodTests`
+compares it against a naive one). Sky cells come from one pass down each x plane that ANDs whole rows, lamps from the
+storages whose palette lists an emitting id.
 `SmoothCornerLight` resolves the corner's four (level, slot) samples
 through `LightTint.FromSamples` into `slotA | slotB << 3 | q << 6`, B's share being `q / 30`
 (`LightTint.WeightDivisor`, t ≤ 0.5, canonical so equal mixes give equal codes), returned in
@@ -243,10 +239,10 @@ the entity pass draws it from the shared chest model with its lid as it stands (
 chunk holding nothing but a chest has no mesh at all.
 
 **Sky cover.** Sun seeds start at each column's terrain height, which stays unchanged because far LOD, water and
-spawns read it. `ChunkLighting.RaiseSeedsUnderSkyCover` also scans each light-volume column from the top and moves its
-first seed above the highest block that does not pass light. Ordinary opaque roofs and generated overhangs therefore
+spawns read it. `LightFlood.FindSky` also goes down each light-volume column from the top and stops its
+sky at the first block that does not pass light. Ordinary opaque roofs and generated overhangs therefore
 shade the cells below, including battle-tower interiors; glass, leaves, fluids and partial blocks still pass sky light.
-The scan uses the blocks already in the mesh snapshot, with no saved light or wire change. Placement and removal use
+It uses the storages the mesh build resolved, with no saved light or wire change. Placement and removal use
 the existing 15-block dirty radius to relight loaded chunks, but only when the swap changes light or shadow
 (`ChunkMeshScheduler.MarkEditDirty`, the rule `ChunkCellCache.ChangesLightOrShadow` the random ticks and the bucket
 share): breaking a flower or placing glass into air queues just the chunks the cell touches, not the ~26 in radius,

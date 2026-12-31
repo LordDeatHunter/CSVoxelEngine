@@ -51,6 +51,9 @@ internal sealed class MeshScratch
     /// bit <c>col</c>.</summary>
     internal readonly ushort[] PlaneRows = new ushort[Chunk.Size * Chunk.Size * Chunk.Size];
 
+    /// <summary>The build's light flood and its boards.</summary>
+    internal readonly LightFlood Light = new();
+
     /// <summary>The build's light in the layout of <see cref="ChunkMeshData.Light"/>, before it is known whether the chunk
     /// needs a new array for it (<see cref="Chunk.LightArrayOf"/>).</summary>
     internal readonly byte[] PackedLight = new byte[2 * Chunk.BlockCount];
@@ -59,7 +62,7 @@ internal sealed class MeshScratch
     /// neighbor's storage and state reference is read once, so one build sees one picture of each even
     /// when an edit swaps a storage mid-build. The build never awaits, so sharing the thread's scratch
     /// instead of allocating three 27-element arrays per build is safe; slots are cleared once the
-    /// light snapshot no longer needs them so pooled threads hold no chunk references at rest.</summary>
+    /// light flood no longer needs them so pooled threads hold no chunk references at rest.</summary>
     internal readonly Chunk?[] Neighbors = new Chunk?[27];
     internal readonly ChunkBlocks?[] NeighborBlocks = new ChunkBlocks?[27];
     internal readonly byte[]?[] NeighborStates = new byte[27][];
