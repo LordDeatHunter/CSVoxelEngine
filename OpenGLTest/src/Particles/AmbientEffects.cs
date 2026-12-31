@@ -222,6 +222,7 @@ internal sealed class AmbientEffects
                     _lightCells.Add(FireLight.HotMetal(drop.Position - Rendering.FrameLighting.FireLightOffset));
             foreach (var cell in _fireCells) _lightCells.Add(FireLight.Warm(cell));
             _blockFires.AppendLights(_lightCells);
+            _world.ExplosiveEffects.AppendLights(_lightCells);
             _world.Shows?.GardenEffects.AppendLights(_lightCells);
             _world.Shows?.DomeEffects.AppendLights(_lightCells);
             _ritual?.AppendLights(_lightCells);

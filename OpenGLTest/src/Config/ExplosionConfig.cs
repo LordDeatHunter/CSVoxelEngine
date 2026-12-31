@@ -91,6 +91,10 @@ public static class ExplosionConfig
     /// <summary>Initial upward speed of the fireball in blocks per second at the reference radius.</summary>
     public const float FireballLift = 3.5f;
 
+    /// <summary>Peak light in campfires at the reference radius and the share of the fireball's life it lasts.</summary>
+    public const float FireballLight = 2.4f;
+    public const float FireballLightShare = 0.64f;
+
     /// <summary>Smoke flies out from the center in a rising shell, then slows under the strip's drag.</summary>
     public const float SmokeSpeed = 12f;
     public const int SmokePuffs = 9;

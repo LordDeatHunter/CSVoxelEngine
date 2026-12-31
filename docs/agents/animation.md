@@ -520,7 +520,9 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `FormWorld.Impact` plays 
   a world break a few unseen blocks (`WarmUp`), so the runtime has compiled the path before a first blast. Film: `visual-examples/block-crumble.json`.
 - **World-event effects** (cosmetic: singleplayer and a client, never a headless server). A blast is shown by
   `Particles/ExplosiveEffects`, all of it by the blast's radius: the boom, deeper and carrying farther the larger it is; an additive flash (`blast_flash`),
-  a rising fireball (`blast_fire`), and sparks. A shell of `blast_smoke` sprites spreads out, slows and drifts with the wind.
+  a rising fireball (`blast_fire`), and sparks. `ExplosiveEffects.AppendLights` follows the fireball with a warm point
+  light (`ExplosionConfig.FireballLight`) that fades over the first `FireballLightShare` of the strip, leaving the smoke dark.
+  A shell of `blast_smoke` sprites spreads out, slows and drifts with the wind.
   These one-shot strips in `textures/particles/` use the lifetimes in `data/particles/`. The camera shakes (`ShakeFalloff.Trauma`: `ExplosionConfig.ShakeStrength` inside the radius, falling off as radius /
   distance and eased to zero at `ExplosiveEffects.ReachOf`, never growing with distance). Singleplayer shows what
   `ExplosionManager.Blasts` reports for the frame; a server queues them for `NetMessage.Blasts` and each client shows those it is sent.

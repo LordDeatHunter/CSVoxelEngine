@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Audio;
+using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Entities;
 using VoxelEngine.Juice;
+using VoxelEngine.Rendering;
 using VoxelEngine.Simulation.Explosives;
 
 namespace VoxelEngine.Particles;
@@ -18,6 +20,7 @@ namespace VoxelEngine.Particles;
 /// </summary>
 internal sealed class ExplosiveEffects(World world, FireParticleSystem fire, BlockDebrisSystem debris, bool serverMode)
 {
+    private const string Fireball = "blast_fire";
     private static readonly Vector3 SparkColor = new(1f, 0.62f, 0.2f);
 
     private readonly List<Blast> _pending = [];
@@ -61,7 +64,7 @@ internal sealed class ExplosiveEffects(World world, FireParticleSystem fire, Blo
         var sprites = world.Ambient.Sprites;
         var scale = MathF.Sqrt(blast.Size);
         sprites.Throw("blast_flash", blast.Center, Vector3.Zero, size: ExplosionConfig.FlashScale * blast.Size);
-        sprites.Throw("blast_fire", blast.Center, Vector3.UnitY * (ExplosionConfig.FireballLift * scale),
+        sprites.Throw(Fireball, blast.Center, Vector3.UnitY * (ExplosionConfig.FireballLift * scale),
             size: ExplosionConfig.FireballScale * blast.Size);
 
         // One direction per sector keeps the shell even from any viewpoint, including on small blasts.
@@ -81,6 +84,22 @@ internal sealed class ExplosiveEffects(World world, FireParticleSystem fire, Blo
         debris.Spark(blast.Center, SparkColor, blast.Radius * 0.4f,
             Math.Clamp((int)(ExplosionConfig.Sparks * blast.Size), 8, ExplosionConfig.MaxSparks),
             ExplosionConfig.SparkSpeed * scale, ExplosionConfig.SparkSize);
+    }
+
+    /// <summary>Follow the rising fireball with a warm light that dies out as the strip turns to smoke.</summary>
+    internal void AppendLights(List<FireLight> lights)
+    {
+        var particles = world.Ambient.Sprites.Particles;
+        for (var i = particles.Count - 1; i >= 0; i--)
+        {
+            var particle = particles[i];
+            if (particle.Kind.Name != Fireball || particle.Progress >= ExplosionConfig.FireballLightShare) continue;
+
+            var fade = 1f - MathUtils.SmoothStep(particle.Progress / ExplosionConfig.FireballLightShare);
+            var scale = MathF.Sqrt(particle.Size / ExplosionConfig.FireballScale);
+            lights.Add(new FireLight(particle.Position - FrameLighting.FireLightOffset, FrameLighting.CampfireLightColor,
+                ExplosionConfig.FireballLight * scale * fade));
+        }
     }
 
     /// <summary>The sparks and smoke the lit fuses near the eye shed this frame, and the hiss of the burning blocks.</summary>
