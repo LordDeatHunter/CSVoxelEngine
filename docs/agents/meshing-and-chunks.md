@@ -44,9 +44,10 @@ extent-1 case. Bind these textures with `TextureTarget.Texture2DArray`.
 The block and material atlases sample their mip chains (`TextureLoader.UploadArray(...,
 sampleMips: true)`: min filter `NearestMipmapLinear` plus `AtlasAnisotropy`, mag stays `Nearest`,
 so close blocks keep crisp pixels while distant ground stops sparkling); every other texture stays
-plain `Nearest`. Right after `ContentRegistry.BakeModels`, `TextureAtlas.ApplyCutoutMips`
+plain `Nearest`. After the upload, `TextureAtlas.ApplyCutoutMips`
 overwrites levels 1..n of every tile a cutout block wears (`BlockType.CutoutTiles`) with a
-`CutoutMipmap` chain whose alpha is rescaled per level to keep the coverage at
+`CutoutMipmap` chain (built by `PrepareCutoutMips` right after `ContentRegistry.BakeModels`)
+whose alpha is rescaled per level to keep the coverage at
 `LightingConfig.AlphaCutoff` that level 0 has, so leaf canopies do not thin with distance.
 
 **The material atlas.** `assets/textures/blocks_material/` holds a second `TEXTURE_2D_ARRAY`

@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NAudio.Wave;
+using VoxelEngine.Startup;
 using VoxelEngine.UI;
 
 namespace VoxelEngine.Audio;
@@ -25,6 +27,12 @@ public sealed class SfxManager : IDisposable
         public required uint[] Buffers { get; init; }
     }
 
+    /// <summary>A clip's interleaved samples and their mono downmix.</summary>
+    internal sealed record Clip(short[] Samples, short[] Mono);
+
+    /// <summary>The clips by file; null for one of another format.</summary>
+    internal static readonly FilesAhead<Clip?> Clips = new(path => TryLoad(path, out var samples) ? new Clip(samples, Downmix(samples)) : null);
+
     private readonly Dictionary<string, Group> _groups = new(StringComparer.Ordinal);
     private readonly Random _random = new();
     private readonly SfxMixer? _mixer;
@@ -39,17 +47,17 @@ public sealed class SfxManager : IDisposable
 
     public SfxManager(string sfxRoot = "assets/sfx")
     {
-        var loaded = new Dictionary<string, short[][]>(StringComparer.Ordinal);
+        var loaded = new Dictionary<string, List<Clip>>(StringComparer.Ordinal);
         try
         {
             foreach (var (name, paths) in SfxLibrary.Scan(sfxRoot))
             {
-                var clips = new List<short[]>(paths.Count);
+                var clips = new List<Clip>(paths.Count);
                 foreach (var path in paths)
                 {
                     try
                     {
-                        if (TryLoad(path, out var clip))
+                        if (Clips.Take(path) is { } clip)
                             clips.Add(clip);
                         else
                             Log.Warn($"Skipping sfx '{path}': expected 16-bit stereo 44100 Hz PCM.");
@@ -60,7 +68,7 @@ public sealed class SfxManager : IDisposable
                     }
                 }
                 if (clips.Count > 0)
-                    loaded[name] = clips.ToArray();
+                    loaded[name] = clips;
             }
 
             if (loaded.Count == 0)
@@ -77,10 +85,11 @@ public sealed class SfxManager : IDisposable
             _loops = new HeldLoops(_voices);
             foreach (var (name, clips) in loaded)
             {
-                var buffers = new uint[clips.Length];
-                for (var i = 0; i < clips.Length; i++)
-                    buffers[i] = _voices.CreateBuffer(Downmix(clips[i]));
-                _groups[name] = new Group { Clips = clips, Buffers = buffers };
+                _groups[name] = new Group
+                {
+                    Clips = [.. clips.Select(clip => clip.Samples)],
+                    Buffers = [.. clips.Select(clip => _voices.CreateBuffer(clip.Mono))],
+                };
             }
         }
         catch (Exception e)

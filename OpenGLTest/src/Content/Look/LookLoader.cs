@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.Linq;
-using StbImageSharp;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Data;
+using VoxelEngine.Graphics;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Look;
 
@@ -108,8 +108,7 @@ internal static class LookLoader
 
     internal static LookImage ReadImage(string path)
     {
-        using var stream = File.OpenRead(path);
-        var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
+        var image = ImageFile.Load(path);
         return new LookImage(image.Data, image.Width, image.Height);
     }
 

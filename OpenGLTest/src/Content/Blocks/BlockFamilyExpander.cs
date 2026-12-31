@@ -55,7 +55,7 @@ internal static class BlockFamilyExpander
             {
                 if (rock.Rock is null || !paths.TryGetValue(rock.Rock, out var rockPath))
                     throw new InvalidOperationException($"Block family '{path}' lists rock '{rock.Rock}', which is no block.");
-                var rockNode = JsonNode.Parse(File.ReadAllText(rockPath), documentOptions: DocumentOptions)!.AsObject();
+                var rockNode = JsonNode.Parse(ContentFiles.Texts.Take(rockPath), documentOptions: DocumentOptions)!.AsObject();
                 var tile = RockTile(rockNode, rockPath);
                 var label = rock.Label ?? rockNode["name"]?.GetValue<string>() ?? rock.Rock;
                 var prefix = rock.Prefix ?? rock.Rock + "_";

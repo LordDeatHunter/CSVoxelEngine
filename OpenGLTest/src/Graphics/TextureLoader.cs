@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Silk.NET.OpenGL;
-using System.IO;
-using StbImageSharp;
 using VoxelEngine.Data;
 
 namespace VoxelEngine.Graphics;
@@ -24,16 +22,14 @@ public static class TextureLoader
 {
     public static uint LoadFromFile(GL gl, string path, bool srgb = false)
     {
-        using var stream = File.OpenRead(path);
-        var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
+        var image = ImageFile.Load(path);
         return Upload(gl, image.Data, image.Width, image.Height, srgb);
     }
 
     /// <summary>The same, also telling the picture's size in pixels.</summary>
     public static uint LoadFromFile(GL gl, string path, out int width, out int height)
     {
-        using var stream = File.OpenRead(path);
-        var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
+        var image = ImageFile.Load(path);
         (width, height) = (image.Width, image.Height);
         return Upload(gl, image.Data, width, height);
     }
@@ -61,8 +57,7 @@ public static class TextureLoader
     /// </summary>
     public static uint LoadSpritesheet(GL gl, string path, int cols, int rows, int frames, bool srgb = false)
     {
-        using var stream = File.OpenRead(path);
-        var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
+        var image = ImageFile.Load(path);
         if (cols < 1 || rows < 1 || frames < 1 || frames > cols * rows)
             throw new InvalidOperationException(
                 $"Item '{path}' has a {cols}x{rows} spritesheet using {frames} frames; expected 1..{cols * rows} frames of a positive grid.");
@@ -80,8 +75,7 @@ public static class TextureLoader
     /// drawn one at a time.</summary>
     public static uint[] LoadCells(GL gl, string path, int cols, int rows)
     {
-        using var stream = File.OpenRead(path);
-        var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
+        var image = ImageFile.Load(path);
         if (image.Width % cols != 0 || image.Height % rows != 0)
             throw new InvalidOperationException($"Sheet '{path}' is {image.Width}x{image.Height}, which {cols}x{rows} cells do not divide evenly.");
         var cells = new uint[cols * rows];

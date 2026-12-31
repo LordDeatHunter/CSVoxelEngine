@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using VoxelEngine.Content.Definitions;
@@ -25,7 +24,7 @@ internal static class FloodedTwinExpander
         var made = new List<BlockFamilyExpander.Made>();
         foreach (var (name, path) in blockFiles)
         {
-            var text = File.ReadAllText(path);
+            var text = ContentFiles.Texts.Take(path);
             if (!text.Contains("\"floods\"", StringComparison.Ordinal)) continue;
 
             var node = JsonNode.Parse(text, documentOptions: DocumentOptions)!.AsObject();

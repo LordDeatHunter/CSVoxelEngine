@@ -34,11 +34,11 @@ namespace VoxelEngine.Content;
 /// <c>assets/models</c>, hands out ids and fills the static tables on
 /// <see cref="BlockType"/> and <see cref="ItemRegistry"/>.
 ///
-/// Two phases, both on the main thread at startup and both before the <see cref="World"/> (and
-/// therefore any worker thread) exists:
+/// Two phases, both on one thread at startup (the game's own content thread, <see cref="Startup.StartupContent"/>) and
+/// both before the <see cref="World"/> (and therefore any worker thread that reads the tables) exists:
 /// <list type="number">
 /// <item><see cref="Load"/> parses everything and assigns ids. No GL, no atlas.</item>
-/// <item><see cref="BakeModels"/> runs after <see cref="TextureAtlas.Build"/> and turns the
+/// <item><see cref="BakeModels"/> runs after <see cref="TextureAtlas.Prepare"/> and turns the
 /// parsed models into atlas-ready quads, which is also when the defaults that depend on a
 /// model being a full cube (occlusion, light passing) are settled.</item>
 /// </list>

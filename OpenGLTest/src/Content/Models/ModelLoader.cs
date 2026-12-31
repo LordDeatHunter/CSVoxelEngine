@@ -91,7 +91,7 @@ public sealed class ModelLoader(string modelsRoot, JsonSerializerOptions jsonOpt
         ModelDefinition? model;
         try
         {
-            model = JsonSerializer.Deserialize<ModelDefinition>(File.ReadAllText(path), jsonOptions);
+            model = JsonSerializer.Deserialize<ModelDefinition>(ContentFiles.Texts.Take(path), jsonOptions);
         }
         catch (JsonException e)
         {

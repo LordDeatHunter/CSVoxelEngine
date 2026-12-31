@@ -35,18 +35,27 @@ blocks once at load (`TreeSpecies.WoodId`/`LeavesId`), and everything else reads
 a block: when the question is "what does this block do", add a data flag and read it (see the
 convention below). Every content error names the file it came from.
 
-### Startup order (`RenderManager.LoadResources`)
+### Startup order (`StartupContent`, `RenderManager.LoadResources`)
+
+Steps 1 to 3 run on a thread of their own from the start of `Main` (`StartupContent.Load`), while the main thread opens the
+window, its GL context and the sound clips and `LoadResources` creates what reads no content (the geometry pools, the
+clouds). `StartupContent.Finish` waits for them, and throws what they threw; nothing on the main thread may read a content table
+before it. `StartupFiles` has the JSON, `.bbmodel`, PNG and WAV files read and decoded ahead on worker threads
+(`FilesAhead`): a loader takes a file through the same call as before and loads it itself when none was queued, which is what
+the server, DevStudio and the tests do.
 
 1. `ContentRegistry.Load("assets")` - parses items, loot tables, blocks and every model they
    reference, and assigns ids. No GL, no atlas. The quests load last (`QuestLoader`, see "Quests (U-15)"
    in `player-systems.md`), once every block, item and entity they name exists.
-2. `TextureAtlas.Build(gl, "assets/textures/blocks")` - loads the tiles into the array texture.
+2. `TextureAtlas.Prepare("assets/textures/blocks")` - decodes the tiles and hands out their slices.
 3. `ContentRegistry.BakeModels()` - bakes each block's model into atlas-ready quads and settles
-   the defaults that need to know whether the result is a full cube (`occludes`, `light.passes`).
-4. Shaders, `BlockCubeCache`, `ItemMeshCache`, `UIRenderer`, then the `World`.
+   the defaults that need to know whether the result is a full cube (`occludes`, `light.passes`), then
+   `TextureAtlas.PrepareCutoutMips`.
+4. On the main thread again: `TextureAtlas.Upload`, `ApplyCutoutMips`, shaders, `BlockCubeCache`, `ItemMeshCache`,
+   `UIRenderer`, then the `World`.
 
 The `World` (and with it every worker thread) is created last, so all content tables are
-immutable by the time anything but the main thread can see them. Keep it that way.
+immutable by the time anything but the two startup threads can see them. Keep it that way.
 
 ### Block schema (`assets/data/blocks/<group>/<name>.json`)
 
