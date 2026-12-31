@@ -138,7 +138,7 @@ for (const { id, file } of listJson(path.join(assets, 'data/entities'))) {
   const mf = path.join(assets, 'models/entity', models[0])
   if (fs.existsSync(mf)) for (const a of JSON.parse(fs.readFileSync(mf, 'utf8')).animations ?? []) clips.push(a.name)
   else warn(`entity ${id}: missing model ${models[0]}`)
-  entities[id] = { id, name: d.name ?? id, hp: d.hp ?? null, loot: d.loot ?? null, boss: d.boss === true || GREAT_BOSSES.has(id), models, clips }
+  entities[id] = { id, name: d.name ?? id, hp: d.hp ?? null, loot: d.loot ?? null, boss: d.boss === true || GREAT_BOSSES.has(id), models, clips, def: d }
 }
 
 const trees = Object.fromEntries(listJson(path.join(assets, 'data/trees')).map(({ id, file }) => {
@@ -289,7 +289,7 @@ const writeData = (name, obj) => fs.writeFileSync(path.join(outData, name + '.js
 writeData('blocks', blocks)
 writeData('structures', structures)
 writeData('items', items)
-writeData('entities', entities)
+writeData('entities', Object.fromEntries(Object.entries(entities).map(([id, { def, ...e }]) => [id, e])))
 writeData('recipes', { recipes, ...recipeIndex })
 writeData('loot', loot)
 writeData('trees', trees)
@@ -376,6 +376,8 @@ const chestContents = (b) => {
     b.chestLoot.map((t) => `### ${tableName(t)}\n\n<DropList table="${t}" />\n`).join('\n')
 }
 
+const pct = (x) => `${Math.round(x * 100)}%`
+
 // Blocks with an item get a page, and so does an animated block (lava), which is never held but plays its frames
 const shownBlocks = Object.values(blocks).filter((b) => b.hasItem || b.sheet)
 for (const b of shownBlocks) {
@@ -445,14 +447,86 @@ for (const i of Object.values(items)) {
 }
 writePage('game/items/index.md', '# Items\n\n<ItemGrid kind="items" />\n')
 
+// What a mob's file tells a player: its text, temper, taming, riding and milking. Sleepers that are not wild animals (they lie
+// in ambush or in a bunk) do not keep the night's hours, and neither does a dinosaur: it is always night under the jungle
+const NOT_NIGHT_SLEEPERS = new Set(['goblin', 'goblin_chieftain', 'thornling'])
+// Their notes help with a puzzle of the Lost Garden, so they start folded away
+const HIDDEN_NOTES = new Set(['old_bloom', 'antlered_one', 'woken_statue'])
+const rowsTable = (rows) => {
+  const shown = rows.filter(Boolean)
+  return shown.length ? `| Property | Value |\n|---|---|\n${shown.map(([k, v]) => `| ${k} | ${v} |`).join('\n')}\n` : ''
+}
+const effectNames = (ids) => ids.map((i) => esc(effects[i]?.name ?? i)).join(', ')
+const temper = (d) => d.ambient ? 'Harmless: blows and arrows pass through it'
+  : d.attitude === 'neutral' ? 'Neutral: does not attack until provoked' : 'Hostile'
+const mobRows = (e) => {
+  const d = e.def
+  const nightSleeper = e.clips.includes('sleep') && !d.dinosaur && !NOT_NIGHT_SLEEPERS.has(e.id)
+  const harder = Object.entries(d.toolDamage ?? {}).map(([tag, factor]) => `${esc(tag)} ×${factor}`)
+  return [
+    e.hp != null && !d.ambient && ['Health', e.hp],
+    !e.boss && ['Temper', temper(d)],
+    d.miniboss && ['Rank', '[Miniboss](/game/bosses#minibosses)'],
+    nightSleeper && ['Sleeps', 'at night'],
+    d.homeTier && ['Toughens', `only past [danger step](/game/progression#danger-by-region) ${d.homeTier}, which it is made for`],
+    d.fireProof && ['Fire and lava', 'do nothing to it'],
+    d.immune?.length && ['Immune to', effectNames(d.immune)],
+    d.weakTo?.length && ['Weak to', effectNames(d.weakTo)],
+    harder.length && ['Hit harder by', harder.join(', ')],
+    d.arrowProof && ['Plain arrows', 'glance off']
+  ]
+}
+const tagOrItems = (items) => [items].flat().flatMap((i) => String(i).startsWith('#') ? tags[i.slice(1)] ?? [] : [i])
+const taming = (e) => {
+  const t = e.def.tame
+  if (!t) return ''
+  const rows = [
+    ['Food', tagOrItems(t.items).map((i) => ref(R(i))).join(', ')],
+    ['Chance to tame', `${pct(t.chance)} a feeding`],
+    t.onlyWornOut && ['Takes food', 'only when worn out'],
+    t.companion && ['Once tame', 'cannot be hurt, and fetches what lies around'],
+    t.eatsOffGround && ['Dropped food', 'it comes for it']
+  ]
+  return `\n## Taming\n\n${rowsTable(rows)}\nSee [Taming](/game/farming-and-fishing#taming).\n`
+}
+const riding = (e) => {
+  const m = e.def.mount
+  if (!m) return ''
+  const flies = m.kind === 'flying'
+  const st = m.stamina
+  const rows = [
+    ['Moves', flies ? 'in the air' : 'on the ground'],
+    ['Seats', m.seats?.length ?? 1],
+    ['Speed', m.walk ? `${m.walk} blocks a second, ${m.speed} at a run` : `${m.speed} blocks a second`],
+    m.climb && ['Climbs', `${m.climb} blocks a second`],
+    m.ceiling && ['Height', `up to ${m.ceiling} blocks over the ground${m.openSky ? ', no limit above the clouds' : ''}`],
+    m.stepUp > 1.05 && ['Steps over', `${m.stepUp} blocks without a jump`],
+    st && ['Stamina', flies ? `${st.max}: about ${Math.round(st.max / st.climb)} s of climbing` : `${st.max}: about ${Math.round(st.max / st.sprint)} s of running`],
+    e.def.mireProof && ['Quicksand and deep mud', 'it does not sink'],
+    m.chests && ['Chests', `one ${ref(R(m.chests.item))} loads it with a pair holding ${m.chests.slots} slots`]
+  ]
+  return `\n## Riding\n\n${rowsTable(rows)}\nIt needs a [saddle](/game/items/saddle). See [Riding](/game/farming-and-fishing#riding).\n`
+}
+const milking = (e) => {
+  const m = e.def.milk
+  return m ? `\n## Milking\n\nOnce tame it holds ${m.capacityMl / 1000} l of milk and fills again from empty in ${Math.round(m.refillSeconds / 60)} minutes. See [Milking and cheese](/game/farming-and-fishing#milking-and-cheese).\n` : ''
+}
+const notes = (e) => {
+  if (!e.def.lore) return ''
+  const text = esc(e.def.lore)
+  return HIDDEN_NOTES.has(e.id) ? `\n::: details Notes from the Codex\n${text}\n:::\n` : `\n## Notes\n\n${text}\n`
+}
+
 for (const e of Object.values(entities)) {
   const drops = e.loot && loot[e.loot]?.length ? `<DropList table="${e.loot}" />` : null
   const summoners = Object.values(items).filter((i) => i.summons === e.id).map((i) => 'item/' + i.id)
+  if (!e.def.description) warn(`entity ${e.id}: no description`)
   writePage(`game/mobs/${e.id}.md`,
     `---\ntitle: ${JSON.stringify(e.name)}\n---\n\n# ${esc(e.name)}\n\n` +
+    (e.def.description ? `${esc(e.def.description)}\n\n` : '') +
     (e.boss ? `::: warning Boss\nWhere it waits, how it fights and what it drops: ${e.id === 'skeleton_king' ? '[Battle tower](/game/battle-tower#the-altar-and-the-skeleton-king)' : `[Bosses](/game/bosses#${e.id.replaceAll('_', '-')})`}.\n:::\n\n` : '') +
     `<ModelViewer kind="entity" id="${e.id}" />\n\n` +
-    `| Property | Value |\n|---|---|\n${e.hp != null ? `| Health | ${e.hp} |\n` : ''}${e.clips.length ? `| Animations | ${e.clips.join(', ')} |\n` : ''}` +
+    rowsTable(mobRows(e)) + notes(e) + taming(e) + riding(e) + milking(e) +
     (summoners.length ? `\n## Summoned with\n\n<SlotList targets='${JSON.stringify(summoners)}' />\n` : '') +
     (drops ? `\n## Drops\n\n${drops}\n` : ''))
 }
@@ -461,7 +535,6 @@ writePage('game/mobs/index.md', '# Mobs\n\n<MobGrid />\n')
 // ---- generated overview pages (game/reference/) ----
 fs.rmSync(path.join(wikiRoot, 'game/reference'), { recursive: true, force: true })
 const table = (head, rows) => `| ${head.join(' | ')} |\n|${head.map(() => '---').join('|')}|\n${rows.map((r) => `| ${r.join(' | ')} |`).join('\n')}\n`
-const pct = (x) => `${Math.round(x * 100)}%`
 const title = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 
 // How a structure is worked once built, for those whose use the recipe cards do not tell, as [heading, text]
