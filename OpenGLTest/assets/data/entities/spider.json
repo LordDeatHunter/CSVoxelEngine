@@ -5,7 +5,11 @@
   "deathSfx": "squish",
   "voice": {
     "clips": {
-      "bite": [{ "sfx": "fang_hiss" }, { "sfx": "fang_bite", "event": "impact" }]
+      "bite": [
+        { "sfx": "fang_hiss" },
+        { "sfx": "fang_bite", "event": "impact", "attack": 0 },
+        { "sfx": "brood_web", "event": "impact", "at": -0.04, "volume": 0.8, "pitch": 1.3, "attack": 1 }
+      ]
     }
   },
   // The cave crawler: it walks floors, walls and ceilings and its legs are posed against the blocks around it

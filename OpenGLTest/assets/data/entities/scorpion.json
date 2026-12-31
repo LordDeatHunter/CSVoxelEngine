@@ -6,7 +6,10 @@
   "voice": {
     "clips": {
       "pinch": { "sfx": "claw_pinch", "event": "impact", "at": -0.06, "pitch": 1.1 },
-      "sting": { "sfx": "tail_sting", "event": "impact", "at": -0.12 }
+      "sting": [
+        { "sfx": "tail_sting", "event": "impact", "at": -0.12, "attack": 1 },
+        { "sfx": "venom_spit", "event": "impact", "at": -0.04, "pitch": 1.1, "attack": 2 }
+      ]
     }
   },
   // The desert's crawler, on the sand and in the desert's caves: it walks every surface on solved legs like the

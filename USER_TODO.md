@@ -1043,7 +1043,8 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 
 - [ ] **Common mobs' attacks** - three clips each, sfxer patches over the game's own wood, bone, squish, boar and goblin clips, shared by family and
   pitched by size. Nobody has listened to them.
-  - Rats: `rodent_bite`. Spiders, centipede, dragonfly: `fang_hiss`, `fang_bite`. Crabs, scorpion: `claw_pinch`, `tail_sting`.
+  - Rats: `rodent_bite`. Spiders, centipede, dragonfly: `fang_hiss`, `fang_bite`. Crabs, scorpion: `claw_pinch`, `tail_sting`. The spider's web is the
+    broodmother's `brood_web` pitched up, the scorpion's spit `venom_spit`.
   - Raptor, fire salamander, shark: `jaw_snap`; the raptor's `jungle_raptor_snarl`. Boar, dire boar, buffalo: `tusk_threat`.
   - Crow, vulture, pterodactyl: `beak_peck`; they, the galeraptor, dragonfly and shark: `wing_rush`.
   - Skeletons: `bone_swing`, `bow_draw`. Goblin: `goblin_effort`. Slime: `slime_slap`.
