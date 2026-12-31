@@ -23,6 +23,10 @@ boiler takes hundreds of steel and iron plates, dozens of gears and springs, and
 hand. Let the trip hammer make the plates, the spring coiler the springs and the cutter the wire, and feed them with
 pipes, before you start on the steel machines.
 
+The biggest machines are not made at a bench at all: the stamp mill, boiler, sawmill, mechanical bellows, assembler,
+steam engine and everything electric that makes or stores power are put up where they will stand, at a
+[building site](/game/crafting#building-sites) that takes their parts a load at a time.
+
 ## 1. Shafts and the first turn
 
 *Quests: Saw Teeth, Saw Bench, Turning Point, Running Water, Shifting Gears*
@@ -194,8 +198,8 @@ A [track drive](/game/blocks/track_drive) on a network pushes [minecarts](/game/
 *Quests: Spark, Live Wire, Rubber Gloves Off, Power Anywhere, Saved for Later, No Smoke*
 
 Past the steam engine, power no longer needs a shaft to travel. A [dynamo](/game/blocks/dynamo) on a shaft turns its
-motion into electricity, more of it the faster it turns, and wires carry it on. Every electric machine takes a lot of
-[nickel](/game/items/nickel_ingot).
+motion into electricity, more of it the faster it turns, and wires carry it on. Most electric machines take a lot of
+[nickel](/game/items/nickel_ingot), and the batteries lead.
 
 **Hanging a wire.** Set a [wire connector](/game/blocks/wire_connector) on any face of a machine, a wall or a ceiling, or
 raise a [utility pole](/game/blocks/utility_pole), four blocks tall. Right-click one with a wire in hand and look at the

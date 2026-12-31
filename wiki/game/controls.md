@@ -7,8 +7,11 @@
 | Move | `W` `A` `S` `D` |
 | Look | Mouse |
 | Jump | `Space` |
-| Sprint | `Left Shift` with `W` |
+| Sprint | `Left Shift` with `W` (the [settings](/game/settings) can make it a toggle) |
 | Sneak | `Left Ctrl` (on foot); you slow down as you near an edge |
+| Bridge outward | Sneak to the edge, look down at it and right click with a block |
+| Climb a rope or vine | `Space` up, `Left Ctrl` down; let go of both to hang |
+| Slide or climb fast | Hold `Left Shift` on a rope: slide down, or climb faster for stamina |
 | Dodge | On the ground, `Space` with `S` alone, or with `A` or `D` while sprinting without `W` |
 | Swim | `W` `A` `S` `D` toward where you look, `Space` up |
 | Camera view | `F5`: first person, over the shoulder, all round |
@@ -27,6 +30,8 @@ Sprinting, jumping, dodging, guarding and climbing ledges spend stamina: see [Su
 | Swap the held item with the offhand | `F` |
 | Drop the held item | `Q` (`Ctrl` + `Q` drops the whole stack) |
 | Grappling hook | Hold `R` to throw it and hang on, release to let go |
+| Take back what a station or machine holds | `Left Ctrl` + right click |
+| Pick up a lantern, open a compass or clock | `Left Ctrl` + right click |
 
 Hold right click to draw a [bow](/game/items/bow) or [slingshot](/game/items/slingshot), or to wind up a throw, and let go
 to shoot. You walk slowly and cannot sprint while drawn, and a shot let go on the move strays more the faster you go.
@@ -68,5 +73,8 @@ While the [grappling hook](/game/items/grappling_hook) holds, `Space` pulls you 
 
 - Point at an item and press a number key to put it in that hotbar slot.
 - Point at an item and press `Q` to throw one of it, `Shift` + `Q` to throw all of it, or `Ctrl` + `Q` to be asked how many.
+- Two buttons beside the search switch between a list and a grid.
+- On the crafting page, a click makes an item, `Shift` + click as many as you can and `Ctrl` + click asks how many.
+  The `?` on a row shows [the steps to it](/game/crafting#the-steps-to-an-item).
 - With a chest open, a click moves one item, `Shift` + click the whole stack, and `Ctrl` + click asks how many.
 - **LOOT ALL** takes everything that fits, and **QUICK STACK** puts away everything the chest already holds some of.

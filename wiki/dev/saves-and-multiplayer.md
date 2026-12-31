@@ -10,10 +10,13 @@ A world lives in `%APPDATA%/CSVoxelEngine/saves/<slug>/`:
 | `chunks/<cx>_<cy>_<cz>.bin` | One compressed, block-name-paletted snapshot per **modified** chunk |
 | `wood-damage.bin` | Permanent chop damage of natural trunk cells |
 | `lod/` | The far LOD's recorded cells |
+| `backdrop.png` | The main menu's backdrop |
+| `waypoints.json` | Map waypoints (singleplayer) |
+| `dens.json` | Spider dens a world goes without, for chunks already saved |
 | `map.bin` | The explored map (singleplayer) |
 | `player.json` | Pose, modes, health, mana, inventory, arcana study, discovered waystones, quest progress |
 | `entities.json` | Live mobs, item drops, primed explosives and falling blocks |
-| `stations.json` | Campfires, querns, kilns, molds, machines, used chests, the waystone registry and the battle towers' locks |
+| `stations.json` | Campfires, querns, kilns, molds, barrels, drying racks, building sites, machines, used chests, the waystone registry and the battle towers' locks |
 
 An untouched chunk is never written and simply regenerates. Writes are asynchronous: the main thread copies arrays, and one background thread builds the palette, compresses and writes a temp file that is then moved into place. A pending map guarantees a lookup always finds a chunk either in memory or on disk. A file that cannot be read is moved to `.bad` instead of being overwritten. A world folder is held by `session.lock`, so a second session cannot open it.
 

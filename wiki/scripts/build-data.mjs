@@ -65,6 +65,7 @@ for (const { id, file } of listJsonUnder(path.join(assets, 'data/blocks'))) {
   blocks[id] = {
     id, name: d.name ?? id, renderer: d.renderer ?? 'model', hasItem: d.hasItem !== false && !d.fluid,
     hardness: d.hardness ?? 5, requiresTool: !!d.requiresTool, tools: d.tools ?? null, solid: d.solid !== false,
+    description: d.description ?? null, lore: d.lore ?? null,
     fluid: !!d.fluid, emission: d.light?.emission ?? 0, facing: d.facing ?? null, loot: d.loot ?? id,
     // A loot chest's contents: one table, or one per tier (the tier written by its worldgen stamp)
     chestLoot: d.chest?.loot ? [d.chest.loot] : d.chest?.tiers ? [...new Set(d.chest.tiers)] : null,
@@ -97,12 +98,17 @@ for (const b of Object.values(blocks)) {
 // A filled bucket's sprite, which the .NET exporter (npm run trees) wrote with its liquid: the file holds the empty one
 const shownSprite = (id) => fs.existsSync(path.join(outData, 'sheets/items', id + '.png'))
 
+// Items nobody can hold in survival: what mobs throw, the fuels only the world puts in its own lanterns, and creative tools
+const NEVER_HELD = new Set(['cave_boulder', 'cursed_orb', 'death_scythe', 'everfuel', 'firebolt', 'fragile_everfuel',
+  'frost_bolt', 'frost_boulder', 'night_vision_goggles', 'sky_boulder', 'venom_gob', 'volcanic_boulder'])
 const items = {}
 
 for (const { id, file } of listJsonUnder(path.join(assets, 'data/items'))) {
+  if (NEVER_HELD.has(id)) continue
   const d = readJson(file)
   items[id] = {
-    id, name: d.name ?? id, texture: shownSprite(id) ? id + '.png' : d.texture ? path.basename(d.texture) : null,
+    id, name: d.name ?? id, description: d.description ?? null, lore: d.lore ?? null, equip: d.equip ?? null,
+    bow: d.bow ?? null, shotDamage: d.shotDamage ?? null, texture: shownSprite(id) ? id + '.png' : d.texture ? path.basename(d.texture) : null,
     entityDamage: d.entityDamage ?? null, blockDamage: d.blockDamage ?? null, tool: d.tool ?? null,
     fuelSeconds: d.fuel?.burnSeconds ?? null, attack: d.attack ?? null, staff: d.staff ?? null, use: d.use?.action ?? null,
     sheet: sheetOf(d.spritesheet), summons: d.use?.action === 'summon' ? d.use.entity ?? null : null,
@@ -183,7 +189,7 @@ for (const { id, file } of listJson(rdir)) {
   const ingredients = recipeInputs(d, R)
   // `station` (the workbench) must stand within reach while crafting, `tool` is an item tag held in the inventory
   recipes.push({
-    kind: 'craft', id, count: d.count ?? 1, station: d.station ? R(d.station) : null, tool: d.tool ?? null,
+    kind: 'craft', id, site: !!d.site, upgrade: d.upgrade ?? null, count: d.count ?? 1, station: d.station ? R(d.station) : null, tool: d.tool ?? null,
     outputs: [R(d.result)], inputs: ingredients.map((i) => i.ref), ingredients
   })
 }
@@ -253,9 +259,11 @@ for (const kind of ['forge', 'scrape', 'cut', 'shape']) {
   for (const { id, file } of listJson(path.join(rdir, kind))) {
     const d = readJson(file)
     const byproducts = byproductsOf(d)
+    // What the anvil takes laid beside the stack (a lining, the frostburn in rimesteel)
+    const extra = d.extra ? { ref: R(d.extra.item), count: d.extra.count ?? 1 } : null
     recipes.push({
-      kind, id, count: d.count ?? 1, inputCount: d.inputCount ?? 1, hits: d.hits, byproducts,
-      outputs: [R(d.result), ...byproducts.map((b) => b.ref)], inputs: [R(d.input)]
+      kind, id, count: d.count ?? 1, inputCount: d.inputCount ?? 1, hits: d.hits, extra, byproducts,
+      outputs: [R(d.result), ...byproducts.map((b) => b.ref)], inputs: [R(d.input), ...(extra ? [extra.ref] : [])]
     })
   }
 }
@@ -376,8 +384,13 @@ const chestContents = (b) => {
     b.chestLoot.map((t) => `### ${tableName(t)}\n\n<DropList table="${t}" />\n`).join('\n')
 }
 
+// The game's own words on a block or item: what it is for, then what its book page says
+const words = (x) => (x.description ? `${esc(x.description)}\n\n` : '') + (x.lore ? `${esc(x.lore)}\n\n` : '')
+
+// Blocks only the world places that a player still meets and mines
+const WORLD_BLOCKS = new Set(['old_bone'])
 // Blocks with an item get a page, and so does an animated block (lava), which is never held but plays its frames
-const shownBlocks = Object.values(blocks).filter((b) => b.hasItem || b.sheet)
+const shownBlocks = Object.values(blocks).filter((b) => b.hasItem || b.sheet || WORLD_BLOCKS.has(b.id))
 for (const b of shownBlocks) {
   const tool = b.tools ? Object.entries(b.tools).map(([t, p]) => `${t} (tier ${p})`).join(', ') : null
   const note = b.renderer !== 'model'
@@ -385,7 +398,7 @@ for (const b of shownBlocks) {
     : ''
   const preview = b.sheet ? `<SheetTile block="${b.id}" />` : `<ModelViewer kind="block" id="${b.id}" />`
   writePage(`game/blocks/${b.id}.md`,
-    `---\ntitle: ${JSON.stringify(b.name)}\n---\n\n# ${esc(b.name)}\n\n${preview}\n\n` +
+    `---\ntitle: ${JSON.stringify(b.name)}\n---\n\n# ${esc(b.name)}\n\n${words(b)}${preview}\n\n` +
     `| Property | Value |\n|---|---|\n| Hardness | ${b.hardness} |\n| Needs tool | ${b.requiresTool ? tool ?? 'yes' : 'no'} |\n| Light | ${b.emission || 'none'} |\n` +
     note + chestContents(b) + blockDrops(b) + recipeSection('block/' + b.id))
 }
@@ -417,7 +430,7 @@ Every 30 seconds the fire burns one branch and leaves ash; it stays lit until th
 Right-click a lit campfire with a raw item to cook it. Up to four items cook at once.
 
 ${recipeCards(recipes.filter((r) => r.kind === 'cook'))}`)
-const animatedBlocks = shownBlocks.filter((b) => !b.hasItem).map((b) => `[${esc(b.name)}](/game/blocks/${b.id})`)
+const animatedBlocks = shownBlocks.filter((b) => !b.hasItem && b.sheet).map((b) => `[${esc(b.name)}](/game/blocks/${b.id})`)
 writePage('game/blocks/index.md', '# Blocks\n\n<ItemGrid kind="blocks" />\n' +
   (animatedBlocks.length ? `\nAlso animated, with no item to hold: ${animatedBlocks.join(', ')}.\n` : ''))
 
@@ -431,8 +444,49 @@ const itemUse = (i) => {
   return ''
 }
 
+// What a worn piece does, in the words of the game's tooltips (UI/Hud/GearText)
+const STATS = {
+  armor: ['Armor', 'flat'], maxHealth: ['Max health', 'flat'], maxMana: ['Max mana', 'flat'], manaRegen: ['Mana regen'],
+  moveSpeed: ['Move speed'], miningSpeed: ['Mining speed'], attackSpeed: ['Attack speed'], attackDamage: ['Damage'],
+  undeadDamage: ['Damage against the undead'], healthRegen: ['Health a second', 'plain'], healing: ['Healing from bandages and food'],
+  woundedDamage: ['Damage, the lower your health (up to)']
+}
+const ABILITIES = {
+  air_jump: 'Double jump', no_fall_damage: 'No fall damage', extra_air: 'Longer breath', magnet: 'Pulls items in',
+  bone_shrapnel: 'Bone shrapnel', clear_water_sight: 'Clear sight under water', wisp_friend: 'Fire wisps leave you be',
+  ledge_climb: 'Climbs ledges', spring_jump: 'Higher jumps for no stamina', night_vision: 'Sees in the dark'
+}
+const SLOTS = { head: 'Head', chest: 'Chest', legs: 'Legs', feet: 'Feet', gloves: 'Hands', accessory: 'Accessory', grapple: 'Grappling hook', glider: 'Glider' }
+const amount = (stat, v) => STATS[stat][1] === 'flat' ? `${v > 0 ? '+' : ''}${v}` : STATS[stat][1] === 'plain' ? `+${v}` : `${v > 0 ? '+' : ''}${Math.round(v * 100)}%`
+const modifierText = (mods) => Object.entries(mods ?? {}).map(([stat, v]) => {
+  if (!STATS[stat]) { warn(`gear stat '${stat}' has no text`); return stat }
+  return `${STATS[stat][0]} ${amount(stat, v)}`
+})
+const sets = Object.fromEntries(listJson(path.join(assets, 'data/sets')).map(({ id, file }) => [id, readJson(file)]))
+const passiveText = (p) => `${p.trigger === 'on_hit' ? 'On hit' : p.trigger === 'on_damaged' ? 'When hurt' : 'At low health'}: ` +
+  `${effects[p.effect]?.name ?? p.effect}${(p.chance ?? 1) < 1 ? ` (${Math.round(p.chance * 100)}%)` : ''}`
+const gearSection = (e) => {
+  if (!e) return ''
+  const does = [
+    e.armor && `Armor ${e.armor}`, ...modifierText(e.modifiers),
+    ...(e.abilities ?? []).map((a) => { if (!ABILITIES[a]) warn(`gear ability '${a}' has no text`); return ABILITIES[a] ?? a }),
+    ...(e.passives ?? []).map(passiveText),
+    e.immune && `Immune to ${e.immune.map((i) => effects[i]?.name ?? i).join(', ')}`,
+    e.warmth && `Warmth ${Math.round(e.warmth * 100)}%`, e.cooling && `Cooling ${Math.round(e.cooling * 100)}%`
+  ].filter(Boolean)
+  const set = sets[e.set]
+  const bonuses = set ? set.bonuses.map((b) => `| ${set.name} set, ${b.pieces} pieces | ${esc(modifierText(b.modifiers).join(', '))} |`) : []
+  return `\n## Worn\n\n| Property | Value |\n|---|---|\n| Slot | ${SLOTS[e.slot] ?? e.slot} |\n` +
+    (does.length ? `| Gives | ${esc(does.join(', '))} |\n` : '') + bonuses.join('\n') + (bonuses.length ? '\n' : '')
+}
+const bowRows = (i) => !i.bow ? [] : [
+  `| Arrow damage | ${i.bow.damage} at a full draw |`,
+  `| Shoots | ${[i.bow.ammo, ...(i.bow.alsoShoots ?? [])].map((a) => ref(R(a))).join(', ')} |`
+]
+
 for (const i of Object.values(items)) {
   const stats = [
+    ...bowRows(i), i.shotDamage && `| Adds to a bow | ${i.shotDamage} damage |`,
     i.blockDamage != null && `| Block damage | ${i.blockDamage} |`,
     i.entityDamage != null && `| Mob damage | ${i.entityDamage} |`,
     i.tool && `| Mining tier | ${i.tool.power ?? 0.5} |`,
@@ -440,8 +494,8 @@ for (const i of Object.values(items)) {
     i.attack && `| Attack | ${i.attack} |`
   ].filter(Boolean)
   writePage(`game/items/${i.id}.md`,
-    `---\ntitle: ${JSON.stringify(i.name)}\n---\n\n# ${esc(i.name)}\n\n<ModelViewer kind="item" id="${i.id}" />\n\n` +
-    (stats.length ? `| Property | Value |\n|---|---|\n${stats.join('\n')}\n` : '') + itemUse(i) + recipeSection('item/' + i.id))
+    `---\ntitle: ${JSON.stringify(i.name)}\n---\n\n# ${esc(i.name)}\n\n${words(i)}<ModelViewer kind="item" id="${i.id}" />\n\n` +
+    (stats.length ? `| Property | Value |\n|---|---|\n${stats.join('\n')}\n` : '') + gearSection(i.equip) + itemUse(i) + recipeSection('item/' + i.id))
 }
 writePage('game/items/index.md', '# Items\n\n<ItemGrid kind="items" />\n')
 
@@ -563,7 +617,9 @@ ${table(['Property', 'Value'], rows)}
 ## How to build
 
 ` +
-    `${howToBuild(st)} and right-click a front face with a bare hand. The front ends up facing you.
+    `${howToBuild(st)} and ${st.fitting
+      ? `right-click a front face with the ${ref(R(st.fitting))}. Breaking the structure gives it back`
+      : 'right-click a front face with a bare hand'}. The front ends up facing you.
 ` + (use ? `\n## ${use[0]}\n\n${use[1]}\n` : ''))
 }
 writePage('game/structures/index.md', `# Structures
@@ -653,6 +709,7 @@ const questNeed = (r) => {
     build: () => `Build ${r.block && structures[r.block] ? `[${esc(structures[r.block].name)}](/game/structures/${r.block})` : of(r.block)}`,
     place: () => `Place ${many}${of(r.block)}`,
     break: () => `Break ${many}${r.tag ? esc(target) : of(r.block)}`,
+    quench: () => `Quench ${of(r.item)} in water`,
     kill: () => `Defeat ${many}[${esc(target)}](/game/mobs/${r.entity})`,
     bind: () => 'Bind a spell', discover: () => 'Cast a new spell', learn: () => 'Learn an aspect',
     selfcast: () => 'Cast a spell on yourself'
@@ -677,7 +734,7 @@ Every quest of the quest book ([P]), read from the game's data. See [Map and que
 
 const byKind = (k) => recipes.filter((r) => r.kind === k)
 const kindText = {
-  craft: ['Crafting', 'Shapeless recipes made in the inventory. A recipe marked **Workbench** is made only while you stand at a [workbench](/game/blocks/workbench) (metal tools, shields, bows, metal chests and the machines); one that names a tool needs that tool in your inventory. The [sawmill](/game/blocks/sawmill) works every recipe that needs a saw by itself.'],
+  craft: ['Crafting', 'Shapeless recipes made in the inventory. One that says **saw**, **wirecutter** or **King\'s Jaw on the bench** needs a workbench with that laid on it. A recipe marked **Building site** is put up in the world instead, part by part (see [building sites](/game/crafting#building-sites)). A recipe marked **Workbench** is made only while you stand at a [workbench](/game/blocks/workbench) (metal tools, shields, bows, metal chests and the machines); one that names a tool needs that tool in your inventory. The [sawmill](/game/blocks/sawmill) works every recipe that needs a saw by itself.'],
   cook: ['Campfire cooking', 'Right-click a lit [campfire](/game/blocks/branch_pile) with the item. A lit [kiln](/game/structures/mud_brick_kiln) bakes all of these too, and faster.'],
   crush: ['Crushing', 'Crushing in a [quern](/game/blocks/quern), turned by hand or by the end of a spinning block (a shaft, a wheel, a crank) against it. A powered [stamp mill](/game/structures/stamp_mill) works the same recipes on its own, and is the only one that mixes black powder.'],
   saw: ['Sawmill', 'A powered [sawmill](/game/blocks/sawmill) cuts logs into planks and sawdust, a unit at a time. Pick any other woodworking recipe for it with the [wrench](/game/items/wrench); see the [machines guide](/game/machines).'],

@@ -79,17 +79,18 @@ every [compass](/game/items/compass), lie on deep cave floors.
    thing that turns coal or charcoal into [coke](/game/items/coke). It chars logs into charcoal too, and sweats out
    creosote.
 4. **Bloomery** ([bloomery](/game/structures/bloomery), fire bricks and cobblestone round a
-   [master's tuyere](/game/items/masters_tuyere) from the jungle, burns coke): smelts crushed iron
-   into blooms, kept hot with a [bellows](/game/blocks/bellows).
+   [Tyrant's Windpipe](/game/items/trex_windpipe) from a [Tyrannosaurus Rex](/game/bosses#minibosses), burns coke):
+   smelts crushed iron into blooms, kept hot with a [bellows](/game/blocks/bellows).
 5. **Anvil** ([anvil](/game/blocks/anvil)): forges blooms into iron heads and armor, a bloom for every chunk of ore the
    matching bronze piece takes.
 6. **Steel**: once a [sealed retort](/game/items/sealed_retort) from a desert pyramid is fitted, blooms packed with coke in
    the alloy furnace, with a bellows at its tuyere, become steel blooms; the anvil
    forges them into hot parts, and right-clicking water with a hot part hardens it.
-6. **Machines** ([machines](/game/machines)): from bronze on, cranks, water wheels, windmills and steam turn querns,
+7. **Machines** ([machines](/game/machines)): from bronze on, cranks, water wheels, windmills and steam turn querns,
    ore washers, sawmills and trip hammers, and pipes feed them and the stations above. Each machine is built from
    [plates](/game/metalworking#_8-the-anvil) of its tier's metal: copper, then bronze, iron and steel, and costs far more than
-   the one before it, so build the [trip hammer, spring coiler and cutter](/game/machines) before the big ones.
+   the one before it, so build the [trip hammer, spring coiler and cutter](/game/machines) before the big ones. The big
+   machines are put up at a [building site](/game/crafting#building-sites).
 
 | Alloy | Parts |
 |---|---|
