@@ -20,7 +20,15 @@ public static class EntityLight
     /// unknown (no manager, unloaded chunk, no published snapshot) reads as
     /// <see cref="EntityLightSample.Default"/>, the light every entity drew with before.
     /// </summary>
-    public static EntityLightSample Sample(ChunkManager? manager, Vector3 world)
+    public static EntityLightSample Sample(ChunkManager? manager, Vector3 world) =>
+        Sample(manager, world, fragment: false);
+
+    /// <summary>A broken block's cell is already air while the last mesh still holds its dark interior.
+    /// Let a piece in that shadow catch the light on the block's exposed faces until the new mesh arrives.</summary>
+    internal static EntityLightSample SampleFragment(ChunkManager? manager, Vector3 world) =>
+        Sample(manager, world, fragment: true);
+
+    private static EntityLightSample Sample(ChunkManager? manager, Vector3 world, bool fragment)
     {
         if (manager == null) return EntityLightSample.Default;
         var (x, y, z) = world.BlockCell();
@@ -28,8 +36,12 @@ public static class EntityLight
         if (chunk == null) return EntityLightSample.Default;
 
         var id = chunk.GetLocalBlock(x & Chunk.SizeMask, y & Chunk.SizeMask, z & Chunk.SizeMask);
+        var fallback = EntityLightSample.Default;
         if (BlockType.PassesLightById[id])
-            return Read(chunk, x, y, z);
+        {
+            fallback = Read(chunk, x, y, z);
+            if (!fragment || fallback.Sun > 0f || fallback.Block > 0f) return fallback;
+        }
 
         var found = false;
         float sun = 0f, block = 0f;
@@ -55,7 +67,7 @@ public static class EntityLight
             found = true;
         }
 
-        return found ? new EntityLightSample(sun, block, slot) : EntityLightSample.Default;
+        return found ? new EntityLightSample(sun, block, slot) : fallback;
     }
 
     private static EntityLightSample Read(Chunk chunk, int x, int y, int z) =>

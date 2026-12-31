@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
+using VoxelEngine.Chunks;
 using VoxelEngine.Graphics;
 using VoxelEngine.Particles.Crumble;
 using VoxelEngine.Player;
@@ -80,7 +81,7 @@ internal sealed class CrumblePasses(GL gl, RenderManager owner)
     {
         var records = owner.EntityInstances.Reserve(1, out var baseInstance);
         var model = piece.ModelMatrix;
-        var light = owner.LightAt(piece.Box.Center);
+        var light = EntityLight.SampleFragment(owner.LightSource, piece.Box.Center);
         records[0] = new EntityInstance
         {
             Model = model, Mvp = model * viewProj, LightAlpha = new Vector4(light.Sun, light.Block, light.Tint, 1f),
