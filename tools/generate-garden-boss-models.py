@@ -782,4 +782,5 @@ if __name__ == "__main__":
     if "old_bloom" in wanted:
         mob.save(build_bloom(), bloom_clips(), GLOW)
     if "antlered_one" in wanted:
-        mob.save(build_stag(), stag_clips(), GLOW)
+        mob.save(build_stag(), stag_clips(), GLOW,
+                 lids=dict(lo=(5.5, 81, -44.3), hi=(8.9, 84, -38), colors="161626 9a6a45 d9ae6b f8e0aa", clip='dormant', margin=0.15))

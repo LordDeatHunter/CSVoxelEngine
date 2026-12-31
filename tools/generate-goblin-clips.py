@@ -299,7 +299,9 @@ def outputs():
         clips = [idle(chief), walk(chief), throw(), melee(chief), hurt(), death(), spawn(), sleep()]
         if chief:
             clips.extend([guard(), guard_break()])
-        text = hell.inline_number_arrays(json.dumps(hell.project(body, clips), indent=4)) + "\n"
+        model = hell.close_eyes(body, hell.project(body, clips), lo=(0.6, 16.6, -4.45), hi=(3.45, 18.5, -3.3), margin=0.08,
+                                colors="0f2320 264538 375c3e 507744" if chief else "1c3524 507744 70974d 90b560")
+        text = hell.inline_number_arrays(json.dumps(model, indent=4)) + "\n"
         base = os.path.join(hell.ENTITY_DIR, body["name"])
         files.append((base + ".bbmodel", text.encode("utf-8"), True))
         files.append((base + ".png", hell.skin(body), False))

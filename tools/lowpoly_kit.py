@@ -252,8 +252,10 @@ class Rig:
         return {"uuid": self.id("clip", name), "name": name, "loop": "loop" if loop else "once", "override": False,
                 "length": length, "snapping": 24, "animators": animators}
 
-    def save(self, path, clips):
+    def save(self, path, clips, finish=None):
+        """finish: takes the project's JSON text and returns the text to write, for what is added to a built model."""
         text = self.build(clips)
+        text = finish(text) if finish else text
         path.write_bytes(text.encode("utf-8"))
         swatches = {c for _, c in self.sheet.getcolors(1 << 20) if c[3]}
         print("%s: %d parts, %d faces, %d swatches, %d%% of its %d px skin" % (

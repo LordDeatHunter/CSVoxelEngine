@@ -410,5 +410,7 @@ def buffalo_clips():
 
 
 if __name__ == "__main__":
-    mob.save(cow(), cow_clips())
-    mob.save(buffalo(), buffalo_clips())
+    mob.save(cow(), cow_clips(),
+             lids=dict(lo=(2.5, 21.5, -19.2), hi=(4.2, 23.5, -17.5), colors="2b1514 5b302a 78402d 995939"))
+    mob.save(buffalo(), buffalo_clips(),
+             lids=dict(lo=(3.5, 17.5, -20.65), hi=(5.65, 19.5, -18.5), colors="160c12 412526 5b3329 7a4630"))

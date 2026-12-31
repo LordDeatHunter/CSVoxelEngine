@@ -56,7 +56,8 @@ def eyes(rig, bone, at, iris, lid, size=1, keyed=False):
     mob.box_pair(rig, "eye", bone, (x - .45, y, z), (x, y + h, z + w), lambda t: iris[1 if t.py > y + h * .45 else 2])
     mob.box_pair(rig, "pupil", "Pupil*", (x - .4, y, z + .6 * size), (x + .08, y + h, z + 1.5 * size),
                  lambda t: iris[3] if t.py > y + h * .72 and t.pz < z + size else iris[0])
-    mob.box_pair(rig, "lid", "Lid*", (x - .65, y, z), (x - .1, y + h, z + w), lid)
+    # A little wider than the eye, so that no edge of it shows past a shut lid; open, it lies inside the socket
+    mob.box_pair(rig, "lid", "Lid*", (x - .75, y - .06, z - .06), (x - .2, y + h, z + w + .06), lid)
     mob.box_pair(rig, "brow", bone, (x - size, y + h - .1, z - .55 * size),
                  (x + .37 * size, y + h + .68 * size, z + w + .55 * size), lid, top=.8)
 
@@ -75,7 +76,7 @@ def blink(clip, *times, held=None):
 def lids(clip, *keys):
     """The lids: (time, shut), 0 open and 1 shut."""
     for side, s in (("R", 1), ("L", -1)):
-        clip.pos("Lid" + side, *[(time, 0.24 * shut * s, 0, 0) for time, shut in keys])
+        clip.pos("Lid" + side, *[(time, 0.34 * shut * s, 0, 0) for time, shut in keys])
 
 
 def look(clip, *keys):
