@@ -275,13 +275,13 @@ internal sealed class CastingServer : IDisposable
     {
         var eye = player.Position;
         player.Aim(eye, Vector3.Normalize(at - eye));
-        return World.Caster.CastFor(player.Context, 0, new CastPacing(), World.Clock.Now, 0, charge);
+        return World.Circles.CastFor(player.Context, 0, new CastPacing(), World.Clock.Now, 0, charge);
     }
 
     /// <summary>Runs one cast of the staff's first slot on the player itself (sneak + right-click) on the server,
     /// with no pacing between casts.</summary>
     public CastVerdict CastSelf(ServerPlayer player, float charge = 0f) =>
-        World.Caster.CastFor(player.Context, 0, new CastPacing(), World.Clock.Now, 0, charge, onSelf: true);
+        World.Circles.CastFor(player.Context, 0, new CastPacing(), World.Clock.Now, 0, charge, onSelf: true);
 
     /// <summary>A joined mage in survival with a full pool of mana, so a self cast can reach it.</summary>
     public (NetworkClient Client, ServerPlayer Player) SurvivalMage(string name)

@@ -231,7 +231,7 @@ internal sealed class ClientMirror
             // A tree cell gone may be a fell whose message comes next: the chunk keeps the standing tree's mesh until
             // that copy can be drawn (FellRemesh), or a short grace when no fell claims it
             if (_clientMode && IsTreeCell(id) && !IsTreeCell(change.Id))
-                _world.Edits.FellRemesh.HoldForFell(chunk.Position);
+                _world.Edits.FellRemesh.HoldForFell(new Vector3(change.X, change.Y, change.Z), BlockType.IsTreeWood(id));
             // The server's falling cube writing itself back: dust as if it fell the client fall, since
             // the mirror never told how far (a client in a server world only; never on a server)
             if (_clientMode && id != change.Id && BlockType.IsFalling(change.Id)

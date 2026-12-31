@@ -246,9 +246,7 @@ public enum NetInventoryAction : byte
     CreativeClear = 6,
     PickBlock = 7,
     SelectStaffSlot = 8,
-    /// <summary>Binds spell part keys into a slot of the held staff (the spell table).</summary>
-    BindStaffSlot = 9,
-    /// <summary>Unbinds a slot of the held staff (the spell table).</summary>
+    /// <summary>Unbinds a slot of the held staff.</summary>
     ClearStaffSlot = 10,
     /// <summary>Wears an owned gear instance in an equipment slot: <c>Slot</c> and <c>Id</c> (the instance id).</summary>
     EquipGear = 11,
@@ -307,7 +305,7 @@ public static class NetFraming
     /// 13: every <see cref="NetMessage.EntityList"/> entry ends with a status-effect byte mask and
     /// <see cref="NetMessage.PlayerStatus"/> ends with the player's effect mask; an older peer would
     /// misread the frames.
-    /// 14: the <see cref="NetInventoryAction.BindStaffSlot"/> and
+    /// 14: the <c>BindStaffSlot</c> (gone since 285) and
     /// <see cref="NetInventoryAction.ClearStaffSlot"/> inventory actions (the MG-7 spell table); an
     /// older peer would refuse them as malformed.
     /// 15: the <c>InventoryState</c> snapshot carries the player's known spell parts (MG-8), which an
@@ -914,8 +912,11 @@ public static class NetFraming
     /// 283: TNT is gone and explosives are thrown: <see cref="NetEntityKind.LitStick"/> entries for the sticks burning, and
     /// <see cref="NetMessage.Blasts"/>, from which a client shows a blast; an older one would read a stick as a mob.
     /// 284: a <see cref="NetEntityKind.PrimedBlock"/> entry carries the reach of its blast in its yaw field, by which a client
-    /// draws a lit barrel as full as it is; an older server would have every one drawn empty.</summary>
-    public const int ProtocolVersion = 284;
+    /// draws a lit barrel as full as it is; an older server would have every one drawn empty.
+    /// 285: the rune spells are gone: the <c>BindStaffSlot</c> inventory action, the known spell parts and a staff's bound
+    /// parts in the inventory snapshot, and the bolt kind (which moves every later <see cref="Magic.SpellFxKind"/> down by
+    /// one) and the speed field of a <see cref="NetMessage.SpellFx"/> effect; an older peer would misread every effect.</summary>
+    public const int ProtocolVersion = 285;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

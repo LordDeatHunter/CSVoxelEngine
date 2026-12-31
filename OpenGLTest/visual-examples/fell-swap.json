@@ -1,32 +1,45 @@
 {
-  // The first frames of a mahogany fell, one shot per frame (each screenshot step is one frame): the standing tree
-  // stays drawn until its falling copy's worker-built mesh is in, so no frame shows the tree missing or doubled.
+  // The first frames of a mahogany fell, shot one by one (the world only runs in a "wait", so one frame of it goes between
+  // two shots): the standing tree stays drawn until its falling copy and its chunks' new meshes are built, so no frame
+  // shows the tree missing or doubled. The camera steps back right after the cut, so the whole crown is in view.
   // Run from OpenGLTest/ with VOXEL_TIME=147.
   "testWorld": { "floor": { } },
   "steps": [
     {"op": "creative"},
     {"op": "fly"},
-    {"op": "teleport", "pos": [-6.5, 3.0, 0.5], "yaw": 0, "pitch": -8},
+    {"op": "teleport", "pos": [-4.0, 3.0, 0.5], "yaw": 0, "pitch": -8},
     {"op": "wait", "seconds": 12},
     {"op": "grow", "species": "mahogany", "pos": [0, 0], "steps": 200},
     {"op": "wait", "seconds": 6},
+    {"op": "teleport", "pos": [-45.0, 14.0, 0.5], "yaw": 0, "pitch": 0},
+    {"op": "wait", "seconds": 1},
     {"op": "screenshot", "name": "standing", "hideHud": true},
+    {"op": "teleport", "pos": [-4.0, 3.0, 0.5], "yaw": 0, "pitch": -8},
+    {"op": "wait", "seconds": 0.5},
     {"op": "mine", "seconds": 0.001},
+    {"op": "teleport", "pos": [-45.0, 14.0, 0.5], "yaw": 0, "pitch": 0},
     {"op": "screenshot", "name": "f01", "hideHud": true},
+    {"op": "wait", "seconds": 0.001},
     {"op": "screenshot", "name": "f02", "hideHud": true},
+    {"op": "wait", "seconds": 0.001},
     {"op": "screenshot", "name": "f03", "hideHud": true},
+    {"op": "wait", "seconds": 0.001},
     {"op": "screenshot", "name": "f04", "hideHud": true},
+    {"op": "wait", "seconds": 0.001},
     {"op": "screenshot", "name": "f05", "hideHud": true},
+    {"op": "wait", "seconds": 0.001},
     {"op": "screenshot", "name": "f06", "hideHud": true},
+    {"op": "wait", "seconds": 0.001},
     {"op": "screenshot", "name": "f07", "hideHud": true},
+    {"op": "wait", "seconds": 0.001},
     {"op": "screenshot", "name": "f08", "hideHud": true},
+    {"op": "wait", "seconds": 0.001},
     {"op": "screenshot", "name": "f09", "hideHud": true},
+    {"op": "wait", "seconds": 0.001},
     {"op": "screenshot", "name": "f10", "hideHud": true},
-    {"op": "screenshot", "name": "f11", "hideHud": true},
-    {"op": "screenshot", "name": "f12", "hideHud": true},
-    {"op": "screenshot", "name": "f13", "hideHud": true},
-    {"op": "screenshot", "name": "f14", "hideHud": true},
-    {"op": "screenshot", "name": "f15", "hideHud": true},
+    {"op": "wait", "seconds": 0.001},
+    {"op": "wait", "seconds": 0.7},
+    {"op": "screenshot", "name": "falling", "hideHud": true},
     {"op": "wait", "seconds": 1.5},
     {"op": "screenshot", "name": "fallen", "hideHud": true}
   ]

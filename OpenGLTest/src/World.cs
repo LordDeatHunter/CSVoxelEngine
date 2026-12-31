@@ -178,17 +178,11 @@ public class World
     /// <summary>The wires, the networks they make and the batteries (<see cref="Electricity.ElectricitySystem"/>).</summary>
     internal Electricity.ElectricitySystem Electricity { get; }
 
-    /// <summary>The cast seam: every staff cast, local or replayed for a server's player, passes it.</summary>
-    internal SpellCaster Caster { get; }
-
     /// <summary>Where each caster's staff tip is (<see cref="Magic.Tip.StaffTips"/>): what every spell leaves from.</summary>
     internal Magic.Tip.StaffTips StaffTips { get; }
 
-    /// <summary>What accepted casts do: the spell bolts in flight and the element impacts; null on a client.</summary>
-    internal SpellEffects? Spells { get; }
-
-    /// <summary>The spell circles' runtime: the cast seam of every slot that holds a circle, the forms' bodies in
-    /// flight and the discovery flourish (a client only predicts and mirrors).</summary>
+    /// <summary>The spell circles' runtime: the one cast seam, local or replayed for a server's player, the forms'
+    /// bodies in flight and the discovery flourish (a client only predicts and mirrors).</summary>
     internal Magic.Arcana.Casting.CircleCaster Circles { get; }
 
     /// <summary>The cosmetic side of casts (the cast burst and sounds, a client's preview bolts); null on a headless server.</summary>
@@ -532,7 +526,6 @@ public class World
             Electricity = new Electricity.ElectricitySystem(this, _chunkManager, Stations.Power, Stations.Kilns, clientMode, serverMode);
             RightClick.Taming.Mount = Rides.TryMount;
             if (Populations.WildlifeManager != null) Populations.WildlifeManager.RiderStrike = Rides.StrikeForRider;
-            Caster = new SpellCaster(this, clientMode);
             StaffTips = new Magic.Tip.StaffTips(this);
             ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, Explosions, _falling, Populations, Stations, Particles.Debris,
                 _health, Others.Players, clientMode, serverMode);
@@ -552,12 +545,7 @@ public class World
                 : new StatusEffectBlockWriter(_chunkManager, _fluidManager, _leafDecay, _falling) { Fires = Fires, FireHost = FireHost };
             Director = new MobDirector(this, _chunkManager, _dropManager, Populations, Particles.Debris, serverMode ? null : Particles.Fire, _health,
                 _mobs, serverMode, clientMode, statusBlocks, Stations);
-            Spells = statusBlocks == null
-                ? null
-                : new SpellEffects(this, _chunkManager, statusBlocks, ItemUse, Particles.Debris, serverMode);
-            if (Spells != null) Caster.Effect = Spells.Cast;
-            Feedback = serverMode ? null : new SpellFeedback(this, _chunkManager, Particles.Debris, clientMode);
-            if (Feedback != null) Caster.Feedback = Feedback.OnCast;
+            Feedback = serverMode ? null : new SpellFeedback(this, _chunkManager, Particles.Debris);
             Circles = new Magic.Arcana.Casting.CircleCaster(this, _chunkManager, statusBlocks, clientMode);
             if (Feedback != null) Circles.Feedback = Feedback.OnCircleCast;
             // Singleplayer shows its own discovery; a server tells the caster's client (GameServer)
@@ -871,7 +859,6 @@ public class World
         Swarms.Update((float)deltaTime);
         Throws.RefreshProjectiles();
         Shrapnel.AppendTo(_projectiles);
-        Spells?.Update((float)deltaTime);
         Circles.Update((float)deltaTime);
         if (!_serverMode) RightClick.Charge.Update();
         Ambient.UpdateSplashes((float)deltaTime);

@@ -62,7 +62,7 @@ purpose). When you change code, edit the doc section that owns it (and nothing e
 | Block, item, loot, model schemas, multiblocks, building blocks | `content-blocks-items.md` | `add-content`, `partial-block` |
 | Tree species, growth engine, felling, leaf decay | `trees.md` | |
 | Recipes, kiln, casting, bloomery, anvil, iron, work stations, leatherworking, the barrier, hell generation | `recipes-and-metalworks.md` | `add-content` |
-| Spell parts, casts, status effects | `spells-and-effects.md` | `add-content` |
+| Casting visuals (aim, beams, held channels), status effects | `spells-and-effects.md` | `add-content` |
 | Arcana: aspects, sources, study, spell circles, staff limits, orbs, the arcana works (alembic, gas pipes, orb table) | `arcana.md` | `add-content` |
 | Threading model, state byte, edit-path hooks, fluid/gravity/explosions, random ticks, worldgen invariants, far LOD | `architecture-and-worldgen.md` | `edit-path-checklist` |
 | Dedicated server, world sources, wire protocol, intents, client, chat | `multiplayer.md` | |
@@ -85,7 +85,7 @@ Cross-references inside the docs such as `see "Chunk drawing" below` name a sect
   when its block data and all 6 face neighbors (and the 3x3 chunk columns) are ready.
 - **Worldgen is a pure, deterministic, thread-safe function of position and seed.** No cross-chunk writes; a `GenerationalCache`
   holds only values that are a pure function of the key (never player edits).
-- **Content is data.** Blocks, items, loot, models, entities, trees, recipes, spell parts and effects are JSON; add a data flag
+- **Content is data.** Blocks, items, loot, models, entities, trees, recipes, spell aspects and effects are JSON; add a data flag
   instead of a per-id branch. Ids are ushort (up to 65,535) shared by blocks and items; the per-block state byte stays a byte.
 - **The per-block state byte's meaning is owned by the block id**; every write that is not that meaning zeroes it.
 - **Every block-edit path** calls the full hook set (fluid, leaf decay, gravity, saves, networking): use the

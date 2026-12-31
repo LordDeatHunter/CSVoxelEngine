@@ -297,30 +297,39 @@ public sealed class ClientIntentFlowTests : IDisposable
     }
 
     [Theory]
-    [InlineData(FellDelivery.AsSent)]
-    [InlineData(FellDelivery.FellLate)]
-    [InlineData(FellDelivery.FellFirst)]
-    [InlineData(FellDelivery.FellLost)]
-    public void AClientNeverShowsAFelledTreeMissing(FellDelivery delivery)
+    [InlineData(FellDelivery.AsSent, 1)]
+    [InlineData(FellDelivery.FellLate, 1)]
+    [InlineData(FellDelivery.FellFirst, 1)]
+    [InlineData(FellDelivery.FellLost, 1)]
+    // Two trees of one chunk: its new mesh lacks both, so they have to show together
+    [InlineData(FellDelivery.AsSent, 2)]
+    [InlineData(FellDelivery.FellLate, 2)]
+    public void AClientNeverShowsAFelledTreeMissingOrTwice(FellDelivery delivery, int trees)
     {
         var (fx, fy, fz) = ConnectInPocket();
-        // A slim natural oak in the pocket (too thin to leave a stump, so all of it falls): a root on the floor,
+        // Slim natural oaks in the pocket (too thin to leave a stump, so all of each falls): a root on the floor,
         // three logs up and a leaf cap
         var oak = TreeSpeciesRegistry.Require("oak");
-        var root = new Vector3(fx + 2, fy, fz + 1);
-        var cells = new List<Vector3> { root };
-        SetServerCell((int)root.X, fy, (int)root.Z, oak.WoodId, WoodState.Encode(3, WoodState.ParentRoot, false));
-        for (var dy = 1; dy <= 3; dy++)
+        var roots = new List<Vector3> { new(fx + 2, fy, fz + 1) };
+        if (trees == 2) roots.Add(new Vector3(fx + 2, fy, fz - 1));
+        var cells = new List<Vector3>();
+        foreach (var root in roots)
         {
-            SetServerCell((int)root.X, fy + dy, (int)root.Z, oak.WoodId, WoodState.Encode(3, TreeDirections.Down, false));
-            cells.Add(root + new Vector3(0, dy, 0));
-        }
-        for (var dx = -1; dx <= 1; dx++)
-        for (var dz = -1; dz <= 1; dz++)
-        {
-            if (dx == 0 && dz == 0) continue;
-            SetServerCell((int)root.X + dx, fy + 3, (int)root.Z + dz, oak.LeavesId, LeafState.Encode(LeafState.MaxHydration, false));
-            cells.Add(root + new Vector3(dx, 3, dz));
+            SetServerCell((int)root.X, fy, (int)root.Z, oak.WoodId, WoodState.Encode(3, WoodState.ParentRoot, false));
+            cells.Add(root);
+            for (var dy = 1; dy <= 3; dy++)
+            {
+                SetServerCell((int)root.X, fy + dy, (int)root.Z, oak.WoodId, WoodState.Encode(3, TreeDirections.Down, false));
+                cells.Add(root + new Vector3(0, dy, 0));
+            }
+            for (var dx = -1; dx <= 1; dx++)
+            for (var dz = -1; dz <= 1; dz++)
+            {
+                if (dx == 0 && dz == 0) continue;
+                SetServerCell((int)root.X + dx, fy + 3, (int)root.Z + dz, oak.LeavesId, LeafState.Encode(LeafState.MaxHydration, false));
+                var leaf = root + new Vector3(dx, 3, dz);
+                if (!cells.Contains(leaf)) cells.Add(leaf);
+            }
         }
 
         // The client stands in the pocket and waits until the whole tree is drawn there
@@ -329,14 +338,19 @@ public sealed class ClientIntentFlowTests : IDisposable
         while (cells.Any(cell => ClientCell(cell) is 0 or ushort.MaxValue) && sw.Elapsed.TotalSeconds < 30)
             Frame();
         Assert.All(cells, cell => Assert.NotEqual(0, ClientCell(cell)));
+        var manager = _client.GetChunkManager();
+        var treeChunks = cells.Select(VoxelCoords.ChunkPosOf).ToHashSet();
+        bool IsDrawn() => treeChunks.All(pos => manager.Chunks.TryGetValue(pos, out var chunk) && chunk.IsMeshed);
+        while (!IsDrawn() && sw.Elapsed.TotalSeconds < 60)
+            Frame();
+        Assert.True(IsDrawn());
         for (var i = 0; i < 30; i++)
             Frame();
 
         // Every mesh the client swaps in from here on: one that shows a tree chunk without its cells must come with
         // a falling copy that can be drawn
-        var manager = _client.GetChunkManager();
-        var treeChunks = cells.Select(VoxelCoords.ChunkPosOf).ToHashSet();
         var missing = 0;
+        var shownWithout = new HashSet<Vector3>();
         var rebuiltWithout = 0;
         var frame = 0;
         var firstRebuildFrame = -1;
@@ -347,20 +361,27 @@ public sealed class ClientIntentFlowTests : IDisposable
                                     && ClientCell(cell) != oak.LeavesId))
                 return;
             rebuiltWithout++;
+            shownWithout.Add(chunk.Position);
             if (firstRebuildFrame < 0) firstRebuildFrame = frame;
-            if (_client.Toppling.Count == 0 || !_client.Toppling.All(tree => tree.IsMeshReady))
+            if (_client.Toppling.Count < trees || !_client.Toppling.All(tree => tree.IsMeshReady))
                 missing++;
         };
 
         _fellDelivery = delivery;
         Assert.True(_host.TryGetPlayer(_connection!.Server!.Value.PlayerId, out var player));
-        Assert.True(_server.Actions.BreakBlockFor(player.Context, root));
+        foreach (var root in roots)
+            Assert.True(_server.Actions.BreakBlockFor(player.Context, root));
         var fellFrame = frame;
         sw.Restart();
         while (rebuiltWithout == 0 && sw.Elapsed.TotalSeconds < 15)
         {
             Frame();
             frame++;
+            // The holds count game time, which runs far faster here than the workers they wait for
+            Assert.True(manager.MeshSchedulerForTests.DrainMeshWork(TimeSpan.FromSeconds(10)));
+            // A copy that is drawn stands beside no chunk that still shows its tree
+            if (_client.Toppling.Any(tree => tree.IsMeshReady))
+                Assert.Superset(treeChunks, shownWithout);
         }
 
         Assert.True(rebuiltWithout > 0, "the client never rebuilt the felled tree's chunks");
@@ -372,7 +393,7 @@ public sealed class ClientIntentFlowTests : IDisposable
             Assert.InRange((firstRebuildFrame - fellFrame) * Dt, 0, SimulationConfig.TreeFellCellGraceSeconds + 10 * Dt);
             return;
         }
-        Assert.Single(_client.Toppling);
+        Assert.Equal(trees, _client.Toppling.Count);
         Assert.Equal(0, missing);
     }
 

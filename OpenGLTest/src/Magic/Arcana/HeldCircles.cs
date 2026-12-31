@@ -7,8 +7,8 @@ namespace VoxelEngine.Magic.Arcana;
 /// <summary>
 /// Binding a spell circle to the staff in an inventory's hand: the circle screen's prediction and the server's
 /// inventory rule alike. <see cref="TryBind"/> is <see cref="CircleBinding.TryBind"/> against the player's own study
-/// and orbs (<see cref="InventoryOrbLedger"/>); on success the slot holds the circle and nothing else, so an old spell
-/// bound there is unbound. <see cref="Judge"/> answers the same question and changes nothing.
+/// and orbs (<see cref="InventoryOrbLedger"/>).
+/// <see cref="Judge"/> answers the same question and changes nothing.
 /// </summary>
 internal static class HeldCircles
 {
@@ -19,7 +19,7 @@ internal static class HeldCircles
     /// <summary>What <see cref="TryBind"/> would answer, changing nothing.</summary>
     public static CircleVerdict Judge(Inventory inventory, int slot, SpellCircle circle, bool creative)
     {
-        if (!HeldStaff.TryGet(inventory, out var staff, out var stack)) return CircleVerdict.NotAnArcanaStaff;
+        if (!HeldStaff.TryGet(inventory, out var staff, out var stack)) return CircleVerdict.NoStaff;
         return CircleBinding.TryBind(staff, stack.Get<StaffCirclesComponent>(), slot, circle, inventory.Arcana,
             new DryLedger(new InventoryOrbLedger(inventory)), creative, out _);
     }
@@ -30,13 +30,11 @@ internal static class HeldCircles
     /// </summary>
     public static CircleVerdict TryBind(Inventory inventory, int slot, SpellCircle circle, bool creative)
     {
-        if (!HeldStaff.TryGet(inventory, out var staff, out var stack)) return CircleVerdict.NotAnArcanaStaff;
+        if (!HeldStaff.TryGet(inventory, out var staff, out var stack)) return CircleVerdict.NoStaff;
         var verdict = CircleBinding.TryBind(staff, stack.Get<StaffCirclesComponent>(), slot, circle, inventory.Arcana,
             new InventoryOrbLedger(inventory), creative, out var bound);
         if (verdict != CircleVerdict.Ok) return verdict;
         stack.Set(bound);
-        var spells = stack.Get<StaffComponent>();
-        if (spells.IsBound(slot)) stack.Set(StaffBinding.Clear(staff, spells, slot));
         return verdict;
     }
 

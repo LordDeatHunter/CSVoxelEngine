@@ -830,7 +830,7 @@ internal sealed class ClientSession
                 sfx?.PlayUi(SfxLibrary.ThrowGroup);
                 break;
             case NetInventoryAction.MoveSlot or NetInventoryAction.ClearSlot or NetInventoryAction.SwapHands
-                or NetInventoryAction.BindStaffSlot or NetInventoryAction.ClearStaffSlot or NetInventoryAction.BindCircle:
+                or NetInventoryAction.ClearStaffSlot or NetInventoryAction.BindCircle:
                 sfx?.PlayUi(SfxLibrary.UiClickGroup);
                 break;
         }

@@ -2,7 +2,7 @@ namespace VoxelEngine.Magic;
 
 /// <summary>
 /// One caster's cast pace: two deliveries are at least the spell's interval apart
-/// (<see cref="Content.Spells.SpellStats.IntervalSeconds"/>: the cast cooldown, or the tick of a channeled
+/// (<see cref="Arcana.Casting.CircleCastRules.IntervalSeconds"/>: the cast cooldown, or the tick of a channeled
 /// spell). The clock is passed in (the world's update time, or a server's elapsed time), so the rule needs no
 /// wall clock. A server forgives a little network jitter through the slack; the local player passes none.
 /// It also remembers whether the last delivery continued a held channel.

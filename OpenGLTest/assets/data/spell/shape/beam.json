@@ -1,7 +1,0 @@
-{
-  // A ray along the aim, held rather than cast ("channel"): while the cast button is held it lands on
-  // the first mob or cell in reach every tick, a little shorter than a bolt flies. Its cost is mana per
-  // second of holding, so the share is small.
-  "name": "Beam", "costShare": 0.04, "complexity": 1.0, "tags": ["basic"], "delivery": "beam", "rangeFactor": 0.75,
-  "channel": true
-}

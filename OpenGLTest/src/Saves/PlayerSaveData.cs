@@ -83,11 +83,6 @@ public sealed class PlayerSaveData
         /// before the ages existed, whose player gets the age of the best metal in <see cref="Known"/>.</summary>
         public string? Age { get; set; }
 
-        /// <summary>The spell part keys (<c>&lt;kind&gt;/&lt;name&gt;</c>) this player has learned. Null in
-        /// an inventory saved before known parts existed (MG-8), which is how such a player is told apart
-        /// from one who simply knows none.</summary>
-        public List<string>? KnownParts { get; set; }
-
         /// <summary>The worn gear: one instance id per equipment slot (armor slots first, then accessories),
         /// 0 for an empty slot. The gear instances themselves are in <see cref="Tools"/>. Null in a save from
         /// before equipment existed.</summary>
@@ -254,18 +249,14 @@ public sealed class PlayerSaveData
         public int PendingMl { get; set; }
     }
 
-    /// <summary>What a staff has bound: <see cref="StaffComponent"/> by spell part key, never by id.</summary>
+    /// <summary>What a staff has bound and which slot it has selected (<see cref="StaffComponent"/>).</summary>
     public sealed class StaffData
     {
-        /// <summary>One entry per slot, each the part keys (<c>&lt;kind&gt;/&lt;name&gt;</c>) of its bound recipe, null for an empty slot.</summary>
-        public List<List<string>?>? Slots { get; set; }
-
         /// <summary>The selected slot.</summary>
         public int? Selected { get; set; }
 
         /// <summary>The spell circles bound per slot (<see cref="Magic.Arcana.StaffCirclesComponent"/>), each as its text
-        /// form (<c>earth:fire,_,_,_</c>), null for an empty slot. Left out of the JSON when no circle is bound, so today's
-        /// binding and the inventory's wire form are unchanged by it.</summary>
+        /// form (<c>earth:fire,_,_,_</c>), null for an empty slot. Left out of the JSON when no circle is bound.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<string?>? Circles { get; set; }
     }

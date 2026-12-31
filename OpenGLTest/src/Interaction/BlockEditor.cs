@@ -418,10 +418,11 @@ internal sealed class BlockEditor
             terrain: FellTerrain.Of(_chunkManager), meshed: !_serverMode);
         _toppling.Add(tree);
         // The chunks that lost cells rebuild once the falling copy can be drawn, so the tree never blinks out
-        FellRemesh.After(tree, touchedChunks, feller);
+        var fell = new TreeFell(pivot, away, collected);
+        FellRemesh.After(tree, fell, touchedChunks);
         // Every client runs the same fall as a cosmetic copy (MirrorFell)
         if (_serverMode)
-            PendingFells.Add(new TreeFell(pivot, away, collected));
+            PendingFells.Add(fell);
 
         // A torch on the trunk, or a flower on a felled log, loses its support with the wood
         // (RemoveBlock's own pop only looks around the cut cell)
@@ -709,14 +710,15 @@ internal sealed class BlockEditor
         var chunks = new HashSet<Vector3>();
         foreach (var block in fell.Blocks)
             chunks.Add(VoxelCoords.ChunkPosOf(block.Cell));
-        FellRemesh.After(tree, chunks, Camera.Position);
+        FellRemesh.After(tree, fell, chunks);
     }
 
     internal void UpdateToppling(float deltaTime)
     {
+        // Shows the trees whose chunks are rebuilt too; the others take in the meshes of their breaks
+        FellRemesh.Update(deltaTime);
         foreach (var tree in _toppling)
-            tree.PollMeshes();
-        FellRemesh.Update(_toppling, deltaTime);
+            if (!FellRemesh.IsWaiting(tree)) tree.PollMeshes();
 
         for (var i = _toppling.Count - 1; i >= 0; i--)
         {

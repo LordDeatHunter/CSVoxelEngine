@@ -1,7 +1,7 @@
 {
   // forms-b's field forms and their traits, cast from a crystal staff: run with
   // VOXEL_SCRIPT=visual-examples/forms-b.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/forms-b/.
-  // Each form (singularity, bubble, slam, pane, maw, pulse, spirit) is cast at a slime in spells.json's clearing and
+  // Each form (singularity, bubble, slam, pane, maw, pulse, spirit) is cast at a slime in spell-forms.json's clearing and
   // filmed from the eye, then from the side (the camera jumps aside while the body lasts), then over the shoulder;
   // last come trait combinations (a black hole, a bouncing and a repeated boulder, a glowing spray's motes, a seeking
   // beam and maw, a pulling slam, a phasing pulse). Creative and hovering, as in spell-forms.json.

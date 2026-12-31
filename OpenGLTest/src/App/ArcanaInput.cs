@@ -246,7 +246,7 @@ internal sealed class ArcanaInput
             return CircleBindStep.Refused;
         }
         var creative = w.Camera.IsCreative;
-        var used = bound != null || stack.Get<StaffComponent>().IsBound(view.Slot);
+        var used = bound != null;
         var step = view.PressBind(HeldCircles.Judge(w.Inventory, view.Slot, view.Circle, creative), used);
         if (step != CircleBindStep.Bind) return step;
         if (HeldCircles.TryBind(w.Inventory, view.Slot, view.Circle, creative) != CircleVerdict.Ok)

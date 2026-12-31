@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using VoxelEngine.Content;
-using VoxelEngine.Content.Spells;
 using VoxelEngine.Electricity;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
@@ -81,8 +80,6 @@ public static class InventorySaveCodec
             NextToolInstance = inventory.NextToolInstance,
             Known = ExportKnown(inventory),
             Age = inventory.Age.ToString(),
-            // Always a list, empty or not: null is reserved for a save from before known parts
-            KnownParts = inventory.KnownParts.OrderBy(k => k, StringComparer.Ordinal).ToList(),
             Equipped = inventory.Equipment.Slots.Any(s => s != 0) ? inventory.Equipment.Slots.ToList() : null,
             Waystones = inventory.Waystones.Entries
                 .Select(e => new PlayerSaveData.DiscoveredWaystoneData { Cell = [e.X, e.Y, e.Z], Name = e.Name })
@@ -124,15 +121,10 @@ public static class InventorySaveCodec
         }
         if (stack.Item.CrucibleCapacityMl > 0)
             tool.Crucible = CrucibleSaveCodec.Export(stack.Get<CrucibleComponent>());
-        if (stack.Item is StaffItem staff && stack.Get<StaffComponent>() is var spells
+        if (stack.Item is StaffItem && stack.Get<StaffComponent>().Selected is var selected
             && ArcanaStackCodec.ExportCircles(stack.Get<StaffCirclesComponent>()) is var circles
-            && (spells != default || circles != null))
-        {
-            var slots = new List<List<string>?>(staff.Slots);
-            for (var i = 0; i < staff.Slots; i++)
-                slots.Add(spells.IsBound(i) ? spells.PartsAt(i).ToList() : null);
-            tool.Staff = new PlayerSaveData.StaffData { Slots = slots, Selected = spells.Selected, Circles = circles };
-        }
+            && (selected != 0 || circles != null))
+            tool.Staff = new PlayerSaveData.StaffData { Selected = selected, Circles = circles };
         tool.Orb = ArcanaStackCodec.ExportFill(stack);
         if (stack.Has<WaystoneScrollComponent>() && stack.Get<WaystoneScrollComponent>() is var scroll)
             tool.Scroll = new PlayerSaveData.DiscoveredWaystoneData { Cell = [scroll.X, scroll.Y, scroll.Z], Name = scroll.Name };
@@ -188,7 +180,9 @@ public static class InventorySaveCodec
         }
         if (item is StaffItem staffItem && tool.Staff is { } staffData)
         {
-            RestoreStaff(stack, staffItem, staffData, tool.Name, dropped);
+            // A slot past the staff's count (an edited save) selects its last one
+            if (Math.Clamp(staffData.Selected ?? 0, 0, staffItem.Slots - 1) is not 0 and var selected)
+                stack.Set(new StaffComponent(selected));
             ArcanaStackCodec.ImportCircles(stack, staffItem, staffData.Circles, tool.Name, dropped);
         }
         ArcanaStackCodec.ImportFill(stack, tool.Orb, dropped);
@@ -267,17 +261,6 @@ public static class InventorySaveCodec
         if (data.Known != null)
             foreach (var name in data.Known)
                 if (name != null && SaveNames.TryResolve(name, out var known)) inventory.Known.Add(known);
-
-        // The known spell parts: the saved keys this run still has
-        var knownParts = new List<string>();
-        if (data.KnownParts != null)
-            foreach (var key in data.KnownParts)
-            {
-                if (key == null) continue;
-                if (SpellPartRegistry.TryGetByKey(key) != null) knownParts.Add(key);
-                else dropped.Add($"spell part {key}");
-            }
-        inventory.ReplaceKnownParts(knownParts);
 
         inventory.Waystones.Replace(ImportWaystones(data.Waystones, dropped));
         inventory.TowerMarks.ReplaceColumns(data.TowerMarks);
@@ -486,35 +469,6 @@ public static class InventorySaveCodec
                 mods.Add(new GearModifier(stat, Math.Clamp(entry.Value, -max, max)));
             }
         stack.Set(new ModifiersComponent(rarity, mods.ToArray()));
-    }
-
-    // Re-binds each saved slot through the binding rules against this run's spell parts and the
-    // staff's own tags, so a slot this run cannot bind (past the slot count, an unknown part, a
-    // recipe now invalid) is dropped and named rather than restored as it was.
-    private static void RestoreStaff(ItemStack stack, StaffItem staff, PlayerSaveData.StaffData data, string? name,
-        List<string> dropped)
-    {
-        var spells = default(StaffComponent);
-        if (data.Slots != null)
-            for (var i = 0; i < data.Slots.Count; i++)
-            {
-                if (data.Slots[i] is not { Count: > 0 } keys) continue;
-                if (i >= staff.Slots)
-                {
-                    dropped.Add($"{name} spell slot {i + 1}");
-                    continue;
-                }
-                if (!SpellDesign.TryParse(keys, out var design, out var missing))
-                {
-                    dropped.Add($"spell part {missing}");
-                    continue;
-                }
-                if (StaffBinding.TryBind(staff, spells, i, design, out var bound, out var verdict)) spells = bound;
-                else dropped.Add($"{name} spell slot {i + 1} ({verdict})");
-            }
-
-        spells = StaffBinding.Select(staff, spells, data.Selected ?? 0);
-        if (spells != default) stack.Set(spells);
     }
 
     private static PlayerSaveData.HotbarSlotData ExportSlot(HotbarSlot slot) => slot.IsTool

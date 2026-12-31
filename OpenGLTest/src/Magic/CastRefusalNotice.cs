@@ -22,7 +22,7 @@ internal sealed class CastRefusalNotice
     {
         CastVerdict.NoMana => "Not enough mana to cast it.",
         CastVerdict.NoHealth => "It would take your last health.",
-        CastVerdict.InvalidRecipe => "This staff cannot cast that circle.",
+        CastVerdict.InvalidCircle => "This staff cannot cast that circle.",
         _ => null,
     };
 

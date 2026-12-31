@@ -126,7 +126,7 @@ OpenGLTest/
       AudioPump.cs             # the one refill thread for every AudioOutput (starts with the first, ends with the last);
                                #   polls FollowDefaultOutput
       SfxLibrary.cs            # maps the loose .wav files under a folder onto sound groups (and names the
-                               #   code-played ones: item_pickup, spell_cast, spell_impact, spell_fizzle, skeleton_rattle, skeleton_hit, skeleton_death, crow_hit, crow_death, crow_caw, duck_ambient, ui_press, ui_release, ignite_fail, fuse, sizzle, boar_hit, boar_death, boar_ambient, dire_boar_hit, dire_boar_death, dire_boar_ambient, goblin_hit, goblin_death, slime_hit, slime_death, slime_jump, slime_land)
+                               #   code-played ones: item_pickup, spell_cast, spell_impact, skeleton_rattle, skeleton_hit, skeleton_death, crow_hit, crow_death, crow_caw, duck_ambient, ui_press, ui_release, ignite_fail, fuse, sizzle, boar_hit, boar_death, boar_ambient, dire_boar_hit, dire_boar_death, dire_boar_ambient, goblin_hit, goblin_death, slime_hit, slime_death, slime_jump, slime_land)
       AmbientCallTimer.cs      # a randomized repeat timer for ambient calls (skeleton rattle, crow caw); Tick fires once per interval
       SfxManager.cs            # one-shot sound effects: Play mixes a clip centered through one AudioOutput, PlayAt
                                #   plays its mono downmix in 3D (SpatialVoices) against the listener SetListener sets
@@ -227,6 +227,7 @@ OpenGLTest/
         ChunkMeshScheduler.cs  # the dirty set, the thread-pool mesh runners, the completed queue and budgeted upload,
                                #   the immediate remesh paths (behind ChunkManager.Update, MarkDirty, ImmediateRemesh*), the remesh
                                #   holds (HoldRemesh: a chunk kept on its mesh, e.g. a felled tree's until its falling copy is drawn)
+        HeldMeshes.cs          # the held chunks: their holders, whether they must remesh, and the mesh built behind the shown one
         DirtyChunkPicker.cs    # which dirty chunks start building this frame: nearest-first walk past the scan cap, the capped scan,
                                #   and the meshing preconditions (six face neighbors, nine columns ready)
         MeshShortage.cs        # GPU memory too short for every near chunk: the nearest show, the farthest wait and are tried again
@@ -432,8 +433,8 @@ OpenGLTest/
       ArcanaConfig.cs          # the arcana: the recipe keep (crafting loss), aspects shown per thing, orb capacities, the
                                #   ring size, the greater heart's cost and power factors, health per mana, the stat floor,
                                #   a spell name's length
-      SpellConfig.cs           # spell recipe rules: when complexity starts to fizzle, the chance per unit and its cap;
-                               #   the staff slot cap and the cast cooldown (CastCooldownSeconds)
+      SpellConfig.cs           # casting: the cooldown and channel tick, the staff slot cap, the aim flight, and the look of
+                               #   beams, flares and sparks
       WildlifeConfig.cs        # the wild animals: their budget and spawn ring, species weights and groups, gaits,
                                #   the deer's and the boars' bodies, speeds and temper
       BearConfig.cs            # the bears: spawn weights, a BearTuning per species, the swipe and the slam, its effects
@@ -701,7 +702,6 @@ OpenGLTest/
         MeltRecipeDefinition.cs # block/item -> (material, ml)
         MoltenMaterialDefinition.cs # a molten metal: id, tile, tint
         RecipeDefinition.cs    # JSON shape of assets/data/recipes/<name>.json
-        SpellPartDefinition.cs # JSON shape of assets/data/spell/<kind>/<name>.json
         StatusEffectDefinition.cs # JSON shape of assets/data/effects/<name>.json
         DungeonDefinition.cs   # JSON shape of assets/data/dungeons/<name>.json, one buried dungeon kind
         DungeonBannerDefinition.cs # JSON shape of a dungeon's "banner" object: title, icon, color
@@ -822,18 +822,6 @@ OpenGLTest/
         AspectMaking.cs, RecipeMakings.cs # every recipe kind as one input/output making, materials in milliliters
         RecipeAspects.cs       # the derivation: per strongly connected recipe group, cheapest offer, loss, no loop gain
         StaffArcanaParser.cs   # a staff's "arcana" object -> StaffArcanaLimits, and the check of its favorite aspect
-      Spells/                  # spell parts, recipes and designs (MG-2): kinds, the compiled part, its registry and
-                               #   loader, the recipe and design compile
-        SpellPartKind.cs, SpellPart.cs  # element/shape/modifier/trigger/reagent; one compiled part keyed <kind>/<name>
-        SpellDelivery.cs       # how a shape delivers its element: Projectile (default), Self, Beam or Aura
-        SpellOnHit.cs          # what a trigger does where the stage lands: Burst, Chain or Payload
-        SpellDesign.cs         # a slot's whole spell: stages linked by payload triggers, its key list (">" between
-                               #   stages), the design compile (links, stage limit, cost and complexity by depth)
-        SpellImpact.cs         # [Flags] what an element does where it lands: ignite, freeze, thaw, prime, light, grow
-        SpellPartRegistry.cs   # every part by key, published once by ContentRegistry.Load
-        SpellPartLoader.cs     # data/spell/<kind>/*.json -> parts; ReadParts and Compile are pure (tests)
-        SpellRecipe.cs         # one stage: element + shape + modifiers + trigger -> cost, verdict, fizzle, factors
-        SpellStats.cs, SpellVerdict.cs  # what a recipe compiles to; the first rule it breaks
       Quests/                  # quests (see "Quests (U-15)"): the compiled quest book, loader and registry
         QuestBook.cs           # every compiled quest, by index and id, with the pages and labels
         QuestPage.cs           # one compiled page: id, name, icon; Only, the one page of a book without page files

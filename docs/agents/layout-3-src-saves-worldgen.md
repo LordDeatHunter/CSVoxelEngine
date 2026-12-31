@@ -741,7 +741,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ScreenshotPaths.cs     # where F2's capture lands and what it is called
         StaffSlotIndicator.cs  # GL-free, cached label of the held staff's selected spell slot (StaffSlotText), drawn by
                                #   HudRenderer.DrawStaffSlot right of the hotbar
-        StaffSlotText.cs       # what a staff slot holds, in words: a circle's spell name, a rune spell's parts, or empty
+        StaffSlotText.cs       # what a staff slot holds, in words: a circle's spell name, or empty
       Riding/                  # riding's HUD: MountVitals (what the card shows of the ridden mount), MountCardLayout (its GL-free geometry)
       InventoryPanel/          # inventory, item stacks, hotbar, the [E] panel, crafting rules, creative catalog, search
         CrucibleComponent.cs   # what a crucible holds: one CrucibleMetal per molten material (molten + pending ml),
@@ -775,7 +775,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         RowDrag.cs             # a pressed [E] row or hotbar slot that lifts into a drag once the pointer leaves the press
         DragTrail.cs           # the sparkle trail behind a lifted drag: spawns along the pointer's path, ages out after the drop
         EquippedMark.cs        # how a listed row shows it is equipped: the hotbar key chip, "worn", the green bar
-        StaffComponent.cs      # a staff's bound spells (part keys per slot) and selected slot, immutable
+        StaffComponent.cs      # a staff's selected spell slot
         PanelTransition.cs     # the [E] panel's open/close easing: eased alpha and slide from a self-clocked progress
         SearchFieldState.cs    # a dropdown search field's query, suggestion cursor and scroll
       Menus/                   # main, pause and settings menus, the loading screen, text fields
@@ -1887,7 +1887,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
   assets/textures/arcana/fx/          # spell effect strips (body loops, impacts, gas and its top, scan, tip glow) with a JSON each
   assets/fonts/                       # TTF for the UI text
   assets/sfx/                         # mined-block hit groups (<group>.wav / <group>_N.wav, see `sfx`), item pickups and
-                                      #   the spell sounds (spell_cast, spell_impact, spell_fizzle; played by code, never a block),
+                                      #   the spell sounds (spell_cast, spell_impact; spell_fizzle is the buzz of a live wire; played by code, never a block),
                                       #   the air jump's poof, and the place_/break_ material groups, mob, player, item-use,
                                       #   station, door, explosion, splash and ui groups rendered from tools/sfx-patches
   assets/sfx/ambience/                # the day (birdsong) and night (cricket) ambience clips, in day/ and night/, and the rain loop
@@ -1913,8 +1913,6 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
   assets/data/recipes/scrape/<out>.json # a fleshing beam recipe (the same schema): a raw hide -> a scraped hide
   assets/data/recipes/dry/<name>.json  # what drying racks dry: input or tag -> result after seconds, its weight and catalyst
   assets/data/recipes/cut/<out>.json   # a leather table recipe (the same schema): leather -> a piece of the leather set
-  assets/data/spell/<kind>/<name>.json # spell parts by kind (element, shape, modifier, trigger, reagent): cost share,
-                                      #   complexity, tags, modifier factors, an element's status `effect`
   assets/data/particles/<name>.json   # sprite particles: blend, life, motion and fades of the strip of that name
   assets/data/effects/<name>.json     # status effects (burning, frostburn): duration, damage over time, speed
                                       #   factors, block actions, tint, particle, HUD icon, death phrase

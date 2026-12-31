@@ -36,7 +36,7 @@ internal sealed class RightClickAction
     private ThrowAction Throws => _world.Throws;
     private BlockInteractions Interactions => _world.Interactions;
     private WorldItemUse ItemUse => _world.ItemUse;
-    private SpellCaster Caster => _world.Caster;
+    private CircleCaster Circles => _world.Circles;
 
     internal RightClickAction(World world, bool clientMode)
     {
@@ -105,7 +105,7 @@ internal sealed class RightClickAction
     /// Right-click: runs the first thing that claims the click - a campfire, quern, kiln or cast
     /// mold interaction or an openable block, then a spell table (claimed with no side effect unless
     /// a block is in hand), then a held staff's cast of its selected spell slot (through
-    /// <see cref="SpellCaster"/>; a staff never places, and a client raises a
+    /// <see cref="CircleCaster"/>; a staff never places, and a client raises a
     /// <see cref="NetIntentKind.Cast"/> intent for its server to bill and run), then the selected
     /// slot's own <see cref="Item.OnUse"/> (a bucket scoops
     /// or pours, flint grounds a pile, a firestarter strikes), otherwise places the selected
@@ -588,8 +588,8 @@ internal sealed class RightClickAction
             if (!local) return false;
             var slot = HeldStaff.SelectedSlot(player.Inventory);
             // Sneaking casts a circle on its caster: every block use above has had its turn, so this is what a
-            // sneaking click with a staff does when nothing usable is aimed at (an old spell keeps its own shapes)
-            var onSelf = player.IsSneaking && CircleCastRules.HoldsCircle(player.Inventory, slot);
+            // sneaking click with a staff does when nothing usable is aimed at
+            var onSelf = player.IsSneaking;
             _castOnSelf = onSelf;
             // The input's press on a spell that can be charged begins the charge; letting go casts it (ChargeCasting)
             if (beginTimedUse && Charge.TryBegin(player, slot, onSelf))
@@ -597,7 +597,7 @@ internal sealed class RightClickAction
                 outcome = RightClickOutcome.CastCharge;
                 return true;
             }
-            var verdict = Caster.CastFor(player, slot, Caster.LocalPacing, _world.Clock.Now, 0, onSelf: onSelf);
+            var verdict = Circles.CastFor(player, slot, Circles.LocalPacing, _world.Clock.Now, 0, onSelf: onSelf);
             if (verdict != CastVerdict.Cast)
             {
                 Refusals.Refused(verdict, _world.Hud.Toast);
@@ -605,7 +605,7 @@ internal sealed class RightClickAction
             }
             _castSlot = slot;
             // A held channel gestures once, when it starts
-            if (onSelf || !Caster.LocalPacing.Continued) LocalPlayer.CastSwing(onSelf);
+            if (onSelf || !Circles.LocalPacing.Continued) LocalPlayer.CastSwing(onSelf);
             outcome = RightClickOutcome.Cast;
             return true;
         }

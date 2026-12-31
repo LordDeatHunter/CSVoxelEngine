@@ -65,11 +65,7 @@ public static class ItemFactory
         UsePose UsePose = UsePose.Raise,
         string? UseSfx = null,
         string? InsertSfx = null,
-        int StaffSlots = 0,
         int StaffTier = 0,
-        int StaffStages = 1,
-        int StaffReagents = 0,
-        IReadOnlySet<string>? StaffTags = null,
         StaffArcanaLimits? StaffArcana = null,
         float RestoresMana = 0f,
         DrinkProfile? Drink = null,
@@ -148,7 +144,7 @@ public static class ItemFactory
         if (spec.CrucibleCapacityMl > 0)
             return new CrucibleItem(spec);
         // A staff's bound spells live on its stack, so like a vessel it needs the Tools pool
-        if (spec.StaffSlots > 0)
+        if (spec.StaffArcana != null)
             return new StaffItem(spec);
         // Wearable gear has a pool of its own: its rolled modifiers ride on each instance's stack
         if (spec.Equip != null)

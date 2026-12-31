@@ -606,14 +606,14 @@ internal sealed class IntentReplay
 
     /// <summary>
     /// Casts the held staff's slot the intent names through the one cast seam
-    /// (<see cref="SpellCaster.CastFor"/>): a staff in hand, the slot its selected one and bound to a
-    /// valid recipe, the player's own cast pace, then the mana billed last (free in creative). The
+    /// (<see cref="CircleCaster.CastFor"/>): a staff in hand, the slot its selected one with a circle
+    /// bound to it, the player's own cast pace, then the mana billed last (free in creative). The
     /// pool is sent at once on a spend or a refusal for mana. <paramref name="charge"/> is how much of a full charge
     /// the server's own clock made of the hold, 0 for a plain cast; <paramref name="onSelf"/> casts it on the player.
     /// </summary>
     private bool CastFor(ServerPlayer player, in WorldIntent intent, float charge, bool onSelf = false)
     {
-        var verdict = _state.World.Caster.CastFor(player.Context, intent.Slot, player.Casting, _state.Elapsed,
+        var verdict = _state.World.Circles.CastFor(player.Context, intent.Slot, player.Casting, _state.Elapsed,
             NetworkConfig.NetCastSlackSeconds, charge, onSelf);
         // TickStatus only sees a mana change across its own tick, so a spend between ticks, or a cast
         // refused on mana the client predicted from a stale mirror, must send the pool now
