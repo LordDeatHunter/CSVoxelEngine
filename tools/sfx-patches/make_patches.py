@@ -3406,6 +3406,45 @@ def _(i, k):
                       modes("ring", BRONZE, -24, 436, 0.7), SAND_BED("fall", 80, 900, -4)], seed=6316 + i, master=[hp(54), shaper(3), rev(0.5, 0.18, 1400)])
 
 
+# --- the Old Bloom: wet stalk, thick leaves, roots under the floor
+@group("bloom_rear", 2, -19)
+def _(i, k):
+    # The stalk bends back and fills: green wood under load, a long wet breath in, all the leaves lifting
+    return patch("", [strain("stalk", 0, 1080, 16 + 4 * i, 64, -1, 0.95), creak("wet", 80, 940, -4, 22, 60, (170, 820)), breath("in", 0, 1120, 200, 690 + 50 * k, 1, 0.75, (15, 8), 0.82), boughs(60, 1 + i, -7, -3, 820), boughs(520, 4 + i % 2, -6, -2, 700), recorded("sap", f"squish_{2 + 3 * i}", 260, -13, -7, 720, [hp(60), lp(1500)], 0, 160),
+                      L("mass", noise("brown"), env([(0, 0), (850, 1), (1150, 0)], "linear"), -3, [hp(44), lp(200, slope=24), flutter(9, 6)])], seed=6400 + i, master=[hp(44), rev(0.36, 0.14, 900)])
+
+
+@group("bloom_stir", 2, -19)
+def _(i, k):
+    # Something runs along under the floor toward you: soil parting, small roots tearing, the flags shifting over it
+    return patch("", [earth(0, 1 + i, -13, 0, 640), earth(260, 3 + i, -11, 1, 640), earth(520, 2 - i, -9, 2, 560), L("run", noise("brown"), env([(0, 0), (640, 1), (940, 0)], "linear"), 2, [hp(42), lp(220, slope=24), flutter(21, 8)]), rub("flags", 80, 780, 90, -6, 0.6, 1700, (0.4, 2.2)), splinter("roots", 160, 700, 46, -6, (300, 2400)), clods("soil", 120, 820, 60, -6)],
+                 seed=6404 + i, master=[hp(40), shaper(3), rev(0.32, 0.11, 720)])
+
+
+@group("bloom_seed", 3, -19)
+def _(i, k):
+    # A seed with thorns as long as a hand buries itself in the floor
+    return patch("", [recorded("husk", f"hit_wood_{1 + i}", 0, -6 + k, -3, 240, [hp(90), lp(4200), shaper(5)], 0, 1), recorded("wet", f"squish_{1 + 2 * i}", 0, -6, -2, 340, [hp(80), lp(3000)], 0, 1), earth(0, 1 + i, -7, 0, 380), thud(165 + 12 * k, 140, 1), smack(0, 1400, 55, -4), heft(0, 260, -3), splinter("thorns", 8, 240, 110, -5, (700, 4400))],
+                 seed=6408 + i, master=[hp(52), shaper(3), rev(0.28, 0.1, 520)])
+
+
+@group("bloom_spit", 2, -17)
+def _(i, k):
+    # The flower throws its seeds: a cough out of a wet pipe, a dozen heavy things leaving at once
+    r = random.Random(6412 + i)
+    return patch("", [breath("cough", 0, 520, 1150, 300, 2, 0.45, (24, 8), 0.06), recorded("flesh", f"squish_{3 + 4 * i}", 0, -10, 1, 460, [hp(60), lp(2600), shaper(5)], 0, 2), thud(122 + 8 * k, 230, 2), heft(0, 420, 0), boughs(10, 2 + i, -5, 0, 520), strain("back", 90, 420, 70, 22, -8, 0.95)]
+                 + [swing(f"seed{n}", round(20 + 170 * r.random()), 260, 300 + 200 * r.random(), 1000 + 900 * r.random(), -8, 0.7) for n in range(5)], seed=6412 + i, master=[hp(46), shaper(4), rev(0.36, 0.13, 850)])
+
+
+@group("bloom_close", 1, -17)
+def _(i, k):
+    # The guard leaves shut again, one over the other, wet and thick, and hold
+    out = []
+    for n, at in enumerate((60, 230, 350, 520)):
+        out += [boughs(at, 1 + n, -8, -1, 420), thud(150 - 8 * n, 170, -1 + 0.5 * n, f"leaf{n}", at + 60), smack(at + 60, 620, 90, -5), recorded(f"wet{n}", f"squish_{1 + 2 * n}", at + 55, -11, -5, 360, [hp(70), lp(2200)], 0, 1)]
+    return patch("", out + [strain("stem", 0, 760, 40, 80, -7, 0.9), heft(580, 420, -1)], seed=6416, master=[hp(48), rev(0.3, 0.12, 700)])
+
+
 # ---------------------------------------------------------------- the forest ent
 # Its first sounds were a throat made of noise and saws over a soft crackle, level for a second and a half: a drone, not
 # wood. A big tree giving way is the opposite of level: silence and strain, single snaps with an edge of a millisecond and a

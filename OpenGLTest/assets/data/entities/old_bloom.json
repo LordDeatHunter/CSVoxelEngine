@@ -5,6 +5,19 @@
   "mireProof": true,
   "hitSfx": "old_bloom_hit",
   "deathSfx": "old_bloom_death",
+  "voice": {
+    "clips": {
+      "whip": { "sfx": "bloom_stir" },
+      "spokes": { "sfx": "bloom_stir", "pitch": 0.85 },
+      "sweep": { "sfx": "bloom_rear", "at": 0.1 },
+      "quake": { "sfx": "bloom_rear", "at": 0.1, "pitch": 0.88 },
+      "seeds": [
+        { "sfx": "bloom_rear", "pitch": 1.3 },
+        { "sfx": "bloom_spit", "event": "release" }
+      ],
+      "close": { "sfx": "bloom_close" }
+    }
+  },
   "music": "old_bloom",
   // One of the Lost Garden's two bosses (OldBloom): a giant flower rooted in the middle of the last hall. Its health is
   // three hearts of a third each, hurt only while its petals are open. A minute or two of hitting with the magmasteel
