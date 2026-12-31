@@ -126,10 +126,7 @@ public static class SimulationConfig
     public const int TreeFellWoodCap = 2048;
     public const int TreeFellTotalCap = 4096;
 
-    /// <summary>How many of a felled tree's chunks (nearest to the feller first) remesh synchronously, so the standing tree vanishes the frame its falling copy appears; the rest rebuild through the dirty queue.</summary>
-    public const int TreeFellSyncRemeshChunks = 8;
-
-    /// <summary>Longest a fell holds its chunks on the standing tree's mesh while the falling copy's mesh builds on a worker (FellRemesh); a model that is lost or late past it lets the chunks remesh anyway. A mahogany's builds in ~20 ms.</summary>
+    /// <summary>Longest a built falling copy waits for the fell's chunks to be rebuilt without the tree, so both swap in one frame (FellRemesh); past it the copy shows beside whatever chunk is still late. A mahogany swaps within a few frames.</summary>
     public const float TreeFellRemeshHoldSeconds = 1f;
 
     /// <summary>How long a multiplayer client keeps a chunk whose tree cell the server removed on its old mesh, waiting for the fell message that may explain it (the server sends a pump's cells before its fells); a removal no fell claims (leaf decay, a lone log) remeshes after it.</summary>
