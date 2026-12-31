@@ -74,13 +74,14 @@ internal static class AlpineShape
         return (x, z);
     }
 
-    /// <summary>The valley floors' height at a spot: the region's own level, with a little of the hills of the
-    /// <paramref name="land"/> it stands on, and all of them at its rim.</summary>
+    /// <summary>The valley floors' height at a spot: the region's own level, gently rolling, with next
+    /// to nothing of the hills of the <paramref name="land"/> it stands on, and all of them at its rim.</summary>
     internal static float FloorAt(AlpineSite site, in AlpineSpot spot, float land)
     {
         var inside = MathUtils.SmoothStep(0f, AlpineConfig.RidgeRunOut, spot.Edge);
         var keep = MathUtils.Lerp(60f, AlpineConfig.ValleyRelief, inside);
-        return MathUtils.Lerp(site.Base, site.Floor, inside) + keep * MathF.Tanh((land - site.Base) / keep);
+        var roll = AlpineConfig.ValleyRoll * inside * _form.GetNoise(spot.X / 85f - 600f, spot.Z / 85f);
+        return MathUtils.Lerp(site.Base, site.Floor, inside) + roll + keep * MathF.Tanh((land - site.Base) / keep);
     }
 
     /// <summary>The smooth ridges alone at a spot, no horn, rib, fin or tooth: what a trail is laid out on.</summary>
@@ -175,7 +176,7 @@ internal static class AlpineShape
             var up = 1f - past / wall;
             // Steepest at the top, easing onto the talus
             var rise = foot + (top - foot) * MathF.Pow(up, 1.25f);
-            return new AlpineFace(rise, AlpineZone.Wall, up, CraggySurface.Bare, false);
+            return new AlpineFace(rise, AlpineZone.Wall, up, flute < AlpineConfig.PaleRib ? CraggySurface.Pale : CraggySurface.Bare, false);
         }
         var below = past - wall;
         var talus = foot - below * AlpineConfig.TalusGrade;
@@ -217,14 +218,16 @@ internal static class AlpineShape
         // The ribs keep their bearing from the tip to the foot
         var (ca, cc) = distance > 0.01f ? (da / distance, dc / distance) : (1f, 0f);
         const float ribs = AlpineConfig.HornRibs;
-        var flute = 0.72f - 1.9f * MathF.Abs(_flute.GetNoise(ca * ribs + horn.Phase, cc * ribs))
-                    - 0.8f * MathF.Abs(_flute.GetNoise(ca * ribs * 2.7f, cc * ribs * 2.7f + horn.Phase));
+        var broad = 0.72f - 1.9f * MathF.Abs(_flute.GetNoise(ca * ribs + horn.Phase, cc * ribs));
+        var flute = broad - 0.8f * MathF.Abs(_flute.GetNoise(ca * ribs * 2.7f, cc * ribs * 2.7f + horn.Phase));
         // Three broad faces that meet in edges, none like another
         var facet = 1f + AlpineConfig.HornFacets * MathF.Cos(3f * MathF.Atan2(cc, ca) + horn.Phase)
                     + 0.8f * AlpineConfig.HornFacets * _form.GetNoise(1.4f * ca + horn.Phase, 1.4f * cc);
         // A little shorter toward the wall than along the ridge, so its face there is a cliff
         var wallward = MathF.Max(0f, cc * site.WallSide);
-        var share = 1f - (distance * facet * (1f + 0.3f * wallward) + (2.5f + AlpineConfig.HornRibShare * distance) * flute) / radius;
+        // The tip breaks into a few points
+        if (distance < 26f) top += 9f * _form.GetNoise(spot.X / 5f, spot.Z / 5f) * MathUtils.SmoothStep(26f, 12f, distance);
+        var share = 1f - (distance * facet * (1f + 0.3f * wallward) + (2.5f + AlpineConfig.HornRibShare * MathF.Min(distance, 60f)) * flute) / radius;
         if (share <= 0f) return default;
         share = MathF.Min(share, 1f);
         var rise = top * MathF.Pow(share, AlpineConfig.HornBow);
@@ -233,6 +236,7 @@ internal static class AlpineShape
         // Tongues of turf climb the gullies on the ramps' side a little way
         var green = wallward <= 0f && flute > 0.12f && share < 0.44f + 0.1f * flute;
         var snow = !green && flute > 0f && share < 0.62f && wallward > 0f && rise > AlpineConfig.SnowRise && SnowPatch(spot, rise);
-        return new AlpineFace(rise, AlpineZone.Horn, share, green ? CraggySurface.Turf : CraggySurface.Bare, snow);
+        return new AlpineFace(rise, AlpineZone.Horn, share, green ? CraggySurface.Turf
+            : broad < AlpineConfig.PaleRib ? CraggySurface.Pale : CraggySurface.Bare, snow);
     }
 }

@@ -59,8 +59,9 @@ public static class AlpineConfig
     /// <see cref="WorldGenerationConfig.RiverLowEnd"/>, so every river dries out before the region.</summary>
     public const float ValleyLift = 5f;
     public const float LeastFloor = 38f;
-    /// <summary>How much of the land's own hills (blocks) a valley floor keeps.</summary>
-    public const float ValleyRelief = 11f;
+    /// <summary>How much of the old land's hills and cliffs (blocks) a valley floor keeps, and how far it rolls by itself.</summary>
+    public const float ValleyRelief = 1.5f;
+    public const float ValleyRoll = 7f;
 
     // --- The ridges ---
 
@@ -68,8 +69,8 @@ public static class AlpineConfig
     public const float RidgeSpacing = 232f;
     public const float RidgeJitter = 16f;
     /// <summary>A crest's rise over the valley floors, as a share of the main horn's.</summary>
-    public const float MinRidgeShare = 0.52f;
-    public const float MaxRidgeShare = 0.68f;
+    public const float MinRidgeShare = 0.56f;
+    public const float MaxRidgeShare = 0.74f;
     /// <summary>The deepest saddle of a crest line as a share taken off its rise, and the saddle beside a horn.</summary>
     public const float SaddleCut = 0.34f;
     public const float HornSaddleCut = 0.36f;
@@ -97,12 +98,12 @@ public static class AlpineConfig
     /// <summary>The least rise of a main horn; higher land, over which the ceiling would press it flatter, holds none.</summary>
     public const float LeastHornRise = 186f;
     public const float LesserHornShare = 0.8f;
-    public const float HornRadiusShare = 0.58f;
-    /// <summary>The power of the horn's flank: over 1 it steepens all the way to the tip.</summary>
-    public const float HornBow = 1.6f;
+    public const float HornRadiusShare = 0.41f;
+    /// <summary>The power of the horn's flank: at 1 it is as steep at the foot as at the tip, under 1 the tip is blunt.</summary>
+    public const float HornBow = 1f;
     /// <summary>Ribs round a horn (roughly), and how far they stand out of the gullies as a share of the distance to its
     /// axis.</summary>
-    public const float HornRibs = 5.2f;
+    public const float HornRibs = 4.2f;
     public const float HornRibShare = 0.24f;
     /// <summary>How far its three broad faces stand off a round cone, and the shoulder on one side of it: its size as a share
     /// of the horn's and how far along the ridge it stands as a share of the radius.</summary>
@@ -134,8 +135,17 @@ public static class AlpineConfig
 
     // --- The high turf ---
 
-    /// <summary>Soil (blocks) under the turf: thin, so a step of two shows rock and not a bank of dirt.</summary>
+    /// <summary>Soil (blocks) under the turf.</summary>
     public const int TurfSoil = 1;
+    /// <summary>How far (blocks) the turf hangs down a step, and how deep under the lowest ground beside it a face's rock is
+    /// sound (<c>AlpineSkin</c>).</summary>
+    public const int TurfHang = 3;
+    public const int SkinDepth = 4;
+    /// <summary>Distance between two thin beds in a face (blocks) and a bed's share of it; and how far a rib must stand out
+    /// (-1..0) to be pale.</summary>
+    public const float BedSpacing = 19f;
+    public const float BedShare = 0.09f;
+    public const float PaleRib = -0.3f;
     /// <summary>How far toward the lush meadow tint an alpine region's and a meadow range's grass leans, and that
     /// tint's climate.</summary>
     public const float TintShare = 0.85f;
@@ -157,7 +167,9 @@ public static class AlpineConfig
     // --- The meadows on the great ranges ---
 
     /// <summary>Chance a great range in a climate where grass grows carries high meadows.</summary>
-    public const float MeadowChance = 0.6f;
+    public const float MeadowChance = 0.75f;
+    /// <summary>How many of the points along its crest (<c>CraggyRangeSite.Knots</c>) must lie in such a climate.</summary>
+    public const int MeadowKnots = 4;
     /// <summary>How far the meadow side's walls melt into one even ramp.</summary>
     public const float MeadowEven = 0.9f;
 

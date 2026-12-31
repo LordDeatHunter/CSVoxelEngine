@@ -148,15 +148,20 @@ internal static class TrailRangeVerdict
         return null;
     }
 
-    // The side of a great range that carries a high meadow, or 0: some of them, and only where grass grows all along it
+    // The side of a great range that carries a high meadow, or 0: some of them, and only where grass grows along most of it
+    // and no desert, burnt or frozen land on the rest
     private static int MeadowSide(CraggyRangeSite body)
     {
         if (AlpineConfig.MeadowsEnabled <= 0f || SplitMix64.Unit(body.Hash, 50) >= AlpineConfig.MeadowChance) return 0;
+        var green = 0;
         for (var k = 0; k < CraggyRangeSite.Knots; k++)
         {
             var (x, z) = body.CrestPoint(body.KnotAlong(k));
-            if (!AlpineRegions.GrowsMeadows(TerrainGenerator.BiomeAt(x, z)) || BiomeClassifier.ColdWeight(x, z) >= 0.2f) return 0;
+            var biome = TerrainGenerator.BiomeAt(x, z);
+            if (!BiomeTraits.GrassFilled(biome)) return 0;
+            if (AlpineRegions.GrowsMeadows(biome)) green++;
         }
+        if (green < AlpineConfig.MeadowKnots) return 0;
         return SplitMix64.Unit(body.Hash, 51) < 0.5f ? -1 : 1;
     }
 

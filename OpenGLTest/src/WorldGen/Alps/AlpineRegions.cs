@@ -150,6 +150,9 @@ internal static class AlpineRegions
     /// them and whose horns stand through.</summary>
     internal static float CloudGap(float x, float z) => TintAt(x, z);
 
+    /// <summary>0..1 how much of the funky terrain's reshaping is left at (x, z): none inside a region.</summary>
+    internal static float FunkShare(float x, float z) => 1f - TintAt(x, z);
+
     /// <summary>Whether a trail runs within <paramref name="distance"/> of (x, z).</summary>
     internal static bool HasTrailNear(float x, float z, float distance) =>
         SiteOver(x, z) is { } site && site.TryTrail(x, z, distance + TrailRangeConfig.MaxHalfWidth, out _);

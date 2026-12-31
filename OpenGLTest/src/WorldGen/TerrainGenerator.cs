@@ -9,6 +9,7 @@ using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
+using VoxelEngine.WorldGen.Alps;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.DesertRocks;
@@ -1018,7 +1019,8 @@ public static class TerrainGenerator
                 var funk = FunkyTerrain.Weight(worldX, worldZ, heights[i], biome, oceanWeight, desertWeight,
                     surfaceWater, waterLevel[i]);
                 if (funk > 0f) funk *= ExtremeRanges.FunkShare(worldX, worldZ) * RockTowers.FunkShare(worldX, worldZ)
-                                         * WildMassifs.FunkShare(worldX, worldZ) * JungleRivers.ReliefKept(worldX, worldZ);
+                                         * WildMassifs.FunkShare(worldX, worldZ) * JungleRivers.ReliefKept(worldX, worldZ)
+                                         * AlpineRegions.FunkShare(worldX, worldZ);
                 // The craggy ranges and the foot shelves keep their own shape
                 if (crag.Exists) funk *= 1f - crag.Fade;
                 if (onShelf) funk = 0f;

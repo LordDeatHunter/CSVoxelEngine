@@ -1,6 +1,7 @@
 {
   // The turf of the high mountain meadows (WorldGen/Alps): thick grass that hangs down over every step, so the block is
-  // green all round and a steep slope reads green from below. It wears the grass's own tile
+  // green all round and a steep slope reads green from below. It neither spreads nor withers under another block, since it
+  // is stacked where it hangs. It wears the grass's own tile
   "sfx": "hit_grass",
   "stepSfx": "step_grass",
   "tools": { "pickaxe": 0 },
@@ -21,6 +22,5 @@
   "loot": "grass",
   "pebbles": { "pile": "block/stone_pebble_pile", "weight": 0.4 },
   "worms": true,
-  "randomTick": { "behavior": "grassSpread", "target": "dirt", "becomes": "dirt" },
   "tillsTo": "farmland"
 }

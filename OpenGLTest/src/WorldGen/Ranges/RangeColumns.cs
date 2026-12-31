@@ -28,7 +28,8 @@ internal sealed class RangeColumns(int count)
     internal void Add(int index, in CraggyColumn range, bool waterfall)
     {
         if (range.Fade >= 1f) MarkOnRange(index);
-        if (range.Alpine) (Alpine ??= new CraggySurface[count])[index] = range.Surface;
+        // A hollow keeps its opening, so nothing seals its rock
+        if (range.Alpine && !range.Hollow) (Alpine ??= new CraggySurface[count])[index] = range.Surface;
         if (range.OnLedge || range.TrailFloor != TrailFloor.None) (Paths ??= new bool[count])[index] = true;
         if (waterfall) return;
         if (range.Hollow) (Hollowed ??= new CraggyColumn[count])[index] = range;
