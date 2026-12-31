@@ -571,6 +571,9 @@ public static class SfxLibrary
     /// <summary>A felled tree coming down.</summary>
     public const string TreeCrashGroup = "tree_crash";
 
+    /// <summary>The ground under a whole tree coming down, played with its crash.</summary>
+    public const string TreeBoomGroup = "tree_boom";
+
     /// <summary>A harmful status effect taking hold.</summary>
     public const string EffectHarmGroup = "effect_harm";
 
