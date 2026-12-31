@@ -4,6 +4,15 @@
   "lore": "A den's egg sacs hatch when they are disturbed. Clear them from a distance before you face the mother, or face all of her children at once.",
   "hitSfx": "squish",
   "deathSfx": "squish",
+  "voice": {
+    "clips": {
+      "bite": [
+        { "sfx": "brood_hiss" },
+        { "sfx": "brood_bite", "event": "impact", "attack": 0 },
+        { "sfx": "brood_web", "event": "impact", "at": -0.04, "attack": 1 }
+      ]
+    }
+  },
   // The spider den's miniboss (the same Spider class with broodmother set, SpiderConfig). It never spawns in
   // the open: only a den raises it (plans/TODO.md), or a scenario's spawn
   "blood": { "color": [50, 150, 255], "size": 2 },

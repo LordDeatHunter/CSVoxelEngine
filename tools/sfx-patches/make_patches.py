@@ -3565,6 +3565,27 @@ def _(i, k):
                  seed=6712 + i, master=[hp(55), shaper(3), rev(0.22, 0.08, 460)])
 
 
+# --- the spider broodmother: no lungs, so nothing sings: breath through slits, chitin, wet
+@group("brood_hiss", 3, -19)
+def _(i, k):
+    # Fangs open: it comes all at once, because her bite does
+    return patch("", [breath("hiss", 0, 520, 2300 + 200 * k, 1100, 0, 0.5, (52, 12), 0.12), breath("low", 0, 480, 640, 300, 1, 0.6, (37, 10), 0.12), rattle("throat", 0, 460, -4, 48, 30, (160, 900)), recorded("legs", f"scarab_click_{1 + i}", 20, -8, -4, 420, [hp(120)], 0, 6), recorded("wet", f"squish_{2 + i}", 30, -8, -5, 360, [hp(80), lp(2400)], 0, 20),
+                      L("body", noise("brown"), env([(0, 0), (40, 1), (420, 0)]), -2, [hp(60), lp(260, slope=24), flutter(33, 8)])], seed=6750 + i, master=[hp(60), shaper(3), rev(0.3, 0.11, 640)])
+
+
+@group("brood_bite", 2, -17)
+def _(i, k):
+    # Two fangs as long as an arm shut through whatever is there
+    return patch("", [recorded("fangs", f"scarab_snap_{1 + i}", 0, -7, 0, 320, [hp(80), shaper(5)], 0, 1), recorded("flesh", f"squish_{5 + i}", 6, -8, 1, 420, [hp(65), lp(3200), shaper(5)], 0, 1), recorded("shell", f"hit_wood_{1 + i}", 0, -9, -5, 220, [hp(80), lp(2300)], 0, 1), thud(165 + 12 * k, 150, 1), smack(0, 1100, 70, -3), heft(0, 280, -2)],
+                 seed=6754 + i, master=[hp(55), shaper(4), rev(0.24, 0.09, 480)])
+
+
+@group("brood_web", 2, -18)
+def _(i, k):
+    # A rope of wet silk thrown from the back of her: it squirts, then whips out
+    return patch("", [recorded("squirt", f"squish_{1 + 6 * i}", 0, -4 + k, 1, 340, [hp(90), lp(4200), shaper(4)], 0, 2), swing("rope", 40, 380, 420, 1900 + 150 * k, 1, 0.6), breath("thread", 50, 460, 1500, 3400, -8, 0.6, (61, 10), 0.3), thud(170, 110, -1), recorded("air", f"swoosh_{1 + i}", 40, -4, -4, 300, None, 0, 10)], seed=6758 + i, master=[hp(65), rev(0.28, 0.1, 560)])
+
+
 # ---------------------------------------------------------------- the forest ent
 # Its first sounds were a throat made of noise and saws over a soft crackle, level for a second and a half: a drone, not
 # wood. A big tree giving way is the opposite of level: silence and strain, single snaps with an edge of a millisecond and a
