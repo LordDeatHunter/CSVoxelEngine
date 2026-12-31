@@ -10,9 +10,7 @@ using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Sky;
 using VoxelEngine.Effects.Tower;
 using VoxelEngine.Entities;
-using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Juice;
 using VoxelEngine.Mires;
 using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Foam;
@@ -81,6 +79,8 @@ internal sealed class AmbientEffects
     private readonly PharaohEffects? _pharaohs;
     // The insects weapons call; null on a headless server
     private readonly SwarmFlock? _swarms;
+    // The Skeleton King's blows and hazards; null on a headless server
+    private readonly SkeletonKingEffects? _kings;
     // The forest ents' creaks, their waking and their blows; null on a headless server
     private readonly EntEffects? _ents;
     // The Lost Garden mobs' cracks, blows and shots; null on a headless server
@@ -130,6 +130,7 @@ internal sealed class AmbientEffects
         if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave, Sprites);
         if (!serverMode) _pharaohs = new PharaohEffects(world, debris, chunkManager, Sprites);
         if (!serverMode) _swarms = new SwarmFlock(world, chunkManager, Sprites);
+        if (!serverMode) _kings = new SkeletonKingEffects(world, debris, chunkManager, Heave);
         if (!serverMode) _ents = new EntEffects(world, debris, chunkManager, Heave, Sprites);
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
         if (!serverMode)
@@ -532,12 +533,9 @@ internal sealed class AmbientEffects
 
     /// <summary>
     /// The bosses' shows: the Magma Elemental's fight (<see cref="VolcanoBossEffects"/>), the garden bosses'
-    /// (<see cref="GardenBossEffects"/>), a pharaoh's (<see cref="PharaohEffects"/>), the forest ents' (<see cref="EntEffects"/>) and the Skeleton
-    /// King's, the altar ritual's (<see cref="AltarRitualEffects"/>) and each slam's, whose club,
-    /// landed within <see cref="JuiceConfig.SlamHeaveEffectRangeBlocks"/> of the eye on the authoritative world or a
-    /// client's mirror (<see cref="SkeletonKing.TryTakeSlamLanded"/>), heaves the ground round the strike
-    /// (<see cref="GroundHeave"/>) and jolts the camera by its distance. Cosmetic: singleplayer and a client, never a
-    /// headless server.
+    /// (<see cref="GardenBossEffects"/>), a pharaoh's (<see cref="PharaohEffects"/>), the forest ents' (<see cref="EntEffects"/>), the
+    /// Skeleton King's (<see cref="SkeletonKingEffects"/>) and the altar ritual's (<see cref="AltarRitualEffects"/>).
+    /// Cosmetic: singleplayer and a client, never a headless server.
     /// </summary>
     internal void UpdateBossEffects(float deltaTime)
     {
@@ -557,45 +555,9 @@ internal sealed class AmbientEffects
         _ents?.Update(eye, deltaTime);
         _gardenMobs?.Update(eye);
         LavaStirs.Update(deltaTime);
-        var kings = _world.SkeletonKings;
-        for (var i = 0; i < kings.Count; i++)
-        {
-            KingHazardLooks(kings[i], eye, deltaTime);
-            if (!kings[i].TryTakeSlamLanded(out var strike)) continue;
-            var distance = Vector3.Distance(strike, eye);
-            if (distance > JuiceConfig.SlamHeaveEffectRangeBlocks) continue;
-            Heave.Raise(_chunkManager, strike);
-            Camera.AddShake(ShakeFalloff.Trauma(JuiceConfig.SlamShakeStrength, JuiceConfig.SlamShakeNearBlocks,
-                JuiceConfig.SlamShakeRangeBlocks, distance));
-        }
+        _kings?.Update(eye, deltaTime);
         Heave.Update(deltaTime);
     }
-
-    // The king's other shows (PR-9): a winding-up attack's ground (SkeletonKing.Telegraph) shivers
-    // until the blow lands, under its ground marks (KingGroundMarks, drawn by the world renderer); an eruption's burst
-    // throws the ground there up (GroundHeave.Spike), bone-white chips and a small jolt; a warded king glows with
-    // bone-white chips. Cosmetic, the king's own hazard lists on the authoritative world and on a mirror.
-    private void KingHazardLooks(SkeletonKing king, Vector3 eye, float deltaTime)
-    {
-        if (Vector3.Distance(king.Position, eye) > JuiceConfig.SlamHeaveEffectRangeBlocks) return;
-        if (king.TryTakeTelegraphStarted())
-            Heave.Tremble(_chunkManager, king.Telegraph, king.TelegraphLeft);
-        foreach (var burst in king.NewBursts)
-        {
-            Heave.Spike(_chunkManager, burst);
-            _debris.Spark(burst + new Vector3(0f, 0.3f, 0f), ShrapnelConfig.BurstSparkColor, 0.6f, 14, 6f, 0.14f);
-            Camera.AddShake(ShakeFalloff.Trauma(JuiceConfig.EruptionShakeStrength, JuiceConfig.SlamShakeNearBlocks,
-                JuiceConfig.SlamShakeRangeBlocks, Vector3.Distance(burst, eye)));
-        }
-        _kingChipDebt += deltaTime * JuiceConfig.KingChipsPerSecond;
-        var chips = (int)_kingChipDebt;
-        _kingChipDebt -= chips;
-        if (chips <= 0) return;
-        if (king.Warded)
-            _debris.Spark(king.Position, ShrapnelConfig.BurstSparkColor, king.BodyHalfExtent, chips, 1f, 0.06f);
-    }
-
-    private float _kingChipDebt;
 
     /// <summary>The live water ripples every splash crossing starts (<see cref="UpdateSplashes"/>), shaded
     /// by the water itself (<see cref="RippleField"/>).</summary>

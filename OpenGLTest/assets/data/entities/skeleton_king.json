@@ -4,6 +4,41 @@
   "lore": "He guards what he was buried with, and among it his own jaw, which grips finer work than any vise. His ground marks warn of every heavy blow: watch the floor, not the crown.",
   "hitSfx": "skeleton_king_hit",
   "deathSfx": "skeleton_death",
+  "voice": {
+    "clips": {
+      "slam": [
+        { "sfx": "king_raise", "at": 0.15 },
+        { "sfx": "king_swing", "event": "impact", "at": -0.17 },
+        { "sfx": "king_slam", "event": "impact" }
+      ],
+      "volley": [
+        { "sfx": "king_gather", "at": 0.12 },
+        { "sfx": "king_volley", "event": "release" }
+      ],
+      "summon": [
+        { "sfx": "king_invoke", "at": 0.05 },
+        { "sfx": "king_summon", "event": "summon" }
+      ],
+      "invoke": [
+        { "sfx": "king_invoke", "attack": 4 },
+        { "sfx": "king_invoke", "attack": 6 },
+        { "sfx": "king_roar", "event": "summon", "at": -0.12, "attack": 8 }
+      ],
+      "rise": [
+        { "sfx": "king_raise", "at": 0.05 },
+        { "sfx": "king_swing", "event": "release", "at": -0.17 },
+        { "sfx": "king_slam", "event": "release", "volume": 0.7 }
+      ],
+      "charge": [
+        { "sfx": "king_brace" },
+        { "sfx": "king_charge", "event": "release" }
+      ],
+      "whirl": [
+        { "sfx": "king_brace", "at": 0.15, "pitch": 0.9 },
+        { "sfx": "king_whirl", "event": "impact", "at": -0.15 }
+      ]
+    }
+  },
   "music": "skeleton_king",
   // The battle tower's roof boss, raised once per tower by the altar ritual (BT-6).
   // Not difficulty-scaled: this one pool is the whole fight, on the server and on a client's mirror alike

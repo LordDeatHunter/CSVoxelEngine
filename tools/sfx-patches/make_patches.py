@@ -3073,6 +3073,171 @@ def _(i, k):
     ], seed=1307 + i, master=[hp(38), rev(0.45, 0.14, 700)])
 
 
+# ---------------------------------------------------------------- the bosses' attacks
+# Three sounds a blow: the wind-up a player learns to move by, the blow through the air and what it does where it lands.
+# A boss keeps one material and one voice through all of its moves. Knocks with a pitch and nothing under or after them read
+# as cardboard, so every landing here is a recorded clip far down, a weight under it, a slap that is only noise, and debris that falls
+# unevenly after it
+def heft(at, ms, gain, top=240, low=42):
+    """What the ground does under a landing: felt more than heard, and gone slowly."""
+    return L(f"heft{at}", noise("brown"), env([(0, 0), (7, 1), (ms * 0.25, 0.5), (ms, 0)]), gain, [hp(low), lp(top, slope=24)], start=at)
+
+
+def smack(at, hz, ms, gain):
+    """The broad slap of two surfaces meeting, no pitch in it."""
+    return L(f"smack{at}", noise("white"), env([(0, 0), (1.5, 1), (ms * 0.3, 0.35), (ms, 0)]), gain + 2, [bp(hz * 1.35, 0.4)], start=at)
+
+
+def loose(id, r, clips, at, ms, count, gain, down, length=420, fx=None, fade=9):
+    """`count` recorded pieces dropped over `ms`, each its own clip, size and moment, the late ones softer."""
+    out = []
+    for n in range(count):
+        when = ms * ((n + r.random()) / count) ** 1.25
+        out.append(recorded(f"{id}{at}_{n}", r.choice(clips), round(at + when), round(down + 5 * r.random(), 1),
+                            round(gain - fade * when / ms - 4 * r.random(), 1), length, fx or [hp(80), shaper(3)], 0, 1))
+    return out
+
+
+def tumble(id, at, ms, rate, gain, hz=(320, 3200)):
+    """Broken stone running out: dense at once, then thinner and thinner."""
+    return L(id, parts("burst", env([(0, rate), (ms * 0.3, rate * 0.4), (ms, 1)]), hz, (4, 30), q=1.6, jitter=16),
+             env([(0, 0.8), (ms * 0.15, 1), (ms, 0)], "linear"), gain, start=at)
+
+
+BONES = [f"skeleton_hit_{n}" for n in range(1, 9)]
+STONES = ["break_stone_1", "break_stone_2", "break_stone_3", "hit_gravel_1", "hit_gravel_3"]
+beast = lambda id, clip, at, down, gain, ms, top=2600, skip=0, attack=50: recorded(id, clip, at, down, gain, ms, [hp(62), shaper(7), lp(top * 2), {"type": "eq", "low_db": -2, "high_db": 5}, flutter(23, 4)], skip, attack)
+
+
+# --- the Skeleton King: dry bone as thick as a post, a club of it on flagstones, cold air through an empty ribcage
+hollow_breath = lambda id, at, ms, low, high, gain, peak: breath(id, at, ms, low, high, gain, 0.8, (19, 7), peak)
+
+
+@group("king_raise", 2, -20)
+def _(i, k):
+    # The club goes up: joint after joint takes the load, air is drawn into the ribs, and it stops at the top
+    r = random.Random(6000 + i)
+    return patch("", [recorded("joints", f"skeleton_rattle_{1 + i}", 0, -11 + k, 0, 1150, [hp(90), lp(3800), shaper(4)], 0, 160),
+                      hollow_breath("in", 60, 1080, 190, 760 + 50 * k, 0, 0.85), strain("shoulder", 0, 980, 16, 60, -8, 0.7),
+                      L("load", noise("brown"), env([(0, 0), (850, 1), (1080, 0)], "linear"), -4, [hp(50), lp(210, slope=24), flutter(11, 5)])]
+                 + loose("click", r, BONES, 120, 820, 5, -7, -9, 260, fade=-5), seed=6000 + i, master=[hp(48), rev(0.34, 0.13, 800)])
+
+
+@group("king_brace", 2, -19)
+def _(i, k):
+    # Before the charge: the club dragged back over the flags, a heel set, and a huff through the teeth
+    return patch("", [rub("drag", 0, 720, 85 + 12 * i, 0, 0.6, 1700, (0.4, 2.2)), rub("tip", 90, 560, 200, -8, 0.95),
+                      earth(0, 1 + 2 * i, -5, 1, 760), L("floor", noise("brown"), env([(0, 0), (260, 1), (760, 0)], "linear"), -2, [hp(50), lp(230, slope=24), flutter(15, 6)]),
+                      thud(140, 150, -2, "heel", 700), smack(700, 800, 70, -9), beast("huff", f"dire_boar_ambient_{4 - i}", 640, -13, -11, 420, 2300), breath("blow", 600, 560, 1500, 500, -1, 0.5, (33, 9), 0.12),
+                      recorded("ribs", f"skeleton_rattle_{3 + i}", 420, -8, -7, 620, [hp(120), shaper(3)], 0, 60)], seed=6004 + i, master=[hp(46), shaper(3), rev(0.32, 0.12, 700)])
+
+
+@group("king_swing", 2, -19)
+def _(i, k):
+    # A tree of bone comes down through the air
+    return patch("", [swing("club", 0, 380, 130, 620 + 50 * k, 2, 0.7), swing("knobs", 50, 300, 520, 1700, -8, 0.7), recorded("air", f"swoosh_{1 + i}", 40, -14, -3, 420, [hp(70)], 0, 30),
+                      recorded("rattle", f"skeleton_rattle_{2 + i}", 0, -6, -11, 460, [hp(160)], 0, 40)], seed=6008 + i, master=[hp(48), rev(0.26, 0.1, 520)])
+
+
+@group("king_slam", 2, -15)
+def _(i, k):
+    # Bone on flagstone with everything he has: the flag breaks, his own arm rattles to the shoulder, shards skip away
+    r = random.Random(6012 + i)
+    return patch("", [recorded("stone", f"hit_rock_{1 + i}", 0, -14, 1, 300, [shaper(6)], (24, 0)[i], 1), recorded("flag", f"break_stone_{1 + i}", 4, -10, 0, 720, [hp(60), shaper(5)], 0, 1), recorded("club", f"skeleton_hit_{(4, 7)[i]}", 0, -11, 0, 520, [hp(70), shaper(6)], 0, 1),
+                      thud(105 + 8 * k, 300, 2), smack(0, 950, 90, -3), heft(0, 900, 2), tumble("shards", 60, 1100, 210, -5)]
+                 + loose("bone", r, BONES, 160, 780, 6, -6, -6), seed=6012 + i, master=[hp(38), shaper(6), rev(0.42, 0.15, 1100)])
+
+
+@group("king_gather", 2, -20)
+def _(i, k):
+    # Loose bones run together into his hand, faster and faster
+    r = random.Random(6016 + i)
+    runs = [recorded(f"run{n}", r.choice(BONES), round(760 * (1 - (1 - n / 11) ** 1.7)), round(-14 + 5 * r.random(), 1), round(-9 + 0.8 * n - 3 * r.random(), 1), 380, [hp(130), shaper(3)], 0, 1) for n in range(11)]
+    return patch("", runs + [rub("sweep", 0, 740, 120, -3, 0.75, 2200), hollow_breath("in", 0, 860, 210, 690 + 40 * k, -5, 0.88),
+                             L("floor", noise("brown"), env([(0, 0), (680, 1), (860, 0)], "linear"), -6, [hp(60), lp(260, slope=24)])], seed=6016 + i, master=[hp(60), rev(0.3, 0.12, 640)])
+
+
+@group("king_volley", 2, -18)
+def _(i, k):
+    # Seven bones let go one after another over half a second, end over end
+    r = random.Random(6020 + i)
+    out = []
+    for n in range(6):
+        at = round(n * 92 + 22 * r.random())
+        out += [swing(f"bone{n}", at, 190, 420 + 90 * r.random(), 1500 + 600 * r.random(), -2 - n * 0.6, 0.8),
+                recorded(f"tick{n}", r.choice(BONES), at, round(-5 + 5 * r.random(), 1), -7 - n * 0.6, 170, [hp(170)], 0, 1)]
+    return patch("", out + [thud(190, 110, -4, "arm"), recorded("arm_air", f"swoosh_{2 + i}", 0, -12, -2, 420, None, 0, 20)], seed=6020 + i, master=[hp(60), rev(0.3, 0.11, 620)])
+
+
+@group("king_invoke", 2, -19)
+def _(i, k):
+    # He calls to what lies under the stones: a dead throat with no breath behind it, and the floor hums along
+    return patch("", [beast("throat", f"dire_boar_ambient_{(2, 5)[i]}", 0, -20, -2, 900, 1700, 0, 120), beast("word", f"dire_boar_ambient_{(3, 1)[i]}", 420, -18, 0, 900, 2100, 0, 90),
+                      hollow_breath("air", 0, 1350, 480, 1500 + 60 * k, 1, 0.55), recorded("jaw", f"skeleton_rattle_{2 + 2 * i}", 160, -10, -7, 1000, [hp(110), lp(3600)], 0, 120),
+                      L("floor", noise("brown"), env([(0, 0), (700, 1), (1450, 0)], "linear"), -2, [hp(44), lp(150, slope=24), flutter(8, 6)])], seed=6024 + i, master=[hp(42), shaper(3), rev(0.52, 0.2, 1500)])
+
+
+@group("king_summon", 2, -17)
+def _(i, k):
+    # The stones over a grave part and hands come through: earth, then bones standing up out of it
+    r = random.Random(6028 + i)
+    return patch("", [recorded("lid", f"break_stone_{2 + i}", 0, -11, 0, 760, [hp(55), shaper(5)], 0, 1), earth(30, 2, -12, 0, 860), earth(330, 4, -9, -4, 700), rub("part", 40, 760, 95, -3, 0.62, 1800, (0.4, 2.2)),
+                      heft(0, 1000, 0), clods("soil", 120, 1500, 75, -4), recorded("stand", f"skeleton_rattle_{1 + 2 * i}", 520, -7 + k, -2, 1000, [hp(100), shaper(3)], 0, 90),
+                      hollow_breath("sigh", 420, 1150, 210, 720, -6, 0.4)] + loose("bone", r, BONES, 560, 900, 7, -6, -6, fade=3), seed=6028 + i, master=[hp(40), shaper(3), rev(0.44, 0.16, 1200)])
+
+
+@group("king_burst", 3, -19)
+def _(i, k):
+    # One spike of bone up through a flag: short, for a whole line of them runs by
+    return patch("", [recorded("flag", f"break_stone_{1 + i}", 0, -7 + k, 0, 380, [hp(70), shaper(5)], 0, 1), recorded("spike", BONES[(1, 4, 6)[i]], 6, -9, -1, 300, [hp(80), shaper(4)], 0, 1),
+                      thud(135 + 12 * k, 170, 0), smack(0, 1200, 60, -6), heft(0, 330, -2), tumble("chips", 30, 420, 170, -6, (420, 3600))], seed=6032 + i, master=[hp(50), shaper(4), rev(0.26, 0.1, 460)])
+
+
+@group("king_cage", 2, -15)
+def _(i, k):
+    # A whole ring of spikes at once, a hair apart, and they knock together over whoever is inside
+    r = random.Random(6036 + i)
+    return patch("", loose("flag", r, STONES[:3], 0, 130, 4, 0, -11, 620, [hp(55), shaper(5)], 2) + loose("spike", r, BONES, 10, 150, 6, -1, -11, 420, [hp(70), shaper(4)], 2) + [
+        thud(112 + 8 * k, 300, 2), smack(0, 900, 100, -3), heft(0, 850, 2), tumble("chips", 60, 1000, 230, -4)] + loose("knock", r, BONES, 260, 640, 6, -7, -5),
+        seed=6036 + i, master=[hp(40), shaper(5), rev(0.4, 0.14, 1000)])
+
+
+@group("king_rain", 2, -17)
+def _(i, k):
+    # Bones out of the sky: half a second of them falling, then they come down all over the roof
+    r = random.Random(6040 + i)
+    return patch("", [breath("fall", 0, 760, 1500, 520, -5, 0.6, (26, 9), 0.5), recorded("air", f"swoosh_{3 + i % 2}", 160, -13, -5, 560, None, 0, 60)] + loose("bone", r, BONES, 560, 620, 12, 0, -9, 420, [hp(70), shaper(5)], 5)
+                 + loose("flag", r, STONES, 580, 520, 5, -5, -8) + [thud(150, 180, -1, "first", 565), thud(130, 200, -2, "more", 790), heft(570, 900, -1), tumble("skip", 700, 1100, 150, -7)],
+                 seed=6040 + i, master=[hp(44), shaper(3), rev(0.42, 0.15, 1100)])
+
+
+@group("king_charge", 2, -16)
+def _(i, k):
+    # A second of him at a run: each foot breaks grit out of the roof, all his bones shaken, the breath roaring through
+    r = random.Random(6044 + i)
+    out = []
+    for n, at in enumerate((0, 235, 455, 665, 880)):
+        out += [thud(118 + 10 * r.random(), 170, 0 - n * 0.4, f"foot{n}", at), recorded(f"grit{n}", f"hit_gravel_{1 + n % 4}", at, -8, -5, 300, [hp(70), shaper(4)], 0, 2), heft(at, 260, -3)]
+    return patch("", out + [recorded("ribs", f"skeleton_rattle_{1 + i}", 0, -8, -2, 900, [hp(110), shaper(4)], 0, 20), recorded("ribs2", f"skeleton_rattle_{3 + i}", 420, -9, -2, 900, [hp(110), shaper(4)], 0, 40),
+                            beast("bellow", f"dire_boar_hit_{3 + i}", 0, -15, -8, 1150, 2400, 100, 90), hollow_breath("rush", 0, 1250, 420, 1700, 0, 0.4)], seed=6044 + i, master=[hp(42), shaper(4), rev(0.36, 0.13, 900)])
+
+
+@group("king_whirl", 2, -17)
+def _(i, k):
+    # The club all the way round, low: it comes past, goes behind him and comes past again
+    return patch("", [swing("round", 0, 420, 130, 720 + 50 * k, 2, 0.7), swing("again", 300, 460, 120, 600, 0, 0.7), swing("knobs", 60, 340, 560, 1900, -7, 0.7), swing("knobs2", 370, 340, 500, 1500, -9, 0.7), recorded("air", f"swoosh_{2 + i}", 60, -15, -1, 520, None, 0, 40),
+                      rub("scrape", 90, 480, 120, -7, 0.7, 1900, (0.3, 1.8)), recorded("ribs", f"skeleton_rattle_{4 - i}", 0, -7, -8, 760, [hp(130)], 0, 50), beast("grunt", f"dire_boar_ambient_{1 + i}", 0, -15, -4, 560, 1900)],
+                 seed=6048 + i, master=[hp(46), rev(0.34, 0.13, 800)])
+
+
+@group("king_roar", 1, -14)
+def _(i, k):
+    # His second form: a roar with no lungs behind it. The boar's longest squeals two octaves down through empty ribs, every bone of him shaking
+    return patch("", [beast("roar", "dire_boar_hit_3", 0, -16, 1, 2300, 2700, 100, 110), beast("under", "dire_boar_death_2", 60, -21, 0, 2500, 1600, 120, 140), beast("over", "dire_boar_death_1", 260, -11, -7, 1500, 3800, 230, 120),
+                      hollow_breath("gale", 0, 2500, 260, 1150, 0, 0.3), recorded("ribs", "skeleton_rattle_1", 180, -10, -4, 1400, [hp(100), shaper(4)], 0, 120), recorded("ribs2", "skeleton_rattle_4", 1000, -11, -5, 1500, [hp(100), shaper(4)], 0, 120),
+                      L("floor", noise("brown"), env([(0, 0), (300, 1), (1700, 0.7), (2700, 0)], "linear"), 0, [hp(38), lp(160, slope=24), flutter(12, 6)])], seed=6052, master=[hp(38), shaper(4), rev(0.55, 0.2, 1900)])
+
+
 # ---------------------------------------------------------------- the forest ent
 # Its first sounds were a throat made of noise and saws over a soft crackle, level for a second and a half: a drone, not
 # wood. A big tree giving way is the opposite of level: silence and strain, single snaps with an edge of a millisecond and a
