@@ -29,6 +29,10 @@ public static class SimulationConfig
     // spread over frames; leftovers simply stay queued for the next one.
     public const int MaxWakeChunksPerFrame = 16;
 
+    // Loaded chunks the wake looks at per frame. Most hold no fluid and cost a microsecond or two, and a fast flight
+    // loads up to 2,500 a second: at 16 a frame in all, the queue grew for as long as the flight went on.
+    public const int MaxWakeLooksPerFrame = 256;
+
     // How far a spreading fluid looks for a hole to fall into before spreading evenly
     public const int FluidSlopeSearchDistance = 4;
 

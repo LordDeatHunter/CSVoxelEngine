@@ -251,9 +251,10 @@ public class ChunkManager
 
     // Chunks whose block data was just generated, handed to the main thread so the fluid tick
     // can wake the water they brought in (FluidManager.WakeLoadedChunks). Filled by the
-    // generation workers, drained on the main thread; entries can outlive an unload, so the
-    // consumer re-checks that the chunk is still the live one at its position.
-    private readonly ConcurrentQueue<Chunk> _loadedChunks = new();
+    // generation workers, drained on the main thread. Packed positions, not chunks: an entry can
+    // outlive an unload, and a queue that falls behind a fast flight must not keep every chunk it
+    // flew past alive.
+    private readonly ConcurrentQueue<long> _loadedChunks = new();
 
     /// <inheritdoc cref="PlayerPlacedIndex.IsPlayerPlaced"/>
     public bool IsPlayerPlaced(int x, int y, int z) => _placedIndex.IsPlayerPlaced(x, y, z);
@@ -495,7 +496,7 @@ public class ChunkManager
         var chunk = CreateChunk(pos, key);
         Chunks.SetPacked(key, chunk);
         Interlocked.Increment(ref _loadedChunkCount);
-        _loadedChunks.Enqueue(chunk);
+        _loadedChunks.Enqueue(key);
         // Only once published: AdoptRestoredPlacements skips a chunk that is not the live one at
         // its position, so a restored chunk queued before SetPacked could be dequeued early, read
         // as stale and lose its player-placed cells for the session.
@@ -614,11 +615,16 @@ public class ChunkManager
     }
 
     /// <summary>
-    /// Pops one chunk that finished generating since the last call, oldest first. The caller
-    /// must confirm it is still the chunk registered at its position, because an unload can
-    /// happen between the enqueue and the drain.
+    /// Pops one chunk that finished generating since the last call, oldest first; null for one that
+    /// was unloaded before its turn. False once the queue is empty.
     /// </summary>
-    public bool TryDequeueLoaded(out Chunk chunk) => _loadedChunks.TryDequeue(out chunk);
+    public bool TryDequeueLoaded(out Chunk? chunk)
+    {
+        chunk = null;
+        if (!_loadedChunks.TryDequeue(out var key)) return false;
+        if (Chunks.TryGetPacked(key, out var live) && live.IsBlockDataReady) chunk = live;
+        return true;
+    }
 
     /// <summary>
     /// A network snapshot of the loaded chunk at a position, for a server streaming it to a client, with the
