@@ -4103,6 +4103,45 @@ def _(i, k):
                       recorded("wet", f"squish_{2 + i}", stab + 8, 1, -1, 190, [hp(260), lp(3800)], 0, 2)], seed=5141 + i, master=[hp(130), rev(0.13, 0.05, 200)])
 
 
+@group("jaw_snap", 3, -20)
+def _(i, k):
+    # A mouth of teeth the size of a dog's or a crocodile's: breath behind the lunge, then shut
+    shut = 78 + 9 * i
+    return patch("", [breath("lunge", 0, shut + 70, 480, 1250, -5, 0.7, (37, 7), 0.75), recorded("throat", f"dire_boar_ambient_{(2, 5, 1)[i]}", 0, -4 + k, -6, 300, [hp(140), lp(2600), shaper(4)])] + jaws(shut, i, -3 + k, 0),
+                 seed=5151 + i, master=[hp(100), shaper(4), rev(0.14, 0.06, 240)])
+
+
+@group("tusk_threat", 3, -20)
+def _(i, k):
+    # Head down, one hoof back: a blown snort, a grunt that rises, turf dragged
+    first, second = ((3, 1), (5, 2), (4, 3))[i]
+    return patch("", [breath("snort", 0, 210, 420, 1150, -1, 0.8, (45, 10), 0.2), recorded("grunt", f"boar_ambient_{first}", 130, -3 + k, 0, 420, [hp(90), shaper(4)]), recorded("on", f"boar_ambient_{second}", 520 + 40 * i, -1 + k, -1, 460, [hp(90), shaper(4)]),
+                      L("drag", parts("burst", env([(0, 200), (110, 900), (280, 120)]), (400, 2600), (3, 16), q=1.3, jitter=14), env([(0, 0), (90, 1), (300, 0)], "linear"), -7, start=330),
+                      breath("puff", 900 + 40 * i, 190, 360, 820, -6, 0.8, (36, 8), 0.2)], seed=5161 + i, master=[hp(75), rev(0.15, 0.06, 280)])
+
+
+@group("jungle_raptor_snarl", 3, -20)
+def _(i, k):
+    # Between the calls of the pack: teeth bared, the throat clattering under a short tearing breath
+    return patch("", [rasp(10, 330 + 30 * i, 2 + k, 0, (3, 2, 4)[i]), rattle("clatter", 0, 390, -4, 44, 26, (360, 2200)), breath("teeth", 20, 420, 900, 2300, -7, 0.7, (43, 9), 0.25),
+                      recorded("chest", f"dire_boar_ambient_{(5, 1, 2)[i]}", 0, -3, -5, 360, [hp(130), lp(1800), shaper(5)])], seed=5171 + i, master=[hp(120), lp(6000), rev(0.16, 0.07, 280)])
+
+
+@group("beak_peck", 3, -23)
+def _(i, k):
+    # A beak as hard as a knuckle, once into cloth and once more for luck
+    return patch("", [swing("neck", 0, 100, 600, 1500, -8), recorded("beak", f"hit_wood_{1 + i}", 46, 6 + k, 0, 75, [hp(330), lp(4800)], (56, 45, 52)[i], 1), thud(330 + 20 * k, 60, 1, "knock", 46),
+                      recorded("tip", f"skeleton_hit_{(6, 7, 1)[i]}", 128 + 13 * i, 4, -6, 60, [hp(420), lp(4800)], 6, 1), dry_leaves("feathers", 40, 210, 340, -11, (900, 4200))],
+                 seed=5181 + i, master=[hp(170), rev(0.12, 0.05, 180)])
+
+
+@group("wing_rush", 3, -21)
+def _(i, k):
+    # Something with wings goes past your head: the air ahead of it, the feathers, one hard beat to pull out
+    return patch("", [breath("rush", 0, 430 + 20 * i, 320, 1250 + 90 * k, 0, 0.7, (24, 6), 0.55), breath("edge", 70, 330, 1000, 2700, -11, 0.8, (38, 8), 0.5), L("beat", noise("pink"), env([(0, 0), (30, 1), (150, 0)]), -3, [bp(360 + 25 * k, 0.6)], start=310 + 14 * i),
+                      dry_leaves("feathers", 150, 330, 380, -11, (900, 4200))], seed=5191 + i, master=[hp(90), rev(0.18, 0.07, 320)])
+
+
 # ---------------------------------------------------------------- electric machines
 def mains(id, hz, gain, top, wobble=0.004):
     """The hum of iron in a changing field: a hundred times a second and its overtones, never quite steady."""

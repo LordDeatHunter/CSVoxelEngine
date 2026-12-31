@@ -4,6 +4,13 @@
   "lore": "They creep up, spread out and call to one another. The one you do not look at is the one that jumps. Break the pack, but watch out: even the last raptor standing comes for you.",
   "hitSfx": "jungle_raptor_hit",
   "deathSfx": "jungle_raptor_death",
+  "voice": {
+    "clips": {
+      "crouch": { "sfx": "jungle_raptor_snarl", "volume": 0.8, "pitch": 0.9 },
+      "pounce": { "sfx": "jungle_raptor_snarl", "pitch": 1.05 },
+      "bite": { "sfx": "jaw_snap", "event": "impact", "at": -0.08 }
+    }
+  },
   // Two blocks tall and faster than a player (Raptor, RaptorConfig); the pack's hunt is told by RaptorPacks, one leaps at a
   // time from behind its prey. Alone it hunts on
   "dinosaur": true,

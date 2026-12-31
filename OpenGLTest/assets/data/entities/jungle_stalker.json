@@ -1,6 +1,12 @@
 {
   "name": "Jungle Stalker",
   "description": "The jungle's big cat. It creeps up hidden, crouches, and pounces.",
+  "voice": {
+    "clips": {
+      "crouch": { "sfx": "frost_stalker_growl", "volume": 0.8, "pitch": 1.1 },
+      "pounce": { "sfx": "frost_stalker_snarl", "pitch": 1.1 }
+    }
+  },
   "mireProof": true,
   // The jungle's big cat (PR-11): creeps up hidden, crouches, pounces (JungleStalker,
   // WildlifeConfig). Placeholder model and skin from tools/generate-jungle-mob-models.py (USER_TODO.md).

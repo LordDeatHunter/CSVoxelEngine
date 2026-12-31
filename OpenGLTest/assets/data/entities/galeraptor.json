@@ -7,7 +7,7 @@
   "voice": {
     "idle": { "sfx": "raptor_screech", "every": [14, 32], "range": 38, "volume": 0.6 },
     "clips": {
-      "dive": { "sfx": "raptor_screech" },
+      "dive": [{ "sfx": "raptor_screech" }, { "sfx": "wing_rush", "event": "lock", "pitch": 0.75 }],
       "gust": { "sfx": "raptor_gust", "event": "blow", "at": -0.08 },
       "volley": { "sfx": "raptor_feathers", "event": "release" }
     }
