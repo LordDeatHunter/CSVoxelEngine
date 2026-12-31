@@ -441,17 +441,18 @@ public static class TerrainGenerator
             + TerrainRelief.MountainHeight(worldX, worldZ, highland);
         // The tableland stage cuts the forest and the dune profiles into treads on the same absolute
         // levels; outside its region the mask is exactly 0 and both heights pass through untouched
-        var tableland = TerrainShelves.TablelandMask(worldX, worldZ, highland, oceanWeight, out var tablelandRise);
+        var cordillera = WorldSeed.Profile == WorldGenProfile.Dynamic ? TerrainRelief.CordilleraSupport(worldX, worldZ) : 0f;
+        var tableland = TerrainShelves.TablelandMask(worldX, worldZ, highland, cordillera, oceanWeight, out var tablelandRise);
         var forestRiser = false;
         var towerRock = false;
         if (WorldSeed.Profile == WorldGenProfile.Dynamic)
         {
-            reliefForest += TerrainRelief.CordilleraHeight(worldX, worldZ);
+            reliefForest += WorldGenerationConfig.CordilleraAmplitude * cordillera;
             // Double hills (Uplands): stacked hills on temperate land; an exact 0f outside its mask
             reliefForest += DoubleHills.HeightDelta(worldX, worldZ,
                 new DoubleHillClimate(oceanWeight, desertWeight, aridWeight, jungleWeight, highland, wetland));
             reliefForest += TerrainShelves.HeightDelta(worldX, worldZ, highland, lift);
-            reliefForest = TerrainRelief.FlattenValley(worldX, worldZ, reliefForest);
+            reliefForest = TerrainRelief.FlattenValley(worldX, worldZ, reliefForest, cordillera);
             reliefForest = TerrainShelves.WithTablelands(reliefForest, tableland, tablelandRise, out forestRiser);
             // Rock towers (Dolomite massifs, karst towers): the exact identity off every tower
             reliefForest = RockTowers.Apply(worldX, worldZ, reliefForest, out towerRock);

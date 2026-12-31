@@ -87,8 +87,9 @@ internal static class WideBeaches
         if (strength <= 0f) return 0f;
         // The relief's highlands, cordilleras and tablelands keep their own coast (pure noise masks, never a height read)
         var highland = TerrainRelief.HighlandWeight(x, z);
-        var upland = MathF.Max(MathF.Max(highland, TerrainRelief.CordilleraSupport(x, z)),
-            TerrainShelves.TablelandMask(x, z, highland, oceanWeight, out _));
+        var cordillera = TerrainRelief.CordilleraSupport(x, z);
+        var upland = MathF.Max(MathF.Max(highland, cordillera),
+            TerrainShelves.TablelandMask(x, z, highland, cordillera, oceanWeight, out _));
         strength *= 1f - MathUtils.SmoothStep(BeachConfig.UplandStart, BeachConfig.UplandEnd, upland);
         if (strength <= 0f) return 0f;
         strength *= TerrainRelief.DynamicSpawnClear(x, z) * (1f - SeaCliffs.Region(x, z, oceanWeight));

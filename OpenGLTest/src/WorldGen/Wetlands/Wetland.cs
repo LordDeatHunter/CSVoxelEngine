@@ -66,8 +66,9 @@ internal static class Wetland
         // A marsh is lowland: the relief's highlands, cordilleras and tablelands (pure noise masks, never a height read)
         // fade it out
         var highland = TerrainRelief.HighlandWeight(x, z);
-        var upland = MathF.Max(MathF.Max(highland, TerrainRelief.CordilleraSupport(x, z)),
-            TerrainShelves.TablelandMask(x, z, highland, oceanWeight, out _));
+        var cordillera = TerrainRelief.CordilleraSupport(x, z);
+        var upland = MathF.Max(MathF.Max(highland, cordillera),
+            TerrainShelves.TablelandMask(x, z, highland, cordillera, oceanWeight, out _));
         var lowland = 1f - MathUtils.SmoothStep(WetlandConfig.UplandStart, WetlandConfig.UplandEnd, upland);
         if (lowland <= 0f) return;
         // A sea cliff coast (SeaCliffs) owns its shore: its sunk sea floor and its plateau are never pulled onto the marsh

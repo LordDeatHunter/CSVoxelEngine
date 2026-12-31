@@ -45,8 +45,16 @@ internal static class TerrainErg
             * WorldGenerationConfig.ErgDuneAmplitude * (crest - 0.5f);
     }
 
-    internal static bool IsCore(int chunkX, int chunkZ) =>
-        WorldSeed.Profile == WorldGenProfile.Dynamic && CoreCache.GetOrAdd((chunkX, chunkZ), BuildCoreFor);
+    /// <summary>Whether a whole chunk column is bare sand sea.</summary>
+    internal static bool IsCore(int chunkX, int chunkZ)
+    {
+        if (WorldSeed.Profile != WorldGenProfile.Dynamic) return false;
+        // The erg's own noise first: the desert weight only lowers it, and it says no nearly everywhere, for less than a
+        // miss of the cache (the sites ask for chunk columns all over the map)
+        var share = MathUtils.SmoothStep(WorldGenerationConfig.ErgStart, WorldGenerationConfig.ErgFull,
+            TerrainNoise.ErgNoise.GetNoise((chunkX << Chunk.SizeShift) + Chunk.Size / 2, (chunkZ << Chunk.SizeShift) + Chunk.Size / 2));
+        return share >= WorldGenerationConfig.ErgCoreThreshold && CoreCache.GetOrAdd((chunkX, chunkZ), BuildCoreFor);
+    }
 
     /// <summary>Whether any complete core chunk column touches an inclusive footprint.</summary>
     internal static bool Intersects(int minX, int minZ, int maxX, int maxZ)

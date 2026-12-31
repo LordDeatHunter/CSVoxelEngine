@@ -47,12 +47,10 @@ internal static class TerrainRelief
         return ridge <= 0f ? 0f : ridge * region * clear * JungleRivers.ReliefKept(x, z);
     }
 
-    internal static float CordilleraHeight(float x, float z) =>
-        WorldGenerationConfig.CordilleraAmplitude * CordilleraSupport(x, z);
-
     /// <summary>Continuous, nonraising and monotone in the incoming height. The depression
-    /// vanishes at the floor and the knee, and outside the flat-valley mask.</summary>
-    internal static float FlattenValley(float x, float z, float height)
+    /// vanishes at the floor and the knee, and outside the flat-valley mask.
+    /// <paramref name="cordillera"/> is the point's <see cref="CordilleraSupport"/>.</summary>
+    internal static float FlattenValley(float x, float z, float height, float cordillera)
     {
         var floor = WorldGenerationConfig.ValleyFloor;
         var knee = WorldGenerationConfig.ValleyKnee;
@@ -62,7 +60,7 @@ internal static class TerrainRelief
         var flat = MathUtils.SmoothStep(WorldGenerationConfig.ValleyFlatMaskStart,
             WorldGenerationConfig.ValleyFlatMaskEnd, TerrainNoise.ValleyFlatNoise.GetNoise(x, z));
         if (flat <= 0f) return height;
-        var mask = flat * (1f - CordilleraSupport(x, z)) * clear;
+        var mask = flat * (1f - cordillera) * clear;
         if (mask <= 0f) return height;
         var t = (height - floor) / (knee - floor);
         return height - WorldGenerationConfig.ValleyMaxCompression * mask
