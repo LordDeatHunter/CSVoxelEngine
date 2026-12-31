@@ -17,6 +17,7 @@ Borders blend smoothly, so a biome change is a slope rather than a cliff. Sand a
 ## Forest
 
 Rolling grass hills with flat valleys. Oak woods, flowers in open clumps, grass tufts, fallen logs and boulders. The grass and leaves take their color from the climate. Some woods are violet oaks, and wild barley grows in clumps. One rare oak is no oak at all: see the [Forest Ent](/game/bosses#forest-ent).
+[Brown bears](/game/wildlife#bears) roam here: give them room.
 
 <ShotGallery slugs="forest" hero />
 
@@ -31,6 +32,7 @@ A hot, soaked rainforest lowland, and a step up in danger from the forest: it is
 - **Bamboo forests:** here and there, and in the forest at the jungle's edge, a patch of tall bamboo stands so close that you
   walk it by its narrow ways. **Pandas** live there and nowhere else. They sit about eating bamboo and let you walk right up.
 - **Wildlife:** the **corpse bloom**, the **giant centipede**, the stalking **jungle stalker** and the **venom spitter**, all far tougher than forest animals. Dragonflies drift over it.
+- **[Jungle shrines](/game/places#jungle-shrine)** stand in it, with a way down to the [underground jungle](#underground).
 
 ### River country
 
@@ -42,7 +44,7 @@ fewer trees, each of them thicker and taller, on buttress roots higher than you 
 - **Taro** grows on the mud. Its [root](/game/items/taro_root) is food once [roasted](/game/items/roasted_taro).
 - **Water hyacinths** and lily pads float at the edges, reeds stand in the shallows, and mossy hollow logs lie on the banks.
 
-<ShotGallery slugs="jungle,jungle_floor" hero />
+<ShotGallery slugs="jungle,jungle_floor,bamboo_forest" hero />
 
 ## Beach
 
@@ -52,6 +54,9 @@ Some warm and temperate sea coasts open into a wide, level beach: a broad strip 
 - **On the sand** the tide leaves shells, starfish, driftwood, dried seaweed and fallen fronds, thickest by the water. Beach grass and sea oats grow toward the land.
 - **Wildlife:** crabs and hermit crabs are far more common here than on any other shore.
 - Now and then half a [ship](/game/places#shipwrecks) lies stranded on it.
+- Rarely a [King Crab](/game/wildlife#crabs) holds a stretch of it.
+
+<ShotGallery slugs="beach" />
 
 ## Swamp
 
@@ -71,11 +76,16 @@ A volcanic province of charred stone, ash and shallow cinder, with leafless char
 
 An open, dry-tinted grass plain with scattered dead trees, flowers and clumps of wild wheat. Lakes and rivers hold water here just as in the forest.
 
-<ShotGallery slugs="steppe" hero />
+On flat open ground, here and in forest clearings, lie whole **wheat fields**, a hundred blocks and more across and golden
+from far off, with patches of yellow **goldenrod** and tall grass. Most plants in a field give nothing: about one in fifty
+yields a wheat, so reap widely with a [scythe](/game/items/copper_scythe). A single wild clump always pays.
+
+<ShotGallery slugs="steppe,wheat_field" hero />
 
 ## Savanna
 
-Dry grassland of umbrella-crowned stone pines, with wild cotton growing in clumps.
+Dry grassland of umbrella-crowned stone pines, with wild cotton growing in clumps. Flocks of
+[ostriches](/game/mobs/ostrich), the fastest [mount](/game/farming-and-fishing#taming) there is, watch from afar.
 
 <ShotGallery slugs="savanna,savanna_ground" />
 
@@ -97,18 +107,22 @@ Camels wander the sand and can be [tamed](/game/farming-and-fishing#taming). Sco
 ## Taiga
 
 A snowy spruce wood, with snow on the ground and dusted over the canopy. A calm day here never hurts, but night, snowfall and water make the [cold](/game/survival#heat-and-cold) bite.
+The [moose](/game/mobs/moose) lives here, and now and then a [polar bear](/game/wildlife#bears).
 
 <ShotGallery slugs="taiga" hero />
 
 ## Frozen wasteland
 
-Permafrost and frost stone under the snow, with sparse dead shrubs, leafless snags and ice spikes. Rough plains are split by deep cracks and broken by spiky ranges and blocky massifs. The [cold](/game/survival#heat-and-cold) never lets up without warm clothes or a fire, down in the caves as well. [Igloos](/game/places#igloos) stand on it, blue [frostburn ore](/game/blocks/frostburn_ore) glows in the stone, bronze-yellow [pentlandite](/game/blocks/pentlandite_ore), the ore of nickel, lies thick beside it, and frost stalkers, frost wisps and [yetis](/game/mobs/yeti) live here.
+Permafrost and frost stone under the snow, with sparse dead shrubs, leafless snags and ice spikes. Rough plains are split by deep cracks and broken by spiky ranges and blocky massifs. The [cold](/game/survival#heat-and-cold) never lets up without warm clothes or a fire, down in the caves as well. [Igloos](/game/places#igloos) stand on it, blue [frostburn ore](/game/blocks/frostburn_ore) glows in the stone, bronze-yellow [pentlandite](/game/blocks/pentlandite_ore), the ore of nickel, lies thick beside it, and frost stalkers, frost wisps, [polar bears](/game/wildlife#bears) and [yetis](/game/mobs/yeti) live here.
 
 <ShotGallery slugs="frozen,tundra" />
 
 ## Ocean
 
 Sand, then gravel, then stone with depth. Warm shallows grow coral reefs, milder ones meadows of kelp and sea moss, and the deep plain is lit by glow moss. Shores change with the land behind them: grass down to the water, sand, gravel, stones or low cliffs, with rocks and sea stacks off some of them. In cold seas the water freezes into a walkable sheet of ice whose edge breaks into floes and open leads.
+
+**Waves** run up the beaches and wash up sea walls and the walls of bigger lakes, higher in rain and storms, and leave the
+ground dark and wet behind them.
 
 <ShotGallery slugs="ocean_bay,pack_ice,pack_ice_low" />
 
@@ -167,18 +181,20 @@ Under the jungle the shallow caves are its own:
 
 **Overgrown stone** breaks into mossy cobblestone; a hammer crushes it into stone pebbles and a vine. A stone and a vine craft overgrown stone, and four pebbles and a vine craft mossy cobblestone. Deeper, below about −200, the caves turn into crystal caves, fungal caves or the magma-touched deep, each with its own rock, glowing accents, fog and drifting motes, bigger rooms or wider tunnels, an ore found nowhere else (amethyst, jade, or cinnabar ore, which needs an iron pickaxe and breaks into the red mineral) and its own mob: the shard-throwing **shardling**, the spore-bursting **sporeling** and the burning **magmaborn**. Underground ruin chests hold loot of the cave they stand in.
 
-<ShotGallery slugs="jungle_tube,jungle_shaft" />
+<ShotGallery slugs="jungle_tube,jungle_shaft,under_jungle" />
 
 Deeper still, about 90 to 180 blocks down, lies the **underground jungle**: one great cavern land under most of the jungle.
 - Wide halls 30 to 50 blocks high, joined by ways that narrow and open again. The floor climbs in terraces between rivers, pools and waterfalls.
 - The haze itself glows a dim blue-green, so far shapes show without a light. Some halls are much brighter, under clusters of glowing pods. Side pockets and the caves around are dark.
 - Great **duskfigs** spread flat crowns hung with vines over thick, bent trunks. Their dark blue-green wood makes planks, slabs, stairs, fences, doors and trapdoors, and the figs their leaves drop now and then plant new ones.
-- **Dinosaurs** live here: [raptors](/game/mobs/raptor) that hunt in packs or alone, [pterodactyls](/game/mobs/pterodactyl) that dive at whoever stands in the open, and calm [triceratops](/game/mobs/triceratops) that can be [tamed](/game/farming-and-fishing#a-triceratops).
+- **Dinosaurs** live here: [raptors](/game/mobs/raptor) that hunt in packs or alone, [pterodactyls](/game/mobs/pterodactyl) that dive at whoever stands in the open, and calm [triceratops](/game/mobs/triceratops) that can be [tamed](/game/farming-and-fishing#a-triceratops). See [how they behave](/game/wildlife#dinosaurs).
+- **Insects** grow huge here: centipedes, dragonflies and [giant wasps](/game/wildlife#giant-wasps), whose [paper nests](/game/places#wasp-nests) hang from the ceilings and crowns.
+- Now and then water falls from a spring high in the roof.
 - Now and then a [Tyrannosaurus Rex](/game/bosses#minibosses) sleeps on open ground. Sneak past it, or wake it.
 - Black tar pools and deep mud lie in the floor. They sink you like quicksand.
 - Old skulls and rib cages stick out of its floor and walls: [fossils](/game/places#fossils).
 - Gold is a little more common here than elsewhere, as it is under the desert.
-- There is no built entrance: look for caves that break through its roof and walls.
+- Look for caves that break through its roof and walls, or take the way down from a [jungle shrine](/game/places#jungle-shrine).
 
 The caves are **dressed**: cobwebs gather in batches in cave corners, vines hang from the shallow ceilings under forest,
 savanna and jungle, the shallow caves under grassy land are lined with dirt and mossy cobblestone over grass and ferns,

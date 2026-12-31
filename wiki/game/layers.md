@@ -53,6 +53,22 @@ Most of the sky's land is **landmasses**: huge floating plates hundreds of block
 
 <ShotGallery slugs="sky_island,sky_meadow,sky_meadow_above,sky_frost,sky_frost_above" />
 
+### Strange islands
+
+Most islands are only land. Some are worth a closer look:
+
+- **Hollow islands** hold a cavern with its own garden, a mouth in the flank and often a hole in the roof that lets the
+  light in. Look behind the vines at the far wall: there may be a chest.
+- **Hanging groves** are woods growing upside down under an island, reached by climbing a great root over the rim.
+- **Waterfalls** spill from an island's pond and fray into mist long before they reach anything.
+- **Hanging platforms** are decks, huts and a tea pavilion slung on ropes under the big islands, some with a chest.
+- A wide **waystone terrace** hangs under some of the largest ones, see [Waystones](/game/waystones).
+- Many great islands have **caves** of their own, with mouths in the sides.
+
+<ShotGallery slugs="sky_waterfall" />
+
+The [sky people's homes](/game/places#sky-peoples-homes) still stand on the islands, hearths burning, with no one in them.
+
 Its mobs are the **galeraptor**, an agile flyer that duels you with marked swoops, feather volleys, wing gusts and dropped boulders and can be struck on the ground after a missed swoop, and the **cloud golem**, a slow bruiser whose slam sends out a shockwave. They spawn only inside zones; bigger zones hold harder mobs, and only the biggest zones hold golems. The huge [sky jellyfish](/game/mobs/sky_jellyfish) drifts by and leaves you alone if you leave it alone, and [sky mantas](/game/mobs/sky_manta) circle between the islands in twos and threes; one can be [tamed](/game/farming-and-fishing#taming) and ridden.
 
 Herds of [cloud sheep](/game/mobs/cloud_sheep) graze the larger meadows. Right-click one with a knife or dagger to shear its wool, which grows back in a few minutes; a galeraptor sends the whole herd running. Rarely a pale [shrine fox](/game/mobs/shrine_fox) sits watching you: walk after it without hurting it, wait when it waits, and see where it leads.

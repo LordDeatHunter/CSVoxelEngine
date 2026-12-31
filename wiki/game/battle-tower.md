@@ -47,7 +47,7 @@ ritual begins: the signs around the altar light one by one, and then the Skeleto
 boss with a health bar and three phases. It will not stray far from its altar, and if everyone leaves it alone for a while
 it heals. It is meant to be beaten in full leather with a flint, obsidian or crab-claw dagger by a player who reads its
 attacks; anything better makes it easier (see [Metals and progression](/game/progression)). Every attack marks the ground
-it will hit before it lands:
+it will hit before it lands, and most moves have a sound of their own as he winds up:
 
 | Attack | From phase | How to answer it |
 |---|---|---|

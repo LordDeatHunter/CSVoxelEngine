@@ -5,7 +5,8 @@
 *Quests: Breaking Ground, Sowing Season*
 
 1. Till dirt or grass into farmland with a [hoe](/game/items/primitive_hoe).
-2. Gather wild wheat from the steppe or wild barley from the forest.
+2. Gather wild wheat from the steppe or wild barley from the forest. A golden [wheat field](/game/biomes#steppe) is worth a
+   visit with a scythe.
    Each crafts into two seeds. [Cotton seeds](/game/items/cotton_seeds) come off ripe wild cotton in the savanna instead, now and
    then as you pick it.
 3. Plant the seeds. Crops grow faster on farmland that water keeps wet, and ash feeds them.

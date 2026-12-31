@@ -21,6 +21,7 @@ Browse the [blocks](/game/blocks/), [items](/game/items/) and [mobs](/game/mobs/
 ## Exploring
 
 - [Biomes](/game/biomes), [terrain](/game/terrain) and the [layers](/game/layers) from hell to the sky.
+- [Wildlife](/game/wildlife): bears, wasps, dinosaurs and the rest.
 - [Places](/game/places): ruins, dens and dungeons. The [battle tower](/game/battle-tower) has its own page.
 - [Bosses](/game/bosses): where they are, how they fight and what they drop.
 - [Waystones](/game/waystones): fast travel.

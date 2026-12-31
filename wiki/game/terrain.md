@@ -10,7 +10,8 @@ A continent-scale lift raises some regions into highlands. In dry land a highlan
 
 ## Mountains
 
-Mountain ranges rise only inside highlands, as chains hundreds of blocks long. Rare **massifs** climb to an absolute summit with a pointed, spurred body, and a **lone peak** stands only where the land around it is flat. A high crest above the tree line is bare stone, and peaks wear a snow cap even in warm biomes.
+Mountain ranges rise only inside highlands, as chains hundreds of blocks long. Rare **massifs** climb to an absolute summit with a pointed, spurred body, and a **lone peak** stands only where the land around it is flat. A high crest above the tree line is bare stone, often with a band of loose gravel **scree** just above the line on the
+gentler slopes, and peaks wear a snow cap even in warm biomes. Gravel falls, so watch what you dig out from under it.
 
 <ShotGallery slugs="range_along,range_across,massif,massif_summit,lone_peak" />
 
@@ -27,6 +28,19 @@ Rarer mountains break the pattern:
 - **Earth pillars** are narrow dirt spires with grass on every ledge, in groups in forest and taiga meadows. Some hide a stash.
 - **Outcrops** of tilted stone and lone **boulders**, from knee high to giants, stand on the slopes.
 - **Tablelands** climb inland in broad flat steps, badlands where they meet the desert.
+- **Mesas** are rare flat caps of rock with steep, striped sides that rise out of the desert dunes.
+- Cliffs and ravine walls show the rock in **bands**, which differ with the land: clay in mild country, frost stone in the cold.
+
+## Ways through and out
+
+- **Mountain passages**: a wide way runs straight through a mountain, open to daylight at both ends, under an arch of rock
+  with the mountain's own turf on top. Glow mushrooms light the deep part of long ones.
+- **Cliff prows**: a long beak of rock, turf and all, runs out from a mountain or a cliff with open air or water under its
+  tip. Walk out along the top, or shelter underneath.
+- **Leaning rocks**: huge wedges of bare gray stone stand alone on open grassland like a shark's fin, often two together.
+  The back is a ramp you can walk from the ground to the tip; the front hangs out over its own foot.
+
+<ShotGallery slugs="mountain_passage,cliff_prow,leaning_rock" />
 
 ## Landmarks
 

@@ -14,7 +14,8 @@ of something huge, and burial barrows. Each has a chest with loot of its own kin
 **Underground** there are buried rooms, **in hell** ruins of basalt, and **in the sky** ruins of stone with better loot than
 either.
 
-Crates do not shatter: mine them open, best with an axe. Clay pots and urns break at a swing.
+Crates do not shatter: mine them open, best with an axe. A provision crate, open slats under
+a linen cloth, holds food. Clay pots and urns break at a swing.
 
 ## Igloos
 
@@ -30,7 +31,8 @@ A chest in its hold keeps the cargo: a few copper, tin or lead ingots, treated w
 
 ## Wasp nests
 
-Gray-brown paper hung under a ceiling or a great crown, with a dark way in. Its [wasps](/game/mobs/giant_wasp) leave you
+Gray-brown paper hung under a cave ceiling or a great crown in the [underground jungle](/game/biomes#underground), with a
+dark way in. Its [wasps](/game/mobs/giant_wasp) leave you
 be until you hit the nest, break it or linger beside it; then all of them come, sting and chase you a good way before they
 go home. A lit campfire a few blocks under the nest keeps them calm. Broken, it gives paper and
 [wasp honey](/game/items/wasp_honey), which heals for a good while.
@@ -84,6 +86,8 @@ The pharaoh waits in the burial chamber. When he falls, the treasury opens. It a
 
 ## Jungle shrine
 
+<ShotGallery slugs="jungle_shrine" hero />
+
 A stepped shrine of overgrown stone in the jungle. Stairs start in the dark chamber on top and wind down 90 to 180 blocks, past dart masks,
 spikes and nests, to the underground jungle.
 
@@ -91,12 +95,13 @@ Near the bottom three bowls of stones stand under tablets with a number: a dot i
 pass it back. When every bowl holds as many stones as its tablet says, the doors sink and stay open for good. The treasure room behind
 them holds gold, gems and an orb or a ring, and once in a long while a [giant banana peel](/game/items/giant_banana_peel).
 
-The way ends at a waystone in a lower shrine that opens into the underground jungle. You can also walk in from there and use the waystone, but
-the doors to the treasure only open from the bowls' side. The walls cannot be mined before that.
+The way ends at a waystone in a lower shrine that opens into the underground jungle. You can also walk in from there and use the waystone.
+From that side the treasure door is held by a bolt: click it again and again to heave it up, and the shrine opens as it does from the bowls.
+The walls cannot be mined before then. Type `/locate jungle_shrine` to find one.
 
 ## Fossils
 
-Skulls and rib cages of [old bone](/game/blocks/old_bone) stick out of the floor and walls of the underground jungle. Small ones lie by some of its
+Skulls and rib cages of old bone stick out of the floor and walls of the underground jungle. Small ones lie by some of its
 tar pits, and now and then a skull looks out of the foot of a rock formation in the desert. The two darker blocks in each are the fossil: break them with a pickaxe
 (a Tyrannosaurus Rex's needs a better one) for one or two parts of a raptor, pterodactyl, triceratops or Tyrannosaurus Rex.
 
@@ -114,6 +119,16 @@ holds an [ember heart](/game/items/ember_heart).
 At the bottom, past a quiet antechamber with a waystone, lies the arena over a lake of lava, home of the
 [Magma Elemental](/game/bosses#magma-elemental). A [volcano map](/game/items/volcano_map) sometimes lies in underground
 chests.
+
+## Sky people's homes
+
+<ShotGallery slugs="sky_hamlet" hero />
+
+The people who built on the [sky islands](/game/layers#sky) are gone, and their homes still work: hearths burn, a windmill
+turns a quern, and the beds still grow millet and tea. There are round lodges, a three-tiered hall, small homes, houses
+built out from a cliff, pavilions with a bell behind a gate, and hamlets of a few homes round a yard and a fire. Their
+chests hold sky goods: cloud wool and shards, seeds, dried tea, mana draughts. The hall and the cliff house keep better
+ones, and two more are hidden in the hall and by the bell. Type `/locate sky_home` or `/locate sky_hamlet`.
 
 ## Sky citadels
 
