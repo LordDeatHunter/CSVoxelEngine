@@ -3542,6 +3542,29 @@ def _(i, k):
     return patch("", out + [swing("throw", 1600, 460, 140, 1150, 2, 0.6), torn("bark", 1620, 560, -11, -1, 220, 4200, "dire_boar_hit_3", (0.15, 0.45), 34, 0.12), L("mass", noise("brown"), env([(0, 0), (200, 1), (1700, 0.9), (2100, 0)], "linear"), -3, [hp(42), lp(190, slope=24), flutter(5, 9)])], seed=6620, master=[hp(40), shaper(4), rev(0.28, 0.1, 620)])
 
 
+# --- the goblin chieftain: his own kind's throat a size bigger, a glass blade and a plank shield
+goblin = lambda id, clip, at, down, gain, ms, skip=0: recorded(id, clip, at, down, gain, ms, [hp(85), shaper(4)], skip, 6)
+
+
+@group("chieftain_swing", 2, -19)
+def _(i, k):
+    return patch("", [goblin("grunt", f"goblin_hit_{1 + 2 * i}", 0, -6 + k, 0, 460), swing("blade", 90, 230, 380, 1700 + 120 * k, 0, 0.7), recorded("air", f"swoosh_{2 + i}", 80, -5, -2, 280, None, 0, 20), recorded("gear", f"hit_wood_{2 + i}", 40, -5, -11, 200, [hp(120), lp(2600)], 0, 4)], seed=6700 + i, master=[hp(75), rev(0.16, 0.07, 280)])
+
+
+@group("chieftain_guard", 2, -19)
+def _(i, k):
+    # The shield comes up and he beats the blade on it once: planks, a boss, a snarl over the rim
+    return patch("", [recorded("planks", f"hit_wood_{1 + i}", 110, -5, 1, 300, [hp(90), lp(6000), shaper(5)], 0, 1), recorded("boards", f"hit_wood_{3 - i}", 134, -8, -3, 300, [hp(80), lp(4200)], 0, 1), thud(175 + 12 * k, 130, 0, "arm", 110), smack(110, 900, 60, -5), heft(110, 260, -4), swing("up", 0, 190, 240, 800, -5, 0.7),
+                      goblin("snarl", f"goblin_death_{1 + i}", 160, -8, -3, 620)], seed=6708 + i, master=[hp(60), shaper(3), rev(0.18, 0.07, 340)])
+
+
+@group("chieftain_break", 2, -16)
+def _(i, k):
+    # The guard is beaten down: planks split, he is knocked off his feet and yells. Now
+    return patch("", timber(0, 0.9, -1, 1.0) + [recorded("planks", f"break_wood_{1 + i}", 0, -7, 1, 520, [hp(65), shaper(5)], 0, 1), thud(140 + 10 * k, 200, 1), smack(0, 900, 90, -3), heft(0, 420, 0), goblin("yell", f"goblin_death_{2 - i}", 70, -5 + k, 1, 1000), recorded("drop", f"hit_wood_{2 + i}", 480, -9, -5, 320, [hp(75), lp(2400)], 0, 1), earth(470, 2 + i, -6, -6, 420)],
+                 seed=6712 + i, master=[hp(55), shaper(3), rev(0.22, 0.08, 460)])
+
+
 # ---------------------------------------------------------------- the forest ent
 # Its first sounds were a throat made of noise and saws over a soft crackle, level for a second and a half: a drone, not
 # wood. A big tree giving way is the opposite of level: silence and strain, single snaps with an edge of a millisecond and a
