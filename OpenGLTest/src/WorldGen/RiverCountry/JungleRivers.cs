@@ -21,11 +21,8 @@ internal static class JungleRivers
     private static FastNoiseLite ArmNoise = null!;
     private static FastNoiseLite GroundNoise = null!;
 
-    private static readonly GenerationalCache<(int X, int Z), float> NodeCache =
-        new(RiverCountryConfig.NodeCacheCapacity, RiverCountryConfig.NodeCacheGenerations);
     private static readonly GenerationalCache<(int X, int Z), float> BendCache =
         new(RiverCountryConfig.BendCacheCapacity, RiverCountryConfig.BendCacheGenerations);
-    private static readonly Func<(int X, int Z), float> BuildNodeFor = BuildNode;
     private static readonly Func<(int X, int Z), float> BuildBendFor = BuildBend;
 
     // The four nodes of the last grid cell a thread read, stamped with the seed's epoch: a chunk column asks for the
@@ -37,6 +34,17 @@ internal static class JungleRivers
     }
 
     [ThreadStatic] private static CellMemo t_cell;
+
+    // The nodes a thread read, one slot to each place of a square that repeats over the world. A node is a few noise reads,
+    // far less than a shared cache's locks, and the site verdicts read them all over the map
+    private struct NodeSlot
+    {
+        internal int Epoch, X, Z;
+        internal float Value;
+    }
+
+    private const int NodeSide = 1 << RiverCountryConfig.NodeSlotShift;
+    [ThreadStatic] private static NodeSlot[]? t_nodes;
     private static int _epoch = 1;
 
     static JungleRivers() => Reseed();
@@ -48,7 +56,6 @@ internal static class JungleRivers
         ProvinceNoise = TerrainNoise.MakeNoise(RiverCountryConfig.ProvinceSeedOffset, RiverCountryConfig.ProvinceFrequency);
         ArmNoise = TerrainNoise.MakeNoise(RiverCountryConfig.ArmSeedOffset, RiverCountryConfig.ArmFrequency);
         GroundNoise = TerrainNoise.MakeNoise(RiverCountryConfig.GroundSeedOffset, RiverCountryConfig.GroundFrequency);
-        NodeCache.Clear();
         BendCache.Clear();
         _epoch++;
     }
@@ -68,7 +75,7 @@ internal static class JungleRivers
         ref var cell = ref t_cell;
         if (cell.Epoch != _epoch || cell.X != gx || cell.Z != gz)
         {
-            // Built aside: a node's factory may read this field again
+            // Built aside: building a node may read this field again
             var (a, b) = (Node(gx, gz), Node(gx + 1, gz));
             var (c, d) = (Node(gx, gz + 1), Node(gx + 1, gz + 1));
             cell = new CellMemo { Epoch = _epoch, X = gx, Z = gz, A = a, B = b, C = c, D = d };
@@ -78,16 +85,24 @@ internal static class JungleRivers
         return MathUtils.Lerp(MathUtils.Lerp(cell.A, cell.B, tx), MathUtils.Lerp(cell.C, cell.D, tx), fz - gz);
     }
 
-    private static float Node(int gx, int gz) => NodeCache.GetOrAdd((gx, gz), BuildNodeFor);
+    private static float Node(int gx, int gz)
+    {
+        ref var slot = ref (t_nodes ??= new NodeSlot[NodeSide * NodeSide])[
+            ((gx & (NodeSide - 1)) << RiverCountryConfig.NodeSlotShift) | (gz & (NodeSide - 1))];
+        if (slot.Epoch == _epoch && slot.X == gx && slot.Z == gz) return slot.Value;
+        var value = BuildNode(gx, gz);
+        slot = new NodeSlot { Epoch = _epoch, X = gx, Z = gz, Value = value };
+        return value;
+    }
 
     /// <summary>One node of the weight: the province noise times the jungle climate's share, off the sea cliffs, the spawn
     /// clearing and the volcanic province, whose fissures would drain a low bank. It reads noises only, never a height nor a
     /// relief mask, which read it in turn (<see cref="ReliefKept"/>). The sea is not tested, so a river keeps its weight
     /// down to its mouth.</summary>
-    private static float BuildNode((int X, int Z) node)
+    private static float BuildNode(int gx, int gz)
     {
         const int size = 1 << RiverCountryConfig.GridShift;
-        float x = node.X * size, z = node.Z * size;
+        float x = gx * size, z = gz * size;
         var province = MathUtils.SmoothStep(RiverCountryConfig.ProvinceStart, RiverCountryConfig.ProvinceEnd,
             ProvinceNoise.GetNoise(x, z) + ArmNoise.GetNoise(x, z) * RiverCountryConfig.ProvinceRagged);
         if (province <= 0f) return 0f;
