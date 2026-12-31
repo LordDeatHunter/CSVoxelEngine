@@ -129,19 +129,11 @@ internal ref struct VoxelEmitter
         var paddedState = PaddedStates;
         var sunLight = SunLight;
         var blockLight = BlockLight;
-        var columns = Columns;
         var pool = Pool;
         var chopDamage = ChopDamage;
-        var swinging = Swinging;
         var worldX0 = WorldX0;
         var worldY0 = WorldY0;
         var worldZ0 = WorldZ0;
-        var chunkBaseY = worldY0;
-        ref readonly var fields = ref Fields;
-        Span<byte> tShade = CornerShade;
-        Span<float> tSun = CornerSun;
-        Span<float> tBlock = CornerBlock;
-        Span<ushort> tTint = CornerTint;
 
         var pIdx = PaddedIndex(x, y, z);
         var blockId = padded[pIdx];
@@ -230,7 +222,7 @@ internal ref struct VoxelEmitter
         // Layered snow renders as one box whose height is its stack depth; see EmitSnowLayers
         if (type.Renderer == BlockRenderer.SnowLayers)
         {
-            StackEmitter.EmitSnowLayers(worldX0, chunkBaseY, worldZ0, Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight, blockLight,
+            StackEmitter.EmitSnowLayers(worldX0, worldY0, worldZ0, Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight, blockLight,
                 x, y, z, type, basePos);
             return;
         }
@@ -287,6 +279,32 @@ internal ref struct VoxelEmitter
             return;
         }
 
+        EmitModel(x, y, z, type, cullSameFullWood);
+    }
+
+    // The baked model of cell (x, y, z)'s state. Apart from Emit, whose frame every cell of a sea would clear otherwise
+    private void EmitModel(int x, int y, int z, BlockType type, bool cullSameFullWood)
+    {
+        var padded = PaddedIds;
+        var paddedState = PaddedStates;
+        var sunLight = SunLight;
+        var blockLight = BlockLight;
+        var columns = Columns;
+        var pool = Pool;
+        var worldX0 = WorldX0;
+        var worldY0 = WorldY0;
+        var worldZ0 = WorldZ0;
+        var chunkBaseY = worldY0;
+        ref readonly var fields = ref Fields;
+        Span<byte> tShade = CornerShade;
+        Span<float> tSun = CornerSun;
+        Span<float> tBlock = CornerBlock;
+        Span<ushort> tTint = CornerTint;
+
+        var pIdx = PaddedIndex(x, y, z);
+        var blockId = padded[pIdx];
+        var basePos = new Vector3(x, y, z);
+
         // A multiblock part is a solid, occluding cell that draws nothing: the anchor's
         // model already covers the whole volume it belongs to. Only a long structure's cells each draw their own piece.
         if (type.Renderer == BlockRenderer.MultiblockPart)
@@ -308,7 +326,7 @@ internal ref struct VoxelEmitter
         // gate that moves is drawn by the garden pass until it is gone or stands still, as a fight's slab is by its own
         // and a turning channel tile by the channel pass and a struck bell by the bell pass
         if ((type.SideHinged || type.IsBellows || type.Withers || type.MovesInPlace || type.IsFightSeal)
-            && swinging.Contains(worldX0 + x, worldY0 + y, worldZ0 + z))
+            && Swinging.Contains(worldX0 + x, worldY0 + y, worldZ0 + z))
             return;
 
         // ...and the anchor draws that whole model, pre-rotated to the facing its state
