@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using VoxelEngine.Content.Definitions;
 using VoxelEngine.Networking;
 using VoxelEngine.Quests;
 using VoxelEngine.UI.InventoryPanel;
@@ -54,6 +55,23 @@ public class QuestLogTests
         log.OnBroke(Id("dirt"));
 
         Assert.Equal(["root", "child", "grandchild"], completed);
+    }
+
+    [Fact]
+    public void AWaystoneQuestCountsTheOnesKnownBeforeItUnlockedAndEachNewOneOnce()
+    {
+        var book = Book(Quest("root", null, Break("dirt")),
+            Quest("child", ["root"], new QuestRequirementDefinition { Type = "waystone", Count = 5 }));
+        var inventory = Inventory.Empty();
+        var log = new QuestLog(book);
+        log.Bind(inventory);
+        inventory.Waystones.Add(0, 0, 0, "Home");
+        log.OnBroke(Id("dirt"));
+        Assert.Equal(1, log.ProgressOf(book.Of("child"), 0));
+
+        inventory.Waystones.Add(9, 0, 0, "Away");
+        inventory.Waystones.Add(9, 0, 0, "Away");
+        Assert.Equal(2, log.ProgressOf(book.Of("child"), 0));
     }
 
     [Fact]

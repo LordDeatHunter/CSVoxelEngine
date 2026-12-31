@@ -655,7 +655,10 @@ const questNeed = (r) => {
     break: () => `Break ${many}${r.tag ? esc(target) : of(r.block)}`,
     kill: () => `Defeat ${many}[${esc(target)}](/game/mobs/${r.entity})`,
     bind: () => 'Bind a spell', discover: () => 'Cast a new spell', learn: () => 'Learn an aspect',
-    selfcast: () => 'Cast a spell on yourself'
+    selfcast: () => 'Cast a spell on yourself', quench: () => `Quench ${many}${of(r.item)}`,
+    tame: () => r.entity ? `Tame ${many}[${esc(target)}](/game/mobs/${r.entity})` : `Tame ${many || 'any '}animal`,
+    ride: () => r.entity ? `Ride ${many}[${esc(target)}](/game/mobs/${r.entity})` : `Ride ${many || 'any '}mount`,
+    waystone: () => r.count > 1 ? `Discover ${r.count} waystones` : 'Discover a waystone'
   }
   if (!needs[r.type]) warn(`quest requirement '${r.type}' has no text`)
   return needs[r.type]?.() ?? r.type

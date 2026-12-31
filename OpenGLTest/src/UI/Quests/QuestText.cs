@@ -47,6 +47,11 @@ internal static class QuestText
                 return many ? $"Cast {requirement.Count} spells on yourself" : "Cast a spell on yourself (sneak + right-click)";
             case QuestRequirementKind.Discover:
                 return many ? $"Discover {requirement.Count} spells by casting them" : "Cast a spell circle for the first time";
+            case QuestRequirementKind.Waystone:
+                return many ? $"Discover {requirement.Count} waystones" : "Discover a waystone";
+            case QuestRequirementKind.Tame or QuestRequirementKind.Ride when requirement.Entity == null:
+                var animals = requirement.Kind == QuestRequirementKind.Tame ? "animal" : "mount";
+                return $"{requirement.Kind} {(many ? $"{requirement.Count} {animals}s" : $"any {animals}")}";
         }
         var verb = requirement.Kind switch
         {
@@ -56,9 +61,12 @@ internal static class QuestText
             QuestRequirementKind.Place => "Place",
             QuestRequirementKind.Build => "Build",
             QuestRequirementKind.Quench => "Quench",
+            QuestRequirementKind.Tame => "Tame",
+            QuestRequirementKind.Ride => "Ride",
             _ => "Kill"
         };
-        var amount = requirement.Count == 1 ? (requirement.Kind == QuestRequirementKind.Kill ? "a " : "") : $"{requirement.Count} ";
+        var article = requirement.Entity == null ? "" : "AEIOU".Contains(requirement.TargetName[0]) ? "an " : "a ";
+        var amount = many ? $"{requirement.Count} " : article;
         return $"{verb} {amount}{requirement.TargetName}";
     }
 

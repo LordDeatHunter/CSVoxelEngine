@@ -328,6 +328,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
             _typeDropdowns[i].OpensUp = y + FieldH * (TypeLabels.Length + 1) > _screen.Y - Pad;
             _fields.Add((Rect(left + typeWidth + Gap, y, width - typeWidth - Gap, FieldH), Field.Target, i,
                 requirement.Type == "kill" ? "entity"
+                    : QuestRequirementFields.TakesAnyAnimal(requirement) ? "entity, or empty for any"
                     : QuestRequirementFields.TakesNothing(requirement) ? "no target"
                     : QuestRequirementFields.TakesItem(requirement) ? "item or #tag" : "block"));
             y += FieldH + Gap;
