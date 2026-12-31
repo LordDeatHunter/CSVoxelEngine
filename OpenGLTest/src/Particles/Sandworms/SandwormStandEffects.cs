@@ -40,7 +40,10 @@ internal sealed class SandwormStandEffects(World world, ChunkManager chunks, Gro
                 world.Sounds.PlayAt(SfxLibrary.WormHissGroup, lips);
                 break;
             case SandwormPhase.Bow:
-                world.Sounds.PlayAt(SfxLibrary.WormSlideGroup, worm.SurfacePoint);
+                world.Sounds.PlayAt(SfxLibrary.WormRearGroup, worm.SurfacePoint);
+                break;
+            case SandwormPhase.Brood:
+                world.Sounds.PlayAt(SfxLibrary.WormGulpGroup, lips);
                 break;
             case SandwormPhase.Dazed when from == SandwormPhase.Bow:
                 Crash(worm);
@@ -140,7 +143,7 @@ internal sealed class SandwormStandEffects(World world, ChunkManager chunks, Gro
             sprites.Throw(Drip, lips, way * (6f + 6f * Roll) + new Vector3(Roll - 0.5f, Roll - 0.3f, Roll - 0.5f) * 3f);
         if ((_untilSound -= dt) > 0f) return;
         _untilSound = 0.28f;
-        world.Sounds.PlayAt(SfxLibrary.SpitterSpitGroup, lips);
+        world.Sounds.PlayAt(SfxLibrary.WormSpewGroup, lips);
     }
 
     // What it is about to spew steams between its petals

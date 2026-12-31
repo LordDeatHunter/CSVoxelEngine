@@ -3283,6 +3283,55 @@ def _(i, k):
                  seed=6080 + i, master=[hp(48), shaper(3), rev(0.22, 0.08, 400)])
 
 
+# --- the sandworm: wet meat in horn plates, sand running off it
+@group("worm_growl", 2, -19)
+def _(i, k):
+    # Its throat before a lunge: low, wet, and it climbs a little
+    return patch("", [beast("throat", f"dire_boar_ambient_{(1, 4)[i]}", 0, -21, 0, 760, 1500, 0, 90), beast("again", f"dire_boar_ambient_{(5, 2)[i]}", 300, -18, 0, 700, 1900, 0, 80), breath("air", 0, 880, 420, 1700 + 90 * k, 0, 0.5, (22, 9), 0.75),
+                      L("bile", parts("bubble", env([(0, 12), (700, 42), (880, 0)]), (110, 480), (24, 80), chirp=4, jitter=10), env([(0, 0.4), (700, 1), (900, 0)], "linear"), -3),
+                      L("chest", noise("brown"), env([(0, 0), (640, 1), (900, 0)], "linear"), 0, [hp(40), lp(170, slope=24), flutter(17, 7)]), sand("grains", 60, 900, 120, -13)], seed=6100 + i, master=[hp(38), shaper(4), rev(0.3, 0.11, 700)])
+
+
+@group("worm_rear", 2, -19)
+def _(i, k):
+    # The length of it goes up: plate slides over plate, sand pours off, and it hangs there
+    r = random.Random(6104 + i)
+    return patch("", [rub("plates", 0, 860, 70 + 10 * i, -2, 0.75, 1900, (0.4, 2.4)), strain("horn", 80, 820, 24, 70, -4, 1.1), sand("pour", 0, 1300, 330, -3, (900, 5600), 0.25), breath("air", 0, 950, 150, 520 + 40 * k, 0, 0.7, (12, 6), 0.7),
+                      L("mass", noise("brown"), env([(0, 0), (520, 1), (1100, 0)], "linear"), 0, [hp(40), lp(190, slope=24), flutter(8, 5)])] + loose("plate", r, ["hit_wood_1", "hit_wood_2", "hit_wood_3"], 80, 680, 6, -9, -14, 260, [hp(90), lp(2400)], -4),
+                 seed=6104 + i, master=[hp(40), rev(0.28, 0.1, 620)])
+
+
+@group("worm_chomp", 2, -16)
+def _(i, k):
+    # Six petals and two rings of teeth shut on each other: a wet clap of meat with horn in it, air driven out
+    return patch("", [recorded("meat", f"squish_{3 + 2 * i}", 0, -12, 2, 520, [hp(60), lp(2600), shaper(6)], 0, 1), recorded("teeth", f"skeleton_hit_{(2, 6)[i]}", 8, -12, -2, 380, [hp(90), lp(3800), shaper(5)], 0, 1), recorded("horn", f"hit_wood_{2 + i}", 0, -13, -3, 300, [hp(70), lp(2200), shaper(5)], 0, 1),
+                      thud(108 + 8 * k, 240, 2), smack(0, 700, 110, -1), heft(0, 480, 0), breath("out", 40, 520, 800, 380, -5, 0.6, (28, 8), 0.1), sand("grit", 30, 640, 200, -11)], seed=6108 + i, master=[hp(40), shaper(5), rev(0.28, 0.1, 600)])
+
+
+@group("worm_spew", 3, -20)
+def _(i, k):
+    # A third of a second of the stream, laid end over end while it lasts: thick stuff under pressure
+    return patch("", [breath("jet", 0, 460, 480, 1250 + 110 * k, 0, 0.45, (37, 9), 0.4), recorded("gob", f"squish_{1 + 2 * i}", 0, -7 + 2 * k, 0, 420, [hp(90), lp(3200), shaper(4)], 0, 40), L("low", noise("brown"), env([(0, 0), (140, 1), (460, 0)], "linear"), 0, [hp(55), lp(300, slope=24), flutter(24, 8)]),
+                      L("wet", parts("bubble", env([(0, 60), (460, 40)]), (190, 900), (14, 50), chirp=4, jitter=11), env([(0, 0), (90, 1), (460, 0)], "linear"), -2)], seed=6112 + i, master=[hp(50), shaper(4), rev(0.2, 0.07, 380)])
+
+
+@group("worm_gulp", 2, -19)
+def _(i, k):
+    # Something comes up the pipe: three swallows the wrong way, each nearer the mouth
+    out = []
+    for n, at in enumerate((0, 370, 700)):
+        out += [recorded(f"squeeze{n}", f"squish_{1 + (n + 3 * i) % 8}", at, -14 + 2 * n, -2 + n, 420, [hp(60), lp(1500 + 300 * n), shaper(4)], 0, 50),
+                L(f"lump{n}", noise("brown"), env([(0, 0), (90, 1), (300, 0)]), 1, [bp(env([(0, 110 + 20 * n), (190, 250 + 40 * n + 15 * k), (300, 140)]), 1.1)], start=at)]
+    return patch("", out + [beast("gag", f"dire_boar_ambient_{2 + i}", 620, -17, -3, 620, 1700)], seed=6116 + i, master=[hp(44), rev(0.28, 0.1, 560)])
+
+
+@group("worm_splat", 2, -18)
+def _(i, k):
+    # A glob as big as a cart lands, spreads and sinks in
+    return patch("", [recorded("splat", f"squish_{4 + 3 * i}", 0, -9, 2, 480, [hp(70), lp(3000), shaper(5)], 0, 1), recorded("sand", f"hit_sand_{1 + i}", 0, -7, 1, 620, [hp(70), shaper(4)], 0, 1), thud(130 + 10 * k, 200, 1), smack(0, 820, 100, -3), heft(0, 380, -1),
+                      L("soak", parts("bubble", env([(0, 60), (900, 3)]), (170, 760), (18, 64), chirp=4, jitter=11), env([(0, 1), (950, 0)], "linear"), -5, start=60), sand("rain", 120, 900, 160, -11)], seed=6120 + i, master=[hp(46), shaper(3), rev(0.22, 0.08, 440)])
+
+
 # ---------------------------------------------------------------- the forest ent
 # Its first sounds were a throat made of noise and saws over a soft crackle, level for a second and a half: a drone, not
 # wood. A big tree giving way is the opposite of level: silence and strain, single snaps with an edge of a millisecond and a
