@@ -65,8 +65,7 @@ public static class OutpostStamp
         var chunkMax = chunkMin + new Vector3(Chunk.Size);
         foreach (var (cellX, cellZ) in OutpostSites.CellsReaching(worldX0, worldZ0))
         {
-            if (!OutpostSites.TryGetSite(cellX, cellZ, out var site) || !OutpostSites.Reaches(site, worldX0, worldZ0))
-                continue;
+            if (!OutpostSites.TryGetSite(cellX, cellZ, out var site)) continue;
             // The cracks first, so the hall's own dressing (its webs, its planks over open cave) wins where they meet
             foreach (var crack in site.Cracks)
             {

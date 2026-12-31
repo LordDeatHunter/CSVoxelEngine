@@ -18,11 +18,8 @@ internal static class ChamberLayout
     /// <paramref name="passages"/>.</summary>
     internal static ChamberSite Build((int X, int Y, int Z) cell, in ChamberCandidate c, ChamberPassage[] passages, int links)
     {
-        var rng = new SplitMix64(c.Hash ^ LayoutSalt);
-        var main = MainDome(c, rng);
-        var domes = new List<ChamberDome> { main };
-        AddSatellites(c, main, rng, domes);
-
+        var domes = Rooms(c, out var rng);
+        var main = domes[0];
         var themes = ChamberThemes.Pick(cell, c, rng);
         var forms = new List<ChamberForm>();
         var shafts = new List<ChamberShaft>();
@@ -46,6 +43,20 @@ internal static class ChamberLayout
     /// its lower room lies deepest.</summary>
     internal static ChamberBox MostBox(in ChamberCandidate c) =>
         ChamberBox.Around(c.X, c.FloorY, c.Z, c.Radius * 1.8f + 20f, 50f, c.Height + 24f).Grow(Pad);
+
+    /// <summary>The least any <see cref="ChamberSite.Box"/> grown from <paramref name="c"/> holds, from the candidate alone:
+    /// its rooms, before the themes dig theirs.</summary>
+    internal static ChamberBox LeastBox(in ChamberCandidate c) => DomeBox(Rooms(c, out _));
+
+    // The main dome and its satellites, the first draws of the site's layout stream; the themes draw on
+    private static List<ChamberDome> Rooms(in ChamberCandidate c, out SplitMix64 rng)
+    {
+        rng = new SplitMix64(c.Hash ^ LayoutSalt);
+        var main = MainDome(c, rng);
+        var domes = new List<ChamberDome> { main };
+        AddSatellites(c, main, rng, domes);
+        return domes;
+    }
 
     private static ChamberDome MainDome(in ChamberCandidate c, SplitMix64 rng)
     {

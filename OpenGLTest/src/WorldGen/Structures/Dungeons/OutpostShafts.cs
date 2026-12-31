@@ -114,10 +114,10 @@ public static class OutpostShafts
 
     private static (ShaftOpening, int, OutpostSite)? Build(int cellX, int cellZ)
     {
-        if (Lender() is not { } lender || !OutpostSites.TryGetSite(cellX, cellZ, out var site)) return null;
+        if (Lender() is not { } lender) return null;
         var (access, chance) = lender;
         var hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ Salt);
-        if (SplitMix64.Unit(hash, 0) >= chance) return null;
+        if (SplitMix64.Unit(hash, 0) >= chance || !OutpostSites.TryGetSite(cellX, cellZ, out var site)) return null;
 
         // Halfway from the hall's center to its rim, in the first of a few hashed directions whose column (with the rope's
         // ring) misses the huts and the timber props, so the rope hangs free to the floor

@@ -30,8 +30,11 @@ internal static class ChamberThemes
         Span<bool> neighbors = stackalloc bool[ThemeCount];
         foreach (var n in ChamberSites.Neighbors(cell))
         {
-            var other = ChamberSites.CandidateAt(n);
-            if (other.Fits) neighbors[(int)RawLead(other)] = true;
+            // The roll first: a lead counted already is not worth reading the ground over another neighbor for
+            var other = ChamberSites.Roll(n);
+            if (!other.Fits) continue;
+            ref var counted = ref neighbors[(int)RawLead(other)];
+            counted = counted || ChamberSites.CandidateAt(n).Fits;
         }
 
         var picked = new List<ChamberTheme>(count + 1) { Lead(c, weights, neighbors) };
