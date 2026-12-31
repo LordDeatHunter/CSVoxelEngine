@@ -12,9 +12,9 @@ internal sealed class StationLoops(World world)
     /// <summary>One frame of the loops near <paramref name="listener"/>.</summary>
     internal void Tick(Vector3 listener)
     {
-        foreach (var fire in world.Campfires.LitCells)
+        foreach (var fire in world.Stations.Campfires.LitCells)
             Hold(SfxLibrary.CampfireCrackleGroup, fire + new Vector3(0.5f), AudioConfig.CampfireRangeBlocks, listener);
-        foreach (var (cell, state) in world.Works.Alembics.All)
+        foreach (var (cell, state) in world.Stations.Works.Alembics.All)
             if (state is { InputCount: > 0, Steamed: true, Full: false })
                 Hold(SfxLibrary.AlembicSimmerGroup, new Vector3(cell.X + 0.5f, cell.Y + 0.5f, cell.Z + 0.5f), AudioConfig.AlembicRangeBlocks, listener);
     }

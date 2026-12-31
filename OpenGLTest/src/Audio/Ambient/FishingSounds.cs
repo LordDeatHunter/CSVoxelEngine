@@ -7,7 +7,7 @@ namespace VoxelEngine.Audio.Ambient;
 /// <summary>
 /// The sounds of every line out near this side: the cast as a lure appears, its plop as it meets the water, the strike of a
 /// fish, and the reel winding while the fish is on and for a moment as the line comes in. Read off the lures each side shows
-/// (<see cref="World.Lures"/>), so everybody hears everybody's with nothing sent. Never built on a headless server. Main
+/// (<see cref="FishingView.Lures"/>), so everybody hears everybody's with nothing sent. Never built on a headless server. Main
 /// thread only.
 /// </summary>
 internal sealed class FishingSounds(World world)
@@ -27,7 +27,7 @@ internal sealed class FishingSounds(World world)
     internal void Tick(float deltaTime)
     {
         foreach (var line in _lines.Values) line.Seen = false;
-        foreach (var lure in world.Lures) Follow(lure);
+        foreach (var lure in world.Angling.Lures) Follow(lure);
         _done.Clear();
         foreach (var (owner, line) in _lines)
         {
@@ -65,8 +65,8 @@ internal sealed class FishingSounds(World world)
 
     private Vector3? HandOf(int owner)
     {
-        if (owner == world.LocalAnglerId) return world.Camera.Position;
-        foreach (var remote in world.RemotePlayers)
+        if (owner == world.Angling.LocalAnglerId) return world.Camera.Position;
+        foreach (var remote in world.Others.Players)
             if (remote.Id == owner) return remote.Eye;
         return null;
     }

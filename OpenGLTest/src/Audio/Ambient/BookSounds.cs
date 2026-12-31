@@ -23,9 +23,9 @@ internal sealed class BookSounds(World world)
     internal void Tick()
     {
         // A player who left takes the book along
-        if (_books.Count > world.RemotePlayers.Count + 1) _books.Clear();
+        if (_books.Count > world.Others.Players.Count + 1) _books.Clear();
         Follow(world.Player.Book, world.Camera.Position, own: true);
-        foreach (var remote in world.RemotePlayers) Follow(remote.Model.Book, remote.Eye, own: false);
+        foreach (var remote in world.Others.Players) Follow(remote.Model.Book, remote.Eye, own: false);
     }
 
     private void Follow(BookPose book, Vector3 eye, bool own)

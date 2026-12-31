@@ -80,7 +80,7 @@ internal sealed class MachineHums(World world)
     };
 
     private bool HasWork(PowerCell cell) => cell.Profile.Machine == MachineKind.Drive
-        || world.Machines.WorkCycle(cell.Cell, cell.Profile, world.GetChunkManager()) != null;
+        || world.Stations.Machines.WorkCycle(cell.Cell, cell.Profile, world.GetChunkManager()) != null;
 
     private void Add(string group, (int X, int Y, int Z) cell, Vector3 listener, float range, float pitch = 1f)
     {
