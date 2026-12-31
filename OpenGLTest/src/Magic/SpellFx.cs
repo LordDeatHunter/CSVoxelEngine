@@ -24,20 +24,20 @@ public readonly record struct SpellFx(SpellFxKind Kind, Vector3 From, Vector3 To
     /// strip, <see cref="Size"/> blocks across); 0 for none.</summary>
     public byte Sprite { get; init; }
 
-    public static SpellFx Line(Vector3 from, Vector3 to, Vector3 colorSrgb, int exceptPlayerId = 0) =>
-        new(SpellFxKind.Line, from, to, 0f, colorSrgb, exceptPlayerId);
+    public static SpellFx Line(Vector3 from, Vector3 to, Vector3 colorSrgb) =>
+        new(SpellFxKind.Line, from, to, 0f, colorSrgb);
 
     /// <summary>A flashed beam's laser from <paramref name="from"/> to <paramref name="to"/>, glowing by
     /// <paramref name="glow"/> (the element's, 0..1). A held channel's laser is not one of these: it is drawn from the
     /// caster's held channel every frame (<see cref="Channels.ChannelBeams"/>).</summary>
-    public static SpellFx Beam(Vector3 from, Vector3 to, Vector3 colorSrgb, float glow, int exceptPlayerId = 0) =>
-        new(SpellFxKind.Beam, from, to, glow, colorSrgb, exceptPlayerId);
+    public static SpellFx Beam(Vector3 from, Vector3 to, Vector3 colorSrgb, float glow) =>
+        new(SpellFxKind.Beam, from, to, glow, colorSrgb);
 
-    public static SpellFx Ring(Vector3 center, float radius, Vector3 colorSrgb, int exceptPlayerId = 0) =>
-        new(SpellFxKind.Ring, center, Vector3.Zero, radius, colorSrgb, exceptPlayerId);
+    public static SpellFx Ring(Vector3 center, float radius, Vector3 colorSrgb) =>
+        new(SpellFxKind.Ring, center, Vector3.Zero, radius, colorSrgb);
 
-    public static SpellFx Impact(Vector3 at, Vector3 colorSrgb, int exceptPlayerId = 0) =>
-        new(SpellFxKind.Impact, at, Vector3.Zero, 0f, colorSrgb, exceptPlayerId);
+    public static SpellFx Impact(Vector3 at, Vector3 colorSrgb) =>
+        new(SpellFxKind.Impact, at, Vector3.Zero, 0f, colorSrgb);
 
     /// <summary>A cast leaving the staff at <paramref name="origin"/>: its burst and its cast sound.</summary>
     public static SpellFx Cast(Vector3 origin, Vector3 colorSrgb, int exceptPlayerId = 0, int casterId = 0) =>
