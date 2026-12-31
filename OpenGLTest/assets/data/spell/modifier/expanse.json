@@ -1,4 +1,0 @@
-{
-  // Widens an aura, a burst and a chain's reach.
-  "name": "Expanse", "costShare": 0.08, "complexity": 1.0, "tags": ["basic"], "radiusFactor": 1.5
-}

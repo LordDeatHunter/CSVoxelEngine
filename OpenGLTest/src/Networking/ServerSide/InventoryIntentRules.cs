@@ -30,11 +30,8 @@ namespace VoxelEngine.Networking.ServerSide;
 /// (<see cref="ApplyQuest"/>, which the server calls in place of <see cref="Apply"/>).</item>
 /// <item>Pick-block only selects or equips what the player owns, or any block for a creative player (<see cref="Inventory.PickBlock"/>).</item>
 /// <item>A staff slot selection needs a staff in hand and a slot it has (<see cref="HeldStaff.TrySelect"/>).</item>
-/// <item>A staff bind needs a staff in hand, keys that resolve, parts the player knows
-/// (<see cref="KnownSpellParts"/>; creative knows every part) and a recipe valid against the staff's
-/// tags (<see cref="HeldStaff.TryBind"/>).</item>
 /// <item>A staff clear needs a staff in hand and a bound slot (<see cref="HeldStaff.TryClear"/>).</item>
-/// <item>A circle bind needs a staff that holds circles, a circle within its limits, every aspect learned and one
+/// <item>A circle bind needs a staff in hand, a circle within its limits, every aspect learned and one
 /// filled orb per placed orb, which it spends for empty ones (<see cref="HeldCircles.TryBind"/>; creative binds free).</item>
 /// <item>Wearing gear needs an owned gear instance and an equipment slot of its kind
 /// (<see cref="Equipment.TryEquip"/>); taking it off needs a worn slot.</item>
@@ -80,9 +77,6 @@ public static class InventoryIntentRules
 
             case NetInventoryAction.SelectStaffSlot:
                 return HeldStaff.TrySelect(inventory, intent.Slot);
-
-            case NetInventoryAction.BindStaffSlot:
-                return intent.Parts is { } parts && HeldStaff.TryBind(inventory, intent.Slot, parts, creative);
 
             case NetInventoryAction.ClearStaffSlot:
                 return HeldStaff.TryClear(inventory, intent.Slot);

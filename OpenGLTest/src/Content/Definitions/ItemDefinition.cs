@@ -505,31 +505,19 @@ public sealed class ItemDefinition
     public string? StandsAs { get; set; }
 
     /// <summary>
-    /// Marks the item as a staff: each of its slots holds one bound spell recipe, which rides on its
-    /// own <see cref="ItemStack"/> (a <c>StaffComponent</c>), so a staff stores into the Tools pool one
+    /// Marks the item as a staff: each of its slots holds one bound spell circle, which rides on its
+    /// own <see cref="ItemStack"/> (a <c>StaffCirclesComponent</c>), so a staff stores into the Tools pool one
     /// instance at a time. Omitted for everything that is not one.
     /// </summary>
     public StaffDefinition? Staff { get; set; }
 
-    /// <summary>The <c>staff</c> object: how many spells it holds, its tier and the part tags it allows.</summary>
+    /// <summary>The <c>staff</c> object: its tier and what spell circles it holds.</summary>
     public sealed class StaffDefinition
     {
-        /// <summary>Spell slots, each holding one bound recipe; 1..<see cref="SpellConfig.StaffMaxSlots"/>.</summary>
-        public int? Slots { get; set; }
-
-        /// <summary>The staff's tier, 1 or more; informational, the tags do the gating.</summary>
+        /// <summary>The staff's tier, 1 or more; informational, <see cref="Arcana"/> does the gating.</summary>
         public int? Tier { get; set; }
 
-        /// <summary>The spell part tags it allows; a part passes when any of its tags is listed.</summary>
-        public string[]? Tags { get; set; }
-
-        /// <summary>The most stages a spell bound to it may hold, 1..<see cref="SpellConfig.MaxStages"/>; default 1 (no payload).</summary>
-        public int? Stages { get; set; }
-
-        /// <summary>How many reagents each stage of a spell bound to it may hold, 0..<see cref="SpellConfig.MaxReagentSockets"/>; default 0.</summary>
-        public int? Reagents { get; set; }
-
-        /// <summary>What the staff holds of the new magic's spell circles; omitted for a staff that holds none.</summary>
+        /// <summary>What spell circles the staff holds; required.</summary>
         public StaffArcanaDefinition? Arcana { get; set; }
     }
 

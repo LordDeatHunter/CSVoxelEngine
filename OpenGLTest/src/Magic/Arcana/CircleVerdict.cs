@@ -34,6 +34,6 @@ public enum CircleVerdict : byte
     /// <summary>The empty orbs the bind gives back would not fit the inventory.</summary>
     NoRoom,
 
-    /// <summary>The staff cannot hold circles at all (it declares no <c>arcana</c> limits).</summary>
-    NotAnArcanaStaff,
+    /// <summary>No staff is in hand.</summary>
+    NoStaff,
 }

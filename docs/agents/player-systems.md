@@ -482,7 +482,7 @@ when full). It rides the end of `PlayerStatus` as two ints (protocol 11, the max
 (`ClientMirror.ApplyNetworkMana`). It is saved as `Mana` in `player.json` (absent reads as full; the
 max is not saved, since it follows progression). `HudRenderer.DrawMana` draws it as a blue liquid bar
 (see "Liquid bars") as wide as the hotbar row, above the stamina bar, hidden while dead or in creative. The cost a cast
-spends comes from its spell parts (`SpellRecipe`, see "Spell part schema"). `ManaTests`.
+spends is its circle's (`SpellReading.ManaCost`, see `arcana.md`). `ManaTests`.
 
 **Stamina (CB-2).** `PlayerHealth.Stamina` (`PlayerStamina`, GL-free, tuning in `CombatConfig`) is a
 pool of `CombatConfig.StaminaMax` that refills faster the less the player does: `PlayerStamina.Classify` names the frame's

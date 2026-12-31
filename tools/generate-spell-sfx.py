@@ -6,10 +6,10 @@ format SfxManager loads; peaks sit near half of full scale like the other clips:
                                noise, a quick attack and a smooth decay (the caster's own cast)
     spell_impact.wav  ~0.30 s  a low thump (a sine falling from ~110 to ~45 Hz, fast decay) with a
                                crackle of sparse short clicks over its first 150 ms (a bolt landing)
-    spell_fizzle.wav  ~0.35 s  a soft low-passed noise puff with a few sputtering dips (a fizzle)
+    spell_fizzle.wav  ~0.35 s  a soft low-passed noise puff with a few sputtering dips (a live wire's buzz)
 
-The file names are the SfxLibrary groups spell_cast, spell_impact and spell_fizzle, played by code
-(SpellFeedback, SpellEffects), never named by a block.
+The file names are the SfxLibrary groups spell_cast and spell_impact, and WireShock's spell_fizzle, played by code
+(SpellFeedback, FormWorld, WireShock), never named by a block.
 
 The noise comes from random.Random with a fixed seed and the wav bytes are written by the wave
 module, so re-running reproduces the files byte for byte. Run from anywhere:

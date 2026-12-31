@@ -4,6 +4,7 @@ using System.Linq;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Items;
+using VoxelEngine.Magic.Arcana;
 
 namespace VoxelEngine.UI.InventoryPanel;
 
@@ -190,7 +191,7 @@ internal static class InventoryCrafting
             // The least-bound instance goes first (a stable order, so otherwise the pool's own), so
             // upgrading a staff never eats one carrying spells while an empty one is at hand
             foreach (var instance in inventory.Tools.Where(t => t.DefinitionId == id)
-                         .OrderBy(t => t.Get<StaffComponent>().BoundCount).Take(count).ToArray())
+                         .OrderBy(t => t.Get<StaffCirclesComponent>().BoundCount).Take(count).ToArray())
                 inventory.RemoveTool(instance.InstanceId);
             return;
         }

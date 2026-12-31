@@ -23,7 +23,7 @@ internal static class ArcanaStackCodec
     }
 
     /// <summary>
-    /// The saved circles back on <paramref name="stack"/>, each only when the staff still holds circles, has the slot,
+    /// The saved circles back on <paramref name="stack"/>, each only when the staff has the slot,
     /// knows its aspects and allows it (<see cref="StaffArcanaLimits.Check"/>); anything else goes to
     /// <paramref name="dropped"/>.
     /// </summary>
@@ -35,8 +35,8 @@ internal static class ArcanaStackCodec
         for (var i = 0; i < saved.Count; i++)
         {
             if (saved[i] is not { } text) continue;
-            if (staff.Arcana is not { } limits || !limits.HasSlot(i) || !SpellCircle.TryParse(text, out var circle)
-                || limits.Check(circle) != CircleVerdict.Ok)
+            if (!staff.Arcana.HasSlot(i) || !SpellCircle.TryParse(text, out var circle)
+                || staff.Arcana.Check(circle) != CircleVerdict.Ok)
             {
                 dropped.Add($"{name} spell circle {i + 1} ({text})");
                 continue;

@@ -8,7 +8,7 @@
   //   furnace      the bare furnace from the front right: plinth, buttresses, copper course, roof and chimney
   //   loaded       eight coal in two rows on the firebox floor, a crucible on the pedestal charged with three
   //                copper and one tin ingot (the tin's lump over the rim)
-  //   melting      a fire bolt lit it: the ember bed, the flame behind the bowl, the pool rising, smoke from
+  //   melting      lit (`prime`): the ember bed, the flame behind the bowl, the pool rising, smoke from
   //                the chimney
   //   bronze       later: the full set alloyed into bronze, the pool near the rim
   //   lit_oblique  the lit furnace from the front right
@@ -43,8 +43,7 @@
     { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "loaded", "hideHud": true },
 
-    { "op": "teleport", "pos": [157.5, 13.62, 283.5], "yaw": -90, "pitch": -2 },
-    { "op": "cast", "parts": ["element/fire", "shape/projectile"] },
+    { "op": "prime", "pos": [157, 13, 278] },
     { "op": "wait", "seconds": 4 },
     { "op": "teleport", "pos": [157.5, 13.9, 282.2], "yaw": -90, "pitch": -12 },
     { "op": "wait", "seconds": 0.5 },

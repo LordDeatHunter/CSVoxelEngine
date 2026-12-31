@@ -6,8 +6,7 @@
 
 Tracks the magic system of Arc A (`TODO.md` `P-14`, which points here). The mana pool, staffs, the Codex Arcana, spell
 circles with their forms and traits, orbs and the arcana works have shipped; how they work is in `docs/agents/arcana.md`
-(mana in `player-systems.md`, status effects and the older rune cast path in `spells-and-effects.md`). The rune system is
-superseded and still to be removed (`MG-18`). The magic numbers (mana, costs, cooldowns) are first guesses, not
+(mana in `player-systems.md`, status effects and what a cast shows in `spells-and-effects.md`). The magic numbers (mana, costs, cooldowns) are first guesses, not
 play-tested. Last updated 2026-12-31.
 
 ## In progress
@@ -18,10 +17,6 @@ Nothing.
 
 ### Later
 
-- [ ] **`MG-18` Remove the rune system** — P2, M. No UI binds rune spells anymore. Remove the parts data
-  (`assets/data/spell/`), `SpellDesign`, the rune cast path and `BindStaffSlot`, keeping what circles share (pacing, mana,
-  beams, `SpellFx`); decide what an old save's bound rune spell becomes. **Hook:** `docs/agents/spells-and-effects.md`
-  "The spell table".
 - [ ] **`MG-11` Utility spells that edit blocks** — P2, L.
   Mining, bridging and building spells; combat spells never edit blocks. Needs a reach and hardness
   rule, protected blocks and the full edit-path hook set. **Hook:** `BlockEditor`, `BlockPlacer`.

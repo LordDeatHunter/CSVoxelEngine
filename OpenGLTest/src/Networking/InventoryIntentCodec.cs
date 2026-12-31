@@ -8,8 +8,7 @@ namespace VoxelEngine.Networking;
 /// The wire form of an <see cref="InventoryIntent"/>: the <see cref="NetInventoryAction"/> byte,
 /// then only the fields that action reads (see <see cref="InventoryIntent"/>). The reader is
 /// bounds-checked: an unknown action, an overlong recipe name, more fed members than any recipe
-/// could have, or a staff bind with more than <see cref="MaxSpellParts"/> parts or a part key longer
-/// than <see cref="MaxPartKeyLength"/> is a malformed frame (<see cref="InvalidDataException"/>), which the server answers
+/// could have is a malformed frame (<see cref="InvalidDataException"/>), which the server answers
 /// by dropping the sender; a short frame throws <see cref="EndOfStreamException"/> the same way.
 /// Values merely out of range (a slot past the hotbar, a zero batch) parse fine and are refused by
 /// <see cref="InventoryIntentRules"/> instead. GL-free and content-free.
@@ -21,12 +20,6 @@ public static class InventoryIntentCodec
 
     /// <summary>Most fed members a craft intent may carry (one per ingredient).</summary>
     public const int MaxCraftMembers = 32;
-
-    /// <summary>Most spell part keys a staff bind intent may carry.</summary>
-    public const int MaxSpellParts = 16;
-
-    /// <summary>Longest spell part key accepted on the wire.</summary>
-    public const int MaxPartKeyLength = 64;
 
     public static void Write(PacketWriter writer, InventoryIntent intent)
     {
@@ -48,18 +41,6 @@ public static class InventoryIntentCodec
                 writer.Write(intent.Slot);
                 writer.Write(intent.Id);
                 break;
-            case NetInventoryAction.BindStaffSlot:
-            {
-                // A null list goes out empty, which the rules refuse
-                var parts = intent.Parts ?? [];
-                if (parts.Length > MaxSpellParts)
-                    throw new ArgumentException($"A staff bind intent carries at most {MaxSpellParts} parts.", nameof(intent));
-                writer.Write(intent.Slot);
-                writer.Write((byte)parts.Length);
-                foreach (var part in parts)
-                    writer.Write(part);
-                break;
-            }
             case NetInventoryAction.BindCircle:
                 writer.Write(intent.Slot);
                 writer.Write(intent.Recipe ?? "");
@@ -190,21 +171,6 @@ public static class InventoryIntentCodec
             {
                 var slot = reader.ReadInt();
                 return InventoryIntent.EquipGear(slot, reader.ReadInt());
-            }
-            case NetInventoryAction.BindStaffSlot:
-            {
-                var slot = reader.ReadInt();
-                var count = reader.ReadByte();
-                if (count > MaxSpellParts)
-                    throw new InvalidDataException($"staff bind intent with {count} parts");
-                var parts = new string[count];
-                for (var i = 0; i < count; i++)
-                {
-                    parts[i] = reader.ReadString();
-                    if (parts[i].Length > MaxPartKeyLength)
-                        throw new InvalidDataException($"staff bind intent part key of {parts[i].Length} chars");
-                }
-                return InventoryIntent.BindStaffSlot(slot, parts);
             }
             case NetInventoryAction.BindCircle:
             {

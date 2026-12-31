@@ -13,6 +13,7 @@ using VoxelEngine.Data;
 using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Particles;
 using VoxelEngine.Player.Climate;
 using VoxelEngine.Player.Look;
@@ -289,12 +290,8 @@ internal static class ItemLoader
                 UsePose: usePose,
                 UseSfx: ResolveUseSfx(path, use?.Sfx, action),
                 InsertSfx: ResolveInsertSfx(path, definition.InsertSfx),
-                StaffSlots: staff?.Slots ?? 0,
                 StaffTier: staff?.Tier ?? 0,
-                StaffStages: staff?.Stages ?? 1,
-                StaffReagents: staff?.Reagents ?? 0,
-                StaffTags: staff?.Tags,
-                StaffArcana: StaffArcanaParser.Parse(definition.Staff?.Arcana, path),
+                StaffArcana: staff?.Arcana,
                 RestoresMana: restoresMana,
                 Drink: DrinkParser.Parse(definition, action, path),
                 Sip: DrinkParser.ParseSip(definition, action, path),
@@ -522,12 +519,10 @@ internal static class ItemLoader
     }
 
     /// <summary>
-    /// The <c>staff</c> object's slots, tier and allowed tags, or null when the item is not a staff.
-    /// Checks the shape only: spell parts load after items, so the tags are not matched against
-    /// any part here. A staff is neither a crucible nor a <c>use</c> item (its right-click is its cast).
+    /// The <c>staff</c> object's tier and circle limits, or null when the item is not a staff. A staff is neither a
+    /// crucible nor a <c>use</c> item (its right-click is its cast).
     /// </summary>
-    internal static (int Slots, int Tier, IReadOnlySet<string> Tags, int Stages, int Reagents)? ParseStaff(ItemDefinition definition,
-        string path)
+    internal static (int Tier, StaffArcanaLimits Arcana)? ParseStaff(ItemDefinition definition, string path)
     {
         if (definition.Staff is not { } staff) return null;
         if (definition.Crucible != null)
@@ -535,31 +530,9 @@ internal static class ItemLoader
         if (definition.Use != null)
             throw new InvalidOperationException(
                 $"Item '{path}' is a staff but declares a use; a staff's right-click is its cast.");
-        if (staff.Slots is not { } slots || slots < 1 || slots > SpellConfig.StaffMaxSlots)
-            throw new InvalidOperationException(
-                $"Item '{path}' has staff.slots {staff.Slots}; expected 1..{SpellConfig.StaffMaxSlots}.");
         if (staff.Tier is not { } tier || tier < 1)
             throw new InvalidOperationException($"Item '{path}' has staff.tier {staff.Tier}; expected 1 or more.");
-        var stages = staff.Stages ?? 1;
-        if (stages < 1 || stages > SpellConfig.MaxStages)
-            throw new InvalidOperationException(
-                $"Item '{path}' has staff.stages {staff.Stages}; expected 1..{SpellConfig.MaxStages}.");
-        var reagents = staff.Reagents ?? 0;
-        if (reagents < 0 || reagents > SpellConfig.MaxReagentSockets)
-            throw new InvalidOperationException(
-                $"Item '{path}' has staff.reagents {staff.Reagents}; expected 0..{SpellConfig.MaxReagentSockets}.");
-        if (staff.Tags is not { Length: > 0 } tags)
-            throw new InvalidOperationException($"Item '{path}' has a staff with no tags; it would allow no spell part.");
-
-        var set = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var tag in tags)
-        {
-            if (string.IsNullOrWhiteSpace(tag))
-                throw new InvalidOperationException($"Item '{path}' has a blank staff tag.");
-            if (!set.Add(tag))
-                throw new InvalidOperationException($"Item '{path}' lists staff tag '{tag}' twice.");
-        }
-        return (slots, tier, set, stages, reagents);
+        return (tier, StaffArcanaParser.Parse(staff.Arcana, path));
     }
 
     /// <summary>The item's rarity, common when it names none; an unknown name is refused naming the file.</summary>

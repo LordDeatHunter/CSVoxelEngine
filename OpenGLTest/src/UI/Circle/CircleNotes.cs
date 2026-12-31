@@ -59,7 +59,7 @@ public static class CircleNotes
         var missing = new List<string>();
         if (limits == null)
         {
-            missing.Add(SpellText.Verdict(CircleVerdict.NotAnArcanaStaff));
+            missing.Add(SpellText.Verdict(CircleVerdict.NoStaff));
             return missing;
         }
         if (circle.Heart == null) missing.Add("The heart is empty.");

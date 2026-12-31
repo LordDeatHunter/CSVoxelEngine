@@ -1,8 +1,7 @@
-# Arcana: the new magic's core
+# Arcana: the magic's core
 
-The arcana is the base of the new magic: aspects as data, what every thing carries, a player's study, the spell circle
-and its compile, staff limits and orbs. It is pure and GL-free, and it is additive: the old spell system (spell parts,
-`Content/Spells`, `StaffComponent`) keeps working beside it. Content and its
+The arcana is the magic of the game: aspects as data, what every thing carries, a player's study, the spell circle
+and its compile, staff limits and orbs. Its rules are pure and GL-free. Content and its
 loaders live in `src/Content/Arcana/`, the rules in `src/Magic/Arcana/`, tuning in `Config/ArcanaConfig.cs`, data in
 `assets/data/arcana/`. Nothing here is on the wire yet (see "Multiplayer").
 
@@ -221,7 +220,7 @@ place that applies it is `CircleCastRules.Prepare`, which every cast, charge and
 a charge multiplies the favored numbers; `CircleNotes` shows the same numbers beside the circle and the tooltip names the
 aspect. The Codex Arcana lists a spell without any staff's favor.
 
-A staff stack's circles are `StaffCirclesComponent` (one circle or none per slot), beside today's `StaffComponent`,
+A staff stack's circles are `StaffCirclesComponent` (one circle or none per slot), beside the `StaffComponent` (the selected slot),
 saved as `StaffData.Circles` (canonical text per slot, omitted when none). A load drops a circle the staff can no
 longer hold.
 
@@ -263,7 +262,7 @@ and a feather; quest `quests/codex_arcana.json`). Flat it is the hand-drawn Code
 final art), dropped included (`modelOnlyInHand`); in the hand it is the same book open in 3D (`heldModel`, painted in the
 sprite's colors by `tools/generate-codex-arcana-art.py`). Everything about it lives in `Magic/Book/` (GL-free rules),
 `UI/Book/` (the menu's state and layout), `Player/Posing/BookPose` and the renderers named below; tuning is `BookConfig`.
-It replaced the older codex, which ate items to teach spell runes, and took its id and name: an item or a quest saved under
+It replaced the older codex, which ate items to teach spells, and took its id and name: an item or a quest saved under
 a former id (`arcanum`, `arcana_codex`) loads as this one (`SaveNames.RenamedItems`, `RenamedQuest`).
 
 **Mana.** Every learned aspect grows the reader's mana pool, its greater tier counting again
@@ -421,8 +420,7 @@ orb table's screen (`OrbTableInteraction`); a client claims the click and mirror
 
 ## The circle screen
 
-A right-click on a spell table with a staff in hand opens it (`App/ArcanaInput.OpenFromStation`; it took the rune
-builder's place). State is `UI/Circle/CircleScreenView` (the draft circle, the chosen slot, the notice, the pending
+A right-click on a spell table with a staff in hand opens it (`App/ArcanaInput.OpenFromStation`). State is `UI/Circle/CircleScreenView` (the draft circle, the chosen slot, the notice, the pending
 question), geometry `CircleScreenLayout` (a 608x344 texel table at the largest whole scale the canvas allows, so it
 fits every window size and UI scale; the text grows with it), the words `CircleNotes`, drawing `CircleScreenRenderer`.
 
@@ -435,8 +433,8 @@ fits every window size and UI scale; the text grows with it), the words `CircleN
   counts, two neighbors that fuse are joined by a glowing arc in the fused aspect's color with its glyph on it,
   opposites side by side go dull under a broken gray arc with a red cross, doubles pulse together, and ticks round the
   rim light up when the circle could be bound.
-- **The slots** below are the staff's spell slots with what each holds (`StaffSlotText`: a circle's orb and name, an
-  old spell as `rune`); the number keys or a click pick one, and picking a bound slot lays its circle back on the table.
+- **The slots** below are the staff's spell slots with what each holds (`StaffSlotText`: a circle's orb and
+  name); the number keys or a click pick one, and picking a bound slot lays its circle back on the table.
   The rail fits every count up to `SpellConfig.StaffMaxSlots`: the more slots, the narrower the plaque
   (`CircleScreenLayout.SlotPlaque`: `slot.png` up to four, `slot_medium.png` for five and six, `slot_narrow.png` beyond).
 - **The note** on the right (`CircleNotes.Describe`) is a hint until that circle was cast once: how it would leave the
@@ -448,22 +446,21 @@ fits every window size and UI scale; the text grows with it), the words `CircleN
   such slot); it is empty exactly when `CircleBinding.TryBind` would accept.
 - **BIND** (Enter) sends `InventoryIntent.BindCircle`; over a slot that already holds a spell it asks once
   (`CircleScreenView.PressBind`, the button reads REPLACE) and any change drops the question. **CLEAR** (Delete)
-  unbinds the slot (`ClearStaffSlot`, which now clears a circle too). E, Escape, the pause menu, death and a change of
+  unbinds the slot (`ClearStaffSlot`, `HeldStaff.TryClear`). E, Escape, the pause menu, death and a change of
   the held staff close the screen.
 
-A slot holds an old rune spell or a circle, never both: `HeldCircles.TryBind` unbinds a rune spell there and
-`HeldStaff.TryBind` a circle. Slots beyond the staff's `arcana.spells` cannot take a circle. The art
+A staff has `arcana.spells` slots, each for one circle (`StaffItem.Slots`). The art
 (`assets/textures/arcana/circle/`) is a placeholder written by `tools/generate-circle-screen-art.py`. Filming:
 scenario ops `circle`, `learn`, `orb`, `bind` (see `dev-tools.md`), `visual-examples/spell-circle.json`.
 `CircleScreenViewTests`.
 
 ## Casting a circle
 
-`SpellCaster.CastFor` hands a slot that holds a circle (`CircleCastRules.HoldsCircle`) to the world's one
-`CircleCaster` (`World.Circles`, `Magic/Arcana/Casting/`), which runs on the authoritative side and, for the cosmetic
-half, where frames are drawn. `CircleCastRules.TryCast` compiles the circle to its `SpellReading` and judges it with
-the old spells' own `CastPacing`, mana (or health, for a spell paid in blood: `CastVerdict.NoHealth`) and cooldown, so
-the slot wheel, the HUD line and the tip's ready glow treat a circle like any spell. There is no fizzle or backfire.
+Every cast, local or replayed for a server's player, goes through `World.CastFor` to the world's one `CircleCaster`
+(`World.Circles`, `Magic/Arcana/Casting/`), which runs on the authoritative side and, for the cosmetic half, where frames
+are drawn. `CircleCastRules.TryCast` compiles the circle to its `SpellReading` and judges it: the pace (`CastPacing`; the
+local player's is `CircleCaster.LocalPacing`), the mana (or health, for a spell paid in blood: `CastVerdict.NoHealth`) and
+the cooldown. A cast never fails by chance.
 A held button that is refused (no mana, no health to pay with, a staff that cannot cast the circle) or that sweeps onto a
 spell table (which opens only on a fresh press) says why on the HUD toast once a hold (`Magic/CastRefusalNotice`, on
 `RightClickAction.Refusals`, read by the staff's click and `ChargeCasting.Release`; letting go resets it). The verdict is
@@ -615,13 +612,13 @@ more, discovered once; a pulse shatters generated glass and leaves placed glass)
 ## Casting on yourself
 
 **The gesture.** Sneak + right-click with a staff whose selected slot holds a spell circle casts it on the caster
-(`RightClickAction`, the staff branch: `onSelf` when `PlayerContext.IsSneaking` and `CircleCastRules.HoldsCircle`).
+(`RightClickAction`, the staff branch: `onSelf` is `PlayerContext.IsSneaking`).
 **The order is the right-click chain's own:** everything above the staff in the chain claims a sneaking click first
 (taming, lanterns, track, a crouched click with a block in hand places it, the stump, a side's config, the arcana works
 and stations (taking orbs from the orb table), chests, the spell table, waystones, the forge, the altar), so a self cast
 happens exactly when nothing usable is aimed at, and a sneaking click on a block that does nothing with a sneak still
-self-casts. An old rune spell in the slot keeps its own shapes (no self flag). The pass goes through the one seam:
-`World.CastFor(..., onSelf: true)` → `SpellCaster.CastFor` → `CircleCaster.CastFor` → `CircleCastRules.TryCast(...,
+self-casts. The pass goes through the one seam:
+`World.CastFor(..., onSelf: true)` → `CircleCaster.CastFor` → `CircleCastRules.TryCast(...,
 onSelf)` (same mana or blood, same pacing, a held heart is one cast at its whole per-second cost on the cast cooldown,
 `CircleCast.OnSelf`) → `CircleCaster.CastSelf`: no channel is held, the first self cast discovers the spell like any
 cast, the quest book counts it (`QuestLog.OnSelfCast`, requirement type `selfcast`, quest `circle_self`), and
