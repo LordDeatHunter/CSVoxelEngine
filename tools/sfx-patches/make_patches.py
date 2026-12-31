@@ -3370,6 +3370,42 @@ def _(i, k):
                  + molten("run", 500, 1200, -5) + loose("crust", r, STONES[:3], 760, 700, 5, -5, -11, 420, [hp(60), lp(3400), shaper(3)]), seed=6216, master=[hp(38), shaper(3), rev(0.42, 0.14, 1100)])
 
 
+# --- the pharaoh: linen and dust round an old throat, bronze on him, granite under him
+@group("pharaoh_brace", 2, -21)
+def _(i, k):
+    # Before the blade: a short dry breath in, linen drawn tight, the collar shifting
+    return patch("", [recorded("throat", f"mummy_groan_{1 + i}", 0, -3, -3, 520, [hp(90), lp(2600)], 0, 60), breath("in", 0, 460, 420, 1250 + 90 * k, 0, 0.7, (26, 8), 0.8), recorded("linen", f"hit_sand_{1 + i}", 60, -5, -3, 420, [hp(160)], 0, 90), rub("edge", 120, 300, 260, -10, 1.3, 3600),
+                      modes("collar", BRONZE, -21, 180, 0.8), L("cloth", noise("pink"), env([(0, 0), (240, 1), (460, 0)], "linear"), -6, [bp(560, 0.7), flutter(17, 7)])], seed=6300 + i, master=[hp(70), rev(0.42, 0.16, 1000)])
+
+
+@group("pharaoh_chant", 2, -19)
+def _(i, k):
+    # Before a spell: words nobody has said for a long time, from the bottom of a stone room, dust moving with them
+    return patch("", [beast("word", f"dire_boar_ambient_{(3, 5)[i]}", 0, -12, -8, 520, 2300, 0, 80), beast("word2", f"dire_boar_ambient_{(1, 2)[i]}", 360, -13, -8, 620, 2100, 0, 80), recorded("dry", f"mummy_groan_{2 + i}", 0, -4, 2, 1000, [hp(80), lp(4200), shaper(3)], 0, 90), breath("air", 0, 1150, 600, 1900 + 60 * k, -1, 0.7, (14, 7), 0.6),
+                      SAND_BED("dust", 100, 1100, -4), L("hall", noise("brown"), env([(0, 0), (620, 1), (1200, 0)], "linear"), -12, [hp(60), lp(260), flutter(7, 5)])], seed=6304 + i, master=[hp(50), shaper(3), rev(0.6, 0.24, 1800)])
+
+
+@group("crook_strike", 2, -16)
+def _(i, k):
+    # The butt of the crook on the floor of the tomb: stone answers all the way down, dust falls from the roof
+    return patch("", [recorded("butt", f"hit_rock_{1 + i}", 0, -11, 0, 280, [shaper(6)], (24, 0)[i], 1), recorded("flag", f"break_stone_{3 - i}", 0, -12, -2, 640, [hp(50), lp(2800), shaper(4)], 0, 1), thud(112 + 8 * k, 280, 1), smack(0, 1000, 70, -5), heft(0, 1100, 3, 200), modes("bronze", BRONZE, -17, 4, 0.6),
+                      SAND_BED("dust", 260, 1300, -9), tumble("grit", 60, 700, 110, -10)], seed=6308 + i, master=[hp(38), shaper(4), rev(0.6, 0.2, 1800)])
+
+
+@group("pharaoh_slam", 2, -16)
+def _(i, k):
+    # The blade let into the floor along its whole length: granite splits, bronze bites and is torn out, sand jumps
+    return patch("", [recorded("granite", f"break_stone_{1 + i}", 0, -9, 1, 640, [hp(60), shaper(6)], 0, 1), recorded("bite", f"hit_metal_{1 + i}", 0, -13, -8, 260, [hp(90), lp(3000)], 0, 1), thud(120 + 9 * k, 260, 1), smack(0, 1250, 80, -2), heft(0, 700, 1), recorded("sand", f"hit_sand_{2 + i % 2}", 10, -6, 0, 700, [hp(80), shaper(4)], 0, 2),
+                      rub("out", 180, 360, 210, -9, 0.9, 3000), tumble("chips", 50, 900, 200, -5, (380, 3800)), SAND_BED("settle", 200, 1000, -9)], seed=6312 + i, master=[hp(42), shaper(4), rev(0.46, 0.16, 1200)])
+
+
+@group("pharaoh_stagger", 2, -17)
+def _(i, k):
+    # He is thrown back: the breath knocked out of old lungs, dust out of the linen, the crook caught on the floor
+    return patch("", [recorded("cry", f"mummy_hit_{1 + i}", 0, -5, 1, 700, [hp(70), shaper(4)], 0, 4), breath("out", 0, 620, 1500, 420, -2, 0.55, (31, 9), 0.06), smack(0, 700, 110, 0), heft(0, 320, -4), recorded("dust", f"hit_sand_{3 - i}", 0, -6, -1, 620, [hp(110)], 0, 2), recorded("crook", f"hit_rock_{1 + i}", 430, -7, -6, 200, None, (24, 0)[i], 1),
+                      modes("ring", BRONZE, -24, 436, 0.7), SAND_BED("fall", 80, 900, -4)], seed=6316 + i, master=[hp(54), shaper(3), rev(0.5, 0.18, 1400)])
+
+
 # ---------------------------------------------------------------- the forest ent
 # Its first sounds were a throat made of noise and saws over a soft crackle, level for a second and a half: a drone, not
 # wood. A big tree giving way is the opposite of level: silence and strain, single snaps with an edge of a millisecond and a

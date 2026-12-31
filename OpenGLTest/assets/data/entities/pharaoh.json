@@ -5,6 +5,27 @@
   "mireProof": true,
   "hitSfx": "pharaoh_hit",
   "deathSfx": "pharaoh_death",
+  "voice": {
+    "clips": {
+      "combo": [
+        { "sfx": "pharaoh_brace" },
+        { "sfx": "pharaoh_brace", "at": 1.08, "volume": 0.8, "pitch": 0.9 }
+      ],
+      "combo_spin": [
+        { "sfx": "pharaoh_brace" },
+        { "sfx": "pharaoh_brace", "at": 1.2, "volume": 0.8, "pitch": 0.9 }
+      ],
+      "throw": { "sfx": "pharaoh_brace", "at": 0.2 },
+      "pull": { "sfx": "pharaoh_brace", "at": 0.45 },
+      "summon": { "sfx": "pharaoh_chant" },
+      "curse": { "sfx": "pharaoh_chant", "volume": 0.8, "pitch": 1.15 },
+      "obelisks": { "sfx": "pharaoh_chant" },
+      "scarabs": { "sfx": "pharaoh_chant", "pitch": 1.2 },
+      "storm": { "sfx": "pharaoh_chant", "pitch": 0.95 },
+      "judgment": { "sfx": "pharaoh_chant", "pitch": 0.88 },
+      "stagger": { "sfx": "pharaoh_stagger" }
+    }
+  },
   "music": "pharaoh",
   // The desert pyramid's undead miniboss (Pharaoh), seated on the burial chamber's throne until a player comes near;
   // its pool is scaled with the players in the chamber when it wakes. Undead, and weak to fire. Its death conquers the
