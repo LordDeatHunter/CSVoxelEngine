@@ -390,5 +390,7 @@ def clips(belly, girth, reach, quick):
 
 
 if __name__ == "__main__":
-    mob.save(brown(), clips(belly=7.5, girth=8.5, reach=52, quick=1.0))
-    mob.save(polar(), clips(belly=10, girth=7.2, reach=58, quick=1.05))
+    mob.save(brown(), clips(belly=7.5, girth=8.5, reach=52, quick=1.0),
+             lids=dict(lo=(2.3, 19.3, -22.9), hi=(3.8, 20.8, -20.9), colors="1f1210 4e3127 6a4531 876044"))
+    mob.save(polar(), clips(belly=10, girth=7.2, reach=58, quick=1.05),
+             lids=dict(lo=(1.9, 22.9, -29.4), hi=(3.2, 24.3, -27.4), colors="3a3844 a9b0b2 c0c4bd ebe3cd"))

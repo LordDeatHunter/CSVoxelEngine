@@ -35,6 +35,7 @@ import sys
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import eyelids
 import texture_folders  # a flat texture path finds the file in its group folder
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -627,6 +628,12 @@ def png_bytes(size, texel):
     return png
 
 
+def close_eyes(rig, model, **eyes):
+    """Lids for a mob that sleeps (eyelids.close); skin() paints them afterwards."""
+    rig["lids"] = eyelids.close(model, density=rig.get("texels_per_unit", 1), **eyes)
+    return model
+
+
 def skin(rig):
     places = pack(rig)
     owner = {}
@@ -635,7 +642,11 @@ def skin(rig):
             for x in range(u, u + w):
                 owner[(x, y)] = (i, face, x - u, y - v, w, h)
 
+    lids = rig.get("lids", {})
+
     def texel(x, y):
+        if (x, y) in lids:
+            return lids[x, y] + (255,)
         if (x, y) not in owner:
             return (0, 0, 0, 0)
         i, face, fx, fy, w, h = owner[(x, y)]

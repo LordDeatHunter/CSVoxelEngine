@@ -33,6 +33,7 @@ when they work. Give the main forms flat sides and stepped outlines. The fox kee
 long muzzle and bent hind legs. Tapered ears, cheek markings and small eye highlights carry its expression.
 Compare matching front and side views at gameplay scale and check a distinctive animated pose.
 Keep the rig, pivots, clips and event timing intact when changing only the art.
+An animal with a `sleep` clip shuts its eyes in it: give it lids with `tools/eyelids.py` ("Shut eyes" in `docs/agents/entities.md`).
 
 Use a few offset boxes for bulk such as the buffalo's hump or the cloud sheep's fleece.
 Avoid rounding the whole animal with many-sided rings or continuous curves. Use off-grid placement,

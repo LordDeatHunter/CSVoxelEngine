@@ -759,6 +759,10 @@ def deer_clips():
     return [idle, walk, run, graze, alert, butt, hurt, death, spawn, sleep]
 
 
+CROW_LIDS = dict(lo=(1.3, 9, -6.5), hi=(2.26, 10.34, -5.16), colors="10111e 323d57 475470 808ba4", margin=0.08)
+DEER_LIDS = dict(lo=(1.4, 22.84, -13.7), hi=(2.59, 24.74, -11.8), colors="24141a 784532 9b502e d99250")
+
+
 # ---- outputs -------------------------------------------------------------------------------------
 
 def outliner(rig):
@@ -782,18 +786,23 @@ def checked(rig, clips):
     return clips
 
 
-def project_text(rig, clips):
+def project_text(rig, clips, eyes=None):
+    """eyes: what eyelids.close needs to know of the eyes of a kind that sleeps with them shut."""
     # The hell generator's bone list and outliner drive its uuid, clip and group code; each rig here
     # brings its own.
     hell.BONES, hell.outliner = rig["bones"], outliner
     assert all(cube[1] in rig["bones"] for cube in rig["cubes"]), rig["name"] + " has a cube on an unknown bone"
-    return hell.inline_number_arrays(json.dumps(sweep_wings(hell.project(rig, checked(rig, clips))), indent=4)) + "\n"
+    model = sweep_wings(hell.project(rig, checked(rig, clips)))
+    if eyes:
+        hell.close_eyes(rig, model, **eyes)
+    return hell.inline_number_arrays(json.dumps(model, indent=4)) + "\n"
 
 
 def outputs():
     files = []
-    for rig, clips in ((DRAGONFLY, dragonfly_clips()), (CROW, crow_clips()), (DEER, deer_clips())):
-        files.append((os.path.join(hell.ENTITY_DIR, rig["name"] + ".bbmodel"), project_text(rig, clips).encode("utf-8"), True))
+    # An insect has no lids: the dragonfly sleeps with its eyes open
+    for rig, clips, eyes in ((DRAGONFLY, dragonfly_clips(), None), (CROW, crow_clips(), CROW_LIDS), (DEER, deer_clips(), DEER_LIDS)):
+        files.append((os.path.join(hell.ENTITY_DIR, rig["name"] + ".bbmodel"), project_text(rig, clips, eyes).encode("utf-8"), True))
         files.append((os.path.join(hell.ENTITY_DIR, rig["name"] + ".png"), hell.skin(rig), False))
     return files
 

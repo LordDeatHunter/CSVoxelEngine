@@ -265,9 +265,13 @@ public sealed class EntityPreviewState : IPreviewDriver
 
     private float _flash;
 
-    /// <summary>Yaw that turns the model (which faces -Z at 0) toward the default orbit camera
-    /// on the +Z side.</summary>
-    public float FacingYaw => MathF.PI;
+    /// <summary>
+    /// The previewed model's yaw, and the previewed mob's <see cref="Mob.Facing"/>, so whatever reads it (a crawler's
+    /// body, a flinch, a death's fall, a flyer's pitch) agrees with what is drawn. It turns the head toward the default
+    /// orbit camera on the +Z side: a half turn for a model that faces -Z at 0. The dung beetle is authored with its head
+    /// at +Z (it walks ball first, backward), so it is not turned.
+    /// </summary>
+    public float FacingYaw => Selected?.Name == Beetle.DungName ? 0f : MathF.PI;
 
     /// <summary>Where the model's feet are relative to the orbit center: the origin, except for a hopping slime,
     /// which travels (and rises) with its hop.</summary>
@@ -389,12 +393,15 @@ public sealed class EntityPreviewState : IPreviewDriver
     {
         var mob = _rigged!;
         var walking = IsLocomotion(Mode);
-        // The mirrored velocity is what walks the clip (a client's mob is driven the same way). A crawler stands
-        // on its own body center and walks front first, since its legs step along the velocity
+        // The mirrored velocity is what walks the clip (a client's mob is driven the same way), forward along its
+        // facing, since a crawler's legs step along it. A crawler stands on its own body center, on a floor, and takes
+        // its heading from the surface it is told, not from the facing alone
         var crawler = mob as CrawlerMob;
         var center = crawler != null ? new Vector3(0f, crawler.BodyHalfHeight, 0f) : Vector3.Zero;
-        var along = crawler != null ? -Animator.WalkReferenceSpeed : Animator.WalkReferenceSpeed;
-        mob.NetworkSetState(center, 0f, mob.Health, walking ? new Vector3(0f, 0f, along) : Vector3.Zero);
+        var forward = new Vector3(-MathF.Sin(FacingYaw), 0f, -MathF.Cos(FacingYaw));
+        mob.NetworkSetState(center, FacingYaw, mob.Health,
+            walking ? forward * Animator.WalkReferenceSpeed : Vector3.Zero);
+        crawler?.MirrorSurface(CrawlFrame.IndexOf(Vector3.UnitY));
         if (mob is Animal { Type.Tame: not null } pet)
             pet.MirrorBond(Mode == SaddledMode
                 ? new NetBond((byte)(TameBond.TamedBit | TameBond.SaddledBit), TameBond.SharedOwnerId,

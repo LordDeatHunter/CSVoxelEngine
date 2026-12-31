@@ -699,5 +699,6 @@ def scarab_clips():
 
 
 if __name__ == "__main__":
-    mob.save(vulture(), vulture_clips())
+    mob.save(vulture(), vulture_clips(),
+             lids=dict(lo=(1.45, 9.4, -12.7), hi=(1.67, 10.2, -11.9), colors="4a1626 8f3a48 bd5a62 dc8683", margin=0.08))
     mob.save(scarab(), scarab_clips())

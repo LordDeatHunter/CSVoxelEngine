@@ -310,6 +310,8 @@ tools/                                # asset generators: models, animation clip
                                       #   clips and locators; writes nothing
   mob_rig_kit.py                      # on top of lowpoly_kit for the humanoid mob generators: ring shapes, mirrored limb parts, a keyframe
                                       #   Clip builder with events, planted-leg IK and the save that also writes the emissive mask; writes nothing
+  eyelids.py                          # the lids of every mob that sleeps, added to a finished model of either generator family: geometry,
+                                      #   paint in the skin's free room and the keys of the sleep clip; writes nothing
   desert_undead_art.py                # palettes and painters for the mummy, pharaoh and wearable mask; writes nothing
   generate-yeti-model.py              # deterministic yeti .bbmodel (three blocks tall, fur slabs, hand and boulder locators, ten clips)
                                       #   and its emissive mask; USER_TODO.md

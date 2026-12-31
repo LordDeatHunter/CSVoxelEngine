@@ -85,6 +85,8 @@ Several creatures can be tamed. Hold out their food and right-click them with it
 | Animal | Food | Lives | As a mount |
 |---|---|---|---|
 | [Camel](/game/mobs/camel) | [dates](/game/items/date) | desert | runs, jumps, seats two |
+| [Ostrich](/game/mobs/ostrich) | [cotton](/game/items/cotton_seeds), wheat, barley or millet seeds | savanna | the fastest runner, soon out of breath, seats one |
+| [Moose](/game/mobs/moose) | [branches](/game/items/branch) or [bark](/game/items/bark) | taiga | steady, steps over a block and a half, swims well, seats one |
 | [Cow](/game/mobs/cow) | [wheat](/game/items/wheat) or [barley](/game/items/barley) | forest, steppe | no, but it gives milk |
 | [Buffalo](/game/mobs/buffalo) | [branches](/game/items/branch), wheat or barley | tundra | no, but it gives the most milk |
 | [Mountain goat](/game/mobs/mountain_goat) | [bark](/game/items/bark), an [apple](/game/items/apple) or barley | mountains, taiga | no, but it gives a little milk |
@@ -99,13 +101,15 @@ you and begs, and you can move as you like. Put the food away and it soon forget
 
 A wild dragonfly bites, but not while you hold meat out to it.
 
+A moose lowers its antlers at whoever comes too close, and charges if they stay. Hold out a branch and it calms down, even then.
+
 A sky manta leaves its circle for the gel and hangs in the air beside you, within reach. It never lands: told to stay it hovers
 where it is, told to follow it circles over you. Crouch, or hold its food or a saddle, and it comes down to you.
 
 A tame animal stays where it is. Right-click it with an empty hand to tell it to follow or to stay. Its food heals it, your
 own blows do not hurt it, and it never disappears.
 
-Hit a wild one and it wants nothing from you for a while; a buffalo charges.
+Hit a wild one and it wants nothing from you for a while; a buffalo or a moose charges.
 
 ### Milking and cheese
 
