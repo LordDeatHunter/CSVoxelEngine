@@ -2,7 +2,7 @@
   // Alloy furnace check: run with VOXEL_TIME=147 (noon) and VOXEL_SCRIPT=visual-examples/alloy-furnace.json.
   // Shots land in visual/alloy-furnace/.
   //
-  // The flat desert patch of torches.json (sand at y 11). A `kiln` step stands an alloy furnace at x 156..158,
+  // A flat test world (its floor's top layer at y 11). A `kiln` step stands an alloy furnace at x 156..158,
   // y 12..14, z 277..279, its firemouth south (pressing the brick cube by hand is AlloyFurnaceTests' business).
   // From the eye (157.5, 13.62, 283.5), looking north into the firemouth:
   //   furnace      the bare furnace from the front right: plinth, buttresses, copper course, roof and chimney
@@ -12,10 +12,11 @@
   //                the chimney
   //   bronze       later: the full set alloyed into bronze, the pool near the rim
   //   lit_oblique  the lit furnace from the front right
+  "testWorld": { "floor": { "top": 11 } },
   "steps": [
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [157.5, 32, 283.5], "yaw": -90, "pitch": -39 },
-    { "op": "wait", "seconds": 14 },
+    { "op": "wait", "seconds": 3 },
     { "op": "kiln", "block": "alloy_furnace", "pos": [156, 12, 277], "state": 1 },
     { "op": "teleport", "pos": [160.5, 15.2, 284.5], "yaw": -118, "pitch": -12 },
     { "op": "wait", "seconds": 1 },
