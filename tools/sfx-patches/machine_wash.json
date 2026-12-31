@@ -1,0 +1,139 @@
+{
+  "name": "machine_wash",
+  "seed": 4516,
+  "duration": 6000,
+  "layers": [
+    {
+      "id": "run",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 2,
+              "depth": 180
+            },
+            "base": 820
+          },
+          "q": 0.6,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "lfo": {
+              "hz": 1,
+              "depth": 4
+            },
+            "base": 0
+          }
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 9,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "bubbles",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": 46,
+        "hz": [
+          320,
+          1700
+        ],
+        "decay_ms": [
+          9,
+          42
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 5,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 1,
+      "fx": []
+    },
+    {
+      "id": "deep",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 240,
+          "q": 0.9,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 2,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "drips",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": 9,
+        "hz": [
+          1200,
+          3000
+        ],
+        "decay_ms": [
+          6,
+          18
+        ],
+        "q": 3,
+        "gain_jitter_db": 10,
+        "chirp_semitones": 6,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -8,
+      "fx": []
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.14,
+        "decay_ms": 240,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -26,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

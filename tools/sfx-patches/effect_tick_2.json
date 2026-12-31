@@ -1,0 +1,141 @@
+{
+  "name": "effect_tick_2",
+  "seed": 4417,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "beat",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 182.0,
+          "q": 1.4,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            14,
+            1
+          ],
+          [
+            95,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "notes": [
+        {
+          "at_ms": 0,
+          "gain_db": 0
+        },
+        {
+          "at_ms": 158,
+          "gain_db": -4
+        }
+      ]
+    },
+    {
+      "id": "sting",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -11,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                900
+              ],
+              [
+                52.0,
+                1820.0
+              ],
+              [
+                260,
+                765.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.4,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 30,
+              "depth": 7
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            52.0,
+            1
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 10
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 80,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "filter",
+        "mode": "lowpass",
+        "hz": 3200,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.12,
+        "decay_ms": 200,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -29,
+      "peak_db": -1
+    }
+  }
+}
