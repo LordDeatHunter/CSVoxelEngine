@@ -262,13 +262,8 @@ each other, so an entry may be mandatory for every player.
   The UI polish batch (bevel widgets, body font, overflow rule) was filmed through `visual-examples/ui-gallery.json`
   and the inventory, station and quest scenarios, but a few pages were never seen on screen: the group card (needs a
   connected server), the Tab player list (a server session), the pickup feed, a quest requirement long enough to wrap
-  in the tracker, and the chest card in the side panel's place (blocked by `U-28`). *Hook:* `ui-gallery.json` plus a
+  in the tracker, and the chest card in the side panel's place. *Hook:* `ui-gallery.json` plus a
   scenario op that fakes a group state and a player list, `give` for pickups, and a quest with a long requirement line.
-- [ ] **`U-28` · Fix the chests scenario** — P2, S.
-  `visual-examples/chests.json` stops at step 26 (`chestrow`): "Chest row 1 is not listed (0 rows)" — the ruin chest it
-  opens lists nothing. Already failing before the UI batch (checked on 8170a1b0), and still failing on 2026-12-31. *Hook:*
-  `ScenarioUi.PickChestRow`,
-  the ruin chest's loot roll for that cell, or the scenario's coordinates.
 
 ### 4. Visual & particles
 

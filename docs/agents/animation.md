@@ -509,7 +509,9 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   what another pass draws (a chest, a machine). `BlockCutter` halves its solid boxes (`PieceSolids`) into uneven pieces on the
   texel grid, clips every face to each and closes the cuts with the block's own tile, a level cut with its underside; so
   the pieces fill the block exactly at first. Glass stays open (`PieceBody.Shell`) and ice is a closed lump
-  (`PieceBody.Volume`), both blended by `CrumblePasses`. Each `CrumblePiece` moves as a `RigidBox`: impulses at its corners and at the terrain's
+  (`PieceBody.Volume`), both blended by `CrumblePasses`. If a piece's center reads zero light, `EntityLight.SampleFragment`
+  checks the open faces around its cell. This keeps the old solid cell's shadow off the pieces while the chunk remeshes.
+  Each `CrumblePiece` moves as a `RigidBox`: impulses at its corners and at the terrain's
   edges against the open sides of the solid boxes near it (`SolidBox`), asleep once flat and still; pieces do not touch
   each other. It is pushed away from the breaker, or out of the open side when dug out of a mass (`VentSpeed`), and
   shrinks away after about a second. Leaves, swaying plants, crossed sheets, pebbles and loose piles keep the small chips
@@ -517,8 +519,9 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   `BlastPieces` in all from a random share of its blocks, and many breaks in one frame share out their pieces. The first frames of
   a world break a few unseen blocks (`WarmUp`), so the runtime has compiled the path before a first blast. Film: `visual-examples/block-crumble.json`.
 - **World-event effects** (cosmetic: singleplayer and a client, never a headless server). A blast is shown by
-  `Particles/ExplosiveEffects`, all of it by the blast's radius: the boom, deeper and carrying farther the larger it is; flame, smoke and
-  sparks; and the camera shake (`ShakeFalloff.Trauma`: `ExplosionConfig.ShakeStrength` inside the radius, falling off as radius /
+  `Particles/ExplosiveEffects`, all of it by the blast's radius: the boom, deeper and carrying farther the larger it is; an additive flash (`blast_flash`),
+  a rising fireball (`blast_fire`), and sparks. A shell of `blast_smoke` sprites spreads out, slows and drifts with the wind.
+  These one-shot strips in `textures/particles/` use the lifetimes in `data/particles/`. The camera shakes (`ShakeFalloff.Trauma`: `ExplosionConfig.ShakeStrength` inside the radius, falling off as radius /
   distance and eased to zero at `ExplosiveEffects.ReachOf`, never growing with distance). Singleplayer shows what
   `ExplosionManager.Blasts` reports for the frame; a server queues them for `NetMessage.Blasts` and each client shows those it is sent.
   A lit stick sheds sparks and smoke off its fuse (`UpdateFuses`) and lights the ground there (`FrameLighting.AddFuseLight`); film

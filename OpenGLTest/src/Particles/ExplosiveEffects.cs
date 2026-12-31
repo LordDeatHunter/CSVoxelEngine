@@ -55,23 +55,33 @@ internal sealed class ExplosiveEffects(World world, FireParticleSystem fire, Blo
         BurstFrom(blast);
     }
 
-    // Flame at the heart of it, smoke through the rest and sparks out past it, more of each the larger it is
+    // A single hot center with a brief rim of light. Each smoke puff has its own depth and trajectory.
     private void BurstFrom(in Blast blast)
     {
-        var puffs = Math.Clamp((int)(ExplosionConfig.SmokePuffs * blast.Size), 6, ExplosionConfig.MaxSmokePuffs);
-        var scale = ExplosionConfig.SmokeScale * MathF.Sqrt(blast.Size);
+        var sprites = world.Ambient.Sprites;
+        var scale = MathF.Sqrt(blast.Size);
+        sprites.Throw("blast_flash", blast.Center, Vector3.Zero, size: ExplosionConfig.FlashScale * blast.Size);
+        sprites.Throw("blast_fire", blast.Center, Vector3.UnitY * (ExplosionConfig.FireballLift * scale),
+            size: ExplosionConfig.FireballScale * blast.Size);
+
+        // One direction per sector keeps the shell even from any viewpoint, including on small blasts.
+        var puffs = Math.Clamp((int)(ExplosionConfig.SmokePuffs * blast.Size),
+            ExplosionConfig.MinSmokePuffs, ExplosionConfig.MaxSmokePuffs);
+        var turn = _random.NextSingle() * MathF.Tau;
         for (var i = 0; i < puffs; i++)
         {
-            fire.Puff(blast.Center + Scatter(blast.Radius * 0.6f), 1, 0.4f, FireParticleKind.Smoke, _random, scale);
-            fire.Puff(blast.Center + Scatter(blast.Radius * 0.35f), 1, 0.4f, FireParticleKind.Flame, _random, scale);
+            var (sin, cos) = MathF.SinCos(turn + MathF.Tau * (i + _random.NextSingle() * 0.5f) / puffs);
+            var up = _random.NextSingle();
+            var across = MathF.Sqrt(1f - up * up);
+            var direction = new Vector3(cos * across, up, sin * across);
+            var speed = ExplosionConfig.SmokeSpeed * blast.Size * (0.75f + _random.NextSingle() * 0.5f);
+            var size = ExplosionConfig.SmokeScale * scale * (0.75f + _random.NextSingle() * 0.5f);
+            sprites.Throw("blast_smoke", blast.Center, direction * speed, random: _random, size: size);
         }
         debris.Spark(blast.Center, SparkColor, blast.Radius * 0.4f,
             Math.Clamp((int)(ExplosionConfig.Sparks * blast.Size), 8, ExplosionConfig.MaxSparks),
-            ExplosionConfig.SparkSpeed * MathF.Sqrt(blast.Size), ExplosionConfig.SparkSize);
+            ExplosionConfig.SparkSpeed * scale, ExplosionConfig.SparkSize);
     }
-
-    private Vector3 Scatter(float reach) =>
-        new Vector3(_random.NextSingle() - 0.5f, _random.NextSingle() - 0.5f, _random.NextSingle() - 0.5f) * (2f * reach);
 
     /// <summary>The sparks and smoke the lit fuses near the eye shed this frame, and the hiss of the burning blocks.</summary>
     public void UpdateFuses(float deltaTime, ExplosionManager explosions)

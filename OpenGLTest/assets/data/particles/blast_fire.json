@@ -1,0 +1,7 @@
+{
+  "blend": "solid",
+  "life": [0.86, 0.86],
+  "rise": 0.8,
+  "drag": 2.6,
+  "fadeOut": 0.3
+}
