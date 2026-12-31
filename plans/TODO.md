@@ -207,7 +207,7 @@ each other, so an entry may be mandatory for every player.
 - [ ] **`F-10` · Boats** — P3, L.
   A boat: moving collision on water and passenger handling (minecarts shipped, `docs/agents/railway.md`).
 - [ ] **`F-12` · Mounts** — P3, L.
-  Camels, dragonflies, triceratops, ostriches and sky mantas ride, with stamina ("Taming and mounts" in
+  Camels, dragonflies, triceratops, ostriches, moose and sky mantas ride, with stamina ("Taming and mounts" in
   `entities.md`). Still open: horses and mount armor.
 - [ ] **`F-13` · Taming & companions** — P3, M.
   Taming by feeding (a `tame` block), ownership, stay/follow and saddles landed ("Taming and mounts" in

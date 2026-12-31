@@ -17,8 +17,9 @@ namespace VoxelEngine.Entities.Wildlife;
 /// outlasts its last sight of the target by <see cref="ChargerTuning.AngerSeconds"/>, or just lasts that long for one
 /// that holds no grudge (the buffalo, the moose). The dire boar is provoked by anyone it notices within
 /// <see cref="ChargerTuning.NoticeRangeBlocks"/>; so is the moose, but its threat is a warning, and whoever has backed out
-/// of that range when it ends is let be (<see cref="ChargerTuning.WarnsFirst"/>). A tamed one is never provoked. One whose kind can be tamed (the buffalo)
-/// minds its food (<see cref="Animal.FoodMood"/>), and runs from whoever rushes it then. Main thread only.
+/// of that range when it ends is let be (<see cref="ChargerTuning.WarnsFirst"/>). A tamed one is never provoked. One whose kind can be tamed (the buffalo,
+/// the moose) minds its food (<see cref="Animal.FoodMood"/>), which also calls off its anger at somebody who only crowded it,
+/// and runs from whoever rushes it then. Main thread only.
 /// </summary>
 public sealed class Boar : Animal
 {
@@ -262,7 +263,11 @@ public sealed class Boar : Animal
     /// <inheritdoc />
     protected override void OnFoodMood(FoodMood mood)
     {
-        if (mood == FoodMood.Wary && IdleActionPlaying) Animation.CutAction();
+        if (mood != FoodMood.Wary) return;
+        // One that was hurt is deaf to food (IsSoured), so an angry one that sees it was only crowded: it lets them be
+        if (IsProvoked || IdleActionPlaying) Animation.CutAction();
+        _anger = 0f;
+        _warning = false;
     }
 
     // It noses about at their feet

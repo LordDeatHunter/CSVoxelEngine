@@ -83,6 +83,7 @@ public sealed class RidingTests
     [Theory]
     [InlineData(Deer.CamelName)]
     [InlineData(Deer.OstrichName)]
+    [InlineData(Boar.MooseName)]
     [InlineData(Dragonfly.EntityName)]
     public void AnHonestRideIsAcceptedAndAFasterOneIsNot(string name)
     {

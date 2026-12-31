@@ -879,9 +879,13 @@ take a new species from it instead of naming it; adding one means a class (or a 
   The **moose** (`moose.json`, hp 65, `WildlifeConfig.MooseTuning`, net kind 207 since protocol 273) is the taiga's giant, 2.2 blocks at the
   hump with the antlers near three: hurt, it charges like the buffalo and calms down the same way; it also minds being crowded.
   Anyone a hit could hurt within `MooseCrowdRangeBlocks` gets its `threat` clip as a warning (`ChargerTuning.WarnsFirst`): out of that
-  range when the clip ends they are let be, else (or after a blow meanwhile) it charges. It drops `raw_venison` and hides. Its
+  range when the clip ends they are let be, else (or after a blow meanwhile) it charges. A branch or bark in hand calls off the
+  warning and the charge at somebody who only crowded it, never at who hurt it; it can be tamed and ridden ("Taming and mounts"),
+  and a tamed one never warns, charges or gores. It drops `raw_venison` and hides. Its
   calls (`moose_ambient`, and `moose_threat` on the warning) are its file's `voice`. `tools/generate-moose-model.py` builds it,
-  the neck, dewlap and palmate antlers on `Head`; `visual-examples/moose.json` (`VOXEL_TIME=147`) films it all.
+  the neck, dewlap and palmate antlers on `Head`; the eyelids (`Lids`, shown by the clips that shut or blink
+  them) too, the `saddle` on the withers; `visual-examples/moose.json` films it wild, `moose-mount.json` calmed, tamed and ridden (both
+  `VOXEL_TIME=147`).
   Hits and kills play `boar_hit`/`boar_death` (`dire_boar_*` for the dire one), and `WildlifeCalls` grunts
   `boar_ambient`/`dire_boar_ambient` every `BoarGruntMinSeconds`..`Max` from the nearest one within `BoarGruntRangeBlocks`.
 - **Crab** (`Crab`, `WildlifeConfig.Crab*`): the beach's scuttler, neutral like an ordinary boar: it ignores everyone
@@ -1183,9 +1187,11 @@ run), "jump" (per jump), "climb" (per second of a flyer's climb), "regen" (per s
 points and never lands) and "openSky" (its ceiling ends at `TamingConfig.OpenSkyY`, over the clouds; under them the soft
 cloud blocks are no ground to it, so it still lifts nobody from the surface to the sky); any mount "pose" (`astride`,
 `leaning` or `flat`, a `RiderPose`) and "view" (how much further back and up the shoulder camera stands). The camel, the
-triceratops and the sky manta have two seats, the dragonfly and the ostrich one. The ostrich (cotton, wheat, barley or millet
-seeds) is the fastest on the ground and the shortest of breath. A looping clip named `ridden` (`Animal.RiddenClip`), where a model has
-one, takes the place of its idle clip under a rider: the ostrich holds its long neck low, out of its rider's view. The camel takes dates (`item/date`), the dragonfly
+triceratops and the sky manta have two seats, the dragonfly, the ostrich and the moose one. The ostrich (cotton, wheat, barley or millet
+seeds) is the fastest on the ground and the shortest of breath. The moose (branches or bark) is slower than the camel, long of breath,
+the best swimmer of the walkers and the one that steps over a block with a slab or snow on it (`stepUp` 1.55). A looping clip named `ridden` (`Animal.RiddenClip`), where a model has
+one, takes the place of its idle clip under a rider: the ostrich holds its long neck low, the moose its antlers, out of its rider's view. The front rider is drawn straight over the mount's
+feet whatever the seat's z, so a model's saddle belongs at z 0. The camel takes dates (`item/date`), the dragonfly
 any land animal's raw meat (`tags/raw_meat.json`, no fish) and the sky manta `item/jellyfish_gel`, which the sky jellyfish in
 the same air drop. Nothing in the code names a species.
 
@@ -1290,7 +1296,8 @@ through stages, and the species only ask `Animal.FoodMood`:
 - *Hungry*: it comes up to the holder and stops an arm's length short (`HeedFood`, `LureMove`), past being scared, and pleads
   (`FoodTrust.IsPleading`): the model's `stay` clip where it has one (the mouse), else `Animal.Plead` every few seconds (the
   deer's kin look up, the buffalo noses the ground), while a dragonfly dips before the food.
-The food put away or out of range is forgotten after `FoodGraceSeconds`. One fed within `FedCalmSeconds` counts as hungry. The
+A charger angry only at being crowded (the moose) lets that go the moment it sees the food (`Boar.OnFoodMood`); a hurt one is soured
+and sees none. The food put away or out of range is forgotten after `FoodGraceSeconds`. One fed within `FedCalmSeconds` counts as hungry. The
 animal minds its holder however near somebody else stands (`Animal.FoodTargetIn`). Clients see the motion and the counted clips;
 only the begging pose needs a bit, `Animal.PleadingBit` of the posture byte (protocol 239). `LivestockTests`;
 `visual-examples/food-trust.json` (`VOXEL_TIME=147`).
