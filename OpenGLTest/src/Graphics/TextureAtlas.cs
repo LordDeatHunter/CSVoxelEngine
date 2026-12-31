@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using System.Threading.Tasks;
 using Silk.NET.OpenGL;
 using StbImageSharp;
 using VoxelEngine.Content;
@@ -20,8 +21,8 @@ namespace VoxelEngine.Graphics;
 /// (<see cref="TextureSheetRegistry"/>, <see cref="EdgeSheets"/>); the <see cref="PaintedTiles"/> follow the files' slices.
 /// Rows are uploaded top-first exactly as decoded.
 ///
-/// Startup-owned: <see cref="Build"/> runs once on the main thread (GL upload) before the
-/// <see cref="World"/> and its generation workers exist; afterwards the layout is read-only
+/// Startup-owned: <see cref="Prepare"/> runs once on the content thread and <see cref="Upload"/> on the main one, before
+/// the <see cref="World"/> and its generation workers exist; afterwards the layout is read-only
 /// and safe to read from meshing threads.
 /// </summary>
 public static class TextureAtlas
@@ -55,9 +56,12 @@ public static class TextureAtlas
 
     private static readonly Dictionary<string, ushort> Tiles = new();
 
-    /// <summary>The decoded level-0 tiles of the last <see cref="Build"/>, kept only until
-    /// <see cref="ApplyCutoutMips"/> has rebuilt the cutout tiles' mip chains from them.</summary>
+    /// <summary>The decoded level-0 tiles of the last <see cref="Prepare"/>, kept only until
+    /// <see cref="PrepareCutoutMips"/> has built the cutout tiles' mip chains from them.</summary>
     private static List<byte[]>? _levelZero;
+
+    /// <summary>The mip chains of the cutout tiles, kept only until <see cref="ApplyCutoutMips"/> has uploaded them.</summary>
+    private static (ushort Slice, byte[][] Mips)[]? _cutoutMips;
 
     /// <summary>Every frame of every spritesheet, in <see cref="TextureSheetRegistry.All"/>'s order, kept only until
     /// <see cref="BuildSheets"/> has uploaded them.</summary>
@@ -76,11 +80,17 @@ public static class TextureAtlas
     /// <returns>The uploaded GL texture handle.</returns>
     public static uint Build(GL gl, string folder, bool srgb)
     {
-        var (layers, sheets, width, height) = Load(folder);
-        _levelZero = layers;
-        _sheetLayers = sheets;
-        return TextureLoader.UploadArray(gl, layers, width, height, sampleMips: true, srgb: srgb);
+        Prepare(folder);
+        return Upload(gl, srgb);
     }
+
+    /// <summary>The part of <see cref="Build"/> without GL, for any thread: decodes the tiles and records their slices.</summary>
+    internal static void Prepare(string folder) => (_levelZero, _sheetLayers) = Load(folder);
+
+    /// <summary>The rest of <see cref="Build"/>: uploads the prepared tiles.</summary>
+    internal static uint Upload(GL gl, bool srgb) =>
+        TextureLoader.UploadArray(gl, _levelZero ?? throw new InvalidOperationException("Prepare the block atlas before its upload."),
+            TileWidth, TileHeight, sampleMips: true, srgb: srgb);
 
     /// <summary>
     /// Uploads the frames in registry order. The shader sees one sequence of layers, even when the
@@ -108,25 +118,31 @@ public static class TextureAtlas
     }
 
     /// <summary>
-    /// Overwrites mip levels 1..n of each slice in <paramref name="slices"/> with a
-    /// <see cref="CutoutMipmap"/> chain, whose alpha is rescaled per level so the fraction of
-    /// texels passing <paramref name="cutoff"/> matches level 0. The box-filtered chain
-    /// <c>GenerateMipmap</c> wrote averages leaf alpha below the cutoff, which thins canopies
-    /// out with distance now that the atlas samples its mips.
-    ///
-    /// Main thread only (GL upload); must run after <see cref="Build"/>, and releases the
-    /// level-0 copies it kept, so it runs once.
+    /// Builds a <see cref="CutoutMipmap"/> chain for each slice in <paramref name="slices"/>, whose alpha is rescaled per
+    /// level so the fraction of texels passing <paramref name="cutoff"/> matches level 0. GL-free, for any thread; must run
+    /// after <see cref="Prepare"/>, and releases the level-0 copies it kept, so it runs once.
     /// </summary>
-    public static void ApplyCutoutMips(GL gl, uint texture, IReadOnlyList<ushort> slices, float cutoff)
+    internal static void PrepareCutoutMips(IReadOnlyList<ushort> slices, float cutoff)
     {
-        if (_levelZero == null)
-            throw new InvalidOperationException("Build the block atlas (once) before applying its cutout mips.");
+        var levelZero = _levelZero ?? throw new InvalidOperationException("Prepare the block atlas (once) before its cutout mips.");
+        var mips = new (ushort, byte[][])[slices.Count];
+        Parallel.For(0, mips.Length, i =>
+            mips[i] = (slices[i], CutoutMipmap.BuildChain(levelZero[slices[i]], TileWidth, TileHeight, cutoff)));
+        _cutoutMips = mips;
+    }
 
+    /// <summary>
+    /// Overwrites mip levels 1..n of the cutout slices with their prepared chains. The box-filtered chain
+    /// <c>GenerateMipmap</c> wrote averages leaf alpha below the cutoff, which thins canopies
+    /// out with distance now that the atlas samples its mips. Main thread only (GL upload); runs once.
+    /// </summary>
+    public static void ApplyCutoutMips(GL gl, uint texture)
+    {
+        var cutout = _cutoutMips ?? throw new InvalidOperationException("Prepare the cutout mips before applying them.");
         gl.BindTexture(TextureTarget.Texture2DArray, texture);
         gl.PixelStore(PixelStoreParameter.UnpackAlignment, 1);
-        foreach (var slice in slices)
+        foreach (var (slice, chain) in cutout)
         {
-            var chain = CutoutMipmap.BuildChain(_levelZero[slice], TileWidth, TileHeight, cutoff);
             for (var i = 0; i < chain.Length; i++)
             {
                 var level = i + 1;
@@ -144,6 +160,7 @@ public static class TextureAtlas
         }
         gl.PixelStore(PixelStoreParameter.UnpackAlignment, 4); // GL's default, for every later upload
         gl.BindTexture(TextureTarget.Texture2DArray, 0);
+        _cutoutMips = null;
         _levelZero = null;
     }
 
@@ -161,7 +178,7 @@ public static class TextureAtlas
         return names.Zip(layers).ToDictionary(t => t.First, t => t.Second);
     }
 
-    private static (List<byte[]> Layers, List<byte[]> Sheets, int Width, int Height) Load(string folder)
+    private static (List<byte[]> Layers, List<byte[]> Sheets) Load(string folder)
     {
         var (layers, names, sheets, tileWidth, tileHeight) = Slice(folder);
         Tiles.Clear();
@@ -173,7 +190,7 @@ public static class TextureAtlas
         LayerCount = layers.Count;
         TileWidth = tileWidth;
         TileHeight = tileHeight;
-        return (layers, sheets, tileWidth, tileHeight);
+        return (layers, sheets);
     }
 
     private static (List<byte[]> Layers, List<string> Names, List<byte[]> Sheets, int Width, int Height) Slice(string folder)
@@ -187,9 +204,7 @@ public static class TextureAtlas
         var images = new List<(string Name, ImageResult Image)>(files.Length);
         foreach (var file in files)
         {
-            using var stream = File.OpenRead(file);
-            var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
-            images.Add((Path.GetFileNameWithoutExtension(file), image));
+            images.Add((Path.GetFileNameWithoutExtension(file), ImageFile.Load(file)));
         }
         foreach (var sheet in TextureSheetRegistry.All)
             if (!images.Exists(i => i.Name == sheet.Texture))
@@ -395,8 +410,7 @@ public static class TextureAtlas
                 continue;
             }
 
-            using var stream = File.OpenRead(path);
-            var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
+            var image = ImageFile.Load(path);
             if (image.Width != TileWidth || image.Height != TileHeight)
                 throw new InvalidOperationException(
                     $"{kind} texture '{name}.png' is {image.Width}x{image.Height}, expected " +

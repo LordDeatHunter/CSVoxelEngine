@@ -27,6 +27,7 @@ using VoxelEngine.Rendering.Overlays.Book;
 using VoxelEngine.Rendering.ScreenSpace;
 using VoxelEngine.Rendering.Shores;
 using VoxelEngine.Settings;
+using VoxelEngine.Startup;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.UI;
 
@@ -594,9 +595,31 @@ public class RenderManager : IDisposable
 
     private void LoadResources()
     {
-        // Blocks, items, loot and models first: everything below (and the World that follows)
-        // reads the tables this fills, and nothing in it touches GL or the atlas.
-        ContentRegistry.Load("assets");
+        // What reads no content comes first, while that is still loading on its own thread (StartupContent).
+        // The shared chunk and LOD geometry, and the ring the chunk passes build their draw
+        // commands in. All four issue GL calls, so they belong here on the render thread; World
+        // (and through it ChunkManager and Chunk.UpdateMesh, and LodManager) is handed the three
+        // pools by Program.
+        var (opaqueUnits, translucentUnits) = ChunkGeometryPool.InitialUnitsFor(Hardware.VramMb);
+        OpaqueChunkGeometry = new ChunkGeometryPool(gl, opaqueUnits, "opaque");
+        TranslucentChunkGeometry = new ChunkGeometryPool(gl, translucentUnits, "translucent");
+        LodGeometry = new ChunkGeometryPool(gl, ChunkGeometryPool.LodInitialUnits, "lod")
+        {
+            // The near chunks come first
+            MayGrow = _vulkan == null ? null : () => _vulkan.Memory.HasSpare,
+        };
+        Log.WriteLine($"Chunk geometry pools grow {(OpaqueChunkGeometry.IsSparse ? "in place (sparse)" : "by copying")}");
+        _chunkDraws = new ChunkDrawBatch(gl);
+        EntityInstances = new EntityInstanceRing(gl);
+        _clouds = new CloudRenderer(gl, CloudShadowUnit);
+        _cloudShadow = new CloudShadowTexture(gl);
+        // Bound once for the whole run: nothing else ever touches unit 8 (see CloudShadowUnit).
+        gl.ActiveTexture(TextureUnit.Texture0 + CloudShadowUnit);
+        gl.BindTexture(TextureTarget.Texture2D, _cloudShadow.Handle);
+        gl.ActiveTexture(TextureUnit.Texture0);
+
+        // The blocks, items, loot and models: everything below (and the World that follows) reads their tables.
+        StartupContent.Finish();
 
         var vs = FileUtils.ReadFile("assets/shaders/test-vertex.glsl");
         var fs = FileUtils.ReadFile("assets/shaders/test-fragment.glsl");
@@ -610,14 +633,13 @@ public class RenderManager : IDisposable
         var sunFs = FileUtils.ReadFile("assets/shaders/sun-fragment.glsl");
 
         // sRGB: the world samples linear albedo and the post pass tonemaps and re-encodes.
-        textureAtlas = TextureAtlas.Build(gl, "assets/textures/blocks", srgb: true);
+        textureAtlas = TextureAtlas.Upload(gl, srgb: true);
         // The average stands in for decoded atlas albedo on the far LOD, so decode it too.
         _lodLeafColor = ColorSpace.SrgbToLinear(
             LoadOpaqueAverage("assets/textures/blocks/trees/oak_leaves.png", _lodLeafColor));
-        ContentRegistry.BakeModels();
         // After the bake, the first point that knows which tiles cutout blocks wear: their
         // box-filtered mips would average leaf alpha under the cutoff and thin canopies out.
-        TextureAtlas.ApplyCutoutMips(gl, textureAtlas, BlockType.CutoutTiles(), LightingConfig.AlphaCutoff);
+        TextureAtlas.ApplyCutoutMips(gl, textureAtlas);
         // After the bake, because the material table is keyed by the tiles the bake resolves.
         materialAtlas = TextureAtlas.BuildMaterial(gl, "assets/textures/blocks_material");
         emissiveAtlas = TextureAtlas.BuildEmissive(gl, "assets/textures/blocks_emissive");
@@ -693,21 +715,6 @@ public class RenderManager : IDisposable
         Shadows = new ShadowPass(gl, this);
         CreateShadowMap();
 
-        // The shared chunk and LOD geometry, and the ring the chunk passes build their draw
-        // commands in. All four issue GL calls, so they belong here on the render thread; World
-        // (and through it ChunkManager and Chunk.UpdateMesh, and LodManager) is handed the three
-        // pools by Program.
-        var (opaqueUnits, translucentUnits) = ChunkGeometryPool.InitialUnitsFor(Hardware.VramMb);
-        OpaqueChunkGeometry = new ChunkGeometryPool(gl, opaqueUnits, "opaque");
-        TranslucentChunkGeometry = new ChunkGeometryPool(gl, translucentUnits, "translucent");
-        LodGeometry = new ChunkGeometryPool(gl, ChunkGeometryPool.LodInitialUnits, "lod")
-        {
-            // The near chunks come first
-            MayGrow = _vulkan == null ? null : () => _vulkan.Memory.HasSpare,
-        };
-        Log.WriteLine($"Chunk geometry pools grow {(OpaqueChunkGeometry.IsSparse ? "in place (sparse)" : "by copying")}");
-        _chunkDraws = new ChunkDrawBatch(gl);
-        EntityInstances = new EntityInstanceRing(gl);
         Occlusion = new ChunkOcclusionCuller(gl, this);
 
         sunShader = new Shader(gl, sunVs, sunFs);
@@ -731,12 +738,6 @@ public class RenderManager : IDisposable
         gl.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureMinFilter, (int)GLEnum.Linear);
         gl.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureMagFilter, (int)GLEnum.Linear);
         gl.BindTexture(TextureTarget.Texture2DArray, 0);
-        _clouds = new CloudRenderer(gl, CloudShadowUnit);
-        _cloudShadow = new CloudShadowTexture(gl);
-        // Bound once for the whole run: nothing else ever touches unit 8 (see CloudShadowUnit).
-        gl.ActiveTexture(TextureUnit.Texture0 + CloudShadowUnit);
-        gl.BindTexture(TextureTarget.Texture2D, _cloudShadow.Handle);
-        gl.ActiveTexture(TextureUnit.Texture0);
         _skyDome = new SkyRenderer(gl, CloudShadowUnit);
         Screen = new ScreenPasses(gl, this);
         _vignette = new DamageVignetteRenderer(gl);

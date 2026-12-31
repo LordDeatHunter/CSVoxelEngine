@@ -707,6 +707,9 @@ public class World
                         Sounds.PlayAt(SfxLibrary.QuenchGroup, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
                 };
             _randomTicks = new RandomTickManager(_dropManager, _fluidManager, _leafDecay, _falling);
+            // A saved pose replaces any start, and searching the worldgen spawn computes a whole terrain column
+            var savedPlayer = PlayerSaveReader.Read(saveStore, PlayerSaveCodec.FileName);
+            if (savedPlayer?.Position is { Length: 3 } saved) spawn = new Vector3(saved[0], saved[1], saved[2]);
             // A client never searches the worldgen spawn: it has no terrain of its own, so it
             // starts at the server's spawn (or a fixed placeholder until one is known).
             Camera = new Camera(window, input, clientMode ? spawn ?? Camera.PlaceholderSpawn : spawn);
@@ -722,7 +725,6 @@ public class World
             Camera.Chiller = amount => _health.Chill(amount);
             LocalPlayer = new LocalPlayer(this, _health, _dust, _debris, _mobs, serverMode, clientMode);
             if (!serverMode) Footsteps.FootfallTaken += Footprints.Spawn;
-            var savedPlayer = PlayerSaveReader.Read(saveStore, PlayerSaveCodec.FileName);
             if (savedPlayer != null)
                 LocalPlayer.ApplySavedPlayer(savedPlayer);
             LocalPlayer.BindQuests();

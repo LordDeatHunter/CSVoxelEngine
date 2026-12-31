@@ -594,6 +594,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   a client's hold on the spot the server landed it on (BeginLanding)
         WaystoneArrivalHold.cs # GL-free: a server player's trip waiting for its destination (HoldEye; Step: the spot once
                                #   loaded, on top after the timeout)
+    Startup/                   # what the game loads as it opens, off the main thread (see "Startup order" in content-blocks-items.md)
+      FilesAhead.cs            # one kind of file, decoded on a worker before its loader takes it; a plain load when not queued
+      StartupContent.cs        # the content tables, block tiles and baked models on a thread of their own; Finish waits for them
+      StartupFiles.cs          # queues the JSON, bbmodel, PNG and WAV files in loading order and runs the workers over them
     Status/                    # status effects at run time (MG-4b), see "Status effect schema"
       StatusEffectSet.cs       # GL-free per-target set: apply (refresh, never stack), tick (DoT, block actions), the
                                #   lowest move/attack factor, the client mirror mask, the tint

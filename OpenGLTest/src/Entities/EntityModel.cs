@@ -34,15 +34,9 @@ public sealed class EntityModel
     public int TextureHeight { get; }
 
     /// <summary>
-    /// Loads a model and its skin. Entity models carry no required groups, so whatever the
-    /// project authored is kept; a missing texture is a content error that names the file.
-    /// </summary>
-    public static EntityModel Load(string path) =>
-        FromData(BbmodelLoader.Load(path, Array.Empty<string>()), path);
-
-    /// <summary>
     /// Builds a model from an already parsed project (<see cref="EntityType.Variants"/>), so a
-    /// renderer never parses a file twice. <paramref name="path"/> only names the file in errors.
+    /// renderer never parses a file twice. <paramref name="path"/> only names the file in errors: a missing
+    /// texture is a content error.
     /// </summary>
     public static EntityModel FromData(BbmodelData data, string path)
     {

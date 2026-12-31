@@ -9,6 +9,7 @@ using StbImageSharp;
 using VoxelEngine.Chunks;
 using VoxelEngine.Data;
 using VoxelEngine.Entities;
+using VoxelEngine.Startup;
 
 namespace VoxelEngine.Content.Models;
 
@@ -77,6 +78,8 @@ public static class BbmodelLoader
     private static readonly string[] FaceKeys = ["north", "south", "west", "east", "up", "down"];
     internal const float UnitsPerBlock = 16f;
 
+    internal static readonly FilesAhead<BbmodelData> Ahead = new(path => Parse(File.ReadAllText(path), path, File.ReadAllBytes, []));
+
     /// <summary>Loads a player rig model: every <see cref="RequiredParts"/> group must be non-empty.</summary>
     public static BbmodelData Load(string path) => Load(path, RequiredParts);
 
@@ -84,8 +87,12 @@ public static class BbmodelLoader
     /// Loads a model, requiring <paramref name="requiredParts"/> groups (each non-empty). Pass an
     /// empty list for an entity model that keeps whatever groups it authored.
     /// </summary>
-    public static BbmodelData Load(string path, IReadOnlyList<string> requiredParts) =>
-        Parse(File.ReadAllText(path), path, File.ReadAllBytes, requiredParts);
+    public static BbmodelData Load(string path, IReadOnlyList<string> requiredParts)
+    {
+        var data = Ahead.Take(path);
+        RequireParts(data, path, requiredParts);
+        return data;
+    }
 
     /// <summary>
     /// Parses bbmodel JSON against the player's <see cref="RequiredParts"/>.
@@ -134,18 +141,22 @@ public static class BbmodelLoader
                     index[id.GetString() ?? ""] = element;
             ReadOutliner(Req(root, "outliner", path, "the model"), path, data, index, IndexGroups(root), null);
 
-            var missing = new List<string>();
-            foreach (var name in requiredParts)
-                if (!data.Parts.TryGetValue(name, out var part) || part.Cubes.Count == 0)
-                    missing.Add(name);
-            if (missing.Count > 0)
-                throw new InvalidOperationException(
-                    $"Model '{path}' needs one non-empty group per part; missing: {string.Join(", ", missing)}.");
-
+            RequireParts(data, path, requiredParts);
             ReadAnimations(root, path, data, StoresPreviewSigns(root));
             ReadTexture(root, path, readBytes, data);
             return data;
         }
+    }
+
+    private static void RequireParts(BbmodelData data, string path, IReadOnlyList<string> requiredParts)
+    {
+        var missing = new List<string>();
+        foreach (var name in requiredParts)
+            if (!data.Parts.TryGetValue(name, out var part) || part.Cubes.Count == 0)
+                missing.Add(name);
+        if (missing.Count > 0)
+            throw new InvalidOperationException(
+                $"Model '{path}' needs one non-empty group per part; missing: {string.Join(", ", missing)}.");
     }
 
     // Blockbench 5 keeps a group's name, origin and rotation in the root 'groups' array and leaves only
