@@ -23,6 +23,10 @@ boiler takes hundreds of steel and iron plates, dozens of gears and springs, and
 hand. Let the trip hammer make the plates, the spring coiler the springs and the cutter the wire, and feed them with
 pipes, before you start on the steel machines.
 
+The biggest machines are not made at a bench at all: the stamp mill, boiler, sawmill, mechanical bellows, assembler,
+steam engine and everything electric that makes or stores power are put up where they will stand, at a
+[building site](/game/crafting#building-sites) that takes their parts a load at a time.
+
 ## 1. Shafts and the first turn
 
 *Quests: Saw Teeth, Saw Bench, Turning Point, Running Water, Shifting Gears*
