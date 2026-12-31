@@ -986,6 +986,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       TreeGenerator.cs         # the tree worldgen front end: which columns root which species (worldgen
                                #   rules, TryGetTree), the reach and leaf tables, the cache reset; forwards Stamp
       TreeStamper.cs           # stamping the batch shapes that cross a chunk into its blocks and state bytes
+      TreeTrunks.cs            # the trees rooted in each chunk column (TryGetTree once a block column), cached for the
+                               #   batches and the neighbor cells that grow against them, the solo shapes and the sticks
       WaterBodies.cs           # the surface-water model: WaterLevelAt (ocean, rivers at their own level, lakes on their own rim), lake bowls,
                                #   river channels and the river valleys they run in (WithRiverValley), IsWaterColumn and the
                                #   desert gate SurfaceWaterGate; lake candidates

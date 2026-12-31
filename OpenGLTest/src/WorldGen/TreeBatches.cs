@@ -84,8 +84,10 @@ internal static class TreeBatches
         if (WorldSeed.Profile == WorldGenProfile.Dynamic)
         {
             // The solo obstacle must be the same weighted (or oasis) species the batch stamps.
-            if (!TreeGenerator.TryGetTree(key.X, key.Z, out species, out baseY))
+            if (!TreeTrunks.TryGet(key.X, key.Z, out var trunk))
                 throw new InvalidOperationException($"No Dynamic tree roots at ({key.X}, {key.Z}).");
+            species = trunk.Species;
+            baseY = trunk.BaseY;
         }
         else
         {
@@ -209,10 +211,10 @@ internal static class TreeBatches
         var z0 = cellZ << WorldGenerationConfig.TreeCellShift;
 
         var trunks = new List<BatchTrunk>();
-        for (var tx = x0; tx < x0 + size; tx++)
-        for (var tz = z0; tz < z0 + size; tz++)
-            if (TreeGenerator.TryGetTree(tx, tz, out var species, out var baseY))
-                trunks.Add(new BatchTrunk(TreeGenerator.PlacementHash(tx, tz), tx, tz, species, baseY));
+        for (var cx = x0 >> Chunk.SizeShift; cx < (x0 + size) >> Chunk.SizeShift; cx++)
+        for (var cz = z0 >> Chunk.SizeShift; cz < (z0 + size) >> Chunk.SizeShift; cz++)
+            foreach (var t in TreeTrunks.In(cx, cz))
+                trunks.Add(new BatchTrunk(TreeGenerator.PlacementHash(t.X, t.Z), t.X, t.Z, t.Species, t.BaseY));
 
         if (trunks.Count == 0)
             return new TreeBatch { Trees = [], MinY = int.MaxValue, MaxY = int.MinValue };
@@ -226,27 +228,17 @@ internal static class TreeBatches
         // first). The ring is 2R wide because both trees reach R from their trunks, and the
         // TreeGenerator's static constructor guarantees it stays inside the 8 adjacent cells. A pair farther
         // apart than the sum of their reaches can never share a cell (both stay inside their
-        // reach boxes), so it is skipped. Occupation is a set, so its order is irrelevant, but
-        // the scan order is fixed anyway.
-        var r = TreeGenerator.ReachHorizontal;
-        for (var tx = x0 - 2 * r; tx < x0 + size + 2 * r; tx++)
-        for (var tz = z0 - 2 * r; tz < z0 + size + 2 * r; tz++)
+        // reach boxes), so it is skipped, as is every trunk of a ring chunk column past the 2R.
+        // Occupation is a set, so its order is irrelevant, but the scan order is fixed anyway.
+        var ring = 2 * TreeGenerator.ReachHorizontal;
+        for (var cx = (x0 - ring) >> Chunk.SizeShift; cx <= (x0 + size + ring - 1) >> Chunk.SizeShift; cx++)
+        for (var cz = (z0 - ring) >> Chunk.SizeShift; cz <= (z0 + size + ring - 1) >> Chunk.SizeShift; cz++)
         {
-            if (tx >= x0 && tx < x0 + size && tz >= z0 && tz < z0 + size) continue;
-            if (!TreeGenerator.TryGetTree(tx, tz, out var nbSpecies, out _)) continue;
-
-            var nbReach = TreeRasterizer.ReachOf(nbSpecies).Horizontal;
-            var reaches = false;
-            foreach (var own in trunks)
-            {
-                var distance = Math.Max(Math.Abs(own.X - tx), Math.Abs(own.Z - tz));
-                if (distance > nbReach + TreeRasterizer.ReachOf(own.Species).Horizontal) continue;
-                reaches = true;
-                break;
-            }
-
-            if (reaches)
-                space.OccupyAll(ShapeOf(tx, tz).Cells);
+            if (TreeGenerator.CellOf(cx << Chunk.SizeShift) == cellX && TreeGenerator.CellOf(cz << Chunk.SizeShift) == cellZ)
+                continue;
+            foreach (var neighbor in TreeTrunks.In(cx, cz))
+                if (MeetsAny(neighbor, trunks))
+                    space.OccupyAll(ShapeOf(neighbor.X, neighbor.Z).Cells);
         }
 
         var shapes = new TreeShape[trunks.Count];
@@ -273,9 +265,22 @@ internal static class TreeBatches
         return new TreeBatch { Trees = shapes, MinY = minY, MaxY = maxY };
     }
 
-    /// <summary>Drops the cached solo shapes and cell batches; called by <see cref="TreeGenerator.ResetCaches"/> only.</summary>
+    // Whether the trunk's tree stands close enough to one of the batch's to share a cell with it
+    private static bool MeetsAny(in TreeTrunks.Trunk neighbor, List<BatchTrunk> trunks)
+    {
+        var reach = TreeRasterizer.ReachOf(neighbor.Species).Horizontal;
+        foreach (var own in trunks)
+        {
+            var distance = Math.Max(Math.Abs(own.X - neighbor.X), Math.Abs(own.Z - neighbor.Z));
+            if (distance <= reach + TreeRasterizer.ReachOf(own.Species).Horizontal) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Drops the cached trunks, solo shapes and cell batches; called by <see cref="TreeGenerator.ResetCaches"/> only.</summary>
     internal static void ResetCaches()
     {
+        TreeTrunks.ResetCache();
         ShapeCache.Clear();
         BatchCache.Clear();
     }
