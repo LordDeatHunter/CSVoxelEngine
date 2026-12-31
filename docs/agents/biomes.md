@@ -1213,7 +1213,7 @@ the ocean biome over land `MinSeaDepth..MaxSeaDepth` (3-40) under the sea with a
 (`CoastShores.LandBiomeAt`); a cluster scatters 6-15 islets over a 28-90-block disc (up to `PlacementTries` candidates
 each), radius 2-17 skewed small, and keeps an islet only where its center and eight rim points past its farthest lobe
 (plus `WaterMargin`) lie in that depth band, clear of the cluster's other islets by `IsletGap` and of every mega arch and
-funky spire (whose verdicts measure the probe columns, which never fold the islets in). Lakes, small next to the
+funky spire (whose verdicts measure the probe columns, which never fold the islets in). Lakes (never a grand lake, which has islands of its own), small next to the
 sea, roll their own 40-block grid (salt `KLAK`) of 1-3 islets of radius 2-6, kept where every sample sees the same lake
 surface at a lake weight of at least `LakeMinWeight`. The verdict reads the climate, `LandHeight` and the lake sample,
 none of which include the islets. **Shape** (`KarstIslet.TryColumn`): a jittered `LobedOutline`; the cap stands

@@ -4,12 +4,13 @@ using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Shapes;
 using VoxelEngine.WorldGen.Spires;
+using VoxelEngine.WorldGen.Water.Grand;
 
 namespace VoxelEngine.WorldGen.Karst;
 
 /// <summary>
 /// Karst islets (Dynamic only), after Ha Long Bay: clusters of sheer rock islets with green tops standing apart from
-/// the shore in the shallow and medium-deep sea and in lakes wide enough to hold them. Sea clusters roll one candidate
+/// the shore in the shallow and medium-deep sea and in lakes wide enough to hold them, the grand lakes aside. Sea clusters roll one candidate
 /// per <see cref="KarstConfig.ClusterCellBlocks"/> cell and scatter several islets of very different sizes (a few
 /// blocks to over thirty across); lakes, small next to the sea, roll their own fine grid
 /// (<see cref="KarstConfig.LakeCellBlocks"/>) of one to three small islets. An islet is kept only where its center and
@@ -249,7 +250,7 @@ internal static class KarstIslets
         return depth >= KarstConfig.MinSeaDepth && depth <= KarstConfig.MaxSeaDepth;
     }
 
-    // The lake at (x, z): its surface and the land biome round it, false off every lake or on lava
+    // The lake at (x, z): its surface and the land biome round it, false off every lake, on lava and in a grand lake
     private static bool TryLake(float x, float z, out int surface, out Biome land)
     {
         surface = 0;
@@ -257,6 +258,9 @@ internal static class KarstIslets
         if (desert > 0f || !WaterBodies.CanHoldSurfaceWater(land)) return false;
         WaterBodies.SampleSurfaceWater(x, z, ocean, out var lake, out surface, out _, out _, out _, out _, out _,
             out var lava);
-        return lake >= KarstConfig.LakeMinWeight && !lava;
+        if (lake < KarstConfig.LakeMinWeight || lava) return false;
+        // The fine grid would crowd a grand lake, which has islands of its own
+        GrandLakes.Sample(x, z, out var inGrand, out _);
+        return !inGrand;
     }
 }
