@@ -197,12 +197,16 @@ into `EntityType.Voice`, an `EntityVoice`), every part optional:
 `range` blocks; `"hum": {"sfx", "range", "volume"}` is a loop held round each (its group's clip must be a seamless loop); and
 `"clips": {"<clip>": {"sfx", "event", "at", "volume", "pitch"}}` plays a group when that action clip passes `at` seconds, counted from
 its start or from its timeline `event` (negative is before it); an array of such objects plays several (a bow drawn, then let go).
-`pitch` (0.5 to 2, below 1 for a bigger kind) lets one group serve a family. Mobs that make the same clip sound within a moment of each
+`pitch` (0.5 to 2, below 1 for a bigger kind) lets one group serve a family, and `attack` (a variant of `RealmMob.CurrentVariant`)
+keeps a sound to one of the attacks that share a clip (a spider's bite 0 and web 1, the Skeleton King's invoke). Mobs that make the same clip sound within a moment of each
 other get quieter one after another, and a big enough pack adds none (`Entities/Voices/VoiceCrowd`, `AudioConfig.VoiceCrowd*`). A clip or event the model lacks refuses the file, a group
 without clips warns and stays silent. `Entities/Voices/MobVoices` plays them from the clips the bodies on this side run
 (`EntityAnimator.Action`/`ActionSeconds`/`ActionCount`, never consuming an event), so a client hears its mirrors with nothing
 sent and a server builds none. Voices so far: giant wasp (its sting), moose, ostrich, yeti, the bears, frost stalker, frost wisp, vulture, giant scarab, galeraptor, mummy, sky
-jellyfish, jellyfish (its sting), scorchback, fire salamander, fire wisp. The older calls (`WildlifeCallSet`, `SkeletonRattle`) are still wired in code; `Audio/WorldVoices` ticks them all.
+jellyfish, jellyfish (its sting), scorchback, fire salamander, fire wisp, and the bosses'
+warnings and swings (Skeleton King, forest ent, Magma Elemental, pharaoh, Old Bloom, Antlered One, T-rex, goblin chieftain, broodmother, King Crab):
+a boss's wind-ups each have a sound a player learns to move by, and what a blow does where it lands is played by its effect class
+at the struck mark. The older calls (`WildlifeCallSet`, `SkeletonRattle`) are still wired in code; `Audio/WorldVoices` ticks them all.
 
 **Boss music.** An entity file's `music` names a track of `assets/sfx/music` (`EntityType.Music`; an unknown one warns and is
 none). `Audio/BossMusic` plays the track of the nearest boss that fights within its `BossBarRange`

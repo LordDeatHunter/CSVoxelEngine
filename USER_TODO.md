@@ -1100,6 +1100,41 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
   `ambience/cave_wind.wav` (seamless loops), sfxer patches. Nobody has listened to them, only sfxer's judge has. Weak: the far thunder (a laser, an explosion) and the wind (static, surf).
 - [ ] **Leaf glider** - `glider_open`, `glider_fold` and the wind past it (`ambience/glide_wind.wav`, a seamless loop) are
   sfxer patches. Wanted: a recorded rush of wind.
+- [ ] **Skeleton King's attacks** - `king_raise`, `king_brace`, `king_gather`, `king_invoke` (warnings), `king_swing`, `king_slam`, `king_volley`, `king_summon`, `king_burst`, `king_cage`,
+  `king_rain`, `king_charge`, `king_whirl` (2 or 3 each) and `king_roar`,
+  sfxer patches. Nobody has listened to them; checked by level, spectrum and sfxer's judge.
+  Weak: the invoke and the roar (a dire boar slowed far down). Wanted: a hollow, breathless voice.
+- [ ] **Forest ent's attacks** - `ent_heave_1..2`, `ent_lean` (warnings), `ent_swing_1..2`, `ent_rake_1..2`, `ent_pound_1..2` and `ent_acorn_1..3`,
+  sfxer patches. Nobody has listened to them; checked by level, spectrum and sfxer's judge.
+  Weak: the lean. Wanted: a recorded trunk under load.
+- [ ] **Sandworm's attacks** - `worm_growl_1..2`, `worm_rear_1..2`, `worm_gulp_1..2` (warnings), `worm_chomp_1..2`, `worm_spew_1..3` and `worm_splat_1..2`,
+  sfxer patches. Nobody has listened to them; checked by level, spectrum and sfxer's judge.
+  Weak: the growl and the gulp.
+- [ ] **Magma Elemental's attacks** - `magma_heave_1..2`, `magma_charge_1..2` (warnings), `magma_spit_1..3`, `magma_lance_1..2` and `magma_slump`,
+  sfxer patches. Nobody has listened to them; checked by level, spectrum and sfxer's judge.
+  Weak: the slump and the lance.
+- [ ] **Pharaoh's warnings and blows** - `pharaoh_brace_1..2`, `pharaoh_chant_1..2` (warnings), `crook_strike_1..2`, `pharaoh_slam_1..2` and `pharaoh_stagger_1..2`,
+  sfxer patches. Nobody has listened to them; checked by level, spectrum and sfxer's judge.
+  Weak: the chant. Wanted: a whispered dead language.
+- [ ] **Old Bloom's attacks** - `bloom_rear_1..2`, `bloom_stir_1..2` (warnings), `bloom_seed_1..3`, `bloom_spit_1..2` and `bloom_close`,
+  sfxer patches. Nobody has listened to them; checked by level, spectrum and sfxer's judge.
+  Weak: the spit.
+- [ ] **Antlered One's attacks** - `antlered_snort_1..2` (warning), `antlered_hoof_1..3`, `antlered_step_1..3`, `antlered_kick_1..2`, `antlered_free`, `antlered_skid` and
+  `antlered_weak_1..2` (its soft back struck),
+  sfxer patches. Nobody has listened to them; checked by level, spectrum and sfxer's judge.
+  Weak: the snort. Wanted: a recorded stag or horse blowing.
+- [ ] **T-rex's attacks** - `trex_growl_1..3`, `trex_windup_1..2` (warnings), `trex_tail_1..2`, `trex_stomp_1..2`, `trex_ram_1..2` and `trex_thrash`,
+  sfxer patches. Nobody has listened to them; checked by level, spectrum and sfxer's judge.
+  Weak: the thrash and the growl. Wanted: a recorded crocodile.
+- [ ] **Goblin chieftain's attacks** - `chieftain_swing_1..2`, `chieftain_guard_1..2` and `chieftain_break_1..2`, over the recorded goblin,
+  sfxer patches. Nobody has listened to them; checked by level, spectrum and sfxer's judge.
+  Weak: the guard.
+- [ ] **Broodmother's attacks** - `brood_hiss_1..3` (warning), `brood_bite_1..2` and `brood_web_1..2`,
+  sfxer patches. Nobody has listened to them; checked by level, spectrum and sfxer's judge.
+  Weak: the hiss.
+- [ ] **King Crab's attacks** - `king_crab_threat_1..2`, `king_crab_rear_1..2` (warnings), `king_crab_snap_1..3`, `king_crab_slam_1..2` and `king_crab_guard_1..2`,
+  sfxer patches. Nobody has listened to them; checked by level, spectrum and sfxer's judge.
+  Weak: the guard. Wanted: a real crab's claw.
 - [ ] **Garden bosses** - `old_bloom_hit`, `old_bloom_death`, `bloom_cry`, `bloom_peel`, `bloom_shrug`, `antlered_one_hit`,
   `antlered_one_death`, `antlered_roar` and `root_burst` are synthesized. The voices are the weak part: sfxer's judge still
   hears a whir or a zap in the cry and the roar. Wanted: a real stag's roar pitched down, and a creaking, breathy moan.

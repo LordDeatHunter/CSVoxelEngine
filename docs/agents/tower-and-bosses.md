@@ -381,7 +381,7 @@ cave mobs) came after it.
   (`RainVariant`, on the invoke clip's summon event; phase 3): `SkeletonKingRainPoints` spots marked round the home
   (`BoneRain`, seeded by the attack count, so a mirror marks the same) are red ground marks for `SkeletonKingRainDelaySeconds`,
   then a bone falls straight onto each (`MobMissiles`). A client's mirror starts both from its own clip events
-  (`AnimateMirror`), for their looks only (`AmbientEffects.KingHazardLooks`). The ward rides the king's item field above its
+  (`AnimateMirror`), for their looks only (`SkeletonKingEffects`). The ward rides the king's item field above its
   phase byte (`SkeletonKing.NetWardBit`, protocol 101: `PackNet`/`MirrorNet`), so a client's mirror sheds its ward chips too. `visual-examples/skeleton-king-phases.json` (`VOXEL_TIME=147`) films the ward, an
   eruption and a rain, and `visual-examples/skeleton-king-telegraphs.json` (`VOXEL_TIME=147`) films the fight from over
   the roof through all three phases (the wind-ups, their marked ground and the one-, two- and three-line rises).
@@ -413,7 +413,7 @@ cave mobs) came after it.
   mirror too) it marks where it will land, `SkeletonKing.Telegraph`: the slam's cone and shockwave ring, the whirlwind's
   rings, the charge's line, the rise's lines and the summon's spots (`SkeletonKing.SummonSpot`, the manager's own
   spots), held until its clip's event (`TelegraphLeft`, from the clip; the event itself, a stagger or death ends it).
-  `AmbientEffects.KingHazardLooks` makes that ground shiver (`GroundHeave.Tremble`, each column once, harder as the
+  `SkeletonKingEffects` makes that ground shiver (`GroundHeave.Tremble`, each column once, harder as the
   blow nears). What a player reads is the **ground marks** (`Particles/Telegraphs/`): `KingGroundMarks.Collect` turns the
   king's `Windup` (the attack, its feet, facing and length, kept from `OnAttackStarted`) into translucent `GroundMark`
   decals of the exact ground the blow hits (the bludgeon's cone and its shockwave ring's edge, the charge's lane, the
@@ -432,6 +432,10 @@ cave mobs) came after it.
   long as authored (`SkeletonKing.WindupFactorOf` through `RealmMob.StartAttack`/`MirrorAttackCount` into
   `EntityAnimator.Play`'s wind-up factor, which slows a clip only up to its first event), on the server and a client's
   mirror alike, and `TelegraphLeft` stretches with it. Cosmetic marks, no wire change.
+- **Sounds** (`king_*` in `tools/sfx-patches/`): the wind-ups by pose, so each can be told by ear: `king_raise` (slam, rise), `king_gather`
+  (volley), `king_brace` (charge, whirlwind), `king_invoke` (summon, rain, cage), then the blow and what it does. They are the
+  entity file's `voice.clips`; `Particles/Collapse/SkeletonKingEffects` plays what follows an attack by itself: `king_burst` along an
+  eruption's lines (at most one every `JuiceConfig.KingBurstSoundSeconds`, the nearest), `king_cage` and `king_rain`.
 - **The boss bar** comes from `BossSelection.Nearest` over `World.Mobs` (`MobDirector.RefreshMobs` adds the kings), in
   singleplayer and from a client's mirrors alike, limited by the king's `Mob.BossBarRange`
   (`SkeletonKingBossBarRangeBlocks`; the sandworm's is unlimited). A boss with several pools (`Mob.BossBarParts`, the Old
@@ -620,7 +624,8 @@ size at every moment: the crown changes by whole blocks, never by scale.
 - **Reward**: always the **Heartwood Cudgel** (a copper-tier blade; a hit may root its target, `onHit` with a `chance`),
   oak logs, planks, bark and acorns, nothing past what an oak gives; the quest `forest_ent` on "Starting out".
 - **Show**: `EntEffects` (`Particles/Collapse/`), from struck marks and cues, on singleplayer and a client. Sounds `ent_creak`,
-  `ent_sprout`, `ent_split`, `ent_uproot`, `ent_topple`, `ent_roar`, `ent_rustle`, `ent_hit`, `ent_death` (`tools/sfx-patches/`). It has no music of its own.
+  `ent_sprout`, `ent_split`, `ent_uproot`, `ent_topple`, `ent_roar`, `ent_rustle`, `ent_hit`, `ent_death`, and its blows `ent_swing`, `ent_rake`, `ent_pound`, `ent_acorn` (`tools/sfx-patches/`); its
+  wind-ups, `ent_heave` and before a topple `ent_lean`, are the entity file's `voice`. It has no music of its own.
 - **Its end**: the clip bellows, drops it to a knee and fells it full length (`fall`), and the body stays `EntDeathConfig.Seconds`:
   the crown turns to autumn and sails off, the eyes go out, the wood grays, moss closes over it and it crumbles into the grass
   (`EntDecay`, a function of `Mob.DeathAge`, so a client shows the same; `GardenBossDeaths`). One slain asleep (`Slay`) wakes
@@ -738,7 +743,8 @@ the sand is simply not there to hit.
   mound of raised ground blocks runs along over a head that swims under the sand (`GroundHeave.Swell`, higher the nearer the
   surface) with the earthquake (camera trauma by distance), sand churns where a blow will land, bursts where it breaks out, lands,
   goes under or erupts, dust along a slide, simmering quicksand, and each falling segment of its death; `SandwormStandEffects` plays the stand's. The `worm_*` sound groups play
-  from there; the plate's or flesh's hit and the death are the server's (`HitSoundGroup`, `deathSfx`). The ground marks are
+  from there, with a warning before each blow (`worm_growl` a leap, dash, spit or quicksand, `worm_rear` its tail or its length going up,
+  `worm_gulp` a brood, `worm_hiss` a stream or a lob); the plate's or flesh's hit and the death are the server's (`HitSoundGroup`, `deathSfx`). The ground marks are
   `SandwormGroundMarks`.
 - **Multiplayer.** The head is a mob entry (`NetEntityKind.Sandworm`: the phase in the ammo field, the velocity for dead-reckoning,
   the segment last struck in the item field), each body segment a `SandwormSegment` entry (its chain index in `Ammo`), put in place
