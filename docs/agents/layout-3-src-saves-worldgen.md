@@ -1583,11 +1583,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         DesertRockStrata.cs    # the sandstone paint: warm and pale bed palettes, the wave rock's swept laminae,
                                #   the sand drift at the foot
       DesertHollows/           # the desert hollows and their clefts (see Biomes, "Desert hollows"; Dynamic only)
-        DesertHollow.cs        # one hollow's rock column by column: apron, rim, walls, bench, floor, way out, clefts; GroundAt
+        DesertHollow.cs        # one hollow's rock column by column: plain or range, walls, bench, floor, way out, clefts; GroundAt
         DesertHollowSites.cs   # the cached verdict per cell: the spot search, Fits, IsClear; Meets, At, CoverTop
         DesertHollowColumns.cs # Compute's hook: the rock as sealed funky bands, heights lowered to it
         DesertHollowStrata.cs  # the sandstone paint: caps, beds, the clefts' folded beds, sand, rubble, slabs
-        HollowPlan.cs          # the ground plan: lobed rim, clefts with ramp and rooms, way out, gullies, fins, towers, slabs
+        HollowRim.cs           # the smooth outline: lobed, longer than wide
+        HollowEdge.cs          # the rim from place to place: tilt, patches of cap, spilled sand, the open side
+        HollowRange.cs, HollowPass.cs  # the raised rim some have, a small range; a low place through it
+        HollowPlan.cs          # the ground plan inside the rim: clefts with ramp and rooms, way out, gullies, fins, towers, slabs
         HollowPath.cs, HollowPathVertex.cs, HollowPathPoint.cs  # a winding line with width and depth, its nearest spot
         HollowJoint.cs, HollowSpot.cs, HollowGround.cs  # the upright joints; a round thing on the plan; what may grow where
       Shapes/                  # shared shape code for sculpted worldgen forms

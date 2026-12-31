@@ -197,13 +197,15 @@ internal static class DesertHollowSites
             count++;
         }
         datum = (int)MathF.Round(sum / count);
-        return true;
+        return far.High <= datum + DesertHollowConfig.MaxLandOverDatum;
     }
 
     // The lowest and highest land seen so far
     private struct LandSpan()
     {
         private float _low = float.MaxValue, _high = float.MinValue;
+
+        internal float High => _high;
 
         internal float Add(float land)
         {

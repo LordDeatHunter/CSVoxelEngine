@@ -41,6 +41,8 @@ public static class DesertHollowConfig
     /// over the sea.</summary>
     public const float MaxLandSpread = 28f;
     public const float MaxRangeLandSpread = 60f;
+    // The land at a range's foot may stand this far over the datum, so the range never meets the top of its band
+    public const float MaxLandOverDatum = 40f;
     public const float MinLandAboveSea = 4f;
     public const int LandmarkGap = 4;
 
@@ -107,12 +109,12 @@ public static class DesertHollowConfig
     public const float RangeChance = 0.85f;
     public const float MinRangeRadius = 46f;
     public const float MaxRangeRadius = 72f;
-    public const float MinRangeHeight = 25f;
-    public const float MaxRangeHeight = 34f;
+    public const float MinRangeHeight = 30f;
+    public const float MaxRangeHeight = 38f;
     /// <summary>The crest's distance from the outline, and the blocks its outer slope runs for each row of height.</summary>
     public const float MinCrestBlocks = 12f;
     public const float MaxCrestBlocks = 17f;
-    public const float RangeRun = 2.4f;
+    public const float RangeRun = 2.2f;
     /// <summary>The share of the height the range already has at the basin's wall.</summary>
     public const float WallShare = 0.2f;
     public const float LowSummit = 0.42f;

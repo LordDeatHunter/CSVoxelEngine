@@ -13,8 +13,6 @@ namespace VoxelEngine.Tests.WorldGen.DesertHollows;
 [Trait("Isolation", "Seed")]
 public sealed class DesertHollowTests : IDisposable
 {
-    private const int SitesChecked = 3;
-
     public DesertHollowTests()
     {
         TestContent.EnsureLoaded();
@@ -23,13 +21,15 @@ public sealed class DesertHollowTests : IDisposable
 
     public void Dispose() => WorldSeed.Apply(WorldSeed.Default);
 
+    // The first hollow with a raised rim and the first with a level one
     private static List<DesertHollow> Hollows()
     {
         var hollows = new List<DesertHollow>();
-        for (var gx = -8; gx < 8 && hollows.Count < SitesChecked; gx++)
-        for (var gz = -8; gz < 8 && hollows.Count < SitesChecked; gz++)
-            if (DesertHollowSites.SiteAt(gx, gz) is { } hollow) hollows.Add(hollow);
-        Assert.NotEmpty(hollows);
+        for (var gx = -8; gx < 8 && hollows.Count < 2; gx++)
+        for (var gz = -8; gz < 8 && hollows.Count < 2; gz++)
+            if (DesertHollowSites.SiteAt(gx, gz) is { } hollow && !hollows.Exists(h => h.IsRaised == hollow.IsRaised))
+                hollows.Add(hollow);
+        Assert.Equal(2, hollows.Count);
         return hollows;
     }
 
