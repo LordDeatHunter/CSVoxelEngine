@@ -14,8 +14,9 @@ public sealed class VoiceDefinition
     /// <summary>A loop heard round each of them.</summary>
     public HumDefinition? Hum { get; set; }
 
-    /// <summary>The sounds of its action clips, by the clip's name.</summary>
-    public Dictionary<string, ClipDefinition>? Clips { get; set; }
+    /// <summary>The sounds of its action clips, by the clip's name: one object or an array of them (a bow drawn, then
+    /// let go; <see cref="OneOrManyConverter{T}"/>).</summary>
+    public Dictionary<string, ClipDefinition[]>? Clips { get; set; }
 
     /// <summary><c>{"sfx": "yeti_growl", "every": [9, 24], "range": 26, "volume": 1}</c>.</summary>
     public sealed class IdleDefinition
@@ -61,5 +62,9 @@ public sealed class VoiceDefinition
 
         /// <summary>0..1 of the clip's level; omitted is 1.</summary>
         public float? Volume { get; set; }
+
+        /// <summary>How fast it is played, so one group serves a family: below 1 for a bigger kind, above for a smaller one;
+        /// omitted is 1, as recorded.</summary>
+        public float? Pitch { get; set; }
     }
 }

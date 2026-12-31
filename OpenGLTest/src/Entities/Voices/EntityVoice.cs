@@ -16,5 +16,6 @@ public sealed record IdleCall(string Sfx, float MinSeconds, float MaxSeconds, fl
 /// <summary>A loop held round each mob of the kind, heard out to <paramref name="Range"/> blocks.</summary>
 public sealed record VoiceHum(string Sfx, float Range, float Volume);
 
-/// <summary>A sound group played when the action clip <paramref name="Clip"/> passes <paramref name="Seconds"/>.</summary>
-public sealed record ClipSound(string Clip, float Seconds, string Sfx, float Volume);
+/// <summary>A sound group played <paramref name="Pitch"/> times as fast when the action clip <paramref name="Clip"/> passes
+/// <paramref name="Seconds"/>.</summary>
+public sealed record ClipSound(string Clip, float Seconds, string Sfx, float Volume, float Pitch);

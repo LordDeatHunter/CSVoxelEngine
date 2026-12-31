@@ -24,9 +24,11 @@ internal static class VoiceParser
             ? new VoiceHum(humSfx, Range(loop.Range, "hum", path), Volume(loop.Volume, "hum", path))
             : null;
         var sounds = new List<ClipSound>();
-        foreach (var (name, clip) in voice.Clips ?? [])
-            if (Known(clip.Sfx, $"clips.{name}", path) is { } sfx)
-                sounds.Add(new ClipSound(name, SecondsOf(name, clip, clips, path), sfx, Volume(clip.Volume, $"clips.{name}", path)));
+        foreach (var (name, played) in voice.Clips ?? [])
+            foreach (var clip in played)
+                if (Known(clip.Sfx, $"clips.{name}", path) is { } sfx)
+                    sounds.Add(new ClipSound(name, SecondsOf(name, clip, clips, path), sfx, Volume(clip.Volume, $"clips.{name}", path),
+                        Pitch(clip.Pitch, $"clips.{name}", path)));
         return new EntityVoice(idle, hum, sounds);
     }
 
@@ -68,5 +70,13 @@ internal static class VoiceParser
         null => 1f,
         > 0f and <= 1f => volume.Value,
         _ => throw new InvalidOperationException($"Entity '{path}' has voice.{part}.volume {volume}; expected above 0 and at most 1."),
+    };
+
+    private static float Pitch(float? pitch, string part, string path) => pitch switch
+    {
+        null => 1f,
+        >= AudioConfig.VoiceMinPitch and <= AudioConfig.VoiceMaxPitch => pitch.Value,
+        _ => throw new InvalidOperationException(
+            $"Entity '{path}' has voice.{part}.pitch {pitch}; expected {AudioConfig.VoiceMinPitch} to {AudioConfig.VoiceMaxPitch}."),
     };
 }

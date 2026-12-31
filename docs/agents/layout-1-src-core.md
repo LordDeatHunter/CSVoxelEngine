@@ -1403,7 +1403,7 @@ OpenGLTest/
         SkeletonKingHome.cs    # where a king is leashed: its tower (or none), the altar-top feet, the leash radius
         TowerDifficulty.cs     # GL-free: the floor tier's pack size (PackSize) and piles per pile spot (PilesPerSpot), clamp
         TowerFloorRef.cs       # the tower (by placement cell) and floor whose lock a bound skeleton counts toward
-      Voices/                  # what mobs sound like besides hit and death: EntityVoice (the entity file's voice compiled), MobVoices (plays it)
+      Voices/                  # what mobs sound like besides hit and death: EntityVoice (the entity file's voice compiled), MobVoices (plays it), VoiceCrowd (quiets a pack making one sound)
       Sandworms/               # the desert boss (see "Sandworm"): the mob, its chain, its brain, its body and its pose
         Sandworm.cs            # the mob: the head is its position, the exposed segments by the sand surface, the segment hit tests and
                                #   damage split, its tint and hit sound, the contact test; also the client mirror mode (phase, target and velocity from the server)
