@@ -1,6 +1,6 @@
 {
   // The desert hollows (docs/agents/biomes.md "Desert hollows"): three sites on the default seed, at (3228, 4386), (2913, 5440)
-  // and (1515, 3807), each from its rim, from over its clefts and from their floors, and the first from far off. Dynamic. The
+  // and (1515, 3807), each from its rim, from over its clefts and from their floors, and the last from far off. Dynamic. The
   // waits let the land load after each far teleport. Run from OpenGLTest/ with
   //   VOXEL_TIME=285 VOXEL_SCRIPT=visual-examples/desert-slots.json
   "steps": [
@@ -54,11 +54,11 @@
     {"op": "teleport", "pos": [3227.5, -50.5, 4359.5], "yaw": 130, "pitch": 60},
     {"op": "wait", "seconds": 0.5},
     {"op": "screenshot", "name": "a_up", "hideHud": true},
-    {"op": "teleport", "pos": [2898.0, 75.0, 4196.0], "yaw": 30, "pitch": -9},
-    {"op": "wait", "seconds": 60},
-    {"op": "teleport", "pos": [2898.0, 75.0, 4196.0], "yaw": 30, "pitch": -9},
+    {"op": "teleport", "pos": [1515.0, 100.0, 3517.0], "yaw": 90, "pitch": -17},
+    {"op": "wait", "seconds": 100},
+    {"op": "teleport", "pos": [1515.0, 100.0, 3517.0], "yaw": 90, "pitch": -17},
     {"op": "wait", "seconds": 0.5},
-    {"op": "screenshot", "name": "a_far", "hideHud": true},
+    {"op": "screenshot", "name": "c_far", "hideHud": true},
     {"op": "teleport", "pos": [2922.5, 20.6, 5389.3], "yaw": 100, "pitch": -16},
     {"op": "wait", "seconds": 60},
     {"op": "teleport", "pos": [2922.5, 20.6, 5389.3], "yaw": 100, "pitch": -16},
