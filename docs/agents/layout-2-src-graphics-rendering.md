@@ -66,6 +66,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   multiblock convert/revert, toppling-tree landing, the prediction report, LOD notify
       FellRemesh.cs            # swaps a fell's chunks and its falling copy in one update once the workers built both (holds a client's
                                #   removed tree cells too, until their fell message claims them), with timeouts
+      FellWarmUp.cs            # fells one unseen tree on its own thread at startup, so the first real fell compiles nothing on the main thread
       QuenchInteraction.cs     # a right-click on water wets the held flour into dough (recipes/quench)
       ArcanaWorksInteraction.cs # the arcana works' right-clicks: feed and stir an alembic; put an orb on an
                                #   orb table; let a held partial orb's gas out (crouched)

@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Trees;
@@ -25,7 +26,7 @@ public sealed record FellTerrain(
     /// and player-placed wood still stop it.
     /// </summary>
     public static FellTerrain Of(ChunkManager chunks) => new(
-        (x, y, z) => !chunks.TryGetCell(x, y, z, out var id, out var state)
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)] (x, y, z) => !chunks.TryGetCell(x, y, z, out var id, out var state)
                      || (BlockType.IsSolid(id) && !TreeGenerator.IsLeaf(id) && !IsStandingThinWood(chunks, x, y, z, id, state)),
         (x, y, z) => !chunks.TryGetCell(x, y, z, out var id, out _) || (BlockType.IsSolid(id) && !TreeGenerator.IsLeaf(id)));
 

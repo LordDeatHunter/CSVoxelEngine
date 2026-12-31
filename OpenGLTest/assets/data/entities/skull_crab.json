@@ -2,6 +2,11 @@
   "name": "Skull Crab",
   "hitSfx": "squish",
   "deathSfx": "squish",
+  "voice": {
+    "clips": {
+      "pinch": { "sfx": "claw_pinch", "event": "impact", "at": -0.05, "volume": 0.7, "pitch": 1.35 }
+    }
+  },
   // The hermit crab of hell's ashlands, which wears a skull (ShellCritter, WildlifeConfig).
   // It withdraws into its shell when somebody comes near; hurt, it comes out and pinches with a little poison.
   // Its model is drawn at this scale

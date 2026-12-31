@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Audio.Ambient;
@@ -401,14 +400,7 @@ internal sealed class BlockEditor
         foreach (var block in collected)
             _falling.Disturb(_chunkManager, _fluidManager, (int)block.Cell.X, (int)block.Cell.Y, (int)block.Cell.Z);
 
-        List<(Vector3 Cell, ushort Id)>? felledLeaves = null;
-        foreach (var block in collected.Where(block => TreeGenerator.IsLeaf(block.Id)))
-        {
-            felledLeaves ??= [];
-            felledLeaves.Add((block.Cell, block.Id));
-        }
-        if (felledLeaves != null)
-            _leaves.BurstCells(felledLeaves, ParticleConfig.LeafParticleBurstFell, columns: _chunkManager.ColumnSource);
+        BurstFelledLeaves(collected);
 
         // The tree tips away from whoever felled it, pivoting on the mined cell's base
         var away = new Vector3(
@@ -430,6 +422,14 @@ internal sealed class BlockEditor
         // (RemoveBlock's own pop only looks around the cut cell)
         foreach (var block in collected)
             PopUnsupportedAround(block.Cell, player);
+    }
+
+    private void BurstFelledLeaves(List<TopplingTree.FellBlock> felled)
+    {
+        var leaves = new List<(Vector3 Cell, ushort Id)>();
+        foreach (var block in felled)
+            if (TreeGenerator.IsLeaf(block.Id)) leaves.Add((block.Cell, block.Id));
+        _leaves.BurstCells(leaves, ParticleConfig.LeafParticleBurstFell, columns: _chunkManager.ColumnSource);
     }
 
     /// <summary>
@@ -697,14 +697,7 @@ internal sealed class BlockEditor
     internal void MirrorFell(in TreeFell fell)
     {
         if (!_clientMode || fell.Blocks.Count == 0) return;
-        List<(Vector3 Cell, ushort Id)>? felledLeaves = null;
-        foreach (var block in fell.Blocks.Where(block => TreeGenerator.IsLeaf(block.Id)))
-        {
-            felledLeaves ??= [];
-            felledLeaves.Add((block.Cell, block.Id));
-        }
-        if (felledLeaves != null)
-            _leaves.BurstCells(felledLeaves, ParticleConfig.LeafParticleBurstFell, columns: _chunkManager.ColumnSource);
+        BurstFelledLeaves(fell.Blocks);
         var tree = new TopplingTree(fell.Blocks, fell.Pivot, fell.Away, drops: false, terrain: FellTerrain.Of(_chunkManager),
             meshed: true);
         _toppling.Add(tree);

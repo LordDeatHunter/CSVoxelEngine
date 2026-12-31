@@ -1,6 +1,11 @@
 {
   "name": "Ashcaller",
   "description": "A caster of the volcano's shafts that lobs bolts of burning magma.",
+  "voice": {
+    "clips": {
+      "throw": [{ "sfx": "fire_gather", "pitch": 0.85 }, { "sfx": "firebolt_cast", "event": "release", "pitch": 0.85 }]
+    }
+  },
   // The volcano dungeon's caster (Ashcaller, a CaveCaster) that lobs burning magma bolts: spawns only in a volcano's
   // shaft and arena (VolcanoShaftSpawns). The base pool at depth tier 0; CaveDifficulty scales it with the tier it
   // spawned at.

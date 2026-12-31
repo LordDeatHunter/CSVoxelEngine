@@ -194,7 +194,11 @@ the landed-on block's `landSfx` (`Mob.TryTakeDryLanding`, `Mob.LandsAudibly`; se
 **Mob voices** are data too: an entity file's optional `voice` object (`VoiceDefinition`, compiled by `Content/VoiceParser`
 into `EntityType.Voice`, an `EntityVoice`), every part optional:
 `"idle": {"sfx", "every": [shortest, longest], "range", "volume"}` is called now and then from the nearest waking one within
-`range` blocks; `"hum": {"sfx", "range", "volume"}` is a loop held round each (its group's clip must be a seamless loop); and
+`range` blocks; `"hum": {"sfx", "range", "volume"}` is a loop held round each (its group's clip must be a seamless loop);
+`"wings": {"sfx", "chaseSfx", "range", "volume", "chaseVolume", "pitch": [hovering, dashing]}` is the loop of a flyer's wings
+(`Entities/Voices/WingBeats`: the giant wasp's buzz, the dragonfly's flutter), held while it flies and silent while it sits, sleeps or
+dies, at pitch 1 at its cruise speed, and softer and steadier for the player riding it (`AudioConfig.WingRidden*`); a kind's
+loops share one voice, so a swarm is as loud as its nearest; and
 `"clips": {"<clip>": {"sfx", "event", "at", "volume", "pitch"}}` plays a group when that action clip passes `at` seconds, counted from
 its start or from its timeline `event` (negative is before it); an array of such objects plays several (a bow drawn, then let go).
 `pitch` (0.5 to 2, below 1 for a bigger kind) lets one group serve a family, and `attack` (a variant of `RealmMob.CurrentVariant`)
@@ -206,7 +210,12 @@ sent and a server builds none. Voices so far: giant wasp (its sting), moose, ost
 jellyfish, jellyfish (its sting), scorchback, fire salamander, fire wisp, and the bosses'
 warnings and swings (Skeleton King, forest ent, Magma Elemental, pharaoh, Old Bloom, Antlered One, T-rex, goblin chieftain, broodmother, King Crab):
 a boss's wind-ups each have a sound a player learns to move by, and what a blow does where it lands is played by its effect class
-at the struck mark. The older calls (`WildlifeCallSet`, `SkeletonRattle`) are still wired in code; `Audio/WorldVoices` ticks them all.
+at the struck mark.
+Every other common mob that hurts a player has at least its attack clips voiced, by family: `rodent_bite` (rats), `fang_hiss` and `fang_bite`
+(spiders, centipede, dragonfly), `claw_pinch` and `tail_sting` (crabs, scorpion), `jaw_snap` (raptor, salamander, shark), `tusk_threat` and `boar_gore`
+(boars, buffalo, moose), `beak_peck` and `wing_rush` (birds and flyers), `bone_swing` and `bow_draw` (skeletons), `brute_grunt`, `heavy_swing`,
+`guard_raise` and `guard_break` (the brutes), `goblin_effort`, `shard_throw`, `fire_gather`, `venom_gurgle` and `venom_spit`: a new mob takes its family's group at a
+pitch of its own before it gets a new one. The Lost Garden's mobs, the triceratops and the pterodactyl's dive sound from code instead. The older calls (`WildlifeCallSet`, `SkeletonRattle`) are still wired in code; `Audio/WorldVoices` ticks them all.
 
 **Boss music.** An entity file's `music` names a track of `assets/sfx/music` (`EntityType.Music`; an unknown one warns and is
 none). `Audio/BossMusic` plays the track of the nearest boss that fights within its `BossBarRange`
@@ -425,7 +434,7 @@ and the squash spring's windup). The largest size (`SlimeMaxSize`, 4) is the rar
 **giant**: `SlimeSize.Roll` takes the last step into it with only `SlimeMaxSizeChanceFactor` of the
 usual threshold, so it is rarer than the size below it in every light, and it
 splits into that size like any other; `visual-examples/slime-sizes.json` stands it beside the other
-three. **Slime sounds**: a hop plays `slime_jump` (a random clip of `slime_jump_1`/`_2`) through `SlimeManager.PlaySound` at the slime (set where the slimes are simulated: singleplayer plays it, a server sends it to the players near it, and a client's mirrors never sound, see "World sounds"); a landing plays `slime_land`; a landed hit plays `slime_hit` and a killing one `slime_death`, through the slime's `HitSoundGroup`/`DeathSoundGroup`. **Cave slimes**: slimes also spawn on dark cave floors in the same ring
+three. **Slime sounds**: a hop plays `slime_jump` (a random clip of `slime_jump_1`/`_2`) through `SlimeManager.PlaySound` at the slime (set where the slimes are simulated: singleplayer plays it, a server sends it to the players near it, and a client's mirrors never sound, see "World sounds"); a landing plays `slime_land` and the body that hurts a player `slime_slap`; a landed hit plays `slime_hit` and a killing one `slime_death`, through the slime's `HitSoundGroup`/`DeathSoundGroup`. **Cave slimes**: slimes also spawn on dark cave floors in the same ring
 (`MobSpawner.TryFindCaveSpawn`, any biome): each try scans a column down from a random height within
 `SlimeCaveSearchHalfHeight` of the player's feet for at most `SlimeCaveScanDepth` cells and takes the
 first solid floor under two clear, dry cells, if it lies at least `SlimeUndergroundDepthBlocks` under
@@ -814,9 +823,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
   `StingStartBlocks` and stings whoever is within `StingReach` at `impact` (`StingDamage` and the `poison` effect for
   `StingPoisonScale` of its time, `Animal.StrikeEffectScale`), then backs off for `BackOffSeconds`. It lets go of one who is
   dead or `LeashBlocks` from its nest and flies home; one that cannot get home within `LostSeconds` fades, and its nest lets it
-  out again. Its buzz is a loop held round every wasp (`WaspBuzz`, in `WildlifeCallSet`): `wasp_buzz` about its
-  nest, the harsher, louder `wasp_buzz_angry` from one after somebody, its pitch rising with its speed up to
-  `BuzzDivePitch` in a dive. Each side holds its own, the anger read off the mirrored posture (`FlyingAnimal.IsChasing`). Drops wings and stingers, both for flint arrows.
+  out again. Its buzz is its voice's `wings` ("Mob voices"): `wasp_buzz` about its
+  nest, the harsher, louder `wasp_buzz_angry` from one after somebody, its pitch rising with its speed. Each side holds its own, the anger read off the mirrored posture (`FlyingAnimal.IsChasing`). Drops wings and stingers, both for flint arrows.
   **Paper nests** (`Simulation/Nests/WaspNests`, authoritative worlds only). A nest is its heart, the block with the opening,
   whose `waspNest` flag says how many wasps live in it (`wasp_nest` 2, the one-block nest; `wasp_nest_mouth` 5, in the
   `nest` structures two and three blocks across); every other part is `waspNest` 0. Every `NestCheckSeconds` it finds the hearts

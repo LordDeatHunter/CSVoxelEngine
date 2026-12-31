@@ -1,6 +1,11 @@
 {
   "name": "Cinderwitch",
   "description": "A caster of hell. Fire does nothing to it.",
+  "voice": {
+    "clips": {
+      "throw": [{ "sfx": "fire_gather" }, { "sfx": "firebolt_cast", "event": "release" }]
+    }
+  },
   // The base pool on hell's first layer; LayerDifficulty scales it with the layer it spawns in
   "hp": 110,
   "fireProof": true,

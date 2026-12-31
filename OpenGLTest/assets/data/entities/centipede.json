@@ -4,6 +4,11 @@
   "mireProof": true,
   "hitSfx": "squish",
   "deathSfx": "squish",
+  "voice": {
+    "clips": {
+      "bite": [{ "sfx": "fang_hiss", "pitch": 0.8 }, { "sfx": "fang_bite", "event": "impact", "pitch": 0.75 }]
+    }
+  },
   // The jungle's many-legged hunter: runs a player down on its clip-driven walk and bites with venom (Centipede,
   // WildlifeConfig). Its head crawls floors, walls and ceilings like a spider; the body is a chain that trails the
   // head's path segment by segment (CentipedeSpine). Solved legs are plans/TODO.md P-63.

@@ -1041,6 +1041,15 @@ Synthesized from the patches in `tools/sfx-patches/` (`make_patches.py` groups, 
 group's wavs and delete its `@group` and patch JSONs in the same change, or a re-render puts the placeholders back.
 Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and the level (README.md's loudness table).
 
+- [ ] **Common mobs' attacks** - three clips each, sfxer patches over the game's own wood, bone, squish, boar and goblin clips, shared by family and
+  pitched by size. Nobody has listened to them.
+  - Rats: `rodent_bite`. Spiders, centipede, dragonfly: `fang_hiss`, `fang_bite`. Crabs, scorpion: `claw_pinch`, `tail_sting`.
+  - Raptor, fire salamander, shark: `jaw_snap`; the raptor's `jungle_raptor_snarl`. Boar, dire boar, buffalo: `tusk_threat`.
+  - Crow, vulture, pterodactyl: `beak_peck`; they, the galeraptor, dragonfly and shark: `wing_rush`.
+  - Skeletons: `bone_swing`, `bow_draw`. Goblin: `goblin_effort`. Slime: `slime_slap`.
+  - Hellbrute, magmaborn, cinder knight, cloudgolem, scorchback: `brute_grunt`, `heavy_swing`, `guard_raise`, `guard_break` (also the skeleton warrior).
+  - Wings, both loops: the dragonfly's `dragonfly_wings`; the wasp's `wasp_buzz` and `wasp_buzz_angry`, now louder and heard from further.
+  - Shardling: `shard_throw`. Ashcaller, cinderwitch: `fire_gather`. Venom spitter, corpse bloom: `venom_gurgle`, `venom_spit`.
 - [ ] **Bears** - `bear_roar_1..2`, `bear_growl_1..3`, `bear_hit_1..3`, `bear_death_1..2`, `bear_swing_1..2` and
   `bear_slam_1..2`, sfxer patches; the voice is the game's recorded dire boar pitched down. Nobody has listened to them.
 - [ ] **Yeti** - `yeti_roar_1..2`, `yeti_growl_1..3`, `yeti_hit_1..3`, `yeti_death_1..2`, `yeti_swing_1..2`, `yeti_slam_1..2` and

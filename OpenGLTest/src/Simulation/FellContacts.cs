@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.WorldGen.Trees;
@@ -17,6 +18,7 @@ internal static class FellContacts
 {
     /// <summary>The world-space contact points of block <paramref name="index"/> of
     /// <paramref name="blocks"/> in their standing pose.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static Vector3[][] Build(IReadOnlyList<TopplingTree.FellBlock> blocks)
     {
         var byCell = new Dictionary<long, int>(blocks.Count);

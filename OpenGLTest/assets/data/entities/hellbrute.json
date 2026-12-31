@@ -1,6 +1,13 @@
 {
   "name": "Hellbrute",
   "description": "A hulking brute of hell. Fire does nothing to it.",
+  "voice": {
+    "clips": {
+      "melee": [{ "sfx": "brute_grunt" }, { "sfx": "heavy_swing", "event": "impact", "at": -0.22 }],
+      "guard": { "sfx": "guard_raise", "pitch": 0.9 },
+      "guard_break": { "sfx": "guard_break", "pitch": 0.9 }
+    }
+  },
   // The base pool on hell's first layer; LayerDifficulty scales it with the layer it spawns in
   "hp": 240,
   "fireProof": true,

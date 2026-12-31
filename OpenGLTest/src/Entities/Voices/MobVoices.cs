@@ -30,8 +30,9 @@ internal sealed class MobVoices(WorldSounds sounds, Random random)
     private readonly Dictionary<EntityType, (Vector3 At, float DistanceSquared)> _nearest = [];
     private long _tick;
 
-    /// <summary>One frame of the voices of <paramref name="mobs"/>, heard from <paramref name="listener"/>.</summary>
-    public void Tick(float deltaTime, IReadOnlyList<Mob> mobs, Vector3 listener)
+    /// <summary>One frame of the voices of <paramref name="mobs"/>, heard from <paramref name="listener"/>, whose
+    /// player rides <paramref name="mount"/> or nothing.</summary>
+    public void Tick(float deltaTime, IReadOnlyList<Mob> mobs, Vector3 listener, Animal? mount)
     {
         _tick++;
         _crowd.Tick(deltaTime);
@@ -43,6 +44,8 @@ internal sealed class MobVoices(WorldSounds sounds, Random random)
             if (mob.Type.Voice is not { } voice || mob.IsDying) continue;
             var distanceSquared = Vector3.DistanceSquared(mob.Position, listener);
             if (voice.Hum is { } hum) sounds.Hold(hum.Sfx, mob.Position, hum.Volume, hum.Range);
+            if (voice.Wings is { } wings && mob is FlyingAnimal flyer)
+                WingBeats.Hold(sounds, wings, flyer, ridden: ReferenceEquals(flyer, mount));
             if (voice.Idle is { } idle) NoteCaller(mob, idle, distanceSquared);
             if (voice.Clips.Count == 0 || mob is not RiggedMob rigged) continue;
             followed++;

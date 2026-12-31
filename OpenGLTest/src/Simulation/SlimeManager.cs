@@ -191,6 +191,7 @@ public sealed class SlimeManager : IMobPopulation
                             MobConfig.SlimeKnockbackLift, slime.LabelName))
                     {
                         DamageDealtThisFrame += damage;
+                        PlaySound?.Invoke(SfxLibrary.SlimeSlapGroup, slime.Position);
                         RegionDanger.OnHit(slime, target);
                     }
                 }

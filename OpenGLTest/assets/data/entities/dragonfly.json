@@ -5,6 +5,12 @@
   "mireProof": true,
   "hitSfx": "squish",
   "deathSfx": "squish",
+  "voice": {
+    "wings": { "sfx": "dragonfly_wings", "range": 28, "volume": 0.7, "chaseVolume": 0.9, "pitch": [0.92, 1.35] },
+    "clips": {
+      "bite": [{ "sfx": "wing_rush", "volume": 0.6, "pitch": 1.6 }, { "sfx": "fang_bite", "event": "impact", "volume": 0.7, "pitch": 1.25 }]
+    }
+  },
   // A man-sized hunter of the waterside that darts in to bite and perches on the ground (Dragonfly, WildlifeConfig)
   "blood": { "color": [170, 200, 50] },
   "hp": 46,
