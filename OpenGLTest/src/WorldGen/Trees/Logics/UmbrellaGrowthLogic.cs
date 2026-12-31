@@ -188,10 +188,11 @@ internal sealed class UmbrellaGrowthLogic : IGrowthLogic
     private static int LimbSides(TreeGraph graph, int node)
     {
         var mask = 0;
-        for (var dir = 0; dir < TreeDirections.Up; dir++)
+        for (var child = graph[node].FirstChild; child >= 0; child = graph[child].NextSibling)
         {
-            var child = graph.ChildIn(node, dir);
-            if (child >= 0 && !graph[child].IsFeature)
+            ref readonly var n = ref graph[child];
+            var dir = TreeDirections.Opposite(n.ParentDir);
+            if (dir < TreeDirections.Up && !n.IsFeature)
                 mask |= 1 << dir;
         }
         return mask;

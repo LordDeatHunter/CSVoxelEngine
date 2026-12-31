@@ -67,6 +67,7 @@ public static class CaveFormationChains
     /// generation worker thread after the carvers and the sea, before the pools, so a flooded cave stays bare.</summary>
     public static void Stamp(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0, int maxY = int.MaxValue)
     {
+        if (!blocks.AsSpan().Contains(BlockType.Air)) return;
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)
         {

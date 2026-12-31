@@ -51,7 +51,8 @@ public static class RuinPlacement
         if (StructureRegistry.Of(StructureKind.Surface).Count == 0) return;
         foreach (var (cellX, cellZ) in CellsReaching(worldX0, worldZ0, Reach))
         {
-            if (!TryRollRuin(StructureKind.Surface, cellX, cellZ, 0, out var hash, out var x, out var z)) continue;
+            if (!TryRollRuin(StructureKind.Surface, cellX, cellZ, 0, out var hash, out var x, out var z)
+                || !MayReach(x, z, worldX0, worldZ0)) continue;
             if (!TryFindSurfaceSite(x, z, hash, out var template, out var ground)) continue;
             StampAt(blocks, ref state, worldX0, worldY0, worldZ0, template, TurnsOf(hash), x, ground + 1 - template.GroundLayer, z,
                 int.MinValue, int.MaxValue);
@@ -136,7 +137,8 @@ public static class RuinPlacement
         if (StructureRegistry.Of(StructureKind.Underground).Count == 0) return;
         foreach (var (cellX, cellZ) in CellsReaching(worldX0, worldZ0, Reach))
         {
-            if (!TryRollRuin(StructureKind.Underground, cellX, cellZ, 0, out var hash, out var x, out var z)) continue;
+            if (!TryRollRuin(StructureKind.Underground, cellX, cellZ, 0, out var hash, out var x, out var z)
+                || !MayReach(x, z, worldX0, worldZ0)) continue;
             if (!TryFindUndergroundSite(x, z, hash, out var template, out var originY)) continue;
             StampAt(blocks, ref state, worldX0, worldY0, worldZ0, template, TurnsOf(hash), x, originY, z, int.MinValue, int.MaxValue,
                 caves);
@@ -190,7 +192,8 @@ public static class RuinPlacement
         for (var layer = first; layer <= last; layer++)
         foreach (var (cellX, cellZ) in CellsReaching(worldX0, worldZ0, Reach))
         {
-            if (!TryRollRuin(StructureKind.Hell, cellX, cellZ, layer, out var hash, out var x, out var z)) continue;
+            if (!TryRollRuin(StructureKind.Hell, cellX, cellZ, layer, out var hash, out var x, out var z)
+                || !MayReach(x, z, worldX0, worldZ0)) continue;
             if (!TryFindHellSite(x, z, layer, hash, out var template, out var floorY)) continue;
             StampInLayer(blocks, ref state, worldX0, worldY0, worldZ0, template, TurnsOf(hash), x, floorY - template.GroundLayer, z,
                 layer);
@@ -391,6 +394,10 @@ public static class RuinPlacement
         for (var cz = minZ; cz <= maxZ; cz++)
             yield return (cx, cz);
     }
+
+    // Whether a footprint centered on (x, z) can cross the chunk: asked before the site is judged, which reads the ground
+    private static bool MayReach(int x, int z, int worldX0, int worldZ0) =>
+        x >= worldX0 - Reach && x < worldX0 + Chunk.Size + Reach && z >= worldZ0 - Reach && z < worldZ0 + Chunk.Size + Reach;
 
     /// <summary>The cell's ruin roll for a hashed kind (surface, underground, or hell in <paramref name="layer"/>): its hash,
     /// and when the chance passes, its center column jittered inside the cell. A pure function of (cell, layer, seed).</summary>

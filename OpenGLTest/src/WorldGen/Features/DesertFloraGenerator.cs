@@ -55,9 +55,8 @@ public static class DesertFloraGenerator
     /// <summary>Candidate kind before the actual generated biome, ground, air and water checks.</summary>
     internal static ushort CandidateAt(int x, int z)
     {
-        if (WorldSeed.Profile != WorldGenProfile.Dynamic || FeatureExclusion.Intersects(x, z, x, z))
-            return BlockType.Air;
-        return RetainedCandidateAt(x, z);
+        var plant = RetainedCandidateAt(x, z);
+        return plant != BlockType.Air && !FeatureExclusion.Intersects(x, z, x, z) ? plant : BlockType.Air;
     }
 
     /// <summary>The bones a column of open sand holds, if any: a rare roll, thicker on dead sand, a skull for <see
@@ -65,12 +64,11 @@ public static class DesertFloraGenerator
     /// it only where no plant goes and still checks actual biome, ground, air and water.</summary>
     internal static ushort BonesAt(int x, int z)
     {
-        if (WorldSeed.Profile != WorldGenProfile.Dynamic || FeatureExclusion.Intersects(x, z, x, z))
-            return BlockType.Air;
+        if (WorldSeed.Profile != WorldGenProfile.Dynamic) return BlockType.Air;
         var hash = SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ BonesSalt);
         var roll = SplitMix64.Unit(hash, 0);
         var maxChance = WorldFeatureConfig.DesertBonesChance * DesertConfig.DeadBonesBoost;
-        if (roll >= maxChance) return BlockType.Air;
+        if (roll >= maxChance || FeatureExclusion.Intersects(x, z, x, z)) return BlockType.Air;
         var deadness = 1f - DesertZones.FloraShare(DesertZones.Life(x, z));
         var chance = WorldFeatureConfig.DesertBonesChance * (1f + (DesertConfig.DeadBonesBoost - 1f) * deadness);
         if (roll >= chance) return BlockType.Air;

@@ -310,7 +310,7 @@ internal sealed class FormRoom
         {
             if (!ChamberSites.Joined(cell, n)) continue;
             var (lo, hi) = ChamberSites.Ordered(cell, n);
-            ChamberPassages.Build(ChamberSites.CandidateAt(lo), ChamberSites.CandidateAt(hi), ChamberSites.PassageHash(lo, hi), _lanes);
+            ChamberPassages.Build(ChamberSites.CandidateAt(lo), ChamberSites.CandidateAt(hi), ChamberSites.PairHash(lo, hi), _lanes);
         }
     }
 }

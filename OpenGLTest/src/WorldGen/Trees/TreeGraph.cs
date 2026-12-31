@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Trees.Features;
 using VoxelEngine.WorldGen.Trees.Shape;
@@ -55,8 +54,9 @@ public sealed class TreeGraph
 
     private Node[] _nodes = new Node[32];
     private int _count;
-    // Membership only (cell -> node index); never iterated, so its order never leaks into output.
-    private readonly Dictionary<long, int> _cells = new();
+    // Open-addressed table of node index + 1 by cell (0: empty), twice as long as the node array. Membership only,
+    // never iterated, so its order never leaks into output. Growth asks it of every face it could take.
+    private int[] _slots = new int[64];
     private int _maxY;
 
     /// <summary>Creates a graph holding only the root at the given cell.</summary>
@@ -73,7 +73,7 @@ public sealed class TreeGraph
             ThicknessPx = thicknessPx,
         };
         _count = 1;
-        _cells[CellKey.Pack(x, y, z)] = Root;
+        _slots[SlotOf(x, y, z)] = Root + 1;
         _maxY = y;
     }
 
@@ -284,12 +284,11 @@ public sealed class TreeGraph
         var x = _nodes[parent].X + TreeDirections.Dx[dir];
         var y = _nodes[parent].Y + TreeDirections.Dy[dir];
         var z = _nodes[parent].Z + TreeDirections.Dz[dir];
-        var key = CellKey.Pack(x, y, z);
-        if (_cells.ContainsKey(key))
+        if (Occupies(x, y, z))
             throw new InvalidOperationException($"The tree already holds the cell ({x}, {y}, {z}).");
 
         if (_count == _nodes.Length)
-            Array.Resize(ref _nodes, _nodes.Length * 2);
+            Grow();
 
         var index = _count++;
         _nodes[index] = new Node
@@ -303,7 +302,7 @@ public sealed class TreeGraph
             ThicknessPx = thicknessPx,
             IsFeature = feature,
         };
-        _cells[key] = index;
+        _slots[SlotOf(x, y, z)] = index + 1;
 
         // Append at the tail so the child list keeps insertion order.
         if (_nodes[parent].FirstChild < 0)
@@ -329,23 +328,52 @@ public sealed class TreeGraph
     {
         CheckIndex(node);
         CheckDir(dir);
-        var x = _nodes[node].X + TreeDirections.Dx[dir];
-        var y = _nodes[node].Y + TreeDirections.Dy[dir];
-        var z = _nodes[node].Z + TreeDirections.Dz[dir];
+        var parentDir = TreeDirections.Opposite(dir);
         for (var c = _nodes[node].FirstChild; c >= 0; c = _nodes[c].NextSibling)
         {
-            if (_nodes[c].X == x && _nodes[c].Y == y && _nodes[c].Z == z)
+            if (_nodes[c].ParentDir == parentDir)
                 return c;
         }
         return -1;
     }
 
+    /// <summary>What <see cref="ChildIn"/> answers for every direction, into <paramref name="into"/>
+    /// (<see cref="TreeDirections.Count"/> long).</summary>
+    internal void ChildrenOf(int node, Span<int> into)
+    {
+        CheckIndex(node);
+        into.Fill(-1);
+        for (var c = _nodes[node].FirstChild; c >= 0; c = _nodes[c].NextSibling)
+            into[TreeDirections.Opposite(_nodes[c].ParentDir)] = c;
+    }
+
     /// <summary>Whether the graph holds a node at the cell.</summary>
-    public bool Occupies(int x, int y, int z) => _cells.ContainsKey(CellKey.Pack(x, y, z));
+    public bool Occupies(int x, int y, int z) => _slots[SlotOf(x, y, z)] != 0;
 
     /// <summary>Index of the node at the cell, or -1 when the graph holds none there.</summary>
-    public int NodeAt(int x, int y, int z) =>
-        _cells.TryGetValue(CellKey.Pack(x, y, z), out var i) ? i : -1;
+    public int NodeAt(int x, int y, int z) => _slots[SlotOf(x, y, z)] - 1;
+
+    // The slot holding the cell's node, or the empty one it would take
+    private int SlotOf(int x, int y, int z)
+    {
+        var mask = _slots.Length - 1;
+        var slot = (int)((uint)((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) * 2654435769u >> 12) & mask;
+        while (_slots[slot] is var held && held != 0)
+        {
+            ref readonly var n = ref _nodes[held - 1];
+            if (n.X == x && n.Y == y && n.Z == z) return slot;
+            slot = (slot + 1) & mask;
+        }
+        return slot;
+    }
+
+    private void Grow()
+    {
+        Array.Resize(ref _nodes, _nodes.Length * 2);
+        _slots = new int[_nodes.Length * 2];
+        for (var i = 0; i < _count; i++)
+            _slots[SlotOf(_nodes[i].X, _nodes[i].Y, _nodes[i].Z)] = i + 1;
+    }
 
     /// <summary>Sets a node's raw pipe and displayed diameters.</summary>
     public void SetThickness(int i, float pipePx, float thicknessPx)

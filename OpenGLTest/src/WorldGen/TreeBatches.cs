@@ -84,8 +84,10 @@ internal static class TreeBatches
         if (WorldSeed.Profile == WorldGenProfile.Dynamic)
         {
             // The solo obstacle must be the same weighted (or oasis) species the batch stamps.
-            if (!TreeGenerator.TryGetTree(key.X, key.Z, out species, out baseY))
+            if (!TreeTrunks.TryGet(key.X, key.Z, out var trunk))
                 throw new InvalidOperationException($"No Dynamic tree roots at ({key.X}, {key.Z}).");
+            species = trunk.Species;
+            baseY = trunk.BaseY;
         }
         else
         {
@@ -94,7 +96,8 @@ internal static class TreeBatches
                       ?? throw new InvalidOperationException($"No tree species grows at ({key.X}, {key.Z}).");
             baseY = TreeGenerator.HeightAt(key.X, key.Z) + 1;
         }
-        var space = SpaceFor(species, new VirtualTreeSpace(GrowthGround));
+        var ground = new GrowthGround();
+        var space = SpaceFor(species, new VirtualTreeSpace(ground.WaterHeight), ground);
         var graph = TreeGrower.GrowToMaturity(species, key.X, baseY, key.Z, space);
         var cells = TreeRasterizer.Rasterize(graph, species, space, out var woodCount).ToArray();
         var shape = TreeShape.Build(species, key.X, baseY, key.Z, cells, woodCount);
@@ -111,29 +114,10 @@ internal static class TreeBatches
     /// <summary>Trees grown (solo or in a batch) on the calling thread so far; a test seam.</summary>
     internal static long GrowsOnThisThread => _growsOnThread;
 
-    // The ground a tree grows over: the terrain heightmap, raised to the water level in a column
-    // ChunkTerrainFill.FillWater floods (the same Bed < level rule), so no limb or leaf is planned into a
-    // cell the stamp would then find full of water -- a drowned parent would leave the rest of
-    // the limb floating above the surface. A static delegate field, built once, so a miss
-    // allocates no delegate. Pure: reads only the deterministic column data.
-    private static readonly Func<int, int, int> GrowthGround = static (x, z) =>
-    {
-        var column = ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
-        var li = ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
-        var height = column.Heights[li];
-        var level = column.WaterLevel[li];
-        return WorldGenerationConfig.WaterEnabled && column.Bed[li] < level ? Math.Max(height, level) : height;
-    };
-
     // A species that overgrows water (a wading mangrove) grows over the water's floor, so its roots reach down through
-    // the water to the ground under it; every other species over GrowthGround's water-raised ground
-    private static VirtualTreeSpace SpaceFor(TreeSpecies species, VirtualTreeSpace space) =>
-        species.OvergrowsWater ? space.WithGround(FloorGround) : space;
-
-    // The terrain heightmap alone: the water's floor in a flooded column
-    private static readonly Func<int, int, int> FloorGround = static (x, z) =>
-        ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift)
-            .Heights[((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask)];
+    // the water to the ground under it; every other species over the water-raised ground
+    private static VirtualTreeSpace SpaceFor(TreeSpecies species, VirtualTreeSpace space, GrowthGround ground) =>
+        species.OvergrowsWater ? space.WithGround(ground.FloorHeight) : space;
 
     /// <summary>Lifetime shape-cache misses, for the profiler's console line.</summary>
     internal static long ShapeCacheMisses => ShapeCache.Misses;
@@ -200,7 +184,7 @@ internal static class TreeBatches
     };
 
     // The occupied cells of the batch this thread is building; no batch build runs inside another
-    [ThreadStatic] private static HashSet<long>? t_occupied;
+    [ThreadStatic] private static CellSet? t_occupied;
 
     private static TreeBatch BuildBatch(int cellX, int cellZ)
     {
@@ -209,44 +193,35 @@ internal static class TreeBatches
         var z0 = cellZ << WorldGenerationConfig.TreeCellShift;
 
         var trunks = new List<BatchTrunk>();
-        for (var tx = x0; tx < x0 + size; tx++)
-        for (var tz = z0; tz < z0 + size; tz++)
-            if (TreeGenerator.TryGetTree(tx, tz, out var species, out var baseY))
-                trunks.Add(new BatchTrunk(TreeGenerator.PlacementHash(tx, tz), tx, tz, species, baseY));
+        for (var cx = x0 >> Chunk.SizeShift; cx < (x0 + size) >> Chunk.SizeShift; cx++)
+        for (var cz = z0 >> Chunk.SizeShift; cz < (z0 + size) >> Chunk.SizeShift; cz++)
+            foreach (var t in TreeTrunks.In(cx, cz))
+                trunks.Add(new BatchTrunk(TreeGenerator.PlacementHash(t.X, t.Z), t.X, t.Z, t.Species, t.BaseY));
 
         if (trunks.Count == 0)
             return new TreeBatch { Trees = [], MinY = int.MaxValue, MaxY = int.MinValue };
         trunks.Sort(TrunkOrder);
 
         // The solo build's water-raised ground, so a batch tree sees the same terrain
-        var space = VirtualTreeSpace.Over(GrowthGround, t_occupied ??= []);
+        var ground = new GrowthGround();
+        var space = VirtualTreeSpace.Over(ground.WaterHeight, t_occupied ??= new CellSet());
 
         // Neighbor obstacles: the SOLO shapes of the neighbor cells' trunks, never their
         // batches (that would recurse and make the result depend on which cell was asked
         // first). The ring is 2R wide because both trees reach R from their trunks, and the
         // TreeGenerator's static constructor guarantees it stays inside the 8 adjacent cells. A pair farther
         // apart than the sum of their reaches can never share a cell (both stay inside their
-        // reach boxes), so it is skipped. Occupation is a set, so its order is irrelevant, but
-        // the scan order is fixed anyway.
-        var r = TreeGenerator.ReachHorizontal;
-        for (var tx = x0 - 2 * r; tx < x0 + size + 2 * r; tx++)
-        for (var tz = z0 - 2 * r; tz < z0 + size + 2 * r; tz++)
+        // reach boxes), so it is skipped, as is every trunk of a ring chunk column past the 2R.
+        // Occupation is a set, so its order is irrelevant, but the scan order is fixed anyway.
+        var ring = 2 * TreeGenerator.ReachHorizontal;
+        for (var cx = (x0 - ring) >> Chunk.SizeShift; cx <= (x0 + size + ring - 1) >> Chunk.SizeShift; cx++)
+        for (var cz = (z0 - ring) >> Chunk.SizeShift; cz <= (z0 + size + ring - 1) >> Chunk.SizeShift; cz++)
         {
-            if (tx >= x0 && tx < x0 + size && tz >= z0 && tz < z0 + size) continue;
-            if (!TreeGenerator.TryGetTree(tx, tz, out var nbSpecies, out _)) continue;
-
-            var nbReach = TreeRasterizer.ReachOf(nbSpecies).Horizontal;
-            var reaches = false;
-            foreach (var own in trunks)
-            {
-                var distance = Math.Max(Math.Abs(own.X - tx), Math.Abs(own.Z - tz));
-                if (distance > nbReach + TreeRasterizer.ReachOf(own.Species).Horizontal) continue;
-                reaches = true;
-                break;
-            }
-
-            if (reaches)
-                space.OccupyAll(ShapeOf(tx, tz).Cells);
+            if (TreeGenerator.CellOf(cx << Chunk.SizeShift) == cellX && TreeGenerator.CellOf(cz << Chunk.SizeShift) == cellZ)
+                continue;
+            foreach (var neighbor in TreeTrunks.In(cx, cz))
+                if (MeetsAny(neighbor, trunks))
+                    space.OccupyAll(ShapeOf(neighbor.X, neighbor.Z).Cells);
         }
 
         var shapes = new TreeShape[trunks.Count];
@@ -257,7 +232,7 @@ internal static class TreeBatches
             var t = trunks[i];
             // One AddGrow per tree, so `grows` and `grow ms/tree` keep their meaning
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
-            var own = SpaceFor(t.Species, space);
+            var own = SpaceFor(t.Species, space, ground);
             var graph = TreeGrower.GrowToMaturity(t.Species, t.X, t.BaseY, t.Z, own);
             var cells = TreeRasterizer.Rasterize(graph, t.Species, own, out var woodCount).ToArray();
             space.OccupyAll(cells);
@@ -273,9 +248,22 @@ internal static class TreeBatches
         return new TreeBatch { Trees = shapes, MinY = minY, MaxY = maxY };
     }
 
-    /// <summary>Drops the cached solo shapes and cell batches; called by <see cref="TreeGenerator.ResetCaches"/> only.</summary>
+    // Whether the trunk's tree stands close enough to one of the batch's to share a cell with it
+    private static bool MeetsAny(in TreeTrunks.Trunk neighbor, List<BatchTrunk> trunks)
+    {
+        var reach = TreeRasterizer.ReachOf(neighbor.Species).Horizontal;
+        foreach (var own in trunks)
+        {
+            var distance = Math.Max(Math.Abs(own.X - neighbor.X), Math.Abs(own.Z - neighbor.Z));
+            if (distance <= reach + TreeRasterizer.ReachOf(own.Species).Horizontal) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Drops the cached trunks, solo shapes and cell batches; called by <see cref="TreeGenerator.ResetCaches"/> only.</summary>
     internal static void ResetCaches()
     {
+        TreeTrunks.ResetCache();
         ShapeCache.Clear();
         BatchCache.Clear();
     }

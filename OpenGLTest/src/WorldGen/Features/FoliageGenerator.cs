@@ -52,9 +52,10 @@ public static class FoliageGenerator
     }
 
     /// <summary>Whether the forest, steppe or savanna surface column (x, z) grows a grass tuft.</summary>
-    public static bool TryGetGrassTuft(int x, int z)
+    public static bool TryGetGrassTuft(int x, int z) => TuftRoll(x, z) && !FeatureExclusion.Intersects(x, z, x, z);
+
+    private static bool TuftRoll(int x, int z)
     {
-        if (FeatureExclusion.Intersects(x, z, x, z)) return false;
         var biome = TerrainGenerator.FloraBiomeAt(x, z);
         if (biome is not (Biome.Forest or Biome.Steppe or Biome.Savanna or Biome.Jungle)
             && (WorldSeed.Profile != WorldGenProfile.Dynamic || biome != Biome.Taiga)) return false;
@@ -91,8 +92,8 @@ public static class FoliageGenerator
         if (ground == SandGroundBlock || ground == TerrainGenerator.RedSandBlock) biome = Biome.Desert;
         else if (ground == PermafrostGroundBlock) biome = Biome.Frozen;
         else return false;
-        return !FeatureExclusion.Intersects(x, z, x, z)
-            && TerrainGenerator.FloraBiomeAt(x, z) == biome && ShrubRoll(x, z)
+        return ShrubRoll(x, z) && TerrainGenerator.FloraBiomeAt(x, z) == biome
+            && !FeatureExclusion.Intersects(x, z, x, z)
             // Dead desert sand grows nothing, not even a dead shrub (DesertZones; Legacy has no zones)
             && (biome != Biome.Desert || !DesertZones.IsDead(DesertZones.Life(x, z)));
     }
@@ -100,9 +101,9 @@ public static class FoliageGenerator
     /// <summary>The shrub scatter inside its biome: a low-frequency patch, then a density roll.</summary>
     private static bool ShrubRoll(int x, int z)
     {
-        if (ShrubPatchNoise.GetNoise(x, z) <= WorldFeatureConfig.ShrubPatchThreshold) return false;
         var roll = UnitHash(x, z, ShrubDensitySalt);
         return roll < WorldFeatureConfig.ShrubDensity
+            && ShrubPatchNoise.GetNoise(x, z) > WorldFeatureConfig.ShrubPatchThreshold
             && roll < WorldFeatureConfig.ShrubDensity * TerrainErg.Retention(x, z);
     }
 

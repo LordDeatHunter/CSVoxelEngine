@@ -112,10 +112,6 @@ public static class RailLinks
         return true;
     }
 
-    // No hall keeps a line farther than this from its center
-    private static readonly int MostHallClearance = (int)MathF.Ceiling(
-        OutpostConfig.MaxRadius * MathF.Max(1f, OutpostConfig.MaxAspect) * (1f + OutpostConfig.WarpAmplitude) + 6f);
-
     // Whether a point of a line lies in or by an outpost's hall (a line runs past one, never through)
     private static bool CrossesHall(int x, int bed, int z)
     {
@@ -124,12 +120,13 @@ public static class RailLinks
         for (var cx = cellX - 1; cx <= cellX + 1; cx++)
         for (var cz = cellZ - 1; cz <= cellZ + 1; cz++)
         {
-            if (!OutpostSites.IsPlacedNear(cx, cz, x, z, MostHallClearance)
-                || !OutpostSites.TryGetSite(cx, cz, out var site)) continue;
-            var keep = MathF.Max(site.RadiusX, site.RadiusZ) * (1f + OutpostConfig.WarpAmplitude) + 6f;
-            var dx = site.CenterX - x;
-            var dz = site.CenterZ - z;
-            if (dx * dx + dz * dz < keep * keep && bed > site.FloorY - RailTunnelConfig.TunnelHeight - 4
+            // From the cell's hash first: only a hall this near has its site judged
+            if (!OutpostSites.TryPlace(cx, cz, out var spot)) continue;
+            var keep = MathF.Max(spot.RadiusX, spot.RadiusZ) * (1f + OutpostConfig.WarpAmplitude) + 6f;
+            var dx = spot.X - x;
+            var dz = spot.Z - z;
+            if (dx * dx + dz * dz < keep * keep && OutpostSites.TryGetSite(cx, cz, out var site)
+                                                && bed > site.FloorY - RailTunnelConfig.TunnelHeight - 4
                                                 && bed < site.CenterY + site.RadiusUp + 4)
                 return true;
         }

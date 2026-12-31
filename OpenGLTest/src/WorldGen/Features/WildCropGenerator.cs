@@ -40,10 +40,9 @@ public static class WildCropGenerator
     /// <summary>The wild crop growing on column (x, z) before the terrain checks: its block, or 0 for none.</summary>
     public static ushort CropAt(int x, int z)
     {
-        if (FeatureExclusion.Intersects(x, z, x, z)) return 0;
         for (var i = 0; i < Blocks.Length; i++)
             if (PlantClumps.TryGetMember(Clumps[i], WorldGenerationConfig.Seed, x, z, Gates[i], out _, out _))
-                return Blocks[i];
+                return FeatureExclusion.Intersects(x, z, x, z) ? (ushort)0 : Blocks[i];
         return 0;
     }
 

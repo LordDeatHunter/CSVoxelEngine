@@ -22,9 +22,11 @@ public static class Scars
         for (var a = 0; a < scars.Length; a++)
             for (var b = 0; b < a; b++)
                 exclude[a, b] = exclude[b, a] = scars[a].SharesPlaceWith(scars[b]) || ScarOverlap.Touch(spots[a], spots[b]);
+        var index = Enumerable.Range(0, scars.Length).ToDictionary(i => scars[i].Id, StringComparer.Ordinal);
+        // The index last: the content loads beside the main thread, which may save the settings, look and all, meanwhile
         _all = scars;
-        _index = Enumerable.Range(0, scars.Length).ToDictionary(i => scars[i].Id, StringComparer.Ordinal);
         _exclude = exclude;
+        _index = index;
     }
 
     /// <summary>The scar called <paramref name="id"/>, or null for one this build does not have.</summary>

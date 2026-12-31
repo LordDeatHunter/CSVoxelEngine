@@ -1,3 +1,4 @@
+using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 
@@ -64,12 +65,13 @@ public static class StickGenerator
     public static bool IsNearLeafyTree(int x, int z)
     {
         const int reach = WorldFeatureConfig.StickTreeReach;
-        for (var dx = -reach; dx <= reach; dx++)
-        for (var dz = -reach; dz <= reach; dz++)
-        {
-            if (dx == 0 && dz == 0) continue;
-            if (TreeGenerator.TryGetTree(x + dx, z + dz, out var species, out _) && species.HasLeaves) return true;
-        }
+        for (var cx = (x - reach) >> Chunk.SizeShift; cx <= (x + reach) >> Chunk.SizeShift; cx++)
+        for (var cz = (z - reach) >> Chunk.SizeShift; cz <= (z + reach) >> Chunk.SizeShift; cz++)
+            foreach (var trunk in TreeTrunks.In(cx, cz))
+            {
+                if (Math.Abs(trunk.X - x) > reach || Math.Abs(trunk.Z - z) > reach) continue;
+                if (trunk.Species.HasLeaves && (trunk.X != x || trunk.Z != z)) return true;
+            }
         return false;
     }
 

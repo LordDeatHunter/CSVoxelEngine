@@ -41,6 +41,16 @@ public static class SpiderDenSites
         return site != null;
     }
 
+    /// <summary>The den of cell (<paramref name="cellX"/>, <paramref name="cellZ"/>) whose center lies less than
+    /// <paramref name="within"/> from column (<paramref name="x"/>, <paramref name="z"/>) along either axis, or false. From the
+    /// cell's hash first, so only a den that near has its ground judged.</summary>
+    internal static bool TryGetNear(int cellX, int cellZ, int x, int z, int within, out DenSite site)
+    {
+        site = null!;
+        return TryPlace(cellX, cellZ, out var spot) && Math.Abs(spot.X - x) < within && Math.Abs(spot.Z - z) < within
+               && TryGetSite(cellX, cellZ, out site);
+    }
+
     /// <summary>The den whose cavern encloses <paramref name="point"/> (<see cref="DenSite.Encloses"/>), or false.</summary>
     public static bool TryFindAt(Vector3 point, out DenSite site)
     {
@@ -97,11 +107,6 @@ public static class SpiderDenSites
         roll >= SpiderDenConfig.Chance && roll < SpiderDenConfig.Chance + SpiderDenConfig.ExtraChance
         && WorldSeed.Profile == WorldGenProfile.Dynamic;
 
-    /// <summary>Whether a cell's hash puts a den's center less than <paramref name="clearance"/> from column
-    /// (<paramref name="x"/>, <paramref name="z"/>) on both axes: asked before <see cref="TryGetSite"/>, whose verdict reads
-    /// the ground and the chambers round the den.</summary>
-    internal static bool IsPlacedNear(int cellX, int cellZ, int x, int z, int clearance) =>
-        TryPlace(cellX, cellZ, out var spot) && Math.Abs(spot.X - x) < clearance && Math.Abs(spot.Z - z) < clearance;
 
     /// <summary>The den cells whose hash puts a site within <see cref="SpiderDenConfig.Reach"/> of the chunk at
     /// (<paramref name="worldX0"/>, <paramref name="worldZ0"/>): the only ones that can write into it.</summary>

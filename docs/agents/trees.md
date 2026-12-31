@@ -125,8 +125,8 @@ occupied set; `FromTerrain` reads `ColumnCache.Get`) for worldgen and DevStudio,
 the root: each step it weighs the six directions (sideways 1, up `upProbability`, existing limbs
 followed by their `PipePx`, no forks under `lowestBranchHeight`, never down, blocked cells masked)
 and lets the species' `IGrowthLogic.AdjustWeights` lower, zero or scale them, then either follows a
-child or grows exactly one new face-adjacent node and stops, thickening the path on the way back
-down. Thickness follows the pipe model on `PipePx` (`pipeExponent`), and the displayed
+child or grows exactly one new face-adjacent node and stops, bringing the path's `PipePx` up to date
+on the way back down (the closing `Thicken` derives the displayed diameters). Thickness follows the pipe model on `PipePx` (`pipeExponent`), and the displayed
 `ThicknessPx = min(maxPx, max(tipPx, PipePx * Girth))` is raised to the thickest child, so the
 girth profile applies once and a parent is never thinner than a child. Everything is deterministic
 from `TreeGrower.SeedFor(x, y, z, worldSeed, species)` (position, world seed and an FNV-1a hash of

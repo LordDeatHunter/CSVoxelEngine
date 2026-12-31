@@ -1247,6 +1247,8 @@ internal static class ChunkTerrainFill
         var dirt = TerrainGenerator.SoilBlock;
         var water = TerrainGenerator.SeaBlock;
         var mud = TerrainGenerator.MudBlock;
+        // Most underground chunks hold none
+        if (!blocks.AsSpan().Contains(dirt)) return;
 
         for (var x = 0; x < Size; x++)
         for (var y = 0; y < Size; y++)

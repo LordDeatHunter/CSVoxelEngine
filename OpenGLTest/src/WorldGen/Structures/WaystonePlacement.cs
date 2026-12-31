@@ -175,10 +175,11 @@ public static class WaystonePlacement
         if (!WorldGenerationConfig.TowersEnabled) return false;
         for (var attempt = 0; attempt < WorldGenerationConfig.TowerSiteTries; attempt++)
         {
-            if (!TowerPlacement.TryRoll(cellX, cellZ, attempt, out var hash, out var cx, out var cz, out _)) continue;
+            if (!TowerPlacement.RollSpot(cellX, cellZ, attempt, out var hash, out var cx, out var cz, out var radius)) continue;
             var sat = SatelliteHash(hash);
             if (SplitMix64.Unit(sat, 0) >= WorldFeatureConfig.WaystoneTowerChance
-                || chunk is { } c && !TowerMayReach(cx, cz, c.X0, c.Z0))
+                || chunk is { } c && !TowerMayReach(cx, cz, c.X0, c.Z0)
+                || TowerPlacement.IsExcluded(cx, cz, radius))
                 continue;
             if (!TowerPlacement.TryGetSite(cellX, cellZ, out tower)) return false;
             // The cell's tower stands on another of its spots, whose own hash rolls its waystone

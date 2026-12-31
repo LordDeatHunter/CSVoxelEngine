@@ -77,11 +77,7 @@ internal static class GroundPoints
     /// <paramref name="z"/>): <see cref="IsAtLeast"/>, but the rock over a mountain passage that runs by covers nothing under
     /// it (<see cref="MountainPassages.CoverTop"/>). What every underground site and tunnel asks.</summary>
     internal static bool Covers(int x, int z, int y) =>
-        IsAtLeast(x, z, y) && (!MayReachPassage(y) || y <= MountainPassages.CoverTop(x, z, y));
-
-    // A mountain passage's floor starts over the sea level at both its feet (PassageFinder), so nothing at or under it is
-    // cut by one or lies over one: most cover tests of the deep sites then need no passage found
-    private static bool MayReachPassage(int y) => y > WorldGenerationConfig.SeaLevel;
+        IsAtLeast(x, z, y) && (y <= MountainPassages.LowestGroundY || y <= MountainPassages.CoverTop(x, z, y));
 
     // Whether one of the cuts ComputeLowest leaves out could take column (x, z) under row y. A waterfall's slot is cut a
     // little under its water, which stands at the sea level or over it, and no anomaly digs under its lowest sinkhole floor
@@ -89,7 +85,7 @@ internal static class GroundPoints
         (y > WorldGenerationConfig.SeaLevel - BigWaterConfig.WaterfallSlotDepth
          && (WaterfallSites.TryGetAt(x, z, out _) || SpireFalls.TryGetAt(x, z, out _)))
         || (y > AnomalyConfig.SinkholeMinFloorY && AnomalySites.Meets(x, z, x, z)) || DesertSinkholes.MayLower(x, z)
-        || (MayReachPassage(y) && MountainPassages.Meets(x, z, x, z));
+        || (y > MountainPassages.LowestGroundY && MountainPassages.Meets(x, z, x, z));
 
     /// <summary>The generated ground height of world column (<paramref name="x"/>, <paramref name="z"/>).</summary>
     internal static int HeightAt(int x, int z) =>
