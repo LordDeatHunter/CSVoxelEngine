@@ -3238,6 +3238,51 @@ def _(i, k):
                       L("floor", noise("brown"), env([(0, 0), (300, 1), (1700, 0.7), (2700, 0)], "linear"), 0, [hp(38), lp(160, slope=24), flutter(12, 6)])], seed=6052, master=[hp(38), shaper(4), rev(0.55, 0.2, 1900)])
 
 
+# --- the forest ent: the same timber, gravel and grass as the rest of him (see below)
+@group("ent_heave", 2, -20)
+def _(i, k):
+    # A limb as thick as a trunk goes up: the load climbs through the wood, one small fiber lets go, leaves slide off it
+    return patch("", [strain("lift", 0, 1050, 14 + 3 * i, 76, 0, 0.78), strain("elbow", 220, 760, 30, 96, -7, 1.35), boughs(80, 2 + i, -6, -4, 720), boughs(480, 5 - i, -5, -6, 640),
+                      L("body", noise("brown"), env([(0, 0), (760, 1), (1080, 0)], "linear"), -5, [hp(48), lp(210, slope=24), flutter(9, 5)]), dry_leaves("fall", 200, 900, 90, -9)]
+                 + timber(620 + 90 * i, 0.8, -8, 0.6), seed=6060 + i, master=[hp(46), rev(0.3, 0.12, 700)])
+
+
+@group("ent_lean", 1, -18)
+def _(i, k):
+    # The call before a tree comes down: the whole trunk goes over, slowly, and more of it snaps the farther it leans
+    return patch("", [strain("trunk", 0, 1350, 10, 110, 0, 0.7), strain("over", 420, 930, 34, 130, -5, 1.2), beast("groan", "dire_boar_ambient_2", 60, -22, -3, 1300, 1700, 0, 160), boughs(300, 4, -6, -3, 860), boughs(760, 2, -4, -1, 760),
+                      dry_leaves("crown", 300, 1200, 170, -7), L("weight", noise("brown"), env([(0, 0), (1150, 1), (1400, 0)], "linear"), -3, [hp(42), lp(190, slope=24), flutter(8, 5)])]
+                 + timber(330, 0.8, -9, 0.6) + timber(690, 1.0, -5, 0.8) + timber(910, 0.7, -7, 0.5) + timber(1090, 1.3, -2), seed=6064, master=[hp(40), rev(0.36, 0.14, 900)])
+
+
+@group("ent_swing", 2, -18)
+def _(i, k):
+    # An arm full of leaves swept round: slow deep air, the crown of it hissing through after
+    return patch("", [swing("arm", 0, 560, 110, 560 + 40 * k, 2, 0.65), swing("twigs", 70, 470, 600, 1900, -8, 0.6), boughs(30, 1 + i, -7, 1, 560), boughs(190, 4 + i % 2, -5, 0, 560), dry_leaves("leaves", 80, 760, 210, -7),
+                      strain("elbow", 0, 380, 50, 90, -9, 0.9)], seed=6068 + i, master=[hp(48), rev(0.28, 0.11, 560)])
+
+
+@group("ent_rake", 2, -18)
+def _(i, k):
+    # Where the arm passes the ground: turf torn along, twigs broken off
+    return patch("", [earth(0, 2 + i, -8, 1, 560), earth(110, 4 - i, -6, -2, 520), boughs(20, 3 + i, -5, -1, 520), thud(150 + 10 * k, 170, 0), heft(0, 360, -2), clods("turf", 30, 720, 110, -4)] + timber(25, 0.7, -6, 0.7),
+                 seed=6072 + i, master=[hp(48), shaper(3), rev(0.24, 0.09, 460)])
+
+
+@group("ent_pound", 2, -15)
+def _(i, k):
+    # A fist of oak into soft ground: a dead blow with no knock to it, the soil heaved up, clods coming down for a second after
+    return patch("", [thud(96 + 7 * k, 320, 2), heft(0, 900, 4, 200), smack(0, 620, 110, -2), earth(0, 1 + i, -13, 3, 860), earth(90, 3 + i, -10, -2, 760), boughs(20, 5 - i, -6, -6, 620), clods("rain", 140, 1300, 95, -3)] + timber(3, 1.4, -5, 1.2) + timber(130, 0.8, -11, 0.6),
+                 seed=6076 + i, master=[hp(36), shaper(5), rev(0.32, 0.12, 800)])
+
+
+@group("ent_acorn", 3, -19)
+def _(i, k):
+    # An acorn the size of a barrel: its shell cracks on the turf and the halves roll off
+    return patch("", [recorded("shell", f"hit_wood_{1 + i}", 0, -9 + k, -1, 300, [hp(80), lp(3600), shaper(5)], 0, 1), earth(0, 1 + i, -8, 0, 420), thud(150 + 12 * k, 170, 1), smack(0, 1100, 60, -6), heft(0, 330, -2), clods("bits", 60, 620, 80, -7)] + timber(14, 0.75, -4, 0.8),
+                 seed=6080 + i, master=[hp(48), shaper(3), rev(0.22, 0.08, 400)])
+
+
 # ---------------------------------------------------------------- the forest ent
 # Its first sounds were a throat made of noise and saws over a soft crackle, level for a second and a half: a drone, not
 # wood. A big tree giving way is the opposite of level: silence and strain, single snaps with an edge of a millisecond and a
