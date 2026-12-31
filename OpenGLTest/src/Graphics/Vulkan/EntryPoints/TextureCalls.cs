@@ -136,8 +136,9 @@ internal static unsafe class TextureCalls
     {
         if (level != 0) throw new VulkanException("glTexImage3D of a mipmap level is not implemented");
         var texture = Bound(target);
-        // Vulkan fixes the level count now, and an array texture always gets its mipmaps generated next
-        Allocate(texture, (GLEnum)internalFormat, width, height, BitOperations.Log2((uint)Math.Max(width, height)) + 1, depth);
+        // Vulkan fixes the level count now: an array texture gets its mipmaps generated next, up to its maximum level
+        var levels = Math.Min(BitOperations.Log2((uint)Math.Max(width, height)), texture.Sampling.MaxLevel) + 1;
+        Allocate(texture, (GLEnum)internalFormat, width, height, levels, depth);
         if (pixels != null)
             Vk.Textures.Upload(texture, 0, 0, 0, 0, (uint)width, (uint)height, (uint)depth, pixels, Bindings.UnpackAlignment);
     }

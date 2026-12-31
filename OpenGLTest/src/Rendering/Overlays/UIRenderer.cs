@@ -87,7 +87,7 @@ public class UIRenderer : IDisposable
     private readonly Dictionary<ushort, uint> _itemIcons = new();
     // One unit square per sheet frame, UV'd to that frame's array slice (see UvRect.Tile):
     // the icon texture of a spritesheet item holds one slice per frame, so picking a frame
-    // is picking a mesh, and every frame mipmaps without bleeding into its neighbors.
+    // is picking a mesh, and no frame bleeds into its neighbors.
     private readonly Dictionary<ushort, Mesh[]> _itemFrames = new();
     // The shimmer clock wraps here, far inside what a float still counts smoothly
     private const long HotClockMs = 1_000_000;
