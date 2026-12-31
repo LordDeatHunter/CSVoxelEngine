@@ -1,6 +1,7 @@
 {
   "name": "Moose",
-  "description": "The giant of the taiga, calm as long as it has room. Come too close and it lowers its antlers: back off, or it charges.",
+  "description": "The giant of the taiga, calm as long as it has room. Come too close and it lowers its antlers: back off, or it charges. Branches or bark win it over, and with a saddle it carries its owner.",
+  "lore": "Hold out a branch or bark before you come near and stand still: it calms down, even with its antlers already lowered, and walks up to eat. One you have hurt wants no food. Saddled, it is slower than a camel, but it swims better than anything else you can ride and steps over what makes others stop.",
   "hitSfx": "moose_hit",
   "deathSfx": "moose_death",
   "voice": {
@@ -15,5 +16,15 @@
   "attitude": "neutral",
   "hp": 65,
   "loot": "moose",
-  "model": "assets/models/entity/moose.bbmodel"
+  "model": "assets/models/entity/moose.bbmodel",
+  // What it browses on, both from any tree of the taiga (leaves and logs): each one fed has this chance to tame it. Its food in
+  // hand also calls off a warning or a charge at whoever only came too close, never at whoever hurt it (Boar, FoodTrust)
+  "tame": { "items": ["item/branch", "item/bark"], "chance": 0.2 },
+  // The steady mount of the cold, for one rider: slower than a camel, long of breath, over a block with a slab or snow on it
+  // without a jump, and by far the best swimmer of those that walk. The seat is on the withers, behind the hump
+  "mount": {
+    "kind": "ground", "seat": [0, 34.5, 0.4], "speed": 13, "walk": 8.5, "jump": 10, "stepUp": 1.55, "swim": 0.75,
+    "view": [1, 0.4],
+    "stamina": { "max": 130, "sprint": 8, "jump": 11, "regen": 15, "airRegen": 7 }
+  }
 }

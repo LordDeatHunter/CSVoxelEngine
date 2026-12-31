@@ -55,6 +55,7 @@ public sealed class TamingTests
     [InlineData(Deer.OstrichName)]
     [InlineData(Deer.GoatName)]
     [InlineData(Boar.BuffaloName)]
+    [InlineData(Boar.MooseName)]
     public void OnlyItsOwnFoodTamesAnAnimal(string name)
     {
         var animal = Standing(NewManager(), name);
