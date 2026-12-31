@@ -389,6 +389,13 @@ busy, so roughly 0.2 ms spread over each of its 400 chunk columns.
 The openness rule added later that day costs nothing measurable: over 144 cells on one thread the scan took 45.6 ms a cell cold and 8.7
 warm with it (`LandHeight` at 6.1 us) against 51.5 and 17.7 without (at 12.0 us, the machine busier).
 
+#### 2026-12-31 Desert hollows column cost (headless, branch desert-slots)
+
+Release, single thread, seed 1337, Dynamic, `ColumnCache.Get` cold over 361 chunk columns (19 x 19) round a site, the switch on
+against off (`VOXEL_WORLDGEN_OFF=DesertHollow`): 7.23 against 6.70, 5.44 against 4.05 and 2.92 against 2.20 ms a chunk column at three
+hollows; 2.75 against 2.69 in red desert without one, 1.80 against 1.67 at the spawn. One run each on a busy machine, the cold verdicts
+included. Asking the neighbors' shapes afresh for every hanging run cost 6-9 ms more, hence the kept ones in `DesertHollow`.
+
 #### 2026-12-30 Giant leaning rocks column cost (headless, branch leaning-rocks)
 
 Release, single thread, Dynamic, on a machine busy with other sessions: `TerrainGenerator.Compute` warm on a rock's own chunk

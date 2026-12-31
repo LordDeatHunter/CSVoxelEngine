@@ -124,6 +124,7 @@ down, which matters for ramp thresholds).
 | `FrostTerrain` noises | 881..889 | 1/670 (zones), 1/56, 1/29, 1/161..1/32 (spikes), 1/83, 1/222, 1/133 | 1..2 | Dynamic frozen wasteland only (zones, plains swell, heave ridges, three spike octaves, spike warp, envelope, massif lump); block salt `FROB` |
 | `FrostCracks` noises | 890..893 | 1/17 (warp), 1/56 (mask), 1/33 (depth, width) | 1 | Dynamic frozen plains' cracks only; cell salts `FRCR`, `FRBR`, width jitter `FRJT` |
 | `CliffProw` noises | 831..833 | 1/26, 1/7, 1/22 | 1 | Dynamic cliff prows' outline, flutes and top only; site salt `PROW` |
+| Desert hollows | none | `ValueLattice` only | - | Dynamic red desert only; hash salts `HOLO`, `HOSC`, `HOFE`, `HOFL`, `HOLE`, `HOJT`, `HOBD`, `HOSD`. Added 2026-12-31: re-lays the red desert under a hollow, and drops the desert rock, anomaly, sinkhole, oil pool or salt flat that stood there |
 | `ScorchRelief` noises | 401..410 | 1/52..1/400 | 1..2 | Dynamic shattered scorchlands only (fissures coarse and fine, their warp, plateau tilt, ridges, dunes, scars and their mask, fissure lava); district salt `SCHD`, crater, sinkhole and form salts in `ScorchCraters`/`ScorchSinkholes`/`ScorchForms` |
 
 The range ridge itself is the older `MountainNoise` (3 octaves at `MountainFrequency`) under

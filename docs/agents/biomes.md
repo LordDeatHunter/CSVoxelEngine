@@ -1010,6 +1010,31 @@ only in the desert; spawn, erg, volcano, anomaly, oasis and tower clearance; not
 its crown; every hollow is roofed and reaches the sky from its mouths; the rock shows several sandstone strata and no
 plain stone; pure of the seed); `visual-examples/desert-rocks.json` (`VOXEL_TIME=147`, or 760 for golden hour).
 
+**Desert hollows** (`WorldGen/DesertHollows/`, tuning `DesertHollowConfig`, switch `DesertHollow`, hash salts `HO..`, no noise
+offsets: every field is a `ValueLattice`, Dynamic only): wide basins of bare layered rock sunk into the red desert, with a few deep
+winding clefts ("slots") in their floor where tall dark ironbarks reach for the light.
+- **Where** (`DesertHollowSites`): at most one per `CellBlocks` (1,024) cell, rolled at `Chance`. Red desert is patchy, so the cell's
+  spots (a jittered grid of `SpotStep`) are tried in a rolled order, first at the rolled size, then at the smallest. A spot is red
+  (`DesertZones.RedGroundAt`), desert all over, dry, uncut inside the rim and within `MaxLandSpread`. It gives way to the sand seas,
+  volcanoes, pyramids, trails, oases and hot springs. The small features give way to it in turn (`Meets`): desert rocks, anomalies,
+  sinkholes, oil pools and salt flats keep their own roll and drop out where a hollow lies, ruins, towers, wells, boulders and mires keep
+  clear, and underground rooms stay under it (`GroundPoints.CoverTop`). None of the verdicts it reads may ask for a hollow.
+- **Shape** (`DesertHollow`, plan `HollowPlan`): every column is one sealed funky band from `Datum - DatumRow`, so no cave opens in the rock
+  and a bed lies at the same height in every wall, fin, tower and cleft. The land eases to the datum over `ApronBlocks`. The rim is a
+  lobed circle with alcoves bitten out of it; a wall is a pale cap over a softer neck over beds that stand out and back, parted by
+  upright joints (`HollowJoint`); a lower bench, fins that break into columns, capped towers (never above the plain), rubble at
+  the feet, fallen slabs and shallow gullies. A run of rock that hangs is kept only within `CarrySteps` columns of grounded rock.
+- **Clefts**: the main one comes down a ramp from the basin's floor and winds across the middle, 2 to 6 branches leave its floor
+  sideways and pinch out. They are cut last, row by row, leaning and fluted with the height; the lowest rows keep the floor's width. A
+  line that would cut the ramp is turned down (`CrossesRamp`, `MeetsOwnRamp`), and a notch with a fan of rubble leads from the basin over the
+  rim (`Way`), so whoever falls in can walk out without a tool.
+- **Dress** (`DesertHollowStrata`, `BandCover.Hollow*`): red, dark red and orange sandstone beds, folded and darker in the clefts,
+  cream caps, red sand on floors only and always on rock. `GroundAt` says what grows: ironbarks in the clefts' rooms (`worldgen.hollow`,
+  see `trees.md`), dead trees and a few dry shrubs on the basin, nothing else.
+- **Frequency** (default seed, 16,384 blocks square): 13 hollows, in 13 of the 47 cells that hold a fair patch of red desert. Good sites:
+  (3228, 4386) wide, (2913, 5440), (1515, 3807), (7448, 724). `visual-examples/desert-slots.json` (`VOXEL_TIME=285`). Cost: `PERF.md`. Tests:
+  `DesertHollowTests`.
+
 **Double hills** (`WorldGen/Uplands/DoubleHills.cs`, `DoubleHillClimate.cs`, `DoubleHillTiers.cs`, tuning
 `UplandsConfig.DoubleHill*`, Dynamic only). Hills on hills: most temperate hill country (forest, taiga, steppe, savanna) carries
 stacked hills, so from a distance a big hill reads as carrying further hills on its shoulders. `DoubleHills.HeightDelta` is one term

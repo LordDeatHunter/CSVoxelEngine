@@ -22,6 +22,10 @@ internal sealed class DesertHollow
     // This far outside the rim the plain's own plants grow again
     private const float PlainFrom = 7f;
 
+    // A power of two past a chunk's side and its neighbors on both sides
+    private const int NeighborSide = 32;
+    [ThreadStatic] private static Neighbor[]? t_neighbors;
+
     private static readonly int[] SideX = [1, -1, 0, 0];
     private static readonly int[] SideZ = [0, 0, 1, -1];
 
@@ -133,7 +137,7 @@ internal sealed class DesertHollow
         for (var side = 0; side < 4; side++)
         {
             var (nx, nz) = (x + SideX[side], z + SideZ[side]);
-            if (!TryShape(nx, nz, Datum, out var rock, out _)) continue;
+            var rock = NeighborRock(nx, nz);
             var shared = rock & slab;
             if (shared == UInt128.Zero) continue;
             if ((shared & Ones(GroundTop(rock) + 1)) != UInt128.Zero) return true;
@@ -144,6 +148,20 @@ internal sealed class DesertHollow
             if (onward[side] != UInt128.Zero && IsCarried(x + SideX[side], z + SideZ[side], onward[side], steps - 1)) return true;
         return false;
     }
+
+    // The shape of a column near the one being built, before its own loose slabs drop: asked over and over from all sides, so the
+    // last ones are kept (a chunk and the few columns round it never share a slot)
+    private UInt128 NeighborRock(int x, int z)
+    {
+        var kept = t_neighbors ??= new Neighbor[NeighborSide * NeighborSide];
+        ref var slot = ref kept[(x & (NeighborSide - 1)) * NeighborSide + (z & (NeighborSide - 1))];
+        if (slot.Hollow == this && slot.X == x && slot.Z == z) return slot.Rock;
+        TryShape(x, z, Datum, out var rock, out _);
+        slot = new Neighbor(this, x, z, rock);
+        return rock;
+    }
+
+    private readonly record struct Neighbor(DesertHollow Hollow, int X, int Z, UInt128 Rock);
 
     private bool TryShape(int x, int z, int land, out UInt128 rock, out BandCover cover)
     {

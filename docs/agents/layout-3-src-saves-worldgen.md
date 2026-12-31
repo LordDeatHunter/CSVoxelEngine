@@ -1582,6 +1582,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         DesertRockColumns.cs   # Compute's hook: forms into the funky bands, tidy, cleanup, seal, cover, heights
         DesertRockStrata.cs    # the sandstone paint: warm and pale bed palettes, the wave rock's swept laminae,
                                #   the sand drift at the foot
+      DesertHollows/           # the desert hollows and their clefts (see Biomes, "Desert hollows"; Dynamic only)
+        DesertHollow.cs        # one hollow's rock column by column: apron, rim, walls, bench, floor, way out, clefts; GroundAt
+        DesertHollowSites.cs   # the cached verdict per cell: the spot search, Fits, IsClear; Meets, At, CoverTop
+        DesertHollowColumns.cs # Compute's hook: the rock as sealed funky bands, heights lowered to it
+        DesertHollowStrata.cs  # the sandstone paint: caps, beds, the clefts' folded beds, sand, rubble, slabs
+        HollowPlan.cs          # the ground plan: lobed rim, clefts with ramp and rooms, way out, gullies, fins, towers, slabs
+        HollowPath.cs, HollowPathVertex.cs, HollowPathPoint.cs  # a winding line with width and depth, its nearest spot
+        HollowJoint.cs, HollowSpot.cs, HollowGround.cs  # the upright joints; a round thing on the plan; what may grow where
       Shapes/                  # shared shape code for sculpted worldgen forms
         ISolidShape.cs         # a voxel solid: Bounds and Contains
         BandShapes.cs          # any ISolidShape's cells in one column as a funky band mask
@@ -1865,6 +1873,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                  #   tiered (the spruce's straight trunk with uneven tiers of short level arms) logics
           GnarledGrowthLogic.cs, GnarledTreePlan.cs  # the duskfig: a skeleton planned whole (bowed trunk, level limbs, boughs)
                                  #   and grown in its order
+          SpindleGrowthLogic.cs  # the ironbark: a tall bare trunk with a step or two aside, a small crown at the very top
           IGrowthLogic.cs, GrowthLogicRegistry.cs  # growth.logic: the direction chooser + its table
         Shape/                 # rasterizing a graph: cells, leaf clusters, trunk shapes and rims
           LeafCluster.cs, LeafClusterShape.cs  # leaves around live tips and their hydration
