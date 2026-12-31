@@ -72,9 +72,11 @@ new sound sits in the mix without a per-group volume:
 | a body leaving the water, an item put into a station (`insert_*`), a quern's, a spinning wheel's and a loom's turn | -21 to -23 |
 | duck hit and death, duck quacks | -18, -21 |
 | item uses, a fire starter's strike and fizzle, plops, plants and other soft sounds, salt, a bellows' return | -21 to -25 |
+| a common mob's attack and its wind-up | -19 to -24 |
 | a mob's idle call, a rope's creak | -21 to -24 |
 | a felled tree: giving way, breaking and crashing; the ground's boom under it; its groan and its crown's rush (loops, a second or so) | -15; -19; -19, -17 |
-| world loops (fire, reel, hums, a wasp; an angry one) | -23 to -25 (-21) |
+| world loops (fire, reel, hums) | -23 to -25 |
+| a flyer's wings; an angry wasp's | -22 to -23; -19 |
 | thunder overhead, far off | -15, -20 |
 | beds: open wind, cave draft | -21, -24 |
 | panel open and close | -24 |

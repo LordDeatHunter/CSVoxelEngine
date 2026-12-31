@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using VoxelEngine.Content.Definitions;
 using VoxelEngine.Startup;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -15,7 +16,9 @@ internal static class ContentFiles
     {
         PropertyNameCaseInsensitive = true,
         ReadCommentHandling = JsonCommentHandling.Skip,
-        AllowTrailingCommas = true
+        AllowTrailingCommas = true,
+        // The sounds of a voice's clip are a dictionary's values, which no attribute reaches
+        Converters = { new OneOrManyConverter<VoiceDefinition.ClipDefinition>() }
     };
 
     /// <summary>The content's JSON files as text, which more than one loader may read.</summary>

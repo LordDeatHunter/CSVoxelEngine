@@ -50,7 +50,7 @@ internal sealed class WorldVoices
         var listener = _world.Camera.Position;
         _skeletonRattle.Tick(deltaTime, _world.Populations.Skeletons, listener);
         _wildlifeCalls.Tick(deltaTime, _world.Populations.Wildlife, listener);
-        _mobs.Tick(deltaTime, _world.Mobs, listener);
+        _mobs.Tick(deltaTime, _world.Mobs, listener, _world.Camera.Ride?.Mount);
         _machines.Tick(deltaTime, listener);
         _hooks.Tick(deltaTime);
         _stations.Tick(listener);

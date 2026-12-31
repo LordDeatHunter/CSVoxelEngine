@@ -3,6 +3,13 @@
   "description": "An armored brute that guards the volcano's shafts and arena.",
   "hitSfx": "hit_metal",
   "deathSfx": "break_metal",
+  "voice": {
+    "clips": {
+      "melee": { "sfx": "heavy_swing", "event": "impact", "at": -0.2, "pitch": 1.1 },
+      "guard": { "sfx": "guard_raise", "pitch": 1.1 },
+      "guard_break": { "sfx": "guard_break", "pitch": 1.1 }
+    }
+  },
   // The volcano dungeon's armored brute (CinderKnight, a MeleeBrute): spawns only in a volcano's shaft and arena
   // (VolcanoShaftSpawns). The base pool at depth tier 0, above the battle tower's; CaveDifficulty scales it with the
   // tier it spawned at. Placeholder model from tools/generate-volcano-mob-models.py (USER_TODO.md)

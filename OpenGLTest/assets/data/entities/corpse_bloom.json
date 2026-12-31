@@ -5,6 +5,11 @@
   "mireProof": true,
   "hitSfx": "hit_plant",
   "deathSfx": "break_plant",
+  "voice": {
+    "clips": {
+      "spew": [{ "sfx": "venom_gurgle", "event": "impact", "at": -0.55, "pitch": 0.7 }, { "sfx": "venom_spit", "event": "impact", "pitch": 0.65 }]
+    }
+  },
   // The jungle's rooted ambusher: a carrion flower that never moves and bursts a lingering poison cloud at whoever
   // comes near (CorpseBloom, WildlifeConfig)
   "blood": { "color": [120, 150, 60] },

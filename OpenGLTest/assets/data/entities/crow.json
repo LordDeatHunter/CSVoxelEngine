@@ -3,6 +3,12 @@
   "description": "A pest that flies in flocks and steals loose items. It only swoops at players once one of its own is hurt.",
   "hitSfx": "crow_hit",
   "deathSfx": "crow_death",
+  "voice": {
+    "clips": {
+      "swoop": [{ "sfx": "wing_rush", "event": "impact", "at": -0.3, "volume": 0.8, "pitch": 1.3 }, { "sfx": "beak_peck", "event": "impact", "at": -0.04, "pitch": 1.2 }],
+      "peck": { "sfx": "beak_peck", "event": "impact", "at": -0.04, "volume": 0.5, "pitch": 1.25 }
+    }
+  },
   // A pest that flies in flocks, lands to strut and caw and only swoops at players once one is hurt (Crow, WildlifeConfig)
   "attitude": "neutral",
   "hp": 8,

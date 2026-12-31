@@ -3,6 +3,11 @@
   "description": "Walks the fungal caves in a cloud of its own spores.",
   "hitSfx": "hit_plant",
   "deathSfx": "break_plant",
+  "voice": {
+    "clips": {
+      "melee": { "sfx": "thornling_swipe", "event": "impact", "at": -0.1, "pitch": 0.8 }
+    }
+  },
   // The fungal caves' spore walker (CB-4). The base pool at depth tier 0;
   // CaveDifficulty scales it with the tier the mob spawned at
   "immune": ["bleeding"],

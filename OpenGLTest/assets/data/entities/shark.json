@@ -3,6 +3,11 @@
   "description": "The open sea's hunter. It cruises, then charges a swimmer.",
   "hitSfx": "fish_hit",
   "deathSfx": "fish_hit",
+  "voice": {
+    "clips": {
+      "bite": [{ "sfx": "wing_rush", "pitch": 0.6 }, { "sfx": "jaw_snap", "event": "impact", "at": -0.1, "pitch": 0.75 }]
+    }
+  },
   // The open sea's hunter, about three and a half blocks long: cruises, then charges a swimmer and bites.
   "blood": { "color": [120, 20, 28] },
   "hp": 70,

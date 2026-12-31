@@ -139,6 +139,22 @@ public static class AudioConfig
     public const float SfxRangeBlocks = 40f;
     // How many positional sounds can play at once; one more takes over the oldest
     public const int SfxVoices = 32;
+
+    // --- Mob voices (VoiceParser, VoiceCrowd) ---
+    // How far a clip sound may be pitched from the way it was recorded
+    public const float VoiceMinPitch = 0.5f;
+    public const float VoiceMaxPitch = 2f;
+    // Several mobs making the same sound at once: each is this much quieter for every one just before it, a pack that
+    // counts this many is loud enough and the next stays silent, and one of them is forgotten in this many seconds
+    public const float VoiceCrowdDamping = 0.8f;
+    public const float VoiceCrowdMax = 3f;
+    public const float VoiceCrowdForgetSeconds = 0.35f;
+
+    // --- A flyer's wings (WingBeats): the pitch of a dash is reached at this many times its cruise speed. The player riding
+    // one hears it this much softer, and only this share of the change in pitch ---
+    public const float WingDashSpeedFactor = 1.7f;
+    public const float WingRiddenVolume = 0.35f;
+    public const float WingRiddenPitchShare = 0.4f;
     // Whether 3D audio (OpenAL Soft's HRTF: in front, behind, above, below over headphones) is on by
     // default; the Audio settings tab toggles it live
     public const bool Hrtf = true;

@@ -3,6 +3,12 @@
   "description": "A rare, oversized boar that is angry at anyone it notices.",
   "hitSfx": "dire_boar_hit",
   "deathSfx": "dire_boar_death",
+  "voice": {
+    "clips": {
+      "threat": { "sfx": "tusk_threat", "pitch": 0.78 },
+      "gore": { "sfx": "boar_gore", "event": "impact", "at": -0.14, "pitch": 0.85 }
+    }
+  },
   // The rare, oversized boar (a miniboss), angry at anyone it notices (Boar with dire set, WildlifeConfig)
   "miniboss": true,
   "hp": 220,

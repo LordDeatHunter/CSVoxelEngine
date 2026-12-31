@@ -170,7 +170,7 @@
       }
     ],
     "normalize": {
-      "lufs": -24,
+      "lufs": -22,
       "peak_db": -1
     },
     "loop": true

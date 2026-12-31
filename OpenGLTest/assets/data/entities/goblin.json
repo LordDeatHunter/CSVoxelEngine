@@ -3,6 +3,12 @@
   "description": "Small, quick to throw stones, and seldom alone.",
   "hitSfx": "goblin_hit",
   "deathSfx": "goblin_death",
+  "voice": {
+    "clips": {
+      "throw": [{ "sfx": "goblin_effort", "event": "release", "at": -0.12 }, { "sfx": "throw", "event": "release" }],
+      "melee": { "sfx": "goblin_effort", "event": "impact", "at": -0.18 }
+    }
+  },
   "hp": 18,
   "loot": "goblin"
 }
