@@ -155,7 +155,10 @@ slime is previewed as the real `Goblin` / `Hellbrute` / `Cinderwitch` / `Skeleto
 the hit recoil, the death, the rigged mob's body pose (`RiggedMob.BodyEffect`, applied to every part, the
 held flint and the entity file's `held` item, the skeleton warrior's dagger) and the slime's spring squash. The clipless slime offers IDLE HOP HURT SPAWN DEATH (it hops on
 a hidden floor toward the camera and restarts). One-shot clips replay after a short rest, and the
-preview consumes their events itself. The GL-free, tested state behind the tab is
+preview consumes their events itself. Every entity is shown head toward the default camera: the model is turned by
+`FacingYaw` and the previewed mob is given that yaw as its `Facing` (a crawler also a floor heading), so its body,
+flinch and death agree with what is drawn. The dung beetle is authored head at +Z (it walks ball first, backward),
+so `FacingYaw` does not turn it. The GL-free, tested state behind the tab is
 `OpenGLTest.DevStudio/EntityPreviewState.cs`.
 
 **MACHINES** (`Machines/MachineSection`) has two tabs, each a `MachinePreviewState` (GL-free and tested) whose rows carry
