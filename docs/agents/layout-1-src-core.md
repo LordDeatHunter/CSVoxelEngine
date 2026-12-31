@@ -350,6 +350,8 @@ OpenGLTest/
       WheatFieldConfig.cs      # the wild wheat fields (Dynamic): cell, spots, size, outline, flatness, patches, trees kept
       BigWaterConfig.cs        # big water (Dynamic): big-river mask, width, valley and bed; pond islands; waterfall
                                #   cells, candidates, reach, drop, width, slot and the verdict cache
+      GrandLakeConfig.cs       # grand lakes (Dynamic): cells, lays, size, valley sides, beaches; the shore forms' slots
+                               #   and sizes, on grand and great lakes
       FarmingConfig.cs         # farming: farmland's water reach
       DryingConfig.cs          # drying racks: the roof search, the air check, the crumbs of salt on a piece
       HeatConfig.cs            # hot metal: how long a cold piece takes to heat, its light

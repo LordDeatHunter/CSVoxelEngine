@@ -1520,7 +1520,10 @@ lake at its surface, and an outflow channel may leave the lake's low side down t
 whose rivers cannot step down from it rests at `SeaLevel` instead. A cold great lake freezes like any
 lake (one bare ice lid in a frozen tundra, open in a taiga; see "Cold weather"). `visual-examples/terrain-shape.json` shoots them (`great_lake_shore`,
 `great_lake_height`, `great_lake_bay`, `great_lake_island`, `great_lake_river`, `great_lake_elevated`,
-`great_lake_outflow`, `great_lake_inflow`, `great_lake_lod_vista`).
+`great_lake_outflow`, `great_lake_inflow`, `great_lake_lod_vista`). Those poses are from Legacy worlds. A Dynamic
+world's land rolls some 50 blocks over a lake's width, so the Legacy rim tolerance (`GreatLakeSiteFlatness`) refused every
+candidate there; it has its own (`DynamicGreatLakeSiteFlatness`, `DynamicGreatLakeInteriorRiseMax`; switch
+`RollingGreatLakes`), and its great lakes wear shore forms (see "Shore forms" under "Big water").
 **Big water** (`WorldGen/Water/`, tuning `BigWaterConfig`, Dynamic only; a Legacy world is unchanged). Rarer,
 larger shapes on top of the ordinary rivers and ponds:
 - **Big rivers** (`BigRivers`): a low-frequency mask (`TerrainNoise.BigRiverMask`, seed offset 311), scaled toward its dry
@@ -1554,7 +1557,30 @@ larger shapes on top of the ordinary rivers and ponds:
   is exactly the inland one up to `MouthStart`, the climb and the raised levels change only where the ocean has weight, and
   a Legacy world has no mouths. `visual-examples/river-mouths.json`
   (`VOXEL_SEED=639535579`, `VOXEL_TIME=147`).
-- **Winding lakes** (`WindingLakes`, `WindingLakeSite`, `WindingLakeReach`; noises 576-578, salt `WIND`): long, narrow,
+- **Grand lakes** (`WorldGen/Water/Grand/`: `GrandLakes`, `GrandLakeVerdict`, `GrandLakeSite`; tuning `GrandLakeConfig`;
+  noises 872-876; switch `GrandLakes`): the largest lakes, 900 blocks to (rarely) 2900 long and 280 to 520 wide, 30 to 46 deep, in
+  a valley of their own; about one in every nine kilometers square, sea included, the nearest at least `SpawnClear` from the origin. A tier
+  beside the great lakes, not a bigger one of them: a great lake takes its surface from a measured rim, which no ground
+  this wide allows, while a grand lake stands at the sea level and cuts its own basin like a winding lake. One candidate
+  per `CellBlocks` cell is laid `Lays` ways as a bent line (`LakeReach`), each cut to its longest stretch whose water and
+  shores hold water by climate and stay in the cell (so two never meet); the best few by flank height, length and an open
+  climate are cut again to keep clear of mountain ranges, volcanoes, massifs and lone peaks, and the best one left wins. `GrandLakes.Shape` runs before `WindingLakes.Carve` in the full land height: the bed drops off over `DropBlocks`;
+  the shore stands at `BankRise` over the water, a meadow of rolled width behind it, then a flank steepening with distance
+  (which only cuts), and past that a wooded mountainside is raised (`MinWall..MaxWall`, crest `WallCrest` from the water)
+  along the stretches a mask opens. The raise yields to coasts, deserts, wetlands, ranges, river valleys and land that is
+  high already, and is left out of the valley-free profile that river levels and great lakes read. Rock shows only where
+  the side is steeper than `BareSlope`; sand only where the beach noise passes. No river runs inside the outline, ponds and
+  great lakes keep off (`NearWater`), and a cold lake freezes like any other. `visual-examples/grand-lakes.json`.
+- **Shore forms** (`WorldGen/Water/Shores/`: `ShoreForms`, `ShoreFormLayout`; switch `ShoreForms`): shapes set along a
+  lake's shore one slot after another, a quarter of them left calm. Each is a chain of discs (`ShoreNode`), of land or of
+  water: a **knob** (a neck swelling into a round wooded head), a **tongue** (often with islets off its tip), a **hook** (a
+  spit curling round a bay), a **headland** (24 to 44 blocks of rock and forest dropping straight into deep water), a
+  **bay**, a narrow **inlet**, and one to three **islands**. One shore of every grand lake holds a knob and a headland side
+  by side with the bay between them. Low forms have shallows along them (`ShoreSample.Apron`), headlands none, and one
+  ragged noise (871) moves every outline. A great lake wears them sized to its lobes (`GreatLakeShores`), land only: its
+  ground was measured with the lake, so water dug past the rim could open a bank, and a hook or tongue stands in for a bay
+  or an inlet.
+- **Winding lakes** (`WindingLakes`, `WindingLakeSite`, `LakeReach`; noises 576-578, salt `WIND`): long, narrow,
   meandering sea-level lakes in mountain valleys, after the Diablo Lake reference. One candidate per
   `WindingLakeCellBlocks` cell (`WindingLakeChance`) past `WindingLakeSpawnClear`; a main reach
   `WindingLakeMin..MaxHalfLength` either side of its center bending with two sine bends of rolled wavelength and

@@ -62,7 +62,9 @@ Islands and archipelagos rise out of deep water. Island land is ordinary land of
 
 ## Great lakes and rivers
 
-Far from the spawn, rare **great lakes** spread over lobed bowls a few hundred blocks across, sometimes with an island in the main lobe. A lake standing above sea level feeds a river that steps down one block at a time, so the river meets the lake at its own surface, and an outflow channel may leave the lake's low side.
+**Grand lakes** are the largest water inland: a kilometer or more long, deep, and set in a valley with wooded mountainsides along parts of the shore. Their shores are never smooth. Low green tongues narrow to a neck and swell into round wooded knobs, spits hook around calm bays, steep headlands drop straight into deep water, inlets cut inland and chains of islets trail off the points. The nearest usually lies a few kilometers from the spawn.
+
+Far from the spawn, rare **great lakes** spread over lobed bowls a few hundred blocks across, sometimes with an island in the main lobe, and wear smaller peninsulas and spits of the same kinds. A lake standing above sea level feeds a river that steps down one block at a time, so the river meets the lake at its own surface, and an outflow channel may leave the lake's low side.
 
 Rivers run at the height of their land rather than at sea level, and pour down from step to step as **waterfalls**. Some widen into **big rivers** in broad valleys, and **cenotes** open as round, water-filled holes in the ground.
 
