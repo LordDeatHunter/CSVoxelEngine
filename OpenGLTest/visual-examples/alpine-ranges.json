@@ -1,0 +1,56 @@
+{
+  // Alpine regions (AlpineRegions, Dynamic only) on seed 1337 and a great range with a high meadow: the region at (-2533, -1788)
+  // with two horns, the one at (-1322, 3091) with its trail, crest and ramps, and the great range at (-67, -1051).
+  // From OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/alpine-ranges.json.
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly", "on": true },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+
+    { "op": "teleport", "pos": [-2149.5, 150, -2249.5], "yaw": 125, "pitch": -1 },
+    { "op": "wait", "seconds": 45 },
+    { "op": "teleport", "pos": [-2149.5, 150, -2249.5], "yaw": 125, "pitch": -1 },
+    { "op": "screenshot", "name": "twin_horns_over_a_valley", "hideHud": true },
+
+    { "op": "teleport", "pos": [-2639.5, 150, -1699.5], "yaw": -50, "pitch": 2 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "teleport", "pos": [-2639.5, 150, -1699.5], "yaw": -50, "pitch": 2 },
+    { "op": "screenshot", "name": "horn_over_a_grass_ramp", "hideHud": true },
+
+    { "op": "teleport", "pos": [-2239.5, 39.7, -2059.5], "yaw": 137, "pitch": 28 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [-2239.5, 39.7, -2059.5], "yaw": 137, "pitch": 28 },
+    { "op": "screenshot", "name": "valley_floor_looking_up", "hideHud": true },
+
+    { "op": "teleport", "pos": [-2049.5, 140, -3049.5], "yaw": 108, "pitch": 0 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [-2049.5, 140, -3049.5], "yaw": 108, "pitch": 0 },
+    { "op": "screenshot", "name": "region_from_afar", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1149.5, 150, 2960.5], "yaw": 127, "pitch": 0 },
+    { "op": "wait", "seconds": 45 },
+    { "op": "teleport", "pos": [-1149.5, 150, 2960.5], "yaw": 127, "pitch": 0 },
+    { "op": "screenshot", "name": "horn_and_trail", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1329.5, 150, 2960.5], "yaw": 141, "pitch": -5 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "teleport", "pos": [-1329.5, 150, 2960.5], "yaw": 141, "pitch": -5 },
+    { "op": "screenshot", "name": "crest_with_slabs", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1419.5, 123.7, 3010.5], "yaw": 27, "pitch": 16 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "teleport", "pos": [-1419.5, 123.7, 3010.5], "yaw": 27, "pitch": 16 },
+    { "op": "screenshot", "name": "standing_on_the_ramp", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1649.5, 255, 2600.5], "yaw": 52, "pitch": -14 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "teleport", "pos": [-1649.5, 255, 2600.5], "yaw": 52, "pitch": -14 },
+    { "op": "screenshot", "name": "region_from_the_air", "hideHud": true },
+
+    { "op": "teleport", "pos": [330.5, 150.5, -1420.5], "yaw": 137, "pitch": 2 },
+    { "op": "wait", "seconds": 45 },
+    { "op": "teleport", "pos": [330.5, 150.5, -1420.5], "yaw": 137, "pitch": 2 },
+    { "op": "screenshot", "name": "great_range_meadow", "hideHud": true }
+  ]
+}
