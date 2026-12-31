@@ -22,7 +22,7 @@ The tree pages replay data from `OpenGLTest.WikiExport`, a small headless consol
 
 - **Blocks** are built from the resolved model elements with nearest-neighbor textures.
 - **Items** are the sprite extruded into a thin slab of voxels.
-- **Mobs** load the real `.bbmodel` (cubes, meshes, nested groups, rest rotations; `bbmodel-geometry.ts` is the twin of the engine's `BbmodelGeometry`) and play its clips with the engine's sign convention: rotation (x, y, z) in degrees becomes Euler (-x, -y, z) applied X first, and position (x, y, z) in pixels becomes (-x, y, z) / 16 blocks. A model saved by Blockbench 5 (format 5.0) stores those signs already flipped, keeps its group data in a root `groups` array and embeds its skin; the viewer reads both layouts.
+- **Mobs** load the real `.bbmodel` (cubes, meshes, nested groups, rest rotations; `bbmodel-geometry.ts` is the twin of the engine's `BbmodelGeometry`) and play its clips with the engine's sign convention: rotation (x, y, z) in degrees becomes Euler (-x, -y, z) applied X first, and position (x, y, z) in pixels becomes (-x, y, z) / 16 blocks. A model saved by Blockbench 5 (format 5.0) stores those signs already flipped, keeps its group data in a root `groups` array and embeds its skin; the viewer reads both layouts. A mob is first seen from a three-quarter view of its face (-Z; the dung beetle is built the other way round), and the index portraits from the same side. Groups the game hides in code are hidden here too: saddles and chests sit behind switches beside the animation controls, and the props only a boss fight shows (roots, boulders, obelisks and the like) are never drawn.
 
 Blocks whose shape depends on placement (panes, fluids, tree wood and others) show a representative shape.
 
