@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.WorldGen;
@@ -30,6 +31,7 @@ internal sealed class FellSegments
     /// <summary>How many segments the tree can break into.</summary>
     public int Count => _parentOf.Count;
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public FellSegments(IReadOnlyList<TopplingTree.FellBlock> blocks, Vector3 pivot)
     {
         _segmentOf = new int[blocks.Count];
@@ -67,6 +69,7 @@ internal sealed class FellSegments
     }
 
     // The wood reached from the root over parent edges, nearest first, and the block each was reached from
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static List<int> Walk(IReadOnlyList<TopplingTree.FellBlock> blocks, Dictionary<long, int> byCell, int root, int[] parent)
     {
         Array.Fill(parent, -2);
@@ -88,6 +91,7 @@ internal sealed class FellSegments
     }
 
     // Per block, the wood (shells aside) growing from it, itself included, and the child that carries its limb on
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static (int[] Size, int[] Heavy) Weigh(IReadOnlyList<TopplingTree.FellBlock> blocks, List<int> order, int[] parent)
     {
         var size = new int[blocks.Count];
@@ -109,6 +113,7 @@ internal sealed class FellSegments
 
     // The wood is cut every few blocks (`extra` more than the least) along the stem and each branch, and every fork
     // off either is a joint too. The stem ends where its wood is thinner than half the trunk's at the cut
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Cut(IReadOnlyList<TopplingTree.FellBlock> blocks, List<int> order, int[] parent, int[] size, int[] heavy, int extra)
     {
         _parentOf.Clear();
@@ -142,6 +147,7 @@ internal sealed class FellSegments
     }
 
     // Leaves, and wood the walk never reached (shells whose way to the core was cut), go with the nearest walked wood
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void AttachTheRest(IReadOnlyList<TopplingTree.FellBlock> blocks, List<int> order)
     {
         for (var i = 0; i < blocks.Count; i++)
@@ -172,6 +178,7 @@ internal sealed class FellSegments
     /// whole. The piece nearest the cut is first; a
     /// single one means nothing broke.
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public List<List<int>> Split(IReadOnlyList<int> blocks, IReadOnlySet<int> struck)
     {
         var present = new SortedSet<int>();

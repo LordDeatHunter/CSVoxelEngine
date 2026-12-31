@@ -8,6 +8,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Effects.Surfaces;
 using VoxelEngine.Effects.Tower;
+using VoxelEngine.Interaction;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
 using VoxelEngine.Player;
@@ -156,6 +157,7 @@ public static class Program
         // Before the renderer, which waits for the content: the clips need none of it
         sfx = new SfxManager();
         renderManager = new RenderManager(windowManager.Window);
+        FellWarmUp.Start();
         RecommendedGraphics.Startup(renderManager.Hardware, graphicsSaved);
         DevDiagnostics.ApplyGraphicsOverride();
         StartupFiles.Clear();
