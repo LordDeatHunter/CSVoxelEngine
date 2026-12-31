@@ -94,7 +94,7 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
     {
         if (!w.IsPlaying || !HoldsBook(w)) return;
         Attach(w);
-        if (!Menu.IsOpen) Program.PlayUi(SfxLibrary.UiOpenGroup);
+        if (!Menu.IsOpen) Program.PlayUi(SfxLibrary.BookOpenGroup);
         Menu.Open(w.Ghost.Pattern != null ? BookMenuTab.Guide : tab, HeldBook.IsHeld(w.Inventory));
         if (w.Ghost.Pattern is { } shown) Menu.Guide.TurnTo(shown);
         Menu.Guide.Refresh(w.Inventory);
@@ -110,7 +110,7 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
         Menu.Close();
         // No release reaches a closed book
         Guide.EndDrag();
-        Program.PlayUi(SfxLibrary.UiCloseGroup);
+        Program.PlayUi(SfxLibrary.BookCloseGroup);
         if (recapture && Program.ActiveWorld is { } w) Capture(w, false);
     }
 
@@ -143,6 +143,7 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
         switch (hit.Kind)
         {
             case BookMenuHitKind.Tab:
+                if (Menu.Tab != (BookMenuTab)hit.Index) Program.PlayUi(SfxLibrary.PageTurnGroup);
                 Menu.Tab = (BookMenuTab)hit.Index;
                 Menu.Renaming = false;
                 break;
@@ -279,7 +280,7 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
     private static void OnScanned(ScanTarget target, ScanOutcome outcome)
     {
         if (outcome.Verdict != ScanVerdict.New) return;
-        Program.PlayUi(outcome.Learned.Count > 0 ? SfxLibrary.QuestCompleteGroup : SfxLibrary.PickupGroup);
+        Program.PlayUi(outcome.Learned.Count > 0 ? SfxLibrary.AspectLearnedGroup : SfxLibrary.StudyNoteGroup);
     }
 
     // The spells are listed again when the study moved; the inventory's items every frame their page is up

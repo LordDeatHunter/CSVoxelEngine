@@ -8,6 +8,9 @@ namespace VoxelEngine.Items;
 /// </summary>
 public readonly record struct ItemUseResult(bool Applied, ushort? MorphToId, bool Punch, bool Attempted = false)
 {
+    /// <summary>The sound group of this very use (the fluid a bucket scooped has its own), or null for the item's.</summary>
+    public string? Sfx { get; init; }
+
     /// <summary>Whether the use is heard (the item's use sound): it took effect, or it was tried and failed.</summary>
     public bool Sounds => Applied || Attempted;
 

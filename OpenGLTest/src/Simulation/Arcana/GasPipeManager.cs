@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Simulation.Logistics;
@@ -19,15 +21,32 @@ namespace VoxelEngine.Simulation.Arcana;
 public sealed class GasPipeManager
 {
     private readonly PipeSweep _sweep = new(PipeKind.Gas, ArcanaWorksConfig.GasTransferSeconds);
+    // When each table fed may be heard again, on this manager's own clock
+    private readonly Dictionary<(int X, int Y, int Z), double> _quietUntil = new();
+    private double _clock;
 
     /// <summary>Each gas pipe's side roles: which arms draw gas from an alembic and which deliver it to a table.</summary>
     public SideRoles Ports { get; } = new(_ => SideRole.Both);
 
-    /// <summary>One authoritative frame: a transfer along every gas network when the clock comes round.</summary>
-    public void Update(float deltaTime, ChunkManager chunks, AlembicManager alembics, OrbTableManager tables) =>
-        _sweep.Run(deltaTime, chunks, Ports, ends => Transfer(ends, chunks, alembics, tables));
+    /// <summary>One authoritative frame: a transfer along every gas network when the clock comes round, heard at
+    /// the table through <paramref name="outlet"/>.</summary>
+    public void Update(float deltaTime, ChunkManager chunks, AlembicManager alembics, OrbTableManager tables,
+        IArcanaWorksOutlet outlet)
+    {
+        _clock += deltaTime;
+        _sweep.Run(deltaTime, chunks, Ports, ends => Transfer(ends, chunks, alembics, tables, outlet));
+    }
 
-    private void Transfer(List<PipeEnd> ends, ChunkManager chunks, AlembicManager alembics, OrbTableManager tables)
+    // Gas goes over twice a second; it is heard at a table only now and then
+    private void Hiss((int X, int Y, int Z) table, IArcanaWorksOutlet outlet)
+    {
+        if (_quietUntil.TryGetValue(table, out var until) && _clock < until) return;
+        _quietUntil[table] = _clock + AudioConfig.GasHissEverySeconds;
+        outlet.Sound(SfxLibrary.GasHissGroup, new Vector3(table.X + 0.5f, table.Y + 0.5f, table.Z + 0.5f));
+    }
+
+    private void Transfer(List<PipeEnd> ends, ChunkManager chunks, AlembicManager alembics, OrbTableManager tables,
+        IArcanaWorksOutlet outlet)
     {
         var takers = ends.Where(e => Ports.Pushes(e.Pipe, e.Face)
                                      && OrbTableManager.IsTable(chunks.GetBlockGlobal(e.Target.X, e.Target.Y, e.Target.Z)))
@@ -54,6 +73,7 @@ public sealed class GasPipeManager
                 var poured = tables.Pour(table, gas, taken);
                 // The table said it wants this much, so all of it goes; anything it did not take goes back on top
                 if (poured < taken) giver.Gas.Add(gas, taken - poured);
+                if (poured > 0) Hiss(table, outlet);
                 break;
             }
         }

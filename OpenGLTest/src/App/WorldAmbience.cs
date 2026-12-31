@@ -1,15 +1,16 @@
 using System;
 using VoxelEngine.Audio;
+using VoxelEngine.Audio.Ambient;
 using VoxelEngine.Entities;
 using VoxelEngine.Rendering;
 
 namespace VoxelEngine.App;
 
 /// <summary>
-/// The surface ambience, the rain bed, the wind past the player's glider and the bosses' music, driven once a frame: from the
+/// The surface ambience, the rain bed, the wind over open country, the thunder, the caves' own sounds, the wind past the player's glider and the bosses' music, driven once a frame: from the
 /// frame's lighting and the world's bosses while a world plays, silenced
-/// on the menu, loading and saving screens. While music plays the ambience and the rain give way to it
-/// (<see cref="MusicDuck"/>); the wind is the player's own movement and stays. The ambience clips are decoded
+/// on the menu, loading and saving screens. While music plays the ambience, the rain and the winds give way to it
+/// (<see cref="MusicDuck"/>); the glider's wind is the player's own movement and stays. The ambience clips are decoded
 /// once, after the first world shown has its near chunks meshed (the <see cref="WorldLoadGate"/> rule),
 /// so the decode stays off the mesh pool's busiest seconds. Owned by Program; main thread only.
 /// </summary>
@@ -18,6 +19,9 @@ internal sealed class WorldAmbience : IDisposable
     private readonly AmbienceManager _ambience = new();
     private readonly RainAmbience _rain = new();
     private readonly GlideWind _wind = new();
+    private readonly OpenWind _openWind = new();
+    private readonly CaveAmbience _cave = new(Random.Shared);
+    private readonly Thunder _thunder = new();
     private readonly BossMusic _music = new();
     private readonly MusicDuck _duck = new();
     private WorldLoadGate? _clipGate =
@@ -34,6 +38,11 @@ internal sealed class WorldAmbience : IDisposable
         _ambience.Update(lighting.Dayness, lighting.Air.Outdoor, lighting.UnderwaterT, _duck, dt);
         _rain.Update(lighting.Air.Weather.Rain, lighting.EyeSkyLight, lighting.UnderwaterT, lighting.EyeDepthBelowGround,
             eyeY, _duck.Level, dt);
+        _openWind.Update(lighting.Air.Weather, lighting.Air.Outdoor, lighting.UnderwaterT, eyeY, _duck.Level, dt);
+        _cave.Update(world, CaveAmbience.Share(lighting.EyeDepthBelowGround, lighting.EyeSkyLight, eyeY), lighting.UnderwaterT,
+            _duck.Level, dt);
+        _thunder.Update(world.LightingTime, lighting.Air.Weather.Storm, RainAmbience.DepthFade(lighting.EyeDepthBelowGround),
+            world.Sounds);
         var glide = world.Camera.Glide;
         _wind.Update(glide.IsOpen ? glide.SpeedShare : null, dt);
     }
@@ -49,6 +58,8 @@ internal sealed class WorldAmbience : IDisposable
         UpdateMusic(null, dt);
         _ambience.Update(dayness: 0f, outdoor: 0f, underwater: 0f, _duck, dt);
         _rain.Update(rain: 0f, skyLight: 0f, underwater: 0f, depthBelowGround: 0f, eyeY: 0f, _duck.Level, dt);
+        _openWind.Silence(dt);
+        _cave.Silence(dt);
         _wind.Update(speedShare: null, dt);
     }
 
@@ -75,6 +86,8 @@ internal sealed class WorldAmbience : IDisposable
     {
         _ambience.Dispose();
         _rain.Dispose();
+        _openWind.Dispose();
+        _cave.Dispose();
         _wind.Dispose();
         _music.Dispose();
     }

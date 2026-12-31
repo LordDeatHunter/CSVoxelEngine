@@ -77,6 +77,6 @@ internal sealed class ArcanaWorksInteraction(World world, ChunkManager chunks)
         }
         if (held != null || player.IsSneaking) return;
         Works.Alembics.Stir(lower, block, ArcanaRegistry.Catalog);
-        world.Sounds.PlayAt(SfxLibrary.SwooshGroup, at);
+        world.Sounds.PlayAt(SfxLibrary.AlembicStirGroup, at);
     }
 }

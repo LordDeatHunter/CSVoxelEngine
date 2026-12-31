@@ -54,9 +54,12 @@ public static class WaterSplash
         var y = MathUtils.FloorToInt(bottom.Y);
         var z = MathUtils.FloorToInt(bottom.Z);
         var wet = inWater ?? bottom.Y < chunks.GetFluidSurfaceGlobal(x, y, z);
+        tracker.Crossed = 0;
         if (!tracker.Step(wet, bottom.Y, deltaTime, out var speed)) return 0;
         if (!TryFluidTop(chunks, x, y, z, out var fluid, out var top)) return 0;
         if (tracker.InWater) standing?.Spawn(fluid, new Vector3(bottom.X, top, bottom.Z), speed, scale);
+        var count = Count(speed, scale);
+        if (count > 0) tracker.Crossed = fluid;
         // Only water throws water droplets and ripples (BlockType.IsWater): lava and oil throw none
         if (!BlockType.IsWater(fluid)) return 0;
 
@@ -64,7 +67,6 @@ public static class WaterSplash
         // softly to throw droplets still dimples the surface
         ripples?.Spawn(new Vector3(bottom.X, top, bottom.Z), Strength(speed), RippleScale(scale));
 
-        var count = Count(speed, scale);
         if (count <= 0) return 0;
 
         debris.Splash(new Vector3(bottom.X, top, bottom.Z), JuiceConfig.WaterSplashColor,

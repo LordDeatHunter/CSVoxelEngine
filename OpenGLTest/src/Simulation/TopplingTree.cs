@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using Silk.NET.OpenGL;
@@ -60,10 +61,18 @@ public class TopplingTree : IDisposable
     private float _sinceBreak = SimulationConfig.TreeFellBreakSeconds;
     private readonly float[] _hitHalf;
     private readonly Dictionary<object, float> _struck = [];
+    // The biggest piece that broke off since TryTakeBreak was last asked, null for none
+    private (Vector3 At, int Wood)? _broken;
 
     /// <summary>The rigid pieces the tree is in now: one at first, more as it breaks apart. Each
     /// carries its own meshes and model matrix.</summary>
     public IReadOnlyList<FellPart> Parts => _parts;
+
+    /// <summary>How many wood cells fell.</summary>
+    public int WoodCells => WoodIn(_parts.SelectMany(part => part.Blocks));
+
+    /// <summary>Whether it has hit the ground (or come to rest without).</summary>
+    public bool HasLanded => _landed;
 
     /// <summary>True once the tree has lain still for <see cref="SimulationConfig.TreeFellRestSeconds"/>.</summary>
     public bool IsDone { get; private set; }
@@ -483,11 +492,25 @@ public class TopplingTree : IDisposable
         for (var i = 1; i < pieces.Count; i++)
         {
             var body = NewBody(pieces[i], false, parentBody);
+            var wood = WoodIn(pieces[i]);
+            if (wood > (_broken?.Wood ?? 0)) _broken = (body.Center, wood);
             body.Scatter(parentBody.Center);
             _parts.Add(new FellPart(_pivot, pieces[i], body, StartMesh(pieces[i])));
         }
         part.Rebuild(pieces[0], NewBody(pieces[0], parentBody.Hinged, parentBody), StartMesh(pieces[0]));
         return true;
+    }
+
+    // Only wood has a reach to hit with
+    private int WoodIn(IEnumerable<int> indices) => indices.Count(i => _hitHalf[i] > 0f);
+
+    /// <summary>The biggest piece that broke off since this was last asked: where it is and its wood cells.</summary>
+    public bool TryTakeBreak(out Vector3 at, out int wood)
+    {
+        (at, wood) = _broken ?? default;
+        var broke = _broken != null;
+        _broken = null;
+        return broke;
     }
 
     /// <summary>
