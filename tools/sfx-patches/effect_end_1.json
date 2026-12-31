@@ -1,0 +1,137 @@
+{
+  "name": "effect_end_1",
+  "seed": 4411,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "sigh",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                900.0
+              ],
+              [
+                69.0,
+                520
+              ],
+              [
+                460,
+                765.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.0,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 12,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            69.0,
+            1
+          ],
+          [
+            460,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "dust",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              90
+            ],
+            [
+              330,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1500,
+          5200
+        ],
+        "decay_ms": [
+          2,
+          8
+        ],
+        "q": 2,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -12,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            360,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 180,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.2,
+        "decay_ms": 380,
+        "mix": 0.1,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -27,
+      "peak_db": -1
+    }
+  }
+}

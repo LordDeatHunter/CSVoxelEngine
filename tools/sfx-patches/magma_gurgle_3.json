@@ -1,0 +1,257 @@
+{
+  "name": "magma_gurgle_3",
+  "seed": 4928,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "gulp",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": 1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                130
+              ],
+              [
+                300,
+                290.0
+              ],
+              [
+                700,
+                160
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.2,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            120,
+            1
+          ],
+          [
+            700,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "glug",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              48
+            ],
+            [
+              500.0,
+              22
+            ],
+            [
+              1250,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          95,
+          430
+        ],
+        "decay_ms": [
+          34,
+          120
+        ],
+        "q": 3,
+        "gain_jitter_db": 9,
+        "chirp_semitones": 4,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 0,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            1250,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 40
+    },
+    {
+      "id": "glug_wash",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": 1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                260
+              ],
+              [
+                375.0,
+                470
+              ],
+              [
+                1250,
+                210
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 13,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            150.0,
+            1
+          ],
+          [
+            1250,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 40
+    },
+    {
+      "id": "breath",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -13,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                1500
+              ],
+              [
+                1100,
+                900.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.6,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 21,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            132.0,
+            1
+          ],
+          [
+            1100,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 200
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 48,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "filter",
+        "mode": "lowpass",
+        "hz": 3200,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.32,
+        "decay_ms": 750,
+        "mix": 0.12,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -18,
+      "peak_db": -1
+    }
+  }
+}

@@ -39,7 +39,7 @@ internal static class MireParser
             throw new InvalidOperationException($"Block '{path}' names unknown mire.bubble '{bubble}'.");
 
         var sound = BlockLoader.ResolveEditSfx(path, "mire.sfx", mire.Sfx,
-            BlockLoader.ResolveStepSfx(path, definition.StepSfx) ?? BlockLoader.ResolveSfx(path, definition.Sfx, warn: false));
+            BlockLoader.ResolveOptionalSfx(path, "stepSfx", definition.StepSfx) ?? BlockLoader.ResolveSfx(path, definition.Sfx, warn: false));
         return new MireProfile(Read(mire.Depth, "depth", 4f), rest, walk, struggle, Read(mire.Jump, "jump", 1f),
             new Vector3(fog[0], fog[1], fog[2]) / 255f, sound, mire.Bubble);
     }

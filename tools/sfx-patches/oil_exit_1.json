@@ -1,0 +1,207 @@
+{
+  "name": "oil_exit_1",
+  "seed": 5016,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "stretch",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/squish_3.wav",
+        "pitch_semitones": -7,
+        "start_ms": 0
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 100,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 1900,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            20,
+            1
+          ],
+          [
+            214.5,
+            0.85
+          ],
+          [
+            330,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "pop",
+      "source": {
+        "type": "osc",
+        "shape": "sine",
+        "hz": {
+          "env": [
+            [
+              0,
+              130.0
+            ],
+            [
+              80,
+              330.0
+            ]
+          ],
+          "curve": "exp"
+        }
+      },
+      "gain_db": -11,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            90,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 230
+    },
+    {
+      "id": "lip",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 560,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 232
+    },
+    {
+      "id": "drips",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              11
+            ],
+            [
+              700,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          240,
+          780
+        ],
+        "decay_ms": [
+          24,
+          70
+        ],
+        "q": 3,
+        "gain_jitter_db": 9,
+        "chirp_semitones": 5,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -2,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            740,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 280
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 80,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "filter",
+        "mode": "lowpass",
+        "hz": 2400,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.14,
+        "decay_ms": 260,
+        "mix": 0.07,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -22,
+      "peak_db": -1
+    }
+  }
+}

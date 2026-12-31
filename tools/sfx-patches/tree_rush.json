@@ -1,0 +1,124 @@
+{
+  "name": "tree_rush",
+  "seed": 4331,
+  "duration": 4000,
+  "layers": [
+    {
+      "id": "leaves",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": 420,
+        "hz": [
+          900,
+          5600
+        ],
+        "decay_ms": [
+          2,
+          13
+        ],
+        "q": 2,
+        "gain_jitter_db": 15,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 9,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 1.8,
+              "depth": 160
+            },
+            "base": 520
+          },
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 7,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "low",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 60,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 240,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 5,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ]
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 60,
+        "q": 0.707,
+        "slope": 12
+      }
+    ],
+    "normalize": {
+      "lufs": -21,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

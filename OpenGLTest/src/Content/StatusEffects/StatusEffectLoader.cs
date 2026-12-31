@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Particles;
 
@@ -119,7 +120,7 @@ internal static class StatusEffectLoader
 
         return new StatusEffect(id, name, definition.Name ?? name, duration, tickSeconds, damageShare,
             moveFactor, attackFactor, blocks, tint, particle, definition.Icon, definition.DeathMessage, fallImmune, ward,
-            definition.MaxTickDamage ?? int.MaxValue);
+            definition.MaxTickDamage ?? int.MaxValue, damageShare > 0f ? definition.TickSfx ?? SfxLibrary.EffectTickGroup : null);
     }
 
     // The ward block, each field in its range (see StatusEffectWard); none when absent

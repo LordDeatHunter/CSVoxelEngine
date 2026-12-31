@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.BossMarks;
 using VoxelEngine.Entities.CaveMobs;
@@ -165,6 +166,10 @@ public sealed class Pharaoh : CaveMob
     /// <summary>Its boss bar shows once it rises, to players within <see cref="PyramidMobConfig.PharaohBossBarRangeBlocks"/>;
     /// none while it sits on its throne.</summary>
     public override float BossBarRange => IsSeated ? 0f : PyramidMobConfig.PharaohBossBarRangeBlocks;
+
+    /// <inheritdoc />
+    /// <remarks>The gold in the sound goes with the mask.</remarks>
+    public override string? HitSoundGroup => MaskCracked ? SfxLibrary.PharaohBareHitGroup : base.HitSoundGroup;
 
     /// <inheritdoc />
     public override float DeathSeconds => PyramidMobConfig.PharaohDeathSeconds;

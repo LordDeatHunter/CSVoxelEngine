@@ -1,0 +1,212 @@
+{
+  "name": "ambience/cave_wind",
+  "seed": 4826,
+  "duration": 16000,
+  "layers": [
+    {
+      "id": "hall0",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -0.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 0.2,
+              "depth": 5.92
+            },
+            "base": 148
+          },
+          "q": 6,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 0.17,
+              "depth": 10
+            },
+            "base": -3
+          }
+        }
+      ],
+      "pan": 0
+    },
+    {
+      "id": "hall1",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -2.5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 0.2,
+              "depth": 8.84
+            },
+            "base": 221
+          },
+          "q": 6,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 0.22000000000000003,
+              "depth": 10
+            },
+            "base": -3
+          }
+        }
+      ],
+      "pan": -0.4
+    },
+    {
+      "id": "hall2",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -5.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 0.2,
+              "depth": 13.36
+            },
+            "base": 334
+          },
+          "q": 6,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 0.27,
+              "depth": 10
+            },
+            "base": -3
+          }
+        }
+      ],
+      "pan": 0.45
+    },
+    {
+      "id": "hall3",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -7.5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 0.2,
+              "depth": 19.88
+            },
+            "base": 497
+          },
+          "q": 6,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 0.32000000000000006,
+              "depth": 10
+            },
+            "base": -3
+          }
+        }
+      ],
+      "pan": -0.2
+    },
+    {
+      "id": "dark",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 55,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 190,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 0.2,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "breath",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -17,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 900,
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 0.3,
+              "depth": 9
+            },
+            "base": -3
+          }
+        }
+      ]
+    }
+  ],
+  "master": {
+    "fx": [],
+    "normalize": {
+      "lufs": -24,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

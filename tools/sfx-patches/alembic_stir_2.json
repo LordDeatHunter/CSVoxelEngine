@@ -1,0 +1,462 @@
+{
+  "name": "alembic_stir_2",
+  "seed": 4987,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "swirl",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                620
+              ],
+              [
+                360.0,
+                1820.0
+              ],
+              [
+                900,
+                527.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.6,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 7,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            360.0,
+            1
+          ],
+          [
+            900,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "back",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                900
+              ],
+              [
+                400.0,
+                1300
+              ],
+              [
+                800,
+                765.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 2.0,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 6,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            400.0,
+            1
+          ],
+          [
+            800,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 300
+    },
+    {
+      "id": "touch",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.45,
+        "damping": 0.3,
+        "mode_count": 12,
+        "strike": {
+          "hardness": 0.55,
+          "position": 0.28
+        },
+        "hz": 1270
+      },
+      "gain_db": -10,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 6200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "notes": [
+        {
+          "at_ms": 60,
+          "semitones": 0,
+          "gain_db": 0
+        },
+        {
+          "at_ms": 520,
+          "semitones": 0,
+          "gain_db": -5
+        }
+      ]
+    },
+    {
+      "id": "touch_lid",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.3,
+        "damping": 0.5,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        },
+        "hz": 3505.2
+      },
+      "gain_db": -14,
+      "fx": [],
+      "notes": [
+        {
+          "at_ms": 60,
+          "semitones": 0,
+          "gain_db": 0
+        },
+        {
+          "at_ms": 520,
+          "semitones": 0,
+          "gain_db": -5
+        }
+      ]
+    },
+    {
+      "id": "touch_hum",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": 1270,
+        "unison": 5,
+        "detune_cents": 16
+      },
+      "gain_db": -14,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                2600
+              ],
+              [
+                700,
+                900
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            22,
+            1
+          ],
+          [
+            240,
+            0.45
+          ],
+          [
+            820,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "notes": [
+        {
+          "at_ms": 60,
+          "semitones": 0,
+          "gain_db": 0
+        },
+        {
+          "at_ms": 520,
+          "semitones": 0,
+          "gain_db": -5
+        }
+      ]
+    },
+    {
+      "id": "touch_fifth",
+      "source": {
+        "type": "osc",
+        "shape": "triangle",
+        "hz": 1905.0,
+        "unison": 3,
+        "detune_cents": 12
+      },
+      "gain_db": -18,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            1
+          ],
+          [
+            300,
+            0.3
+          ],
+          [
+            700,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "notes": [
+        {
+          "at_ms": 60,
+          "semitones": 0,
+          "gain_db": 0
+        },
+        {
+          "at_ms": 520,
+          "semitones": 0,
+          "gain_db": -5
+        }
+      ]
+    },
+    {
+      "id": "touch_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -12,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 6350,
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 18,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            60,
+            0.5
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "notes": [
+        {
+          "at_ms": 60,
+          "semitones": 0,
+          "gain_db": 0
+        },
+        {
+          "at_ms": 520,
+          "semitones": 0,
+          "gain_db": -5
+        }
+      ]
+    },
+    {
+      "id": "touch_knock",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.16,
+        "damping": 0.7,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 0.6,
+          "position": 0.28
+        }
+      },
+      "gain_db": -14,
+      "fx": [],
+      "notes": [
+        {
+          "at_ms": 60,
+          "semitones": 0,
+          "gain_db": 0
+        },
+        {
+          "at_ms": 520,
+          "semitones": 0,
+          "gain_db": -5
+        }
+      ]
+    },
+    {
+      "id": "mist",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              24
+            ],
+            [
+              800,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          700,
+          2000
+        ],
+        "decay_ms": [
+          10,
+          30
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 6,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -9,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            850,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 200,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.26,
+        "decay_ms": 620,
+        "mix": 0.14,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -22,
+      "peak_db": -1
+    }
+  }
+}

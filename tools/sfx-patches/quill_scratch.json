@@ -1,0 +1,1590 @@
+{
+  "name": "quill_scratch",
+  "seed": 4951,
+  "duration": 6000,
+  "layers": [
+    {
+      "id": "stroke0",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              256.0223347224821
+            ],
+            [
+              161.16714726304804,
+              539.4109355571386
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -3.57,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3546.793744757818,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            128.93371781043842,
+            0.7
+          ],
+          [
+            161.16714726304804,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 40
+    },
+    {
+      "id": "stroke1",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              395.90034712866293
+            ],
+            [
+              197.72075456519812,
+              602.7362786762925
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -2.66,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3231.2082763836756,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            158.17660365215852,
+            0.7
+          ],
+          [
+            197.72075456519812,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 291
+    },
+    {
+      "id": "stroke2",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              363.65334523819075
+            ],
+            [
+              77.93168233484978,
+              473.43745022881785
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -2.89,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3581.071633432358,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            62.34534586787983,
+            0.7
+          ],
+          [
+            77.93168233484978,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 541
+    },
+    {
+      "id": "stroke3",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              331.2383125287387
+            ],
+            [
+              197.40878291397357,
+              614.6002640076097
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -4.26,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3379.5455193289686,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            157.92702633117887,
+            0.7
+          ],
+          [
+            197.40878291397357,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 690
+    },
+    {
+      "id": "stroke4",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              364.7366551712572
+            ],
+            [
+              135.34022959586315,
+              459.92907657815203
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -0.44,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3051.1356847769966,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            108.27218367669053,
+            0.7
+          ],
+          [
+            135.34022959586315,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 976
+    },
+    {
+      "id": "stroke5",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              281.28287844805664
+            ],
+            [
+              115.25435014930949,
+              535.3698013653938
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -4.72,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3271.466418148706,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            92.20348011944759,
+            0.7
+          ],
+          [
+            115.25435014930949,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 1205
+    },
+    {
+      "id": "stroke6",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              255.20656164059164
+            ],
+            [
+              198.96484599006828,
+              530.3392128370532
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -5.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3305.452656650795,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            159.17187679205463,
+            0.7
+          ],
+          [
+            198.96484599006828,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 1402
+    },
+    {
+      "id": "stroke7",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              385.3637461289525
+            ],
+            [
+              123.08657775849728,
+              525.4405144607574
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -3.09,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3090.77273235098,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            98.46926220679784,
+            0.7
+          ],
+          [
+            123.08657775849728,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 1677
+    },
+    {
+      "id": "stroke8",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              350.32516773158034
+            ],
+            [
+              163.365009094435,
+              488.81011127221956
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -1.38,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2828.800676873717,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            130.692007275548,
+            0.7
+          ],
+          [
+            163.365009094435,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 1893
+    },
+    {
+      "id": "stroke9",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              394.6302977611383
+            ],
+            [
+              154.0114864966938,
+              510.36410317540293
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -0.49,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2730.4944920633634,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            123.20918919735504,
+            0.7
+          ],
+          [
+            154.0114864966938,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 2124
+    },
+    {
+      "id": "stroke10",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              324.7575229735344
+            ],
+            [
+              76.10597727124706,
+              438.620742131114
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -0.87,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2967.3760487431555,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            60.884781816997645,
+            0.7
+          ],
+          [
+            76.10597727124706,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 2352
+    },
+    {
+      "id": "stroke11",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              288.55041205806225
+            ],
+            [
+              77.72468370291669,
+              447.12556902276344
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -2.57,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3459.9748607394718,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            62.179746962333354,
+            0.7
+          ],
+          [
+            77.72468370291669,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 2688
+    },
+    {
+      "id": "stroke12",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              275.85563412720785
+            ],
+            [
+              247.01841276482727,
+              454.11395749017805
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -1.49,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3566.718063737314,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            197.61473021186183,
+            0.7
+          ],
+          [
+            247.01841276482727,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 2941
+    },
+    {
+      "id": "stroke13",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              243.93239169720368
+            ],
+            [
+              86.10750025487357,
+              558.4425762219724
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -4.59,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3070.8368876856002,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            68.88600020389886,
+            0.7
+          ],
+          [
+            86.10750025487357,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 3237
+    },
+    {
+      "id": "stroke14",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              348.7208396655319
+            ],
+            [
+              96.50250897158801,
+              537.8599063384798
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -4.45,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2727.101426991878,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            77.20200717727042,
+            0.7
+          ],
+          [
+            96.50250897158801,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 3368
+    },
+    {
+      "id": "stroke15",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              382.0625456284258
+            ],
+            [
+              129.45487341434614,
+              589.2741962218704
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -1.98,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3347.0924719869276,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            103.56389873147691,
+            0.7
+          ],
+          [
+            129.45487341434614,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 3537
+    },
+    {
+      "id": "stroke16",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              271.6248214175248
+            ],
+            [
+              272.1755501125286,
+              452.01369600072667
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -4.11,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2737.3943818683747,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            217.74044009002287,
+            0.7
+          ],
+          [
+            272.1755501125286,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 3719
+    },
+    {
+      "id": "stroke17",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              299.268544751971
+            ],
+            [
+              117.8103742984938,
+              590.3980589319543
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -0.07,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3476.338945574689,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            94.24829943879504,
+            0.7
+          ],
+          [
+            117.8103742984938,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 4041
+    },
+    {
+      "id": "stroke18",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              244.4873469962244
+            ],
+            [
+              264.7882475960812,
+              435.8108205958347
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -1.13,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3498.113565174234,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            211.83059807686496,
+            0.7
+          ],
+          [
+            264.7882475960812,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 4209
+    },
+    {
+      "id": "stroke19",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              369.0131037875799
+            ],
+            [
+              181.11363356067315,
+              524.0570455087208
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -3.49,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3106.5012549573785,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            144.89090684853852,
+            0.7
+          ],
+          [
+            181.11363356067315,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 4563
+    },
+    {
+      "id": "stroke20",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              371.82783454222715
+            ],
+            [
+              129.87859522122832,
+              578.4453896946465
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -4.39,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3259.4166176013614,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            103.90287617698266,
+            0.7
+          ],
+          [
+            129.87859522122832,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 4795
+    },
+    {
+      "id": "stroke21",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              325.4403520357254
+            ],
+            [
+              152.2874458173547,
+              496.1961616719494
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -0.87,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2800.3065578756305,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            121.82995665388376,
+            0.7
+          ],
+          [
+            152.2874458173547,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 4988
+    },
+    {
+      "id": "stroke22",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              371.9180578165599
+            ],
+            [
+              127.90085113133878,
+              539.2124708637917
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -1.54,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2786.7327492201325,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            102.32068090507103,
+            0.7
+          ],
+          [
+            127.90085113133878,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 5201
+    },
+    {
+      "id": "stroke23",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              371.4190751176121
+            ],
+            [
+              141.00505119172772,
+              454.70172664978065
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.6,
+        "grain_ms": [
+          0.1,
+          0.7
+        ],
+        "cascade": 0.3,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -4.59,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3183.5986327119294,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            112.80404095338218,
+            0.7
+          ],
+          [
+            141.00505119172772,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 5401
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "lowpass",
+        "hz": 6500,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.06,
+        "decay_ms": 120,
+        "mix": 0.03,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -28,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

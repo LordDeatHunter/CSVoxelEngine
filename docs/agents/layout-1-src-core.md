@@ -86,7 +86,7 @@ OpenGLTest/
       ScenarioUi.cs            # the app's IScenarioUi: lets a VOXEL_SCRIPT run open the [E] panel and the circle screen, pick a tab or row,
                                #   type a search, hold the pointer and drive the waystone screen, the anvil's recipe list, the chat, the quest book and the map screen
                                #   through the real input components
-      WorldAmbience.cs         # the surface ambience, the rain bed, the glider's wind and the bosses' music (which the first two give way to), driven from the frame's lighting while a world plays, silenced on the menus;
+      WorldAmbience.cs         # the surface ambience, the rain bed, the open wind and the cave draft, the thunder, the glider's wind and the bosses' music (which the first two give way to), driven from the frame's lighting while a world plays, silenced on the menus;
                                #   starts the ambience decode once the first world's ready sphere has meshed
       LookDirector.cs          # which look the interface wears: the player's age or their pick, and the line that greets a new age
       LoadingCover.cs          # the loading screen over a playing world: advances its mosaic reveal, draws it, releases
@@ -114,7 +114,7 @@ OpenGLTest/
       AmbienceScheduler.cs     # when the next ambience clip starts and from which pool (device-free, tested)
       RainAmbience.cs          # the rain loop: as loud as the eye's rain, faded by depth and through the clouds, muffled by sky light
       MusicDuck.cs             # how much of the ambience and the rain is heard under music: the fade out, the fade back in (device-free, tested)
-      GlideWind.cs             # the wind past an open glider: its own loop, louder and brighter with the speed
+      GlideWind.cs             # the wind past an open glider: an AmbientLoop, louder and brighter with the speed
       MuffledLoop.cs           # a 16-bit .wav looped through a stereo low-pass (the rain, the wind), and its reader
       BossMusic.cs             # plays the nearest fighting boss's track, decoded in the background, faded in and out
       MusicLoop.cs             # a decoded track going round without a seam; moves its loudness every sample
@@ -132,6 +132,17 @@ OpenGLTest/
                                #   plays its mono downmix in 3D (SpatialVoices) against the listener SetListener sets
                                #   and Hold keeps a loop going there (HeldLoops)
       HeldLoops.cs             # the loops of what goes on sounding: one voice a group, eased in and out, held every tick
+      Ambient/                 # what each side hears from the state it shows, and the beds under it
+        AmbientLoop.cs         # one looping bed: a MuffledLoop on its own output, eased in volume and brightness
+        OpenWind.cs            # the wind in the open: louder with height, storm and dust, gone below ground
+        CaveAmbience.cs        # a cave's draft and its single drips
+        Thunder.cs             # the clap after each lightning slot's flash, late and dull by its distance
+        BodyStateSounds.cs     # status effects gained, ticking and gone, and the respawn cue
+        FishingSounds.cs       # the cast, the bite and the reel of every line shown
+        FireMobSounds.cs       # the scorchback's roll and crash, the firebolt's burst
+        FellSounds.cs          # a felled tree: giving way, groaning and rushing while it falls, cracking where it breaks
+        StationLoops.cs        # the loops of lit campfires and working alembics
+        BookSounds.cs          # the codex and the guide: opening, closing, pages, the quill
       WorldVoices.cs           # ticks the sounds each side makes from what it shows: calls, mob voices, hums, ropes
       SfxMixer.cs              # mixes any number of overlapping 16-bit stereo 44100 Hz clips over a silent baseline, on a
                                #   world bus (muffled under water) and a dry interface bus
@@ -145,7 +156,7 @@ OpenGLTest/
       Footsteps.cs             # plays the block-underfoot step group at the player's gait footfalls and each walking
                                #   mob's (Mob.TryTakeFootfall); raises FootfallTaken for anything following the steps
       BlockSounds.cs           # GL-free: a block's material from its hit group, and that material's place_/break_/land_/
-                               #   insert_ groups
+                               #   insert_ groups, and its step_ group
       ButtonClickSounds.cs     # GL-free: the two halves of a UI button click, ui_press on the mouse button going down on one and ui_release on it coming up
       ItemUseSounds.cs         # GL-free: the group an item use plays by its action when the item names no use.sfx
       WorldSoundHooks.cs       # subscribes the world's event sources to their sounds (chest lids, door swings, the
@@ -671,6 +682,7 @@ OpenGLTest/
         BlockSchemaParser.cs   # a block JSON's shape fields: material, flame, facing/support, pane, open, hitboxes, tree wood
         ContactProfile.cs      # what a block does to a body touching it: damage, interval, moving only, mobs, effect
         BurnProfile.cs         # how one block burns: catch chance, burn seconds, ash chance, kindling, spills (BlockType.Burn)
+        FluidSounds.cs         # a fluid's own scoop, enter and exit groups (flow.sounds)
         MiningToolRules.cs     # a block's right tools (BlockType.MiningTools), as a rule over block data: its `tools` tags,
                                #   else by hit sound (wood the axe; rock, metal, glass the pickaxe; plants a blade or the axe)
         BurnRules.cs           # what burns, as a rule over block data: a declared `flammable`, else anything with the wood hit
@@ -1095,7 +1107,7 @@ OpenGLTest/
       WireClicks.cs, WireLook.cs  # the local player's right-clicks and ghost; the look-at label of both
       WireWatch.cs             # cell writes where a wire is tied (CellWriteHook.Track): the wires that lost a connector
       WireShock.cs             # bodies near live bare wires get the electrocuted effect
-      MachineHums.cs           # the hum loops of the dynamos, motors and electric furnaces at work near the listener
+      MachineHums.cs           # the loops of the electric and shaft-driven machines at work near the listener
       WireChange.cs            # a journal entry the server streams to its clients
       ElectricManager.cs       # finds, joins and balances the loaded networks; the lamps' and gauges' levels; the mirror
       ElectricNetworks.cs, ElectricNetwork.cs, ElectricNode.cs  # splitting blocks into networks, one network's balance, a node

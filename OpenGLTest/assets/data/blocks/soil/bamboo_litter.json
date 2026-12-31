@@ -1,6 +1,6 @@
 {
   "sfx": "hit_grass",
-  "stepSfx": "step_grass",
+  "stepSfx": "step_leaves",
   "tools": { "pickaxe": 0 },
   "footprintVisibility": 0.2,
   "footprintPersistence": 15,

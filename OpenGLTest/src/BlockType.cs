@@ -287,8 +287,9 @@ public sealed record BlockType
     /// (<see cref="BlockSounds.InsertGroupFor"/>).</summary>
     public string InsertSfx { get; init; } = BlockSounds.InsertGroupFor(SfxLibrary.DefaultGroup);
 
-    /// <summary>Sound group of the footstep an entity walking over this block makes, null for silence
-    /// (see <see cref="Footsteps"/>).</summary>
+    /// <summary>Sound group of the footstep an entity walking over this block makes (see <see cref="Footsteps"/>): its
+    /// <c>stepSfx</c> JSON, else the step group of its hit sound's material (<see cref="BlockSounds.StepGroupFor"/>); null
+    /// for silence.</summary>
     public string? StepSfx { get; init; }
 
     /// <summary>The footstep group of a block id, null for air, an unknown id or a silent block.</summary>
@@ -1099,6 +1100,9 @@ public sealed record BlockType
 
     /// <summary>The waves on the shores of this fluid (<c>flow.waves</c>), or null for none.</summary>
     public Effects.Water.Shores.ShoreProfile? Waves { get; init; }
+
+    /// <summary>The fluid's own sounds (<c>flow.sounds</c>), or null for water's and lava's.</summary>
+    public FluidSounds? FluidSounds { get; init; }
 
     /// <summary>How the block swallows a body (<c>mire</c>), or null for ordinary ground; see <see cref="MireOf"/>.</summary>
     public MireProfile? Mire { get; init; }

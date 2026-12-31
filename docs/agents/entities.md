@@ -200,7 +200,7 @@ its start or from its timeline `event` (negative is before it). A clip or event 
 without clips warns and stays silent. `Entities/Voices/MobVoices` plays them from the clips the bodies on this side run
 (`EntityAnimator.Action`/`ActionSeconds`/`ActionCount`, never consuming an event), so a client hears its mirrors with nothing
 sent and a server builds none. Voices so far: giant wasp (its sting), moose, ostrich, yeti, the bears, frost stalker, frost wisp, vulture, giant scarab, galeraptor, mummy, sky
-jellyfish. The older calls (`WildlifeCallSet`, `SkeletonRattle`) are still wired in code; `Audio/WorldVoices` ticks them all.
+jellyfish, jellyfish (its sting), scorchback, fire salamander, fire wisp. The older calls (`WildlifeCallSet`, `SkeletonRattle`) are still wired in code; `Audio/WorldVoices` ticks them all.
 
 **Boss music.** An entity file's `music` names a track of `assets/sfx/music` (`EntityType.Music`; an unknown one warns and is
 none). `Audio/BossMusic` plays the track of the nearest boss that fights within its `BossBarRange`

@@ -8,7 +8,8 @@ namespace VoxelEngine.Audio;
 /// Loops interleaved samples forever through a two-pole low-pass (two one-pole stages per channel) and a
 /// volume stage. The game thread writes <see cref="Volume"/> and <see cref="CutoffHz"/>; the audio thread
 /// reads them in <see cref="Read"/>. The rain bed (<see cref="RainAmbience"/>) and the wind past a glider
-/// (<see cref="GlideWind"/>).
+/// and the other winds
+/// (<see cref="Ambient.AmbientLoop"/>).
 /// </summary>
 internal sealed class MuffledLoop(short[] samples, WaveFormat source) : ISampleProvider
 {

@@ -389,7 +389,7 @@ shardling's cast with a wider wind-up to clear its hood.
     exactly the listed marks, runs their clocks between snapshots and takes one that vanished with its clock all but
     out as struck. A client joining mid-fight gets all of it from its first snapshot.
   - **The show** (`Particles/Collapse/VolcanoBossEffects`, from `AmbientEffects.UpdateBossEffects`, never on a server):
-    a burst, a jolt by distance (`JuiceConfig.Magma*Shake`) and an existing sound per struck mark and per cue, sparks
+    a burst, a jolt by distance (`JuiceConfig.Magma*Shake`) and a `magma_*` sound per struck mark and per cue, sparks
     over it while it glides, chips where a boulder ends. Its **lava** is real lava, stirred (`VolcanoBossEffects.Stir`
     into `Particles/LavaStirs`, see "Lava stirs" in `rendering.md`) from the body's mirrored position, move, wind-up
     and marks, so no wire data: a mound with the texture dragged along and a wake that widens and settles while it
@@ -418,7 +418,7 @@ shardling's cast with a wider wind-up to clear its hood.
   (`VOXEL_TIME=294`) films the whole fight twice a second (phase 1 from over the outer ring, phase 2 from the gallery, phase 3 and the
   deck growing back from high over the lake), `volcano-boss-lava.json` its lava from the core ring's edge and from above,
   and `volcano-ribs.json` the ribs, one walked out onto, and the boss in the bay beside them.
-- Known gaps: the fight's sounds are borrowed (see `USER_TODO.md`); the numbers are first guesses; a falling piece
+- Known gaps: the numbers are first guesses; a falling piece
   has no burst or sound of its own (the cells just go); blocks a player stacked on top of a piece are left hanging.
 
 ### Spiders
@@ -602,7 +602,7 @@ strikes in the openings (his pool stands between the Skeleton King's and the san
   - great works, on a clock and one at a time: `summon` first (the chamber's sleeping sarcophagi, or at once another work
     with none left, `PharaohCombat.GuardsCalled`), then in shuffled rounds `obelisks` (three break out of the floor and
     join with sunbeams), `scarabs` and `storm` (driving sand everywhere but in an eye that wanders to him and back);
-  - past half health the mask cracks (`phase`, the `MaskShard` group hidden from then on) and at once the `judgment` of the
+  - past half health the mask cracks (`phase`, the `MaskShard` group hidden from then on; a blow then plays `pharaoh_hit_bare`, without the gold of `pharaoh_hit`) and at once the `judgment` of the
     sun: a disc under the ceiling flares three times over the whole hall, and only the shade behind an obelisk saves. From
     then on it also comes in the rounds, obelisks fire turning rays, two swarms run, the fan has five orbs, and a combo may
     run straight into a sand step (`RageFollowChance`);

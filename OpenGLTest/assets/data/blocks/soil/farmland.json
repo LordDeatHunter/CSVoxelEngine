@@ -3,7 +3,7 @@
   // dry (0) or wet (1, water within FarmingConfig.FarmlandWaterReach). Its random tick (FarmlandTick) keeps the moisture,
   // grows the crop on it a stage while wet, and turns it back into dirt when covered or left dry and bare.
   "sfx": "hit_grass",
-  "stepSfx": "step_grass",
+  "stepSfx": "step_dirt",
   "tools": { "pickaxe": 0 },
   "footprintVisibility": 0.3,
   "footprintPersistence": 15,

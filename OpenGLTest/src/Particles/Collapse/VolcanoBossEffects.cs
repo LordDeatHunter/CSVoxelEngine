@@ -32,6 +32,8 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
     // Time owed to the next sparks of a glide's wake or, dying, the next drip
     private float _wakeDebt;
     private float _stirDebt;
+    // The one whose long death is already heard
+    private MagmaElemental? _melting;
 
     /// <summary>One frame of the show, seen from <paramref name="eye"/>.</summary>
     internal void Update(Vector3 eye, float deltaTime)
@@ -57,19 +59,19 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
         switch (mark.Kind)
         {
             case MagmaMarkKind.Slam:
-                Sparks(at, mark.Outer * 0.5f, 14, 6f, JuiceConfig.MagmaSlamShake, eye, SfxLibrary.StoneGroup);
+                Sparks(at, mark.Outer * 0.5f, 14, 6f, JuiceConfig.MagmaSlamShake, eye, SfxLibrary.MagmaSlamGroup);
                 return;
             case MagmaMarkKind.Crush:
-                Sparks(at, mark.Outer * 0.5f, 20, 7f, JuiceConfig.MagmaCrushShake, eye, SfxLibrary.StoneGroup);
+                Sparks(at, mark.Outer * 0.5f, 20, 7f, JuiceConfig.MagmaCrushShake, eye, SfxLibrary.MagmaSlamGroup);
                 return;
             case MagmaMarkKind.Smash:
-                Sparks(at, mark.Outer * 0.5f, 28, 8f, JuiceConfig.MagmaSmashShake, eye, SfxLibrary.ExplosionGroup);
+                Sparks(at, mark.Outer * 0.5f, 28, 8f, JuiceConfig.MagmaSmashShake, eye, SfxLibrary.MagmaSlamGroup);
                 return;
             case MagmaMarkKind.Sweep:
-                Sparks(at, mark.Outer * 0.4f, 10, 5f, JuiceConfig.MagmaSweepShake, eye, SfxLibrary.SwooshGroup);
+                Sparks(at, mark.Outer * 0.4f, 10, 5f, JuiceConfig.MagmaSweepShake, eye, SfxLibrary.MagmaSurgeGroup);
                 return;
             case MagmaMarkKind.Bomb:
-                Sparks(at, mark.Outer * 0.5f, 12, 5f, JuiceConfig.MagmaBombShake, eye, SfxLibrary.QuenchGroup);
+                Sparks(at, mark.Outer * 0.5f, 12, 5f, JuiceConfig.MagmaBombShake, eye, SfxLibrary.MagmaBombGroup);
                 return;
             case MagmaMarkKind.Lance:
                 // The jet's whole line spits sparks, and whoever is near it is jolted
@@ -77,13 +79,13 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
                     debris.Splash(mark.Origin + mark.Forward * along + new Vector3(0f, 0.3f, 0f), JuiceConfig.MagmaSparkColor,
                         mark.Inner, 5, 7f, 0.16f);
                 Shake(JuiceConfig.MagmaSurgeShake, at, eye);
-                world.Sounds.PlayAt(SfxLibrary.SwooshGroup, mark.Origin);
+                world.Sounds.PlayAt(SfxLibrary.MagmaSurgeGroup, mark.Origin);
                 return;
             case MagmaMarkKind.Geyser:
                 debris.Splash(at, JuiceConfig.MagmaSparkColor, 1f, 14, 10f, 0.18f);
                 debris.Splash(at, JuiceConfig.MagmaHotColor, 0.5f, 5, 12f, 0.14f);
                 Shake(JuiceConfig.MagmaBombShake, at, eye);
-                world.Sounds.PlayAt(SfxLibrary.QuenchGroup, at);
+                world.Sounds.PlayAt(SfxLibrary.MagmaEruptGroup, at);
                 return;
             case MagmaMarkKind.Surge:
                 debris.Splash(at, JuiceConfig.MagmaSparkColor, mark.Inner, 10, 6f, 0.16f);
@@ -93,7 +95,7 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
                 debris.Splash(at, JuiceConfig.MagmaSparkColor, 1.2f, 16, 9f, 0.18f);
                 debris.Splash(at, JuiceConfig.MagmaHotColor, 0.6f, 6, 11f, 0.14f);
                 Shake(JuiceConfig.MagmaEruptShake, at, eye);
-                world.Sounds.PlayAt(SfxLibrary.QuenchGroup, at);
+                world.Sounds.PlayAt(SfxLibrary.MagmaEruptGroup, at);
                 return;
         }
     }
@@ -111,7 +113,7 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
                 Ring(boss.Feet, 1f);
                 debris.Splash(feet, JuiceConfig.MagmaSparkColor, boss.BodyHalfExtent, 18, 7f, 0.16f);
                 Shake(JuiceConfig.MagmaSurfaceShake, feet, eye);
-                world.Sounds.PlayAt(SfxLibrary.SplashGroup, feet);
+                world.Sounds.PlayAt(SfxLibrary.MagmaGurgleGroup, feet);
                 return;
             case MagmaCue.Sink:
                 // The lava closes over it: the surface sags where it went under and a ring runs in over the spot
@@ -120,14 +122,14 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
                 stirs.Leave(new LavaStir(boss.Feet, 0f, Vector2.Zero, 0f, JuiceConfig.MagmaStirGlideHeave,
                         JuiceConfig.MagmaStirBurstHeat, JuiceConfig.MagmaStirRadius * 1.6f, JuiceConfig.MagmaStirBurstWidth),
                     JuiceConfig.MagmaStirSinkSeconds, -JuiceConfig.MagmaStirRadius * 1.5f);
-                world.Sounds.PlayAt(SfxLibrary.QuenchGroup, feet);
+                world.Sounds.PlayAt(SfxLibrary.MagmaGurgleGroup, feet);
                 return;
             case MagmaCue.Roar:
                 Ring(boss.Feet, 0.6f);
                 var chest = boss.Feet + new Vector3(0f, MagmaElementalConfig.Height * 0.6f, 0f);
                 debris.Spark(chest, JuiceConfig.MagmaHotColor, boss.BodyHalfExtent, 26, 9f, 0.14f);
                 Shake(JuiceConfig.MagmaRoarShake, chest, eye);
-                world.Sounds.PlayAt(SfxLibrary.ExplosionGroup, chest);
+                world.Sounds.PlayAt(SfxLibrary.MagmaRoarGroup, chest);
                 return;
             case MagmaCue.Melt:
                 // A part of it has run down into the lake: a few thick, slow gouts and the surface rolling outward
@@ -135,7 +137,7 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
                 debris.Splash(feet, JuiceConfig.MagmaHotColor, boss.BodyHalfExtent * 1.4f, JuiceConfig.MagmaMeltGouts,
                     JuiceConfig.MagmaMeltGoutSpeed, JuiceConfig.MagmaMeltGoutSize);
                 Shake(JuiceConfig.MagmaDeathShake, feet, eye);
-                world.Sounds.PlayAt(SfxLibrary.SplashGroup, feet);
+                world.Sounds.PlayAt(SfxLibrary.MagmaGurgleGroup, feet);
                 return;
         }
     }
@@ -155,6 +157,11 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
     private void Melt(MagmaElemental boss, float deltaTime)
     {
         if (!boss.IsDying || boss.IsDead) return;
+        if (!ReferenceEquals(_melting, boss))
+        {
+            _melting = boss;
+            world.Sounds.PlayAt(SfxLibrary.MagmaMeltGroup, boss.Feet);
+        }
         var going = MathF.Sin(MathF.PI * boss.DeathProgress);
         stirs.Hold(new LavaStir(boss.Feet, JuiceConfig.MagmaStirRadius * (1f + boss.DeathProgress), Vector2.Zero, 0f,
             JuiceConfig.MagmaStirWaitHeave * going, JuiceConfig.MagmaStirWaitHeat * going));
@@ -237,6 +244,6 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
             JuiceConfig.BoulderBurstChipSize, Random.Shared, chunks.ColumnSource);
         world.Camera.AddShake(ShakeFalloff.Trauma(JuiceConfig.BoulderBurstShake, JuiceConfig.BoulderBurstShakeNearBlocks,
             JuiceConfig.BoulderBurstShakeRangeBlocks, Vector3.Distance(at, eye)));
-        world.Sounds.PlayAt(SfxLibrary.StoneGroup, at);
+        world.Sounds.PlayAt(SfxLibrary.MagmaSlamGroup, at);
     }
 }

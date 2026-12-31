@@ -2966,6 +2966,41 @@ def _(i, k):
                       thud(150, 240, -2), SAND_BED("dust", 200, 1500, -11)], seed=1511, master=[shaper(6), rev(0.55, 0.24, 1700)])
 
 
+def PHARAOH_GRUNT(i, at, ms, gain, shift=0):
+    """The dead king struck: a dry gust and a few slow pulses through the chest of `pharaoh_rise`."""
+    chest = {"type": "formant", "mix": 0.4, "bands": [{"hz": 260, "q": 4, "gain_db": 0}, {"hz": 610, "q": 5, "gain_db": -2}, {"hz": 1150, "q": 5, "gain_db": -6}, {"hz": 2500, "q": 6, "gain_db": -12}], "shift_semitones": 2 + shift + (0, 1.5, -1.5, 0.7)[i]}
+    return recorded("grunt", f"mummy_groan_{(1, 2, 3, 1)[i]}", at, -1 + shift + (0, 1, -2, 2)[i], gain, ms, [hp(150), lp(3000), chest], (120, 160, 90, 260)[i])
+
+
+@group("pharaoh_hit", 4, -17)
+def _(i, k):
+    # A blade through dry linen into old bone: the crack of it first, fibers tearing, a puff of dust and a short dry breath in
+    # the voice of his rise. The gold is one dead tap of the collar, there and gone, never a ring
+    return patch("", [recorded("bone", f"skeleton_hit_{(2, 5, 3, 4)[i]}", 0, -3 + k, 1, 260, [hp(260)], (5, 7, 18, 8)[i], 1), sticks("crack", 5205 + i, [(0, 0), (19 + 4 * i, -5), (52, -9)], -6, 420, 2600, 900, (3, 12), 12),
+                      recorded("wraps", f"hit_grass_{(1, 3, 4, 5)[i]}", 0, -3, -2, 200, attack=1), rub("linen", 6, 190, 1500, -4, 0.8, 4600, (0.1, 0.7)), breath("dust", 20, 330, 900, 3200, -13, 0.7, (31, 5), 0.15), PHARAOH_GRUNT(i, 45, 330, -4),
+                      hits("collar", noise(), [(3, 0)], -13, env([(0, 1), (4, 0.4), (30, 0)]), [bp(1500 + 160 * k, 1.8)])], seed=5201 + i, master=[hp(170), shaper(8), rev(0.24, 0.08, 460)])
+
+
+@group("pharaoh_hit_bare", 3, -17)
+def _(i, k):
+    # His mask gone: no gold left to touch, the bone nearer and louder, the breath torn and longer out of an open dead mouth
+    return patch("", [recorded("bone", f"skeleton_hit_{(5, 2, 4)[i]}", 0, -1 + k, 1, 300, [hp(260)], (7, 5, 8)[i], 1), sticks("crack", 5215 + i, [(0, 0), (14 + 5 * i, -3), (41, -6), (88, -10)], -5, 420, 2800, 950, (3, 12), 12),
+                      recorded("wraps", f"hit_grass_{(4, 1, 3)[i]}", 0, -1, -4, 200, attack=1), rub("linen", 6, 170, 1700, -7, 0.8, 5000, (0.1, 0.7)), PHARAOH_GRUNT(i, 35, 480, -2, 3), breath("gasp", 50, 460, 700, 2100 + 150 * k, -6, 1.0, (33, 9), 0.3)],
+                 seed=5211 + i, master=[hp(180), shaper(9), rev(0.26, 0.09, 500)])
+
+
+@group("pharaoh_death", 1, -15)
+def _(i, k):
+    # The last breath of his rise let go: the rattle sinks and slows until it is single clicks, the wrappings slacken, the
+    # bones come down inside them and three thousand years of dust run out over the floor
+    chest = {"type": "formant", "mix": 0.92, "bands": [{"hz": 300, "q": 4, "gain_db": 0}, {"hz": 680, "q": 5, "gain_db": -2}, {"hz": 1250, "q": 5, "gain_db": -7}, {"hz": 2600, "q": 6, "gain_db": -13}]}
+    sink = env([(0, 0), (50, 1), (700, 0.7), (1500, 0.35), (1900, 0)], "linear")
+    return patch("", [recorded("blow", "skeleton_hit_5", 0, -6, -4, 320, [hp(130), lp(3600)], 7, 1), recorded("groan", "dire_boar_ambient_4", 20, -13, -3, 1000, [hp(140), lp(1900), chest]),
+                      L("rattle", {"type": "friction", "rate_hz": env([(0, 54), (700, 34), (1500, 13), (1900, 7)], "linear"), "roughness": 0.8, "grain_ms": [3, 11], "cascade": 0.25, "gain_jitter_db": 8}, sink, -1, [hp(80), chest, lp(2800), shaper(7)]),
+                      L("breath", noise("pink"), sink, 1, [chest, flutter(21, 8), lp(3600)]), splinter("bones", 1050, 620, 90, -4, (500, 3000)),
+                      recorded("wraps", "hit_grass_3", 1120, -7, -2, 300), SAND_BED("dust", 1000, 1500, 0, (900, 4600))], seed=5221, master=[hp(90), shaper(4), rev(0.42, 0.17, 1300)])
+
+
 # ---------------------------------------------------------------- the battle tower's end
 D3 = 146.83  # the altar's note; the film above it sings the same chord
 
@@ -4113,6 +4148,548 @@ def _(i, k):
         L("body", noise("brown"), env([(0, 1), (90, 0)], "exp"), 1, [bp(260 + 20 * k, 0.8)], start=11),
         creak("bite", 30, 110, -17, 60, 30, (300, 1100)),
     ], seed=1731 + i, master=[shaper(6), rev(0.12, 0.05, 170)])
+
+
+# ---------------------------------------------------------------- footsteps
+# Made as the first four were (grass, gravel, sand, snow): the block's own hit clips pitched down, their top taken off and
+# cut short, over the soft weight of a foot. Heard for hours, so quiet, dry and with nothing in them that rings
+def footfall(clip, down, top, ms, gain=0.0, skip=0, low=90):
+    return recorded("sole", clip, 0, down, gain, ms, [hp(low), lp(top)], skip, 3)
+
+
+weight = lambda hz, gain: L("weight", noise("brown"), env([(0, 0), (6, 1), (75, 0)]), gain, [bp(hz, 0.8)])
+
+
+@group("step_dirt", 4, -35)
+def _(i, k):
+    # Soft ground giving: the foot sinks in rather than knocks
+    return patch("", [recorded("sole", f"hit_grass_{(1, 3, 4, 5)[i]}", 0, -8 - i % 2, 0, 200, [hp(160), lp(1500)], 0, 14), L("give", noise("brown"), env([(0, 0), (18, 1), (110, 0)]), -4, [bp(260 + 20 * k, 0.7)]),
+                      L("crumbs", parts("burst", env([(0, 260), (150, 0)]), (450, 2300), (4, 14), q=1.8), env([(0, 0.3), (30, 1), (170, 0)], "linear"), 0, start=8)],
+                 seed=4001 + i, master=[hp(110), lp(2600)])
+
+
+@group("step_stone", 4, -34)
+def _(i, k):
+    # A sole on rock: a short flat knock with a gritty scrape after it
+    return patch("", [footfall(f"hit_rock_{1 + i % 2}", (-3, -1, -5, 1)[i], 2600, 110, 0, (24, 0)[i % 2], 140), L("knock", noise("pink"), env([(0, 0), (2, 1), (34, 0)]), 0, [bp(560 + 50 * k, 1.0)]),
+                      weight(190 + 12 * k, -3), L("grit", parts("burst", env([(0, 220), (90, 0)]), (1300, 3800), (1, 6)), env([(0, 0.6), (30, 1), (110, 0)], "linear"), -9, start=18)],
+                 seed=4011 + i, master=[hp(110), lp(3600)])
+
+
+@group("step_wood", 4, -34)
+def _(i, k):
+    # A board under a shoe: a dry knock, the heel and then the toe
+    toe = 58 + 8 * i
+    return patch("", [sticks("heel", 4020 + i, [(0, 0), (toe, -5)], 2, 420, 2600, 720 + 40 * k, (4, 13), 14), L("board", noise("pink"), env([(0, 0), (3, 1), (38, 0)]), -3, [bp(410 + 30 * k, 1.6)]),
+                      L("sole", noise("pink"), env([(0, 0), (12, 1), (110, 0)], "linear"), -13, [bp(1500, 0.7)], start=6)], seed=4021 + i, master=[hp(180), lp(3400)])
+
+
+@group("step_leaves", 3, -36)
+def _(i, k):
+    # Leaves pressed and springing back
+    return patch("", [recorded("sole", f"hit_plant_{1 + i}", 0, -4, -3, 210, [hp(400), lp(5200)], 0, 10), dry_leaves("crush", 0, 130, 420, 2, (1200, 5600)), dry_leaves("back", 90, 140, 200, -5, (1700, 6400))],
+                 seed=4031 + i, master=[hp(320), lp(6000)])
+
+
+@group("step_glass", 3, -36)
+def _(i, k):
+    # A hard smooth pane: heel and toe, small dry ticks with a trace of the pane in them and no ring
+    r = random.Random(4041 + i)
+    return patch("", [hits("tick", noise(), [(0, 0), (52 + 7 * i, -5)], 0, env([(0, 1), (3, 0.4), (14, 0)]), [ringing(scattered(r, 12, 900, 4600, (6, 20), 2100, 3), 0.85)]),
+                      L("sole", noise("pink"), env([(0, 0), (4, 1), (45, 0)]), -5, [bp(820 + 60 * k, 1.0)])], seed=4041 + i, master=[hp(300), lp(5200)])
+
+
+# ---------------------------------------------------------------- pottery
+def sherds(seed, at, count, span, gain, tune=1.0):
+    """Pieces of fired clay landing: duller and lower than glass (scattered partials around 1.3 kHz), dead in a few hundredths."""
+    r = random.Random(seed)
+    return hits(f"sherds{seed}", noise(), [(round(at + ms, 1), db) for ms, db in shard_times(r, count, span, [(span, count // 2, 70, -8)])], gain,
+                env([(0, 1), (3, 0.4), (10, 0)]), [hp(420), lp(6200), ringing(scattered(r, 12, 620 * tune, 5200 * tune, (9, 27), 1350 * tune, 3.4), 0.85)])
+
+
+@group("hit_pottery", 3, -19)
+def _(i, k):
+    # Knuckles on an empty jar: a dry clack of fired clay, hardly any hollow under it
+    r = random.Random(4100 + i)
+    return patch("", [hits("clack", noise(), [(0, 0), (17 + 4 * i, -9)], 2, env([(0, 1), (3, 0.35), (14, 0)]), [hp(600), lp(7800), ringing(scattered(r, 16, 900, 6200, (10, 32), 1900 + 120 * k, 3.2), 0.85)]),
+                      L("hollow", noise("pink"), env([(0, 1), (55, 0)]), -6, [bp(620 + 40 * k, 2.2)])], seed=4101 + i, master=[hp(300), shaper(4), rev(0.1, 0.05, 160)])
+
+
+@group("break_pottery", 3, -17)
+def _(i, k):
+    return patch("", [hits("crack", noise(), [(0, 0), (24 + 7 * i, -3)], 2, env([(0, 1), (4, 0.5), (16, 0.15), (50, 0)]), [hp(350), lp(6500), ringing(scattered(random.Random(4110 + i), 18, 480, 5600, (12, 34), 1150, 3), 0.82)]),
+                      L("hollow", noise("pink"), env([(0, 1), (80, 0)]), 1, [bp(430 + 30 * k, 1.6)]), thud(240, 90, -3), sherds(4111 + i, 14, 14, 190, 1), sherds(4121 + i, 200, 7, 200, -5, 1.25),
+                      L("dust", noise("pink"), env([(0, 0), (30, 1), (260, 0)]), -17, [bp(1700, 0.6)])], seed=4111 + i, master=[shaper(6), rev(0.14, 0.06, 240)])
+
+
+# ---------------------------------------------------------------- fishing
+@group("fishing_cast", 2, -22)
+def _(i, k):
+    # The rod whips over, the line runs off the reel and slows as the lure falls
+    return patch("", [swing("rod", 0, 210, 700, 2500 + 200 * k, 0, 1.2), L("line", noise("pink"), env([(0, 0), (60, 1), (520, 0.35), (900, 0)], "linear"), -8, [bp(env([(0, 3400), (900, 1900)]), 1.6), flutter(46, 6)], start=130),
+                      L("spool", parts("click", env([(0, 95), (850, 16)]), (1500, 4300), (1, 4), jitter=6, reg=0.85), env([(0, 0), (50, 1), (850, 0)], "linear"), -5, start=140)],
+                 seed=4201 + i, master=[hp(220), rev(0.12, 0.05, 200)])
+
+
+@group("fishing_bite", 2, -20)
+def _(i, k):
+    # The lure is pulled under with a gulp, and the line snaps tight
+    return patch("", [L("gulp", parts("bubble", env([(0, 50), (190, 14), (320, 0)]), (260, 820), (30, 90), chirp=6, jitter=7), env([(0, 1), (330, 0)], "linear"), 1),
+                      L("slap", noise("pink"), env([(0, 0), (4, 1), (90, 0)]), 2, [bp(1050 + 90 * k, 0.6)]), L("spray", parts("burst", env([(0, 420), (260, 0)]), (1700, 6500), (2, 11), q=1.6), env([(0, 1), (300, 0)], "linear"), -8),
+                      creak("line", 90, 190, -5, 70, 34, (700, 2300)), thud(230, 80, -5)], seed=4206 + i, master=[hp(120), shaper(4), rev(0.16, 0.08, 280)])
+
+
+@group("fishing_reel", 1, -25)
+def _(i, k):
+    # A small brass reel wound under load: one pawl clicking over evenly, a turn of the handle swelling through it
+    clicks = [(n * 80 + (0, 3, -2, 1)[n % 4] + 10, 3 * math.cos(n * math.tau / 10) - 3) for n in range(50)]
+    p = patch("", [hits("pawl", noise(), clicks, 2, env([(0, 1), (2, 0.4), (9, 0)]), [hp(700), lp(7000), ringing([{"hz": hz, "gain_db": db, "decay_ms": ms} for hz, db, ms in ((1720, 0, 22), (2890, -3, 16), (4310, -6, 11), (930, -4, 18))], 0.9)]),
+                   L("line", noise("pink"), None, -17, [bp({"random": {"rate_hz": 1.4, "depth": 200}, "base": 1300}, 4)])], seed=4211, master=[hp(320), rev(0.08, 0.04, 140)], duration=4000)
+    p["master"]["loop"] = True
+    return p
+
+
+# ---------------------------------------------------------------- a felled tree comes down
+@group("tree_crash", 3, -15)
+def _(i, k):
+    # The crown first, its boughs breaking under it, then the trunk on the ground and twigs raining after
+    trunk = 210 + 30 * i
+    return patch("", [boughs(0, 1 + i, -9, 0, 620), dry_leaves("crown", 0, 1100, 420, -3, (900, 5200)), splinter("boughs", 60, 520, 170, 0, (420, 2900)),
+                      recorded("wood", f"break_wood_{1 + i}", trunk - 60, -9, 0, 420, attack=1), recorded("trunk", f"hit_wood_{1 + i}", trunk, -5, -3, 420, skip=30, attack=2), thud(125 + 8 * k, 300, 0, "weight", trunk),
+                      L("ground", noise("brown"), env([(0, 0), (10, 1), (520, 0)]), -4, [hp(55), lp(270, slope=24)], start=trunk), clods("soil", trunk + 40, 700, 180, -9),
+                      dry_leaves("settle", 700, 1300, 130, -10, (1400, 6200))], seed=4301 + i, master=[hp(55), shaper(5), rev(0.34, 0.11, 700)])
+
+
+@group("tree_give", 3, -16)
+def _(i, k):
+    # The last fibers of the hinge let go: a few slow heavy cracks running together, the trunk groaning as it starts to lean
+    r = random.Random(4310 + i)
+    cracks = [(0, 0), (120 + 40 * r.random(), -4), (300 + 60 * r.random(), -2), (430 + 50 * r.random(), -5), (540 + 40 * r.random(), -3), (620 + 30 * r.random(), -6)]
+    return patch("", [recorded("snap", f"break_wood_{1 + i}", 0, -8 + k, 1, 420, attack=1), sticks("fibers", 4311 + i, cracks, 1, 300, 2600, 760, (6, 26), 22), splinter("splinters", 60, 760, 70, -4, (420, 2600)),
+                      strain("groan", 90, 900, 14 + 2 * i, 48, 0, 0.8), L("weight", noise("brown"), env([(0, 0), (8, 1), (420, 0)]), -5, [hp(55), lp(260, slope=24)])], seed=4311 + i, master=[hp(55), shaper(6), rev(0.3, 0.1, 620)])
+
+
+@group("tree_fall", 1, -21)
+def _(i, k):
+    # The hinge under the whole weight of the tree, held: an uneven groan with fibers parting in it. The game plays it faster
+    # as the tree picks up speed
+    r, snaps, at = random.Random(4320), [], 40
+    while at < 3900:
+        snaps.append((round(at), -12 * r.random()))
+        at += 60 + 330 * r.random()
+    p = patch("", [L("groan", parts("burst", {"random": {"rate_hz": 1.6, "depth": 9}, "base": 24}, (150, 620), (5, 18), q=1.6, reg=0.6, jitter=8, spread=0.2), None, -6),
+                   L("grain", {"type": "friction", "rate_hz": {"random": {"rate_hz": 2.2, "depth": 14}, "base": 34}, "roughness": 1, "grain_ms": [0.4, 2.2], "cascade": 0.35, "gain_jitter_db": 11}, None, 3,
+                     [{"type": "resonator", "mix": 0.85, "modes": [{"hz": hz, "gain_db": db, "decay_ms": d} for hz, db, d in TIMBER]}, hp(130), lp(4200), flutter(9, 5)]),
+                   sticks("fibers", 4321, snaps, 1, 340, 3000, 850, (5, 20), 18)], seed=4321, master=[hp(70), shaper(5), rev(0.2, 0.07, 420)], duration=4000)
+    p["master"]["loop"] = True
+    return p
+
+
+@group("tree_rush", 1, -21)
+def _(i, k):
+    # A crown swept through the air: thousands of leaves and the wind they drag
+    p = patch("", [L("leaves", parts("burst", 420, (900, 5600), (2, 13), q=2, jitter=15), None, 0, [flutter(9, 5)]), L("air", noise("pink"), None, -3, [bp({"random": {"rate_hz": 1.8, "depth": 160}, "base": 520}, 0.7), flutter(7, 4)]),
+                   L("low", noise("brown"), None, -4, [hp(60), lp(240, slope=24), flutter(5, 4)])], seed=4331, master=[hp(60)], duration=4000)
+    p["master"]["loop"] = True
+    return p
+
+
+@group("tree_break", 4, -15)
+def _(i, k):
+    # A length of trunk snapped across: one sharp heavy crack, the split running on along the grain, splinters thrown out
+    return patch("", [recorded("snap", f"break_wood_{1 + i % 3}", 0, -6 + 1.5 * k, 1, 340, attack=1), sticks("crack", 4341 + i, [(0, 0), (14 + 5 * i, -2), (47 + 9 * i, -5), (96, -9)], 4, 260, 3400, 900, (7, 30), 24),
+                      splinter("split", 15, 330, 210, -1, (450, 3600)), L("weight", noise("brown"), env([(0, 0), (4, 1), (200, 0)]), -2, [hp(60), lp(330, slope=24)]),
+                      sticks("splinters", 4345 + i, [(230, -4), (310 + 20 * i, -7), (420, -9), (520 + 15 * i, -12)], -4, 700, 4600, 1900, (2, 9), 9)], seed=4341 + i, master=[hp(60), shaper(8), rev(0.26, 0.09, 520)])
+
+
+# ---------------------------------------------------------------- status effects
+@group("effect_harm", 2, -23)
+def _(i, k):
+    # Something takes hold: a dull swell that sinks, nothing musical in it
+    return patch("", [breath("swell", 0, 520, 900, 380, 0, 1.4, (17, 6), 0.2), L("body", noise("brown"), env([(0, 0), (60, 1), (460, 0)]), -1, [bp(env([(0, 330), (460, 170)]), 1.4)]),
+                      L("prickle", parts("burst", env([(0, 160), (380, 0)]), (900, 3600), (2, 10), q=2), env([(0, 1), (400, 0)], "linear"), -10)], seed=4401 + i, master=[hp(90), rev(0.2, 0.1, 380)])
+
+
+@group("effect_boon", 2, -23)
+def _(i, k):
+    # The same swell the other way up, with a soft glassy fifth in it
+    return patch("", [breath("lift", 0, 560, 480, 1500, -2, 1.3, (15, 4), 0.55), *glass("low", 392, [(90, 0, 0)], -6, 0.5), *glass("high", 587, [(190, 0, 0)], -8, 0.5)], seed=4406 + i, master=[hp(160), rev(0.28, 0.16, 700)])
+
+
+@group("effect_end", 2, -27)
+def _(i, k):
+    return patch("", [breath("sigh", 0, 460, 900 + 80 * k, 520, 0, 1.0, (12, 4), 0.15), L("dust", parts("burst", env([(0, 90), (330, 0)]), (1500, 5200), (2, 8), q=2), env([(0, 1), (360, 0)], "linear"), -12)],
+                 seed=4411 + i, master=[hp(180), rev(0.2, 0.1, 380)])
+
+
+@group("effect_tick", 3, -29)
+def _(i, k):
+    # A small sick pulse, like a heartbeat with a sting in it: two soft beats, no blow
+    beat = env([(0, 0), (14, 1), (95, 0)])
+    return patch("", [hits("beat", noise("brown"), [(0, 0), (150 + 8 * i, -4)], 0, beat, [bp(170 + 12 * k, 1.4)]), breath("sting", 10, 260, 900, 1700 + 120 * k, -11, 1.4, (30, 7), 0.2)],
+                 seed=4416 + i, master=[hp(80), lp(3200), rev(0.12, 0.06, 200)])
+
+
+@group("effect_burn", 3, -28)
+def _(i, k):
+    # A lick of flame
+    return patch("", [breath("lick", 0, 330, 420, 1050 + 90 * k, 0, 0.8, (24, 8), 0.25), L("ticks", parts("click", env([(0, 70), (300, 6)]), (1400, 6200), (1, 5), jitter=14), env([(0, 1), (330, 0)], "linear"), -3)],
+                 seed=4421 + i, master=[hp(150), rev(0.1, 0.04, 160)])
+
+
+@group("respawn", 1, -20)
+def _(i, k):
+    # Breath coming back: a long rise out of the dark, a warm chord opening at its top
+    return patch("", [breath("rise", 0, 1500, 240, 1500, -1, 0.8, (9, 3), 0.72), L("deep", noise("brown"), env([(0, 0), (800, 1), (1500, 0)], "linear"), -4, [bp(170, 1.0)]),
+                      *glass("root", 294, [(820, 0, 0)], -5, 0.8), *glass("fifth", 440, [(960, 0, 0)], -6, 0.8), *glass("top", 587, [(1120, 0, 0)], -8, 0.9)], seed=4431, master=[hp(80), rev(0.45, 0.24, 1500)])
+
+
+# ---------------------------------------------------------------- the shaft-driven machines
+# One loop a kind of work, played faster and slower with the speed of the shaft (AudioConfig.MachinePitch*). All of them low and
+# soft-edged: a workshop runs for hours
+@group("machine_gears", 1, -26)
+def _(i, k):
+    # Wooden cogs meshing and an axle turning in its greased bearing
+    return machine([L("cogs", parts("burst", 11, (330, 1200), (7, 20), q=2.2, reg=0.93, jitter=5, spread=0.2), None, 0, [{"type": "resonator", "material": "wood", "size": 0.4, "damping": 0.75, "mix": 0.5}]),
+                    L("axle", noise("brown"), None, 0, [bp(230, 1.0), {"type": "gain", "db": {"lfo": {"hz": 1, "depth": 3}, "base": 0}}]), creak("bearing", 900, 420, -14, 24, 40, (300, 1000))], 4501, 4000)
+
+
+@group("machine_saw", 1, -25)
+def _(i, k):
+    # A frame saw going through a log: two strokes a second, the teeth heard as grain and never as a whine
+    strokes = {"type": "gain", "db": {"lfo": {"hz": 2, "depth": 9}, "base": -5}}
+    return machine([L("teeth", parts("burst", 150, (700, 3400), (2, 9), q=1.7, reg=0.35, jitter=9), None, 0, [strokes]), L("cut", noise("pink"), None, -4, [bp(1250, 0.8), flutter(34, 6), strokes]),
+                    L("frame", noise("brown"), None, -2, [bp(210, 1.0), {"type": "gain", "db": {"lfo": {"hz": 2, "depth": 4}, "base": 0}}])], 4506, 4000)
+
+
+@group("machine_stamp", 1, -24)
+def _(i, k):
+    # Stamps let fall in turn on ore: three uneven dull blows a turn, stone giving under each
+    beats = [(n * 500 + (0, 22, -14, 9)[n % 4] + 30, (0, -3, -1.5, -4)[n % 4]) for n in range(8)]
+    return machine([hits("blow", noise("pink"), beats, 2, env([(0, 0), (3, 1), (90, 0)]), [bp(260, 0.8)]), hits("stone", noise("pink"), beats, -2, env([(0, 1), (46, 0)]), [stone_body(0.8)]),
+                    hits("grit", parts("burst", 420, (900, 3600), (2, 9)), beats, -9, env([(0, 0.4), (20, 1), (170, 0)])), L("axle", noise("brown"), None, -6, [bp(200, 1.0), flutter(5, 3)])], 4511, 4000)
+
+
+@group("machine_wash", 1, -26)
+def _(i, k):
+    # Water carried up in paddles and falling back
+    return machine([L("run", noise("pink"), None, -3, [bp({"random": {"rate_hz": 2, "depth": 180}, "base": 820}, 0.6), {"type": "gain", "db": {"lfo": {"hz": 1, "depth": 4}, "base": 0}}, flutter(9, 4)]),
+                    L("bubbles", parts("bubble", 46, (320, 1700), (9, 42), chirp=5, jitter=12), None, 1), L("deep", noise("brown"), None, -4, [bp(240, 0.9), flutter(2, 4)]),
+                    L("drips", parts("bubble", 9, (1200, 3000), (6, 18), chirp=6, jitter=10), None, -8)], 4516, 6000)
+
+
+@group("machine_steam", 1, -25)
+def _(i, k):
+    # A slow engine: a soft puff out and a duller one in, its piston rod knocking between
+    puffs = [(n * 500 + 20, 0 if n % 2 == 0 else -6) for n in range(8)]
+    return machine([hits("puff", noise("pink"), puffs, 0, env([(0, 0), (30, 1), (110, 0.4), (330, 0)]), [bp(900, 0.6), lp(2600)]), hits("chest", noise("brown"), puffs, 0, env([(0, 0), (16, 1), (190, 0)]), [bp(210, 0.9)]),
+                    hits("rod", noise("pink"), [(at + 235, db - 4) for at, db in puffs], -5, env([(0, 1), (24, 0)]), [bp(640, 1.4)]), L("boil", noise("brown"), None, -10, [bp(320, 0.8), flutter(11, 4)])], 4521, 4000)
+
+
+@group("machine_sails", 1, -27)
+def _(i, k):
+    # Canvas going round overhead: a slow whoosh a blade, the cloth trembling, the post creaking once a turn
+    round_ = {"type": "gain", "db": {"lfo": {"hz": 0.75, "depth": 7}, "base": -2}}
+    return machine([L("sail", noise("pink"), None, 0, [bp({"lfo": {"hz": 0.75, "depth": 170}, "base": 520}, 0.8), round_]), L("cloth", noise("pink"), None, -10, [bp(1500, 0.7), flutter(15, 8), round_]),
+                    creak("post", 2100, 700, -8, 14, 26, (220, 800))], 4526, 8000)
+
+
+# ---------------------------------------------------------------- fire and lava
+@group("campfire_crackle", 1, -25)
+def _(i, k):
+    # A few sticks burning: single dry snaps with rests between them over the softest breath of flame
+    r, snaps, at = random.Random(4601), [], 60
+    while at < 8900:
+        snaps.append((round(at), -11 * r.random()))
+        at += 22 + (1 if r.random() < 0.35 else 11) * 60 * r.random() ** 1.6
+    p = patch("", [sticks("snaps", 4602, snaps, 0, 700, 5200, 1700, (3, 12), 12), L("ticks", parts("click", {"random": {"rate_hz": 1.1, "depth": 5}, "base": 5}, (2000, 6500), (1, 5), jitter=18), None, -5),
+                   L("flame", noise("brown"), None, -8, [bp({"random": {"rate_hz": 1.6, "depth": 90}, "base": 330}, 0.8), flutter(5, 7)])], seed=4601, master=[shaper(6), rev(0.08, 0.04, 140)], duration=9000)
+    p["master"]["loop"] = True
+    return p
+
+
+@group("lava_simmer", 1, -27)
+def _(i, k):
+    # A lake of rock on the boil: a low slow roll, the skin crackling as it cools, thick bubbles far down. Its hiss is kept under it
+    p = patch("", [L("roll", noise("brown"), None, 0, [hp(60), lp(300), flutter(0.9, 5)]), L("swell", noise("pink"), None, -7, [bp({"random": {"rate_hz": 0.7, "depth": 110}, "base": 400}, 0.9), flutter(1.6, 6)]),
+                   L("skin", parts("burst", {"random": {"rate_hz": 0.8, "depth": 9}, "base": 13}, (700, 2900), (3, 14), q=1.8, jitter=14), None, -5), L("glop", parts("bubble", 3.2, (120, 420), (40, 110), chirp=4, jitter=9), None, 0),
+                   L("hiss", noise("pink"), None, -20, [bp(2400, 0.6), flutter(1.2, 7)])], seed=4606, master=[lp(4200), rev(0.2, 0.08, 400)], duration=11000)
+    p["master"]["loop"] = True
+    return p
+
+
+# ---------------------------------------------------------------- the Charred province's beasts and the sea jellyfish
+@group("scorchback_roll", 1, -23)
+def _(i, k):
+    # A ball of plates over cinder ground
+    return machine([L("weight", noise("brown"), None, 0, [hp(60), lp(260, slope=24), flutter(7, 6)]), L("plates", parts("burst", 26, (420, 1900), (5, 18), q=2, reg=0.6, jitter=9), None, -1, [stone_body(0.9, 0.6)]),
+                    L("cinder", parts("burst", 120, (1100, 4200), (1, 7), jitter=13), None, -9)], 4701, 3000)
+
+
+@group("scorchback_impact", 3, -16)
+def _(i, k):
+    return patch("", [recorded("plates", f"hit_rock_{1 + i % 2}", 0, -7 + i, 0, 200, None, (24, 0)[i % 2], 1), L("shell", noise("pink"), env([(0, 1), (70, 0)]), 2, [stone_body(0.75 + 0.05 * k)]), thud(150 + 12 * k, 190, 1),
+                      L("chips", parts("burst", env([(0, 420), (320, 0)]), (700, 3900), (3, 16), q=2), env([(0, 1), (350, 0)], "linear"), -6, start=20)], seed=4706 + i, master=[hp(60), shaper(6), rev(0.22, 0.09, 420)])
+
+
+@group("scorchback_bask", 2, -20)
+def _(i, k):
+    # Content on hot ground: a long low rumble out of a heavy chest, stone shifting on stone as it settles
+    return patch("", [recorded("bellow", f"dire_boar_ambient_{2 + 2 * i}", 0, -14, 0, 1300), recorded("again", f"dire_boar_ambient_{1 + i}", 780, -16, -4, 1100), breath("air", 500, 1100, 300, 560, -12, 0.8),
+                      rub("plates", 120, 900, 90, -10, 0.8, 1700)], seed=4711 + i, master=[hp(55), rev(0.26, 0.1, 600)])
+
+
+@group("salamander_hiss", 3, -19)
+def _(i, k):
+    # Reared up: a wet throat opening, then the breath forced through it, breaking up at the end
+    return patch("", [recorded("throat", f"dire_boar_ambient_{1 + i}", 0, 4, -1, 330, [bp(1100, 0.8), shaper(5)]), breath("hiss", 60, 640, 1100, 2700 + 200 * k, 1, 1.9, (27, 11), 0.3), breath("mouth", 40, 600, 600, 1250, -1, 2.6, (27, 9), 0.35),
+                      rattle("rattle", 330, 330, -3, 38, 24, (500, 1900))], seed=4716 + i, master=[hp(220), lp(6200), rev(0.16, 0.07, 280)])
+
+
+@group("fire_wisp_crackle", 1, -26)
+def _(i, k):
+    # A flame that hovers: a breathy flutter and sparse dry ticks, higher than wood alight and without its pops
+    p = patch("", [L("flame", noise("pink"), None, 0, [bp({"random": {"rate_hz": 2.2, "depth": 210}, "base": 640}, 1.0), flutter(9, 9)]), L("draft", noise("brown"), None, -5, [bp(260, 0.9), flutter(5, 6)]),
+                   L("ticks", parts("click", {"random": {"rate_hz": 1.7, "depth": 9}, "base": 11}, (2200, 7800), (1, 4), jitter=17), None, -2)], seed=4721, master=[rev(0.16, 0.07, 280)], duration=6000)
+    p["master"]["loop"] = True
+    return p
+
+
+@group("firebolt_cast", 3, -19)
+def _(i, k):
+    return patch("", [breath("whoof", 0, 460, 320, 1500 + 120 * k, 1, 0.7, (33, 8), 0.2), thud(260, 90, -3), L("spit", noise("crackle", env([(0, 3200), (320, 200)])), env([(0, 1), (360, 0)]), -5, [bp(2300, 0.7)]),
+                      L("sparks", parts("click", env([(0, 220), (420, 0)]), (2000, 7600), (1, 5), jitter=14), env([(0, 1), (440, 0)], "linear"), -6)], seed=4726 + i, master=[hp(120), rev(0.18, 0.08, 340)])
+
+
+@group("firebolt_impact", 3, -18)
+def _(i, k):
+    return patch("", [L("burst", noise("pink"), env([(0, 0), (3, 1), (150, 0)]), 2, [bp(env([(0, 1300 + 90 * k), (150, 420)]), 0.6)]), thud(190 + 14 * k, 130, 0), L("spit", noise("crackle", env([(0, 4200), (420, 260)])), env([(0, 1), (460, 0)]), -3, [bp(1900, 0.6)]),
+                      L("embers", parts("click", env([(0, 240), (700, 0)]), (1500, 7200), (1, 6), jitter=16), env([(0, 1), (740, 0)], "linear"), -3, start=20), breath("gone", 60, 620, 900, 420, -11, 0.7)],
+                 seed=4731 + i, master=[hp(90), shaper(4), rev(0.22, 0.09, 420)])
+
+
+@group("jellyfish_sting", 3, -21)
+def _(i, k):
+    # Under water: tentacles lashing round, a prickle of stings and a few bubbles
+    return patch("", [breath("lash", 0, 240, 420, 1500 + 120 * k, 0, 1.0, (40, 6), 0.4), recorded("wet", f"squish_{2 + i}", 90, -3, -1, 260, [hp(220), lp(3200)], 0, 2),
+                      L("prickle", parts("burst", env([(0, 700), (220, 0)]), (1700, 5600), (1, 6), q=2.4), env([(0, 1), (240, 0)]), -3, start=95), L("bubbles", parts("bubble", env([(0, 55), (420, 0)]), (420, 1500), (12, 44), chirp=6), env([(0, 1), (440, 0)], "linear"), -4, start=110)],
+                 seed=4736 + i, master=[hp(150), lp(6000), rev(0.2, 0.1, 340)])
+
+
+# ---------------------------------------------------------------- weather and caves
+@group("thunder_near", 2, -15)
+def _(i, k):
+    # Overhead: a dry crack along the stroke, then the roll of its far ends for seconds
+    r = random.Random(4800 + i)
+    rolls = [L(f"roll{n}", noise("brown"), env([(0, 0), (190, 1), (1000 + 400 * r.random(), 0)]), 2 - 1.6 * n, [hp(45), lp(420 - 34 * n, slope=24), flutter(6, 6)], start=round(120 + 500 * n + 160 * r.random())) for n in range(8)]
+    return patch("", [L("crack", noise("pink"), env([(0, 0), (12, 0.8), (110, 0.5), (190, 1), (420, 0.35), (900, 0)]), 0, [bp(620 + 60 * k, 0.4), flutter(19, 7)]),
+                      L("boom", noise("brown"), env([(0, 0), (60, 1), (1500, 0)]), 4, [hp(45), lp(300, slope=24), flutter(8, 5)])] + rolls, seed=4801 + i, master=[hp(40), shaper(4), rev(0.8, 0.26, 3000)])
+
+
+@group("thunder_far", 3, -20)
+def _(i, k):
+    # Beyond the hills: the same stroke with its crack worn off, swell running into swell and dying away
+    r = random.Random(4810 + i)
+    rolls = [L(f"roll{n}", noise("brown"), env([(0, 0), (240, 1), (1300 + 500 * r.random(), 0)]), 1 - 1.5 * n - 2 * r.random(), [hp(45), lp(330 - 24 * n, slope=24), flutter(6, 6)], start=round((420 + 90 * r.random()) * n)) for n in range(9)]
+    return patch("", [L("stroke", noise("pink"), env([(0, 0), (60, 1), (500, 0.4), (1400, 0)]), -9, [bp(380 + 30 * k, 0.5), flutter(13, 7)]), L("boom", noise("brown"), env([(0, 0), (120, 1), (1900, 0)]), 3, [hp(45), lp(230, slope=24), flutter(7, 5)])] + rolls,
+                 seed=4811 + i, master=[hp(40), rev(0.85, 0.3, 3400)])
+
+
+def blowing(layers, seed, ms):
+    p = patch("", layers, seed=seed, master=[], duration=ms)
+    p["master"]["loop"] = True
+    return p
+
+
+gusts = lambda rate, depth, base=0: {"type": "gain", "db": {"random": {"rate_hz": rate, "depth": depth}, "base": base}}
+
+
+@group("ambience/wind", 1, -21)
+def _(i, k):
+    # Wind over open country: long swells, a hollow moan coming and going, never the steady hiss of rain
+    return blowing([L("body", noise("pink"), None, 0, [hp(80), lp({"random": {"rate_hz": 0.25, "depth": 260}, "base": 620}), gusts(0.22, 7, -2)]), L("moan", noise("pink"), None, -3, [bp({"random": {"rate_hz": 0.3, "depth": 90}, "base": 370}, 4.5), gusts(0.3, 9, -3)], pan=-0.25),
+                    L("high", noise("pink"), None, -9, [bp({"random": {"rate_hz": 0.35, "depth": 160}, "base": 740}, 5), gusts(0.4, 11, -5)], pan=0.3), L("air", noise("pink"), None, -17, [bp(2100, 0.6), gusts(0.5, 9, -3)])], 4821, 16000)
+
+
+@group("ambience/cave_wind", 1, -24)
+def _(i, k):
+    # Air drawn through deep passages: the rock's own low notes, swelling one after another
+    return blowing([L(f"hall{n}", noise("pink"), None, -2.5 * n, [bp({"random": {"rate_hz": 0.2, "depth": hz * 0.04}, "base": hz}, 6), gusts(0.17 + 0.05 * n, 10, -3)], pan=pan) for n, (hz, pan) in enumerate(((148, 0), (221, -0.4), (334, 0.45), (497, -0.2)))]
+                   + [L("dark", noise("brown"), None, -3, [hp(55), lp(190), gusts(0.2, 5)]), L("breath", noise("pink"), None, -17, [bp(900, 0.7), gusts(0.3, 9, -3)])], 4826, 16000)
+
+
+@group("cave_drip", 4, -25)
+def _(i, k):
+    # One drop into a shallow pool in a big hollow place, once with a second behind it
+    hz = (980, 1240, 820, 1420)[i]
+    drop = lambda at, tune, gain: [L(f"drop{at}", {"type": "osc", "shape": "sine", "hz": env([(0, hz * tune), (18, hz * tune * 0.84), (70, hz * tune * 1.5)])}, env([(0, 0), (3, 1), (34, 0.4), (90, 0)]), gain, start=at),
+                                   L(f"tick{at}", noise("pink"), env([(0, 1), (9, 0)]), gain - 1, [bp(2900, 0.8)], start=at)]
+    return patch("", drop(0, 1, 0) + (drop(210, 1.22, -8) if i % 2 else []), seed=4831 + i, master=[hp(300), rev(0.75, 0.34, 1900)])
+
+
+# ---------------------------------------------------------------- the Magma Elemental
+def molten(id, at, ms, gain, hz=(130, 620)):
+    """Lava thrown and falling back: thick slow bubbles in a low wash."""
+    return [L(id, parts("bubble", env([(0, 48), (ms * 0.4, 22), (ms, 0)]), hz, (34, 120), chirp=4, jitter=9), env([(0, 1), (ms, 0)], "linear"), gain, start=at),
+            L(id + "_wash", noise("brown"), env([(0, 0), (ms * 0.12, 1), (ms, 0)]), gain + 1, [bp(env([(0, 260), (ms * 0.3, 470), (ms, 210)]), 0.7), flutter(13, 6)], start=at)]
+
+
+def seethe(id, at, ms, gain, hz=2300):
+    return L(id, noise("pink"), env([(0, 0), (ms * 0.12, 1), (ms, 0)]), gain, [bp(env([(0, hz), (ms, hz * 0.6)]), 0.6), flutter(21, 6)], start=at)
+
+
+@group("magma_roar", 2, -14)
+def _(i, k):
+    # A mountain opening its mouth: the boar's squeals an octave and a half down through rock, lava boiling in the throat
+    return patch("", [recorded("roar", f"dire_boar_hit_{3 + i}", 0, -17 + i, 0, 2300, skip=100), recorded("under", "dire_boar_death_2", 80, -19, -2, 2300, skip=120), L("rock", noise("brown"), env([(0, 0), (260, 1), (1700, 0.7), (2300, 0)], "linear"), -3, [bp(140, 0.8), flutter(19, 8)]),
+                      rub("jaw", 0, 700, 110, -9, 0.6, 1500), seethe("heat", 200, 2000, -13)] + molten("throat", 250, 1900, -7), seed=4901 + i, master=[hp(45), shaper(5), rev(0.5, 0.16, 1600)])
+
+
+@group("magma_slam", 3, -15)
+def _(i, k):
+    # A fist of half-set rock: a dead weight, its crust breaking, melt thrown out of the cracks
+    return patch("", [thud(115 + 8 * k, 300, 2), recorded("rock", f"hit_rock_{1 + i % 2}", 0, -13, 0, 260, None, (24, 0)[i % 2], 1), recorded("crust", f"break_stone_{1 + i}", 10, -7, -3, 520, attack=1),
+                      L("ground", noise("brown"), env([(0, 0), (8, 1), (460, 0)]), -2, [hp(50), lp(240, slope=24)]), seethe("spit", 40, 560, -11)] + molten("melt", 60, 700, -7), seed=4906 + i, master=[hp(45), shaper(6), rev(0.34, 0.12, 800)])
+
+
+@group("magma_surge", 2, -17)
+def _(i, k):
+    # A wave of lava rushing by
+    return patch("", [breath("rush", 0, 1200, 180, 720 + 60 * k, 1, 0.6, (14, 7), 0.4), L("low", noise("brown"), env([(0, 0), (380, 1), (1200, 0)], "linear"), 0, [hp(50), lp(280, slope=24), flutter(9, 5)]), seethe("heat", 120, 1000, -9, 1900)] + molten("roll", 160, 1000, -5),
+                 seed=4911 + i, master=[hp(50), shaper(3), rev(0.32, 0.11, 700)])
+
+
+@group("magma_erupt", 2, -16)
+def _(i, k):
+    # A column let go under pressure
+    return patch("", [thud(140, 220, 0), breath("jet", 0, 1100, 300, 1500 + 120 * k, 1, 0.5, (36, 8), 0.14), L("low", noise("brown"), env([(0, 0), (30, 1), (900, 0)]), 1, [hp(50), lp(320, slope=24), flutter(16, 6)]),
+                      L("gobs", parts("burst", env([(200, 0), (420, 150), (1300, 0)]), (260, 1500), (9, 34), q=1.6), env([(0, 0), (300, 1), (1350, 0)], "linear"), -3)] + molten("fall", 500, 900, -6), seed=4916 + i, master=[hp(48), shaper(5), rev(0.34, 0.12, 850)])
+
+
+@group("magma_bomb", 2, -17)
+def _(i, k):
+    # A gob of melt lands and spreads, spitting
+    return patch("", [recorded("splat", f"squish_{5 + i}", 0, -10, 1, 420, [hp(90), lp(2600)], 0, 1), thud(170 + 14 * k, 150, 1), seethe("spit", 25, 800, -7, 2600), L("bits", parts("burst", env([(0, 260), (420, 0)]), (500, 2600), (4, 18), q=1.8), env([(0, 1), (450, 0)], "linear"), -5)]
+                 + molten("spread", 30, 480, -4), seed=4921 + i, master=[hp(60), shaper(5), rev(0.24, 0.09, 480)])
+
+
+@group("magma_gurgle", 3, -18)
+def _(i, k):
+    # The lake opening or closing over something huge
+    return patch("", [L("gulp", noise("brown"), env([(0, 0), (120, 1), (700, 0)]), 1, [bp(env([(0, 130), (300, 320 + 30 * k), (700, 160)]), 1.2)])] + molten("glug", 40, 1250, 0, (95, 430)) + [seethe("breath", 200, 1100, -13, 1500)],
+                 seed=4926 + i, master=[hp(48), lp(3200), rev(0.32, 0.12, 750)])
+
+
+@group("magma_melt", 1, -17)
+def _(i, k):
+    # Its death: four seconds of a body running down into the lake, long thick hisses and one last glug
+    return patch("", [seethe("hiss", 0, 3600, -5, 2500), seethe("hiss2", 900, 2600, -8, 1600), L("sag", noise("brown"), env([(0, 0), (900, 1), (2800, 0.7), (4100, 0)], "linear"), -1, [bp(env([(0, 260), (4100, 120)]), 0.9), flutter(6, 6)]),
+                      recorded("groan", "dire_boar_death_1", 100, -20, -5, 2600, skip=230)] + molten("run", 200, 3300, -2, (110, 520)) + molten("glug", 3300, 900, 2, (80, 260)), seed=4931, master=[hp(45), shaper(3), rev(0.4, 0.14, 1200)])
+
+
+# ---------------------------------------------------------------- the Codex Arcana
+def leaf_of_paper(at, ms, gain, top=4200):
+    """A stiff page moved: a light sweep of air with the paper's own crinkle on it."""
+    return [L(f"sweep{at}", noise("pink"), env([(0, 0), (ms * 0.45, 1), (ms, 0)], "linear"), gain, [bp(env([(0, 1300), (ms * 0.6, top), (ms, 2100)]), 0.9), flutter(38, 7)], start=at),
+            L(f"crinkle{at}", parts("burst", env([(0, 60), (ms * 0.5, 260), (ms, 0)]), (1500, 6500), (1, 6), q=2, jitter=13), env([(0, 0.5), (ms * 0.5, 1), (ms, 0)], "linear"), gain - 3, start=at)]
+
+
+@group("quill_scratch", 1, -28)
+def _(i, k):
+    # A nib on rough paper: short strokes with lifts between them, none as long as the last
+    r, strokes, at = random.Random(4951), [], 40
+    while at < 5500:
+        ms = 70 + 210 * r.random()
+        strokes.append(L(f"stroke{len(strokes)}", {"type": "friction", "rate_hz": env([(0, 240 + 160 * r.random()), (ms, 430 + 200 * r.random())], "linear"), "roughness": 0.6, "grain_ms": [0.1, 0.7], "cascade": 0.3, "gain_jitter_db": 9},
+                         env([(0, 0), (12, 1), (ms * 0.8, 0.7), (ms, 0)], "linear"), -5 * r.random(), [hp(900), bp(2700 + 900 * r.random(), 0.7)], start=round(at)))
+        at += ms + 40 + (260 if r.random() < 0.2 else 70) * r.random()
+    p = patch("", strokes, seed=4951, master=[lp(6500), rev(0.06, 0.03, 120)], duration=6000)
+    p["master"]["loop"] = True
+    return p
+
+
+@group("page_turn", 3, -25)
+def _(i, k):
+    return patch("", leaf_of_paper(0, 300 + 30 * i, 0, 4000 + 300 * k) + [thud(420, 45, -9, "settle", 290 + 30 * i)], seed=4956 + i, master=[hp(250), rev(0.08, 0.04, 140)])
+
+
+@group("book_open", 1, -22)
+def _(i, k):
+    # A thick leather cover laid back, then its pages falling after it
+    return patch("", [creak("spine", 0, 260, -4, 34, 62, (320, 1300)), thud(230, 120, 1, "cover", 210), L("board", noise("pink"), env([(0, 1), (50, 0)]), -3, [bp(620, 1.0)], start=210)] + leaf_of_paper(250, 330, -5), seed=4961, master=[hp(90), rev(0.12, 0.06, 220)])
+
+
+@group("book_close", 1, -21)
+def _(i, k):
+    return patch("", leaf_of_paper(0, 190, -6) + [thud(200, 150, 2, "cover", 170), L("board", noise("pink"), env([(0, 1), (60, 0)]), -1, [bp(540, 0.9)], start=170), L("puff", noise("pink"), env([(0, 0), (30, 1), (200, 0)]), -14, [bp(1100, 0.6)], start=175), creak("clasp", 270, 110, -11, 60, 40, (500, 1900))],
+                 seed=4962, master=[hp(85), rev(0.12, 0.06, 220)])
+
+
+@group("study_note", 2, -24)
+def _(i, k):
+    # A thing written down: a last flourish of the nib and two small glass notes
+    return patch("", [L("flourish", {"type": "friction", "rate_hz": env([(0, 260), (230, 620)], "linear"), "roughness": 0.6, "grain_ms": [0.1, 0.7], "cascade": 0.3, "gain_jitter_db": 8}, env([(0, 0), (20, 1), (230, 0)], "linear"), 2, [hp(900), bp(3000, 0.7)]),
+                      *glass("note", (392, 440)[i], [(230, 0, 0), (330, 7, -4)], -8, 0.6), breath("air", 180, 520, 700, 1500, -13, 0.8)], seed=4966 + i, master=[hp(200), rev(0.3, 0.16, 700)])
+
+
+@group("aspect_learned", 1, -20)
+def _(i, k):
+    # Three soft glass notes rising, the last left to ring, over a breath of the gas itself
+    return patch("", [*glass("a", 392, [(0, 0, 0)], -3, 0.7), *glass("b", 587, [(170, 0, 0)], -3, 0.8), *glass("c", 880, [(350, 0, 0)], -5, 1.0), breath("air", 0, 1300, 700, 2300, -12, 0.8, (10, 4), 0.4)], seed=4971, master=[hp(160), rev(0.45, 0.22, 1500)])
+
+
+# ---------------------------------------------------------------- the arcana works
+@group("alembic_simmer", 1, -26)
+def _(i, k):
+    # A slow boil in copper under glass: round bubbles of every size and the steam feeding it
+    return machine([L("boil", parts("bubble", {"random": {"rate_hz": 1.3, "depth": 9}, "base": 21}, (240, 950), (18, 62), chirp=4, jitter=10), None, 0), L("fine", parts("bubble", 30, (900, 2400), (6, 20), chirp=5, jitter=12), None, -9),
+                    L("copper", noise("brown"), None, -3, [bp(270, 1.4), flutter(5, 4)]), L("steam", noise("pink"), None, -18, [bp(2600, 0.7), flutter(3, 5)])], 4981, 7000)
+
+
+@group("alembic_stir", 2, -22)
+def _(i, k):
+    # A rod round the inside of the glass: gas swirling, and the glass answering once or twice
+    return patch("", [breath("swirl", 0, 900, 620, 1700 + 120 * k, 0, 1.6, (7, 5), 0.4), breath("back", 300, 800, 900, 1300, -5, 2.0, (6, 6), 0.5), *glass("touch", 1180 + 90 * i, [(60, 0, 0), (520, 0, -5)], -8, 0.3),
+                      L("mist", parts("bubble", env([(0, 24), (800, 0)]), (700, 2000), (10, 30), chirp=6), env([(0, 1), (850, 0)], "linear"), -9)], seed=4986 + i, master=[hp(200), rev(0.26, 0.14, 620)])
+
+
+@group("gas_hiss", 3, -28)
+def _(i, k):
+    # A breath of gas through a narrow pipe
+    return patch("", [breath("hiss", 0, 760 + 60 * i, 1500, 2500 + 200 * k, 0, 0.8, (18, 4), 0.3), breath("pipe", 0, 700, 420, 520, -4, 4.0, (9, 4), 0.35)], seed=4991 + i, master=[hp(200), rev(0.12, 0.06, 220)])
+
+
+# ---------------------------------------------------------------- oil
+@group("oil_fill", 2, -22)
+def _(i, k):
+    # Thick stuff let into a bucket: a few slow deep glugs that rise as it fills
+    glugs = [(0, 0), (190 + 12 * i, -1), (360, -3), (510 + 14 * i, -6)]
+    return patch("", [L(f"glug{n}", noise("brown"), env([(0, 0), (34, 1), (165, 0)]), db + 3, [bp(env([(0, 170 + 22 * n), (150, 330 + 40 * n + 20 * k)]), 2.4)], start=at) for n, (at, db) in enumerate(glugs)]
+                 + [L("glop", parts("bubble", env([(0, 26), (650, 0)]), (170, 560), (30, 95), chirp=5, jitter=8), env([(0, 1), (680, 0)], "linear"), -2), L("bucket", noise("pink"), env([(0, 1), (40, 0)]), -9, [bp(760, 1.6)])],
+                 seed=5001 + i, master=[hp(80), lp(2400), rev(0.12, 0.06, 220)])
+
+
+@group("oil_pour", 2, -22)
+def _(i, k):
+    # One heavy rope of it folding onto itself
+    return patch("", [L("rope", noise("brown"), env([(0, 0), (90, 1), (700, 0.6), (1000, 0)], "linear"), 1, [bp({"random": {"rate_hz": 5, "depth": 70}, "base": 300 + 20 * k}, 1.3), flutter(8, 6)]),
+                      L("fold", parts("bubble", env([(0, 12), (400, 26), (1000, 0)]), (180, 640), (28, 90), chirp=4, jitter=9), env([(0, 0.5), (300, 1), (1020, 0)], "linear"), 0), L("lap", noise("pink"), env([(0, 0), (60, 1), (420, 0)]), -10, [bp(700, 0.7)], start=80)],
+                 seed=5006 + i, master=[hp(80), lp(2400), rev(0.12, 0.06, 220)])
+
+
+@group("oil_splash", 3, -20)
+def _(i, k):
+    # A body into oil: a flat heavy slap, the stuff closing over it, no spray
+    return patch("", [L("slap", noise("pink"), env([(0, 0), (6, 1), (120, 0)]), 2, [bp(430 + 40 * k, 0.7)]), thud(170, 180, 1), L("close", noise("brown"), env([(0, 0), (150, 1), (620, 0)]), 1, [bp(env([(0, 150), (330, 360 + 30 * k), (620, 200)]), 1.6)], start=70),
+                      L("glop", parts("bubble", env([(0, 34), (800, 0)]), (150, 620), (34, 110), chirp=5, jitter=9), env([(0, 1), (840, 0)], "linear"), 0, start=90)], seed=5011 + i, master=[hp(65), lp(2200), rev(0.18, 0.08, 340)])
+
+
+@group("oil_exit", 2, -22)
+def _(i, k):
+    # Pulled out again: it stretches, lets go with a sticky pop and drips
+    return patch("", [recorded("stretch", f"squish_{3 + i}", 0, -7, -3, 330, [hp(100), lp(1900)], 0, 20), L("pop", {"type": "osc", "shape": "sine", "hz": env([(0, 130 + 14 * k), (80, 330 + 30 * k)])}, env([(0, 0), (12, 1), (90, 0)]), -11, start=230),
+                      L("lip", noise("pink"), env([(0, 0), (4, 1), (60, 0)]), 0, [bp(560, 0.8)], start=232), L("drips", parts("bubble", env([(0, 11), (700, 0)]), (240, 780), (24, 70), chirp=5, jitter=9), env([(0, 1), (740, 0)], "linear"), -2, start=280)],
+                 seed=5016 + i, master=[hp(80), lp(2400), rev(0.14, 0.07, 260)])
 
 
 only = set(sys.argv[1:])
