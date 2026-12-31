@@ -89,7 +89,7 @@ public enum NetIntentKind : byte
     Shoot = 18,
 
     /// <summary>A scythe's sweep has landed: the harvest round the cell the intent names is to be cut
-    /// (<see cref="World.ReapFor"/>). The server judges the scythe in hand, the swing it owes a harvest for (a
+    /// (<see cref="Interaction.Players.PlayerActions.ReapFor"/>). The server judges the scythe in hand, the swing it owes a harvest for (a
     /// <see cref="NetAttackKind.ScytheReap"/> attack, one harvest each) and the cell's reach; the cells
     /// it cuts reach every client as ordinary cell changes (protocol 110).</summary>
     Reap = 19,

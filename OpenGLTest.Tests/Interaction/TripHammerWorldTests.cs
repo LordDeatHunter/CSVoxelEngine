@@ -42,12 +42,12 @@ public sealed class TripHammerWorldTests : IDisposable
         _world.Set(2, y + 1, 2, ContentRegistry.RequireBlock("trip_hammer").Id, alongX);
         _world.Set(3, y + 1, 2, ContentRegistry.RequireBlock("shaft").Id, alongX);
         TestWheels.Raise(_world.Set, (4, y + 1, 2), alongX, inWater: false);
-        return _world.World.Smithing.WorkStations.StateAt(2, y, 2)!;
+        return _world.World.Stations.Smithing.WorkStations.StateAt(2, y, 2)!;
     }
 
     private void Stack(ushort input, int count)
     {
-        for (var i = 0; i < count; i++) Assert.True(_world.World.Smithing.WorkStations.TryStack(Anvil, input));
+        for (var i = 0; i < count; i++) Assert.True(_world.World.Stations.Smithing.WorkStations.TryStack(Anvil, input));
     }
 
     private void Flood() => TestWheels.Raise(_world.Set, (4, Y + 1, 2), 2, inWater: true);
@@ -57,9 +57,9 @@ public sealed class TripHammerWorldTests : IDisposable
         var world = _world.World;
         for (var t = 0f; t < total; t += 0.1f)
         {
-            world.Power.Update(0.1f, _world.Manager, authoritative: true);
-            world.Smithing.WorkStations.Update(0.1f, _world.Manager, world.DropSpawner);
-            world.Machines.Update(0.1f, _world.Manager, world.Power, world.DropSpawner, world.Chests, world.Pipes,
+            world.Stations.Power.Update(0.1f, _world.Manager, authoritative: true);
+            world.Stations.Smithing.WorkStations.Update(0.1f, _world.Manager, world.DropSpawner);
+            world.Stations.Machines.Update(0.1f, _world.Manager, world.Stations.Power, world.DropSpawner, world.Stations.Chests, world.Stations.Pipes,
                 (_, _) => false);
         }
     }
@@ -69,7 +69,7 @@ public sealed class TripHammerWorldTests : IDisposable
     {
         var station = Build(ContentRegistry.RequireItem("hot_bloom").Id, 4);
         var recipe = station.OfferedHere[0];
-        Assert.True(_world.World.Smithing.WorkStations.TrySelect(Anvil, recipe.ResultId));
+        Assert.True(_world.World.Stations.Smithing.WorkStations.TrySelect(Anvil, recipe.ResultId));
 
         Run(Seconds * (recipe.Hits + 2));
         Assert.Equal(0, station.Hits);

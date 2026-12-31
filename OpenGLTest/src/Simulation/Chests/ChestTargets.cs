@@ -22,22 +22,22 @@ public static class ChestTargets
     {
         if (target.IsCart) return world.Railway.CartChest(target.CartId, eye, World.InteractionReach, opening: true);
         if (target.IsMount) return MountChests.Reach(world, target.MountId, eye);
-        return ChestAccess.TryOpen(world.Chests, world.GetChunkManager(), eye, target.X, target.Y, target.Z,
+        return ChestAccess.TryOpen(world.Stations.Chests, world.GetChunkManager(), eye, target.X, target.Y, target.Z,
             World.InteractionReach, opener);
     }
 
     /// <summary>Whether <paramref name="player"/> is allowed at the target at all: a mount's chests are its owner's and their
     /// group's; anything else is anybody's.</summary>
     internal static bool Allows(World world, ChestTarget target, PlayerContext player) =>
-        !target.IsMount || MountChests.Find(world.Wildlife, target.MountId) is not { Bond: { } bond }
+        !target.IsMount || MountChests.Find(world.Populations.Wildlife, target.MountId) is not { Bond: { } bond }
         || world.RightClick.Taming.MayHandle(bond, player);
 
     /// <summary>Answers the local player's hand on a chest that stays shut: it rattles, and a toast says
     /// <paramref name="why"/>.</summary>
     internal static void Refuse(World world, (int X, int Y, int Z) cell, string why)
     {
-        world.Toast.Show(why);
-        world.ChestLids.Wobble(cell.X, cell.Y, cell.Z);
+        world.Hud.Toast.Show(why);
+        world.Openables.ChestLids.Wobble(cell.X, cell.Y, cell.Z);
     }
 
     /// <summary>The contents of a target a player already has open, or null once it is gone, out of reach or unloaded
@@ -49,6 +49,6 @@ public static class ChestTargets
         var chunks = world.GetChunkManager();
         if (!ChestManager.TryProfileAt(chunks, target.X, target.Y, target.Z, out _)) return null;
         if (!ChestAccess.InReach(eye, target.X, target.Y, target.Z, World.InteractionReach)) return null;
-        return world.Chests.Peek(target.X, target.Y, target.Z);
+        return world.Stations.Chests.Peek(target.X, target.Y, target.Z);
     }
 }

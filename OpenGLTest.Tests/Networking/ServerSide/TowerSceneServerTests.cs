@@ -32,7 +32,7 @@ public sealed class TowerSceneServerTests : IDisposable
             if (TowerDome.Holds(site, dx, y, dz)) cells.Add((x + dx, y, z + dz));
         _server.TickUntil(() => cells.TrueForAll(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null), "the air over the player never loaded");
         foreach (var (cx, cy, cz) in cells) _server.SetCell(cx, cy, cz, TowerPalette.ForcefieldBlock);
-        return (_server.World.Towers.Track(TowerRecord.FromSite(site)), cells);
+        return (_server.World.Landmarks.Towers.Track(TowerRecord.FromSite(site)), cells);
     }
 
     // Lays one course of the parapet, of which the ruin keeps nothing
@@ -63,7 +63,7 @@ public sealed class TowerSceneServerTests : IDisposable
         hasty.Teleport(patient.Position);
         var (record, dome) = DomeOver(patient.Position);
         var parapet = ParapetOf(record.Site!);
-        Assert.True(_server.World.DefeatTower(patient.Position));
+        Assert.True(_server.World.Landmarks.DefeatTower(patient.Position));
         _server.TickUntil(() => patient.InScene && hasty.InScene, "no scene began");
 
         var health = patient.Status.Health;

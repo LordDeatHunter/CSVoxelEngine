@@ -86,7 +86,7 @@ internal sealed class ForgeInput
             return;
         }
         // The reach is measured to the face the ray hits; the center may lie up to a block's half-diagonal further
-        if (!w.IsPlaying || w.Smithing.WorkStations.StateAt(x, y, z) is not { } station
+        if (!w.IsPlaying || w.Stations.Smithing.WorkStations.StateAt(x, y, z) is not { } station
             || (station.InputCount == 0 && !station.Pool)
             || BlockType.ById[station.BlockId] is not { WorkStation: { } profile } block
             || !Mining.IsStationTool(w.Inventory.HeldItem, profile)
@@ -107,7 +107,7 @@ internal sealed class ForgeInput
     {
         if (!w.IsPlaying || !SmelteryInteractions.HandOpensMetalList(w.Inventory)
             || !w.Interactions.Smeltery.SmelteryAt(cell, out var anchor)
-            || w.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is not { } furnace
+            || w.Stations.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is not { } furnace
             || Vector3.Distance(w.Camera.Position, center) > World.InteractionReach + 1f)
         {
             Close();
@@ -161,11 +161,11 @@ internal sealed class ForgeInput
         var recipe = View.Recipes[card];
         var (x, y, z) = View.Cell;
         var cell = new Vector3(x, y, z);
-        if (!w.Smithing.Select(cell, recipe.ResultId)) return;
+        if (!w.Stations.Smithing.Select(cell, recipe.ResultId)) return;
         if (session.Client != null)
-            w.RaiseIntent(WorldIntent.Forge(w.Camera.Position, w.Camera.LastAimDirection, cell, recipe.ResultId));
+            w.Intents.RaiseIntent(WorldIntent.Forge(w.Camera.Position, w.Camera.LastAimDirection, cell, recipe.ResultId));
         var name = Inventory.DisplayName(recipe.ResultId);
-        w.Toast.Show(View.BareHanded
+        w.Hud.Toast.Show(View.BareHanded
             ? $"Shape the {name}: hold the left button ({recipe.Hits} hits)"
             : $"Work the {name}: {recipe.Hits} hits");
         Close();
@@ -179,9 +179,9 @@ internal sealed class ForgeInput
         var cell = new Vector3(x, y, z);
         if (!w.Interactions.Smeltery.Select(cell, materialId)) return;
         if (session.Client != null)
-            w.RaiseIntent(WorldIntent.SelectMetal(w.Camera.Position, w.Camera.LastAimDirection, cell, materialId));
+            w.Intents.RaiseIntent(WorldIntent.SelectMetal(w.Camera.Position, w.Camera.LastAimDirection, cell, materialId));
         var name = ContentRegistry.MoltenMaterialById(materialId)?.MetalName ?? "metal";
-        w.Toast.Show($"The faucet pours {name}");
+        w.Hud.Toast.Show($"The faucet pours {name}");
     }
 
     private void Capture(World w, bool open)

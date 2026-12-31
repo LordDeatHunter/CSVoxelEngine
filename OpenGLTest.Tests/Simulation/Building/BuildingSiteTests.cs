@@ -47,17 +47,17 @@ public sealed class BuildingSiteTests : IDisposable
     {
         Assert.True(_world.World.RightClick.Site.TryPlace(_world.Player.Context, new Vector3(_cell.X, _world.Top, _cell.Z),
             Vector3.UnitY, recipe));
-        return _world.World.Sites.At(_cell)!;
+        return _world.World.Stations.Sites.At(_cell)!;
     }
 
     private void Click()
     {
-        Assert.True(_world.World.TryUseSelected(World.InteractionReach, _world.Player.Context, out var outcome));
+        Assert.True(_world.World.RightClick.TryUseSelected(World.InteractionReach, _world.Player.Context, out var outcome));
         Assert.Equal(RightClickOutcome.Site, outcome);
     }
 
     // Every unit of an id there is: carried, in the site, on the ground
-    private int Everywhere(ushort id) => Pack.CountFor(id) + (_world.World.Sites.At(_cell)?.CountOf(id) ?? 0)
+    private int Everywhere(ushort id) => Pack.CountFor(id) + (_world.World.Stations.Sites.At(_cell)?.CountOf(id) ?? 0)
         + _world.World.Drops.Where(d => d.BlockId == id).Sum(d => d.Count);
 
     [Fact]
@@ -94,9 +94,9 @@ public sealed class BuildingSiteTests : IDisposable
         AllThere();
 
         Assert.True(_world.Break(_cell.X, _cell.Y, _cell.Z));
-        Assert.Null(_world.World.Sites.At(_cell));
+        Assert.Null(_world.World.Stations.Sites.At(_cell));
         AllThere();
-        _world.World.Sites.Update(_world.Manager, _world.World.DropSpawner);
+        _world.World.Stations.Sites.Update(_world.Manager, _world.World.DropSpawner);
         AllThere();
     }
 
@@ -109,8 +109,8 @@ public sealed class BuildingSiteTests : IDisposable
         Click();
         // A raw clear, as a blast leaves it: no editor hook runs
         _world.Set(_cell.X, _cell.Y, _cell.Z, 0);
-        for (var i = 0; i < 3; i++) _world.World.Sites.Update(_world.Manager, _world.World.DropSpawner);
-        Assert.Null(_world.World.Sites.At(_cell));
+        for (var i = 0; i < 3; i++) _world.World.Stations.Sites.Update(_world.Manager, _world.World.DropSpawner);
+        Assert.Null(_world.World.Stations.Sites.At(_cell));
         Assert.Equal(part.Count, Everywhere(part.Id));
     }
 
@@ -148,7 +148,7 @@ public sealed class BuildingSiteTests : IDisposable
             Pack.Add(last, 1);
             Click();
             Assert.Equal(placed, (_world.IdAt(_cell.X, _cell.Y, _cell.Z), _world.StateAt(_cell.X, _cell.Y, _cell.Z)));
-            Assert.Null(_world.World.Sites.At(_cell));
+            Assert.Null(_world.World.Stations.Sites.At(_cell));
             Assert.All(recipe.Ingredients, part => Assert.Equal(0, Everywhere(part.AcceptedIds[0])));
             _world.Set(_cell.X, _cell.Y, _cell.Z, 0);
         }
@@ -178,7 +178,7 @@ public sealed class BuildingSiteTests : IDisposable
         Begin(recipe);
         Click();
 
-        var json = JsonSerializer.Serialize(_world.World.Sites.Capture());
+        var json = JsonSerializer.Serialize(_world.World.Stations.Sites.Capture());
         var loaded = new BuildingSiteManager();
         Assert.Equal(0, loaded.Restore(JsonSerializer.Deserialize<List<BuildingSiteData>>(json)));
         var site = loaded.At(_cell)!;

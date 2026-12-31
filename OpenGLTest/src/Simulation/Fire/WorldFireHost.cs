@@ -37,7 +37,7 @@ internal sealed class WorldFireHost : IFireHost
         _drops = drops;
     }
 
-    public bool Protects(int x, int y, int z) => _world.CharcoalPiles.PileOf((x, y, z)) != null;
+    public bool Protects(int x, int y, int z) => _world.Stations.CharcoalPiles.PileOf((x, y, z)) != null;
 
     public void BurnAway(int x, int y, int z, ushort id, byte state, BurnProfile profile)
     {

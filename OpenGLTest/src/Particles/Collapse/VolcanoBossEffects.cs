@@ -38,7 +38,7 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
     /// <summary>One frame of the show, seen from <paramref name="eye"/>.</summary>
     internal void Update(Vector3 eye, float deltaTime)
     {
-        var mobs = world.CaveMobs;
+        var mobs = world.Populations.CaveMobs;
         for (var i = 0; i < mobs.Count; i++)
         {
             if (mobs[i] is not MagmaElemental boss) continue;

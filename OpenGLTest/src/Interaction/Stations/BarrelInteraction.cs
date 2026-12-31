@@ -29,7 +29,7 @@ internal sealed class BarrelInteraction(World world, ChunkManager chunks)
         if (!chunks.TryGetCell(x, y, z, out var id, out _) || BlockType.ById[id]?.Barrel is not { } profile) return false;
 
         var cell = new Vector3(x, y, z);
-        var state = world.Smithing.Barrels.Ensure(cell, id);
+        var state = world.Stations.Smithing.Barrels.Ensure(cell, id);
         if (player.Inventory.HeldItem is not { } held)
         {
             // Only the crouched hand asks for the items, and gets here when they cannot be had
@@ -158,6 +158,6 @@ internal sealed class BarrelInteraction(World world, ChunkManager chunks)
     // Only the player's own screen hears of it: a server replaying the click has no one to tell
     private void Hint(PlayerContext player, string text)
     {
-        if (player.Camera != null) world.Toast.Show(text);
+        if (player.Camera != null) world.Hud.Toast.Show(text);
     }
 }

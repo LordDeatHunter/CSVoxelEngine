@@ -32,7 +32,7 @@ internal sealed class DropPickup
 
     private Camera Camera => _world.Camera;
     private Inventory Inventory => _world.Inventory;
-    private HudToast Toast => _world.Toast;
+    private HudToast Toast => _world.Hud.Toast;
     private IReadOnlyList<ServerPlayer> ServerPlayers => _world.ServerPlayers;
 
     internal DropPickup(World world, DropManager dropManager, ChunkManager chunkManager, GoblinManager? goblins,
@@ -80,8 +80,8 @@ internal sealed class DropPickup
     internal void ShowOwn(PickupNote note)
     {
         if (note.Position is { } from)
-            _world.HotbarPops.Flying.Spawn(note.ItemId, from, FlySlot(note.ItemId));
-        _world.PickupFeed.Record(note.ItemId, note.Count, note.Total);
+            _world.Hud.HotbarPops.Flying.Spawn(note.ItemId, from, FlySlot(note.ItemId));
+        _world.Hud.PickupFeed.Record(note.ItemId, note.Count, note.Total);
         if (note.First)
             Toast.Show($"New: {Inventory.DisplayName(note.ItemId)}");
     }
@@ -222,5 +222,20 @@ internal sealed class DropPickup
         if (blocked && !_pickupBlocked)
             Toast.Show("Inventory full");
         _pickupBlocked = blocked;
+    }
+
+    /// <summary>
+    /// Credits up to <paramref name="count"/> of an item to this world's inventory (the creative grants
+    /// and the /give command), toasting a first find like a pickup does, and returns the amount accepted.
+    /// </summary>
+    public int CreditItem(ushort id, int count)
+    {
+        var known = _world.Inventory.Knows(id);
+        var before = _world.Inventory.CountFor(id);
+        if (!_world.Inventory.Add(id, count)) return 0;
+        var total = _world.Inventory.CountFor(id);
+        var credited = total - before;
+        ShowOwn(new PickupNote(id, credited, total, !known, null));
+        return credited;
     }
 }

@@ -53,7 +53,7 @@ public sealed class LanternTests : IDisposable
         Assert.Equal(count, state.Move(Inventory, ChestMove.DepositStack(id, count)));
         return state;
     }
-    private bool Click(out RightClickOutcome outcome) => World.TryUseSelected(World.InteractionReach, _test.Player.Context, out outcome);
+    private bool Click(out RightClickOutcome outcome) => World.RightClick.TryUseSelected(World.InteractionReach, _test.Player.Context, out outcome);
     private void AimAt(Vector3 cell) => _test.Player.Aim(new Vector3(cell.X + .5f, cell.Y + .5f, cell.Z + 2.5f), -Vector3.UnitZ);
 
     [Fact]
@@ -139,15 +139,15 @@ public sealed class LanternTests : IDisposable
     {
         var state = Fuel(AcquireLantern(), Coal, 3);
         state.Advance(.5f);
-        Assert.True(World.TryPlaceSelectedBlockAt(_test.Player.Context, new Vector3(4, _test.Top, 4), Vector3.UnitY));
+        Assert.True(World.Actions.TryPlaceSelectedBlockAt(_test.Player.Context, new Vector3(4, _test.Top, 4), Vector3.UnitY));
         var drops = new DropManager();
-        drops.InstanceLoot = (id, cell) => World.Lanterns.DropRemoved(id, cell, drops);
+        drops.InstanceLoot = (id, cell) => World.Stations.Lanterns.DropRemoved(id, cell, drops);
         TestExplosives.Blast(new Vector3(4, _test.Top + 1, 4), _test.Manager, drops);
-        World.Lanterns.Update(.1f, _test.Manager, drops);
+        World.Stations.Lanterns.Update(.1f, _test.Manager, drops);
         var drop = Assert.Single(drops.Drops, d => d.BlockId == Lantern);
         Assert.Equal(state.Remaining, LanternState.Of(drop.Instance)!.Remaining);
         Assert.Equal(2, LanternState.Of(drop.Instance)!.Storage.CountOf(Coal));
-        Assert.Null(World.Lanterns.Peek((4, _test.Top + 1, 4)));
+        Assert.Null(World.Stations.Lanterns.Peek((4, _test.Top + 1, 4)));
         var saved = EntitySaveCodec.TryParse(EntitySaveCodec.ToBytes(new EntitySaveData
         {
             Drops = drops.Drops.Select(d => new EntitySaveData.DropData
@@ -167,7 +167,7 @@ public sealed class LanternTests : IDisposable
     {
         var state = Fuel(AcquireLantern(), Coal, 2);
         var cell = new Vector3(4, _test.Top, 4);
-        Assert.True(World.TryPlaceSelectedBlockAt(_test.Player.Context, cell, Vector3.UnitY));
+        Assert.True(World.Actions.TryPlaceSelectedBlockAt(_test.Player.Context, cell, Vector3.UnitY));
         Inventory.Add(_test.Stone, Inventory.BlockCapacity, autoEquip: false);
         var before = InventoryNetCodec.Encode(Inventory.Export());
         AimAt(cell + Vector3.UnitY);
@@ -175,7 +175,7 @@ public sealed class LanternTests : IDisposable
         Assert.True(Click(out var result)); Assert.Equal(RightClickOutcome.LanternPickup, result);
         Assert.Equal(Burning, _test.IdAt(4, _test.Top + 1, 4));
         Assert.Equal(before, InventoryNetCodec.Encode(Inventory.Export()));
-        Assert.Equal(2, LanternState.Of(World.Lanterns.Peek((4, _test.Top + 1, 4)))!.Storage.CountOf(Coal));
+        Assert.Equal(2, LanternState.Of(World.Stations.Lanterns.Peek((4, _test.Top + 1, 4)))!.Storage.CountOf(Coal));
         Assert.Equal(2, state.Storage.CountOf(Coal));
     }
 
@@ -188,7 +188,7 @@ public sealed class LanternTests : IDisposable
         var inv = Inventory.Empty(); inv.Import(InventoryNetCodec.Decode(InventoryNetCodec.Encode(Inventory.Export())));
         var clone = inv.GetToolStack(stack.InstanceId)!;
         Assert.Equal(remaining, LanternState.Of(clone)!.Remaining);
-        Assert.True(World.ThrowSelected(false, _test.Player.Position, Vector3.UnitX, Inventory));
+        Assert.True(World.Throws.ThrowSelected(false, _test.Player.Position, Vector3.UnitX, Inventory));
         Assert.Null(Inventory.GetToolStack(stack.InstanceId));
         var drop = Assert.Single(World.Drops);
         using var writer = new PacketWriter(NetMessage.EntityList);
@@ -202,8 +202,8 @@ public sealed class LanternTests : IDisposable
         Assert.True(DropPickup.Credit(Inventory, wire.ItemId, restoredDrop));
         var instance = Inventory.Tools.Last();
         Assert.Equal(instance.InstanceId, Inventory.SelectedToolInstance);
-        Assert.True(World.TryPlaceSelectedBlockAt(_test.Player.Context, new Vector3(4, _test.Top, 4), Vector3.UnitY));
-        var saved = StationSaveCodec.TryParse(StationSaveCodec.ToBytes(new StationSaveData { Lanterns = World.Lanterns.Capture() }))!;
+        Assert.True(World.Actions.TryPlaceSelectedBlockAt(_test.Player.Context, new Vector3(4, _test.Top, 4), Vector3.UnitY));
+        var saved = StationSaveCodec.TryParse(StationSaveCodec.ToBytes(new StationSaveData { Lanterns = World.Stations.Lanterns.Capture() }))!;
         var restored = new LanternManager(); restored.Restore(saved.Lanterns);
         Assert.Equal(remaining, LanternState.Of(restored.Peek((4, _test.Top + 1, 4)))!.Remaining);
         Assert.Equal(1, LanternState.Of(restored.Peek((4, _test.Top + 1, 4)))!.Storage.CountOf(Coal));

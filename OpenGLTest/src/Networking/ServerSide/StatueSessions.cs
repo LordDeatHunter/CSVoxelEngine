@@ -8,7 +8,7 @@ internal sealed class StatueSessions(ServerState state)
     /// <summary>Once a pump: sends the changes to every player whose copy went stale.</summary>
     internal void Tick()
     {
-        var statues = state.World.Statues;
+        var statues = state.World.Landmarks.Statues;
         byte[]? payload = null;
         foreach (var player in state.PlayerList)
         {

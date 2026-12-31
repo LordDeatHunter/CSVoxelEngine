@@ -43,7 +43,7 @@ internal sealed class MachineSessions(ServerState state)
             || !SideConfigInteraction.MayConfigure(player.Inventory.HeldItem, chunks, cell))
             return;
         using var writer = new PacketWriter(NetMessage.MachineReport);
-        MachineReportCodec.Write(writer, MachineReport.Of(cell, state.World.Machines, chunks, state.World.Chests));
+        MachineReportCodec.Write(writer, MachineReport.Of(cell, state.World.Stations.Machines, chunks, state.World.Stations.Chests));
         var payload = writer.ToArray();
         if (player.MachineReportSent.AsSpan().SequenceEqual(payload)) return;
         player.MachineReportSent = payload;

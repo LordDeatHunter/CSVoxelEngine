@@ -51,12 +51,12 @@ internal sealed class SideConfigInteraction(World world, ChunkManager chunks, Ac
     /// a fluid pipe's, a gas pipe's or a machine's.</summary>
     internal SideRoles RolesFor((int X, int Y, int Z) cell, Target target)
     {
-        if (target != Target.Pipe) return world.Machines.Ports;
+        if (target != Target.Pipe) return world.Stations.Machines.Ports;
         return PipeShape.KindOf(chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z)) switch
         {
-            PipeKind.Fluid => world.FluidPipes.Ports,
-            PipeKind.Gas => world.Works.GasPipes.Ports,
-            _ => world.Pipes.Ports,
+            PipeKind.Fluid => world.Stations.FluidPipes.Ports,
+            PipeKind.Gas => world.Stations.Works.GasPipes.Ports,
+            _ => world.Stations.Pipes.Ports,
         };
     }
 
@@ -77,7 +77,7 @@ internal sealed class SideConfigInteraction(World world, ChunkManager chunks, Ac
     /// (<see cref="MachineRecipes.For"/>, or <see cref="MachineRecipes.Auto"/>); false when the cell holds no machine or the
     /// pick is none of its recipes.</summary>
     internal bool ApplyPick((int X, int Y, int Z) cell, int pick) =>
-        TargetAt(chunks, cell) == Target.Machine && world.Machines.Pick(cell, MachineManager.KindAt(chunks, cell), pick);
+        TargetAt(chunks, cell) == Target.Machine && world.Stations.Machines.Pick(cell, MachineManager.KindAt(chunks, cell), pick);
 
     /// <summary>
     /// Sets side <paramref name="face"/> of the pipe or machine at <paramref name="cell"/> to <paramref name="role"/>

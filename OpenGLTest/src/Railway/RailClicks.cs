@@ -272,6 +272,6 @@ internal sealed class RailClicks(RailwaySystem rail, World world, bool clientMod
     // stays quiet, since its client shows the same verdict from its own copy
     private void Toast(PlayerContext player, string text)
     {
-        if (player.Camera != null) world.Toast.Show(text);
+        if (player.Camera != null) world.Hud.Toast.Show(text);
     }
 }

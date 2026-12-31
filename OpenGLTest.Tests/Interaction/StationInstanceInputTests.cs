@@ -56,7 +56,7 @@ public sealed class StationInstanceInputTests
             Assert.Equal(701, inventory.SelectedToolInstance);
             Assert.True(ClickAnvil(world, player, firstAnvil));
 
-            var acceptedState = world.World.Smithing.WorkStations.StateAt(
+            var acceptedState = world.World.Stations.Smithing.WorkStations.StateAt(
                 (int)firstAnvil.X, (int)firstAnvil.Y, (int)firstAnvil.Z);
             Assert.NotNull(acceptedState);
             acceptedMetalCount = acceptedState.InputCount;
@@ -80,7 +80,7 @@ public sealed class StationInstanceInputTests
             refusedClickAccepted = ClickAnvil(world, player, firstAnvil);
             refusedInstanceRetained = inventory.GetToolStack(703) != null
                 && inventory.SelectedToolInstance == 703;
-            var fullState = world.World.Smithing.WorkStations.StateAt(
+            var fullState = world.World.Stations.Smithing.WorkStations.StateAt(
                 (int)firstAnvil.X, (int)firstAnvil.Y, (int)firstAnvil.Z);
             Assert.NotNull(fullState);
             Assert.Equal(anvilStackCap, fullState.InputCount);

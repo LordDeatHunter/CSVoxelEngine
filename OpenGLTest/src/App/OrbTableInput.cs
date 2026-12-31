@@ -96,11 +96,11 @@ internal sealed class OrbTableInput
         var now = Environment.TickCount64;
         if (_gasesAt == long.MinValue || now - _gasesAt >= GasSearchMilliseconds)
         {
-            _gases = w.Works.GasAt(chunks, cell);
+            _gases = w.Stations.Works.GasAt(chunks, cell);
             _gasesAt = now;
         }
-        View.Refresh(w.Works.OrbTables.StateAt(cell), OrbTableState.TierOf(chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z)), _gases,
-            w.Works.BlockOf(cell, _gases), w.Inventory, w.Camera.IsCreative);
+        View.Refresh(w.Stations.Works.OrbTables.StateAt(cell), OrbTableState.TierOf(chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z)), _gases,
+            w.Stations.Works.BlockOf(cell, _gases), w.Inventory, w.Camera.IsCreative);
         Amount.Update(w, _panel.UiPointerCanvas());
     }
 
@@ -194,7 +194,7 @@ internal sealed class OrbTableInput
     internal void Do(World w, OrbTableMove move)
     {
         if (_session.Client != null)
-            w.RaiseIntent(WorldIntent.OrbTable(w.Camera.AimEye, w.Camera.LastAimDirection, View.Cell, move));
+            w.Intents.RaiseIntent(WorldIntent.OrbTable(w.Camera.AimEye, w.Camera.LastAimDirection, View.Cell, move));
         else
             w.Interactions.Arcana.OrbTable.Apply(View.Cell, w.LocalPlayer.LocalContext(), move);
         Update(w);

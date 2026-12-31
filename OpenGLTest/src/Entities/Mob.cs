@@ -325,7 +325,7 @@ public abstract class Mob
 
     /// <summary>
     /// True once per dry, non-flying landing noted since the last take, with the height the body fell: what the
-    /// authoritative world reads to work a bellows the mob landed on (<see cref="World.PressBellows"/>) and to sound
+    /// authoritative world reads to work a bellows the mob landed on (<see cref="Simulation.WorkStations.WorldStations.PressBellows"/>) and to sound
     /// the landing.
     /// </summary>
     public bool TryTakeDryLanding(out float fallBlocks)

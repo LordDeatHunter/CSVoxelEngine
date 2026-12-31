@@ -29,7 +29,7 @@ internal sealed class AltarRitualEffects(World world, SpriteParticleSystem sprit
     {
         _lights.Clear();
         var eye = world.Camera.RenderEye;
-        foreach (var record in world.Towers.Records)
+        foreach (var record in world.Landmarks.Towers.Records)
         {
             var (x, y, z) = record.AltarCell;
             var top = new Vector3(x + 0.5f, y + 1f, z + 0.5f);

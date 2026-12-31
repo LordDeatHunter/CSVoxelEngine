@@ -10,7 +10,7 @@ namespace VoxelEngine.Interaction;
 /// the swing's center and one cell up or down breaks, each through the full break path (drops, support pops, fluid and
 /// every other hook), nearest first. A scythe breaks nothing else and nothing any other way. Only the authoritative
 /// world reaps (singleplayer and the server); a client gets the cells from the server. GL-free rules;
-/// <see cref="World.ReapFor"/> runs them.
+/// <see cref="Interaction.Players.PlayerActions.ReapFor"/> runs them.
 /// </summary>
 public static class ScytheSweep
 {

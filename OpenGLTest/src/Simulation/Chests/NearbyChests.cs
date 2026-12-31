@@ -16,8 +16,8 @@ public static class NearbyChests
     /// came of it. Returns how many units moved.</summary>
     internal static int Stack(World world, Vector3 eye, Inventory inventory)
     {
-        var (moved, used) = Stack(world.Chests, world.GetChunkManager(), eye, inventory);
-        world.ToastFor(inventory, moved == 0
+        var (moved, used) = Stack(world.Stations.Chests, world.GetChunkManager(), eye, inventory);
+        world.Accounts.ToastFor(inventory, moved == 0
             ? "Nothing to stack into a nearby chest"
             : $"Stacked {moved} {(moved == 1 ? "item" : "items")} into {used} {(used == 1 ? "chest" : "chests")}");
         return moved;

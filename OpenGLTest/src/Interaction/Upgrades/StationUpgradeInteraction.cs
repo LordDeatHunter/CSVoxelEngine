@@ -25,7 +25,7 @@ internal sealed class StationUpgradeInteraction(World world, ChunkManager chunks
     // How far past the click's own reach a click in the open window still counts, as on the other station screens
     private const float WindowSlack = 1f;
 
-    private StationToolManager Tools => world.StationTools;
+    private StationToolManager Tools => world.Stations.StationTools;
 
     /// <summary>Claims a right-click on a station with an item one of its upgrades takes, which sets it or is refused (see
     /// the class summary). False for any other click.</summary>
@@ -40,7 +40,7 @@ internal sealed class StationUpgradeInteraction(World world, ChunkManager chunks
         {
             // Only the player's own screen hears of it: a server replaying the click has no one to tell
             if (player.Camera != null)
-                world.Toast.Show($"This {station.DisplayName} already has {upgrade.Label}");
+                world.Hud.Toast.Show($"This {station.DisplayName} already has {upgrade.Label}");
             return true;
         }
         Tools.Put(cell, upgrade, inventory.GetToolStack(inventory.SelectedToolInstance) ?? new ItemStack(0, held));

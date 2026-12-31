@@ -49,7 +49,7 @@ internal sealed class ChannelStreams
         var local = _world.LocalPlayer.LocalContext();
         if (local.Channel.Look.Form == ChannelForm.Stream && _world.StaffTips.Local() is { } localTip)
             Shed(-1, local.Channel.Look, local.Eye, local.Forward, localTip, deltaTime);
-        foreach (var remote in _world.RemotePlayers)
+        foreach (var remote in _world.Others.Players)
             if (remote.Staff.Channel.Form == ChannelForm.Stream && StaffTips.Of(remote) is { } remoteTip)
                 Shed(remote.Id, remote.Staff.Channel, remote.Eye, Vector3Utils.FromYawPitch(remote.Yaw, remote.Pitch),
                     remoteTip, deltaTime);

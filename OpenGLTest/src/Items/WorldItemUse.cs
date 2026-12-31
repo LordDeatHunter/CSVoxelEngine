@@ -51,7 +51,7 @@ internal sealed class WorldItemUse : IItemUseWorld
     private readonly bool _clientMode;
     private readonly bool _serverMode;
 
-    private double Now => _world.Now;
+    private double Now => _world.Clock.Now;
     private Func<float> UseRoll => _world.UseRoll;
     private IReadOnlyList<ServerPlayer> ServerPlayers => _world.ServerPlayers;
     private Camera Camera => _world.Camera;
@@ -267,11 +267,11 @@ internal sealed class WorldItemUse : IItemUseWorld
         };
     }
 
-    int IItemUseWorld.IngotCountAt(int x, int y, int z) => _world.IngotPiles.CountAt(x, y, z);
+    int IItemUseWorld.IngotCountAt(int x, int y, int z) => _world.Stations.IngotPiles.CountAt(x, y, z);
 
     bool IItemUseWorld.AddIngotToPile(Vector3 cell, ushort itemId) =>
         _clientMode && Simulation.Ingots.IngotPileManager.IsIngot(itemId)
-        || _world.IngotPiles.TryAdd(_chunkManager, (int)cell.X, (int)cell.Y, (int)cell.Z, itemId);
+        || _world.Stations.IngotPiles.TryAdd(_chunkManager, (int)cell.X, (int)cell.Y, (int)cell.Z, itemId);
 
     bool IItemUseWorld.SetPileCount(Vector3 pos, byte count)
     {
@@ -338,15 +338,15 @@ internal sealed class WorldItemUse : IItemUseWorld
 
     bool IItemUseWorld.CanIgniteKiln(int x, int y, int z) =>
         Interactions.TryTrackKilnAt(x, y, z, out var anchor) && _kilns.CanIgnite(anchor)
-        || Interactions.TryTrackBloomeryAt(x, y, z, out var bloomery) && _world.Smithing.Bloomeries.CanIgnite(bloomery)
-        || Interactions.CokeOvens.TryTrackAt(x, y, z, out var oven) && _world.Smithing.CokeOvens.CanIgnite(oven)
-        || _world.CharcoalPiles.CanIgnite(_chunkManager, (x, y, z));
+        || Interactions.TryTrackBloomeryAt(x, y, z, out var bloomery) && _world.Stations.Smithing.Bloomeries.CanIgnite(bloomery)
+        || Interactions.CokeOvens.TryTrackAt(x, y, z, out var oven) && _world.Stations.Smithing.CokeOvens.CanIgnite(oven)
+        || _world.Stations.CharcoalPiles.CanIgnite(_chunkManager, (x, y, z));
 
     bool IItemUseWorld.IgniteKiln(int x, int y, int z) =>
         Kindled(Interactions.TryTrackKilnAt(x, y, z, out var anchor) && _kilns.Ignite(anchor)
-            || Interactions.TryTrackBloomeryAt(x, y, z, out var bloomery) && _world.Smithing.Bloomeries.Ignite(bloomery)
-            || Interactions.CokeOvens.TryTrackAt(x, y, z, out var oven) && _world.Smithing.CokeOvens.Ignite(oven)
-            || _world.CharcoalPiles.Ignite(_chunkManager, (x, y, z)),
+            || Interactions.TryTrackBloomeryAt(x, y, z, out var bloomery) && _world.Stations.Smithing.Bloomeries.Ignite(bloomery)
+            || Interactions.CokeOvens.TryTrackAt(x, y, z, out var oven) && _world.Stations.Smithing.CokeOvens.Ignite(oven)
+            || _world.Stations.CharcoalPiles.Ignite(_chunkManager, (x, y, z)),
             x, y, z);
 
     bool IItemUseWorld.IsExplosive(int x, int y, int z) =>
@@ -476,7 +476,7 @@ internal sealed class WorldItemUse : IItemUseWorld
         // the tree's root (up the wood's parent chain, or down that column) and grows it, or
         // plants a sapling when there is none
         if (TreeSpeciesRegistry.ForBlock(Edits.BlockIdAt(cell)) is not { } species) return false;
-        return _world.TryGrowTree(species.Name, (int)cell.X, (int)cell.Y, (int)cell.Z,
+        return _world.Trees.TryGrowTree(species.Name, (int)cell.X, (int)cell.Y, (int)cell.Z,
             SimulationConfig.AshGrowthPulses).Succeeded;
     }
 
@@ -517,7 +517,7 @@ internal sealed class WorldItemUse : IItemUseWorld
         var ground = normal.Y > 0.5f ? hit : hit + normal;
         // A spell plants too, with no player's use behind it
         if (Placer.RefusedByGarden(ground + Vector3.UnitY, BlockType.Air, quiet: _activeContext == null)) return false;
-        var result = _world.TryGrowTree(species, (int)ground.X, (int)ground.Y, (int)ground.Z, steps: 0);
+        var result = _world.Trees.TryGrowTree(species, (int)ground.X, (int)ground.Y, (int)ground.Z, steps: 0);
         return result.Status == TreeGrowthStatus.Planted;
     }
 
@@ -526,7 +526,7 @@ internal sealed class WorldItemUse : IItemUseWorld
         var eye = ActiveContext.Eye;
         var at = cell ?? new Vector3(MathF.Floor(eye.X), MathF.Floor(eye.Y), MathF.Floor(eye.Z));
         if (Placer.RefusedByGarden(at + Vector3.UnitY, BlockType.Air)) return false;
-        return _clientMode ? _world.CanSummonBoss(entity, at) : _world.TrySummonBoss(entity, at);
+        return _clientMode ? _world.Director.CanSummonBoss(entity, at) : _world.Director.SummonBoss(entity, at);
     }
 
     bool IItemUseWorld.PlaceEntity(string entity, Vector3 hit, Vector3 normal) =>

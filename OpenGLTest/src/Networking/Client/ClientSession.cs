@@ -216,8 +216,7 @@ internal sealed class ClientSession
                 },
                 // Every action is predicted locally and sent as an intent; the cells it changed are
                 // tagged with that intent, so the server's answer to it is told from older messages
-                BlockEdited = StagePredictedCell,
-                IntentRaised = SendWorldIntent
+                Intents = { BlockEdited = StagePredictedCell, IntentRaised = SendWorldIntent },
             };
             // A fresh connection starts in no group until the server says otherwise
             Group.Reset();
@@ -231,7 +230,7 @@ internal sealed class ClientSession
                 ActiveWorld.Camera.SetAspectRatio(fb.X / (float)fb.Y);
 
             clientStreamer = new ClientChunkStreamer(ActiveWorld.GetChunkManager(), SendChunkRequest, SendColumnRequest, client.Wire);
-            clientLodStreamer = new ClientLodStreamer(ActiveWorld.GetLodManager(), SendLodRequest,
+            clientLodStreamer = new ClientLodStreamer(ActiveWorld.Streaming.Lod, SendLodRequest,
                 SendLodAck, client.Wire);
         }
         catch (Exception e)
@@ -243,7 +242,7 @@ internal sealed class ClientSession
         }
 
         // A client follows the server's day clock from the hello.
-        ActiveWorld.SetLightingTime(server.Time);
+        ActiveWorld.Clock.SetLightingTime(server.Time);
         netPlayerId = server.PlayerId;
         Program.ResetWorldViews();
         joinGate = new ClientJoinGate(ActiveWorld);
@@ -378,7 +377,7 @@ internal sealed class ClientSession
                 w.ClientMirror.FishingBar = FishingBarState.ReadNet(reader);
                 break;
             case NetMessage.TimeSync:
-                w.SetLightingTime(reader.ReadDouble());
+                w.Clock.SetLightingTime(reader.ReadDouble());
                 w.Weather.Mirror(new WeatherState(reader.ReadFloat(), reader.ReadFloat(), reader.ReadFloat(),
                     reader.ReadFloat()));
                 break;
@@ -456,7 +455,7 @@ internal sealed class ClientSession
                 prediction.Resolve(seq, netApplyScratch);
                 w.ClientMirror.ApplyNetworkBlockChanges(netApplyScratch);
                 if (Waystones.NoteResult(seq, accepted) && !accepted)
-                    w.Toast.Show(WaystoneText.TripRefused);
+                    w.Hud.Toast.Show(WaystoneText.TripRefused);
                 if (!accepted)
                     w.Throws.DropRefusedThrow(seq);
                 if (!accepted && diagnostics.DebugEnabled)
@@ -475,7 +474,7 @@ internal sealed class ClientSession
                 w.Camera.SetModes(status.Modes.HasFlag(NetPlayerFlags.Creative),
                     status.Modes.HasFlag(NetPlayerFlags.Flying));
                 IsOperator = status.Operator;
-                var healthBefore = w.Health;
+                var healthBefore = w.LocalPlayer.Health;
                 // The climate first: a moved cold-hit count names the cold as this status's damage
                 var coldHit = w.ClientMirror.ApplyNetworkClimate(status.Heat, status.Cold, status.ColdHits);
                 w.ClientMirror.ApplyNetworkHealth(status.Health, coldHit);
@@ -517,7 +516,7 @@ internal sealed class ClientSession
                 if (Waystones.TryTakeLanding(out var destination))
                 {
                     w.Sounds.Play(SfxLibrary.WaystoneTravelGroup);
-                    w.WaystoneTravel.BeginLanding(eye, destination);
+                    w.Waystones.Travel.BeginLanding(eye, destination);
                 }
                 break;
             }
@@ -589,7 +588,7 @@ internal sealed class ClientSession
                     w.Feedback?.Play(fx);
                 break;
             case NetMessage.Toast:
-                w.Toast.Show(reader.ReadString());
+                w.Hud.Toast.Show(reader.ReadString());
                 break;
             case NetMessage.GrappleRefused:
                 // The server refused the hook this client reported: it winds back, and the body falls by its own physics
@@ -629,7 +628,7 @@ internal sealed class ClientSession
                 break;
             case NetMessage.GardenShow:
                 // A Lost Garden's gate, vines or key, played here from its start as on the server's side
-                w.GardenEffects?.Play(GardenNetCodec.ReadShow(reader));
+                w.Shows?.GardenEffects.Play(GardenNetCodec.ReadShow(reader));
                 break;
             case NetMessage.Scene:
                 // A scene for this player, spared by the server until it says it is over
@@ -648,19 +647,19 @@ internal sealed class ClientSession
                 MachineReport = MachineReportCodec.Read(reader);
                 break;
             case NetMessage.ChestFilterMatches:
-                w.ChestFilter.SetMatches(ChestNetCodec.ReadMatches(reader));
+                w.Openables.ChestFilter.SetMatches(ChestNetCodec.ReadMatches(reader));
                 break;
             case NetMessage.SignTexts:
-                w.Signs.Replace(SignNetCodec.ReadAll(reader));
+                w.Stations.Signs.Replace(SignNetCodec.ReadAll(reader));
                 break;
             case NetMessage.GardenStatues:
-                w.Statues.Replace(StatueNetCodec.Read(reader));
+                w.Landmarks.Statues.Replace(StatueNetCodec.Read(reader));
                 break;
             case NetMessage.GardenPuzzles:
-                w.Puzzles.Replace(GardenPuzzleNetCodec.Read(reader));
+                w.Landmarks.Puzzles.Replace(GardenPuzzleNetCodec.Read(reader));
                 break;
             case NetMessage.DungeonReadout:
-                w.DungeonHud?.Mirror(DungeonReadoutCodec.Read(reader));
+                w.Shows?.DungeonHud.Mirror(DungeonReadoutCodec.Read(reader));
                 break;
             case NetMessage.WaystoneRows:
                 WaystoneNetCodec.ReadRows(reader, waystoneRowsScratch);
@@ -679,7 +678,7 @@ internal sealed class ClientSession
                 if (prediction.AcceptsInventory(seq))
                 {
                     w.Inventory.Import(InventoryNetCodec.Decode(data));
-                    w.Discoveries.SnapshotArrived(w.Inventory);
+                    w.Hud.Discoveries.SnapshotArrived(w.Inventory);
                 }
                 break;
             }
@@ -930,7 +929,7 @@ internal sealed class ClientSession
             {
                 if (w.GetChunkManager().IsChestBarred(cell.X, cell.Y, cell.Z))
                     ChestTargets.Refuse(w, cell, ChestAccess.BarredMessage);
-                else if (ChestAccess.IsLocked(w.Chests, w.GetChunkManager(), cell.X, cell.Y, cell.Z, out var key)
+                else if (ChestAccess.IsLocked(w.Stations.Chests, w.GetChunkManager(), cell.X, cell.Y, cell.Z, out var key)
                          && w.Inventory.CountFor(key) == 0)
                     ChestTargets.Refuse(w, cell, ChestAccess.LockedMessage(key));
             }
@@ -1048,8 +1047,8 @@ internal sealed class ClientSession
         Waystones.Clear();
         if (ActiveWorld == null) return;
         ActiveWorld.ClientMirror.ClearRemotePlayers();
-        ActiveWorld.BlockEdited = null;
-        ActiveWorld.IntentRaised = null;
+        ActiveWorld.Intents.BlockEdited = null;
+        ActiveWorld.Intents.IntentRaised = null;
     }
 
     /// <summary>The player's group as the quest book and the map screen show it (<see cref="GroupView"/>), fed by the

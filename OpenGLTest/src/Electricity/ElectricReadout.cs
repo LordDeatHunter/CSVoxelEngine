@@ -14,7 +14,7 @@ internal static class ElectricReadout
     {
         if (BlockType.ById[blockId]?.Electric is not { } profile) return null;
         var at = ElectricManager.BlockAt(world.GetChunkManager(), cell);
-        if (profile.Kind == ElectricKind.Dynamo && world.Power.SpeedAt(at) <= 0f) return null;
+        if (profile.Kind == ElectricKind.Dynamo && world.Stations.Power.SpeedAt(at) <= 0f) return null;
         if (world.Electricity.Networks.ReadingAt(at) is not { } reading) return "Not wired to anything";
         return reading.Satisfaction is > 0f and < 0.995f
             ? $"{reading.Text}   Short: {reading.Satisfaction:P0}"

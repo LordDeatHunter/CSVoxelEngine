@@ -34,7 +34,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
     /// <summary>One frame of the show, seen from <paramref name="eye"/>.</summary>
     internal void Update(Vector3 eye, float deltaTime)
     {
-        var bosses = world.GardenBosses;
+        var bosses = world.Populations.GardenBosses;
         _waves.End(bosses);
         _deaths.Forget(bosses);
         if (bosses.Count == 0) return;

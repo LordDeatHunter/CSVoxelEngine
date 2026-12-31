@@ -30,7 +30,7 @@ internal sealed class ChestUpgradeInteraction(World world, ChunkManager chunks, 
         {
             // Only the player's own screen hears of it: a server replaying the click has no one to tell
             if (player.Camera != null)
-                world.Toast.Show($"This kit upgrades a {string.Join(" or a ", kit.UpgradesFrom.Select(from => BlockType.ById[from]!.DisplayName))}");
+                world.Hud.Toast.Show($"This kit upgrades a {string.Join(" or a ", kit.UpgradesFrom.Select(from => BlockType.ById[from]!.DisplayName))}");
             return true;
         }
         if (world.IsClientMode) return true;
@@ -38,7 +38,7 @@ internal sealed class ChestUpgradeInteraction(World world, ChunkManager chunks, 
         var cell = new Vector3(x, y, z);
         if (!interactions.ReplaceCell(cell, kit.UseBlockId, state)) return true;
         // One that was never used holds no state yet and starts with its new slots; whoever looks into it sees them at once
-        world.Chests.Peek(x, y, z)?.Grow(BlockType.ById[kit.UseBlockId]!.Chest!.Slots);
+        world.Stations.Chests.Peek(x, y, z)?.Grow(BlockType.ById[kit.UseBlockId]!.Chest!.Slots);
         if (!player.IsCreative) BlockInteractions.SpendStationInput(player.Inventory);
         world.Sounds.PlayAt(SfxLibrary.MultiblockFormGroup, cell + new Vector3(0.5f));
         return true;

@@ -86,8 +86,8 @@ public sealed class WheelEditsTests : IDisposable
         Assert.Equal(1 + WheelShape.RimCells, WheelCellsStanding);
         Assert.Equal((Water, FluidState.Source), FluidAt((_hub.X, _hub.Y - 1, _hub.Z)));
         Assert.Empty(_world.World.Drops);
-        _world.World.Power.Update(PowerConfig.SweepSeconds, _world.Manager, authoritative: true);
-        Assert.True(_world.World.Power.SpeedAt(_hub) > 0f);
+        _world.World.Stations.Power.Update(PowerConfig.SweepSeconds, _world.Manager, authoritative: true);
+        Assert.True(_world.World.Stations.Power.SpeedAt(_hub) > 0f);
     }
 
     [Fact]

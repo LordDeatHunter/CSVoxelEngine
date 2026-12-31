@@ -165,7 +165,7 @@ overshoot or jiggle.
   the **throw charge** (the upper arm out to the right and a little behind the body, the forearm bent up
   at about a right angle, the shoulders wound back toward the throwing side, then a whip forward and a
   settle) and the **swim stroke**. The hand anchor follows the forearm frame, so the held item does too.
-- **Offhand actions** (`PlayerModel.ArmsSwapped`): every action is authored for the right arm, so while one the offhand took (a right-click placement, use, cast, throw or draw; `Punch`, `Cast`, `StartThrowCharge` and `StartUseCharge` take an `offhand` flag, a blade swing clears it) plays, `PoseBuilder.SwapArms` trades the idle arm joints, the acting arm runs in the right slot and `BodyPartMatrices` mirrors each slot's arm chain onto the other side across the torso frame (`PoseMods.Mirrored` flips the torso twist and roll the IK and the authored-yaw correction see; the arm-driven twist and pull roll flip too). The hand anchors follow: the left anchor takes the aim-following rotation mirrored, the right one just carries. The swap ends with the action. Remote players play it too: the server notes `NetPlayerAction.PunchOffhand` for an offhand placement or use (`World.TryPlaceSelectedBlockAt(..., out offhand)` tries the main hand then the offhand like the client's click, `LastUseOffhand`) and `ThrowOffhand` for an offhand throw (`ThrowAction.OffhandThrows`: the offhand throwable only when the main hand holds none); a cast has no offhand variant, since the server casts only the main hand's staff.
+- **Offhand actions** (`PlayerModel.ArmsSwapped`): every action is authored for the right arm, so while one the offhand took (a right-click placement, use, cast, throw or draw; `Punch`, `Cast`, `StartThrowCharge` and `StartUseCharge` take an `offhand` flag, a blade swing clears it) plays, `PoseBuilder.SwapArms` trades the idle arm joints, the acting arm runs in the right slot and `BodyPartMatrices` mirrors each slot's arm chain onto the other side across the torso frame (`PoseMods.Mirrored` flips the torso twist and roll the IK and the authored-yaw correction see; the arm-driven twist and pull roll flip too). The hand anchors follow: the left anchor takes the aim-following rotation mirrored, the right one just carries. The swap ends with the action. Remote players play it too: the server notes `NetPlayerAction.PunchOffhand` for an offhand placement or use (`World.Actions.TryPlaceSelectedBlockAt(..., out offhand)` tries the main hand then the offhand like the client's click, `LastUseOffhand`) and `ThrowOffhand` for an offhand throw (`ThrowAction.OffhandThrows`: the offhand throwable only when the main hand holds none); a cast has no offhand variant, since the server casts only the main hand's staff.
 - **Eating** (`UsePose.Eat`, `EatingPose`) uses the item's timed charge for the lift, three bites and return.
   The acting arm reaches a target relative to the head, mirrored for the offhand. First person extends the
   reach to account for the body offset. Each bite nods the head and scatters falling crumbs tinted from
@@ -501,7 +501,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `FormWorld.Impact` plays 
   is linear light) whose opacity holds then fades (`FootprintRules.Alpha`) per the block's `footprintVisibility` and
   `footprintPersistence`; alternating feet mirror the sprite, the oldest print goes past `FootprintConfig.Max`, and a
   print is dropped when its supporting block changes. `visual-examples/footprints.json` films a trail.
-- **A broken block crumbles** (`Particles/Crumble/`, `World.Crumbles`, tuning `CrumbleConfig`): every break
+- **A broken block crumbles** (`Particles/Crumble/`, `World.Particles.Crumbles`, tuning `CrumbleConfig`): every break
   (`BlockEditor.RemoveBlock`, a blast, another player's break on a client) calls `BlockCrumbles` with the block as it
   stood; one picked up whole (`pickedUp`: a standing bucket or crucible, a lantern, the last ingot or cheese wedge) does not.
   `BlockPieces` takes the cell's own chunk geometry, never a rebuilt look: `CellMesher.TryMeshAlone` (no neighbors, so
@@ -643,7 +643,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `FormWorld.Impact` plays 
   nothing. A sample is committed at most once every `SliceTrailMinSampleSeconds` (the life divided over
   the ring, so the whole life fits `SliceTrailMaxSamples` at any frame rate, since VSync is off) after
   `SliceTrailMinStepBlocks` of travel, while a live head moves every update and keeps the newest end on
-  the drawn tip. Ages run on `World.Now`: a hit-stop (`PlayerModel.IsHitStopped`) commits nothing while
+  the drawn tip. Ages run on `World.Clock.Now`: a hit-stop (`PlayerModel.IsHitStopped`) commits nothing while
   the trail keeps fading, the tip speed counts only the time the tip was really moving, and a paused
   world keeps fading at render time. A restarted swing progress starts a new segment, so a slice and its
   return are never bridged. `SliceTrailRibbon` builds the ribbon (Catmull-Rom, `SliceTrailSubdivisions`
@@ -663,7 +663,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `FormWorld.Impact` plays 
   DevStudio's trail is fed per fixed step, so a scrub rebuilds it (see "Build and run").
   `visual-examples/slice-trail.json` (`VOXEL_TIME=147`, using the `player` op's `slicereturn` action)
   films every swing.
-- **Floating damage numbers**: a landed hit floats its damage over the mob (`World.DamageNumbers`, a
+- **Floating damage numbers**: a landed hit floats its damage over the mob (`World.Hud.DamageNumbers`, a
   fixed `DamageNumberPool` of `DamageNumberCapacity` that replaces its oldest number when full),
   drawn by `DamageNumberRenderer` right after the healthbars with their billboard shader and the HUD's
   font atlas (`WorldTextBatch`, which the players' name tags share). Singleplayer sees every accepted `Mob.TakeDamage` through `Mob.HitsTaken` /

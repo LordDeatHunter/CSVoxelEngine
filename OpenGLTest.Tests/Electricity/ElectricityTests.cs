@@ -105,7 +105,7 @@ public sealed class ElectricityTests : IDisposable
         // Through the pack's own save, too
         Inventory.Import(JsonSerializer.Deserialize<VoxelEngine.Saves.PlayerSaveData.InventoryData>(JsonSerializer.Serialize(Inventory.Export()))!);
         Assert.True(Inventory.PickBlock(battery));
-        Assert.True(_test.World.TryPlaceSelectedBlockAt(_test.Player.Context, new Vector3(6, _test.Top, 4), Vector3.UnitY));
+        Assert.True(_test.World.Actions.TryPlaceSelectedBlockAt(_test.Player.Context, new Vector3(6, _test.Top, 4), Vector3.UnitY));
         Assert.Equal(charge, Electricity.Batteries.At((6, _y, 4)), 2);
         Assert.Equal(0, Inventory.CountFor(battery));
     }
@@ -146,12 +146,12 @@ public sealed class ElectricityTests : IDisposable
         var turned = 0f;
         for (var i = 0; i < 2400; i++)
         {
-            _test.World.Power.Update(0.05f, _test.Manager, authoritative: true);
+            _test.World.Stations.Power.Update(0.05f, _test.Manager, authoritative: true);
             Electricity.Networks.Update(0.05f, _test.Manager);
-            turned = Math.Max(turned, _test.World.Power.SpeedAt((6, _y, 4)));
+            turned = Math.Max(turned, _test.World.Stations.Power.SpeedAt((6, _y, 4)));
         }
         Assert.True(turned > 0f, "the battery never set the motors going");
-        Assert.True(_test.World.Power.SpeedAt((6, _y, 4)) < 0.05f, "the loop still turns itself");
+        Assert.True(_test.World.Stations.Power.SpeedAt((6, _y, 4)) < 0.05f, "the loop still turns itself");
         Assert.True(Electricity.Batteries.At((8, _y, 4)) < 1f, "the loop charged its own battery");
     }
 }

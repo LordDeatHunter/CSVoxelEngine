@@ -42,7 +42,7 @@ internal sealed class GroundCoverPlayerWorld : IDisposable
                 serverMode: true, spawn: eye, worldSource: _source);
             // The constructor started workers with the camera focus. No test calls World.Update,
             // so an empty focus leaves only the finite, counted constructor race to finish.
-            world.Focus.SetEyes(ReadOnlySpan<Vector3>.Empty);
+            world.Streaming.Focus.SetEyes(ReadOnlySpan<Vector3>.Empty);
             World = world;
             Manager = world.GetChunkManager();
             Player = new ServerPlayer(1, "Builder", eye);
@@ -120,11 +120,11 @@ internal sealed class GroundCoverPlayerWorld : IDisposable
     {
         Assert.True(Player.Inventory.Add(id));
         Assert.True(Player.Inventory.PickBlock(id));
-        return World.TryPlaceSelectedBlockAt(Player.Context, hitCell, normal);
+        return World.Actions.TryPlaceSelectedBlockAt(Player.Context, hitCell, normal);
     }
 
     public bool Break(int x, int y, int z) =>
-        World.BreakBlockFor(Player.Context, new Vector3(x, y, z));
+        World.Actions.BreakBlockFor(Player.Context, new Vector3(x, y, z));
 
     public void Dispose()
     {

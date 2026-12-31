@@ -53,21 +53,21 @@ public sealed class StampMillWorldTests : IDisposable
         const byte alongX = 2;
         _world.Set(part.Item1 + 1, part.Item2, part.Item3, ContentRegistry.RequireBlock("shaft").Id, alongX);
         TestWheels.Raise(_world.Set, (part.Item1 + 2, part.Item2, part.Item3), alongX, inWater: true);
-        world.Power.Update(PowerConfig.SweepSeconds, _world.Manager, authoritative: true);
-        world.Power.Update(0.05f, _world.Manager, authoritative: true);
-        var machine = Assert.Single(world.Power.Machines());
+        world.Stations.Power.Update(PowerConfig.SweepSeconds, _world.Manager, authoritative: true);
+        world.Stations.Power.Update(0.05f, _world.Manager, authoritative: true);
+        var machine = Assert.Single(world.Stations.Power.Machines());
         Assert.Equal(anchor, machine.Cell);
-        Assert.Same(world.Power.NetworkAt(anchor), world.Power.NetworkAt(part));
+        Assert.Same(world.Stations.Power.NetworkAt(anchor), world.Stations.Power.NetworkAt(part));
 
         // Ore put in at the part cell is the anchor's, and it comes out over the structure
         Assert.Equal(anchor, MachineManager.AnchorOf(_world.Manager, part));
         var recipe = ContentRegistry.CrushRecipes[0];
-        Assert.Equal(1, world.Machines.TryInsert(MachineManager.AnchorOf(_world.Manager, part), MachineKind.Crush,
+        Assert.Equal(1, world.Stations.Machines.TryInsert(MachineManager.AnchorOf(_world.Manager, part), MachineKind.Crush,
             recipe.InputId, 1));
-        for (var i = 0; i < 100 && world.Machines.StateAt(anchor) != null; i++)
+        for (var i = 0; i < 100 && world.Stations.Machines.StateAt(anchor) != null; i++)
         {
-            world.Power.Update(0.1f, _world.Manager, authoritative: true);
-            world.Machines.Update(0.1f, _world.Manager, world.Power, world.DropSpawner, world.Chests, world.Pipes, (_, _) => false);
+            world.Stations.Power.Update(0.1f, _world.Manager, authoritative: true);
+            world.Stations.Machines.Update(0.1f, _world.Manager, world.Stations.Power, world.DropSpawner, world.Stations.Chests, world.Stations.Pipes, (_, _) => false);
         }
         var drop = Assert.Single(world.Drops, d => d.BlockId == recipe.ResultId);
         Assert.True(drop.Position.Y >= anchor.Y + Mill.CubeSize(), "the result came out inside the structure");
@@ -89,12 +89,12 @@ public sealed class StampMillWorldTests : IDisposable
         _world.Set(anchor.X + size, anchor.Y + 1, anchor.Z, ContentRegistry.RequireBlock("shaft").Id, alongX);
         TestWheels.Raise(_world.Set, (anchor.X + size + 1, anchor.Y + 1, anchor.Z), alongX, inWater: true);
         var recipe = ContentRegistry.CrushRecipes[0];
-        world.Chests.Open(_world.Manager, top.Item1, top.Item2, top.Item3)!.Set(0, new ChestSlot(recipe.InputId, recipe.Ingredients[0].Count, null));
-        var output = world.Chests.Open(_world.Manager, east.Item1, east.Item2, east.Item3)!;
+        world.Stations.Chests.Open(_world.Manager, top.Item1, top.Item2, top.Item3)!.Set(0, new ChestSlot(recipe.InputId, recipe.Ingredients[0].Count, null));
+        var output = world.Stations.Chests.Open(_world.Manager, east.Item1, east.Item2, east.Item3)!;
         for (var i = 0; i < 100 && output.CountOf(recipe.ResultId) == 0; i++)
         {
-            world.Power.Update(0.1f, _world.Manager, authoritative: true);
-            world.Machines.Update(0.1f, _world.Manager, world.Power, world.DropSpawner, world.Chests, world.Pipes, (_, _) => false);
+            world.Stations.Power.Update(0.1f, _world.Manager, authoritative: true);
+            world.Stations.Machines.Update(0.1f, _world.Manager, world.Stations.Power, world.DropSpawner, world.Stations.Chests, world.Stations.Pipes, (_, _) => false);
         }
         Assert.Equal(recipe.ResultCount, output.CountOf(recipe.ResultId));
         Assert.Empty(world.Drops);
@@ -106,7 +106,7 @@ public sealed class StampMillWorldTests : IDisposable
         var anchor = BuildMill();
         // A raw clear, as a blast leaves it: no editor hook runs
         _world!.Set(anchor.X, anchor.Y, anchor.Z, 0);
-        _world.World.MachineStructureSweep.Update(PowerConfig.SweepSeconds, _world.Manager);
+        _world.World.Stations.MachineStructureSweep.Update(PowerConfig.SweepSeconds, _world.Manager);
         foreach (var (dx, dy, dz) in CubeCells.Offsets(Mill.CubeSize()).ToArray().Skip(1))
             Assert.Equal(Mill.CubeSource(), _world.IdAt(anchor.X + dx, anchor.Y + dy, anchor.Z + dz));
     }

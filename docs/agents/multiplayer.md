@@ -82,7 +82,7 @@ describe the live world go through it:
   through `WorldSource.FillDistant` (the same fill unless a source has a cheaper one); the region mesher
   (`LodVoxelMesher`, from `LodRegionClaims.TryBuildOneRegion` and the server's `LodRegionRequest`) asks the
   source only for the tint lattice, from a supplied column's stored corner climate;
-- `World.TryGroundHeight` and the spawn settle (`PlayerArrival.BeginSurface`, which reads the column's
+- `ChunkManager.TryGroundHeight` and the spawn settle (`PlayerArrival.BeginSurface`, which reads the column's
   heightmap through the world source);
 - `MobSpawner.TryFindSurfaceSpawn` (heights and water from the column; a supplied column's
   mob-biome test, `MobSpawner.SpawnsMobs`, reads its own `Biomes`, a generated one keeps the
@@ -455,7 +455,7 @@ spends nothing; creative grants and clears only while `ServerPlayer.Creative`; p
 `Inventory.PickBlock`, which grants only to a creative player; a staff bind only with a staff in hand, keys that resolve,
 parts the player knows and a recipe valid against the staff's tags, and a clear only on a bound slot,
 both through `HeldStaff`) and a Q-drop through
-`World.ThrowSelected(wholeStack, eye, forward, inventory)` from that player's eye and look and out
+`World.Throws.ThrowSelected(wholeStack, eye, forward, inventory)` from that player's eye and look and out
 of that player's inventory, never the server camera — and **always** answers with a full
 `InventoryState` snapshot to that player alone, accepted or not, so a refused intent rubberbands
 the client's optimistic copy. Drops are picked up per player: a server-mode world's `DropPickup.Update` reads the
@@ -590,7 +590,7 @@ state interval of movement plus slack), or, for an edit (break completion, place
 the player's `EditLimiter` (`RateLimiter`, `NetEditIntentsPerSecond`/`NetEditIntentBurst`) is
 empty. Then, by kind:
 - **Break** — `BreakStart` and `BreakComplete` both require the player's own first-person ray from
-  the intent's eye along its aim (`World.RaycastFor`, `InteractionReach`, fluids excluded) to hit
+  the intent's eye along its aim (`World.Actions.RaycastFor`, `InteractionReach`, fluids excluded) to hit
   exactly the named cell, loaded and neither air nor fluid. The start records the target, the held
   item (id and tool instance) and the server time in `ServerPlayer.Breaking` (`BreakProgress`); the
   completion breaks only when the held item's hits since then reach the block's hardness the way
@@ -624,7 +624,7 @@ empty. Then, by kind:
   a changed block clears its cell). While a break is in progress the server shows the others one
   `Punch` per hit at the held item's pace (`BreakProgress.TakeSwing` in `PlayerSessions.TickPlayers`), capped by
   `NetBreakSwingCapSeconds` and `NetBreakSwingGraceSeconds` so a lost abort cannot swing forever. The break itself is
-  `World.BreakBlockFor` (forwarding to `BlockEditor.BreakBlockFor`), i.e. the full
+  `World.Actions.BreakBlockFor` (forwarding to `BlockEditor.BreakBlockFor`), i.e. the full
   `BlockEditor.RemoveBlock`: felling (`FellWood`, which now runs on the
   server), multiblock revert, loot through `DropManager.SpawnLoot` (picked up by the nearest player
   with room), a station's hand-back, needs-support pops, toppling and the fluid and leaf-decay
@@ -633,13 +633,13 @@ empty. Then, by kind:
   face of that cell turned toward the eye (`NetValidation.FaceFacesEye`: a third-person aim reports
   the camera ray's face; the far side of a wall never qualifies), unless it is the crouch bridge the
   player's own ray finds (`CrouchBridge.TryTarget` from the intent's eye with the reported sneaking flag:
-  exactly the named cell and face, though that ray may look past the cell). `World.TryPlaceSelectedBlockAt`
+  exactly the named cell and face, though that ray may look past the cell). `World.Actions.TryPlaceSelectedBlockAt`
   then places the player's **selected** block (owned, placeable, one spent unless creative) under
   the placement rules (`Placement`, no live falling cube, fragile blocks on solid ground, and no
   connected player's body in the cell — `BlockPlacer.BodyBlocksPlacement` checks every `ServerPlayer`, the
   server camera is nobody), with the world's own state byte (a placed log `WoodState.Detached`, a
   placed leaf persistent).
-- **Use** — `World.TryUseSelected(InteractionReach, context, out outcome, allowPlace: false)`: the
+- **Use** — `World.RightClick.TryUseSelected(InteractionReach, context, out outcome, allowPlace: false)`: the
   right-click chain (campfire, quern, kiln, cast mold, then the held item's `OnUse` — bucket, pile,
   firestarter on an explosive block or a kiln; a bare hand presses a multiblock) aimed by the player's ray and spending from its
   inventory, short of the placement fallback. The item-use tail reads the dispatching player
@@ -653,14 +653,14 @@ empty. Then, by kind:
 - **UseRelease** (protocol 138) — the client's right-click came up after a press that raised a Use
   (`RightClickAction.SetUseHeld`) or held a channel: clears `UseHeld`, so a held pour stops on the server (see "Casting" in
   `recipes-and-metalworks.md`), and stops the player's held channel (`PlayerContext.Channel`), so the others' beam ends at once. Cosmetic otherwise, never rate limited, no answer awaited.
-- **Throw** — `World.ThrowFor` launches the selected throwable at the intent's charge from the eye.
+- **Throw** — `World.Throws.ThrowFor` launches the selected throwable at the intent's charge from the eye.
 - **Attack** — a swing needs the weapon that makes it in hand (`NetAttacks.PatternOf`: a slice a
   slicing blade, a sword swing a sword, a punch anything else), each at most once per its pace
   (`ServerPlayer.TryAttack`, `AttackPacing`: the held item's hit gap, its slice length (`Combat.SliceSeconds`),
   for a heavy blow (`NetAttackKind.SwordHeavy`, refused from a blade without one, protocol 88) the time its blade takes
   to rise and fall, however little it was charged,
   or for a sword swing the length of the swing before it, `PlayerModel.SwordDuration` of the
-  player's last attack, less `NetAttackSlackSeconds`); `World.PunchFor`/`SliceFor`/`SwordFor` find
+  player's last attack, less `NetAttackSlackSeconds`); `World.LeftClick.PunchFor`/`SliceFor`/`SwordFor` find
   the targets among the server's mobs from the intent's eye and aim with the `Combat` rules.
   A heavy blow carries the share of a full charge it was let go with (protocol 222), and strikes for the smaller of that
   and what the server's own clock allows (`BladeCharge.ShareAt`: the time since the HeavyCharge that raised this blade,
@@ -675,7 +675,7 @@ empty. Then, by kind:
   A whip uses the same three slots: 0 raises it (`NetPlayerAction.WhipRaise`), 1 lowers it, and 2 (whips only, protocol 252)
   lets its lash go, which stops the server's clock and shows as `WhipLash`; one let go too early is refused and shown lowered.
   Where a lash ends, how it moves and what it sounds like is worked out by every client from the player's aim (`WhipLashes`).
-- **Cast** — `World.CastFor` (`CircleCaster`, rules in `CircleCastRules`; see "Casting a circle" in `arcana.md`) with the
+- **Cast** — `World.Circles.CastFor` (`CircleCaster`, rules in `CircleCastRules`; see "Casting a circle" in `arcana.md`) with the
   player's own `ServerPlayer.Casting` pacing: a spell staff in hand (`HeldStaff`), the intent's slot equal to the staff's
   selected one, a circle there that compiles, the cooldown (`SpellConfig.CastCooldownSeconds` less `NetCastSlackSeconds`)
   run out, and the mana (or health) billed last, free in creative, so every refusal spends nothing. A spend or a refusal
@@ -683,7 +683,7 @@ empty. Then, by kind:
   the server and is rebroadcast as `NetPlayerAction.Cast` (8, no protocol bump: the player-list action byte is read
   unchecked, so an older client just shows no gesture). A client runs the same seam to predict only: it checks and paces,
   never spends and never runs a form, then raises the intent.
-- **Hammer** — `IntentReplay.HammerFor` -> `World.WorkStationHitFor`: the work station's tool (its `workstation.tool`
+- **Hammer** — `IntentReplay.HammerFor` -> `World.Interactions.WorkStationHit`: the work station's tool (its `workstation.tool`
   tag: a hammer on an anvil, a knife on a fleshing beam or leather table) in hand, the player's own ray landing on the
   station's cell, and the station's own hit gap run down (the tool's pace less `BloomeryConfig.HammerSlackSeconds`); the
   station manager counts the hit and, on the last, drops the result and byproduct (or keeps a result that waits for its
@@ -749,7 +749,7 @@ slack. On top of that clamp the movement rubberband rejects an illegal move (bel
 player is removed on disconnect (its context marked absent, so a pour bound to it pauses).
 
 **Streaming around every player.** Chunks load around **every** connected player, not around the
-server camera: `World.Focus` (`Chunks/Streaming/StreamingFocus.cs`) publishes an immutable array of focus
+server camera: `World.Streaming.Focus` (`Chunks/Streaming/StreamingFocus.cs`) publishes an immutable array of focus
 chunks — every `ServerPlayer`'s chunk on a server with players online (players sharing a chunk
 count once), the camera otherwise (singleplayer, a client, and a server while nobody is online) —
 swapped with `Volatile.Write` only when a focus changes chunk or the set changes, so a still frame
@@ -762,7 +762,7 @@ unloads, applies and builds nothing. `ChunkManager.Update(Camera)` stays as a th
 its own single-focus `StreamingFocus` for the tests. `ChunkGenerationWorker` keeps one
 `ChunkScanFrontier` per focus index (an array grown by compare-and-swap, since every worker
 thread calls it) and round-robins the scans over the foci. `GameServer` no longer moves the
-camera (`World.SetServerFocus` remains, for tests): the camera stays at the world spawn, is the
+camera (`World.Streaming.SetServerFocus` remains, for tests): the camera stays at the world spawn, is the
 focus only while nobody is online and remains the join spawn. Two far-apart players therefore
 cost roughly two load spheres of generation, meshing and memory, sharing the same per-frame
 budgets (`MaxDirtyScanPerFrame`, `MaxMeshUploadsPerFrame`), which are not retuned for it. The far LOD stays
@@ -1238,14 +1238,14 @@ an arriving quern
 worldgen water-wake queue, and a client world disables `FluidManager` and `LeafDecayManager`
 scheduling (`Enabled = false`), since it never ticks either. **The client predicts, then the
 server answers.** Every action runs locally first as a prediction and raises
-`World.IntentRaised` (`ClientSession.SendWorldIntent`): mining raises `BreakStart` when it starts a
+`World.Intents.IntentRaised` (`ClientSession.SendWorldIntent`): mining raises `BreakStart` when it starts a
 target (or the held item changes) and `BreakComplete` when its own hits reach the hardness (a
 creative client breaks once per `ClientCreativeBreakSeconds` rather than per frame, to stay
 inside the edit rate); a claimed right-click raises `Place` (the hit cell and face its placement
 used, `BlockPlacer.LastPlaceHit`) or `Use`; a released throw raises `Throw`; a landed punch or slice
 raises `Attack`. Intents carry `Camera.Position` and the head ray the camera aimed along
 (`Camera.LastAimDirection`), so the server's first-person ray lands on the same cell. Every cell
-the prediction changed is reported first through `World.BlockEdited` — mining (`BlockEditor.RemoveBlock`, plus
+the prediction changed is reported first through `World.Intents.BlockEdited` — mining (`BlockEditor.RemoveBlock`, plus
 the cells a multiblock revert gives back), placement, the `WorldItemUse` bucket wrappers
 `ScoopFluidCell`/`PourFluidCell`, the stack writers `SetPileCount`/`SetPileComposition`, every
 cell of a `BlockEditor.TryConvertMultiblock` and `RemoveCellForPrime` — and staged in `ClientPrediction`,
@@ -1268,7 +1268,7 @@ station snapshots come at the entity cadence, 10 Hz, so a pour runs on at `PourM
 a percent per snapshot and need nothing), the mirrored fuses and the cosmetic throws tick in
 `World.UpdateClient` so nothing hangs in mid-air. `UpdateNetwork` sends `PlayerState` every
 `NetPlayerStateSeconds`, carrying the newest correction it applied (`netCorrectionAck`); chat
-feeds `ChatView`, `TimeSync` calls `World.SetLightingTime` and mirrors the weather that rides after the clock
+feeds `ChatView`, `TimeSync` calls `World.Clock.SetLightingTime` and mirrors the weather that rides after the clock
 (protocol 108: cloudiness, precipitation, storm as floats, and since 139 the mist, into `World.Weather.Mirror`; see "Weather" in
 `rendering.md`), `PlayerStatus` also carries the surface biome under the eye (`EyeSurfaceBiomeProbe`, mirrored by
 `ClientMirror.ApplyNetworkSurfaceBiome`) and, since 274, whether it is a bamboo forest,

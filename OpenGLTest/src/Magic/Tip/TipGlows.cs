@@ -31,7 +31,7 @@ internal sealed class TipGlows(World world)
         if (!world.LocalPlayer.LocalContext().Channel.IsHeld && !body.HidesHeld
             && LocalColor() is { } color && world.StaffTips.Local() is { } tip)
             flares.Add(Glow(tip, color, body));
-        foreach (var remote in world.RemotePlayers)
+        foreach (var remote in world.Others.Players)
             if (!remote.Staff.Channel.IsHeld && !remote.IsDead && remote.Staff.ReadyColorSrgb is { } remoteColor
                 && StaffTips.Of(remote) is { } remoteTip)
                 flares.Add(Glow(remoteTip, remoteColor, remote.Model));

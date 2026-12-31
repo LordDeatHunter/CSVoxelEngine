@@ -827,7 +827,7 @@ public sealed class GameServerTests : IDisposable
         SendLine(op, "/weather storm 600");
         AwaitSystemLine(watcher, m => m.Text.Contains("weather", StringComparison.Ordinal));
         // The command fades its storm in over a moment of the day clock: step past it
-        _world.SetLightingTime(_world.LightingTime + WeatherConfig.TransitionSeconds);
+        _world.Clock.SetLightingTime(_world.Clock.LightingTime + WeatherConfig.TransitionSeconds);
 
         // The server's own weather holds the storm, and the watcher's mirror of it arrives with the clock
         var sw = Stopwatch.StartNew();
@@ -846,7 +846,7 @@ public sealed class GameServerTests : IDisposable
         // A client world mirrors what it is sent, whatever its own seed would draw
         var mirror = new WeatherClock(WorldSeed.Default + 1);
         mirror.Mirror(inbox.Weather.Value);
-        Assert.Equal(inbox.Weather.Value, mirror.At(_world.LightingTime + 12345.0));
+        Assert.Equal(inbox.Weather.Value, mirror.At(_world.Clock.LightingTime + 12345.0));
     }
 
     [Fact]
@@ -876,7 +876,7 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal(0.75f, _world.WeatherNow.Mist);
         SendLine(op, "/mist auto");
         AwaitSystemLine(watcher, m => m.Text.Contains("drift", StringComparison.Ordinal));
-        Assert.Equal(MistCycle.At(WorldGenerationConfig.Seed, _world.LightingTime), _world.WeatherNow.Mist);
+        Assert.Equal(MistCycle.At(WorldGenerationConfig.Seed, _world.Clock.LightingTime), _world.WeatherNow.Mist);
     }
 
     [Fact]
@@ -891,7 +891,7 @@ public sealed class GameServerTests : IDisposable
         AwaitSystemLine(op, m => m.Text.Contains("Spawned", StringComparison.Ordinal));
 
         // Looking down, the goblin stands on the block under the player's feet, not at the player's own spot
-        var goblin = Assert.Single(_world.Goblins);
+        var goblin = Assert.Single(_world.Populations.Goblins);
         var flat = new Vector2(goblin.Position.X - player.Position.X, goblin.Position.Z - player.Position.Z);
         Assert.True(flat.Length() < 1f, $"spawned {flat.Length()} blocks aside of the look");
         Assert.True(goblin.Position.Y < player.Position.Y);
@@ -912,8 +912,8 @@ public sealed class GameServerTests : IDisposable
         using var op = Connect("Butcher");
         _server.Operators.Add(op.PlayerName);
         var feet = op.Server!.Value.Spawn - new Vector3(0f, Camera.EyeHeight, 0f);
-        Assert.True(_world.SpawnEntity("goblin", feet + new Vector3(3f, 0f, 0f)));
-        Assert.True(_world.SpawnEntity("slime", feet + new Vector3(-3f, 0f, 0f)));
+        Assert.True(_world.Director.SpawnEntity("goblin", feet + new Vector3(3f, 0f, 0f)));
+        Assert.True(_world.Director.SpawnEntity("slime", feet + new Vector3(-3f, 0f, 0f)));
         var inbox = InboxOf(op);
         var sw = Stopwatch.StartNew();
         while (!(inbox.Entities?.Any(e => e.Kind == NetEntityKind.Goblin) ?? false) && sw.Elapsed.TotalSeconds < 15)
@@ -928,8 +928,8 @@ public sealed class GameServerTests : IDisposable
         AwaitSystemLine(op, m => m.Text.Contains("Killed", StringComparison.Ordinal));
 
         // The goblin dies on the server and reaches the client dead (or gone); the slime lives on in both
-        Assert.All(_world.Goblins, goblin => Assert.True(goblin.IsDead || goblin.IsDying));
-        Assert.Contains(_world.Slimes, slime => !slime.IsDead);
+        Assert.All(_world.Populations.Goblins, goblin => Assert.True(goblin.IsDead || goblin.IsDying));
+        Assert.Contains(_world.Populations.Slimes, slime => !slime.IsDead);
         static bool GoblinAlive(NetEntity e) => e.Kind == NetEntityKind.Goblin && e.Health > 0;
         sw.Restart();
         while (inbox.Entities!.Any(GoblinAlive) && sw.Elapsed.TotalSeconds < 15)
@@ -1008,7 +1008,7 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Watcher");
         var eye = PlayerOf(client).Position;
-        Assert.True(_world.SpawnEntity(name, eye + new Vector3(2f, 1f, 0f)));
+        Assert.True(_world.Director.SpawnEntity(name, eye + new Vector3(2f, 1f, 0f)));
 
         var inbox = InboxOf(client);
         var sw = Stopwatch.StartNew();
@@ -1026,8 +1026,8 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Watcher");
         var eye = PlayerOf(client).Position;
-        Assert.True(_world.SpawnEntity(VoxelEngine.Entities.Wildlife.Vulture.EntityName, eye + new Vector3(2f, 6f, 0f)));
-        Assert.True(_world.SpawnEntity(VoxelEngine.Entities.Wildlife.GiantScarab.EntityName, eye + new Vector3(-3f, 1f, 0f)));
+        Assert.True(_world.Director.SpawnEntity(VoxelEngine.Entities.Wildlife.Vulture.EntityName, eye + new Vector3(2f, 6f, 0f)));
+        Assert.True(_world.Director.SpawnEntity(VoxelEngine.Entities.Wildlife.GiantScarab.EntityName, eye + new Vector3(-3f, 1f, 0f)));
 
         var inbox = InboxOf(client);
         bool Both() => inbox.Entities is { } entities && entities.Any(e => e.Kind == NetEntityKind.Vulture)
@@ -1042,7 +1042,7 @@ public sealed class GameServerTests : IDisposable
         Assert.True(Both(), "both desert creatures should be in the client's entity snapshot");
 
         // Each arrives as the server holds it: the same health, and what a mirror plays from (its posture)
-        foreach (var animal in _world.Wildlife)
+        foreach (var animal in _world.Populations.Wildlife)
         {
             var entry = inbox.Entities!.Single(e => e.Kind == NetEntity.KindOf(animal.Kind));
             Assert.InRange(entry.Health, 1, animal.MaxHealth);
@@ -1450,7 +1450,7 @@ public sealed class GameServerTests : IDisposable
         var seq = SendWorld(turner, WorldIntent.Use(arena.Eye, arena.AimAtFront, arena.Front));
         Assert.True(AwaitResult(turner, seq), "the crank turn was refused");
         var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
-        Assert.True(_world.Power.SpeedAt(key) > 0f || TickUntilTurning(key), "the server's network never turned");
+        Assert.True(_world.Stations.Power.SpeedAt(key) > 0f || TickUntilTurning(key), "the server's network never turned");
 
         var inbox = InboxOf(watcher);
         bool Turning()
@@ -1463,7 +1463,7 @@ public sealed class GameServerTests : IDisposable
                 using var reader = new PacketReader(stations);
                 Assert.Equal(NetMessage.StationState, reader.Message);
                 mirror.ClientMirror.ApplyNetworkStations(reader);
-                return mirror.Power.MirroredSpeedOf(key) > 0f;
+                return mirror.Stations.Power.MirroredSpeedOf(key) > 0f;
             }
             finally
             {
@@ -1494,7 +1494,7 @@ public sealed class GameServerTests : IDisposable
                 using var reader = new PacketReader(stations);
                 Assert.Equal(NetMessage.StationState, reader.Message);
                 mirror.ClientMirror.ApplyNetworkStations(reader);
-                return mirror.IngotPiles.IngotsAt(x, y, z);
+                return mirror.Stations.IngotPiles.IngotsAt(x, y, z);
             }
             finally
             {
@@ -1503,8 +1503,8 @@ public sealed class GameServerTests : IDisposable
         }
         var sw = Stopwatch.StartNew();
         while (Mirrored() == null && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
-        Assert.NotEmpty(_world.IngotPiles.IngotsAt(x, y, z)!);
-        Assert.Equal(_world.IngotPiles.IngotsAt(x, y, z), Mirrored());
+        Assert.NotEmpty(_world.Stations.IngotPiles.IngotsAt(x, y, z)!);
+        Assert.Equal(_world.Stations.IngotPiles.IngotsAt(x, y, z), Mirrored());
     }
 
     [Fact]
@@ -1514,10 +1514,10 @@ public sealed class GameServerTests : IDisposable
         // A pyramid well away from the spawn: its bricks are site-locked until its pharaoh falls on the server
         var site = new PyramidSite(9, 9, 9000, 9000, 20, PyramidConfig.MinHalfWidth, 0, 0, 0x9A9Aul);
         var inside = (site.CenterX, site.BaseY + 2, site.CenterZ);
-        var record = _world.Pyramids.Track(site);
+        var record = _world.Landmarks.Pyramids.Track(site);
         Assert.True(MirroredLock(early, inside) ?? true, "a client saw the pyramid open before its pharaoh fell");
 
-        _world.Pyramids.Conquer(record);
+        _world.Landmarks.Pyramids.Conquer(record);
         using var late = Connect("Late");
         foreach (var player in new[] { early, late })
         {
@@ -1537,8 +1537,8 @@ public sealed class GameServerTests : IDisposable
         var (x, z) = site.ToWorld(hall.Box.CenterU, hall.Box.CenterV);
         var y = hall.FloorY + 1;
         var stone = ContentRegistry.RequireBlock("stone").Id;
-        bool Shut(World mirror) => mirror.Gardens.RefusesPlacing(x, y, z, stone) && mirror.GetChunkManager().SiteLock!(x, y, z);
-        bool Open(World mirror) => !mirror.Gardens.RefusesPlacing(x, y, z, stone) && !mirror.GetChunkManager().SiteLock!(x, y, z);
+        bool Shut(World mirror) => mirror.Landmarks.Gardens.RefusesPlacing(x, y, z, stone) && mirror.GetChunkManager().SiteLock!(x, y, z);
+        bool Open(World mirror) => !mirror.Landmarks.Gardens.RefusesPlacing(x, y, z, stone) && !mirror.GetChunkManager().SiteLock!(x, y, z);
 
         void Await(NetworkClient player, Func<World, bool> state, string what)
         {
@@ -1547,10 +1547,10 @@ public sealed class GameServerTests : IDisposable
             Assert.True(Mirrored(player, state), what);
         }
 
-        var record = _world.Gardens.Track(site);
+        var record = _world.Landmarks.Gardens.Track(site);
         Await(early, Shut, "a client never heard of the garden it stands by");
 
-        _world.Gardens.Conquer(record);
+        _world.Landmarks.Gardens.Conquer(record);
         using var late = Connect("Late");
         foreach (var player in new[] { early, late }) Await(player, Open, "a client never saw the conquered garden open");
     }
@@ -1561,14 +1561,14 @@ public sealed class GameServerTests : IDisposable
         using var early = Connect("Early");
         var site = new GardenSite(9, 9, 0, 9000, 9000, WorldGenerationConfig.SkyIslandBottomY + 80, 1,
             TestGardens.HashWithKeysInTheOpen(0x9A9Aul));
-        var progress = _world.Gardens.Track(site).Progress;
+        var progress = _world.Landmarks.Gardens.Track(site).Progress;
         var keyRoom = site.Layout.RoomsOf(1).First(r => r.Purpose == GardenRoomPurpose.Key).Index;
         Assert.True(progress.TryTakeKey(keyRoom));
 
         using var late = Connect("Late");
         foreach (var player in new[] { early, late })
         {
-            bool Knows(World mirror) => mirror.Gardens.Find(site.Key) is { Progress: { } known }
+            bool Knows(World mirror) => mirror.Landmarks.Gardens.Find(site.Key) is { Progress: { } known }
                                         && known.IsFinished(keyRoom) && known.KeysOn(1) == progress.KeysOn(1)
                                         && known.RoomsOn(1) == progress.RoomsOn(1);
             var sw = Stopwatch.StartNew();
@@ -1579,7 +1579,7 @@ public sealed class GameServerTests : IDisposable
 
     // Whether the cell is site-locked in a client mirror of the player's newest station snapshot; null before one came
     private bool? MirroredLock(NetworkClient player, (int X, int Y, int Z) cell) =>
-        Mirrored(player, mirror => mirror.Pyramids.IsLocked(cell.X, cell.Y, cell.Z));
+        Mirrored(player, mirror => mirror.Landmarks.Pyramids.IsLocked(cell.X, cell.Y, cell.Z));
 
     // What a client mirror of the player's newest station snapshot answers; null before one came
     private bool? Mirrored(NetworkClient player, Func<World, bool> ask)
@@ -1620,7 +1620,7 @@ public sealed class GameServerTests : IDisposable
         Assert.True(AwaitResult(miller, SendWorld(miller, WorldIntent.Use(arena.Eye, arena.AimAtFront, sawmillCell))),
             "the sawmill refused the log");
         var key = ((int)sawmillCell.X, (int)sawmillCell.Y, (int)sawmillCell.Z);
-        Assert.Equal(1, _world.Machines.StateAt(key)?.Count);
+        Assert.Equal(1, _world.Stations.Machines.StateAt(key)?.Count);
 
         // The watcher's mirror learns what the sawmill holds from the station snapshot, for its look-at label
         var inbox = InboxOf(watcher);
@@ -1634,7 +1634,7 @@ public sealed class GameServerTests : IDisposable
                 using var reader = new PacketReader(stations);
                 Assert.Equal(NetMessage.StationState, reader.Message);
                 mirror.ClientMirror.ApplyNetworkStations(reader);
-                return mirror.Machines.StateAt(key) is { Count: 1 } held && held.InputId == recipe.InputId;
+                return mirror.Stations.Machines.StateAt(key) is { Count: 1 } held && held.InputId == recipe.InputId;
             }
             finally
             {
@@ -1650,12 +1650,12 @@ public sealed class GameServerTests : IDisposable
         var sw = Stopwatch.StartNew();
         while (!_world.Drops.Any(d => d.BlockId == recipe.ResultId) && sw.Elapsed.TotalSeconds < 20)
         {
-            _world.Power.Crank(_world.GetChunkManager(), crankKey);
-            _world.Power.Crank(_world.GetChunkManager(), (key.Item1 + 3, key.Item2, key.Item3));
+            _world.Stations.Power.Crank(_world.GetChunkManager(), crankKey);
+            _world.Stations.Power.Crank(_world.GetChunkManager(), (key.Item1 + 3, key.Item2, key.Item3));
             Tick(0.25);
         }
         Assert.Contains(_world.Drops, d => d.BlockId == recipe.ResultId);
-        Assert.Null(_world.Machines.StateAt(key));
+        Assert.Null(_world.Stations.Machines.StateAt(key));
 
         sw.Restart();
         while (!(inbox.Entities?.Any(e => e.Kind == NetEntityKind.Drop && e.ItemId == recipe.ResultId) ?? false)
@@ -1693,18 +1693,18 @@ public sealed class GameServerTests : IDisposable
             var sw = Stopwatch.StartNew();
             while (!done() && sw.Elapsed.TotalSeconds < 20)
             {
-                for (var i = 2; i <= 3; i++) _world.Power.Crank(_world.GetChunkManager(), (key.Item1 + i, key.Item2, key.Item3));
+                for (var i = 2; i <= 3; i++) _world.Stations.Power.Crank(_world.GetChunkManager(), (key.Item1 + i, key.Item2, key.Item3));
                 Tick(0.1);
             }
             return done();
         }
         Assert.True(TurnUntil(() => Mirrored(watcher, mirror =>
-                mirror.Machines.StateAt(key) is { Progress: > 0f } held && held.InputId == input) == true),
+                mirror.Stations.Machines.StateAt(key) is { Progress: > 0f } held && held.InputId == input) == true),
             $"the watcher never saw the {machine} at work");
         var inbox = InboxOf(watcher);
         Assert.True(TurnUntil(() => inbox.Entities?.Any(e => e.Kind == NetEntityKind.Drop && e.ItemId == recipe.ResultId) ?? false),
             $"the watcher never saw what the {machine} made");
-        Assert.Null(_world.Machines.StateAt(key));
+        Assert.Null(_world.Stations.Machines.StateAt(key));
     }
 
     [Fact]
@@ -1720,7 +1720,7 @@ public sealed class GameServerTests : IDisposable
         var members = recipe.Ingredients.Select(i => i.AcceptedIds[0]).ToArray();
         foreach (var (ingredient, id) in recipe.Ingredients.Zip(members)) GrantAsSurvival(smith, id, ingredient.Count);
         var cell = arena.Front.BlockCell();
-        var unworn = _world.StationTools.ToolAt(cell, upgrade).Get<DurabilityComponent>().UsesLeft;
+        var unworn = _world.Stations.StationTools.ToolAt(cell, upgrade).Get<DurabilityComponent>().UsesLeft;
 
         Tick(0.5);
         SendIntent(smith, InventoryIntent.Craft(recipe.Name, 1, members));
@@ -1747,9 +1747,9 @@ public sealed class GameServerTests : IDisposable
         SetCell(quernCell, ContentRegistry.RequireBlock("quern").Id);
         SetCell(quernCell + Vector3.UnitY, ContentRegistry.RequireBlock("hand_crank").Id, Placement.UprightHollow);
         var key = ((int)quernCell.X, (int)quernCell.Y, (int)quernCell.Z);
-        _world.Querns.Ensure(key.Item1, key.Item2, key.Item3);
+        _world.Stations.Querns.Ensure(key.Item1, key.Item2, key.Item3);
         Tick(PowerConfig.SweepSeconds + 0.1);
-        Assert.False(_world.Querns.IsSpinning(key.Item1, key.Item2, key.Item3), "a still crank turned the quern");
+        Assert.False(_world.Stations.Querns.IsSpinning(key.Item1, key.Item2, key.Item3), "a still crank turned the quern");
 
         var inbox = InboxOf(watcher);
         bool MirrorSpins()
@@ -1762,7 +1762,7 @@ public sealed class GameServerTests : IDisposable
                 using var reader = new PacketReader(stations);
                 Assert.Equal(NetMessage.StationState, reader.Message);
                 mirror.ClientMirror.ApplyNetworkStations(reader);
-                return mirror.Querns.IsSpinning(key.Item1, key.Item2, key.Item3);
+                return mirror.Stations.Querns.IsSpinning(key.Item1, key.Item2, key.Item3);
             }
             finally
             {
@@ -1775,8 +1775,8 @@ public sealed class GameServerTests : IDisposable
         var sw = Stopwatch.StartNew();
         while (!MirrorSpins() && sw.Elapsed.TotalSeconds < 10)
         {
-            _world.Power.Crank(_world.GetChunkManager(), crankKey);
-            _world.Power.Crank(_world.GetChunkManager(), (key.Item1 + 3, key.Item2, key.Item3));
+            _world.Stations.Power.Crank(_world.GetChunkManager(), crankKey);
+            _world.Stations.Power.Crank(_world.GetChunkManager(), (key.Item1 + 3, key.Item2, key.Item3));
             Tick(0.1);
         }
         Assert.True(MirrorSpins(), "the watcher never saw the powered quern's top turn");
@@ -1809,7 +1809,7 @@ public sealed class GameServerTests : IDisposable
                 using var reader = new PacketReader(stations);
                 Assert.Equal(NetMessage.StationState, reader.Message);
                 mirror.ClientMirror.ApplyNetworkStations(reader);
-                return mirror.Machines.WorkCycle(key, bellows.Power!, mirror.GetChunkManager());
+                return mirror.Stations.Machines.WorkCycle(key, bellows.Power!, mirror.GetChunkManager());
             }
             finally
             {
@@ -1820,13 +1820,13 @@ public sealed class GameServerTests : IDisposable
         var sw = Stopwatch.StartNew();
         while (MirroredStroke() is not > 0f && sw.Elapsed.TotalSeconds < 10)
         {
-            _world.Power.Crank(_world.GetChunkManager(), crankKey);
+            _world.Stations.Power.Crank(_world.GetChunkManager(), crankKey);
             Tick(0.1);
         }
         var mirrored = MirroredStroke();
         Assert.True(mirrored is > 0f, "the watcher never got the bellows' stroke");
         // The snapshot is at most a broadcast old: the client is on the server's stroke, not one of its own
-        var ahead = _world.Machines.WorkCycle(key, bellows.Power!, _world.GetChunkManager())!.Value - mirrored.Value;
+        var ahead = _world.Stations.Machines.WorkCycle(key, bellows.Power!, _world.GetChunkManager())!.Value - mirrored.Value;
         ahead -= MathF.Round(ahead);
         Assert.True(MathF.Abs(ahead) < 0.25f, $"the watcher's stroke is {ahead} of a stroke off the server's");
     }
@@ -1871,17 +1871,17 @@ public sealed class GameServerTests : IDisposable
         var shaft = (key.Item1, key.Item2, key.Item3 + 1);
         var crank = (key.Item1, key.Item2, key.Item3 - 1);
         Tick(PowerConfig.SweepSeconds + 0.1);
-        Assert.Same(_world.Power.NetworkAt(crank), _world.Power.NetworkAt(shaft));
+        Assert.Same(_world.Stations.Power.NetworkAt(crank), _world.Stations.Power.NetworkAt(shaft));
 
         Assert.True(AwaitResult(fitter, SendWorld(fitter, WorldIntent.Use(arena.Eye, arena.AimAtFront, arena.Front))),
             "the clutch click was refused");
         Assert.True(_world.GetChunkManager().TryGetCell(key.Item1, key.Item2, key.Item3, out _, out var state));
         Assert.NotEqual(0, state & PowerProfile.ClutchOpenBit);
         Tick(PowerConfig.SweepSeconds + 0.1);
-        Assert.NotSame(_world.Power.NetworkAt(crank), _world.Power.NetworkAt(shaft));
+        Assert.NotSame(_world.Stations.Power.NetworkAt(crank), _world.Stations.Power.NetworkAt(shaft));
 
         // The watcher sees the clutch open (a cell change) and the crank's own network turn
-        _world.Power.Crank(_world.GetChunkManager(), crank);
+        _world.Stations.Power.Crank(_world.GetChunkManager(), crank);
         var inbox = InboxOf(watcher);
         bool Open() => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == key && (c.State & PowerProfile.ClutchOpenBit) != 0);
         bool Turning()
@@ -1894,7 +1894,7 @@ public sealed class GameServerTests : IDisposable
                 using var reader = new PacketReader(stations);
                 Assert.Equal(NetMessage.StationState, reader.Message);
                 mirror.ClientMirror.ApplyNetworkStations(reader);
-                return mirror.Power.MirroredSpeedOf(crank) > 0f;
+                return mirror.Stations.Power.MirroredSpeedOf(crank) > 0f;
             }
             finally
             {
@@ -1904,7 +1904,7 @@ public sealed class GameServerTests : IDisposable
         var sw = Stopwatch.StartNew();
         while (!(Open() && Turning()) && sw.Elapsed.TotalSeconds < 10)
         {
-            _world.Power.Crank(_world.GetChunkManager(), crank);
+            _world.Stations.Power.Crank(_world.GetChunkManager(), crank);
             Tick(0.1);
         }
         Assert.True(Open(), "the watcher never saw the clutch disengage");
@@ -1923,11 +1923,11 @@ public sealed class GameServerTests : IDisposable
 
         // Bare-handed the pick is refused
         Assert.False(AwaitResult(fitter, SendWorld(fitter, WorldIntent.PickRecipe(arena.Eye, arena.AimAtFront, arena.Front, pick))));
-        Assert.Equal(MachineRecipes.Auto, _world.Machines.PickAt(key, MachineKind.Saw));
+        Assert.Equal(MachineRecipes.Auto, _world.Stations.Machines.PickAt(key, MachineKind.Saw));
 
         GrantAsSurvival(fitter, ContentRegistry.RequireItem("wrench").Id, 1);
         Assert.True(AwaitResult(fitter, SendWorld(fitter, WorldIntent.PickRecipe(arena.Eye, arena.AimAtFront, arena.Front, pick))));
-        Assert.Equal(pick, _world.Machines.PickAt(key, MachineKind.Saw));
+        Assert.Equal(pick, _world.Stations.Machines.PickAt(key, MachineKind.Saw));
 
         var inbox = InboxOf(watcher);
         bool Mirrored()
@@ -1940,7 +1940,7 @@ public sealed class GameServerTests : IDisposable
                 using var reader = new PacketReader(stations);
                 Assert.Equal(NetMessage.StationState, reader.Message);
                 mirror.ClientMirror.ApplyNetworkStations(reader);
-                return mirror.Machines.PickAt(key, MachineKind.Saw) == pick;
+                return mirror.Stations.Machines.PickAt(key, MachineKind.Saw) == pick;
             }
             finally
             {
@@ -2011,11 +2011,11 @@ public sealed class GameServerTests : IDisposable
         GrantAsSurvival(collier, coal, 2 * recipe.InputCount + 1);
         Assert.True(Use(chamber, arena.Front), "loading was refused");
         Assert.True(Use(firebox, origin), "feeding the firebox was refused");
-        var state = _world.Smithing.CokeOvens.StateAt(anchor)!;
+        var state = _world.Stations.Smithing.CokeOvens.StateAt(anchor)!;
         Assert.Equal((recipe.InputCount, 1), (state.Load, state.Fuel));
 
         // Struck and burnt to the end; the fire itself is the simulation's
-        Assert.True(_world.Smithing.CokeOvens.Ignite(anchor));
+        Assert.True(_world.Stations.Smithing.CokeOvens.Ignite(anchor));
         Assert.True(Seen(o => o.Lit && o.Load == recipe.InputCount), "the watcher never saw the oven burn");
         state.Progress = state.BatchSeconds - 0.01f;
         Assert.True(Seen(o => o.ResultId == recipe.ResultId && o.ResultCount == recipe.ResultCount && o.LiquidMl == recipe.LiquidMl),
@@ -2042,7 +2042,7 @@ public sealed class GameServerTests : IDisposable
                     using var reader = new PacketReader(snapshot);
                     Assert.Equal(NetMessage.StationState, reader.Message);
                     mirror.ClientMirror.ApplyNetworkStations(reader);
-                    if (mirror.Smithing.CokeOvens.StateAt(anchor) is { } oven && holds(oven)) return true;
+                    if (mirror.Stations.Smithing.CokeOvens.StateAt(anchor) is { } oven && holds(oven)) return true;
                 }
                 finally
                 {
@@ -2062,7 +2062,7 @@ public sealed class GameServerTests : IDisposable
         var anvil = ContentRegistry.RequireBlock("anvil");
         var recipe = ContentRegistry.WorkRecipes.First(r => r.ExtraId != 0 && r.Station == anvil.WorkStation!.Recipes);
         SetCell(arena.Front, anvil.Id);
-        var stations = _world.Smithing.WorkStations;
+        var stations = _world.Stations.Smithing.WorkStations;
         stations.Ensure(arena.Front, anvil.Id);
         for (var i = 0; i < recipe.InputCount; i++)
             Assert.True(stations.TryStack(arena.Front, recipe.TakenId));
@@ -2086,7 +2086,7 @@ public sealed class GameServerTests : IDisposable
                 using var reader = new PacketReader(snapshot);
                 Assert.Equal(NetMessage.StationState, reader.Message);
                 mirror.ClientMirror.ApplyNetworkStations(reader);
-                return mirror.Smithing.WorkStations.StateAt(key.Item1, key.Item2, key.Item3) is { } state
+                return mirror.Stations.Smithing.WorkStations.StateAt(key.Item1, key.Item2, key.Item3) is { } state
                        && state.ExtraId == recipe.ExtraId && state.ExtraCount == 1 && state.InputCount == recipe.InputCount;
             }
             finally
@@ -2115,7 +2115,7 @@ public sealed class GameServerTests : IDisposable
         GrantAsSurvival(fitter, ContentRegistry.RequireItem("wrench").Id, 1);
         Assert.True(AwaitResult(fitter, SendWorld(fitter,
             WorldIntent.SideConfig(arena.Eye, arena.AimAtFront, arena.Front, east, SideRole.Input, connected: true, port))));
-        Assert.Equal(port, _world.Pipes.Ports.PortOf(key, east));
+        Assert.Equal(port, _world.Stations.Pipes.Ports.PortOf(key, east));
 
         var inbox = InboxOf(watcher);
         bool Mirrored()
@@ -2128,7 +2128,7 @@ public sealed class GameServerTests : IDisposable
                 using var reader = new PacketReader(stations);
                 Assert.Equal(NetMessage.StationState, reader.Message);
                 mirror.ClientMirror.ApplyNetworkStations(reader);
-                return mirror.Pipes.Ports.PortOf(key, east) == port;
+                return mirror.Stations.Pipes.Ports.PortOf(key, east) == port;
             }
             finally
             {
@@ -2153,14 +2153,14 @@ public sealed class GameServerTests : IDisposable
         // Bare-handed the change is refused
         Assert.False(AwaitResult(fitter, SendWorld(fitter,
             WorldIntent.SideConfig(arena.Eye, arena.AimAtFront, arena.Front, east, SideRole.Input, connected: true))));
-        Assert.Equal(SideRole.Output, _world.Pipes.Ports.RoleOf(key, east));
+        Assert.Equal(SideRole.Output, _world.Stations.Pipes.Ports.RoleOf(key, east));
 
         GrantAsSurvival(fitter, ContentRegistry.RequireItem("wrench").Id, 1);
         Assert.True(AwaitResult(fitter, SendWorld(fitter,
             WorldIntent.SideConfig(arena.Eye, arena.AimAtFront, arena.Front, east, SideRole.Input, connected: true))));
         Assert.True(AwaitResult(fitter, SendWorld(fitter,
             WorldIntent.SideConfig(arena.Eye, arena.AimAtFront, arena.Front, west, SideRole.Output, connected: false))));
-        Assert.Equal(SideRole.Input, _world.Pipes.Ports.RoleOf(key, east));
+        Assert.Equal(SideRole.Input, _world.Stations.Pipes.Ports.RoleOf(key, east));
         Assert.True(_world.GetChunkManager().TryGetCell(key.Item1, key.Item2, key.Item3, out _, out var state));
         Assert.True(PipeShape.IsOff(state, west));
 
@@ -2176,7 +2176,7 @@ public sealed class GameServerTests : IDisposable
                 using var reader = new PacketReader(stations);
                 Assert.Equal(NetMessage.StationState, reader.Message);
                 mirror.ClientMirror.ApplyNetworkStations(reader);
-                return mirror.Pipes.Ports.RoleOf(key, east) == SideRole.Input;
+                return mirror.Stations.Pipes.Ports.RoleOf(key, east) == SideRole.Input;
             }
             finally
             {
@@ -2209,7 +2209,7 @@ public sealed class GameServerTests : IDisposable
         GrantAsSurvival(fitter, ContentRegistry.RequireItem("wrench").Id, 1);
         Assert.True(AwaitResult(fitter, SendWorld(fitter,
             WorldIntent.SideConfig(arena.Eye, arena.AimAtFront, arena.Front, west, SideRole.Input, connected: true))));
-        Assert.Equal(SideRole.Input, _world.FluidPipes.Ports.RoleOf(key, west));
+        Assert.Equal(SideRole.Input, _world.Stations.FluidPipes.Ports.RoleOf(key, west));
 
         var inbox = InboxOf(watcher);
         bool Poured() => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == below && c.Id == water);
@@ -2245,8 +2245,8 @@ public sealed class GameServerTests : IDisposable
     private bool TickUntilTurning((int X, int Y, int Z) cell)
     {
         var sw = Stopwatch.StartNew();
-        while (_world.Power.SpeedAt(cell) <= 0f && sw.Elapsed.TotalSeconds < 5) Tick(0.05);
-        return _world.Power.SpeedAt(cell) > 0f;
+        while (_world.Stations.Power.SpeedAt(cell) <= 0f && sw.Elapsed.TotalSeconds < 5) Tick(0.05);
+        return _world.Stations.Power.SpeedAt(cell) > 0f;
     }
 
     [Fact]
@@ -2317,7 +2317,7 @@ public sealed class GameServerTests : IDisposable
         // Chunks now stream around the player alone, while the server camera stays put: it is the
         // focus only while nobody is online. (The spawn search may still settle the camera
         // vertically, so only its horizontal position is compared.)
-        Assert.Equal(new[] { movedChunk }, _world.Focus.Chunks);
+        Assert.Equal(new[] { movedChunk }, _world.Streaming.Focus.Chunks);
         Assert.Equal(camera.X, _world.Camera.Position.X);
         Assert.Equal(camera.Z, _world.Camera.Position.Z);
 
@@ -2353,7 +2353,7 @@ public sealed class GameServerTests : IDisposable
             while (!done() && sw.Elapsed.TotalSeconds < 30)
             {
                 _server.Pump(0.01);
-                _world.GetLodManager().Update(_world.GetChunkManager());
+                _world.Streaming.Lod.Update(_world.GetChunkManager());
                 Thread.Sleep(5);
                 while (client.Inbound.TryDequeue(out var payload))
                 {
@@ -2373,7 +2373,7 @@ public sealed class GameServerTests : IDisposable
         var stone = LodChunkCells.FromBlocks(ChunkBlocks.Uniform(LodTestRegions.Id("stone")));
         var tile = new DistantTile.Builder(rx, 0);
         for (var i = 0; i < DistantTile.Columns * DistantTile.Columns; i++) tile.Add(new LodColumnRecord(0, 0, 0, [stone]));
-        _world.GetLodManager().Tiles.Put(tile.Build());
+        _world.Streaming.Lod.Tiles.Put(tile.Build());
         PumpUntil(() => changed);
         Assert.True(changed, "the client never heard of the finished tile");
         Request(2);
@@ -2393,7 +2393,7 @@ public sealed class GameServerTests : IDisposable
         const int distinct = 6;
         // Recorded up front, so every request builds instead of waiting for the scanner
         for (var rx = 0; rx < distinct; rx++)
-            LodTestRegions.RecordStoneRegion(_world.GetLodManager().Cells, 0, rx, 0);
+            LodTestRegions.RecordStoneRegion(_world.Streaming.Lod.Cells, 0, rx, 0);
         void Request(int rx)
         {
             using var writer = new PacketWriter(NetMessage.LodRegionRequest);
@@ -2604,8 +2604,8 @@ public sealed class GameServerTests : IDisposable
             player.Teleport(arena.Eye);
             player.Inventory.ClearSlot(player.Inventory.SelectedIndex);
             Assert.NotNull(player.Inventory.Equipment.BareFists);
-            Assert.True(_world.SpawnEntity("goblin", arena.Front with { Y = arena.Y }));
-            var goblin = _world.Goblins.Last(g => !g.IsDying && !g.IsDead);
+            Assert.True(_world.Director.SpawnEntity("goblin", arena.Front with { Y = arena.Y }));
+            var goblin = _world.Populations.Goblins.Last(g => !g.IsDying && !g.IsDead);
             var aim = Vector3.Normalize((goblin.AimPointFrom(arena.Eye) ?? goblin.Position) - arena.Eye);
             var hits = goblin.HitsTaken;
             Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.AttackWith(arena.Eye, aim, NetAttackKind.Punch))));
@@ -3114,7 +3114,7 @@ public sealed class GameServerTests : IDisposable
         const int thrown = 40;
         var dropper = Inventory.Empty();
         dropper.Add(Dirt, thrown);
-        Assert.True(_world.ThrowSelected(true, arena.Eye, -Vector3.UnitY, dropper));
+        Assert.True(_world.Throws.ThrowSelected(true, arena.Eye, -Vector3.UnitY, dropper));
         Assert.Equal(0, dropper.CountFor(Dirt));
         Assert.Equal(thrown, Assert.Single(_world.Drops).Count);
 
@@ -3298,9 +3298,9 @@ public sealed class GameServerTests : IDisposable
         // The builder's own answer reaches the far side of the disc, two cells from the block it was placed against
         Assert.All(disc, c => Assert.Contains(InboxOf(client).Corrections,
             fix => fix.Seq == seq && (fix.Cell.X, fix.Cell.Y, fix.Cell.Z) == c));
-        Assert.True(_world.Power.SpeedAt(hub) > 0f || TickUntilTurning(hub), "the wheel stood still in the water");
+        Assert.True(_world.Stations.Power.SpeedAt(hub) > 0f || TickUntilTurning(hub), "the wheel stood still in the water");
 
-        Assert.True(_world.BreakBlockFor(PlayerOf(client).Context, new Vector3(disc[^1].X, disc[^1].Y, disc[^1].Z)));
+        Assert.True(_world.Actions.BreakBlockFor(PlayerOf(client).Context, new Vector3(disc[^1].X, disc[^1].Y, disc[^1].Z)));
         Assert.All(disc, c => Assert.False(WheelShape.IsWheelCell(IdAt(c))));
         AwaitCells("the watcher never saw the whole wheel come down");
     }
@@ -3616,9 +3616,9 @@ public sealed class GameServerTests : IDisposable
         Assert.True(_world.Interactions.TryTrackWorkStationAt(cell, out _));
         var recipe = ContentRegistry.WorkRecipes.First(r => r.Hits > 2 && r.Station == anvil.WorkStation!.Recipes);
         for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(_world.Smithing.WorkStations.TryStack(cell, recipe.TakenId));
-        Assert.True(_world.Smithing.Select(cell, recipe.ResultId));
-        var state = _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
+            Assert.True(_world.Stations.Smithing.WorkStations.TryStack(cell, recipe.TakenId));
+        Assert.True(_world.Stations.Smithing.Select(cell, recipe.ResultId));
+        var state = _world.Stations.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
 
         // Bare-handed, the hit is refused and counts for nothing
         var bare = SendWorld(client, WorldIntent.Hammer(arena.Eye, arena.AimAtFront, cell));
@@ -3661,9 +3661,9 @@ public sealed class GameServerTests : IDisposable
         var recipe = ContentRegistry.WorkRecipes.First(r => r.Station == anvil.WorkStation!.Recipes
                                                             && !Inventory.IsInstanceKind(r.ResultId));
         for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(_world.Smithing.WorkStations.TryStack(cell, recipe.TakenId));
-        Assert.True(_world.Smithing.Select(cell, recipe.ResultId));
-        var station = _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
+            Assert.True(_world.Stations.Smithing.WorkStations.TryStack(cell, recipe.TakenId));
+        Assert.True(_world.Stations.Smithing.Select(cell, recipe.ResultId));
+        var station = _world.Stations.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
 
         var hammer = ContentRegistry.RequireItem("bronze_hammer");
         GrantAsSurvival(client, hammer.Id, 1);
@@ -3677,7 +3677,7 @@ public sealed class GameServerTests : IDisposable
         }
         Assert.Equal(0, station.InputCount);
 
-        var chest = _world.Chests.Open(_world.GetChunkManager(), (int)cell.X, (int)cell.Y, (int)cell.Z + 2)!;
+        var chest = _world.Stations.Chests.Open(_world.GetChunkManager(), (int)cell.X, (int)cell.Y, (int)cell.Z + 2)!;
         Assert.Equal(recipe.ResultCount, chest.CountOf(recipe.GivenId));
         Assert.DoesNotContain(_world.Drops, d => d.BlockId == recipe.GivenId);
         // The finishing blow still sounds for everyone near; the entity lists that follow carry no drop of the result
@@ -3706,8 +3706,8 @@ public sealed class GameServerTests : IDisposable
         var recipe = forge.First(r => ContentRegistry.IsInTag("metal_plates", r.ResultId) && r.ExtraId == 0
                                       && forge.Any(o => o.InputId == r.InputId && o.ResultId != r.ResultId));
         for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(_world.Smithing.WorkStations.TryStack(cell, recipe.TakenId));
-        var station = _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
+            Assert.True(_world.Stations.Smithing.WorkStations.TryStack(cell, recipe.TakenId));
+        var station = _world.Stations.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
 
         var hammer = ContentRegistry.RequireItem("bronze_hammer");
         GrantAsSurvival(client, hammer.Id, 1);
@@ -3746,7 +3746,7 @@ public sealed class GameServerTests : IDisposable
         GrantAsSurvival(client, recipe.InputId, recipe.InputCount);
         for (var i = 0; i < recipe.InputCount; i++)
             Assert.True(AwaitResult(client, SendWorld(client, Use())), $"fill {i + 1} was refused");
-        var state = _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
+        var state = _world.Stations.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
         Assert.Equal((recipe.InputId, recipe.InputCount), (state.InputId, state.InputCount));
 
         // The emptied hand is the table's tool: it picks, and each of its hits lands once the bare hand's gap ran down
@@ -3786,7 +3786,7 @@ public sealed class GameServerTests : IDisposable
             using var reader = new PacketReader(inbox.Stations!);
             Assert.Equal(NetMessage.StationState, reader.Message);
             mirror.ClientMirror.ApplyNetworkStations(reader);
-            var copy = mirror.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z);
+            var copy = mirror.Stations.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z);
             Assert.NotNull(copy);
             Assert.Equal((recipe.InputCount, recipe.ResultId), (copy!.InputCount, copy.SelectedResultId));
         }
@@ -3819,7 +3819,7 @@ public sealed class GameServerTests : IDisposable
         Assert.True(AwaitResult(ada, SendWorld(ada, place)));
         var at = arena.FloorAhead + Vector3.UnitY;
         var cell = ((int)at.X, (int)at.Y, (int)at.Z);
-        var site = _world.Sites.At(cell)!;
+        var site = _world.Stations.Sites.At(cell)!;
 
         // Both click before the server has answered either
         Tick(0.5);
@@ -3840,7 +3840,7 @@ public sealed class GameServerTests : IDisposable
             using var reader = new PacketReader(inbox.Stations!);
             Assert.Equal(NetMessage.StationState, reader.Message);
             mirror.ClientMirror.ApplyNetworkStations(reader);
-            var copy = mirror.Sites.At(cell)!;
+            var copy = mirror.Stations.Sites.At(cell)!;
             Assert.Same(recipe, copy.Recipe);
             Assert.Equal(site.Counts, copy.Counts);
         }
@@ -3854,7 +3854,7 @@ public sealed class GameServerTests : IDisposable
         Tick(0.5);
         Assert.True(AwaitResult(bob, SendWorld(bob, use)));
         Assert.Equal(recipe.ResultId, CellAt(at).Id);
-        Assert.Null(_world.Sites.At(cell));
+        Assert.Null(_world.Stations.Sites.At(cell));
         Assert.All(recipe.Ingredients.Skip(1), rest => Assert.Equal(0, PlayerOf(bob).Inventory.CountFor(rest.Id)));
     }
 
@@ -3872,15 +3872,15 @@ public sealed class GameServerTests : IDisposable
         var aim = Vector3.Normalize(cell + new Vector3(0.5f, 0.2f, 0.5f) - arena.Eye);
 
         Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.Use(arena.Eye, aim, cell))));
-        Assert.Equal(log, _world.Stumps.LogAt(x, y, z)!.LogId);
+        Assert.Equal(log, _world.Stations.Stumps.LogAt(x, y, z)!.LogId);
 
         Tick(0.5);
         Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.StumpHit(arena.Eye, aim, cell))));
-        Assert.True(_world.Stumps.LogAt(x, y, z)!.WobbleLeft > 0f);
+        Assert.True(_world.Stations.Stumps.LogAt(x, y, z)!.WobbleLeft > 0f);
 
         Tick(0.5);
         Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.Use(arena.Eye, aim, cell))));
-        Assert.Null(_world.Stumps.LogAt(x, y, z));
+        Assert.Null(_world.Stations.Stumps.LogAt(x, y, z));
     }
 
     [Fact]
@@ -3893,12 +3893,12 @@ public sealed class GameServerTests : IDisposable
         var cell = arena.Front;
         SetCell(cell, ContentRegistry.RequireBlock("oak_stump").Id);
         var (x, y, z) = ((int)cell.X, (int)cell.Y, (int)cell.Z);
-        Assert.True(_world.Stumps.TryPlace(_world.GetChunkManager(), x, y, z, log, arena.Eye, Vector3.UnitX));
+        Assert.True(_world.Stations.Stumps.TryPlace(_world.GetChunkManager(), x, y, z, log, arena.Eye, Vector3.UnitX));
         var aim = Vector3.Normalize(cell + new Vector3(0.5f, 0.2f, 0.5f) - arena.Eye);
 
         // Bare-handed the blow only wobbles: the log stays
         Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.StumpHit(arena.Eye, aim, cell))));
-        Assert.NotNull(_world.Stumps.LogAt(x, y, z));
+        Assert.NotNull(_world.Stations.Stumps.LogAt(x, y, z));
 
         GrantAsSurvival(client, ContentRegistry.RequireItem("primitive_axe").Id, 1);
         // Every axe blow before the last only opens the log; the last one splits it
@@ -3907,14 +3907,14 @@ public sealed class GameServerTests : IDisposable
         {
             Tick(0.5);
             Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.StumpHit(arena.Eye, aim, cell))));
-            Assert.Equal(blow, _world.Stumps.LogAt(x, y, z)?.SplitHits);
+            Assert.Equal(blow, _world.Stations.Stumps.LogAt(x, y, z)?.SplitHits);
             Assert.DoesNotContain(_world.Drops, d => d.BlockId == plank);
         }
 
         Tick(0.5);
         Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.StumpHit(arena.Eye, aim, cell))));
 
-        Assert.Null(_world.Stumps.LogAt(x, y, z));
+        Assert.Null(_world.Stations.Stumps.LogAt(x, y, z));
         // Whatever the table rolls, none of it is the log itself, and planks are what a split yields
         Assert.Contains(_world.Drops, d => d.BlockId == plank);
         Assert.DoesNotContain(_world.Drops, d => d.BlockId == log);
@@ -3935,7 +3935,7 @@ public sealed class GameServerTests : IDisposable
         var anchor = bellows - new Vector3(tuyere.dx, 0, tuyere.dz);
         Multiblock.Convert(_world.GetChunkManager(), anchor, 0, bloomery, new HashSet<Vector3>());
         SetCell(bellows, BlockType.Types.Values.First(b => b.IsBellows).Id);
-        var bloomeries = _world.Smithing.Bloomeries;
+        var bloomeries = _world.Stations.Smithing.Bloomeries;
         bloomeries.Ensure(anchor, 0, bloomery.Id);
         Assert.True(bloomeries.TryAddOre(anchor, bloomery.Bloomery!.OreId));
         Assert.True(bloomeries.TryAddFuel(anchor, ContentRegistry.RequireItem("coke")));
@@ -4043,7 +4043,7 @@ public sealed class GameServerTests : IDisposable
 
         var aim = Vector3.Normalize(arena.Front + new Vector3(0.5f, 0.1f, 0.5f) - arena.Eye);
         Assert.True(AwaitResult(igniter, SendWorld(igniter, WorldIntent.Use(arena.Eye, aim, arena.Front))));
-        Assert.Contains(arena.Front, _world.Campfires.LitCells);
+        Assert.Contains(arena.Front, _world.Stations.Campfires.LitCells);
         Assert.Equal(2, PlayerOf(igniter).Inventory.CountFor(shard));
         PumpFor(0.2);
         DrainAll();
@@ -4138,8 +4138,8 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Watcher");
         var spawn = client.Server!.Value.Spawn;
-        Assert.True(_world.SpawnEntity("slime", spawn + new Vector3(3f, -Camera.EyeHeight, 0f), SlimeSize.Max));
-        var served = Assert.Single(_world.Slimes);
+        Assert.True(_world.Director.SpawnEntity("slime", spawn + new Vector3(3f, -Camera.EyeHeight, 0f), SlimeSize.Max));
+        var served = Assert.Single(_world.Populations.Slimes);
 
         var inbox = InboxOf(client);
         NetEntity? carried = null;
@@ -4162,7 +4162,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var mirrored = Assert.Single(mirror.Slimes);
+            var mirrored = Assert.Single(mirror.Populations.Slimes);
             Assert.Equal(served.Size, mirrored.Size);
             Assert.Equal(served.Health, mirrored.Health);
         }
@@ -4177,8 +4177,8 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Watcher");
         var spawn = client.Server!.Value.Spawn;
-        Assert.True(_world.SpawnEntity("goblin", spawn + new Vector3(3f, -Camera.EyeHeight, 0f)));
-        var served = Assert.Single(_world.Goblins);
+        Assert.True(_world.Director.SpawnEntity("goblin", spawn + new Vector3(3f, -Camera.EyeHeight, 0f)));
+        var served = Assert.Single(_world.Populations.Goblins);
         served.MakeChampion(ChampionTrait.Swift);
         served.RestoreState(served.MaxHealth - 3, 0f, Vector3.Zero);
         var slowness = StatusEffectRegistry.Require("slowness");
@@ -4193,7 +4193,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var label = EntityLookLabel.For(Assert.Single(mirror.Goblins), null);
+            var label = EntityLookLabel.For(Assert.Single(mirror.Populations.Goblins), null);
             var expected = EntityLookLabel.For(served, null);
             // The name (champion included), the attitude and trait line, and the effect icons are the server's own
             Assert.Equal(expected.Text, label.Text);
@@ -4217,9 +4217,9 @@ public sealed class GameServerTests : IDisposable
         using var client = Connect("Watcher");
         var spawn = client.Server!.Value.Spawn;
         var feet = spawn - new Vector3(0f, Camera.EyeHeight, 0f);
-        Assert.True(_world.SpawnEntity(Galeraptor.EntityName, feet + new Vector3(3f, 12f, 0f)));
-        Assert.True(_world.SpawnEntity(Cloudgolem.EntityName, feet + new Vector3(-3f, 0f, 0f)));
-        var flyer = Assert.Single(_world.SkyMobs, m => m is Galeraptor);
+        Assert.True(_world.Director.SpawnEntity(Galeraptor.EntityName, feet + new Vector3(3f, 12f, 0f)));
+        Assert.True(_world.Director.SpawnEntity(Cloudgolem.EntityName, feet + new Vector3(-3f, 0f, 0f)));
+        var flyer = Assert.Single(_world.Populations.SkyMobs, m => m is Galeraptor);
 
         var inbox = InboxOf(client);
         var sw = Stopwatch.StartNew();
@@ -4242,8 +4242,8 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            Assert.Equal(flyer.Position.Y, Assert.Single(mirror.SkyMobs, m => m is Galeraptor).Position.Y);
-            Assert.Single(mirror.SkyMobs, m => m is Cloudgolem);
+            Assert.Equal(flyer.Position.Y, Assert.Single(mirror.Populations.SkyMobs, m => m is Galeraptor).Position.Y);
+            Assert.Single(mirror.Populations.SkyMobs, m => m is Cloudgolem);
         }
         finally
         {
@@ -4258,8 +4258,8 @@ public sealed class GameServerTests : IDisposable
         // (it climbed past a storey's line, or drifted out of its zone) still mirrors the server's tier and pool
         using var client = Connect("Watcher");
         var feet = client.Server!.Value.Spawn - new Vector3(0f, Camera.EyeHeight, 0f);
-        Assert.True(_world.SpawnEntity(Galeraptor.EntityName, feet + new Vector3(3f, 12f, 0f)));
-        var flyer = Assert.Single(_world.SkyMobs, m => m is Galeraptor);
+        Assert.True(_world.Director.SpawnEntity(Galeraptor.EntityName, feet + new Vector3(3f, 12f, 0f)));
+        var flyer = Assert.Single(_world.Populations.SkyMobs, m => m is Galeraptor);
         var spawnedTier = (flyer.Tier + 1) % (SkyZone.BigTier + 1);
         flyer.RestoreTier(spawnedTier);
         Assert.NotEqual(SkyDifficulty.TierAt(flyer.Position.X, flyer.Position.Y, flyer.Position.Z), flyer.Tier);
@@ -4278,7 +4278,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var mirrored = Assert.Single(mirror.SkyMobs, m => m is Galeraptor);
+            var mirrored = Assert.Single(mirror.Populations.SkyMobs, m => m is Galeraptor);
             Assert.Equal(flyer.Tier, mirrored.Tier);
             Assert.Equal(flyer.MaxHealth, mirrored.MaxHealth);
             Assert.Equal(flyer.DangerTier, mirrored.DangerTier);
@@ -4298,8 +4298,8 @@ public sealed class GameServerTests : IDisposable
         player.Flying = false;
         var arena = PrepareArena(client.Server!.Value.Spawn);
         var chunks = _world.GetChunkManager();
-        Assert.True(_world.SpawnEntity(Galeraptor.EntityName, arena.Eye + new Vector3(3f, 3f, 0f)));
-        var raptor = (Galeraptor)Assert.Single(_world.SkyMobs, m => m is Galeraptor);
+        Assert.True(_world.Director.SpawnEntity(Galeraptor.EntityName, arena.Eye + new Vector3(3f, 3f, 0f)));
+        var raptor = (Galeraptor)Assert.Single(_world.Populations.SkyMobs, m => m is Galeraptor);
         var inbox = InboxOf(client);
         var feather = ContentRegistry.RequireItem(RaptorAttacks.FeatherItem).Id;
         var boulder = ContentRegistry.RequireItem(RaptorAttacks.BoulderItem).Id;
@@ -4332,7 +4332,7 @@ public sealed class GameServerTests : IDisposable
                         if (entry.Kind != NetEntityKind.Galeraptor) continue;
                         phases.Add((RaptorPhase)entry.ItemId);
                         // The client's own raptor shows the phase it was sent
-                        var bird = (Galeraptor)Assert.Single(mirror.SkyMobs, m => m is Galeraptor);
+                        var bird = (Galeraptor)Assert.Single(mirror.Populations.SkyMobs, m => m is Galeraptor);
                         Assert.Equal((RaptorPhase)entry.ItemId, bird.Phase);
                     }
                 }
@@ -4371,8 +4371,8 @@ public sealed class GameServerTests : IDisposable
         using var client = Connect("Watcher");
         var spawn = client.Server!.Value.Spawn;
         var feet = spawn - new Vector3(0f, Camera.EyeHeight, 0f);
-        Assert.True(_world.SpawnEntity(Sandworm.EntityName, feet + new Vector3(10f, 0f, 0f)));
-        var worm = Assert.Single(_world.Sandworms);
+        Assert.True(_world.Director.SpawnEntity(Sandworm.EntityName, feet + new Vector3(10f, 0f, 0f)));
+        var worm = Assert.Single(_world.Populations.Sandworms);
 
         var inbox = InboxOf(client);
         var sw = Stopwatch.StartNew();
@@ -4392,7 +4392,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var copy = Assert.Single(mirror.Sandworms);
+            var copy = Assert.Single(mirror.Populations.Sandworms);
             Assert.True(copy.IsMirror);
             Assert.Equal(worm.Phase, copy.Phase);
             Assert.Equal(worm.Position, copy.Position);
@@ -4415,8 +4415,8 @@ public sealed class GameServerTests : IDisposable
         var spawn = client.Server!.Value.Spawn;
         var feet = spawn - new Vector3(0f, Camera.EyeHeight, 0f);
         // Outside any volcano it fights in a flat arena round where it is: the player stands on its ring
-        Assert.True(_world.SpawnEntity(MagmaElemental.EntityName, feet + new Vector3(5f, 0f, 0f)));
-        var boss = Assert.IsType<MagmaElemental>(Assert.Single(_world.CaveMobs));
+        Assert.True(_world.Director.SpawnEntity(MagmaElemental.EntityName, feet + new Vector3(5f, 0f, 0f)));
+        var boss = Assert.IsType<MagmaElemental>(Assert.Single(_world.Populations.CaveMobs));
 
         var inbox = InboxOf(client);
         var sw = Stopwatch.StartNew();
@@ -4429,7 +4429,7 @@ public sealed class GameServerTests : IDisposable
             _server.Pump(0.05);
             DrainAll();
         }
-        Assert.True(Marked(), $"the client never heard of a mark: boss dormant {boss.Dormant}, dying {boss.IsDying}, listed {_world.CaveMobs.Contains(boss)}, attacks {boss.AttackCount}, at {boss.Position}, player dead {PlayerOf(client).IsDead} at {PlayerOf(client).Position}");
+        Assert.True(Marked(), $"the client never heard of a mark: boss dormant {boss.Dormant}, dying {boss.IsDying}, listed {_world.Populations.CaveMobs.Contains(boss)}, attacks {boss.AttackCount}, at {boss.Position}, player dead {PlayerOf(client).IsDead} at {PlayerOf(client).Position}");
 
         var carried = Assert.Single(inbox.Entities!, e => e.Kind == NetEntityKind.MagmaElemental);
         var marks = inbox.Entities!.FindAll(e => e.Kind == NetEntityKind.MagmaMark);
@@ -4440,7 +4440,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var copy = Assert.IsType<MagmaElemental>(Assert.Single(mirror.CaveMobs));
+            var copy = Assert.IsType<MagmaElemental>(Assert.Single(mirror.Populations.CaveMobs));
             // The snapshot's own state: awake, up, in its phase, doing the move the count names, over the same marks
             Assert.Equal(carried.ItemId, copy.PackNet());
             Assert.False(copy.Dormant);
@@ -4471,8 +4471,8 @@ public sealed class GameServerTests : IDisposable
         var player = PlayerOf(client);
         var feet = client.Server!.Value.Spawn - new Vector3(0f, Camera.EyeHeight, 0f);
         var middle = feet + new Vector3(8f, 0f, 0f);
-        Assert.True(_world.GardenBossManager!.TryRaise(name, new GardenArena(middle, 18f, 18f, (int)middle.Y + 17, [])));
-        var boss = Assert.Single(_world.GardenBosses);
+        Assert.True(_world.Populations.GardenBossManager!.TryRaise(name, new GardenArena(middle, 18f, 18f, (int)middle.Y + 17, [])));
+        var boss = Assert.Single(_world.Populations.GardenBosses);
 
         var inbox = InboxOf(client);
         var sw = Stopwatch.StartNew();
@@ -4498,7 +4498,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var copy = Assert.Single(mirror.GardenBosses);
+            var copy = Assert.Single(mirror.Populations.GardenBosses);
             Assert.Equal(boss.GetType(), copy.GetType());
             Assert.Equal(carried.ItemId, copy.PackNet());
             Assert.False(copy.Dormant);
@@ -4519,8 +4519,8 @@ public sealed class GameServerTests : IDisposable
         using var client = Connect("Prey");
         var spawn = client.Server!.Value.Spawn;
         var feet = spawn - new Vector3(0f, Camera.EyeHeight, 0f);
-        Assert.True(_world.SpawnEntity(Sandworm.EntityName, feet + new Vector3(10f, 0f, 0f)));
-        var worm = Assert.Single(_world.Sandworms);
+        Assert.True(_world.Director.SpawnEntity(Sandworm.EntityName, feet + new Vector3(10f, 0f, 0f)));
+        var worm = Assert.Single(_world.Populations.Sandworms);
         // The ring a circle ends in (the test world has no desert to circle in), closing on the player
         worm.Brain.StartRing(feet, 1.1f);
         var ring = Assert.IsType<SandRing>(worm.Brain.Ring);
@@ -4546,7 +4546,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var copy = Assert.Single(mirror.Sandworms);
+            var copy = Assert.Single(mirror.Populations.Sandworms);
             Assert.Equal(SandwormPhase.Ring, copy.Phase);
 
             // The mirror closes the same ring: its eruptions are the server ring's own points, gap and all
@@ -4572,8 +4572,8 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Prey");
         var feet = client.Server!.Value.Spawn - new Vector3(0f, Camera.EyeHeight, 0f);
-        Assert.True(_world.SpawnEntity(Sandworm.EntityName, feet + new Vector3(10f, 0f, 0f)));
-        var worm = Assert.Single(_world.Sandworms);
+        Assert.True(_world.Director.SpawnEntity(Sandworm.EntityName, feet + new Vector3(10f, 0f, 0f)));
+        var worm = Assert.Single(_world.Populations.Sandworms);
         // Driven by hand: the test world has no desert to hunt in
         worm.Brain.SkipThump();
         worm.Brain.CanCall = true;
@@ -4599,7 +4599,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var copy = Assert.Single(mirror.Sandworms);
+            var copy = Assert.Single(mirror.Populations.Sandworms);
             Assert.Equal(SandwormPhase.Call, copy.Phase);
             var seen = new List<Vector3>();
             for (var t = 0f; t < SandwormConfig.CallSeconds; t += 0.02f)
@@ -4629,7 +4629,7 @@ public sealed class GameServerTests : IDisposable
         var pile = (arena.X - 2, arena.Y, arena.Z);
         var record = TowerRecord.Build((900, 900), arena.X, arena.Z, 8,
             [(arena.Y - 1, arena.Y + 4, (IReadOnlyList<(int X, int Y, int Z)>)[pile], door)], hasSite: false);
-        _world.Towers.Track(record);
+        _world.Landmarks.Towers.Track(record);
         foreach (var (x, y, z) in door)
             SetCell(new Vector3(x, y, z), TowerPalette.DoorBlock);
 
@@ -4648,7 +4648,7 @@ public sealed class GameServerTests : IDisposable
 
         // Clearing the floor opens its door: the world writes the door cells to air and the client is told
         var seen = inbox.Broadcast.Count;
-        Assert.True(_world.ClearTowerFloor(new Vector3(arena.X + 0.5f, arena.Y + 1f, arena.Z + 0.5f), 0));
+        Assert.True(_world.Landmarks.ClearTowerFloor(new Vector3(arena.X + 0.5f, arena.Y + 1f, arena.Z + 0.5f), 0));
         sw.Restart();
         while (!door.All(d => Broadcasts(seen, d, 0)) && sw.Elapsed.TotalSeconds < 10)
             Tick(0.05);
@@ -4670,7 +4670,7 @@ public sealed class GameServerTests : IDisposable
             using var reader = new PacketReader(inbox.Stations!);
             Assert.Equal(NetMessage.StationState, reader.Message);
             mirror.ClientMirror.ApplyNetworkStations(reader);
-            var copy = mirror.Towers.RecordAt(arena.X, arena.Z);
+            var copy = mirror.Landmarks.Towers.RecordAt(arena.X, arena.Z);
             Assert.NotNull(copy);
             Assert.True(copy!.Floors[0].DoorOpen);
         }
@@ -4688,10 +4688,10 @@ public sealed class GameServerTests : IDisposable
         // Straight under the player (the despawn rule is horizontal), deep enough to be a scaled layer
         var deep = new Vector3(spawn.X, HellLayers.Top(3) - 20,
             spawn.Z);
-        Assert.True(_world.SpawnEntity(Hellbrute.EntityName, deep + new Vector3(3f, 0f, 0f)));
-        Assert.True(_world.SpawnEntity(Cinderwitch.EntityName, deep + new Vector3(-3f, 0f, 0f)));
-        var brute = Assert.IsType<Hellbrute>(Assert.Single(_world.HellMobs, m => m is Hellbrute));
-        var caster = Assert.IsType<Cinderwitch>(Assert.Single(_world.HellMobs, m => m is Cinderwitch));
+        Assert.True(_world.Director.SpawnEntity(Hellbrute.EntityName, deep + new Vector3(3f, 0f, 0f)));
+        Assert.True(_world.Director.SpawnEntity(Cinderwitch.EntityName, deep + new Vector3(-3f, 0f, 0f)));
+        var brute = Assert.IsType<Hellbrute>(Assert.Single(_world.Populations.HellMobs, m => m is Hellbrute));
+        var caster = Assert.IsType<Cinderwitch>(Assert.Single(_world.Populations.HellMobs, m => m is Cinderwitch));
         Assert.True(brute.MaxHealth > EntityRegistry.Require(Hellbrute.EntityName).MaxHealth);
         brute.RestoreState(brute.MaxHealth - 5, 1.25f, Vector3.Zero);
         caster.RestoreState(caster.MaxHealth - 1, -0.5f, Vector3.Zero);
@@ -4715,8 +4715,8 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var mirroredBrute = Assert.IsType<Hellbrute>(Assert.Single(mirror.HellMobs, m => m is Hellbrute));
-            var mirroredCaster = Assert.IsType<Cinderwitch>(Assert.Single(mirror.HellMobs, m => m is Cinderwitch));
+            var mirroredBrute = Assert.IsType<Hellbrute>(Assert.Single(mirror.Populations.HellMobs, m => m is Hellbrute));
+            var mirroredCaster = Assert.IsType<Cinderwitch>(Assert.Single(mirror.Populations.HellMobs, m => m is Cinderwitch));
             // The layer follows from where the mirror stands, so the scaled pool and the wound match the server's
             Assert.Equal(brute.MaxHealth, mirroredBrute.MaxHealth);
             Assert.Equal(caster.MaxHealth, mirroredCaster.MaxHealth);
@@ -4744,8 +4744,8 @@ public sealed class GameServerTests : IDisposable
         var spawn = client.Server!.Value.Spawn;
         // Straight under the player (the despawn rule is horizontal) and far below it, so it never reaches the player
         var deep = new Vector3(spawn.X, spawn.Y - 200f, spawn.Z + 3f);
-        Assert.True(_world.SpawnEntity(Skeleton.EntityName, deep));
-        var skeleton = Assert.Single(_world.Skeletons);
+        Assert.True(_world.Director.SpawnEntity(Skeleton.EntityName, deep));
+        var skeleton = Assert.Single(_world.Populations.Skeletons);
         skeleton.RestoreState(skeleton.MaxHealth - 3, 0.5f, Vector3.Zero);
         // Stands in for the attacks the server simulated: the counter its entry carries
         skeleton.MirrorAttackCount(3);
@@ -4762,7 +4762,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var mirrored = Assert.Single(mirror.Skeletons);
+            var mirrored = Assert.Single(mirror.Populations.Skeletons);
             Assert.Equal(skeleton.Role, mirrored.Role);
             Assert.Equal(skeleton.Outfit, mirrored.Outfit);
             Assert.Equal(skeleton.MaxHealth, mirrored.MaxHealth);
@@ -4790,8 +4790,8 @@ public sealed class GameServerTests : IDisposable
         var spawn = client.Server!.Value.Spawn;
         // Straight under the player (the despawn rule is horizontal) and far below it, so it never reaches the player
         var deep = new Vector3(spawn.X, spawn.Y - 200f, spawn.Z + 3f);
-        Assert.True(_world.SpawnEntity(Sporeling.EntityName, deep, tier: 3));
-        var sporeling = Assert.IsType<Sporeling>(Assert.Single(_world.CaveMobs));
+        Assert.True(_world.Director.SpawnEntity(Sporeling.EntityName, deep, tier: 3));
+        var sporeling = Assert.IsType<Sporeling>(Assert.Single(_world.Populations.CaveMobs));
         Assert.Equal(3, sporeling.Tier);
         sporeling.RestoreState(sporeling.MaxHealth - 2, 0.5f, Vector3.Zero);
         // Stands in for the attacks the server simulated: the counter its entry carries
@@ -4809,7 +4809,7 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var mirrored = Assert.IsType<Sporeling>(Assert.Single(mirror.CaveMobs));
+            var mirrored = Assert.IsType<Sporeling>(Assert.Single(mirror.Populations.CaveMobs));
             Assert.Equal(sporeling.Tier, mirrored.Tier);
             Assert.Equal(sporeling.MaxHealth, mirrored.MaxHealth);
             Assert.Equal(sporeling.Health, mirrored.Health);
@@ -4837,7 +4837,7 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal(((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z), record.AltarCell);
         if (cleared) record.Floors[0].DoorOpen = true;
         else record.Floors[0].OwedPiles.Add(arena.Front);
-        _world.Towers.Track(record);
+        _world.Landmarks.Towers.Track(record);
         SetCell(arena.Front, TowerPalette.AltarBlock);
         return record;
     }
@@ -4856,11 +4856,11 @@ public sealed class GameServerTests : IDisposable
             spots.Add((arena.X + dx, arena.Y, arena.Z + dz));
         var record = TowerRecord.Build((900, 900), arena.X, arena.Z, 8,
             [(arena.Y - 1, arena.Y + 4, (IReadOnlyList<(int X, int Y, int Z)>)spots, [])], hasSite: false);
-        _world.Towers.Track(record);
+        _world.Landmarks.Towers.Track(record);
         var floor = record.Floors[0];
         Assert.True(floor.Piles.Length > TowerRules.LivingLimit(2), "more piles than two players' limit");
         foreach (var pile in floor.Piles) pile.Alarmed = true;
-        int Living() => _world.Skeletons.Count(s => !s.IsDying && !s.IsDead);
+        int Living() => _world.Populations.Skeletons.Count(s => !s.IsDying && !s.IsDead);
 
         TickUntil(() => Living() >= TowerRules.LivingLimit(1), "the first wave");
         for (var i = 0; i < 20; i++) Tick(0.05);
@@ -4901,7 +4901,7 @@ public sealed class GameServerTests : IDisposable
                && sw.Elapsed.TotalSeconds < MobConfig.SkeletonKingRitualSeconds + 15)
             Tick(0.05);
         var carried = Assert.Single(inbox.Entities!, e => e.Kind == NetEntityKind.SkeletonKing);
-        var king = Assert.Single(_world.SkeletonKings);
+        var king = Assert.Single(_world.Populations.SkeletonKings);
         Assert.Equal(record.Key, king.Home.Tower);
         Assert.Equal(TowerAltarState.Awake, record.AltarState);
         Assert.InRange(carried.ItemId, 1, 3);
@@ -4917,10 +4917,10 @@ public sealed class GameServerTests : IDisposable
         {
             mirror.GetChunkManager().Headless = true;
             mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
-            var mirrored = Assert.Single(mirror.SkeletonKings);
+            var mirrored = Assert.Single(mirror.Populations.SkeletonKings);
             Assert.True(mirrored.IsBoss);
             Assert.Equal(carried.ItemId, mirrored.Phase);
-            mirror.RefreshMobs();
+            mirror.Director.RefreshMobs();
             Assert.NotNull(BossSelection.Nearest(mirror.Mobs, mirrored.Position));
             // ...so the client, too, shows the bar alone and no look-at label of its own
             Assert.Empty(EntityLookLabel.For(mirrored, null, BossSelection.Shown(mirror.Mobs, mirrored.Position)).Text);
@@ -4928,7 +4928,7 @@ public sealed class GameServerTests : IDisposable
             using var reader = new PacketReader(inbox.Stations!);
             Assert.Equal(NetMessage.StationState, reader.Message);
             mirror.ClientMirror.ApplyNetworkStations(reader);
-            var copy = mirror.Towers.RecordAt(record.CenterX, record.CenterZ);
+            var copy = mirror.Landmarks.Towers.RecordAt(record.CenterX, record.CenterZ);
             Assert.NotNull(copy);
             Assert.Equal(TowerAltarState.Awake, copy!.AltarState);
         }
@@ -4953,7 +4953,7 @@ public sealed class GameServerTests : IDisposable
             Tick(0.05);
         Assert.False(record.Floors[0].DoorOpen);
         Assert.Equal(TowerAltarState.Dormant, record.AltarState);
-        Assert.Empty(_world.SkeletonKings);
+        Assert.Empty(_world.Populations.SkeletonKings);
         Assert.False(inbox.Entities?.Exists(e => e.Kind == NetEntityKind.SkeletonKing) ?? false);
     }
 
@@ -5854,7 +5854,7 @@ public sealed class GameServerTests : IDisposable
         var arena = PrepareArena(miller.Server!.Value.Spawn);
         SetCell(arena.Front, ContentRegistry.RequireBlock("quern").Id);
         var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
-        _world.Querns.Ensure(key.Item1, key.Item2, key.Item3);
+        _world.Stations.Querns.Ensure(key.Item1, key.Item2, key.Item3);
         var ore = ContentRegistry.RequireItem("malachite_ore");
         GrantAsSurvival(miller, ore.Id, 1);
         DrainAll();
@@ -5868,7 +5868,7 @@ public sealed class GameServerTests : IDisposable
         // Turning it and the product coming out are the simulation's own sounds: both players are sent them
         TickUntil(() =>
         {
-            if (!_world.Querns.IsSpinning(key.Item1, key.Item2, key.Item3))
+            if (!_world.Stations.Querns.IsSpinning(key.Item1, key.Item2, key.Item3))
                 SendWorld(miller, WorldIntent.Use(arena.Eye, arena.AimAtFront, arena.Front));
             DrainAll();
             return Heard(watcher, SfxLibrary.QuernDoneGroup) && Heard(miller, SfxLibrary.QuernDoneGroup);
@@ -5942,13 +5942,13 @@ public sealed class GameServerTests : IDisposable
         var key = ((int)moldCell.X, (int)moldCell.Y, (int)moldCell.Z);
         var aim = Vector3.Normalize(moldCell + new Vector3(0.5f, 0.1f, 0.5f) - arena.Eye);
         var watching = InboxOf(watcher);
-        int Total() => (_world.Casting.StateAt(key.Item1, key.Item2, key.Item3)?.FilledMl ?? 0)
+        int Total() => (_world.Stations.Casting.StateAt(key.Item1, key.Item2, key.Item3)?.FilledMl ?? 0)
                        + stack.Get<CrucibleComponent>().MoltenMl;
         var start = Total();
 
         // The press binds the pour, and the metal runs on later frames without another intent
         Assert.True(AwaitResult(smith, SendWorld(smith, WorldIntent.Use(arena.Eye, aim, moldCell))), "the pour was refused");
-        var state = _world.Casting.StateAt(key.Item1, key.Item2, key.Item3)!;
+        var state = _world.Stations.Casting.StateAt(key.Item1, key.Item2, key.Item3)!;
         TickUntil(() => state.FilledMl > 0, "the held pour never ran");
         TickUntil(() => watching.ListedPour.GetValueOrDefault("Smith") == key, "the watcher never saw the pour");
 
@@ -6005,7 +6005,7 @@ public sealed class GameServerTests : IDisposable
         for (var i = 0; i < 10; i++) Tick(0.05);
         Assert.Equal(held, Held());
         // What flowed is what the hole lost, give or take what it refilled meanwhile
-        var left = _world.Taps.LeftMl(cell.X, cell.Y, cell.Z, tapHole);
+        var left = _world.Stations.Taps.LeftMl(cell.X, cell.Y, cell.Z, tapHole);
         Assert.InRange(tapHole.CapacityMl - left, held - tapHole.RefillMlPerSecond * 30f, held + 0.01f);
 
         // The watcher's station snapshot carries the drained hole
@@ -6051,7 +6051,7 @@ public sealed class GameServerTests : IDisposable
             using var reader = new PacketReader(stations);
             Assert.Equal(NetMessage.StationState, reader.Message);
             mirror.ClientMirror.ApplyNetworkStations(reader);
-            return mirror.Taps.LeftMl(cell.X, cell.Y, cell.Z, hole);
+            return mirror.Stations.Taps.LeftMl(cell.X, cell.Y, cell.Z, hole);
         }
         finally
         {
@@ -6085,8 +6085,8 @@ public sealed class GameServerTests : IDisposable
 
         // A fish takes it: the angler's client is sent the bar, the watcher sees the lure bitten
         var lure = _world.Fishing.LureOf(player.Id)!;
-        Assert.True(_world.SpawnEntity(Fish.CodName, lure.Position with { Y = arena.Y - 1f }));
-        Assert.True(_world.Fishing.ForceBite(player.Id, _world.Wildlife));
+        Assert.True(_world.Director.SpawnEntity(Fish.CodName, lure.Position with { Y = arena.Y - 1f }));
+        Assert.True(_world.Fishing.ForceBite(player.Id, _world.Populations.Wildlife));
         var fishing = InboxOf(angler);
         TickUntil(() => fishing.Bar is { Outcome: FishingOutcome.Playing }, "the angler was never sent the bar");
         WaitForEntities(watching, list => list.Exists(e => e.Kind == NetEntityKind.Lure
@@ -6116,7 +6116,7 @@ public sealed class GameServerTests : IDisposable
         var cast = SendWorld(angler, WorldIntent.FishCast(arena.Eye, arena.AimAtFloorAhead, 1f));
 
         Assert.False(AwaitResult(angler, cast), "a cast went out without a rod");
-        Assert.Empty(_world.Lures);
+        Assert.Empty(_world.Angling.Lures);
     }
 
     [Fact]
@@ -6129,7 +6129,7 @@ public sealed class GameServerTests : IDisposable
         // A Skeleton King's shards, launched beside the watcher (one that touches a player is spent on them) and
         // slowly across the arena, one after another: each is spent in under a second, so one is always in the air
         // when a snapshot goes out
-        var kings = _world.SkeletonKingManager!;
+        var kings = _world.Populations.SkeletonKingManager!;
         var from = arena.Eye + new Vector3(-2f, 0f, 2f);
         var velocity = new Vector3(3f, 2f, 0f);
         ThrownProjectile? launched = null;
@@ -6541,7 +6541,7 @@ public sealed class GameServerTests : IDisposable
         var cell = new Vector3(arena.X + 2, arena.Y, arena.Z);
         SetCell(cell, sac);
         var aim = Vector3.Normalize(cell + new Vector3(0.45f, 0.35f, 0.5f) - arena.Eye);
-        var spidersBefore = _world.CaveMobs.Count(m => m is Spider);
+        var spidersBefore = _world.Populations.CaveMobs.Count(m => m is Spider);
 
         var start = SendWorld(breaker, WorldIntent.BreakStart(arena.Eye, aim, cell));
         Assert.True(AwaitResult(breaker, start));
@@ -6550,7 +6550,7 @@ public sealed class GameServerTests : IDisposable
         var complete = SendWorld(breaker, WorldIntent.BreakComplete(arena.Eye, aim, cell));
         Assert.True(AwaitResult(breaker, complete), "the sac break was refused");
         Assert.Equal(BlockType.Air, CellAt(cell).Id);
-        Assert.True(_world.CaveMobs.Count(m => m is Spider) > spidersBefore, "the sac hatched nothing");
+        Assert.True(_world.Populations.CaveMobs.Count(m => m is Spider) > spidersBefore, "the sac hatched nothing");
 
         var inbox = InboxOf(watcher);
         var sw = Stopwatch.StartNew();

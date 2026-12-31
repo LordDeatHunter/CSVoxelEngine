@@ -26,7 +26,7 @@ internal sealed class MapReadings
     {
         _world = world;
         // A conquered tower is no longer a tower to find: it leaves the map of everyone who marked it
-        world.Towers.BossDefeated += ForgetConqueredTower;
+        world.Landmarks.Towers.BossDefeated += ForgetConqueredTower;
     }
 
     /// <summary>Whether <paramref name="inventory"/>'s player has a read still searching.</summary>
@@ -40,14 +40,14 @@ internal sealed class MapReadings
     {
         var inventory = reader.Inventory;
         if (!_reading.Add(inventory)) return false;
-        var skip = PlaceMarking.SkipFor(place, inventory.MarksOf(place), _world.Towers, inventory.DungeonMarks);
+        var skip = PlaceMarking.SkipFor(place, inventory.MarksOf(place), _world.Landmarks.Towers, inventory.DungeonMarks);
         var x = reader.Eye.X;
         var z = reader.Eye.Z;
         var source = _world.GetChunkManager().WorldSource;
         _world.Searches.Run(
             () => PlaceMarking.TryFindNearest(place, x, z, skip, source, out var found) ? found : (StructureLocation?)null,
             found => Finish(reader, place, mapItem, found));
-        _world.ToastFor(inventory, MapPlaces.Reading);
+        _world.Accounts.ToastFor(inventory, MapPlaces.Reading);
         return true;
     }
 
@@ -59,7 +59,7 @@ internal sealed class MapReadings
         if (!IsOnline(inventory)) return;
         if (found is not { } at)
         {
-            _world.ToastFor(inventory, MapPlaces.RefusalText(place));
+            _world.Accounts.ToastFor(inventory, MapPlaces.RefusalText(place));
             return;
         }
         var marks = inventory.MarksOf(place);
@@ -71,7 +71,7 @@ internal sealed class MapReadings
             marks.Add(at.X, at.Z);
             FlagInventoryChanged(inventory);
         }
-        _world.ToastFor(inventory, MapPlaces.MarkedText(place, at.Distance));
+        _world.Accounts.ToastFor(inventory, MapPlaces.MarkedText(place, at.Distance));
     }
 
     // Every player who marked the tower whose king just fell forgets it: the local player, and each connected one

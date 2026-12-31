@@ -100,7 +100,7 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
         if (!ride.WantsOff) return;
         ride.WantsOff = false;
         if (!End(ride, place: true, force: false))
-            world.Toast.Show(ride.Spec.Glides ? "No ground here to get off onto" : "No room to get off here");
+            world.Hud.Toast.Show(ride.Spec.Glides ? "No ground here to get off onto" : "No room to get off here");
     }
 
     /// <summary>
@@ -112,7 +112,7 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
     {
         if (Camera.Ride is not { Steers: true, Mount: { CanRam: true } mount } ride) return false;
         if (!ride.Ram()) return true;
-        if (clientMode) world.RaiseIntent(WorldIntent.MountRam(Camera.Position, Camera.GetForwardVector()));
+        if (clientMode) world.Intents.RaiseIntent(WorldIntent.MountRam(Camera.Position, Camera.GetForwardVector()));
         else mount.TryRam();
         return true;
     }
@@ -178,7 +178,7 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
         camera.SetPosition(camera.Ride.LastEye);
         // A client moves the mount itself only from the front seat; behind, it shows the server's
         animal.IsCarriedHere = clientMode && seat == 0;
-        world.Toast.Show(seat != 0 ? "Riding behind   Ctrl: get off"
+        world.Hud.Toast.Show(seat != 0 ? "Riding behind   Ctrl: get off"
             : spec.Flies ? "Space: climb   Shift: dive   Ctrl: get off"
             : animal.CanRam ? "Shift: run   Space: jump   Left click: ram   Ctrl: get off"
             : "Shift: run   Space: jump   Ctrl: get off");
@@ -206,7 +206,7 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
         {
             _justLeft = mount;
             _justLeftSeconds = LeaveGraceSeconds;
-            world.RaiseIntent(WorldIntent.Dismount(Camera.Position, Camera.GetForwardVector()));
+            world.Intents.RaiseIntent(WorldIntent.Dismount(Camera.Position, Camera.GetForwardVector()));
         }
         else mount.Bond?.Unseat(ride.Seat);
         return true;

@@ -45,7 +45,7 @@ public sealed class GardenPuzzleServerTests : IDisposable
         Touch(alice, player, site, room, 3);
         _server.TickUntil(() => room.Answer.Select((_, turn) => turn).All(turn => !IsOpen(site, room, turn))
                                 && !_server.InboxOf(bob).Puzzles.Exists(p => p.Room == room.Room.Index), "a wrong flower left others open");
-        foreach (var mob in _server.World.GardenMobs.Mobs) mob.BeginDying();
+        foreach (var mob in _server.World.Populations.GardenMobs.Mobs) mob.BeginDying();
 
         for (var turn = 0; turn < room.Answer.Length; turn++)
         {
@@ -129,7 +129,7 @@ public sealed class GardenPuzzleServerTests : IDisposable
     {
         var (alice, bob, player, site, room) = Round<RootChannels>(static _ => true);
         var (first, solving) = (ChannelGrid.FirstTurnsOf(room), ChannelGrid.SolvingTurnsOf(room));
-        var live = _server.World.Puzzles.Of(_server.World.Gardens.Track(site), room);
+        var live = _server.World.Landmarks.Puzzles.Of(_server.World.Landmarks.Gardens.Track(site), room);
         // One tile round once: told while it lies otherwise, forgotten when it is back
         var spare = TestGardens.SpareChannelOf(room);
         Turn(spare, (first[spare] + 1) % ChannelGrid.Sides);
@@ -209,7 +209,7 @@ public sealed class GardenPuzzleServerTests : IDisposable
             _server.TickUntil(() => chunks.TryGetCell(x, y, z, out _, out _), "the walls round the player never loaded");
             _server.SetCell(x, y, z, GardenPalette.LooseEarth);
         }
-        var record = _server.World.Gardens.Track(site);
+        var record = _server.World.Landmarks.Gardens.Track(site);
         _server.TickFor(4f * GardenConfig.PatchLookSeconds);
         Assert.False(record.Progress.IsFinished(room.Room.Index));
 
@@ -261,7 +261,7 @@ public sealed class GardenPuzzleServerTests : IDisposable
             "the floor round the player never loaded");
 
         var (site, room) = GardenRound(px, pz, p => p.Kind is TKind && isGood(p));
-        _server.World.Gardens.Track(site);
+        _server.World.Landmarks.Gardens.Track(site);
         foreach (var piece in room.Pieces)
         foreach (var cell in piece)
         {
