@@ -17,6 +17,9 @@ public static class SimulationConfig
     // makes fluid appear frozen).
     public const int MaxFluidCellsPerFrame = 2048;
 
+    // A tick of up to this many cells, a bucket's or a small stream's, runs within one frame
+    public const int MinFluidCellsPerFrame = 256;
+
     // Ceiling on fluid cells queued for the next tick. Chunk wakes stop scheduling once it is
     // reached, so the queue can never grow past what the tick can work through.
     public const int MaxFluidBacklogCells = 8192;
