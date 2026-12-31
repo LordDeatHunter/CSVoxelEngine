@@ -1834,6 +1834,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         TreeFooting.cs                        # Dynamic placement gate: dry, uncarved ground under the trunk, no structure in reach
         TreeStump.cs                          # what a trunk cut above its root leaves: the root cell as the wood's stump (FellWood)
         TreeRoot.cs                           # a tree's root from any attached wood cell, up the stored parent directions
+        TierPlan.cs            # one tree's tiers, arms and twigs, hashed once while a thread grows it
         TreeTiers.cs                          # growth.tiers compiled: the tiered logic's pure-hash tier, arm and twig rules
         Features/              # features[]: post-growth stages (roots, buttress, prop roots, root flares) and their registry
           RootsFeature.cs, ButtressFeature.cs  # roots down into carved air; buttress fins
