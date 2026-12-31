@@ -42,17 +42,15 @@ internal static class TerrainRelief
         var wx = x;
         var wz = z;
         TerrainNoise.CordilleraWarp.DomainWarp(ref wx, ref wz);
-        var ridge = 1f - MathF.Abs(TerrainNoise.CordilleraNoise.GetNoise(wx, wz));
-        return MathUtils.SmoothStep(WorldGenerationConfig.CordilleraRidgeStart,
-            WorldGenerationConfig.CordilleraRidgeEnd, ridge) * region * clear * JungleRivers.ReliefKept(x, z);
+        var ridge = MathUtils.SmoothStep(WorldGenerationConfig.CordilleraRidgeStart, WorldGenerationConfig.CordilleraRidgeEnd,
+            1f - MathF.Abs(TerrainNoise.CordilleraNoise.GetNoise(wx, wz)));
+        return ridge <= 0f ? 0f : ridge * region * clear * JungleRivers.ReliefKept(x, z);
     }
 
-    internal static float CordilleraHeight(float x, float z) =>
-        WorldGenerationConfig.CordilleraAmplitude * CordilleraSupport(x, z);
-
     /// <summary>Continuous, nonraising and monotone in the incoming height. The depression
-    /// vanishes at the floor and the knee, and outside the flat-valley mask.</summary>
-    internal static float FlattenValley(float x, float z, float height)
+    /// vanishes at the floor and the knee, and outside the flat-valley mask.
+    /// <paramref name="cordillera"/> is the point's <see cref="CordilleraSupport"/>.</summary>
+    internal static float FlattenValley(float x, float z, float height, float cordillera)
     {
         var floor = WorldGenerationConfig.ValleyFloor;
         var knee = WorldGenerationConfig.ValleyKnee;
@@ -61,7 +59,8 @@ internal static class TerrainRelief
         if (clear <= 0f) return height;
         var flat = MathUtils.SmoothStep(WorldGenerationConfig.ValleyFlatMaskStart,
             WorldGenerationConfig.ValleyFlatMaskEnd, TerrainNoise.ValleyFlatNoise.GetNoise(x, z));
-        var mask = flat * (1f - CordilleraSupport(x, z)) * clear;
+        if (flat <= 0f) return height;
+        var mask = flat * (1f - cordillera) * clear;
         if (mask <= 0f) return height;
         var t = (height - floor) / (knee - floor);
         return height - WorldGenerationConfig.ValleyMaxCompression * mask
@@ -78,8 +77,9 @@ internal static class TerrainRelief
         var clear = SpawnClear(x, z);
         if (clear <= 0f) return 0f;
 
-        return MathUtils.SmoothStep(WorldGenerationConfig.HighlandMaskStart, WorldGenerationConfig.HighlandMaskEnd,
-            TerrainNoise.ReliefNoise.GetNoise(x, z)) * clear * enabled * JungleRivers.ReliefKept(x, z);
+        var mask = MathUtils.SmoothStep(WorldGenerationConfig.HighlandMaskStart, WorldGenerationConfig.HighlandMaskEnd,
+            TerrainNoise.ReliefNoise.GetNoise(x, z));
+        return mask <= 0f ? 0f : mask * clear * enabled * JungleRivers.ReliefKept(x, z);
     }
 
     /// <summary>Blocks a highland raises the base height; exactly 0 at a highland weight of 0.</summary>

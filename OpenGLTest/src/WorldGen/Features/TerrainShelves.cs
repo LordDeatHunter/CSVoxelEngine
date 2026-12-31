@@ -36,9 +36,10 @@ internal static class TerrainShelves
     /// heart, so the land rises tier on tier inward. The mask fades out over the coast band (no
     /// column that can sit under the sea is touched), across the Dynamic spawn clearing, and where
     /// a highland or a cordillera takes over (the shelves own stepped highland relief). Exactly 0,
-    /// with no other noise read, wherever the region noise is below its start.
+    /// with no other noise read, wherever the region noise is below its start. <paramref name="cordillera"/> is the
+    /// point's <see cref="TerrainRelief.CordilleraSupport"/>.
     /// </summary>
-    internal static float TablelandMask(float x, float z, float highland, float oceanWeight, out float rise)
+    internal static float TablelandMask(float x, float z, float highland, float cordillera, float oceanWeight, out float rise)
     {
         rise = 0f;
         var enabled = WorldGenerationConfig.TablelandsEnabled ? 1f : 0f;
@@ -52,7 +53,7 @@ internal static class TerrainShelves
             WorldGenerationConfig.TablelandMaskEnd, noise);
         if (region <= 0f) return 0f;
 
-        var mask = region * coast * clear * (1f - highland) * (1f - TerrainRelief.CordilleraSupport(x, z)) * enabled
+        var mask = region * coast * clear * (1f - highland) * (1f - cordillera) * enabled
             * JungleRivers.ReliefKept(x, z);
         if (mask <= 0f) return 0f;
         rise = WorldGenerationConfig.TablelandRise * MathUtils.InverseLerp(WorldGenerationConfig.TablelandMaskStart,

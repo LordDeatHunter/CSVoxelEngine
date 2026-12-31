@@ -28,9 +28,18 @@ internal sealed class PassageScan
     {
         _originX = (float)cellX * PassageConfig.CellBlocks - Pad * Step;
         _originZ = (float)cellZ * PassageConfig.CellBlocks - Pad * Step;
-        for (var i = 0; i < Size; i++)
-        for (var j = 0; j < Size; j++)
-            _heights[i * Size + j] = TerrainGenerator.LandHeightAt(_originX + i * Step, _originZ + j * Step);
+        Array.Fill(_heights, float.NaN);
+    }
+
+    // The land at a grid point, read when first asked: much of a cell lies too low for any line to cross it
+    private float this[int i, int j]
+    {
+        get
+        {
+            ref var height = ref _heights[i * Size + j];
+            if (float.IsNaN(height)) height = TerrainGenerator.LandHeightAt(_originX + i * Step, _originZ + j * Step);
+            return height;
+        }
     }
 
     /// <summary>The scan of cell (<paramref name="cellX"/>, <paramref name="cellZ"/>), or null where it has no mountain.</summary>
@@ -87,7 +96,7 @@ internal sealed class PassageScan
     private bool TryCross(int i, int j, float dirX, float dirZ, out float toA, out float toB, out float peak, out float under)
     {
         toA = toB = peak = under = 0f;
-        var middle = _heights[i * Size + j];
+        var middle = this[i, j];
         if (middle < WorldGenerationConfig.SeaLevel + PassageConfig.MinPeak) return false;
         Span<(float To, float Level)> feetA = stackalloc (float, float)[MostFeet];
         Span<(float To, float Level)> feetB = stackalloc (float, float)[MostFeet];
@@ -150,8 +159,7 @@ internal sealed class PassageScan
     {
         var x = Math.Clamp((int)i, 0, Size - 2);
         var z = Math.Clamp((int)j, 0, Size - 2);
-        var at = x * Size + z;
-        return MathUtils.LerpUnclamped(MathUtils.LerpUnclamped(_heights[at], _heights[at + 1], j - z),
-            MathUtils.LerpUnclamped(_heights[at + Size], _heights[at + Size + 1], j - z), i - x);
+        return MathUtils.LerpUnclamped(MathUtils.LerpUnclamped(this[x, z], this[x, z + 1], j - z),
+            MathUtils.LerpUnclamped(this[x + 1, z], this[x + 1, z + 1], j - z), i - x);
     }
 }

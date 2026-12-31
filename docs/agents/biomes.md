@@ -2134,7 +2134,9 @@ and a site is built only when it joins at least one neighbor (`MayJoin`: within 
 blocks, rock over the middle; joined by the pair roll under `LinkChance` or as either end's nearest, so the answer is
 the same from both ends; the lower key owns the passage). Judging a site reads whole terrain columns, so `ChamberSites`
 asks the hashes first: `Gather` passes over a cell whose rolls keep it clear of the box (`MayReach`, over the roomy
-`MostBox` of `ChamberLayout` and `ChamberPassages`), which keeps far queries (the railways' outposts) cheap. A new
+`MostBox` of `ChamberLayout` and `ChamberPassages`), and `AnyTouches` (what the railways' far outposts ask) builds a whole
+site only where the themes' forms could decide it: the candidate's own rooms (`LeastBox`) with one neighbor it joins, or
+one passage's two ends, answer the rest. A new
 room part or passage kind must stay inside those boxes, or a chunk misses it. A room (`ChamberLayout`, salt 0x6C03) is a main dome
 (`ChamberDome`: a half-ellipsoid with its own aspect, heading and lean over a tilted floor with scree at the wall foot,
 its outline swollen into two to four lobes) plus up to `MaxSatellites` smaller domes on its rim with floors above or

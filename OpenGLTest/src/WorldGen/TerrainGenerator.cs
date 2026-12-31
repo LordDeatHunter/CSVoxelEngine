@@ -392,12 +392,17 @@ public static class TerrainGenerator
         var swell = TerrainNoise.ForestSwellNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.ForestSwellAmplitude;
         var hillMask = MathUtils.SmoothStep(WorldGenerationConfig.HillMaskStart,
             WorldGenerationConfig.HillMaskEnd, TerrainNoise.HillMaskNoise.GetNoise(worldX, worldZ));
-        var warpedX = worldX;
-        var warpedZ = worldZ;
-        TerrainNoise.HillWarp.DomainWarp(ref warpedX, ref warpedZ);
-        var hill = 0.5f + 0.5f * TerrainNoise.HillNoise.GetNoise(warpedX, warpedZ);
+        var hills = 0f;
+        // On the open valley floors, where the mask is 0, no hill noise is read
+        if (hillMask > 0f)
+        {
+            var warpedX = worldX;
+            var warpedZ = worldZ;
+            TerrainNoise.HillWarp.DomainWarp(ref warpedX, ref warpedZ);
+            var hill = 0.5f + 0.5f * TerrainNoise.HillNoise.GetNoise(warpedX, warpedZ);
+            hills = hill * WorldGenerationConfig.HillAmplitude * hillMask;
+        }
         var rough = TerrainNoise.ValleyRoughNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.ValleyRoughAmplitude;
-        var openness = ForestOpenness(worldX, worldZ);
 
         // Biome blend: the smooth arid weight flattens the hills of dry and semi-dry land into
         // plains (steppe, savanna, tundra), dunes lift the desert share of the land, then the
@@ -408,7 +413,8 @@ public static class TerrainGenerator
         biome = BiomeClassifier.WeightsForOcean(worldX, worldZ, oceanWeight, out desertWeight, out var aridWeight,
             out var jungleWeight, out var swampWeight, out var mangroveWeight, out var frost, out var beachStrength);
         wetland = MathF.Max(swampWeight, mangroveWeight);
-        var hillScale = 1f - WorldGenerationConfig.OpennessHillReduction * openness;
+        var hillScale = hillMask <= 0f ? 1f
+            : 1f - WorldGenerationConfig.OpennessHillReduction * ForestOpenness(worldX, worldZ);
         hillScale *= 1f - WorldGenerationConfig.DryHillReduction * aridWeight;
         // The jungle is a gently rolling lowland: its weight is exactly 0 elsewhere, so 1 - 0 is an exact
         // identity and every other biome keeps its bits
@@ -430,22 +436,23 @@ public static class TerrainGenerator
         // so the float sums keep their association and unmasked land is bit-identical
         var lift = TerrainRelief.HighlandLift(highland);
         var reliefForest = WorldGenerationConfig.ForestBaseHeight + swell + lift
-            + hill * WorldGenerationConfig.HillAmplitude * hillMask * hillScale
+            + hills * hillScale
             + rough
             + TerrainRelief.MountainHeight(worldX, worldZ, highland);
         // The tableland stage cuts the forest and the dune profiles into treads on the same absolute
         // levels; outside its region the mask is exactly 0 and both heights pass through untouched
-        var tableland = TerrainShelves.TablelandMask(worldX, worldZ, highland, oceanWeight, out var tablelandRise);
+        var cordillera = WorldSeed.Profile == WorldGenProfile.Dynamic ? TerrainRelief.CordilleraSupport(worldX, worldZ) : 0f;
+        var tableland = TerrainShelves.TablelandMask(worldX, worldZ, highland, cordillera, oceanWeight, out var tablelandRise);
         var forestRiser = false;
         var towerRock = false;
         if (WorldSeed.Profile == WorldGenProfile.Dynamic)
         {
-            reliefForest += TerrainRelief.CordilleraHeight(worldX, worldZ);
+            reliefForest += WorldGenerationConfig.CordilleraAmplitude * cordillera;
             // Double hills (Uplands): stacked hills on temperate land; an exact 0f outside its mask
             reliefForest += DoubleHills.HeightDelta(worldX, worldZ,
                 new DoubleHillClimate(oceanWeight, desertWeight, aridWeight, jungleWeight, highland, wetland));
             reliefForest += TerrainShelves.HeightDelta(worldX, worldZ, highland, lift);
-            reliefForest = TerrainRelief.FlattenValley(worldX, worldZ, reliefForest);
+            reliefForest = TerrainRelief.FlattenValley(worldX, worldZ, reliefForest, cordillera);
             reliefForest = TerrainShelves.WithTablelands(reliefForest, tableland, tablelandRise, out forestRiser);
             // Rock towers (Dolomite massifs, karst towers): the exact identity off every tower
             reliefForest = RockTowers.Apply(worldX, worldZ, reliefForest, out towerRock);

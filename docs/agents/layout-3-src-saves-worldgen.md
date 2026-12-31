@@ -963,6 +963,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   CarvesAt, the exact point twin (tree footing)
       SharedCacheBuilds.cs     # which threads share GenerationalCache misses (the chunk and LOD workers and RunJoined pool jobs join; never main)
       InsectHome.cs            # the one predicate for the underground jungle's cells
+      SiteSlots.cs             # one thread's memo of hashed-site cells: the roll at once, the verdict only within its reach
       SplitMix64.cs            # deterministic integer-hash PRNG so worms don't depend on System.Random internals
       TerrainGenerator.cs      # the 2D column build: the palette, LandHeight (with the relief layer, trenches and ravines), Compute ->
                                #   ColumnData, Climate, and the column queries (forwarding to BiomeClassifier, WaterBodies, TerrainNoise);
@@ -1215,7 +1216,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Chambers/                # the domed cave chambers (Dynamic only), namespace VoxelEngine.WorldGen.Chambers (see
                                #   "Cave chambers" in biomes.md)
         ChamberSites.cs        # the jittered site grid: candidates (cover, barrier, owned boxes), links to near
-                               #   neighbors, the built site per cell (GenerationalCache), Gather by box
+                               #   neighbors, the built site per cell (GenerationalCache), Gather by box, AnyTouches
+        ChamberNeighbors.cs    # the 26 neighbors of a chamber cell, walked without an allocation
         ChamberSite.cs         # one built chamber: cell, main dome, domes, shafts, owned passages, forms, themes, links, box
         ChamberCandidate.cs    # a cell's candidate room before linking: fits, center, floor, radius, height, hash
         ChamberDome.cs         # a dome over a gently tilted, rolling floor with scree at the foot: its signed distance
@@ -1431,7 +1433,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         OutpostHut.cs          # one hut: an outpost template, its turns and origin
         OutpostGallery.cs      # one gallery: heading, first and last step, rope side, chest; the lane-to-column rule
         OutpostBridge.cs       # what the terrain asks of one gallery: open floor per step, prop drops, rope lengths
-        OutpostSites.cs        # where the outposts are (cheap, cached per cell), nearest search, Reaches, Prepare
+        OutpostSites.cs        # where the outposts are (cheap, cached per cell), nearest search, the hash-only
+                               #   IsPlacedNear and MayLeadToStation asked before a verdict, Prepare
         OutpostPlans.cs        # the bridge plan of a site, read through CaveTerrainProbe and cached per cell
         OutpostStamp.cs        # a chunk's share: the propped hall, the galleries with frames, decks, rails, props
                                #   and ropes, the hut stamps, the waystone shrine (ShrineOf); its band

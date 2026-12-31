@@ -22,11 +22,25 @@ internal static class HighRivers
 
     private static readonly Func<(int X, int Z), float> BuildNodeFor = BuildNode;
 
+    // The four nodes of the last grid cell a thread read: a chunk column asks for the same four at every point near a river
+    private struct CellMemo
+    {
+        internal int Epoch, X, Z;
+        internal float A, B, C, D;
+    }
+
+    [ThreadStatic] private static CellMemo t_cell;
+    private static int _epoch = 1;
+
     /// <summary>Whether rivers may stand above the sea level at all: a Dynamic world with rivers.</summary>
     internal static bool Active => WorldSeed.Profile == WorldGenProfile.Dynamic && WorldGenerationConfig.LakesAndRiversEnabled;
 
     /// <summary>Drops every cached node. Only for <see cref="WorldSeed.Apply"/>, while no worldgen thread runs.</summary>
-    internal static void ResetCache() => NodeCache.Clear();
+    internal static void ResetCache()
+    {
+        NodeCache.Clear();
+        _epoch++;
+    }
 
     /// <summary>The level a river channel at (x, z) floods to, outside every great lake's guard (which keeps its own
     /// ramp levels): <see cref="LevelFor"/> of the reference there, eased down to the sea level toward the coast line
@@ -67,11 +81,15 @@ internal static class HighRivers
         var gz = (int)MathF.Floor(fz);
         var tx = fx - gx;
         var tz = fz - gz;
-        var a = Node(gx, gz);
-        var b = Node(gx + 1, gz);
-        var c = Node(gx, gz + 1);
-        var d = Node(gx + 1, gz + 1);
-        return MathUtils.Lerp(MathUtils.Lerp(a, b, tx), MathUtils.Lerp(c, d, tx), tz);
+        ref var cell = ref t_cell;
+        if (cell.Epoch != _epoch || cell.X != gx || cell.Z != gz)
+        {
+            // Built aside: a half-filled memo must never be read
+            var (a, b) = (Node(gx, gz), Node(gx + 1, gz));
+            var (c, d) = (Node(gx, gz + 1), Node(gx + 1, gz + 1));
+            cell = new CellMemo { Epoch = _epoch, X = gx, Z = gz, A = a, B = b, C = c, D = d };
+        }
+        return MathUtils.Lerp(MathUtils.Lerp(cell.A, cell.B, tx), MathUtils.Lerp(cell.C, cell.D, tx), tz);
     }
 
     private static float Node(int gx, int gz) => NodeCache.GetOrAdd((gx, gz), BuildNodeFor);

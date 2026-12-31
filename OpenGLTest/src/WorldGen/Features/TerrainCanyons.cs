@@ -14,20 +14,19 @@ internal static class TerrainCanyons
         return MathF.Abs(TerrainNoise.CanyonRidgeNoise.GetNoise(wx, wz));
     }
 
-    internal static float SupportAt(float x, float z, float oceanWeight)
+    // 0..1 how far the climate and relief at (x, z) carry a canyon, given the canyon noise's share there
+    private static float SupportAt(float x, float z, float oceanWeight, float mask)
     {
-        if (WorldSeed.Profile != WorldGenProfile.Dynamic) return 0f;
         var shore = 1f - MathUtils.SmoothStep(WorldGenerationConfig.OceanShoreWeight
             - WorldGenerationConfig.EntranceShoreFade, WorldGenerationConfig.OceanShoreWeight, oceanWeight);
         if (shore <= 0f) return 0f;
         var clear = TerrainRelief.DynamicSpawnClear(x, z);
         if (clear <= 0f) return 0f;
         var highland = TerrainRelief.HighlandWeight(x, z);
-        BiomeClassifier.WeightsForOcean(x, z, oceanWeight, out _, out var aridWeight);
-        var land = MathF.Max(aridWeight * (1f - BiomeClassifier.ColdWeight(x, z)), highland);
-        if (land <= 0f) return 0f;
-        return land * shore * clear * MathUtils.SmoothStep(WorldGenerationConfig.CanyonMaskStart,
-            WorldGenerationConfig.CanyonMaskEnd, TerrainNoise.CanyonMaskNoise.GetNoise(x, z));
+        BiomeClassifier.SampleClimate(x, z, out var temperature, out var humidity);
+        var aridWeight = BiomeClassifier.AridOf(BiomeClassifier.SemiDryOf(humidity), oceanWeight);
+        var land = MathF.Max(aridWeight * (1f - BiomeClassifier.ColdOf(temperature)), highland);
+        return land <= 0f ? 0f : land * shore * clear * mask;
     }
 
     /// <summary>Additional nonraising cut. The caller's water weight includes the great-lake bank guard.</summary>
@@ -65,16 +64,19 @@ internal static class TerrainCanyons
     /// <see cref="CutDepth"/>, and safe to ask in the verdict of a site the canyons keep off.</summary>
     internal static int DepthUnheld(int x, int z, int height, float oceanWeight, float waterFade)
     {
-        if (waterFade <= 0f || height <= WorldGenerationConfig.SeaLevel + WorldGenerationConfig.CanyonMinFloorAboveSea)
-            return 0;
-        var support = SupportAt(x, z, oceanWeight) * waterFade;
-        if (support <= 0f) return 0;
+        if (WorldSeed.Profile != WorldGenProfile.Dynamic || waterFade <= 0f
+            || height <= WorldGenerationConfig.SeaLevel + WorldGenerationConfig.CanyonMinFloorAboveSea) return 0;
+        // The canyon noises first: they alone rule most land out, for far less than its climate and relief cost
+        var maskNoise = TerrainNoise.CanyonMaskNoise.GetNoise(x, z);
+        var mask = MathUtils.SmoothStep(WorldGenerationConfig.CanyonMaskStart, WorldGenerationConfig.CanyonMaskEnd, maskNoise);
+        if (mask <= 0f) return 0;
         var ridge = RidgeAt(x, z);
         if (ridge >= WorldGenerationConfig.CanyonOuterRidge) return 0;
+        var support = SupportAt(x, z, oceanWeight, mask) * waterFade;
+        if (support <= 0f) return 0;
 
         // The slow mask field sets a nearly level floor; the ridged channel's narrow core
         // reads that floor, while its continuous terraced sides return to the original height.
-        var maskNoise = TerrainNoise.CanyonMaskNoise.GetNoise(x, z);
         var floor = WorldGenerationConfig.SeaLevel + WorldGenerationConfig.CanyonMinFloorAboveSea
             + 20f * (0.5f + 0.5f * maskNoise);
         floor = MathF.Max(floor, height - WorldGenerationConfig.CanyonMaxDepth);

@@ -77,23 +77,37 @@ public static class OutpostSites
         return site != null;
     }
 
-    /// <summary>The outpost cells whose sites can reach the chunk at (<paramref name="worldX0"/>, <paramref name="worldZ0"/>).</summary>
+    /// <summary>The outpost of a cell when it rolled a railway station (<see cref="OutpostLead.Station"/>). Its hash says so
+    /// before the ground is asked, so no other outpost is judged for it.</summary>
+    internal static bool TryGetStation(int cellX, int cellZ, out OutpostSite site)
+    {
+        site = null!;
+        return MayLeadToStation(cellX, cellZ) && TryGetSite(cellX, cellZ, out site);
+    }
+
+    /// <summary>Whether a cell's hash puts an outpost with a railway station there, which the ground may still refuse.</summary>
+    internal static bool MayLeadToStation(int cellX, int cellZ) =>
+        TryPlace(cellX, cellZ, out var hash, out _, out _) && RollLead(hash) == OutpostLead.Station;
+
+    /// <summary>Whether a cell's hash puts an outpost's center less than <paramref name="clearance"/> from column
+    /// (<paramref name="x"/>, <paramref name="z"/>) on both axes: asked before <see cref="TryGetSite"/>, whose verdict reads
+    /// the ground, the dens and the chambers round the site.</summary>
+    internal static bool IsPlacedNear(int cellX, int cellZ, int x, int z, int clearance) =>
+        TryPlace(cellX, cellZ, out _, out var centerX, out var centerZ)
+        && Math.Abs(centerX - x) < clearance && Math.Abs(centerZ - z) < clearance;
+
+    /// <summary>The outpost cells whose hash puts a site within <see cref="OutpostConfig.Reach"/> of the chunk at
+    /// (<paramref name="worldX0"/>, <paramref name="worldZ0"/>): the only ones that can write into it.</summary>
     internal static IEnumerable<(int CellX, int CellZ)> CellsReaching(int worldX0, int worldZ0)
     {
         const int reach = OutpostConfig.Reach;
         const int shift = OutpostConfig.CellShift;
         for (var cx = (worldX0 - reach) >> shift; cx <= (worldX0 + Chunk.Size - 1 + reach) >> shift; cx++)
         for (var cz = (worldZ0 - reach) >> shift; cz <= (worldZ0 + Chunk.Size - 1 + reach) >> shift; cz++)
-            yield return (cx, cz);
-    }
-
-    /// <summary>Whether <paramref name="site"/> can write into the chunk at (<paramref name="worldX0"/>,
-    /// <paramref name="worldZ0"/>): the chunk lies within <see cref="OutpostConfig.Reach"/> of its center.</summary>
-    internal static bool Reaches(OutpostSite site, int worldX0, int worldZ0)
-    {
-        const int reach = OutpostConfig.Reach;
-        return site.CenterX >= worldX0 - reach && site.CenterX <= worldX0 + Chunk.Size - 1 + reach
-            && site.CenterZ >= worldZ0 - reach && site.CenterZ <= worldZ0 + Chunk.Size - 1 + reach;
+            if (TryPlace(cx, cz, out _, out var x, out var z)
+                && x >= worldX0 - reach && x <= worldX0 + Chunk.Size - 1 + reach
+                && z >= worldZ0 - reach && z <= worldZ0 + Chunk.Size - 1 + reach)
+                yield return (cx, cz);
     }
 
     /// <summary>
@@ -106,20 +120,27 @@ public static class OutpostSites
     internal static void Prepare(int worldX0, int worldY0, int worldZ0, bool stampGates)
     {
         foreach (var (cellX, cellZ) in CellsReaching(worldX0, worldZ0))
-            if (TryGetSite(cellX, cellZ, out var site) && Reaches(site, worldX0, worldZ0)
-                && (!stampGates || OutpostPlans.GalleryBand(site).Reaches(worldY0)))
+            if (TryGetSite(cellX, cellZ, out var site) && (!stampGates || OutpostPlans.GalleryBand(site).Reaches(worldY0)))
                 OutpostPlans.Of(site);
+    }
+
+    // Where a cell's hash puts its outpost, before the ground there is asked whether it takes one
+    private static bool TryPlace(int cellX, int cellZ, out ulong hash, out int x, out int z)
+    {
+        hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ Salt);
+        (x, z) = (0, 0);
+        if (SplitMix64.Unit(hash, 0) >= OutpostConfig.Chance) return false;
+
+        const int margin = OutpostConfig.CellMargin;
+        var inner = (ulong)((1 << OutpostConfig.CellShift) - 2 * margin);
+        x = (cellX << OutpostConfig.CellShift) + margin + (int)(SplitMix64.Mix(hash + 1) % inner);
+        z = (cellZ << OutpostConfig.CellShift) + margin + (int)(SplitMix64.Mix(hash + 2) % inner);
+        return true;
     }
 
     private static OutpostSite? Build(int cellX, int cellZ)
     {
-        var hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ Salt);
-        if (SplitMix64.Unit(hash, 0) >= OutpostConfig.Chance) return null;
-
-        const int margin = OutpostConfig.CellMargin;
-        var inner = (ulong)((1 << OutpostConfig.CellShift) - 2 * margin);
-        var x = (cellX << OutpostConfig.CellShift) + margin + (int)(SplitMix64.Mix(hash + 1) % inner);
-        var z = (cellZ << OutpostConfig.CellShift) + margin + (int)(SplitMix64.Mix(hash + 2) % inner);
+        if (!TryPlace(cellX, cellZ, out var hash, out var x, out var z)) return null;
         // Never under a desert pyramid, whose one waystone its shrine would double and whose rooms its galleries would cut
         const int reachAll = OutpostConfig.Reach;
         if (PyramidPlacement.Meets(x - reachAll, z - reachAll, x + reachAll, z + reachAll)) return null;
@@ -181,12 +202,9 @@ public static class OutpostSites
         const int clearance = OutpostConfig.DenClearance;
         for (var cx = (x - clearance) >> OutpostConfig.CellShift; cx <= (x + clearance) >> OutpostConfig.CellShift; cx++)
         for (var cz = (z - clearance) >> OutpostConfig.CellShift; cz <= (z + clearance) >> OutpostConfig.CellShift; cz++)
-        {
-            if (!TryGetSite(cx, cz, out var outpost)) continue;
-            if (Math.Abs(outpost.CenterX - x) < clearance && Math.Abs(outpost.CenterZ - z) < clearance
-                                                          && Math.Abs(outpost.CenterY - y) < clearance)
+            if (IsPlacedNear(cx, cz, x, z, clearance) && TryGetSite(cx, cz, out var outpost)
+                                                      && Math.Abs(outpost.CenterY - y) < clearance)
                 return true;
-        }
         return false;
     }
 
@@ -197,12 +215,9 @@ public static class OutpostSites
         const int clearance = OutpostConfig.DenClearance;
         for (var cx = (x - clearance) >> SpiderDenConfig.CellShift; cx <= (x + clearance) >> SpiderDenConfig.CellShift; cx++)
         for (var cz = (z - clearance) >> SpiderDenConfig.CellShift; cz <= (z + clearance) >> SpiderDenConfig.CellShift; cz++)
-        {
-            if (SpiderDenSites.IsExtra(cx, cz) || !SpiderDenSites.TryGetSite(cx, cz, out var den)) continue;
-            if (Math.Abs(den.CenterX - x) < clearance && Math.Abs(den.CenterZ - z) < clearance
-                                                      && Math.Abs(den.CenterY - y) < clearance)
+            if (SpiderDenSites.IsPlacedNear(cx, cz, x, z, clearance) && !SpiderDenSites.IsExtra(cx, cz)
+                && SpiderDenSites.TryGetSite(cx, cz, out var den) && Math.Abs(den.CenterY - y) < clearance)
                 return true;
-        }
         return false;
     }
 

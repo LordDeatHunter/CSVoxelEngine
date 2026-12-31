@@ -97,14 +97,24 @@ public static class SpiderDenSites
         roll >= SpiderDenConfig.Chance && roll < SpiderDenConfig.Chance + SpiderDenConfig.ExtraChance
         && WorldSeed.Profile == WorldGenProfile.Dynamic;
 
-    /// <summary>The den cells whose sites can reach the chunk at (<paramref name="worldX0"/>, <paramref name="worldZ0"/>).</summary>
+    /// <summary>Whether a cell's hash puts a den's center less than <paramref name="clearance"/> from column
+    /// (<paramref name="x"/>, <paramref name="z"/>) on both axes: asked before <see cref="TryGetSite"/>, whose verdict reads
+    /// the ground and the chambers round the den.</summary>
+    internal static bool IsPlacedNear(int cellX, int cellZ, int x, int z, int clearance) =>
+        TryPlace(cellX, cellZ, out var spot) && Math.Abs(spot.X - x) < clearance && Math.Abs(spot.Z - z) < clearance;
+
+    /// <summary>The den cells whose hash puts a site within <see cref="SpiderDenConfig.Reach"/> of the chunk at
+    /// (<paramref name="worldX0"/>, <paramref name="worldZ0"/>): the only ones that can write into it.</summary>
     internal static IEnumerable<(int CellX, int CellZ)> CellsReaching(int worldX0, int worldZ0)
     {
         const int reach = SpiderDenConfig.Reach;
         const int shift = SpiderDenConfig.CellShift;
         for (var cx = (worldX0 - reach) >> shift; cx <= (worldX0 + Chunk.Size - 1 + reach) >> shift; cx++)
         for (var cz = (worldZ0 - reach) >> shift; cz <= (worldZ0 + Chunk.Size - 1 + reach) >> shift; cz++)
-            yield return (cx, cz);
+            if (TryPlace(cx, cz, out var spot)
+                && spot.X >= worldX0 - reach && spot.X <= worldX0 + Chunk.Size - 1 + reach
+                && spot.Z >= worldZ0 - reach && spot.Z <= worldZ0 + Chunk.Size - 1 + reach)
+                yield return (cx, cz);
     }
 
     /// <summary>
