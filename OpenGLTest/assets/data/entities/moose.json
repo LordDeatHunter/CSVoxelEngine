@@ -5,7 +5,10 @@
   "deathSfx": "moose_death",
   "voice": {
     "idle": { "sfx": "moose_ambient", "every": [16, 44], "range": 32 },
-    "clips": { "threat": { "sfx": "moose_threat" } }
+    "clips": {
+      "threat": { "sfx": "moose_threat" },
+      "gore": { "sfx": "boar_gore", "event": "impact", "at": -0.16, "pitch": 0.75 }
+    }
   },
   // The boar's kin of the taiga (Boar, WildlifeConfig.MooseTuning): it minds nobody until it is hurt or crowded, warns
   // whoever crowds it with its threat clip, and charges when they stay

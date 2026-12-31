@@ -3,6 +3,12 @@
   "description": "Crawls over the desert's sand and through its caves. It pinches and stings.",
   "hitSfx": "squish",
   "deathSfx": "squish",
+  "voice": {
+    "clips": {
+      "pinch": { "sfx": "claw_pinch", "event": "impact", "at": -0.06, "pitch": 1.1 },
+      "sting": { "sfx": "tail_sting", "event": "impact", "at": -0.12 }
+    }
+  },
   // The desert's crawler, on the sand and in the desert's caves: it walks every surface on solved legs like the
   // spiders (CrawlerMob), pinches and stings (Scorpion, ScorpionConfig). The base pool at depth tier 0;
   // CaveDifficulty scales it with the tier it spawned at

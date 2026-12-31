@@ -3,6 +3,12 @@
   "description": "A shaggy giant of the tundra that sweeps the snow off its food. Hurt it, or milk a wild one, and it charges. A tamed one gives the most milk.",
   "hitSfx": "buffalo_hit",
   "deathSfx": "buffalo_death",
+  "voice": {
+    "clips": {
+      "threat": { "sfx": "tusk_threat", "pitch": 0.68 },
+      "gore": { "sfx": "boar_gore", "event": "impact", "at": -0.14, "pitch": 0.8 }
+    }
+  },
   // The boar's kin of the frozen plains (Boar, WildlifeConfig.BuffaloTuning): it leaves everyone alone until it is
   // wronged, then charges whoever did it and soon calms down
   "attitude": "neutral",

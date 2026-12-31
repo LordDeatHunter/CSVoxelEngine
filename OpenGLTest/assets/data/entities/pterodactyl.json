@@ -4,6 +4,11 @@
   "lore": "Its wings are five blocks from tip to tip, so it leaves you alone beside a wall or under a tree. It shrieks before it dives: step aside and it sweeps past, and has to climb again before the next one.",
   "hitSfx": "pterodactyl_hit",
   "deathSfx": "pterodactyl_death",
+  "voice": {
+    "clips": {
+      "strike": [{ "sfx": "wing_rush", "pitch": 0.85 }, { "sfx": "beak_peck", "event": "impact", "at": -0.06, "pitch": 0.75 }]
+    }
+  },
   // Circles, perches on ledges and pillars, stoops and pulls up, all only where its wings have room (Pterodactyl, WingRoom,
   // PterodactylConfig)
   "dinosaur": true,

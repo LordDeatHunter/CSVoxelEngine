@@ -3,6 +3,11 @@
   "description": "A caster of the crystal caves that throws shards.",
   "hitSfx": "rock_mob_hit",
   "deathSfx": "rock_mob_death",
+  "voice": {
+    "clips": {
+      "throw": { "sfx": "shard_throw", "event": "release", "at": -0.15 }
+    }
+  },
   // The crystal caves' shard caster (CB-4). The base pool at depth tier 0;
   // CaveDifficulty scales it with the tier the mob spawned at
   "immune": ["bleeding"],

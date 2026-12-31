@@ -1,0 +1,268 @@
+{
+  "name": "guard_raise_2",
+  "seed": 5292,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "up",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                280
+              ],
+              [
+                76.5,
+                910.0
+              ],
+              [
+                170,
+                224.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.9,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 40,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            76.5,
+            1
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "brace",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/hit_wood_2.wav",
+        "pitch_semitones": -6.0,
+        "start_ms": 45
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 120,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2400,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            84.5,
+            0.85
+          ],
+          [
+            130,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 105
+    },
+    {
+      "id": "set",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 214.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            110,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 105
+    },
+    {
+      "id": "grip",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "pitch_semitones": -5,
+        "start_ms": 6
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 200,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 3000,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            58.5,
+            0.85
+          ],
+          [
+            90,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 159
+    },
+    {
+      "id": "feet",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/step_dirt_2.wav",
+        "pitch_semitones": -5,
+        "start_ms": 0
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 90,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 3000,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            149.5,
+            0.85
+          ],
+          [
+            230,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 130
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 80,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.15,
+        "decay_ms": 260,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -23,
+      "peak_db": -1
+    }
+  }
+}

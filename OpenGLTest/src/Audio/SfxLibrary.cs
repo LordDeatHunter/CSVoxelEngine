@@ -303,11 +303,6 @@ public static class SfxLibrary
     /// about.</summary>
     public const string LocustBuzzGroup = "locust_buzz";
 
-    /// <summary>The loops of a giant wasp's wings (<see cref="Entities.Wildlife.WaspBuzz"/>): about its nest, and after
-    /// somebody.</summary>
-    public const string WaspBuzzGroup = "wasp_buzz";
-    public const string WaspAngryBuzzGroup = "wasp_buzz_angry";
-
     /// <summary>A dead garden boss coming down.</summary>
     public const string GardenFallGroup = "garden_fall";
 
@@ -410,6 +405,9 @@ public static class SfxLibrary
 
     /// <summary>Group played when a slime lands on the ground after a hop or a fall.</summary>
     public const string SlimeLandGroup = "slime_land";
+
+    /// <summary>A slime's body against the player it hurts.</summary>
+    public const string SlimeSlapGroup = "slime_slap";
 
     /// <summary>Group played ambiently from time to time by a crow near the camera.</summary>
     public const string CrowCawGroup = "crow_caw";

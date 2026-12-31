@@ -25,14 +25,17 @@ internal sealed class MobVoices(WorldSounds sounds, Random random)
     }
 
     private readonly Dictionary<RiggedMob, Heard> _heard = [];
+    private readonly VoiceCrowd _crowd = new();
     private readonly Dictionary<EntityType, AmbientCallTimer> _timers = [];
     private readonly Dictionary<EntityType, (Vector3 At, float DistanceSquared)> _nearest = [];
     private long _tick;
 
-    /// <summary>One frame of the voices of <paramref name="mobs"/>, heard from <paramref name="listener"/>.</summary>
-    public void Tick(float deltaTime, IReadOnlyList<Mob> mobs, Vector3 listener)
+    /// <summary>One frame of the voices of <paramref name="mobs"/>, heard from <paramref name="listener"/>, whose
+    /// player rides <paramref name="mount"/> or nothing.</summary>
+    public void Tick(float deltaTime, IReadOnlyList<Mob> mobs, Vector3 listener, Animal? mount)
     {
         _tick++;
+        _crowd.Tick(deltaTime);
         _nearest.Clear();
         var followed = 0;
         for (var i = 0; i < mobs.Count; i++)
@@ -41,10 +44,12 @@ internal sealed class MobVoices(WorldSounds sounds, Random random)
             if (mob.Type.Voice is not { } voice || mob.IsDying) continue;
             var distanceSquared = Vector3.DistanceSquared(mob.Position, listener);
             if (voice.Hum is { } hum) sounds.Hold(hum.Sfx, mob.Position, hum.Volume, hum.Range);
+            if (voice.Wings is { } wings && mob is FlyingAnimal flyer)
+                WingBeats.Hold(sounds, wings, flyer, ridden: ReferenceEquals(flyer, mount));
             if (voice.Idle is { } idle) NoteCaller(mob, idle, distanceSquared);
             if (voice.Clips.Count == 0 || mob is not RiggedMob rigged) continue;
             followed++;
-            Follow(rigged, voice.Clips);
+            Follow(rigged, voice.Clips, distanceSquared);
         }
         // A mob gone from the world is forgotten
         if (_heard.Count > followed)
@@ -69,7 +74,7 @@ internal sealed class MobVoices(WorldSounds sounds, Random random)
     }
 
     // Plays what the running clip passed since the last tick
-    private void Follow(RiggedMob mob, IReadOnlyList<ClipSound> clips)
+    private void Follow(RiggedMob mob, IReadOnlyList<ClipSound> clips, float distanceSquared)
     {
         var animation = mob.Animation;
         var now = animation.ActionSeconds;
@@ -86,10 +91,11 @@ internal sealed class MobVoices(WorldSounds sounds, Random random)
             heard.Seconds = -1f;
         }
         if (animation.Action is not { } action) return;
+        var inEarshot = distanceSquared < AudioConfig.SfxRangeBlocks * AudioConfig.SfxRangeBlocks;
         foreach (var clip in clips)
-            if (clip.Seconds > heard.Seconds && clip.Seconds <= now
+            if (inEarshot && clip.Seconds > heard.Seconds && clip.Seconds <= now
                 && string.Equals(clip.Clip, action.Name, StringComparison.OrdinalIgnoreCase))
-                sounds.PlayAt(clip.Sfx, mob.Position, volume: clip.Volume);
+                sounds.PlayAt(clip.Sfx, mob.Position, volume: clip.Volume * _crowd.Join(clip.Sfx, mob), pitch: clip.Pitch);
         heard.Seconds = now;
     }
 }
