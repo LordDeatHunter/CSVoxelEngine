@@ -351,7 +351,9 @@ cannot prop the tree up on its branches.
 
 A fell is heard on every side from its own `TopplingTree` (`Audio/Ambient/FellSounds`, nothing sent): `tree_give` once the falling copy shows
 (`IsMeshReady`), then the `tree_fall` and `tree_rush` loops at the speed of the trunk's middle, let go on `HasLanded` so they ease out under
-`tree_crash` (`ThudTree`), and a `tree_break` at the biggest piece that came loose (`TryTakeBreak`), at most one per `TreeBreakGapSeconds`. All are
+`tree_crash` (`ThudTree`, `FellSounds.PlayCrash`), with `tree_boom` under it by size for a tree that stood on its stump (`TopplingTree.Stood`, never a
+cut limb), and a `tree_break` at the biggest piece that came loose (`TryTakeBreak`), unevenly spaced (`TreeBreakMinGapSeconds` to `TreeBreakMaxGapSeconds`)
+and none for `TreeBreakAfterCrashSeconds`, so the pieces of one tree are not a rattle. All are
 quieter, higher and nearer for a small fell (`FellSounds.SizeOf`, the logarithm of its wood cells; `AudioConfig.Fell*`).
 
 A falling tree is fragile: it **breaks into segments** wherever it hits blocks. `FellSegments` cuts the wood, walked

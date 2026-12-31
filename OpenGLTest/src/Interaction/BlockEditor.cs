@@ -646,7 +646,7 @@ internal sealed class BlockEditor
         if (_thudWood.Count == 0) return;
         center = center / _thudWood.Count + new Vector3(0.5f);
         var size = MathUtils.Clamp01(_thudWood.Count / (float)JuiceConfig.TreeThudFullWoodCells);
-        FellSounds.Play(_world.Sounds, SfxLibrary.TreeCrashGroup, center, FellSounds.SizeOf(_thudWood.Count));
+        FellSounds.PlayCrash(_world.Sounds, center, _thudWood.Count, tree.Stood);
         var strength = JuiceConfig.TreeThudShakeStrength * size;
         Camera.AddShake(ShakeFalloff.Trauma(strength, JuiceConfig.TreeThudShakeNearBlocks,
             JuiceConfig.TreeThudShakeRangeBlocks, Vector3.Distance(Camera.Position, center)));
