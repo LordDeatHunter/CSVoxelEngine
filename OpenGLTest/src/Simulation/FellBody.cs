@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using VoxelEngine.Core;
 using VoxelEngine.WorldGen;
 
@@ -19,6 +20,9 @@ namespace VoxelEngine.Simulation;
 /// terrain is a solid-cell query; a block collides through the lowest point of its cell, with
 /// impulse contacts (restitution and friction) and a positional correction. Fixed substeps, main
 /// thread, no GL.
+/// The loops here, in <see cref="FellContacts"/>, <see cref="FellSegments"/> and <see cref="TopplingTree"/> are compiled for
+/// speed at once: a tree falls a few times a session, too seldom for the runtime to optimize them on its own before a fell
+/// needs it, and each long loop would be compiled again in the middle of a frame (see <see cref="Interaction.FellWarmUp"/>).
 /// </summary>
 internal sealed class FellBody
 {
@@ -45,6 +49,8 @@ internal sealed class FellBody
     private readonly Vector3[] _contactOffsets;
     // Each contact point's world position at build time, before any motion
     private readonly Vector3[] _contactStart;
+    // Where each of those points is in the arrays, built by the first piece that breaks off and shared by the rest
+    private Dictionary<Vector3, int>? _contactAt;
     private readonly int[] _contactOwner;
     // A point that was already inside a solid cell when the tree was cut (the hillside beside its
     // base, a neighbor's branch beside its crown), or that ran into the side of one, touches
@@ -123,6 +129,7 @@ internal sealed class FellBody
     /// nothing, so a canopy brushing the ground cannot hold the trunk up. None when omitted.</param>
     /// <param name="detachSpeeds">Per block, the impact speed it breaks off at;
     /// <see cref="SimulationConfig.TreeFellDetachSpeed"/> for all when omitted.</param>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public FellBody(IReadOnlyList<Vector3> centers, IReadOnlyList<float> masses, IReadOnlyList<Vector3[]> contactPoints, Vector3 pivot, Vector3 tipAxis,
         bool hinged, Func<int, int, int, bool> isSolid, FellBody? inherit = null, IReadOnlyList<bool>? soft = null,
         IReadOnlyList<float>? detachSpeeds = null)
@@ -207,6 +214,7 @@ internal sealed class FellBody
 
     // A new body marks the points sunk into solid in the standing pose; a piece split off a body
     // keeps its parent's marks, since its points may be legitimately pressed into the ground now
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void MarkEmbedded(FellBody? inherit)
     {
         if (inherit == null)
@@ -216,12 +224,18 @@ internal sealed class FellBody
             return;
         }
 
-        var parent = new Dictionary<Vector3, (bool Embedded, bool Touching)>(inherit._contactStart.Length);
-        for (var i = 0; i < inherit._contactStart.Length; i++)
-            parent[inherit._contactStart[i]] = (inherit._embedded[i], inherit._wasTouching[i]);
+        var parentAt = inherit._contactAt ??= IndexContacts(inherit._contactStart);
         for (var i = 0; i < _contactStart.Length; i++)
-            if (parent.TryGetValue(_contactStart[i], out var was))
-                (_embedded[i], _wasTouching[i]) = was;
+            if (parentAt.TryGetValue(_contactStart[i], out var was))
+                (_embedded[i], _wasTouching[i]) = (inherit._embedded[was], inherit._wasTouching[was]);
+    }
+
+    private static Dictionary<Vector3, int> IndexContacts(Vector3[] points)
+    {
+        var at = new Dictionary<Vector3, int>(points.Length);
+        for (var i = 0; i < points.Length; i++)
+            at[points[i]] = i;
+        return at;
     }
 
     /// <summary>The farthest any block center is from <see cref="Center"/>, plus a block: a sphere
@@ -278,6 +292,7 @@ internal sealed class FellBody
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Substep(float dt)
     {
         Elapsed += dt;
@@ -328,6 +343,7 @@ internal sealed class FellBody
 
     // Marks every block whose contact the tip would press into the ground as a hard impact;
     // false when nothing is in the way (the base resting on the stump turns in place)
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private bool NoteProps(Vector3 toPin)
     {
         var any = false;
@@ -371,6 +387,7 @@ internal sealed class FellBody
     /// a point deep inside a wall is no contact, but a fast one is a hard impact. A soft point of a
     /// pinned tree is no contact either, nor is its butt (the pin is what holds that), and what
     /// they sank into stays crushed under them.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void FindContacts()
     {
         _contacts.Clear();
@@ -420,6 +437,7 @@ internal sealed class FellBody
 
     /// <summary>How far above the surface of the solid column holding <paramref name="point"/> the
     /// point sits (negative: above, down to the skin; positive: sunk in); -1 when there is no ground.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private float DepthIntoGround(Vector3 point)
     {
         var below = point - new Vector3(0f, ContactSkin, 0f);
@@ -431,6 +449,7 @@ internal sealed class FellBody
         return y + 1 - point.Y;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void SolveHinge()
     {
         var r = Vector3.Transform(_hingeLocal, Rotation);
@@ -448,6 +467,7 @@ internal sealed class FellBody
 
     // Before the solver iterations: each contact's rebound target from the speed it came in at, and
     // its accumulated impulses cleared
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void PrepareContacts()
     {
         _solve.Clear();
@@ -472,6 +492,7 @@ internal sealed class FellBody
     // non-negative, so a later iteration can take back what an earlier one overshot: solved one
     // contact at a time without that, a body landing fast on many contacts left the ground faster
     // than it hit it
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void SolveContacts()
     {
         for (var c = 0; c < _contacts.Count; c++)
@@ -506,6 +527,7 @@ internal sealed class FellBody
     // Eases the whole body out of the ground by its deepest sunk block, never faster than
     // TreeFellDepenetrateSpeed: the contact impulses already stop a real landing, so this only
     // mops up the last sink, and no contact can teleport the tree upward
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Depenetrate(float dt)
     {
         FindContacts();
@@ -516,9 +538,11 @@ internal sealed class FellBody
             Center += new Vector3(0f, MathF.Min((deepest - PenetrationSlop) * 0.9f, SimulationConfig.TreeFellDepenetrateSpeed * dt), 0f);
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private float EffectiveMass(Vector3 lever, Vector3 direction) =>
         _invMass + Vector3.Dot(direction, Vector3.Cross(ApplyInvInertia(Vector3.Cross(lever, direction)), lever));
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void ApplyImpulse(Vector3 impulse, Vector3 lever)
     {
         _velocity += impulse * _invMass;
@@ -526,6 +550,7 @@ internal sealed class FellBody
     }
 
     // World-space inverse inertia applied to a vector: R * invI_body * R^T
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private Vector3 ApplyInvInertia(Vector3 v)
     {
         var body = Vector3.Transform(v, Quaternion.Conjugate(Rotation));

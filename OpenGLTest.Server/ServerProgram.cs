@@ -7,6 +7,7 @@ using System.Threading;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Content;
 using VoxelEngine.Graphics;
+using VoxelEngine.Interaction;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Hosting;
 using VoxelEngine.Networking.ServerSide;
@@ -52,6 +53,7 @@ public static class ServerProgram
         ContentRegistry.Load(assets);
         TextureAtlas.RegisterTilesWithoutUpload(Path.Combine(assets, "textures", "blocks"));
         ContentRegistry.BakeModels();
+        FellWarmUp.Start();
 
         var store = new WorldStore(WorldStore.DefaultRoot);
         var world = PromptWorld(store);

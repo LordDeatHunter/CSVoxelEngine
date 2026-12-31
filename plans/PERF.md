@@ -61,10 +61,9 @@ So the GPU is what is left, and most of it is `worldPass` (1.1 ms), then `shadow
 
 - [ ] **`F97` The first block broken after launch** - P3, S. 8-14 ms in `breaking` on a release publish, 2-3 ms for every later one: first
   use of code and assets. The first frame that aims at a block is the same kind: 17-22 ms, `selectPass` 9-10 and `uiPass`
-  6-7 of it (2026-12-27, every run). The crumble pieces are warmed as a world opens (`BlockCrumbles.WarmUp`). **Left:**
-  re-measure the first break, and warm the first aimed-at block (`selectPass`, `uiPass`) and whatever of the break path is
-  still cold. The first felled tree is the same kind: the first physics update of a mahogany took 46-70 ms in
-  `TopplingTree.Update`, later ones 1-4 (2026-12-31, laptop, loaded).
+  6-7 of it (2026-12-27, every run). The crumble pieces are warmed as a world opens (`BlockCrumbles.WarmUp`), the first felled tree
+  at startup (`FellWarmUp`, "Landed results"), which also compiles `LeftClickAction`, `BlockEditor` and the crumble code. **Left:**
+  re-measure the first break, and warm the first aimed-at block (`selectPass`, `uiPass`). **Hook:** `FellWarmUp.LiveOnly`.
 
 ### B. Worldgen, meshing and streaming
 
@@ -698,6 +697,23 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   0.49 high up, now 0 in both (one play). The sheets wholly past `WaterFancyFarBlocks` draw first, outside the query.
 - **No dungeon, garden or ent site is worked out on the main thread** (2026-12-27, RTX 3070, a free flight): 315 ms of worldgen on it, the worst single stop 84 ms,
   became 27 ms. What is left is one 26 ms column read by `LocalPlayer.UpdateHealth` after a long teleport.
+
+- **The first felled tree no longer hitches** (2026-12-31, T1000 laptop at 60-100% load from other sessions, local build, two mahoganies of 1,081 and
+  about 1,720 cells, 6 interleaved pairs of launches). It was cold code: 70-80 ms of JIT in the fell frame and 20-30 more in the first update,
+  which ran 12 catch-up ticks for that slow frame in unoptimized code. Main-thread CPU ms, lowest to highest run:
+
+  | | first fell before | after | second fell before | after |
+  |---|---|---|---|---|
+  | Fell frame | 78-85 | 18-24 | 31-39 | 16-23 |
+  | First update | 35-43 | 5-10 | 7-21 | 2-8 |
+  | First break into pieces | 36-41 | 4-15 | 12-34 | 5-9 |
+  | Worst mesh swap | 4.5-7.2 | 1.5-1.8 | 0.3 | 0.2-0.3 |
+
+  The warm-up is about 0.55 s of CPU on its own thread; the scenario's first step came after 5-18 s before and 6-14 s after. The break also stopped
+  indexing its parent's contacts once per piece. Not measured on a ReadyToRun publish. **Traps**: warming by repetition does not work, since a loading
+  world keeps putting the runtime's optimized tier off (it came 4 s after the first fell); a `BelowNormal` warm-up thread starved and held a
+  garbage collection up for 2.3 s. Two of the six "after" launches had 1-2.5 s in which a tick took 17 times as long; in the one that can be
+  checked the rest of the frame slowed as much, so read it as the loaded machine.
 
 - **A gravel cascade no longer hitches (F94)** (2026-12-26, RTX 3070, 1920x1080 High, `gravel-cascade` with `VOXEL_SEED=639535579`: one
   block mined, a cave floor of a few hundred comes down). Every block that came loose and every one that landed rebuilt its whole chunk on

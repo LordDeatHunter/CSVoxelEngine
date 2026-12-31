@@ -312,6 +312,12 @@ tree built with `meshed` builds a mesh at all (`!_serverMode` in `FellWood`, alw
 server never meshes, and the fall never reads the mesh, so the server and its clients land it identically. `visual-examples/perf-lab/fell.json` fells three mahoganies and reads the fell frame as
 the profiler's `breaking` row; `visual-examples/fell-swap.json` shoots the first frames of a fell one by one (the
 tree must be on screen in every one).
+**Compiled ahead** (`Interaction/FellWarmUp`, started once the content is loaded, by the game and the dedicated server): one
+young oak is felled in a private `ChunkManager` on a thread of its own, and the break and fell methods that need a live world are compiled
+without running (`RuntimeHelpers.PrepareMethod`), or the first fell would compile it all in its frame. The fall's loops are
+marked `AggressiveOptimization`, since a fell is too rare for the runtime's tiers to reach them: **mark a new per-block or
+per-contact loop of the fall too**, and put a type that starts to run in the fell frame in `FellWarmUp.LiveOnly`. The thread must not
+have a lowered priority: starved on a busy machine, it held up garbage collections for up to 2.3 s.
 It falls as a rigid body (`FellBody`, GL-free, fixed 1/120 s substeps; `TopplingTree.Update` runs the whole tree, its
 breaks, settle cap and rest clock included, in those same ticks and carries unsimulated time instead of dropping
 it, so a fall is a function of the fell alone and a server and its clients land it identically): the blocks are point masses with

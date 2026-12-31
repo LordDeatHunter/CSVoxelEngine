@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks.Meshing;
@@ -86,6 +87,7 @@ public class TopplingTree : IDisposable
     /// it); wins over <paramref name="isSolid"/>. Without either nothing stops the tree.</param>
     /// <param name="meshed">Whether the tree is drawn: its parts' meshes are built on a worker
     /// (<see cref="IsMeshReady"/>). Off for a dedicated server, which never renders.</param>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public TopplingTree(List<FellBlock> blocks, Vector3 pivot, Vector3 fallDirection, bool drops = true,
         Func<int, int, int, bool>? isSolid = null, FellTerrain? terrain = null, bool meshed = false)
     {
@@ -147,6 +149,7 @@ public class TopplingTree : IDisposable
         return 1f + SimulationConfig.TreeFellRootWeightBoost * (1f - up);
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private FellBody NewBody(List<int> indices, bool hinged, FellBody? inherit)
     {
         var centers = new Vector3[indices.Count];
@@ -212,6 +215,7 @@ public class TopplingTree : IDisposable
     /// thread, and safe whether or not the broken cell was already cleared (it is seeded from
     /// the passed id and state, and the search reads it as absent).
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static List<FellBlock> Collect(ChunkManager chunks, Vector3 breakCell, ushort brokenId, byte brokenState)
     {
         if (!BlockType.IsTreeWood(brokenId) || WoodState.IsDetached(brokenState))
@@ -413,6 +417,7 @@ public class TopplingTree : IDisposable
     /// <see cref="SimulationConfig.TreeHitCooldownSeconds"/> has passed, so one fall hits once per
     /// swing. Pieces at rest hurt nobody.
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public bool TryStrike(object victim, Vector3 min, Vector3 max, out Strike strike)
     {
         strike = default;
