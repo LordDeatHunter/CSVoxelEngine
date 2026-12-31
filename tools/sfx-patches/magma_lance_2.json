@@ -1,0 +1,459 @@
+{
+  "name": "magma_lance_2",
+  "seed": 6213,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "crack",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/break_stone_3.wav",
+        "pitch_semitones": -10,
+        "start_ms": 0
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 60,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 5,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            364.0,
+            0.85
+          ],
+          [
+            560,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 118,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "jet",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                420
+              ],
+              [
+                180.0,
+                1820.0
+              ],
+              [
+                1500,
+                357.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.4,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 41,
+              "depth": 8
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            180.0,
+            1
+          ],
+          [
+            1500,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "body",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                140
+              ],
+              [
+                240.0,
+                520
+              ],
+              [
+                1600,
+                119.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.6,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 23,
+              "depth": 7
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            240.0,
+            1
+          ],
+          [
+            1600,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "spray",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -7,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                3400
+              ],
+              [
+                1500,
+                2040.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.6,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 21,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            180.0,
+            1
+          ],
+          [
+            1500,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 60
+    },
+    {
+      "id": "low",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": 2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 42,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 260,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 19,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            1
+          ],
+          [
+            900,
+            0.7
+          ],
+          [
+            1600,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "fall",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              48
+            ],
+            [
+              440.0,
+              22
+            ],
+            [
+              1100,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          130,
+          620
+        ],
+        "decay_ms": [
+          34,
+          120
+        ],
+        "q": 3,
+        "gain_jitter_db": 9,
+        "chirp_semitones": 4,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -6,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            1100,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 700
+    },
+    {
+      "id": "fall_wash",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                260
+              ],
+              [
+                330.0,
+                470
+              ],
+              [
+                1100,
+                210
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 13,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            132.0,
+            1
+          ],
+          [
+            1100,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 700
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 42,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "shaper",
+        "drive_db": 6,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.42,
+        "decay_ms": 1100,
+        "mix": 0.13,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -16,
+      "peak_db": -1
+    }
+  }
+}

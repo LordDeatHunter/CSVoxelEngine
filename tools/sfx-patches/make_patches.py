@@ -3332,6 +3332,44 @@ def _(i, k):
                       L("soak", parts("bubble", env([(0, 60), (900, 3)]), (170, 760), (18, 64), chirp=4, jitter=11), env([(0, 1), (950, 0)], "linear"), -5, start=60), sand("rain", 120, 900, 160, -11)], seed=6120 + i, master=[hp(46), shaper(3), rev(0.22, 0.08, 440)])
 
 
+# --- the Magma Elemental: half-set rock that breaks as it moves, melt under pressure behind it (his other sounds are further down)
+@group("magma_heave", 2, -19)
+def _(i, k):
+    # An arm out of the lake: the crust on it cracks as it bends, melt runs off, and it holds up there
+    r = random.Random(6200 + i)
+    return patch("", [rub("joint", 0, 900, 62 + 8 * i, 0, 0.5, 1500, (0.5, 2.8)), rub("crust", 160, 620, 150, -8, 0.8, 2200), L("rock", noise("brown"), env([(0, 0), (720, 1), (1050, 0)], "linear"), 1, [hp(40), lp(190, slope=24), flutter(11, 6)]), seethe("heat", 80, 1000, -12, 1900),
+                      beast("chest", f"dire_boar_ambient_{(2, 4)[i]}", 120, -23, -2, 1000, 1300, 0, 160)] + molten("run", 100, 950, -4) + loose("crack", r, STONES[:3], 120, 700, 4, -6, -12, 360, [hp(60), lp(3200), shaper(4)], -4), seed=6200 + i, master=[hp(38), shaper(3), rev(0.4, 0.13, 1000)])
+
+
+@group("magma_charge", 2, -18)
+def _(i, k):
+    # Pressure: the lake tightens round him, hisses out of every crack, and climbs until it has to go somewhere
+    return patch("", [L("press", noise("brown"), env([(0, 0), (900, 1), (1150, 0.5), (1250, 0)], "linear"), 2, [hp(40), lp(env([(0, 130), (1000, 420)]), slope=24), flutter(18, 7)]), breath("jets", 0, 1200, 480, 1900 + 120 * k, -3, 0.5, (33, 9), 0.85), breath("vent", 260, 900, 900, 2700, -10, 0.6, (45, 9), 0.8),
+                      L("boil", parts("bubble", env([(0, 14), (950, 90), (1200, 0)]), (110, 560), (26, 90), chirp=4, jitter=10), env([(0, 0.3), (950, 1), (1230, 0)], "linear"), 0), rub("crust", 200, 850, 130, -7, 0.6, 1800, (0.3, 2))], seed=6204 + i, master=[hp(38), shaper(4), rev(0.4, 0.13, 1000)])
+
+
+@group("magma_spit", 3, -18)
+def _(i, k):
+    # A gob leaves him: a cough of gas under it and the drips it trails
+    return patch("", [breath("cough", 0, 420, 900 + 80 * k, 330, 1, 0.5, (30, 8), 0.06), recorded("gob", f"squish_{2 + 2 * i}", 0, -11, 0, 420, [hp(65), lp(2600), shaper(5)], 0, 4), thud(125 + 10 * k, 210, 2), heft(0, 380, 0), seethe("trail", 40, 560, -8, 2700)] + molten("drips", 60, 520, -5),
+                 seed=6208 + i, master=[hp(44), shaper(5), rev(0.32, 0.11, 720)])
+
+
+@group("magma_lance", 2, -16)
+def _(i, k):
+    # A jet the width of a door the length of the hall: it cracks out of him and roars on until the pressure is gone
+    return patch("", [recorded("crack", f"break_stone_{1 + 2 * i}", 0, -10, 0, 560, [hp(60), shaper(5)], 0, 1), thud(118, 260, 2), breath("jet", 0, 1500, 420, 1700 + 120 * k, 2, 0.4, (41, 8), 0.12), breath("body", 0, 1600, 140, 520, 2, 0.6, (23, 7), 0.15), seethe("spray", 60, 1500, -7, 3400),
+                      L("low", noise("brown"), env([(0, 0), (40, 1), (900, 0.7), (1600, 0)], "linear"), 2, [hp(42), lp(260, slope=24), flutter(19, 6)])] + molten("fall", 700, 1100, -6), seed=6212 + i, master=[hp(42), shaper(6), rev(0.42, 0.13, 1100)])
+
+
+@group("magma_slump", 1, -18)
+def _(i, k):
+    # Spent: the fire goes out of him, he sags and the crust closes. The sound of an opening
+    r = random.Random(6216)
+    return patch("", [beast("sigh", "dire_boar_death_1", 0, -17, -9, 1500, 1900, 230, 90), breath("out", 0, 1700, 1900, 420, 1, 0.6, (15, 8), 0.1), rub("sag", 120, 900, 58, -1, 0.5, 1500, (0.5, 2.8)), smack(780, 480, 160, 0), heft(780, 600, -6), recorded("down", "break_stone_2", 780, -14, 2, 900, [hp(55), shaper(5)], 0, 1), seethe("cool", 300, 1700, -4, 3000)]
+                 + molten("run", 500, 1200, -5) + loose("crust", r, STONES[:3], 760, 700, 5, -5, -11, 420, [hp(60), lp(3400), shaper(3)]), seed=6216, master=[hp(38), shaper(3), rev(0.42, 0.14, 1100)])
+
+
 # ---------------------------------------------------------------- the forest ent
 # Its first sounds were a throat made of noise and saws over a soft crackle, level for a second and a half: a drone, not
 # wood. A big tree giving way is the opposite of level: silence and strain, single snaps with an edge of a millisecond and a
