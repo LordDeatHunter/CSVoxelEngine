@@ -32,7 +32,7 @@ internal sealed class ArcanaWorksRig : IDisposable
         TableCell = (4, y, 4);
         Works.Alembics.Ensure(AlembicCell, Block("alembic"));
         Works.OrbTables.Ensure(TableCell, Block("orb_table"));
-        Outlet = new RecordingArcanaOutlet(World.World.Pipes.Ports);
+        Outlet = new RecordingArcanaOutlet(World.World.Stations.Pipes.Ports);
     }
 
     public SupportTestWorld World { get; }
@@ -40,7 +40,7 @@ internal sealed class ArcanaWorksRig : IDisposable
     public (int X, int Y, int Z) AlembicCell { get; }
     public (int X, int Y, int Z) TableCell { get; }
 
-    public ArcanaWorks Works => World.World.Works;
+    public ArcanaWorks Works => World.World.Stations.Works;
     public AlembicState Alembic => Works.Alembics.StateAt(AlembicCell)!;
     public OrbTableState Table => Works.OrbTables.StateAt(TableCell)!;
 

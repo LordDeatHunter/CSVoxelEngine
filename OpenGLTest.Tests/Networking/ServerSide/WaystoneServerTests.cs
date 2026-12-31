@@ -380,7 +380,7 @@ public sealed class WaystoneServerTests : IDisposable
         Assert.True(Read(bob));
         Assert.True(reader.Waystones.Contains(Home.X, Home.Y, Home.Z));
         Assert.Equal((1, 0), (reader.CountFor(paper), reader.CountFor(scroll)));
-        TickUntil(() => _inboxes[bob].RowAt(Home).Name == _world.Waystones.Peek(Home.X, Home.Y, Home.Z)!.Name,
+        TickUntil(() => _inboxes[bob].RowAt(Home).Name == _world.Waystones.Registry.Peek(Home.X, Home.Y, Home.Z)!.Name,
             "the reader's rows never listed the waystone");
         Assert.False(_inboxes[bob].RowAt(Home).MayRename);
     }

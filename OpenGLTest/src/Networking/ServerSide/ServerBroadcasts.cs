@@ -61,7 +61,7 @@ internal sealed class ServerBroadcasts
     internal void BroadcastTime()
     {
         using var writer = new PacketWriter(NetMessage.TimeSync);
-        writer.Write(_state.World.LightingTime);
+        writer.Write(_state.World.Clock.LightingTime);
         // The weather rides the day clock (protocol 108, the mist since 139): global, slow, and the client eases toward it
         var weather = _state.World.WeatherNow;
         writer.Write(weather.Cloudiness);
@@ -108,7 +108,7 @@ internal sealed class ServerBroadcasts
         var falling = _state.World.Falling;
         var projectiles = _state.World.Projectiles;
         var lures = _state.World.Fishing.Lures;
-        var quicksand = _state.World.Quicksand;
+        var quicksand = _state.World.Populations.Quicksand;
         _entitySeen.Clear();
 
         using var writer = new PacketWriter(NetMessage.EntityList);
@@ -468,7 +468,7 @@ internal sealed class ServerBroadcasts
     internal void BroadcastStations()
     {
         using var writer = new PacketWriter(NetMessage.StationState);
-        _state.World.WriteStations(writer);
+        _state.World.Stations.WriteTo(writer);
         var snapshot = writer.ToArray();
         foreach (var client in _state.Clients.Values)
         {
@@ -500,7 +500,7 @@ internal sealed class ServerBroadcasts
 
         _cellResolved.Clear();
         var chunks = _state.World.GetChunkManager();
-        var crumbles = _state.World.Crumbles;
+        var crumbles = _state.World.Particles.Crumbles;
         foreach (var (cell, value) in _cellCoalesce)
             _cellResolved.Add(new NetCellChange(cell.X, cell.Y, cell.Z, value.Id,
                 WireCellState.Resolve(cell.X, cell.Y, cell.Z, value.Id, value.State),

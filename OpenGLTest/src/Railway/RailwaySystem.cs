@@ -118,7 +118,7 @@ internal sealed class RailwaySystem
         for (var along = 0f; along < plan.Curve.Length + step; along += step)
         {
             var (x, y, z) = (plan.Curve.PointAt(MathF.Min(along, plan.Curve.Length)) + new Vector3(0f, 0.1f, 0f)).BlockCell();
-            if (_world.Gardens.RefusesPlacing(x, y, z, BlockType.Air)) return TrackVerdict.Refused;
+            if (_world.Landmarks.Gardens.RefusesPlacing(x, y, z, BlockType.Air)) return TrackVerdict.Refused;
             if (BlockType.ById[Chunks.GetBlockGlobal(x, y, z)]?.PlacementRefusal != null) return TrackVerdict.Blocked;
         }
         return null;
@@ -182,7 +182,7 @@ internal sealed class RailwaySystem
     {
         var player = _world.LocalPlayer.LocalContext();
         Clicks.Turn(player, Clicks.TurnOf(player) + steps);
-        if (_clientMode) _world.RaiseIntent(WorldIntent.RailTurn(player.Eye, player.ViewDirection, Clicks.TurnOf(player)));
+        if (_clientMode) _world.Intents.RaiseIntent(WorldIntent.RailTurn(player.Eye, player.ViewDirection, Clicks.TurnOf(player)));
     }
 
     /// <summary>Forgets what a player who left was laying and mining.</summary>

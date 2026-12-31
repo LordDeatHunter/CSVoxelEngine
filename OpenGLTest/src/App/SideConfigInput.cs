@@ -152,7 +152,7 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
         var cell = View.Cell;
         if (!w.Interactions.SideConfig.Apply(cell, face, role, connected, port)) return;
         if (session.Client != null)
-            w.RaiseIntent(WorldIntent.SideConfig(w.Camera.Position, w.Camera.LastAimDirection,
+            w.Intents.RaiseIntent(WorldIntent.SideConfig(w.Camera.Position, w.Camera.LastAimDirection,
                 new Vector3(cell.X, cell.Y, cell.Z), face, role, connected, port));
         Update(w);
     }
@@ -164,7 +164,7 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
         var cell = View.Cell;
         if (!w.Interactions.SideConfig.ApplyPick(cell, pick)) return;
         if (session.Client != null)
-            w.RaiseIntent(WorldIntent.PickRecipe(w.Camera.Position, w.Camera.LastAimDirection,
+            w.Intents.RaiseIntent(WorldIntent.PickRecipe(w.Camera.Position, w.Camera.LastAimDirection,
                 new Vector3(cell.X, cell.Y, cell.Z), pick));
         ShowRecipes(false);
         Update(w);

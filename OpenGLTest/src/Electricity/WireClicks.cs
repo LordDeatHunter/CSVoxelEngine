@@ -57,13 +57,13 @@ internal sealed class WireClicks(ElectricitySystem electricity, World world, boo
         if (player.IsSneaking)
         {
             _start = null;
-            world.Toast.Show("Let go of the wire");
+            world.Hud.Toast.Show("Let go of the wire");
             return true;
         }
         var plan = PlanFrom(player, start, reach, out var end);
         if (plan.Verdict != WireVerdict.Ok || end is not { } to)
         {
-            world.Toast.Show(plan.Text);
+            world.Hud.Toast.Show(plan.Text);
             return true;
         }
         _start = null;
@@ -96,11 +96,11 @@ internal sealed class WireClicks(ElectricitySystem electricity, World world, boo
         if (hit is not { } cell || WireRules.ConnectorAt(world.GetChunkManager(), cell, out _) is not { } connector) return false;
         if (electricity.Graph.TiedTo(cell).Count >= connector.Wires)
         {
-            world.Toast.Show(new WirePlan(default, itemId, WireVerdict.Full).Text);
+            world.Hud.Toast.Show(new WirePlan(default, itemId, WireVerdict.Full).Text);
             return true;
         }
         (_start, _startItem) = (cell, itemId);
-        world.Toast.Show("Click another connector to hang the wire   Crouch-click: let go");
+        world.Hud.Toast.Show("Click another connector to hang the wire   Crouch-click: let go");
         return true;
     }
 

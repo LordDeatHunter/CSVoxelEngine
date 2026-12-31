@@ -66,7 +66,7 @@ public sealed class EmberShardTests : IDisposable
             _world.Set((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz, kiln.CubeSource());
         Assert.True(_world.World.Edits.TryConvertMultiblock(new Vector3(Cell.X, Cell.Y, Cell.Z), Vector3.UnitZ,
             kiln, -Vector3.UnitZ));
-        return _world.World.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
+        return _world.World.Stations.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class EmberShardTests : IDisposable
     {
         Put(Pile.Id, (byte)Pile.StackMax);
         Assert.True(Click());
-        Assert.Contains(new Vector3(Cell.X, Cell.Y, Cell.Z), _world.World.Campfires.LitCells);
+        Assert.Contains(new Vector3(Cell.X, Cell.Y, Cell.Z), _world.World.Stations.Campfires.LitCells);
         Assert.Equal(Stack - 1, Left);
 
         Click();
@@ -88,7 +88,7 @@ public sealed class EmberShardTests : IDisposable
         Click();
         Put(_world.Stone);
         Click();
-        Assert.Empty(_world.World.Campfires.LitCells);
+        Assert.Empty(_world.World.Stations.Campfires.LitCells);
         // What does not burn carries a small flame on the struck face, never a fire of its own
         Assert.False(_world.World.Fires.IsBurning(Cell.X, Cell.Y, Cell.Z));
         Assert.Equal(Stack, Left);
@@ -165,7 +165,7 @@ public sealed class EmberShardTests : IDisposable
     {
         var kiln = BuildKiln();
         var anchor = new Vector3(Cell.X - 1, Cell.Y, Cell.Z - 1);
-        Assert.True(_world.World.Kilns.TryAddFuel(anchor, ContentRegistry.RequireItem("coal")));
+        Assert.True(_world.World.Stations.Kilns.TryAddFuel(anchor, ContentRegistry.RequireItem("coal")));
         Assert.True(Click());
         Assert.True(kiln.Lit);
         Assert.Equal(Stack - 1, Left);
@@ -190,7 +190,7 @@ public sealed class EmberShardTests : IDisposable
     public void LightingAKilnWithTheLastShardEndsTheHoldSoTheBareHandTakesNothing(int shards, bool spent)
     {
         var kiln = BuildKiln();
-        Assert.True(_world.World.Kilns.TryAddFuel(new Vector3(Cell.X - 1, Cell.Y, Cell.Z - 1), ContentRegistry.RequireItem("coal")));
+        Assert.True(_world.World.Stations.Kilns.TryAddFuel(new Vector3(Cell.X - 1, Cell.Y, Cell.Z - 1), ContentRegistry.RequireItem("coal")));
         HoldAsLocalPlayer(shards);
         var click = _world.World.RightClick;
         Assert.True(click.TryUseOrBeginCharge(World.InteractionReach, out var outcome));

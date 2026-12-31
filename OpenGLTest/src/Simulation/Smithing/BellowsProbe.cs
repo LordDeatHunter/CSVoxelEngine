@@ -7,7 +7,7 @@ namespace VoxelEngine.Simulation.Smithing;
 /// <summary>
 /// Which bellows block a landing body came down on: the cell a hair under its feet, at the body's middle first and
 /// then at the four corners of its footprint, so a body standing half over the edge of a bellows still works it.
-/// GL-free; the player, the server's players and the mobs all land through it (<see cref="World.PressBellows"/>).
+/// GL-free; the player, the server's players and the mobs all land through it (<see cref="Simulation.WorkStations.WorldStations.PressBellows"/>).
 /// </summary>
 public static class BellowsProbe
 {

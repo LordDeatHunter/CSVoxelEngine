@@ -10,7 +10,7 @@ namespace VoxelEngine.Magic.Arcana.Casting;
 
 /// <summary>
 /// The runtime of the spell circles, owned by <see cref="World"/>; main thread only. <see cref="CastFor"/> is the one
-/// seam a spell is cast through (behind <see cref="World.CastFor"/>): the playing gate, <see cref="CircleCastRules"/>, the held channel, and then, only where the world is authoritative, the
+/// seam a spell is cast through (behind <see cref="CircleCaster.CastFor"/>): the playing gate, <see cref="CircleCastRules"/>, the held channel, and then, only where the world is authoritative, the
 /// spell's <see cref="ISpellForm"/> with its traits, aimed by the one aim rule (<see cref="SpellAim"/>) so that it
 /// leaves the staff's tip. The first cast of a spell writes it into the caster's study
 /// (<see cref="ArcanaStudy.Discover"/>) and reports it through <see cref="Discovered"/>. A client only predicts: it

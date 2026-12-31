@@ -93,7 +93,7 @@ public static class ChopRow
             if (!Holds(chunks, cell, id, out var cellState)) continue;
             var hardness = Mining.HardnessOf(id, cellState);
             if (MinedDamage.Of(chunks, cell.X, cell.Y, cell.Z, id, cellState) + left >= hardness * (1f - RoundingShare))
-                world.BreakBlockFor(player, new Vector3(cell.X, cell.Y, cell.Z));
+                world.Actions.BreakBlockFor(player, new Vector3(cell.X, cell.Y, cell.Z));
             else
                 Deal(chunks, [cell], id, left, face);
         }

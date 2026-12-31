@@ -53,7 +53,7 @@ internal sealed class PharaohEffects(World world, BlockDebrisSystem debris, Chun
         var steps = Math.Min(3, (int)(_debt / JuiceConfig.PharaohStepSeconds));
         _debt = steps == 3 ? 0f : _debt - steps * JuiceConfig.PharaohStepSeconds;
 
-        var mobs = world.CaveMobs;
+        var mobs = world.Populations.CaveMobs;
         for (var i = 0; i < mobs.Count; i++)
         {
             if (mobs[i] is not Pharaoh body) continue;

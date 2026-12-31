@@ -36,7 +36,7 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
     /// <summary>One frame of the show, seen from <paramref name="eye"/>.</summary>
     internal void Update(Vector3 eye, float deltaTime)
     {
-        var ents = world.ForestEnts;
+        var ents = world.Populations.ForestEnts;
         _waves.End(ents);
         _deaths.Forget(ents);
         if (ents.Count == 0)

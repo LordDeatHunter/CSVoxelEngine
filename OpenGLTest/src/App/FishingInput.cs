@@ -35,7 +35,7 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
     internal bool IsCharging { get; private set; }
 
     /// <summary>Whether the local player's reel minigame runs: its mouse buttons drive the bar.</summary>
-    internal static bool Reeling(World w) => w.LocalFishingBar is { Outcome: FishingOutcome.Playing };
+    internal static bool Reeling(World w) => w.Angling.LocalBar is { Outcome: FishingOutcome.Playing };
 
     /// <summary>Whether the main hand holds a fishing rod (it then claims every right-click).</summary>
     internal static bool HoldsRod(World w) => RodBait.HeldRod(w.Inventory) != null;
@@ -50,7 +50,7 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
             OpenMenu(w);
             return;
         }
-        if (AnglerLook.Of(w.LocalAnglerId, w.Lures, 0).Lure != null)
+        if (AnglerLook.Of(w.Angling.LocalAnglerId, w.Angling.Lures, 0).Lure != null)
         {
             Reel(w);
             return;
@@ -102,7 +102,7 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
     {
         if (session.Client != null)
         {
-            w.RaiseIntent(WorldIntent.FishCast(w.Camera.AimEye, w.Camera.ViewDirection, charge));
+            w.Intents.RaiseIntent(WorldIntent.FishCast(w.Camera.AimEye, w.Camera.ViewDirection, charge));
             return true;
         }
         return w.Fishing.Cast(w.LocalPlayer.LocalContext(), charge, w.GetChunkManager());
@@ -112,7 +112,7 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
     {
         if (session.Client != null)
         {
-            w.RaiseIntent(WorldIntent.FishReel(w.Camera.AimEye, w.Camera.ViewDirection));
+            w.Intents.RaiseIntent(WorldIntent.FishReel(w.Camera.AimEye, w.Camera.ViewDirection));
             return;
         }
         w.Fishing.Reel(w.LocalPlayer.LocalContext());
@@ -125,8 +125,8 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
         if (left == _sentLeft && right == _sentRight) return;
         _sentLeft = left;
         _sentRight = right;
-        if (session.Client == null) w.Fishing.SetInput(w.LocalAnglerId, left, right);
-        else w.RaiseIntent(WorldIntent.FishInput(w.Camera.AimEye, w.Camera.ViewDirection, left, right));
+        if (session.Client == null) w.Fishing.SetInput(w.Angling.LocalAnglerId, left, right);
+        else w.Intents.RaiseIntent(WorldIntent.FishInput(w.Camera.AimEye, w.Camera.ViewDirection, left, right));
     }
 
     /// <summary>No fight runs: the next one starts from released buttons, as the game does.</summary>
@@ -198,8 +198,8 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
     {
         if (!RodBaiting.Apply(w.Inventory, baitId)) return false;
         if (session.Client != null)
-            w.RaiseIntent(WorldIntent.FishBait(w.Camera.AimEye, w.Camera.ViewDirection, baitId));
-        w.Toast.Show(baitId == 0 ? "The hook is bare" : $"Baited with {Inventory.DisplayName(baitId)}");
+            w.Intents.RaiseIntent(WorldIntent.FishBait(w.Camera.AimEye, w.Camera.ViewDirection, baitId));
+        w.Hud.Toast.Show(baitId == 0 ? "The hook is bare" : $"Baited with {Inventory.DisplayName(baitId)}");
         CloseMenu();
         return true;
     }

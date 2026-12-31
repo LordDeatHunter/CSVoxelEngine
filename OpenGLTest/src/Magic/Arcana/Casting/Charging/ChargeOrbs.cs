@@ -22,8 +22,8 @@ internal sealed class ChargeOrbs(World world)
     /// <summary>One frame: every held charge's orbs turn on, faster the fuller it is.</summary>
     internal void Update(float deltaTime)
     {
-        Turn(-1, world.LocalPlayer.LocalContext().Charge.Look(world.Now), deltaTime);
-        foreach (var remote in world.RemotePlayers)
+        Turn(-1, world.LocalPlayer.LocalContext().Charge.Look(world.Clock.Now), deltaTime);
+        foreach (var remote in world.Others.Players)
             Turn(remote.Id, remote.Staff.Charge, deltaTime);
         // A caster who left takes its phase along
         _gone.Clear();
@@ -37,9 +37,9 @@ internal sealed class ChargeOrbs(World world)
     internal void AppendTo(List<SpellSprite> sprites)
     {
         var local = world.LocalPlayer.LocalContext();
-        if (local.Charge.Look(world.Now) is { IsHeld: true } own && world.StaffTips.Local() is { } localTip)
+        if (local.Charge.Look(world.Clock.Now) is { IsHeld: true } own && world.StaffTips.Local() is { } localTip)
             Draw(own, localTip, local.Forward, _turns.GetValueOrDefault(-1), sprites);
-        foreach (var remote in world.RemotePlayers)
+        foreach (var remote in world.Others.Players)
             if (remote.Staff.Charge.IsHeld && StaffTips.Of(remote) is { } remoteTip)
                 Draw(remote.Staff.Charge, remoteTip, Vector3Utils.FromYawPitch(remote.Yaw, remote.Pitch),
                     _turns.GetValueOrDefault(remote.Id), sprites);
@@ -61,7 +61,7 @@ internal sealed class ChargeOrbs(World world)
 
     private bool Listed(int id)
     {
-        foreach (var remote in world.RemotePlayers)
+        foreach (var remote in world.Others.Players)
             if (remote.Id == id)
                 return true;
         return false;

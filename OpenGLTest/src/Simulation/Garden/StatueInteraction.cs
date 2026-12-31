@@ -22,7 +22,7 @@ internal sealed class StatueInteraction(World world, bool clientMode)
     {
         if (!player.Raycast(reach, world.GetChunkManager(), out var hit, out _)) return false;
         var (x, y, z) = hit.BlockCell();
-        if (!world.Statues.TryGetAt(x, y, z, out var statue) || statue.CrumbleIn != null) return false;
+        if (!world.Landmarks.Statues.TryGetAt(x, y, z, out var statue) || statue.CrumbleIn != null) return false;
 
         var takes = statue.HeldId != 0 && !statue.Sealed;
         var gives = statue is { Spot.Holds: true, HeldId: 0, Sealed: false } && IsGift(player.Inventory);
@@ -33,7 +33,7 @@ internal sealed class StatueInteraction(World world, bool clientMode)
         ushort given = 0;
         if (takes) Take(player, statue);
         else if (gives) given = Give(player, statue);
-        world.Statues.NoteUsed(new StatueUse(statue, player, given));
+        world.Landmarks.Statues.NoteUsed(new StatueUse(statue, player, given));
         return true;
     }
 
@@ -44,7 +44,7 @@ internal sealed class StatueInteraction(World world, bool clientMode)
     {
         var item = player.Inventory.SelectedBlockId;
         if (!player.IsCreative) player.Inventory.ConsumeSelected();
-        world.Statues.SetHeld(statue, item);
+        world.Landmarks.Statues.SetHeld(statue, item);
         PlayStone(statue);
         return item;
     }
@@ -52,7 +52,7 @@ internal sealed class StatueInteraction(World world, bool clientMode)
     private void Take(PlayerContext player, GardenStatue statue)
     {
         var item = statue.HeldId;
-        world.Statues.SetHeld(statue, 0);
+        world.Landmarks.Statues.SetHeld(statue, 0);
         if (!player.Inventory.AddToHand(item)) world.DropSpawner.SpawnAt(item, statue.Middle);
         PlayStone(statue);
     }

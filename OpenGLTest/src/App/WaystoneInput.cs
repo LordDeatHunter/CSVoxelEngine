@@ -12,9 +12,9 @@ using VoxelEngine.UI.Waystone;
 namespace VoxelEngine.App;
 
 /// <summary>
-/// The waystone screen's input: a right-click on a waystone discovers it (<see cref="World.DiscoverWaystoneFor"/>) and opens
+/// The waystone screen's input: a right-click on a waystone discovers it (<see cref="WaystoneVisits.DiscoverWaystoneFor"/>) and opens
 /// the discovery popup when it is new to the player or else the teleport list, both with a rename pencil for its first discoverer,
-/// which opens the rename dialog; a click on a list row travels there (<see cref="World.TeleportViaWaystone"/>). The
+/// which opens the rename dialog; a click on a list row travels there (<see cref="WaystoneVisits.TeleportViaWaystone"/>). The
 /// cursor is free and the look frozen while it is up; it closes on E or Escape (Escape steps back out of the rename
 /// dialog), the pause menu, the death screen, leaving the waystone's reach or the waystone breaking. Connected to a
 /// server, all of that is the server's: the right-click's Use intent discovers the waystone there and the screen opens on
@@ -63,7 +63,7 @@ internal sealed class WaystoneInput
     internal void OpenFromStation(World w, Vector3 cell)
     {
         if (!w.IsPlaying || Connected) return;
-        if (w.DiscoverWaystoneFor(w.LocalPlayer.LocalContext(), cell) is not { } found) return;
+        if (w.Waystones.DiscoverWaystoneFor(w.LocalPlayer.LocalContext(), cell) is not { } found) return;
         Show(w, ((int)cell.X, (int)cell.Y, (int)cell.Z), found.Record.Name, found.FirstDiscoverer, found.NewToPlayer);
     }
 
@@ -111,8 +111,8 @@ internal sealed class WaystoneInput
             return;
         }
         _world = w;
-        view.Mana = (WaystoneTeleport.IsFree(w.Camera.IsCreative, w.Camera.IsFlying), w.Mana.MoreThanHalf);
-        view.Rows(w.Inventory.Waystones, Connected ? session.Waystones.Version : w.Waystones.Version, recordAt, realmAt);
+        view.Mana = (WaystoneTeleport.IsFree(w.Camera.IsCreative, w.Camera.IsFlying), w.LocalPlayer.Mana.MoreThanHalf);
+        view.Rows(w.Inventory.Waystones, Connected ? session.Waystones.Version : w.Waystones.Registry.Version, recordAt, realmAt);
         view.Hover = inputManager.Mouse is { } mouse ? renderManager.Ui.ToCanvas(mouse.Position) : null;
     }
 
@@ -250,8 +250,8 @@ internal sealed class WaystoneInput
             return;
         }
         var cell = new Vector3(view.Cell.X, view.Cell.Y, view.Cell.Z);
-        if (!w.RenameWaystoneFor(w.LocalPlayer.LocalContext(), cell, clean)) return;
-        view.FinishRename(w.Waystones.Peek(view.Cell.X, view.Cell.Y, view.Cell.Z)?.Name ?? clean);
+        if (!w.Waystones.RenameWaystoneFor(w.LocalPlayer.LocalContext(), cell, clean)) return;
+        view.FinishRename(w.Waystones.Registry.Peek(view.Cell.X, view.Cell.Y, view.Cell.Z)?.Name ?? clean);
     }
 
     private void TeleportTo(World w, int row)
@@ -264,12 +264,12 @@ internal sealed class WaystoneInput
             RequestTrip(w, (target.X, target.Y, target.Z));
             return;
         }
-        var verdict = w.TeleportViaWaystone(new Vector3(view.Cell.X, view.Cell.Y, view.Cell.Z),
+        var verdict = w.Waystones.TeleportViaWaystone(new Vector3(view.Cell.X, view.Cell.Y, view.Cell.Z),
             new Vector3(target.X, target.Y, target.Z));
         if (verdict == WaystoneTeleportVerdict.Teleport)
             Close();
         else
-            w.Toast.Show(WaystoneText.Refusal(verdict));
+            w.Hud.Toast.Show(WaystoneText.Refusal(verdict));
     }
 
     // A connected trip: judged here first on the mirrored rows and pool, so a refusal gets its reason at once, then sent
@@ -277,13 +277,13 @@ internal sealed class WaystoneInput
     private void RequestTrip(World w, (int X, int Y, int Z) to)
     {
         var verdict = WaystoneTeleport.Judge(w.Inventory.Waystones, session.Waystones.Peek(to.X, to.Y, to.Z), view.Cell,
-            to, WaystoneTeleport.IsFree(w.Camera.IsCreative, w.Camera.IsFlying), w.Mana);
+            to, WaystoneTeleport.IsFree(w.Camera.IsCreative, w.Camera.IsFlying), w.LocalPlayer.Mana);
         if (verdict != WaystoneTeleportVerdict.Teleport)
         {
-            w.Toast.Show(WaystoneText.Refusal(verdict));
+            w.Hud.Toast.Show(WaystoneText.Refusal(verdict));
             return;
         }
-        w.RaiseIntent(WorldIntent.Waystone(w.Camera.Position, w.Camera.LastAimDirection, to));
+        w.Intents.RaiseIntent(WorldIntent.Waystone(w.Camera.Position, w.Camera.LastAimDirection, to));
         Close();
     }
 
@@ -294,7 +294,7 @@ internal sealed class WaystoneInput
     }
 
     private WaystoneRecord? RecordAt(int x, int y, int z) =>
-        Connected ? session.Waystones.Peek(x, y, z) : _world?.Waystones.Peek(x, y, z);
+        Connected ? session.Waystones.Peek(x, y, z) : _world?.Waystones.Registry.Peek(x, y, z);
 
     private WaystoneRealm RealmAt(int x, int y, int z) => RealmLookup.At(_world, x, y, z);
 }

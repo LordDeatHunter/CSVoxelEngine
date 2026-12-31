@@ -36,8 +36,8 @@ internal static class ScenarioStatues
         var chunks = world.GetChunkManager();
         Set(chunks, new Vector3(spot.U, spot.Y, spot.V), GardenPalette.StatueOf(spot.Sign));
         Set(chunks, new Vector3(spot.U, spot.Y + 1, spot.V), GardenPalette.StatueUpper);
-        var statue = world.Statues.StandLoose(spot);
-        if (item != null) world.Statues.SetHeld(statue, ContentRegistry.Require(item));
+        var statue = world.Landmarks.Statues.StandLoose(spot);
+        if (item != null) world.Landmarks.Statues.SetHeld(statue, ContentRegistry.Require(item));
     }
 
     private static void Set(ChunkManager chunks, Vector3 cell, ushort block)

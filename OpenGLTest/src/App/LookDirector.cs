@@ -40,7 +40,7 @@ internal sealed class LookDirector(bool remembers)
         UiTheme.Use(UiLook.Of(GameSettings.UiLook is { } picked && picked < age ? picked : age));
         if (age > _told)
         {
-            world.Toast.Show(UiLook.Of(age).Greeting);
+            world.Hud.Toast.Show(UiLook.Of(age).Greeting);
             world.Sounds.Play(SfxLibrary.QuestCompleteGroup);
         }
         _told = age;

@@ -339,7 +339,7 @@ internal sealed class StreamRequests
         // The producer is a test's: it runs here and now
         if (_meshProducer is { } producer)
             return Task.FromResult(Pack(region, nonce, producer(region.Level, region.X, region.Z)));
-        var lod = _state.World.GetLodManager();
+        var lod = _state.World.Streaming.Lod;
         return Task.Run(() => Pack(region, nonce, lod.BuildRegion(region.Level, region.X, region.Z, forClient: true)));
     }
 

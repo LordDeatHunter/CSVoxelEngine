@@ -59,14 +59,14 @@ public sealed class UseTimeTests : IDisposable
         // Holding for less than the item's seconds does nothing yet
         for (var t = 0f; t < bandage.UseSeconds - 0.15f; t += Dt)
             world.RightClick.UpdateUseCharge(Dt);
-        Assert.Equal(40, world.Health);
+        Assert.Equal(40, world.LocalPlayer.Health);
         Assert.True(world.RightClick.IsUseCharging);
 
         // Completing the hold runs the use: healed, one bandage spent
         for (var t = 0f; t < 0.4f; t += Dt)
             world.RightClick.UpdateUseCharge(Dt);
         Assert.False(world.RightClick.IsUseCharging);
-        Assert.Equal(40 + PlayerConfig.BandageHealAmount, world.Health);
+        Assert.Equal(40 + PlayerConfig.BandageHealAmount, world.LocalPlayer.Health);
         Assert.Equal(0, world.Inventory.CountFor(bandage.Id));
     }
 
@@ -79,7 +79,7 @@ public sealed class UseTimeTests : IDisposable
         world.RightClick.CancelUseCharge();
 
         Assert.False(world.RightClick.IsUseCharging);
-        Assert.Equal(40, world.Health);
+        Assert.Equal(40, world.LocalPlayer.Health);
         Assert.Equal(1, world.Inventory.CountFor(bandage.Id));
     }
 
@@ -109,7 +109,7 @@ public sealed class UseTimeTests : IDisposable
         for (var i = 0; i < 3; i++) world.RightClick.UpdateUseCharge(Dt);
         if (!letGoFirst) world.RightClick.ReleaseUseCharge();
 
-        var healed = world.Health > 40;
+        var healed = world.LocalPlayer.Health > 40;
         var spent = world.Inventory.CountFor(bandage.Id) == 0;
         Assert.Equal(!letGoFirst, healed);
         Assert.Equal(healed, spent);
@@ -123,7 +123,7 @@ public sealed class UseTimeTests : IDisposable
     {
         var world = NewClientWorld(out var bandage);
         var lowered = 0;
-        world.IntentRaised = intent =>
+        world.Intents.IntentRaised = intent =>
         {
             if (intent.Kind == VoxelEngine.Networking.NetIntentKind.Shoot && intent.Charge <= 0f) lowered++;
         };

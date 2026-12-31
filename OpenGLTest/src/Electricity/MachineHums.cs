@@ -38,7 +38,7 @@ internal sealed class MachineHums(World world)
     private void Search(Vector3 listener)
     {
         _running.Clear();
-        foreach (var network in world.Power.Networks)
+        foreach (var network in world.Stations.Power.Networks)
         {
             if (network.Speed <= 0f) continue;
             foreach (var cell in network.Cells)
@@ -50,7 +50,7 @@ internal sealed class MachineHums(World world)
                         Math.Clamp(network.SpeedOf(cell.Cell), AudioConfig.MachineMinPitch, AudioConfig.MachineMaxPitch));
             }
         }
-        foreach (var (anchor, _, state) in world.Kilns.KilnView())
+        foreach (var (anchor, _, state) in world.Stations.Kilns.KilnView())
             if (state.Lit && state.Profile.Electric)
                 Add(SfxLibrary.ElectricFurnaceHumGroup, ((int)anchor.X, (int)anchor.Y, (int)anchor.Z), listener, AudioConfig.MachineHumRangeBlocks);
     }
@@ -80,7 +80,7 @@ internal sealed class MachineHums(World world)
     };
 
     private bool HasWork(PowerCell cell) => cell.Profile.Machine == MachineKind.Drive
-        || world.Machines.WorkCycle(cell.Cell, cell.Profile, world.GetChunkManager()) != null;
+        || world.Stations.Machines.WorkCycle(cell.Cell, cell.Profile, world.GetChunkManager()) != null;
 
     private void Add(string group, (int X, int Y, int Z) cell, Vector3 listener, float range, float pitch = 1f)
     {

@@ -112,7 +112,7 @@ public static class ServerLaunch
             gameWorld = new World(null!, null!, null!, null!, null!, null!, null, save, serverMode: true,
                 worldSource: source);
             // Where a new world starts; a saved clock overrides it when loading finishes
-            gameWorld.SetLightingTime(DayCycle.NewWorldTime);
+            gameWorld.Clock.SetLightingTime(DayCycle.NewWorldTime);
         }
         catch (InvalidDataException e)
         {

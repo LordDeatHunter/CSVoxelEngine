@@ -82,7 +82,7 @@ public sealed class SarcophagusTests : IDisposable
         // The way such a world generated it: two sarcophagus blocks end to end, facing away from each other
         _world.Set(head.X, head.Y, head.Z, Coffin.Id, coffin.State);
         _world.Set(foot.X, foot.Y, foot.Z, Coffin.Id, (byte)(coffin.State ^ 1));
-        var pyramids = _world.World.Pyramids;
+        var pyramids = _world.World.Landmarks.Pyramids;
         var record = pyramids.Track(site);
         pyramids.JoinLooseHalves(record, _world.Manager);
         Assert.Equal((Coffin.Id, coffin.State), (_world.IdAt(head.X, head.Y, head.Z), _world.StateAt(head.X, head.Y, head.Z)));

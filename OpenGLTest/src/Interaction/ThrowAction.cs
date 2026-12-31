@@ -11,6 +11,7 @@ using VoxelEngine.Networking;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Posing;
+using VoxelEngine.Simulation.Populations;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Discovery;
@@ -51,23 +52,21 @@ internal sealed class ThrowAction
     private Inventory Inventory => _world.Inventory;
     private MobStrikes Strikes => _world.Strikes;
 
-    internal ThrowAction(World world, ChunkManager chunkManager, DropManager dropManager, GoblinManager? goblins,
-        HellMobManager? hellMobs, CaveMobManager? caveMobs, SkeletonManager? skeletons, SkeletonKingManager? kings,
-        SandwormManager? sandworms, WildlifeManager? wildlife, List<Mob> mobs, List<ThrownProjectile> projectiles,
-        bool clientMode, LeafParticleSystem? leaves, SkyMobManager? skyMobs = null)
+    internal ThrowAction(World world, ChunkManager chunkManager, DropManager dropManager, MobPopulations populations,
+        List<Mob> mobs, List<ThrownProjectile> projectiles, bool clientMode, LeafParticleSystem? leaves)
     {
         _leaves = leaves;
-        _skyMobs = skyMobs;
-        _kings = kings;
-        _sandworms = sandworms;
-        _wildlife = wildlife;
-        _hellMobs = hellMobs;
-        _caveMobs = caveMobs;
-        _skeletons = skeletons;
+        _skyMobs = populations.SkyMobManager;
+        _kings = populations.SkeletonKingManager;
+        _sandworms = populations.SandwormManager;
+        _wildlife = populations.WildlifeManager;
+        _hellMobs = populations.HellMobManager;
+        _caveMobs = populations.CaveMobManager;
+        _skeletons = populations.SkeletonManager;
         _world = world;
         _chunkManager = chunkManager;
         _dropManager = dropManager;
-        _goblins = goblins;
+        _goblins = populations.GoblinManager;
         _mobs = mobs;
         _projectiles = projectiles;
         _clientMode = clientMode;
@@ -116,10 +115,10 @@ internal sealed class ThrowAction
             AddProjectiles(_caveMobs.Boulders);
             AddProjectiles(_caveMobs.Curses);
         }
-        AddProjectiles(_world.GardenMobs.Seeds);
-        AddProjectiles(_world.GardenMobs.Bolts);
-        AddProjectiles(_world.Pyramids.Darts);
-        AddProjectiles(_world.Shrines.Darts);
+        AddProjectiles(_world.Populations.GardenMobs.Seeds);
+        AddProjectiles(_world.Populations.GardenMobs.Bolts);
+        AddProjectiles(_world.Landmarks.Pyramids.Darts);
+        AddProjectiles(_world.Landmarks.Shrines.Darts);
         if (_skeletons != null) AddProjectiles(_skeletons.Arrows);
         if (_kings != null) AddProjectiles(_kings.Bones);
         if (_sandworms != null)
@@ -163,10 +162,10 @@ internal sealed class ThrowAction
         if (id == 0 || inventory.SelectedCount <= 0) return false;
         if (ItemRegistry.TryGet(id) is not { } item || !item.ThrowsAt(charge01)) return false;
         // The thrower's own client paces its bolts; one early by more than the network's jitter is refused
-        if (item.ThrowBolt != null && _world.Now < player.BoltReadyAt - PlayerConfig.ThrowBoltSlackSeconds) return false;
+        if (item.ThrowBolt != null && _world.Clock.Now < player.BoltReadyAt - PlayerConfig.ThrowBoltSlackSeconds) return false;
         if (!TryLaunchThrow(inventory, item, MathUtils.Clamp01(charge01), player.Eye, player.ViewDirection,
                 player.IsCreative, player.PlayerId, player.Health)) return false;
-        if (item.ThrowBolt is { } bolt) player.BoltReadyAt = _world.Now + bolt.CooldownSeconds;
+        if (item.ThrowBolt is { } bolt) player.BoltReadyAt = _world.Clock.Now + bolt.CooldownSeconds;
         return true;
     }
 
@@ -304,8 +303,8 @@ internal sealed class ThrowAction
     // A held button throws the next one as soon as the item's pause is over
     private bool ThrowNow(Item item, ThrowBolt bolt)
     {
-        if (_world.Now < _boltReadyAt || !Launch(item, 1f)) return false;
-        _boltReadyAt = _world.Now + bolt.CooldownSeconds;
+        if (_world.Clock.Now < _boltReadyAt || !Launch(item, 1f)) return false;
+        _boltReadyAt = _world.Clock.Now + bolt.CooldownSeconds;
         return true;
     }
 
@@ -319,7 +318,7 @@ internal sealed class ThrowAction
             launched = TryLaunchThrow(Inventory, item, charge01, Camera.Position, aim, Camera.IsCreative, thrower: 0,
                 _world.LocalPlayer.LocalContext().Health);
         if (!launched) return false;
-        _world.RaiseIntent(WorldIntent.Throw(Camera.AimEye, aim, charge01));
+        _world.Intents.RaiseIntent(WorldIntent.Throw(Camera.AimEye, aim, charge01));
         Camera.NotifyPlayerAction();
         _world.Sounds.Play(SfxLibrary.ThrowGroup);
         Player.ReleaseThrow(charge01, _throwOffhand);
@@ -556,7 +555,7 @@ internal sealed class ThrowAction
         var id = _chunkManager.GetBlockGlobal((int)struck.X, (int)struck.Y, (int)struck.Z);
         if (id == 0) return;
         _world.Sounds.PlayAt(SfxLibrary.HitGroupOf(id), projectile.Position);
-        _world.WaspNests?.Hit(struck, id, projectile.Origin);
+        _world.Landmarks.WaspNests?.Hit(struck, id, projectile.Origin);
     }
 
     // A throw that came to rest: one that sticks stays in the terrain it hit, tip first; anything else (and a

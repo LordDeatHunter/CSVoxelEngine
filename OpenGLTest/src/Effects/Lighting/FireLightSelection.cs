@@ -18,6 +18,8 @@ public static class FireLightSelection
     /// </summary>
     public static int Nearest(IReadOnlyList<FireLight> lights, Vector3 eye, Span<int> picked)
     {
+        // Burning fuses can already occupy every slot when the first charge in a chain detonates.
+        if (picked.IsEmpty) return 0;
         Span<float> distances = stackalloc float[picked.Length];
         var count = 0;
         for (var i = 0; i < lights.Count; i++)

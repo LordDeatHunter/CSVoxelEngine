@@ -20,6 +20,8 @@ using VoxelEngine.Player;
 using VoxelEngine.Electricity.Saves;
 using VoxelEngine.Railway.Saves;
 using VoxelEngine.Saves.Waypoints;
+using VoxelEngine.Simulation.Populations;
+using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Garden;
@@ -60,48 +62,46 @@ internal sealed class WorldPersistence
     private readonly CastingManager _casting;
 
     private WorldPhase Phase => _world.Phase;
-    private double LightingTime => _world.LightingTime;
+    private double LightingTime => _world.Clock.LightingTime;
     private Camera Camera => _world.Camera;
     private Inventory Inventory => _world.Inventory;
-    private IReadOnlyList<Slime> Slimes => _world.Slimes;
-    private IReadOnlyList<Goblin> Goblins => _world.Goblins;
-    private IReadOnlyList<HellMob> HellMobs => _world.HellMobs;
-    private IReadOnlyList<SkyMob> SkyMobs => _world.SkyMobs;
-    private IReadOnlyList<CaveMob> CaveMobs => _world.CaveMobs;
-    private IReadOnlyList<Skeleton> Skeletons => _world.Skeletons;
-    private IReadOnlyList<SkeletonKing> SkeletonKings => _world.SkeletonKings;
-    private IReadOnlyList<Sandworm> Sandworms => _world.Sandworms;
+    private IReadOnlyList<Slime> Slimes => _world.Populations.Slimes;
+    private IReadOnlyList<Goblin> Goblins => _world.Populations.Goblins;
+    private IReadOnlyList<HellMob> HellMobs => _world.Populations.HellMobs;
+    private IReadOnlyList<SkyMob> SkyMobs => _world.Populations.SkyMobs;
+    private IReadOnlyList<CaveMob> CaveMobs => _world.Populations.CaveMobs;
+    private IReadOnlyList<Skeleton> Skeletons => _world.Populations.Skeletons;
+    private IReadOnlyList<SkeletonKing> SkeletonKings => _world.Populations.SkeletonKings;
+    private IReadOnlyList<Sandworm> Sandworms => _world.Populations.Sandworms;
     private LocalPlayer LocalPlayer => _world.LocalPlayer;
 
     internal WorldPersistence(World world, ChunkSaveStore? saveStore, ChunkManager chunkManager,
-        DropManager dropManager, SlimeManager? slimes, GoblinManager? goblins, HellMobManager? hellMobs,
-        SkyMobManager? skyMobs, WildlifeManager? wildlife, CaveMobManager? caveMobs, SkeletonManager? skeletons, SkeletonKingManager? kings, SandwormManager? sandworms,
-        PlayerHealth health, bool serverMode, PlayerSaveData? savedPlayer, EntitySaveData? savedEntities,
-        CampfireManager campfires, QuernManager querns, KilnManager kilns, CastingManager casting,
+        DropManager dropManager, MobPopulations populations, PlayerHealth health, bool serverMode,
+        PlayerSaveData? savedPlayer, EntitySaveData? savedEntities, WorldStations stations,
         StationSaveData? savedStations, InFlightSaves inFlight)
     {
         _world = world;
         _inFlight = inFlight;
         _inFlight.Load(savedEntities);
-        _campfires = campfires;
-        _querns = querns;
-        _kilns = kilns;
-        _casting = casting;
+        _campfires = stations.Campfires;
+        _querns = stations.Querns;
+        _kilns = stations.Kilns;
+        _casting = stations.Casting;
         RestoreStations(savedStations, saveStore);
         _saveStore = saveStore;
         _chunkManager = chunkManager;
         _dropManager = dropManager;
-        _slimes = slimes;
-        _goblins = goblins;
-        _hellMobs = hellMobs;
-        _skyMobs = skyMobs;
-        _wildlife = wildlife;
+        _slimes = populations.SlimeManager;
+        _goblins = populations.GoblinManager;
+        _hellMobs = populations.HellMobManager;
+        _skyMobs = populations.SkyMobManager;
+        _wildlife = populations.WildlifeManager;
         _wildlife?.DireBoars.Restore(savedEntities?.BoarKills ?? 0);
         _wildlife?.TRexes.Restore(savedEntities?.DinosaurKills ?? 0);
-        _caveMobs = caveMobs;
-        _skeletons = skeletons;
-        _kings = kings;
-        _sandworms = sandworms;
+        _caveMobs = populations.CaveMobManager;
+        _skeletons = populations.SkeletonManager;
+        _kings = populations.SkeletonKingManager;
+        _sandworms = populations.SandwormManager;
         _health = health;
         _serverMode = serverMode;
         _savedPlayer = savedPlayer;
@@ -570,7 +570,7 @@ internal sealed class WorldPersistence
         if (SkeletonKingManager.HeightOf(name) > 0f)
         {
             var home = mob.TowerCell is { Length: 2 } c && TowerPlacement.TryGetSite(c[0], c[1], out var site)
-                ? _world.Towers.Track(site).KingHome
+                ? _world.Landmarks.Towers.Track(site).KingHome
                 : SkeletonKingHome.Unbound(center - new Vector3(0f, MobConfig.SkeletonKingHeight / 2f, 0f));
             return _kings!.Spawn(center, home, spawnIn: false);
         }
@@ -619,7 +619,7 @@ internal sealed class WorldPersistence
         }
         // Likewise a Lost Garden mob, hidden, rooted and at the height it was
         if (GardenMobManager.HeightOf(name) > 0f)
-            return _world.GardenMobs.Place(name, center, MobSaveCodec.GardenStateOf(mob.Garden), spawnIn: false);
+            return _world.Populations.GardenMobs.Place(name, center, MobSaveCodec.GardenStateOf(mob.Garden), spawnIn: false);
         return _hellMobs!.Spawn(name, center);
     }
 
@@ -644,14 +644,14 @@ internal sealed class WorldPersistence
         mobs.AddRange(from t in SkyMobs where !t.IsDead select MobSaveCodec.Capture(t, null, tier: t.Tier));
         // The scarabs a sandworm called are its brood of the moment: the restored worm calls new ones,
         // and a nest's wasps are its own: it lets them out again (WaspNests)
-        mobs.AddRange(from t in _world.Wildlife where !t.IsDead && t is not (GiantScarab { IsSummoned: true } or GiantWasp { Home: not null })
+        mobs.AddRange(from t in _world.Populations.Wildlife where !t.IsDead && t is not (GiantScarab { IsSummoned: true } or GiantWasp { Home: not null })
             select CaptureAnimal(t));
         // A pharaoh is not saved: its pyramid raises it fresh on its throne when a player comes back
         mobs.AddRange(from t in CaveMobs where !t.IsDead && t is not Pharaoh
             select MobSaveCodec.Capture(t, null, tier: t.Tier));
         // A running fight is not saved, so its mobs are not either, nor a boss's; unfinished rooms are guarded anew
-        mobs.AddRange(from t in _world.GardenMobs.Mobs where !t.IsDead && !t.IsDying && _world.Gardens.Fights?.Owns(t) != true
-                && _world.Gardens.Garrisons?.Owns(t) != true && _world.GardenBossManager?.Owns(t) != true
+        mobs.AddRange(from t in _world.Populations.GardenMobs.Mobs where !t.IsDead && !t.IsDying && _world.Landmarks.Gardens.Fights?.Owns(t) != true
+                && _world.Landmarks.Gardens.Garrisons?.Owns(t) != true && _world.Populations.GardenBossManager?.Owns(t) != true
             select MobSaveCodec.Capture(t, null));
         mobs.AddRange(from t in Skeletons where !t.IsDead
             select MobSaveCodec.Capture(t, null, floor: t.Floor, outfit: t.Outfit.Code));
@@ -727,27 +727,27 @@ internal sealed class WorldPersistence
         if (saved == null)
             return;
         GardenDealUpgrade.Apply(saved, saveStore?.IndexedChunks ?? []);
-        var skipped = _world.Lanterns.Restore(saved.Lanterns) + _campfires.Restore(saved.Campfires) + _querns.Restore(saved.Querns)
-            + _world.Machines.Restore(saved.Machines) + _world.Machines.RestorePicks(saved.MachinePicks)
-            + _world.Machines.Ports.Restore(saved.SideRoles)
-            + _world.Pipes.Ports.Restore(saved.PipeRoles) + _world.FluidPipes.Ports.Restore(saved.FluidPipeRoles)
-            + _kilns.Restore(saved.Kilns) + _casting.Restore(saved.Casts) + _world.Chests.Restore(saved.Chests)
-            + _world.Waystones.Restore(saved.Waystones) + _world.Smithing.Restore(saved)
-            + _world.Towers.Restore(saved.Towers) + _world.Stumps.Restore(saved.Stumps) + _world.IngotPiles.Restore(saved.IngotPiles)
-            + _world.Signs.Restore(saved.Signs) + _world.StationTools.Restore(saved.StationTools)
-            + _world.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Saplings.Restore(saved.Saplings)
-            + _world.Works.Restore(saved.ArcanaWorks) + _world.Pyramids.Restore(saved.Pyramids)
-            + _world.Shrines.Restore(saved.JungleShrines)
-            + _world.Gardens.Restore(saved.Gardens) + _world.Statues.Restore(saved.GardenStatues)
-            + _world.Puzzles.Restore(saved.GardenPuzzles)
-            + _world.CharcoalPiles.Restore(saved.CharcoalPiles) + _world.Taps.Restore(saved.TapHoles)
-            + _world.Sites.Restore(saved.BuildingSites)
+        var skipped = _world.Stations.Lanterns.Restore(saved.Lanterns) + _campfires.Restore(saved.Campfires) + _querns.Restore(saved.Querns)
+            + _world.Stations.Machines.Restore(saved.Machines) + _world.Stations.Machines.RestorePicks(saved.MachinePicks)
+            + _world.Stations.Machines.Ports.Restore(saved.SideRoles)
+            + _world.Stations.Pipes.Ports.Restore(saved.PipeRoles) + _world.Stations.FluidPipes.Ports.Restore(saved.FluidPipeRoles)
+            + _kilns.Restore(saved.Kilns) + _casting.Restore(saved.Casts) + _world.Stations.Chests.Restore(saved.Chests)
+            + _world.Waystones.Registry.Restore(saved.Waystones) + _world.Stations.Smithing.Restore(saved)
+            + _world.Landmarks.Towers.Restore(saved.Towers) + _world.Stations.Stumps.Restore(saved.Stumps) + _world.Stations.IngotPiles.Restore(saved.IngotPiles)
+            + _world.Stations.Signs.Restore(saved.Signs) + _world.Stations.StationTools.Restore(saved.StationTools)
+            + _world.Stations.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Trees.Saplings.Restore(saved.Saplings)
+            + _world.Stations.Works.Restore(saved.ArcanaWorks) + _world.Landmarks.Pyramids.Restore(saved.Pyramids)
+            + _world.Landmarks.Shrines.Restore(saved.JungleShrines)
+            + _world.Landmarks.Gardens.Restore(saved.Gardens) + _world.Landmarks.Statues.Restore(saved.GardenStatues)
+            + _world.Landmarks.Puzzles.Restore(saved.GardenPuzzles)
+            + _world.Stations.CharcoalPiles.Restore(saved.CharcoalPiles) + _world.Stations.Taps.Restore(saved.TapHoles)
+            + _world.Stations.Sites.Restore(saved.BuildingSites)
             + Simulation.Fire.FireSaves.Restore(_world.Fires, saved.BlockFires);
         _world.Fires.SpreadEnabled = !saved.FireSpreadOff;
-        _world.Dens?.Restore(saved.Dens);
-        _world.Igloos?.Restore(saved.Igloos);
-        _world.WaspNests?.Restore(saved.WaspNests);
-        _world.EntGrove?.Restore(saved.Ents);
+        _world.Landmarks.Dens?.Restore(saved.Dens);
+        _world.Landmarks.Igloos?.Restore(saved.Igloos);
+        _world.Landmarks.WaspNests?.Restore(saved.WaspNests);
+        _world.Landmarks.EntGrove?.Restore(saved.Ents);
         _world.TempWebs.Restore(saved.TempWebs);
         skipped += RailSaves.Restore(saved.Railway, _world.Railway.Graph, _world.Railway.Carts, _world.Railway.Generated);
         skipped += ElectricSaves.Restore(saved.Electricity, _world.Electricity.Graph, _world.Electricity.Batteries);
@@ -761,49 +761,49 @@ internal sealed class WorldPersistence
     {
         if (_saveStore == null) return;
         // A king killed earlier this frame defeats its tower before the altar is captured, never saved as dormant
-        _world.Towers.SettleAltars(_kings, PendingKingFor);
+        _world.Landmarks.Towers.SettleAltars(_kings, PendingKingFor);
         var data = new StationSaveData
         {
             Campfires = _campfires.Capture(),
             Querns = _querns.Capture(),
-            Machines = _world.Machines.Capture(),
-            MachinePicks = _world.Machines.CapturePicks(),
-            SideRoles = _world.Machines.Ports.Capture(),
-            PipeRoles = _world.Pipes.Ports.Capture(),
-            FluidPipeRoles = _world.FluidPipes.Ports.Capture(),
+            Machines = _world.Stations.Machines.Capture(),
+            MachinePicks = _world.Stations.Machines.CapturePicks(),
+            SideRoles = _world.Stations.Machines.Ports.Capture(),
+            PipeRoles = _world.Stations.Pipes.Ports.Capture(),
+            FluidPipeRoles = _world.Stations.FluidPipes.Ports.Capture(),
             Kilns = _kilns.Capture(),
             Casts = _casting.Capture(),
-            Chests = _world.Chests.Capture(),
-            Lanterns = _world.Lanterns.Capture(),
-            Stumps = _world.Stumps.Capture(),
-            BuildingSites = _world.Sites.Capture(),
-            TapHoles = _world.Taps.Capture(),
-            IngotPiles = _world.IngotPiles.Capture(),
-            Signs = _world.Signs.Capture(),
-            StationTools = _world.StationTools.Capture(),
-            StandingCrucibles = _world.StandingCrucibles.Capture(),
-            Waystones = _world.Waystones.Capture(),
-            Towers = _world.Towers.Capture(),
-            Saplings = _world.Saplings.Capture(),
-            Dens = _world.Dens?.Capture(),
-            Igloos = _world.Igloos?.Capture(),
-            WaspNests = _world.WaspNests?.Capture(_world.LightingTime),
-            Ents = _world.EntGrove?.Capture(),
+            Chests = _world.Stations.Chests.Capture(),
+            Lanterns = _world.Stations.Lanterns.Capture(),
+            Stumps = _world.Stations.Stumps.Capture(),
+            BuildingSites = _world.Stations.Sites.Capture(),
+            TapHoles = _world.Stations.Taps.Capture(),
+            IngotPiles = _world.Stations.IngotPiles.Capture(),
+            Signs = _world.Stations.Signs.Capture(),
+            StationTools = _world.Stations.StationTools.Capture(),
+            StandingCrucibles = _world.Stations.StandingCrucibles.Capture(),
+            Waystones = _world.Waystones.Registry.Capture(),
+            Towers = _world.Landmarks.Towers.Capture(),
+            Saplings = _world.Trees.Saplings.Capture(),
+            Dens = _world.Landmarks.Dens?.Capture(),
+            Igloos = _world.Landmarks.Igloos?.Capture(),
+            WaspNests = _world.Landmarks.WaspNests?.Capture(_world.Clock.LightingTime),
+            Ents = _world.Landmarks.EntGrove?.Capture(),
             TempWebs = _world.TempWebs.Capture(),
-            ArcanaWorks = _world.Works.Capture(),
-            Pyramids = _world.Pyramids.Capture(),
-            JungleShrines = _world.Shrines.Capture(),
-            Gardens = _world.Gardens.Capture(),
+            ArcanaWorks = _world.Stations.Works.Capture(),
+            Pyramids = _world.Landmarks.Pyramids.Capture(),
+            JungleShrines = _world.Landmarks.Shrines.Capture(),
+            Gardens = _world.Landmarks.Gardens.Capture(),
             GardenDeal = GardenDealUpgrade.Version,
-            GardenStatues = _world.Statues.Capture(),
-            GardenPuzzles = _world.Puzzles.Save(),
-            CharcoalPiles = _world.CharcoalPiles.Capture(),
+            GardenStatues = _world.Landmarks.Statues.Capture(),
+            GardenPuzzles = _world.Landmarks.Puzzles.Save(),
+            CharcoalPiles = _world.Stations.CharcoalPiles.Capture(),
             Railway = RailSaves.Capture(_world.Railway.Graph, _world.Railway.Carts, _world.Railway.Generated),
             Electricity = ElectricSaves.Capture(_world.Electricity.Graph, _world.Electricity.Batteries),
             BlockFires = Simulation.Fire.FireSaves.Capture(_world.Fires),
             FireSpreadOff = !_world.Fires.SpreadEnabled,
         };
-        _world.Smithing.Capture(data);
+        _world.Stations.Smithing.Capture(data);
         _saveStore.EnqueueFile(StationSaveCodec.FileName, StationSaveCodec.ToBytes(data));
     }
 

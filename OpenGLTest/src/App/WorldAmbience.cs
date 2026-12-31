@@ -41,7 +41,7 @@ internal sealed class WorldAmbience : IDisposable
         _openWind.Update(lighting.Air.Weather, lighting.Air.Outdoor, lighting.UnderwaterT, eyeY, _duck.Level, dt);
         _cave.Update(world, CaveAmbience.Share(lighting.EyeDepthBelowGround, lighting.EyeSkyLight, eyeY), lighting.UnderwaterT,
             _duck.Level, dt);
-        _thunder.Update(world.LightingTime, lighting.Air.Weather.Storm, RainAmbience.DepthFade(lighting.EyeDepthBelowGround),
+        _thunder.Update(world.Clock.LightingTime, lighting.Air.Weather.Storm, RainAmbience.DepthFade(lighting.EyeDepthBelowGround),
             world.Sounds);
         var glide = world.Camera.Glide;
         _wind.Update(glide.IsOpen ? glide.SpeedShare : null, dt);

@@ -129,11 +129,11 @@ internal sealed class TamingInteraction(World world, bool clientMode)
             case MobUseKind.ToggleStay:
                 if (clientMode)
                 {
-                    if (player.Camera != null) world.Toast.Show(animal.Bond!.Staying ? "Following you" : "Staying here");
+                    if (player.Camera != null) world.Hud.Toast.Show(animal.Bond!.Staying ? "Following you" : "Staying here");
                     return true;
                 }
                 animal.Bond!.Staying = !animal.Bond.Staying;
-                if (player.Camera != null) world.Toast.Show(animal.Bond.Staying ? "Staying here" : "Following you");
+                if (player.Camera != null) world.Hud.Toast.Show(animal.Bond.Staying ? "Staying here" : "Following you");
                 return true;
             case MobUseKind.Mount:
                 return clientMode || Mount?.Invoke(animal, player) == true;
@@ -172,7 +172,7 @@ internal sealed class TamingInteraction(World world, bool clientMode)
             case FeedResult.Tamed:
                 world.SpellFx.Emit(SpellFx.Ring(head, TamedRingRadius, TamedColor));
                 world.SpellFx.Emit(SpellFx.Impact(head, TamedColor));
-                if (player.Camera != null) world.Toast.Show($"Tamed the {animal.LabelName}");
+                if (player.Camera != null) world.Hud.Toast.Show($"Tamed the {animal.LabelName}");
                 break;
             case FeedResult.Mended:
                 world.SpellFx.Emit(SpellFx.Impact(head, TamedColor));
@@ -190,7 +190,7 @@ internal sealed class TamingInteraction(World world, bool clientMode)
     // A refusal: only the clicking player hears of it (a client shows its own, the server's replay shows nothing)
     private void Refuse(PlayerContext player, string text)
     {
-        if (player.Camera != null) world.Toast.Show(text);
+        if (player.Camera != null) world.Hud.Toast.Show(text);
     }
 
     // Spends the item in hand (a creative player keeps it): a stack loses one, an instance (a saddle) goes whole

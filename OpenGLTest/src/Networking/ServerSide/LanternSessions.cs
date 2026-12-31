@@ -8,7 +8,7 @@ internal sealed class LanternSessions(ServerState state)
     private LanternState? Resolve(ServerPlayer player, LanternTarget target)
     {
         player.Aim(player.Position, player.Context.Forward);
-        return state.World.Lanterns.Resolve(player.Context, state.World.GetChunkManager(), target.Instance, target.Cell);
+        return state.World.Stations.Lanterns.Resolve(player.Context, state.World.GetChunkManager(), target.Instance, target.Cell);
     }
 
     internal void Open(ClientConnection client, PacketReader reader)

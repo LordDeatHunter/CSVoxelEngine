@@ -42,7 +42,7 @@ internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, Fire
         _petrified.Update(deltaTime);
         var (x, y, z) = world.Camera.Position.BlockCell();
         GardenRecord? here = null;
-        foreach (var record in world.Gardens.Records)
+        foreach (var record in world.Landmarks.Gardens.Records)
             if (!record.Conquered && record.Site.Holds(x, y, z)) here = record;
         if (here == null)
         {
@@ -120,7 +120,7 @@ internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, Fire
 
     private void WatchSolved(GardenRecord record, GardenPuzzleRoom room)
     {
-        var live = world.Puzzles.Of(record, room);
+        var live = world.Landmarks.Puzzles.Of(record, room);
         if (!live.IsSolved)
         {
             _unsolved.Add(live);

@@ -26,7 +26,7 @@ internal sealed class FrostMobEffects(World world, BlockDebrisSystem debris, Chu
     /// <summary>One frame of the show, seen from <paramref name="eye"/>.</summary>
     internal void Update(Vector3 eye)
     {
-        var animals = world.Wildlife;
+        var animals = world.Populations.Wildlife;
         for (var i = 0; i < animals.Count; i++)
         {
             if (animals[i] is not Yeti yeti) continue;

@@ -23,6 +23,8 @@ using VoxelEngine.Particles.Splashes;
 using VoxelEngine.Particles.Sprites;
 using VoxelEngine.Particles.Swarms;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Populations;
+using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.Weather;
@@ -92,56 +94,55 @@ internal sealed class AmbientEffects
 
     private Camera Camera => _world.Camera;
 
-    internal AmbientEffects(World world, ChunkManager chunkManager, FireParticleSystem fire, FireParticleSystem torchFire,
-        BubbleParticleSystem bubbles, BlockDebrisSystem debris, DropManager dropManager, FallingBlockManager falling,
-        ExplosionManager explosions, List<Mob> mobs, List<ThrownProjectile> projectiles, bool serverMode,
-        CampfireManager campfires, KilnManager kilns, GoblinManager? goblins)
+    internal AmbientEffects(World world, ChunkManager chunkManager, WorldParticles particles, DropManager dropManager,
+        FallingBlockManager falling, ExplosionManager explosions, List<Mob> mobs, List<ThrownProjectile> projectiles,
+        bool serverMode, WorldStations stations, MobPopulations populations)
     {
         _world = world;
         _chunkManager = chunkManager;
-        _fire = fire;
-        _torchFire = torchFire;
-        _bubbles = bubbles;
-        _debris = debris;
+        _fire = particles.Fire;
+        _torchFire = particles.TorchFire;
+        _bubbles = particles.Bubbles;
+        _debris = particles.Debris;
         _dropManager = dropManager;
         _falling = falling;
         _mobs = mobs;
         _projectiles = projectiles;
         _serverMode = serverMode;
-        _campfires = campfires;
-        _kilns = kilns;
-        _goblins = goblins;
-        _furnaces = new FurnaceEffects(fire, kilns, world.Smithing.Bloomeries, world.Smithing.CokeOvens, world.CharcoalPiles);
-        _blockFires = new BlockFireEffects(fire, world.Fires, world.Sounds);
+        _campfires = stations.Campfires;
+        _kilns = stations.Kilns;
+        _goblins = populations.GoblinManager;
+        _furnaces = new FurnaceEffects(particles.Fire, stations.Kilns, world.Stations.Smithing.Bloomeries, world.Stations.Smithing.CokeOvens, world.Stations.CharcoalPiles);
+        _blockFires = new BlockFireEffects(particles.Fire, world.Fires, world.Sounds);
         Sprites = new SpriteParticleSystem { BrightnessAt = SpriteBrightness };
-        _emitter = new ParticleEmitter(fire, Sprites);
+        _emitter = new ParticleEmitter(particles.Fire, Sprites);
         if (!serverMode) _shine = new CrystalShine(chunkManager, Sprites);
         _trails = new ProjectileTrails(_emitter);
         _shots = new ChargedShotTrails(Sprites);
         if (!serverMode) _ritual = new AltarRitualEffects(world, Sprites);
-        if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
+        if (!serverMode) _volcano = new VolcanoBossEffects(world, particles.Debris, chunkManager, projectiles, LavaStirs);
         if (!serverMode)
         {
-            _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
-            _trexes = new TRexEffects(world, debris, chunkManager, Heave, projectiles);
-            _bears = new BearEffects(world, debris, chunkManager);
+            _frost = new FrostMobEffects(world, particles.Debris, chunkManager, Heave, projectiles);
+            _trexes = new TRexEffects(world, particles.Debris, chunkManager, Heave, projectiles);
+            _bears = new BearEffects(world, particles.Debris, chunkManager);
         }
-        if (!serverMode) _raptors = new RaptorEffects(debris, world.Sounds, projectiles);
-        if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave, Sprites);
-        if (!serverMode) _pharaohs = new PharaohEffects(world, debris, chunkManager, Sprites);
+        if (!serverMode) _raptors = new RaptorEffects(particles.Debris, world.Sounds, projectiles);
+        if (!serverMode) _gardenBosses = new GardenBossEffects(world, particles.Debris, chunkManager, Heave, Sprites);
+        if (!serverMode) _pharaohs = new PharaohEffects(world, particles.Debris, chunkManager, Sprites);
         if (!serverMode) _swarms = new SwarmFlock(world, chunkManager, Sprites);
-        if (!serverMode) _ents = new EntEffects(world, debris, chunkManager, Heave, Sprites);
-        if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
+        if (!serverMode) _ents = new EntEffects(world, particles.Debris, chunkManager, Heave, Sprites);
+        if (!serverMode) _gardenMobs = new GardenMobEffects(world, particles.Debris);
         if (!serverMode)
         {
             _foam = new WaterFoam(chunkManager, SpriteBrightness,
-                () => _world.EyeCaveBiome == CaveBiome.UnderJungle ? SkyConfig.UnderJungleWaterGlowColor : null);
-            _scalds = new WaterScaldEffects(world, chunkManager, fire);
-            _splashes = new BodySplashes(world, chunkManager, debris, Ripples, dropManager, falling, explosions, mobs, projectiles);
-            _mires = new MireEffects(chunkManager, world.Sounds, debris);
+                () => _world.LocalPlayer.EyeCaveBiome == CaveBiome.UnderJungle ? SkyConfig.UnderJungleWaterGlowColor : null);
+            _scalds = new WaterScaldEffects(world, chunkManager, particles.Fire);
+            _splashes = new BodySplashes(world, chunkManager, particles.Debris, Ripples, dropManager, falling, explosions, mobs, projectiles);
+            _mires = new MireEffects(chunkManager, world.Sounds, particles.Debris);
             _mireBubbles = new MireBubbles(chunkManager, world.Sounds, Sprites);
             LavaBubbles = new LavaBubbleSystem(chunkManager, world.Sounds);
-            _quenches = new HotMetalQuenchEffects(world, chunkManager, fire, debris);
+            _quenches = new HotMetalQuenchEffects(world, chunkManager, particles.Fire, particles.Debris);
         }
     }
 
@@ -157,10 +158,23 @@ internal sealed class AmbientEffects
     /// <summary>The insects of the swarms weapons called, as they are drawn; null on a headless server.</summary>
     internal SwarmFlock? Swarms => _swarms;
 
+    /// <summary>One frame of what drifts round the player and the mobs: sprites, status effects, bloom clouds, motes and the
+    /// bosses' own. Never on a server, which spawns no particles.</summary>
+    internal void UpdateAirborne(float deltaTime)
+    {
+        UpdateSprites(deltaTime);
+        UpdateStatusParticles(deltaTime);
+        UpdateBloomClouds(deltaTime);
+        UpdateCaveMotes(deltaTime, _world.LocalPlayer.EyeCaveBiome);
+        UpdateSurfaceMotes(deltaTime, _world.LocalPlayer.EyeSurfaceBiome, _world.LocalPlayer.EyeCaveBiome,
+            CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(_world.Clock.LightingTime)));
+        UpdateBossEffects(deltaTime);
+    }
+
     /// <summary>Moves the sprite particles on; run before the effects that put up this frame's. Never on a server.</summary>
     internal void UpdateSprites(float deltaTime)
     {
-        var wind = Wind.Direction(_world.LightingTime);
+        var wind = Wind.Direction(_world.Clock.LightingTime);
         Sprites.Update(deltaTime, wind);
         _foam?.Update(deltaTime, wind, Camera.RenderEye);
         _shine?.Update(deltaTime, Camera.RenderEye, Camera.ViewDirection);
@@ -170,7 +184,7 @@ internal sealed class AmbientEffects
     private float SpriteBrightness(Vector3 at)
     {
         var light = EntityLight.Sample(_chunkManager, at);
-        var day = MathUtils.Lerp(ParticleConfig.SpriteNightSky, 1f, 1f - DayCycle.NightFactor(_world.LightingTime));
+        var day = MathUtils.Lerp(ParticleConfig.SpriteNightSky, 1f, 1f - DayCycle.NightFactor(_world.Clock.LightingTime));
         return MathUtils.Lerp(ParticleConfig.SpriteDarkBrightness, 1f, MathF.Max(light.Sun * day, light.Block));
     }
 
@@ -197,7 +211,7 @@ internal sealed class AmbientEffects
                     AddHeldLight(_world.Camera.Position, _world.Camera.PlayerYaw, _world.Camera.Pitch, _world.Player, offhand: true, HeldBlockId(offhand: true));
                 AddBodyLight(_world.Camera.Position, _world.Camera.Effects);
             }
-            foreach (var remote in _world.RemotePlayers)
+            foreach (var remote in _world.Others.Players)
             {
                 if (!remote.IsDead) AddBodyLight(remote.Eye, remote.Effects);
                 if (remote.HeldLit || HotMetals.IsHot(remote.HeldId)) AddHeldLight(remote.Eye, remote.Yaw, remote.Pitch, remote.Model, offhand: false, remote.HeldId);
@@ -208,8 +222,9 @@ internal sealed class AmbientEffects
                     _lightCells.Add(FireLight.HotMetal(drop.Position - Rendering.FrameLighting.FireLightOffset));
             foreach (var cell in _fireCells) _lightCells.Add(FireLight.Warm(cell));
             _blockFires.AppendLights(_lightCells);
-            _world.GardenEffects?.AppendLights(_lightCells);
-            _world.DomeEffects?.AppendLights(_lightCells);
+            _world.ExplosiveEffects.AppendLights(_lightCells);
+            _world.Shows?.GardenEffects.AppendLights(_lightCells);
+            _world.Shows?.DomeEffects.AppendLights(_lightCells);
             _ritual?.AppendLights(_lightCells);
             _gardenBosses?.AppendLights(_lightCells);
             foreach (var point in _goblinTorches) _lightCells.Add(FireLight.Warm(point - FireParticleSystem.SpawnOffset));
@@ -258,10 +273,10 @@ internal sealed class AmbientEffects
         _fireCells.Clear();
         _fireCells.AddRange(_campfires.LitCells);
         _fireCells.AddRange(_kilns.LitCells);
-        _fireCells.AddRange(_world.Smithing.Bloomeries.LitCells);
-        _fireCells.AddRange(_world.Smithing.CokeOvens.LitCells);
+        _fireCells.AddRange(_world.Stations.Smithing.Bloomeries.LitCells);
+        _fireCells.AddRange(_world.Stations.Smithing.CokeOvens.LitCells);
         // A log pile that caught fire flames out of its top
-        foreach (var pile in _world.CharcoalPiles.Piles.Values)
+        foreach (var pile in _world.Stations.CharcoalPiles.Piles.Values)
             if (pile.Phase == Simulation.Charcoal.CharcoalPilePhase.Burning)
                 _fireCells.AddRange(pile.Tops);
         if (!_serverMode) _furnaces.Update(deltaTime, Camera.RenderEye);
@@ -339,7 +354,7 @@ internal sealed class AmbientEffects
 
     /// <summary>
     /// Sheds the particles of the mobs' active status effects: every live mob (<see cref="World.Mobs"/>,
-    /// the server's mirrors on a client) and every other player (<see cref="World.RemotePlayers"/>, a client's) with an
+    /// the server's mirrors on a client) and every other player (<see cref="Networking.Client.OtherPlayers.Players"/>, a client's) with an
     /// effect, within <see cref="ParticleConfig.FireParticleRadius"/>
     /// of the eye, nearest first and at most <see cref="StatusEffectConfig.MaxParticleEmitters"/> of them,
     /// puffs each of its effects' particle kind (a burning mob's embers) on the campfire particle
@@ -366,7 +381,7 @@ internal sealed class AmbientEffects
         // The viewer's own body sheds them too while it is seen (the shoulder view)
         if (Camera.ShoulderBlend > 0.5f && Camera.Effects is { Mask: not 0 } own)
             _statusEmitters.Add((0f, Camera.Position - new Vector3(0f, Camera.EyeHeight * 0.5f, 0f), Camera.EyeHeight, own));
-        var remotes = _world.RemotePlayers;
+        var remotes = _world.Others.Players;
         for (var i = 0; i < remotes.Count; i++)
         {
             var remote = remotes[i];
@@ -409,7 +424,7 @@ internal sealed class AmbientEffects
         var eye = Camera.RenderEye;
         const float reach = ParticleConfig.FireParticleRadius * ParticleConfig.FireParticleRadius;
         // A venom spitter's puddle breathes the same miasma, low over its disc
-        foreach (var (center, left, _) in _world.VenomPuddles)
+        foreach (var (center, left, _) in _world.Populations.VenomPuddles)
         {
             if (Vector3.DistanceSquared(center, eye) > reach) continue;
             var owed = ParticleConfig.MiasmaPerSecond * 0.5f * MathUtils.Clamp01(left / WildlifeConfig.SpitterPuddleSeconds) * deltaTime;
@@ -551,13 +566,13 @@ internal sealed class AmbientEffects
         _frost?.Update(eye);
         _trexes?.Update(deltaTime, eye);
         _bears?.Update(eye);
-        _raptors?.Update(deltaTime, _world.SkyMobs, eye);
+        _raptors?.Update(deltaTime, _world.Populations.SkyMobs, eye);
         _gardenBosses?.Update(eye, deltaTime);
         _pharaohs?.Update(eye, deltaTime);
         _ents?.Update(eye, deltaTime);
         _gardenMobs?.Update(eye);
         LavaStirs.Update(deltaTime);
-        var kings = _world.SkeletonKings;
+        var kings = _world.Populations.SkeletonKings;
         for (var i = 0; i < kings.Count; i++)
         {
             KingHazardLooks(kings[i], eye, deltaTime);
@@ -634,7 +649,7 @@ internal sealed class AmbientEffects
         if (_serverMode)
             return;
         Ripples.Update(deltaTime);
-        _mires?.Update(Camera, _world.RemotePlayers, _mobs);
+        _mires?.Update(Camera, _world.Others.Players, _mobs);
         _mireBubbles?.Update(deltaTime, Camera.RenderEye);
         LavaBubbles?.Update(deltaTime, Camera.RenderEye);
         _splashes?.Update(deltaTime);

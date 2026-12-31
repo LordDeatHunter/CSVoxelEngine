@@ -40,7 +40,7 @@ internal sealed class BlockPlacer
     private bool IsPlaying => _world.IsPlaying;
     private Camera Camera => _world.Camera;
     private IReadOnlyList<ServerPlayer> ServerPlayers => _world.ServerPlayers;
-    private Action<int, int, int, ushort, byte>? BlockEdited => _world.BlockEdited;
+    private Action<int, int, int, ushort, byte>? BlockEdited => _world.Intents.BlockEdited;
     private BlockEditor Edits => _world.Edits;
     private LocalPlayer LocalPlayer => _world.LocalPlayer;
     private LeftClickAction LeftClick => _world.LeftClick;
@@ -119,7 +119,7 @@ internal sealed class BlockPlacer
         var inventory = player.Inventory;
         if (Simulation.Lanterns.LanternState.IsLantern(inventory.SelectedBlockId))
         {
-            if (!_clientMode) _world.Lanterns.Place(inventory, _placePopPosition);
+            if (!_clientMode) _world.Stations.Lanterns.Place(inventory, _placePopPosition);
             return;
         }
         if (Electricity.BatteryCharges.ProfileOf(inventory.SelectedBlockId) != null)
@@ -132,7 +132,7 @@ internal sealed class BlockPlacer
         if (BlockType.ById[inventory.SelectedBlockId] is { FilledFormOf: not 0 and var barrel })
         {
             var carried = inventory.GetToolStack(inventory.SelectedToolInstance);
-            _world.Smithing.Barrels.Place(_placePopPosition, barrel, carried);
+            _world.Stations.Smithing.Barrels.Place(_placePopPosition, barrel, carried);
             if (!player.IsCreative && carried != null) inventory.RemoveTool(carried.InstanceId);
             return;
         }
@@ -272,7 +272,7 @@ internal sealed class BlockPlacer
         else
         {
             if (Camera.OverlapsPlayer(cell)) return true;
-            foreach (var player in _world.RemotePlayers)
+            foreach (var player in _world.Others.Players)
                 if (!player.IsDead && PlayerContext.BodyOverlapsCell(player.Eye, cell))
                     return true;
         }
@@ -304,7 +304,7 @@ internal sealed class BlockPlacer
         placedCell = plan.Main.Cell;
         if (!plan.Fits)
         {
-            if (plan.Refusal != null && !_serverMode) _world.Toast.Show(plan.Refusal);
+            if (plan.Refusal != null && !_serverMode) _world.Hud.Toast.Show(plan.Refusal);
             return false;
         }
 
@@ -383,8 +383,8 @@ internal sealed class BlockPlacer
     /// asks the same rule before its server does, so its player is told at once and a server says nothing.</summary>
     internal bool RefusedByGarden(Vector3 cell, ushort blockId, bool quiet = false)
     {
-        if (!_world.Gardens.RefusesPlacing((int)cell.X, (int)cell.Y, (int)cell.Z, blockId)) return false;
-        if (!quiet && !_serverMode) _world.Toast.Show(GardenManager.RefusalText);
+        if (!_world.Landmarks.Gardens.RefusesPlacing((int)cell.X, (int)cell.Y, (int)cell.Z, blockId)) return false;
+        if (!quiet && !_serverMode) _world.Hud.Toast.Show(GardenManager.RefusalText);
         return true;
     }
 }

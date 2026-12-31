@@ -27,7 +27,7 @@ internal sealed class CaveAmbience(Random random) : IDisposable
     {
         var open = share * (1f - MathUtils.Clamp01(underwater));
         _wind.Update(open, AudioConfig.CaveWindCutoffHz, AudioConfig.CaveWindVolume * musicDuck, deltaTime);
-        if (open < AudioConfig.CaveDripMinShare || world.EyeCaveBiome is CaveBiome.MagmaDeep or CaveBiome.DesertEcho) return;
+        if (open < AudioConfig.CaveDripMinShare || world.LocalPlayer.EyeCaveBiome is CaveBiome.MagmaDeep or CaveBiome.DesertEcho) return;
         _dripIn -= deltaTime;
         if (_dripIn > 0f) return;
         _dripIn = MathUtils.Lerp(AudioConfig.CaveDripMinSeconds, AudioConfig.CaveDripMaxSeconds, random.NextSingle());

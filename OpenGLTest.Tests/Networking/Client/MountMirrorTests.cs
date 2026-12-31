@@ -43,9 +43,9 @@ public sealed class MountMirrorTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([Camel(3, center, Ridden, Other)], Self);
         _world.ClientMirror.SyncRemotePlayers([new RemotePlayerSnapshot(Other, "Other", center + new Vector3(4f, 0f, 0f), 0f, 0f)], Self);
         var camel = _world.Mobs.OfType<Animal>().Single();
-        var remote = Assert.Single(_world.RemotePlayers);
+        var remote = Assert.Single(_world.Others.Players);
 
-        _world.Rides.PinRemoteRiders(_world.RemotePlayers);
+        _world.Rides.PinRemoteRiders(_world.Others.Players);
         remote.Update(1.0 / 30.0);
         var seat = camel.Feet + new Vector3(0f, MountMotion.EyeOverFeet(camel.Type.Mount!), 0f);
         Assert.True(Vector3.Distance(seat, remote.Eye) < 1e-3f, $"the rider stands at {remote.Eye}, the seat is at {seat}");
@@ -53,7 +53,7 @@ public sealed class MountMirrorTests : IDisposable
 
         // Off the mount, it goes back to where the server says it is
         _world.ClientMirror.ApplyNetworkEntities([Camel(3, center, TameBond.TamedBit | TameBond.SaddledBit, 0)], Self);
-        _world.Rides.PinRemoteRiders(_world.RemotePlayers);
+        _world.Rides.PinRemoteRiders(_world.Others.Players);
         for (var i = 0; i < 30; i++) remote.Update(1.0 / 30.0);
         Assert.True(Vector3.Distance(remote.Eye, center + new Vector3(4f, 0f, 0f)) < 0.1f);
     }

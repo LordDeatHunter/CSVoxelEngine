@@ -45,7 +45,7 @@ internal sealed class StaffTips(World world)
     /// is in view or it holds no staff.</summary>
     public Vector3? OfRemote(int playerId)
     {
-        foreach (var remote in world.RemotePlayers)
+        foreach (var remote in world.Others.Players)
             if (remote.Id == playerId)
                 return Of(remote);
         return null;

@@ -32,7 +32,7 @@ internal sealed class ChestFilterInput(InputManager inputManager, RenderManager 
     {
         if (!w.IsPlaying) return;
         _confirming = false;
-        View.Open(w.ChestFilter.Term);
+        View.Open(w.Openables.ChestFilter.Term);
         Capture(w, true);
     }
 
@@ -75,8 +75,8 @@ internal sealed class ChestFilterInput(InputManager inputManager, RenderManager 
     {
         if (Program.ActiveWorld is { IsPlaying: true } w)
         {
-            w.ChestFilter.Search(term);
-            session.SendChestFilterTerm(w.ChestFilter.Term);
+            w.Openables.ChestFilter.Search(term);
+            session.SendChestFilterTerm(w.Openables.ChestFilter.Term);
         }
         Close();
     }

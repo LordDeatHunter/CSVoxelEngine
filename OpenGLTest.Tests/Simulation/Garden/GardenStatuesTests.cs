@@ -42,7 +42,7 @@ public sealed class GardenStatuesTests : IDisposable
         }
     }
 
-    private GardenStatues Statues => _world.World.Statues;
+    private GardenStatues Statues => _world.World.Landmarks.Statues;
 
     // A statue on the plateau, its blocks set
     private GardenStatue Stand(bool holds, int x = 6, int z = 6)
@@ -116,7 +116,7 @@ public sealed class GardenStatuesTests : IDisposable
     public void AConqueredGardensStatueLeavesOneBlockOfRubbleAndDropsItsGiftOnce()
     {
         var site = SiteOverThePlateau();
-        var record = _world.World.Gardens.Track(site);
+        var record = _world.World.Landmarks.Gardens.Track(site);
         var statue = Statues.Of(site)[0];
         var (x, y, z) = statue.Cell;
         _world.Load(x, y, z);
@@ -127,7 +127,7 @@ public sealed class GardenStatuesTests : IDisposable
         Update(5f, player);
         Assert.True(Statues.TryGetAt(x, y + 1, z, out var found) && found == statue, "it crumbled before its garden was conquered");
 
-        _world.World.Gardens.Conquer(record);
+        _world.World.Landmarks.Gardens.Conquer(record);
         Update(0.1f, player);
         Assert.True(Statues.Stands(statue) && statue.Tremor > 0f, "it broke without a tremor");
         Update(10f, player);
@@ -147,7 +147,7 @@ public sealed class GardenStatuesTests : IDisposable
     public void ASaveAndTheWireBringBackWhatStatuesHoldAndWhereTheyLook()
     {
         var site = SiteOverThePlateau();
-        _world.World.Gardens.Track(site);
+        _world.World.Landmarks.Gardens.Track(site);
         var statue = Statues.Of(site)[0];
         Assert.Null(Statues.Capture());
         Statues.SetHeld(statue, _apple);

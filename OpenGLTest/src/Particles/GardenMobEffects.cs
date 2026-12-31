@@ -16,7 +16,7 @@ internal sealed class GardenMobEffects(World world, BlockDebrisSystem debris)
     /// <summary>One frame of the show, seen from <paramref name="eye"/>.</summary>
     internal void Update(Vector3 eye)
     {
-        var mobs = world.GardenMobs.Mobs;
+        var mobs = world.Populations.GardenMobs.Mobs;
         for (var i = 0; i < mobs.Count; i++)
         {
             var mob = mobs[i];

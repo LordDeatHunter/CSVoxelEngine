@@ -139,17 +139,17 @@ public sealed class CharcoalServerTests : IDisposable
             else SetCell(px + dx, py, pz + dz, Block("dirt"));
         SetCell(px - 1, py, pz, 0);
         var lit = logs[0];
-        Assert.True(_world.CharcoalPiles.Ignite(_world.GetChunkManager(), lit));
+        Assert.True(_world.Stations.CharcoalPiles.Ignite(_world.GetChunkManager(), lit));
         SetCell(px - 1, py, pz, Block("dirt"));
 
-        Assert.True(AwaitMirror(client, m => m.CharcoalPiles.PileOf(lit) is
+        Assert.True(AwaitMirror(client, m => m.Stations.CharcoalPiles.PileOf(lit) is
             { Phase: CharcoalPilePhase.Smoldering } pile && pile.Logs.Count == logs.Length),
             "the client never saw the pile smolder");
 
         // Charred all but the last moment on the server: it falls in, and the client's mirror forgets it
-        var server = _world.CharcoalPiles.PileOf(lit)!;
+        var server = _world.Stations.CharcoalPiles.PileOf(lit)!;
         server.Progress = server.TotalSeconds - 0.01f;
-        Assert.True(AwaitMirror(client, m => m.CharcoalPiles.Piles.Count == 0), "the client never saw the pile end");
+        Assert.True(AwaitMirror(client, m => m.Stations.CharcoalPiles.Piles.Count == 0), "the client never saw the pile end");
         Assert.All(logs, c => Assert.Equal(Block("charcoal_heap"), _world.GetChunkManager().GetBlockGlobal(c.Item1, c.Item2, c.Item3)));
     }
 }

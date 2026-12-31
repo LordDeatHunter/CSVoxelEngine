@@ -29,6 +29,8 @@ using VoxelEngine.Player.Glide;
 using VoxelEngine.Player.Grapple;
 using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.Simulation.Fishing;
+using VoxelEngine.Simulation.Populations;
+using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Garden;
@@ -77,32 +79,28 @@ internal sealed class ClientMirror
     private LocalPlayer LocalPlayer => _world.LocalPlayer;
 
     internal ClientMirror(World world, ChunkManager chunkManager, DropManager dropManager, ExplosionManager explosions,
-        FallingBlockManager falling, SlimeManager? slimes, GoblinManager? goblins, HellMobManager? hellMobs,
-        SkyMobManager? skyMobs, WildlifeManager? wildlife, CaveMobManager? caveMobs, SkeletonManager? skeletons, SkeletonKingManager? kings, SandwormManager? sandworms,
-        GardenBossManager? gardenBosses,
-        CampfireManager campfires, QuernManager querns, KilnManager kilns, CastingManager casting,
-        BlockDebrisSystem debris, PlayerHealth health, List<RemotePlayer> remotePlayers, bool clientMode,
-        bool serverMode)
+        FallingBlockManager falling, MobPopulations populations, WorldStations stations, BlockDebrisSystem debris,
+        PlayerHealth health, List<RemotePlayer> remotePlayers, bool clientMode, bool serverMode)
     {
         _world = world;
         _chunkManager = chunkManager;
         _dropManager = dropManager;
         Explosives = new ExplosiveMirrors(explosions);
         _falling = falling;
-        _slimes = slimes;
-        _goblins = goblins;
-        _hellMobs = hellMobs;
-        _skyMobs = skyMobs;
-        _wildlife = wildlife;
-        _caveMobs = caveMobs;
-        _skeletons = skeletons;
-        _kings = kings;
-        _sandworms = sandworms;
-        _gardenBosses = gardenBosses;
-        _campfires = campfires;
-        _querns = querns;
-        _kilns = kilns;
-        _casting = casting;
+        _slimes = populations.SlimeManager;
+        _goblins = populations.GoblinManager;
+        _hellMobs = populations.HellMobManager;
+        _skyMobs = populations.SkyMobManager;
+        _wildlife = populations.WildlifeManager;
+        _caveMobs = populations.CaveMobManager;
+        _skeletons = populations.SkeletonManager;
+        _kings = populations.SkeletonKingManager;
+        _sandworms = populations.SandwormManager;
+        _gardenBosses = populations.GardenBossManager;
+        _campfires = stations.Campfires;
+        _querns = stations.Querns;
+        _kilns = stations.Kilns;
+        _casting = stations.Casting;
         _debris = debris;
         _health = health;
         _remotePlayers = remotePlayers;
@@ -200,13 +198,13 @@ internal sealed class ClientMirror
     /// correction confirming a prediction costs nothing. A quern that arrives registers its block
     /// entity so it draws, whether a player placed a site-locked block is noted for its lock
     /// (<see cref="NetCellChange.Placed"/>), and a defeated tower's falling cells play its collapse show
-    /// (<see cref="World.CollapseEffects"/>). Never raises <see cref="World.BlockEdited"/>, so it
+    /// (<see cref="Effects.Shows.WorldShows.CollapseEffects"/>). Never raises <see cref="ClientIntents.BlockEdited"/>, so it
     /// cannot loop.
     /// </summary>
     internal void ApplyNetworkBlockChanges(IReadOnlyList<NetCellChange> changes)
     {
         // The broken blocks come apart from the geometry they still have
-        if (_clientMode) _world.Crumbles.ShowBroken(changes, _remotePlayers);
+        if (_clientMode) _world.Particles.Crumbles.ShowBroken(changes, _remotePlayers);
         _netCells.BeginFrame(_chunkManager);
         _netHardened.Clear();
         foreach (var change in changes)
@@ -223,10 +221,10 @@ internal sealed class ClientMirror
                 continue;
             // A door someone else opened or shut swings here too (before the write, like the local toggle)
             if (id == change.Id && DoorState.IsOpen(state) != DoorState.IsOpen(change.State))
-                _world.DoorSwings.Start(change.X, change.Y, change.Z, id, change.State);
+                _world.Openables.DoorSwings.Start(change.X, change.Y, change.Z, id, change.State);
             // ...and a bell's new state is a stroke
             if (id == change.Id)
-                _world.BellSwings.Start((change.X, change.Y, change.Z), id, change.State);
+                _world.Openables.BellSwings.Start((change.X, change.Y, change.Z), id, change.State);
             _netCells.Write(change.X, change.Y, change.Z, change.Id, change.State, remesh: true);
             // A temporary web starts (or ends) its drawn spread as its cell arrives
             _world.TempWebs.NoteCell(change.X, change.Y, change.Z, change.Id, change.State);
@@ -251,9 +249,9 @@ internal sealed class ClientMirror
             // a garden statue breaking, and the slab of a burial chamber sliding
             if (_clientMode)
             {
-                _world.CollapseEffects?.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
-                _world.StatueCrumbles?.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
-                _world.ChamberSeals?.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
+                _world.Shows?.CollapseEffects.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
+                _world.Shows?.StatueCrumbles.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
+                _world.Shows?.ChamberSeals.OnCellChanged(change.X, change.Y, change.Z, id, change.Id);
             }
             if (BlockType.ById[change.Id]?.HandStation is { } hand)
                 _querns.Ensure(change.X, change.Y, change.Z, hand);
@@ -362,7 +360,7 @@ internal sealed class ClientMirror
             Lures.Apply(entities);
         }
 
-        _world.RefreshMobs();
+        _world.Director.RefreshMobs();
     }
 
     /// <summary>
@@ -533,10 +531,10 @@ internal sealed class ClientMirror
     /// kilns and pours it draws are the server's, which alone runs them.
     /// </summary>
     internal void ApplyNetworkStations(PacketReader reader) => StationNetCodec.ReadWorld(reader,
-        _campfires, _querns, _kilns, _casting, _world.Smithing, _world.Towers, _world.ChestLids, _world.Stumps, _world.StandingCrucibles, _world.IngotPiles,
-        _world.Power, _world.Machines, _world.Pipes.Ports, _world.FluidPipes.Ports, _world.Works, _world.Pyramids,
-        _world.Gardens, _world.Shrines, _world.CharcoalPiles, _world.Taps, _world.StationTools, _world.Electricity.Networks,
-        _world.Sites);
+        _campfires, _querns, _kilns, _casting, _world.Stations.Smithing, _world.Landmarks.Towers, _world.Openables.ChestLids, _world.Stations.Stumps, _world.Stations.StandingCrucibles, _world.Stations.IngotPiles,
+        _world.Stations.Power, _world.Stations.Machines, _world.Stations.Pipes.Ports, _world.Stations.FluidPipes.Ports, _world.Stations.Works, _world.Landmarks.Pyramids,
+        _world.Landmarks.Gardens, _world.Landmarks.Shrines, _world.Stations.CharcoalPiles, _world.Stations.Taps, _world.Stations.StationTools, _world.Electricity.Networks,
+        _world.Stations.Sites);
 
     /// <summary>
     /// A client mirrors the health the server's <see cref="NetMessage.PlayerStatus"/> reports: the
@@ -780,7 +778,7 @@ internal sealed class ClientMirror
             NetEntityKind.DriftSpore => SpawnGardenMirror(DriftSpore.EntityName, entry),
             NetEntityKind.OldBloom => _gardenBosses?.Spawn(OldBloom.EntityName, entry.Position),
             NetEntityKind.AntleredOne => _gardenBosses?.Spawn(AntleredOne.EntityName, entry.Position),
-            NetEntityKind.ForestEnt => _world.ForestEntManager?.Spawn(ForestEnt.EntityName, entry.Position),
+            NetEntityKind.ForestEnt => _world.Populations.ForestEntManager?.Spawn(ForestEnt.EntityName, entry.Position),
             // A wild animal's kind names its species
             _ => NetEntity.TryGetWildlife(entry.Kind, out var species)
                 ? _wildlife?.Spawn(WildlifeSpecies.NameOf(species), entry.Position)
@@ -831,7 +829,7 @@ internal sealed class ClientMirror
         dummy.MirrorNet(entry.Health / NetEntity.DpsSteps, entry.Ammo, entry.ItemId);
 
     // A garden mob that hides stands hidden from the first frame, and a bloom grows from the face the item field names
-    private GardenMob? SpawnGardenMirror(string name, NetEntity entry) => _world.GardenMobs.Place(name, entry.Position,
+    private GardenMob? SpawnGardenMirror(string name, NetEntity entry) => _world.Populations.GardenMobs.Place(name, entry.Position,
         new GardenMobState(GardenMob.IsHiddenIn(entry.ItemId),
             entry.Kind == NetEntityKind.SpitterBloom ? SpitterBloom.FaceIn(entry.ItemId) : GardenFace.Floor),
         spawnIn: true);
@@ -854,12 +852,12 @@ internal sealed class ClientMirror
             case SkyMob skyMob: _skyMobs?.Remove(skyMob); break;
             case Animal animal: _wildlife?.Remove(animal); break;
             case CaveMob caveMob: _caveMobs?.Remove(caveMob); break;
-            case GardenMob gardenMob: _world.GardenMobs.Remove(gardenMob); break;
+            case GardenMob gardenMob: _world.Populations.GardenMobs.Remove(gardenMob); break;
             case Skeleton skeleton: _skeletons?.Remove(skeleton); break;
             case SkeletonKing king: _kings?.Remove(king); break;
             case Sandworm sandworm: _sandworms?.Remove(sandworm); break;
             case TrainingDummy dummy: _world.Dummies.Remove(dummy); break;
-            case ForestEnt ent: _world.ForestEntManager?.Remove(ent); break;
+            case ForestEnt ent: _world.Populations.ForestEntManager?.Remove(ent); break;
             case GardenBoss garden: _gardenBosses?.Remove(garden); break;
         }
     }
@@ -891,7 +889,7 @@ internal sealed class ClientMirror
             }
             var started = remote.SetTarget(entry.Eye, entry.Yaw, entry.Pitch, entry.Flags, entry.Action, entry.ActionSeq,
                 entry.Armor, entry.HeldId, entry.HeldLit, entry.OffhandId, entry.OffhandLit, entry.Dead, entry.Effects,
-                entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.OffhandMolten, entry.OffhandFill, entry.PourCell, _world.Casting, entry.Ledge);
+                entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.OffhandMolten, entry.OffhandFill, entry.PourCell, _world.Stations.Casting, entry.Ledge);
             remote.SetStaff(entry.Staff);
             remote.SetTap(entry.TapHole, _chunkManager);
             remote.SetMilking(entry.MilkedId != 0 ? _netMobs.GetValueOrDefault(entry.MilkedId) as Animal : null);

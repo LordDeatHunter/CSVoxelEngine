@@ -11,14 +11,14 @@ internal sealed class SignSessions(ServerState state)
         var (cell, writing) = SignNetCodec.ReadSign(reader);
         if (!state.Players.TryGetValue(client.Id, out var player)) return;
         player.Aim(player.Position, player.Context.Forward);
-        if (!state.World.Signs.TryWrite(player.Context, state.World.GetChunkManager(), cell, writing.Lines, writing.Align))
+        if (!state.World.Stations.Signs.TryWrite(player.Context, state.World.GetChunkManager(), cell, writing.Lines, writing.Align))
             player.SignsSent = -1;
     }
 
     /// <summary>Once a pump: sends the texts to every player whose copy went stale.</summary>
     internal void Tick()
     {
-        var signs = state.World.Signs;
+        var signs = state.World.Stations.Signs;
         byte[]? payload = null;
         foreach (var player in state.PlayerList)
         {

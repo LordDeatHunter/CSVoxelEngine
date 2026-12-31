@@ -61,7 +61,7 @@ internal sealed class TrainingDummies(World world, ChunkManager chunks, bool ser
         var to = eye - feet;
         if (Spawn(CenterAt(feet), MathF.Atan2(-to.X, -to.Z)) is not { } placed) return false;
         world.Sounds.PlayAt("place_wood", placed.Position);
-        world.RefreshMobs();
+        world.Director.RefreshMobs();
         return true;
     }
 

@@ -852,4 +852,17 @@ public class ChunkManager
         var key = ChunkKey.Pack(pos);
         return !Chunks.ContainsPacked(key) && !_queuedChunkPositions.ContainsKey(key);
     }
+
+    /// <summary>
+    /// The terrain height of the column at (<paramref name="x"/>, <paramref name="z"/>) from the
+    /// world's source (<see cref="WorldSource"/>: worldgen by default): the top solid
+    /// cell before player edits, the same lookup the mob spawn ring uses. A source answers every
+    /// column, so it is always available.
+    /// </summary>
+    public bool TryGroundHeight(int x, int z, out int height)
+    {
+        var column = WorldSource.GetColumn(VoxelCoords.WorldToChunk(x), VoxelCoords.WorldToChunk(z));
+        height = column.Heights[VoxelCoords.ColumnIndex(VoxelCoords.WorldToLocal(x), VoxelCoords.WorldToLocal(z))];
+        return true;
+    }
 }

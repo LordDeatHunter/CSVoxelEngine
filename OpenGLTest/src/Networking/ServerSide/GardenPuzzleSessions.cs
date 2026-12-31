@@ -8,7 +8,7 @@ internal sealed class GardenPuzzleSessions(ServerState state)
     /// <summary>Once a pump: sends the puzzles to every player whose copy went stale.</summary>
     internal void Tick()
     {
-        var puzzles = state.World.Puzzles;
+        var puzzles = state.World.Landmarks.Puzzles;
         byte[]? payload = null;
         foreach (var player in state.PlayerList)
         {
