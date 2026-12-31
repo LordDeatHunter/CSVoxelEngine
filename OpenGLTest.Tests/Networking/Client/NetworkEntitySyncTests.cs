@@ -1507,9 +1507,9 @@ public sealed class NetworkEntitySyncTests : IDisposable
             NetEntity.NetLureFloating | NetEntity.NetLureBitten, 5, 0, Vector3.Zero);
         _world.ClientMirror.ApplyNetworkEntities([flying, floating], self);
 
-        Assert.Equal(2, _world.Lures.Count);
-        var mine = Assert.Single(_world.Lures, l => l.OwnerId == self);
-        var theirs = Assert.Single(_world.Lures, l => l.OwnerId == 5);
+        Assert.Equal(2, _world.Angling.Lures.Count);
+        var mine = Assert.Single(_world.Angling.Lures, l => l.OwnerId == self);
+        var theirs = Assert.Single(_world.Angling.Lures, l => l.OwnerId == 5);
         Assert.Equal(bait, mine.BaitId);
         Assert.True(theirs.InWater);
         Assert.True(theirs.IsBitten);
@@ -1524,11 +1524,11 @@ public sealed class NetworkEntitySyncTests : IDisposable
         // The next snapshot corrects the same copy; one it no longer lists was reeled in
         var landed = flying with { Position = new Vector3(2f, 198f, 0f), Health = NetEntity.NetLureFloating };
         _world.ClientMirror.ApplyNetworkEntities([landed], self);
-        Assert.Same(mine, Assert.Single(_world.Lures));
+        Assert.Same(mine, Assert.Single(_world.Angling.Lures));
         Assert.True(mine.InWater);
         Assert.Equal(landed.Position, mine.Position);
         _world.ClientMirror.ApplyNetworkEntities([], self);
-        Assert.Empty(_world.Lures);
+        Assert.Empty(_world.Angling.Lures);
     }
 
     [Fact]

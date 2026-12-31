@@ -500,7 +500,7 @@ internal sealed class ServerBroadcasts
 
         _cellResolved.Clear();
         var chunks = _state.World.GetChunkManager();
-        var crumbles = _state.World.Crumbles;
+        var crumbles = _state.World.Particles.Crumbles;
         foreach (var (cell, value) in _cellCoalesce)
             _cellResolved.Add(new NetCellChange(cell.X, cell.Y, cell.Z, value.Id,
                 WireCellState.Resolve(cell.X, cell.Y, cell.Z, value.Id, value.State),

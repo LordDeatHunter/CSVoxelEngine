@@ -31,8 +31,10 @@ using VoxelEngine.Simulation.Ents;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.Garden.Restoration;
+using VoxelEngine.Simulation.Populations;
 using VoxelEngine.Simulation.SkyFauna;
 using VoxelEngine.Simulation.Tower;
+using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.Status;
 
 namespace VoxelEngine.Simulation;
@@ -96,28 +98,25 @@ internal sealed class MobDirector
     private LocalPlayer LocalPlayer => _world.LocalPlayer;
     private MobStrikes Strikes => _world.Strikes;
 
-    internal MobDirector(World world, ChunkManager chunkManager, DropManager dropManager, SlimeManager? slimes,
-        GoblinManager? goblins, HellMobManager? hellMobs, SkyMobManager? skyMobs, CaveMobManager? caveMobs,
-        SkeletonManager? skeletons, SkeletonKingManager? kings, SandwormManager? sandworms, GardenBossManager? gardenBosses,
-        BlockDebrisSystem debris,
-        FireParticleSystem? embers, PlayerHealth health, List<Mob> mobs, bool serverMode, bool clientMode,
-        StatusEffectBlockWriter? statusBlocks, CampfireManager campfires, MobCaps caps, WildlifeManager? wildlife)
+    internal MobDirector(World world, ChunkManager chunkManager, DropManager dropManager, MobPopulations populations,
+        BlockDebrisSystem debris, FireParticleSystem? embers, PlayerHealth health, List<Mob> mobs, bool serverMode,
+        bool clientMode, StatusEffectBlockWriter? statusBlocks, WorldStations stations)
     {
-        _wildlife = wildlife;
+        _wildlife = populations.WildlifeManager;
         _sites = new SiteWarmup(world.Searches);
-        _campfires = campfires;
-        _caps = caps;
-        if (goblins != null && !clientMode) _camps = new GoblinCamps(goblins, PitchCampfire);
+        _campfires = stations.Campfires;
+        _caps = populations.Caps;
+        if (populations.GoblinManager != null && !clientMode) _camps = new GoblinCamps(populations.GoblinManager, PitchCampfire);
         // A dungeon's sleepers are laid down and woken only where the world is authoritative; a woken one's bed is vacated
         // through the edit path, so the change is saved and sent
         if (!clientMode)
             _sleepers = new DungeonSleepers((name, feet) => SpawnMob(name, feet),
                 (x, y, z, state) => _world.Interactions.WriteCellState(new Vector3(x, y, z), state));
-        _hellMobs = hellMobs;
-        _skyMobs = skyMobs;
-        _caveMobs = caveMobs;
+        _hellMobs = populations.HellMobManager;
+        _skyMobs = populations.SkyMobManager;
+        _caveMobs = populations.CaveMobManager;
         // The arena's boss is summoned from the authoritative drops, so only where the world is authoritative
-        if (caveMobs != null && !clientMode) _volcanoBoss = new VolcanoBoss(caveMobs, dropManager);
+        if (populations.CaveMobManager != null && !clientMode) _volcanoBoss = new VolcanoBoss(populations.CaveMobManager, dropManager);
         // What was petrified turns back in restoring water, a mob of the Lost Garden wide awake
         if (!clientMode)
         {
@@ -125,15 +124,15 @@ internal sealed class MobDirector
             _quench = new HotMetalQuench(chunkManager, dropManager, world.Accounts.QuestsOf);
         }
         // Its heavy blows break pieces of the arena's deck, and they grow back, through the full edit path
-        if (caveMobs != null && !clientMode) _volcanoDeck = new VolcanoDeck(caveMobs, world.RandomTicks.Cells, dropManager);
+        if (populations.CaveMobManager != null && !clientMode) _volcanoDeck = new VolcanoDeck(populations.CaveMobManager, world.RandomTicks.Cells, dropManager);
         // What a shrine fox digs up is laid through the same path, and its chest filled there and then
-        if (wildlife != null && !clientMode) _foxCaches = new FoxCaches(world.RandomTicks.Cells, world.Stations.Chests);
-        _skeletons = skeletons;
-        _kings = kings;
+        if (populations.WildlifeManager != null && !clientMode) _foxCaches = new FoxCaches(world.RandomTicks.Cells, world.Stations.Chests);
+        _skeletons = populations.SkeletonManager;
+        _kings = populations.SkeletonKingManager;
         // The king's summons share their tower's living limit with its piles
         _kings?.SummonRoom = (king, wanted) => _world.Landmarks.Towers.TakeSummonRoom(king.Home.Tower, wanted);
-        _sandworms = sandworms;
-        _gardenBosses = gardenBosses;
+        _sandworms = populations.SandwormManager;
+        _gardenBosses = populations.GardenBossManager;
         // The room mobs a garden boss calls into its hall
         _gardenBosses?.SpawnAdd = call => _world.Populations.GardenMobs.Summon(call);
         _embers = embers;
@@ -141,8 +140,8 @@ internal sealed class MobDirector
         _world = world;
         _chunkManager = chunkManager;
         _dropManager = dropManager;
-        _slimes = slimes;
-        _goblins = goblins;
+        _slimes = populations.SlimeManager;
+        _goblins = populations.GoblinManager;
         _debris = debris;
         _health = health;
         _mobs = mobs;

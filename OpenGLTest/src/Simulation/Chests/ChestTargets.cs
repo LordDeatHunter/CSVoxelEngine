@@ -37,7 +37,7 @@ public static class ChestTargets
     internal static void Refuse(World world, (int X, int Y, int Z) cell, string why)
     {
         world.Hud.Toast.Show(why);
-        world.ChestLids.Wobble(cell.X, cell.Y, cell.Z);
+        world.Openables.ChestLids.Wobble(cell.X, cell.Y, cell.Z);
     }
 
     /// <summary>The contents of a target a player already has open, or null once it is gone, out of reach or unloaded

@@ -35,7 +35,7 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
     internal bool IsCharging { get; private set; }
 
     /// <summary>Whether the local player's reel minigame runs: its mouse buttons drive the bar.</summary>
-    internal static bool Reeling(World w) => w.LocalFishingBar is { Outcome: FishingOutcome.Playing };
+    internal static bool Reeling(World w) => w.Angling.LocalBar is { Outcome: FishingOutcome.Playing };
 
     /// <summary>Whether the main hand holds a fishing rod (it then claims every right-click).</summary>
     internal static bool HoldsRod(World w) => RodBait.HeldRod(w.Inventory) != null;
@@ -50,7 +50,7 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
             OpenMenu(w);
             return;
         }
-        if (AnglerLook.Of(w.LocalAnglerId, w.Lures, 0).Lure != null)
+        if (AnglerLook.Of(w.Angling.LocalAnglerId, w.Angling.Lures, 0).Lure != null)
         {
             Reel(w);
             return;
@@ -125,7 +125,7 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
         if (left == _sentLeft && right == _sentRight) return;
         _sentLeft = left;
         _sentRight = right;
-        if (session.Client == null) w.Fishing.SetInput(w.LocalAnglerId, left, right);
+        if (session.Client == null) w.Fishing.SetInput(w.Angling.LocalAnglerId, left, right);
         else w.RaiseIntent(WorldIntent.FishInput(w.Camera.AimEye, w.Camera.ViewDirection, left, right));
     }
 

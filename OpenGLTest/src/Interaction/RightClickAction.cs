@@ -497,7 +497,7 @@ internal sealed class RightClickAction
         if (Interactions.TryOpenChest(maxDistance, player, out var chestCell))
         {
             // A magnifying glass searches from a chest as from anywhere else, and opens only one its search found
-            if (ChestFilter.IsGlass(player.Inventory.HeldItem) && !(local && _world.ChestFilter.IsMatch(chestCell.BlockCell())))
+            if (ChestFilter.IsGlass(player.Inventory.HeldItem) && !(local && _world.Openables.ChestFilter.IsMatch(chestCell.BlockCell())))
             {
                 outcome = RightClickOutcome.ChestFilter;
                 return true;

@@ -22,11 +22,14 @@ using VoxelEngine.Saves;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Actors;
 using VoxelEngine.Rendering.Geometry;
+using VoxelEngine.Simulation.Populations;
+using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Maps;
 using VoxelEngine.UI.Building;
+using VoxelEngine.UI.Hud.Passing;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
@@ -189,12 +192,9 @@ internal sealed class WorldRenderer
     private BlockEditor Edits => _world.Edits;
 
     internal WorldRenderer(World world, IWindow? window, ChunkManager chunkManager, LodManager lodManager,
-        DropManager dropManager, ExplosionManager explosions, FallingBlockManager falling, GoblinManager? goblins,
-        CampfireManager campfires, QuernManager querns, KilnManager kilns, CastingManager casting,
-        List<TopplingTree> toppling, List<ThrownProjectile> projectiles, List<RemotePlayer> remotePlayers,
-        BlockDebrisSystem debris, LeafParticleSystem leaves, FireParticleSystem fire, FireParticleSystem lavaFire,
-        FireParticleSystem torchFire, BubbleParticleSystem bubbles, SliceTrailSystem sliceTrails, PlayerHealth health,
-        HotbarNameFade hotbarName, HotbarPickupPop hotbarPops)
+        DropManager dropManager, ExplosionManager explosions, FallingBlockManager falling, MobPopulations populations,
+        WorldStations stations, List<TopplingTree> toppling, List<ThrownProjectile> projectiles,
+        List<RemotePlayer> remotePlayers, WorldParticles particles, PlayerHealth health, HudState hud)
     {
         _world = world;
         _window = window;
@@ -203,24 +203,24 @@ internal sealed class WorldRenderer
         _dropManager = dropManager;
         _explosions = explosions;
         _falling = falling;
-        _goblins = goblins;
-        _campfires = campfires;
-        _querns = querns;
-        _kilns = kilns;
-        _casting = casting;
+        _goblins = populations.GoblinManager;
+        _campfires = stations.Campfires;
+        _querns = stations.Querns;
+        _kilns = stations.Kilns;
+        _casting = stations.Casting;
         _toppling = toppling;
         _projectiles = projectiles;
         _remotePlayers = remotePlayers;
-        _debris = debris;
-        _leaves = leaves;
-        _fire = fire;
-        _lavaFire = lavaFire;
-        _torchFire = torchFire;
-        _bubbles = bubbles;
-        _sliceTrails = sliceTrails;
+        _debris = particles.Debris;
+        _leaves = particles.Leaves;
+        _fire = particles.Fire;
+        _lavaFire = particles.LavaFire;
+        _torchFire = particles.TorchFire;
+        _bubbles = particles.Bubbles;
+        _sliceTrails = particles.SliceTrails;
         _health = health;
-        _hotbarName = hotbarName;
-        _hotbarPops = hotbarPops;
+        _hotbarName = hud.HotbarName;
+        _hotbarPops = hud.HotbarPops;
     }
 
     // Now at the last AdvanceChunkFades
@@ -257,15 +257,15 @@ internal sealed class WorldRenderer
         renderManager.Statues.Scene = (_world.Landmarks.Statues, _world.Shows?.StatueCrumbles);
         renderManager.Fossils.Scene = _world.Stations.Pedestals.Standing;
         renderManager.EntOaks.Update(_world.Populations.ForestEnts, _chunkManager);
-        renderManager.Players.LocalLash = _world.Whips.Local;
+        renderManager.Players.LocalLash = _world.Particles.Whips.Local;
         if (_chunkManager.CaveCull.SeesSky)
             renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _explosions.Primed, _falling.Drawn, _toppling, Player, Slimes,
                 _lodManager.RegionList, goblins: Goblins, hellMobs: _world.Populations.HellMobs,
                 skyMobs: _world.Populations.SkyMobs, sandworms: _world.Populations.Sandworms, skeletons: _world.Populations.Skeletons,
                 skeletonKings: _world.Populations.SkeletonKings, caveMobs: _world.Populations.CaveMobs, gardenBosses: _world.Populations.GardenBosses, forestEnts: _world.Populations.ForestEnts,
                 gardenMobs: _world.Populations.GardenMobs.Mobs, wildlife: _world.Populations.Wildlife, dummies: _world.Dummies.All,
-                chestChunks: _chunkManager.ChestChunks, chestLids: _world.ChestLids,
-                doorSwings: _world.DoorSwings.Active, bellSwings: _world.BellSwings.Active, parts: PartScene);
+                chestChunks: _chunkManager.ChestChunks, chestLids: _world.Openables.ChestLids,
+                doorSwings: _world.Openables.DoorSwings.Active, bellSwings: _world.Openables.BellSwings.Active, parts: PartScene);
 
         FrameProfiler.Begin(ProfileSection.Reflection);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.Reflection);
@@ -326,7 +326,7 @@ internal sealed class WorldRenderer
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.EntityPass);
         renderManager.Objects.RenderItemDrops(Camera, _dropManager.Drops);
         renderManager.Objects.RenderThrown(Camera, _projectiles);
-        renderManager.Players.RenderLures(Camera, _world.Lures);
+        renderManager.Players.RenderLures(Camera, _world.Angling.Lures);
         renderManager.Objects.RenderTempWebs(Camera, _world.TempWebs.Visible);
         renderManager.Stations.CharredSticks.Render(Camera, _campfires);
         renderManager.Stations.RenderCampfireCooking(Camera, _campfires);
@@ -334,7 +334,7 @@ internal sealed class WorldRenderer
         renderManager.Stations.PowerParts.Render(Camera, PartScene);
         renderManager.Stations.StumpLogs.Render(Camera, _world.Stations.Stumps);
         renderManager.Stations.BuildingSites.RenderSolid(Camera, _world.Stations.Sites, _world.SiteGhost, AimedCell, Inventory, BlockAt);
-        renderManager.Stations.MilkJets.Render(Camera, _world.MilkStream.Jets, (float)Now);
+        renderManager.Stations.MilkJets.Render(Camera, _world.Particles.MilkStream.Jets, (float)Now);
         renderManager.Stations.RenderIngotPiles(Camera, _world.Stations.IngotPiles);
         renderManager.Stations.RenderBonePiles(Camera, _world.Landmarks.Towers);
         renderManager.Stations.RenderKilns(Camera, _kilns);
@@ -343,14 +343,14 @@ internal sealed class WorldRenderer
         renderManager.Stations.RenderCastings(Camera, _casting);
         renderManager.Stations.ArcanaWorks.Render(Camera, _world.Stations.Works, (float)Now);
         renderManager.Stations.GardenPanels.Render(Camera, _world.Landmarks.Gardens, _world.Landmarks.Puzzles, _chunkManager);
-        renderManager.Chests.RenderChests(Camera, _chunkManager.ChestChunks, _world.ChestLids, _world.ChestFilter);
+        renderManager.Chests.RenderChests(Camera, _chunkManager.ChestChunks, _world.Openables.ChestLids, _world.Openables.ChestFilter);
         renderManager.Rails.Render(Camera, _world.Railway, LeftClick.Rails.Mark, Now);
         renderManager.Wires.Render(Camera, _world.Electricity.Graph, _world.Electricity.Clicks.Ghost, Now);
         renderManager.Swarms.Render(Camera, _world.Ambient.Swarms, Now);
         renderManager.Statues.Render(Camera);
         renderManager.Fossils.Render(Camera);
-        renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
-        renderManager.Bells.Render(Camera, _world.BellSwings.Active);
+        renderManager.Doors.RenderDoors(Camera, _world.Openables.DoorSwings.Active);
+        renderManager.Bells.Render(Camera, _world.Openables.BellSwings.Active);
         renderManager.Garden.Render(Camera, _world.Shows?.GardenEffects);
         renderManager.Channels.Render(Camera, _world.Shows?.ChannelEffects, (float)Now);
         renderManager.SealSlab.Render(Camera, _world.Shows?.ChamberSeals);
@@ -377,19 +377,19 @@ internal sealed class WorldRenderer
         FrameProfiler.Begin(ProfileSection.EntityPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.EntityPass);
         renderManager.Objects.RenderBlockDebris(Camera, _debris.Debris);
-        renderManager.Crumble.Render(Camera, _world.Crumbles.Pool.Bursts);
+        renderManager.Crumble.Render(Camera, _world.Particles.Crumbles.Pool.Bursts);
         if (_world.Shows?.CollapseEffects is { } collapse)
             renderManager.Objects.RenderCollapseDebris(Camera, collapse.Debris);
         renderManager.Objects.RenderGroundHeave(Camera, _world.Ambient.Heave);
         foreach (var tree in _toppling)
             renderManager.Objects.RenderTopplingTree(Camera, tree);
-        renderManager.Players.LocalAnglerId = _world.LocalAnglerId;
+        renderManager.Players.LocalAnglerId = _world.Angling.LocalAnglerId;
         renderManager.Players.LocalBait = RodBait.Of(RodBait.HeldRod(Inventory)).BaitId;
         CrucibleInventory.TryHeld(Inventory, out var heldCrucible, out var heldMolten01);
         renderManager.Players.LocalCrucible = (heldCrucible.MostMoltenMaterial, heldMolten01);
         CrucibleInventory.TryOffhand(Inventory, out var offhandCrucible, out var offhandMolten01);
         renderManager.Players.LocalOffhandCrucible = (offhandCrucible.MostMoltenMaterial, offhandMolten01);
-        renderManager.Players.AnglerOf ??= _world.AnglerLookOf;
+        renderManager.Players.AnglerOf ??= _world.Angling.LookOf;
         renderManager.Players.RenderPlayer(Camera, Player);
         renderManager.Players.RenderHeldItem(Camera, Player, LocalPlayer.HeldId, LocalPlayer.HasHeld,
             (float)Now, Compass.HeadingFromYaw(Camera.Yaw));
@@ -398,7 +398,7 @@ internal sealed class WorldRenderer
         renderManager.Players.BookPages.Render(Camera, BookHolders(), (float)Now);
         renderManager.Players.Grapples.Render(Camera, GrappleHooks());
         renderManager.Players.Gliders.Render(Camera, OpenGliders());
-        renderManager.Players.Whips.Render(Camera, _world.Whips.All);
+        renderManager.Players.Whips.Render(Camera, _world.Particles.Whips.All);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.EntityPass);
         FrameProfiler.End(ProfileSection.EntityPass);
 
@@ -554,7 +554,7 @@ internal sealed class WorldRenderer
         // the clouds went ahead of the water) and used to be the only pass drawn at this point.
         FrameProfiler.Begin(ProfileSection.EntityPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.EntityPass);
-        renderManager.Billboards.RenderFootprints(Camera, _world.Footprints.Prints);
+        renderManager.Billboards.RenderFootprints(Camera, _world.Particles.Footprints.Prints);
         renderManager.Billboards.RenderLeafParticles(Camera, _leaves.Particles);
         SetGlow(renderManager, true);
         // The lava's bubbles write depth too
@@ -669,7 +669,7 @@ internal sealed class WorldRenderer
         renderManager.UiPasses.RenderUI(_window!, Inventory, view, time, fps, showProfiler, Camera, showCoordinates, menu, settings,
             _health.Health, _health.Breath.Fraction, _health.Mana.Fraction, _health.DamageFlash, _hotbarName, _hotbarPops, LightingTime, Toast, _world.Hud.PickupFeed, LeftClick.Crosshair, LeftClick.LookAt,
             _staffSlot.Label(Inventory), _health.Effects.Mask, circle, _health.Max, _world.ChestPanel, waystone, BossSelection.Nearest(Mobs, Camera.Position), forge,
-            UpdateMap(mapScreen), sideConfig, baitMenu, _world.LocalFishingBar,
+            UpdateMap(mapScreen), sideConfig, baitMenu, _world.Angling.LocalBar,
             showProfiler ? DebugInfo() : null, _health.Exposure, sign, chestFilter, _world.Shows?.DungeonHud.Strip, orbTable, compassPanel, stationTools, SiteSignNow());
     }
 

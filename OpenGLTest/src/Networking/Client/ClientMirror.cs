@@ -29,6 +29,8 @@ using VoxelEngine.Player.Glide;
 using VoxelEngine.Player.Grapple;
 using VoxelEngine.Simulation.Explosives;
 using VoxelEngine.Simulation.Fishing;
+using VoxelEngine.Simulation.Populations;
+using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Garden;
@@ -77,32 +79,28 @@ internal sealed class ClientMirror
     private LocalPlayer LocalPlayer => _world.LocalPlayer;
 
     internal ClientMirror(World world, ChunkManager chunkManager, DropManager dropManager, ExplosionManager explosions,
-        FallingBlockManager falling, SlimeManager? slimes, GoblinManager? goblins, HellMobManager? hellMobs,
-        SkyMobManager? skyMobs, WildlifeManager? wildlife, CaveMobManager? caveMobs, SkeletonManager? skeletons, SkeletonKingManager? kings, SandwormManager? sandworms,
-        GardenBossManager? gardenBosses,
-        CampfireManager campfires, QuernManager querns, KilnManager kilns, CastingManager casting,
-        BlockDebrisSystem debris, PlayerHealth health, List<RemotePlayer> remotePlayers, bool clientMode,
-        bool serverMode)
+        FallingBlockManager falling, MobPopulations populations, WorldStations stations, BlockDebrisSystem debris,
+        PlayerHealth health, List<RemotePlayer> remotePlayers, bool clientMode, bool serverMode)
     {
         _world = world;
         _chunkManager = chunkManager;
         _dropManager = dropManager;
         Explosives = new ExplosiveMirrors(explosions);
         _falling = falling;
-        _slimes = slimes;
-        _goblins = goblins;
-        _hellMobs = hellMobs;
-        _skyMobs = skyMobs;
-        _wildlife = wildlife;
-        _caveMobs = caveMobs;
-        _skeletons = skeletons;
-        _kings = kings;
-        _sandworms = sandworms;
-        _gardenBosses = gardenBosses;
-        _campfires = campfires;
-        _querns = querns;
-        _kilns = kilns;
-        _casting = casting;
+        _slimes = populations.SlimeManager;
+        _goblins = populations.GoblinManager;
+        _hellMobs = populations.HellMobManager;
+        _skyMobs = populations.SkyMobManager;
+        _wildlife = populations.WildlifeManager;
+        _caveMobs = populations.CaveMobManager;
+        _skeletons = populations.SkeletonManager;
+        _kings = populations.SkeletonKingManager;
+        _sandworms = populations.SandwormManager;
+        _gardenBosses = populations.GardenBossManager;
+        _campfires = stations.Campfires;
+        _querns = stations.Querns;
+        _kilns = stations.Kilns;
+        _casting = stations.Casting;
         _debris = debris;
         _health = health;
         _remotePlayers = remotePlayers;
@@ -206,7 +204,7 @@ internal sealed class ClientMirror
     internal void ApplyNetworkBlockChanges(IReadOnlyList<NetCellChange> changes)
     {
         // The broken blocks come apart from the geometry they still have
-        if (_clientMode) _world.Crumbles.ShowBroken(changes, _remotePlayers);
+        if (_clientMode) _world.Particles.Crumbles.ShowBroken(changes, _remotePlayers);
         _netCells.BeginFrame(_chunkManager);
         _netHardened.Clear();
         foreach (var change in changes)
@@ -223,10 +221,10 @@ internal sealed class ClientMirror
                 continue;
             // A door someone else opened or shut swings here too (before the write, like the local toggle)
             if (id == change.Id && DoorState.IsOpen(state) != DoorState.IsOpen(change.State))
-                _world.DoorSwings.Start(change.X, change.Y, change.Z, id, change.State);
+                _world.Openables.DoorSwings.Start(change.X, change.Y, change.Z, id, change.State);
             // ...and a bell's new state is a stroke
             if (id == change.Id)
-                _world.BellSwings.Start((change.X, change.Y, change.Z), id, change.State);
+                _world.Openables.BellSwings.Start((change.X, change.Y, change.Z), id, change.State);
             _netCells.Write(change.X, change.Y, change.Z, change.Id, change.State, remesh: true);
             // A temporary web starts (or ends) its drawn spread as its cell arrives
             _world.TempWebs.NoteCell(change.X, change.Y, change.Z, change.Id, change.State);
@@ -533,7 +531,7 @@ internal sealed class ClientMirror
     /// kilns and pours it draws are the server's, which alone runs them.
     /// </summary>
     internal void ApplyNetworkStations(PacketReader reader) => StationNetCodec.ReadWorld(reader,
-        _campfires, _querns, _kilns, _casting, _world.Stations.Smithing, _world.Landmarks.Towers, _world.ChestLids, _world.Stations.Stumps, _world.Stations.StandingCrucibles, _world.Stations.IngotPiles,
+        _campfires, _querns, _kilns, _casting, _world.Stations.Smithing, _world.Landmarks.Towers, _world.Openables.ChestLids, _world.Stations.Stumps, _world.Stations.StandingCrucibles, _world.Stations.IngotPiles,
         _world.Stations.Power, _world.Stations.Machines, _world.Stations.Pipes.Ports, _world.Stations.FluidPipes.Ports, _world.Stations.Works, _world.Landmarks.Pyramids,
         _world.Landmarks.Gardens, _world.Landmarks.Shrines, _world.Stations.CharcoalPiles, _world.Stations.Taps, _world.Stations.StationTools, _world.Electricity.Networks,
         _world.Stations.Sites);

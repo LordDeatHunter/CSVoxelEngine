@@ -112,7 +112,7 @@ internal sealed class ChestSessions(ServerState state)
                 _viewed.Add(target);
                 if (target.IsBlock) _viewedCells.Add(target.Cell);
             }
-        state.World.ChestLids.SetViewed(_viewedCells);
+        state.World.Openables.ChestLids.SetViewed(_viewedCells);
 
         foreach (var target in _viewed)
         {

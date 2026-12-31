@@ -648,7 +648,7 @@ internal sealed class ClientSession
                 MachineReport = MachineReportCodec.Read(reader);
                 break;
             case NetMessage.ChestFilterMatches:
-                w.ChestFilter.SetMatches(ChestNetCodec.ReadMatches(reader));
+                w.Openables.ChestFilter.SetMatches(ChestNetCodec.ReadMatches(reader));
                 break;
             case NetMessage.SignTexts:
                 w.Stations.Signs.Replace(SignNetCodec.ReadAll(reader));

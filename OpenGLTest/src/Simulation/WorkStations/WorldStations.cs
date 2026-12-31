@@ -211,7 +211,7 @@ internal sealed class WorldStations
 
     /// <summary>Writes the server-owned stations. A placed lantern is not one: its cell's block says whether it burns.</summary>
     public void WriteTo(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
-        Campfires, Querns, Kilns, Casting, Smithing, _world.Landmarks.Towers, _world.ChestLids, Stumps, StandingCrucibles, IngotPiles,
+        Campfires, Querns, Kilns, Casting, Smithing, _world.Landmarks.Towers, _world.Openables.ChestLids, Stumps, StandingCrucibles, IngotPiles,
         Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, _world.Landmarks.Pyramids, _world.Landmarks.Gardens, _world.Landmarks.Shrines, CharcoalPiles, Taps, StationTools,
         _world.Electricity.Networks, Sites);
 }

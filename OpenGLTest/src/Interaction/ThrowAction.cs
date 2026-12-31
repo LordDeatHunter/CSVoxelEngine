@@ -11,6 +11,7 @@ using VoxelEngine.Networking;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Posing;
+using VoxelEngine.Simulation.Populations;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Discovery;
@@ -51,23 +52,21 @@ internal sealed class ThrowAction
     private Inventory Inventory => _world.Inventory;
     private MobStrikes Strikes => _world.Strikes;
 
-    internal ThrowAction(World world, ChunkManager chunkManager, DropManager dropManager, GoblinManager? goblins,
-        HellMobManager? hellMobs, CaveMobManager? caveMobs, SkeletonManager? skeletons, SkeletonKingManager? kings,
-        SandwormManager? sandworms, WildlifeManager? wildlife, List<Mob> mobs, List<ThrownProjectile> projectiles,
-        bool clientMode, LeafParticleSystem? leaves, SkyMobManager? skyMobs = null)
+    internal ThrowAction(World world, ChunkManager chunkManager, DropManager dropManager, MobPopulations populations,
+        List<Mob> mobs, List<ThrownProjectile> projectiles, bool clientMode, LeafParticleSystem? leaves)
     {
         _leaves = leaves;
-        _skyMobs = skyMobs;
-        _kings = kings;
-        _sandworms = sandworms;
-        _wildlife = wildlife;
-        _hellMobs = hellMobs;
-        _caveMobs = caveMobs;
-        _skeletons = skeletons;
+        _skyMobs = populations.SkyMobManager;
+        _kings = populations.SkeletonKingManager;
+        _sandworms = populations.SandwormManager;
+        _wildlife = populations.WildlifeManager;
+        _hellMobs = populations.HellMobManager;
+        _caveMobs = populations.CaveMobManager;
+        _skeletons = populations.SkeletonManager;
         _world = world;
         _chunkManager = chunkManager;
         _dropManager = dropManager;
-        _goblins = goblins;
+        _goblins = populations.GoblinManager;
         _mobs = mobs;
         _projectiles = projectiles;
         _clientMode = clientMode;

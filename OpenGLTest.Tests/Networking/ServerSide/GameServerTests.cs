@@ -6172,7 +6172,7 @@ public sealed class GameServerTests : IDisposable
         var cast = SendWorld(angler, WorldIntent.FishCast(arena.Eye, arena.AimAtFloorAhead, 1f));
 
         Assert.False(AwaitResult(angler, cast), "a cast went out without a rod");
-        Assert.Empty(_world.Lures);
+        Assert.Empty(_world.Angling.Lures);
     }
 
     [Fact]

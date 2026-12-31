@@ -341,7 +341,7 @@ public sealed class DoorTests : IDisposable
         var door = Door();
         _world.Load(8, _world.Top, 8);
         var (x, y, z) = PlaceDoor(door.Id, 4, 8, 0);
-        var swings = _world.World.DoorSwings;
+        var swings = _world.World.Openables.DoorSwings;
         var swinging = _world.Manager.SwingingCells;
         const float dt = 1f / 60f;
 
@@ -398,8 +398,8 @@ public sealed class DoorTests : IDisposable
         PlaceDoorAt(door.Id, new Vector3(4, 0, 8) + latch, 0);
 
         ClickBoxes(first.X, first.Y + 1, first.Z);
-        _world.World.DoorSwings.Update(1f / 60f);
-        var swings = _world.World.DoorSwings.Active;
+        _world.World.Openables.DoorSwings.Update(1f / 60f);
+        var swings = _world.World.Openables.DoorSwings.Active;
         Assert.Equal(2, swings.Count);
         Assert.Equal(swings[0].Open, swings[1].Open);
         Assert.NotEqual(DoorState.HingeRight(swings[0].State), DoorState.HingeRight(swings[1].State));
@@ -412,7 +412,7 @@ public sealed class DoorTests : IDisposable
         var door = Door();
         _world.Load(8, _world.Top, 8);
         var (x, y, z) = PlaceDoor(door.Id, 4, 8, 0);
-        var (chunks, swings) = (_world.Manager, _world.World.DoorSwings);
+        var (chunks, swings) = (_world.Manager, _world.World.Openables.DoorSwings);
         const float dt = 1f / 60f;
         ClickBoxes(x, y, z);
         for (var i = 0; i < 600 && (swings.Active.Count > 0 || i == 0); i++)

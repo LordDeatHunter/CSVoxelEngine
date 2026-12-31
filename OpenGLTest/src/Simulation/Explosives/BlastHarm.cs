@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Juice;
@@ -14,8 +15,19 @@ namespace VoxelEngine.Simulation.Explosives;
 /// </summary>
 internal sealed class BlastHarm(World world, bool serverMode)
 {
+    /// <summary>Every blast this frame hurts and shoves the players and mobs in range, and is shown (a server sends it on).</summary>
+    internal void StrikeAll(IReadOnlyList<Blast> blasts)
+    {
+        foreach (var blast in blasts)
+        {
+            world.ExplosiveEffects.Show(blast);
+            Strike(blast);
+            world.Populations.MakeNoise(blast.Center, TRexConfig.BlastNoiseBlocks * MathF.Max(1f, blast.Size));
+        }
+    }
+
     /// <summary>Hurts and shoves everyone in reach of <paramref name="blast"/>.</summary>
-    public void Strike(in Blast blast)
+    private void Strike(in Blast blast)
     {
         if (serverMode)
             foreach (var player in world.ServerPlayers)

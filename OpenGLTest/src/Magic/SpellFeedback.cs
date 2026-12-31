@@ -92,7 +92,7 @@ internal sealed class SpellFeedback
     // a remote player's
     private (Vector3 Feet, Vector3? Facing)? Locate(int playerId)
     {
-        if (playerId == _world.LocalAnglerId)
+        if (playerId == _world.Angling.LocalAnglerId)
             return (_world.Camera.Position - Vector3.UnitY * Camera.EyeHeight,
                 _world.Camera.ShoulderBlend < 0.5f ? _world.Camera.Forward : null);
         foreach (var remote in _world.RemotePlayers)
@@ -168,7 +168,7 @@ internal sealed class SpellFeedback
                 break;
             case SpellFxKind.Ping:
                 SpellSparks.Ring(_debris, fx.From, MathF.Min(fx.Size, 6f), fx.ColorSrgb);
-                if (fx.CasterId == _world.LocalAnglerId)
+                if (fx.CasterId == _world.Angling.LocalAnglerId)
                     Pings.Start(fx.From, fx.Size, fx.Sprite, fx.ColorSrgb, _chunks, _world.Mobs);
                 break;
             case SpellFxKind.Cast:

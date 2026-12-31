@@ -20,6 +20,8 @@ using VoxelEngine.Player;
 using VoxelEngine.Electricity.Saves;
 using VoxelEngine.Railway.Saves;
 using VoxelEngine.Saves.Waypoints;
+using VoxelEngine.Simulation.Populations;
+using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Garden;
@@ -74,34 +76,32 @@ internal sealed class WorldPersistence
     private LocalPlayer LocalPlayer => _world.LocalPlayer;
 
     internal WorldPersistence(World world, ChunkSaveStore? saveStore, ChunkManager chunkManager,
-        DropManager dropManager, SlimeManager? slimes, GoblinManager? goblins, HellMobManager? hellMobs,
-        SkyMobManager? skyMobs, WildlifeManager? wildlife, CaveMobManager? caveMobs, SkeletonManager? skeletons, SkeletonKingManager? kings, SandwormManager? sandworms,
-        PlayerHealth health, bool serverMode, PlayerSaveData? savedPlayer, EntitySaveData? savedEntities,
-        CampfireManager campfires, QuernManager querns, KilnManager kilns, CastingManager casting,
+        DropManager dropManager, MobPopulations populations, PlayerHealth health, bool serverMode,
+        PlayerSaveData? savedPlayer, EntitySaveData? savedEntities, WorldStations stations,
         StationSaveData? savedStations, InFlightSaves inFlight)
     {
         _world = world;
         _inFlight = inFlight;
         _inFlight.Load(savedEntities);
-        _campfires = campfires;
-        _querns = querns;
-        _kilns = kilns;
-        _casting = casting;
+        _campfires = stations.Campfires;
+        _querns = stations.Querns;
+        _kilns = stations.Kilns;
+        _casting = stations.Casting;
         RestoreStations(savedStations, saveStore);
         _saveStore = saveStore;
         _chunkManager = chunkManager;
         _dropManager = dropManager;
-        _slimes = slimes;
-        _goblins = goblins;
-        _hellMobs = hellMobs;
-        _skyMobs = skyMobs;
-        _wildlife = wildlife;
+        _slimes = populations.SlimeManager;
+        _goblins = populations.GoblinManager;
+        _hellMobs = populations.HellMobManager;
+        _skyMobs = populations.SkyMobManager;
+        _wildlife = populations.WildlifeManager;
         _wildlife?.DireBoars.Restore(savedEntities?.BoarKills ?? 0);
         _wildlife?.TRexes.Restore(savedEntities?.DinosaurKills ?? 0);
-        _caveMobs = caveMobs;
-        _skeletons = skeletons;
-        _kings = kings;
-        _sandworms = sandworms;
+        _caveMobs = populations.CaveMobManager;
+        _skeletons = populations.SkeletonManager;
+        _kings = populations.SkeletonKingManager;
+        _sandworms = populations.SandwormManager;
         _health = health;
         _serverMode = serverMode;
         _savedPlayer = savedPlayer;

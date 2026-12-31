@@ -718,7 +718,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             {
                 // The locked rattle (a locked chest plays it when refused), on demand
                 var cell = step.Pos!.Value;
-                var played = world.ChestLids.Wobble((int)cell.X, (int)cell.Y, (int)cell.Z);
+                var played = world.Openables.ChestLids.Wobble((int)cell.X, (int)cell.Y, (int)cell.Z);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} chest wobble at {cell}"
                               + (played ? "" : " (ignored: the lid is open or moving)"));
                 Advance();
@@ -749,7 +749,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             }
 
             case "glassfilter":
-                world.ChestFilter.Search(step.Text!);
+                world.Openables.ChestFilter.Search(step.Text!);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} glass filter '{step.Text}'");
                 Advance();
                 break;
@@ -1170,16 +1170,16 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 return;
             case "bite":
                 // A fish that already bit by itself is as good as a forced one
-                if (world.Fishing.IsPlaying(world.LocalAnglerId)) return;
-                if (!world.Fishing.ForceBite(world.LocalAnglerId, world.Populations.Wildlife))
+                if (world.Fishing.IsPlaying(world.Angling.LocalAnglerId)) return;
+                if (!world.Fishing.ForceBite(world.Angling.LocalAnglerId, world.Populations.Wildlife))
                 {
-                    var lure = world.Fishing.LureOf(world.LocalAnglerId);
+                    var lure = world.Fishing.LureOf(world.Angling.LocalAnglerId);
                     throw new InvalidOperationException($"Step {_step + 1} (fish bite) found no calm fish near a floating lure "
                         + $"(lure {lure?.Position}, floating {lure?.InWater}, bitten {lure?.IsBitten}).");
                 }
                 return;
             case "hold":
-                world.Fishing.SetInput(world.LocalAnglerId, step.Text == "left", step.Text == "right");
+                world.Fishing.SetInput(world.Angling.LocalAnglerId, step.Text == "left", step.Text == "right");
                 return;
             case "reel":
                 world.Fishing.Reel(context);

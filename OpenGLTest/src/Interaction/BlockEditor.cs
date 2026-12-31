@@ -11,6 +11,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Juice;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
@@ -60,18 +61,17 @@ internal sealed class BlockEditor
     private Action<int, int, int, ushort, byte>? BlockEdited => _world.BlockEdited;
 
     internal BlockEditor(World world, ChunkManager chunkManager, BlockDebrisSystem debris, DropManager dropManager,
-        CampfireManager campfires, QuernManager querns, KilnManager kilns, CastingManager casting,
-        FluidManager fluidManager, LeafDecayManager leafDecay, LeafParticleSystem leaves,
+        WorldStations stations, FluidManager fluidManager, LeafDecayManager leafDecay, LeafParticleSystem leaves,
         FallingBlockManager falling, List<TopplingTree> toppling, bool clientMode, bool serverMode)
     {
         _world = world;
         _chunkManager = chunkManager;
         _debris = debris;
         _dropManager = dropManager;
-        _campfires = campfires;
-        _querns = querns;
-        _kilns = kilns;
-        _casting = casting;
+        _campfires = stations.Campfires;
+        _querns = stations.Querns;
+        _kilns = stations.Kilns;
+        _casting = stations.Casting;
         _fluidManager = fluidManager;
         _leafDecay = leafDecay;
         _leaves = leaves;
@@ -152,7 +152,7 @@ internal sealed class BlockEditor
         if (_chunkManager.IsUnbreakableAt(brokenId, (int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z)) return;
 
         if (!pickedUp && !burnt)
-            _world.Crumbles.Break(blockPos, brokenId, brokenState, player.Eye);
+            _world.Particles.Crumbles.Break(blockPos, brokenId, brokenState, player.Eye);
         // The break's own pop, on top of the last mining hit; the breaking player's client already played its prediction
         if (!pickedUp && !burnt && BlockType.BreakSfxOf(brokenId) is { } breakSfx)
             _world.Sounds.PlayAt(breakSfx, blockPos + new Vector3(0.5f), predicted ? player.PlayerId : 0);

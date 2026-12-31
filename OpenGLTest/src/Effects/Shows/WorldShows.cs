@@ -59,7 +59,7 @@ internal sealed class WorldShows
             new Effects.Tower.TowerTremorEffects(world.Camera, landmarks.Towers, chunks, world.Sounds, fire, debris, () => world.Clock.LightingTime));
         _puzzleEffects = new GardenPuzzleEffects(world, chunks, fire, debris);
         GardenEffects = new Effects.Garden.GardenEffects(world.Camera, chunks, landmarks.Gardens, world.Sounds, fire, leaves,
-            () => world.LocalAnglerId, at => DungeonHud.Strip.FlyKey(at));
+            () => world.Angling.LocalAnglerId, at => DungeonHud.Strip.FlyKey(at));
         ChannelEffects = new Effects.Garden.ChannelEffects(world, chunks, fire, debris, leaves);
         landmarks.Gardens.Shown += GardenEffects.Play;
         DungeonHud = new Effects.Dungeons.DungeonHud(world.Camera, world.DungeonReadouts);

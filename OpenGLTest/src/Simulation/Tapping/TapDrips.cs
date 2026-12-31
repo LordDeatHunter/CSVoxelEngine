@@ -40,7 +40,7 @@ internal sealed class TapDrips
         foreach (var remote in world.RemotePlayers)
             if (remote.TapHole is { } hole && !_running.Contains(hole))
                 _running.Add(hole);
-        Drip(deltaTime, world.GetChunkManager(), world.GetDebrisSystem(), world.Sounds);
+        Drip(deltaTime, world.GetChunkManager(), world.Particles.Debris, world.Sounds);
     }
 
     private void Drip(float deltaTime, ChunkManager chunks, BlockDebrisSystem debris, WorldSounds sounds)

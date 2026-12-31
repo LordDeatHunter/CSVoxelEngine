@@ -127,42 +127,6 @@ public class World
     private readonly FluidManager _fluidManager = new();
     private readonly LeafDecayManager _leafDecay = new();
     private readonly RandomTickManager _randomTicks;
-    private readonly LeafParticleSystem _leaves = new();
-    private readonly BlockDebrisSystem _debris = new();
-    private readonly Simulation.Tapping.TapDrips _tapDrips = new();
-    private readonly FallSpray? _fallSpray;
-    private readonly GroundDust _dust = new();
-
-    /// <summary>The milk running on this screen.</summary>
-    internal Simulation.Milking.MilkStream MilkStream { get; } = new();
-
-    /// <summary>The subtle footsteps of the player and the walking mobs.</summary>
-    internal Footsteps Footsteps { get; } = new();
-
-    /// <summary>The footprints those steps leave on the ground (cosmetic; none on a headless server).</summary>
-    internal FootprintSystem Footprints { get; } = new();
-    private readonly FireParticleSystem _fire = new();
-    /// <summary>The free particles of fires and effects (embers, smoke, glints, a heal aura).</summary>
-    internal FireParticleSystem Fire => _fire;
-    // Embers and smoke over exposed lava: a separately tuned instance so a lava lake never
-    // competes with campfires for spawn rate or ring slots
-    private readonly FireParticleSystem _lavaFire = new(ParticleConfig.LavaEmberPerSecond,
-        ParticleConfig.LavaSmokePerSecond, ParticleConfig.LavaParticleMax,
-        new Vector3(0.5f, FluidState.SourceHeight, 0.5f));
-    // Torch flames: a third instance with tiny, tight particles spawned exactly at each flame point
-    // (Chunk.FlamePoints, already world-exact, so no spawn offset)
-    private readonly FireParticleSystem _torchFire = new(ParticleConfig.TorchEmberPerSecond,
-        ParticleConfig.TorchSmokePerSecond, ParticleConfig.TorchParticleMax, Vector3.Zero,
-        ParticleConfig.TorchFlameJitter, ParticleConfig.TorchFlameScale, ParticleConfig.TorchWidth);
-
-    private readonly BubbleParticleSystem _bubbles = new();
-
-    // The glowing arcs behind swinging blades, the local player's and the remote players'; cosmetic
-    private readonly SliceTrailSystem _sliceTrails = new();
-
-    /// <summary>The lashes of every whip in hand, the local player's and the remote ones'; fed outside server mode.</summary>
-    internal WhipLashes Whips { get; } = new();
-
     // Where edited chunks, the player and the entities are persisted; null = no
     // persistence (tests, VOXEL_SCRIPT runs, and the game until the menu attaches one)
     private readonly ChunkSaveStore? _saveStore;
@@ -212,11 +176,11 @@ public class World
     /// <summary>The locusts and scarabs weapons call.</summary>
     internal SwarmManager Swarms { get; }
 
+    /// <summary>The cosmetic particle and trail systems every effect spawns into.</summary>
+    internal WorldParticles Particles { get; }
+
     /// <summary>The ambient cosmetic effects: steam, lava embers, torch flames, bubbles, splashes, blast shake.</summary>
     internal AmbientEffects Ambient { get; }
-
-    /// <summary>The blocks falling apart as they break.</summary>
-    internal BlockCrumbles Crumbles { get; }
 
     /// <summary>What a player in a dungeon is told of it (<see cref="DungeonHud"/>, the server's sessions); null on a
     /// client, which has no seed to find dungeons by.</summary>
@@ -243,18 +207,8 @@ public class World
     /// <summary>Fishing: the lures, bites and reel minigames (authoritative worlds; a client mirrors only the lures).</summary>
     internal FishingManager Fishing { get; }
 
-    /// <summary>Every lure out: this world's own, or a client's mirrors of the server's.</summary>
-    internal IReadOnlyList<FishingLure> Lures => _clientMode ? ClientMirror.Lures.Lures : Fishing.Lures;
-
-    /// <summary>The local player's reel minigame bar: its own game's, or the server's (null while none is up).</summary>
-    internal FishingBarState? LocalFishingBar => _clientMode ? ClientMirror.FishingBar : Fishing.BarOf(LocalAnglerId);
-
-    /// <summary>The local player's id among the anglers (0 in singleplayer, the server's id for this client).</summary>
-    internal int LocalAnglerId => _clientMode ? ClientMirror.SelfId : 0;
-
-    /// <summary>What the held rod of player <paramref name="playerId"/> shows, its hook baited with
-    /// <paramref name="heldBait"/> while no lure is out (<see cref="AnglerLook.Of"/>).</summary>
-    internal AnglerLook AnglerLookOf(int playerId, ushort heldBait) => AnglerLook.Of(playerId, Lures, heldBait);
+    /// <summary>The fishing this side shows, its own or its server's.</summary>
+    internal FishingView Angling { get; }
 
     /// <summary>The station and openable right-clicks: campfire, quern, kiln, cast mold, door and trapdoor.</summary>
     internal BlockInteractions Interactions { get; }
@@ -311,6 +265,9 @@ public class World
 
     /// <summary>The per-frame mob job: the mob targets, the slime and goblin updates and their damage, the blast shove and the mob list.</summary>
     internal MobDirector Director { get; }
+
+    /// <summary>The chest lids, doors and bells that are moving.</summary>
+    internal WorldOpenables Openables { get; }
 
     /// <summary>The training dummies the players set up; a client's are mirrors.</summary>
     internal TrainingDummies Dummies { get; }
@@ -513,8 +470,9 @@ public class World
             Camera.Chiller = amount => _health.Chill(amount);
             Hud = new HudState(this);
             Accounts = new PlayerAccounts(this, _health);
-            LocalPlayer = new LocalPlayer(this, _health, _dust, _debris, _mobs, serverMode, clientMode);
-            if (!serverMode) Footsteps.FootfallTaken += Footprints.Spawn;
+            Particles = new WorldParticles(this);
+            LocalPlayer = new LocalPlayer(this, _health, Particles.Dust, Particles.Debris, _mobs, serverMode, clientMode);
+            if (!serverMode) Particles.Footsteps.FootfallTaken += Particles.Footprints.Spawn;
             if (savedPlayer != null)
                 LocalPlayer.ApplySavedPlayer(savedPlayer);
             LocalPlayer.BindQuests();
@@ -536,10 +494,11 @@ public class World
                 _chunkManager.WorldSource = worldSource;
                 _chunkManager.ColumnSource = worldSource;
             }
+            Particles.BindChunks(_chunkManager);
             // A server never draws: its mesh builds stop at the light, and nothing is uploaded to pools it does not have.
             _chunkManager.Headless = serverMode;
             _chunkManager.BuildsLightOnly = serverMode;
-            Stations = new WorldStations(this, _chunkManager, _fluidManager, _dropManager, _debris);
+            Stations = new WorldStations(this, _chunkManager, _fluidManager, _dropManager, Particles.Debris);
             // The burning stations keep mob spawns off the ground they light (MobSpawner.IsLitByManMadeLight)
             _chunkManager.Burning = Fires;
             _chunkManager.Campfires = Stations.Campfires;
@@ -565,24 +524,22 @@ public class World
             Streaming = streaming = new WorldStreaming(this, _chunkManager, lodGeometry);
             Populations = new MobPopulations(_chunkManager, _mobs, SpellFx.Emit, serverMode, clientMode);
             // The per-job components: each only stores its references here and reads this world lazily
-            Strikes = new MobStrikes(this, _debris, Sounds, serverMode);
-            Shrapnel = new BoneShrapnel(this, _chunkManager, _debris, serverMode);
+            Strikes = new MobStrikes(this, Particles.Debris, Sounds, serverMode);
+            Shrapnel = new BoneShrapnel(this, _chunkManager, Particles.Debris, serverMode);
             Swarms = new SwarmManager(this, _chunkManager, clientMode);
-            Ambient = new AmbientEffects(this, _chunkManager, _fire, _torchFire, _bubbles, _debris, _dropManager,
-                _falling, Explosions, _mobs, _projectiles, serverMode, Stations.Campfires, Stations.Kilns, Populations.GoblinManager);
-            if (!serverMode) _fallSpray = new FallSpray(_chunkManager, _fire, Sounds);
+            Ambient = new AmbientEffects(this, _chunkManager, Particles, _dropManager, _falling, Explosions, _mobs, _projectiles,
+                serverMode, Stations, Populations);
             _dropManager.InstanceLoot = (id, cell) => Stations.Lanterns.DropRemoved(id, cell, _dropManager)
                                                         || Electricity!.Batteries.DropRemoved(id, cell, _dropManager)
                                                         || Stations.Smithing.Barrels.DropRemoved(id, cell, _dropManager);
             _dropManager.UpgradeLoot = (id, cell, state, upgrade) => Interactions?.Upgrades.TakeLoot(id, cell, state, upgrade);
-            Crumbles = new BlockCrumbles(_chunkManager, _debris, () => Camera.Position, serverMode);
-            Explosions.Crumbles = Crumbles;
+            Explosions.Crumbles = Particles.Crumbles;
             Explosions.Bodies = _mobs;
             Explosions.Barrels = Stations.Smithing.Barrels;
-            ExplosiveEffects = new ExplosiveEffects(this, _fire, _debris, serverMode);
+            ExplosiveEffects = new ExplosiveEffects(this, Particles.Fire, Particles.Debris, serverMode);
             _blastHarm = new BlastHarm(this, serverMode);
-            Edits = new BlockEditor(this, _chunkManager, _debris, _dropManager, Stations.Campfires, Stations.Querns, Stations.Kilns, Stations.Casting,
-                _fluidManager, _leafDecay, _leaves, _falling, _toppling, clientMode, serverMode);
+            Edits = new BlockEditor(this, _chunkManager, Particles.Debris, _dropManager, Stations, _fluidManager, _leafDecay, Particles.Leaves, _falling,
+                _toppling, clientMode, serverMode);
             if (!clientMode)
             {
                 _falling.PopUnsupported = Edits.PopUnsupportedAt;
@@ -599,26 +556,25 @@ public class World
             if (!clientMode) DungeonReadouts = Simulation.Dungeons.Readouts.DungeonReadouts.Of(this, Populations.CaveMobManager);
             if (!serverMode)
             {
-                Shows = new WorldShows(this, _chunkManager, _debris, _fire, _leaves);
+                Shows = new WorldShows(this, _chunkManager, Particles.Debris, Particles.Fire, Particles.Leaves);
                 Stage.Watching += (_, shots) => Camera.Scene.Show(shots);
             }
             Dummies = new TrainingDummies(this, _chunkManager, serverMode);
             Actions = new PlayerActions(this, _chunkManager);
             Trees = new TreeTending(this, _chunkManager, _fluidManager, _leafDecay, _falling);
             Waystones = new WaystoneVisits(this, _chunkManager);
-            LeftClick = new LeftClickAction(this, _chunkManager, _debris, _leaves, Hud.HitMarker, _mobs, clientMode);
-            Placer = new BlockPlacer(this, _chunkManager, _falling, Stations.Querns, _fluidManager, _leafDecay, _debris,
+            LeftClick = new LeftClickAction(this, _chunkManager, Particles.Debris, Particles.Leaves, Hud.HitMarker, _mobs, clientMode);
+            Placer = new BlockPlacer(this, _chunkManager, _falling, Stations.Querns, _fluidManager, _leafDecay, Particles.Debris,
                 clientMode, serverMode);
             Wheels = new WheelEdits(this, _chunkManager, _falling, _fluidManager, _leafDecay, _dropManager, clientMode);
-            Throws = new ThrowAction(this, _chunkManager, _dropManager, Populations.GoblinManager, Populations.HellMobManager, Populations.CaveMobManager, Populations.SkeletonManager, Populations.SkeletonKingManager,
-                Populations.SandwormManager, Populations.WildlifeManager, _mobs, _projectiles, clientMode, serverMode ? null : _leaves, Populations.SkyMobManager);
-            DoorSwings = new DoorSwings(_chunkManager);
-            BellSwings = new BellSwings(_chunkManager);
+            Throws = new ThrowAction(this, _chunkManager, _dropManager, Populations, _mobs, _projectiles, clientMode,
+                serverMode ? null : Particles.Leaves);
+            Openables = new WorldOpenables(this, _chunkManager, _dropManager);
             Fishing = new FishingManager(Accounts.FlagInventoryChanged);
-            Interactions = new BlockInteractions(this, _chunkManager, _dropManager, Stations.Campfires, Stations.Querns, Stations.Kilns,
-                Stations.Casting, _fluidManager, _leafDecay);
+            Angling = new FishingView(this);
+            Interactions = new BlockInteractions(this, _chunkManager, _dropManager, Stations, _fluidManager, _leafDecay);
             ItemUse = new WorldItemUse(this, _chunkManager, _dropManager, _fluidManager, _leafDecay, _falling,
-                Explosions, Stations.Campfires, Stations.Kilns, _health, Hud.HotbarPops, _debris, clientMode, serverMode);
+                Explosions, Stations.Campfires, Stations.Kilns, _health, Hud.HotbarPops, Particles.Debris, clientMode, serverMode);
             Scans = new Magic.Book.BookScans(this);
             RightClick = new RightClickAction(this, clientMode);
             Rides = new Player.Riding.Rides(this, clientMode, serverMode);
@@ -628,31 +584,29 @@ public class World
             if (Populations.WildlifeManager != null) Populations.WildlifeManager.RiderStrike = Rides.StrikeForRider;
             Caster = new SpellCaster(this, clientMode);
             StaffTips = new Magic.Tip.StaffTips(this);
-            ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, Explosions, _falling, Populations.SlimeManager, Populations.GoblinManager, Populations.HellMobManager,
-                Populations.SkyMobManager, Populations.WildlifeManager, Populations.CaveMobManager, Populations.SkeletonManager, Populations.SkeletonKingManager, Populations.SandwormManager, Populations.GardenBossManager, Stations.Campfires, Stations.Querns, Stations.Kilns, Stations.Casting, _debris, _health, _remotePlayers, clientMode, serverMode);
-            Persistence = new WorldPersistence(this, saveStore, _chunkManager, _dropManager, Populations.SlimeManager, Populations.GoblinManager, Populations.HellMobManager, Populations.SkyMobManager, Populations.WildlifeManager, Populations.CaveMobManager, Populations.SkeletonManager,
-                Populations.SkeletonKingManager, Populations.SandwormManager, _health, serverMode, savedPlayer, savedEntities, Stations.Campfires, Stations.Querns, Stations.Kilns, Stations.Casting, savedStations,
-                new InFlightSaves(Explosions, _falling, Throws.Thrown, _toppling));
+            ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, Explosions, _falling, Populations, Stations, Particles.Debris,
+                _health, _remotePlayers, clientMode, serverMode);
+            Persistence = new WorldPersistence(this, saveStore, _chunkManager, _dropManager, Populations, _health, serverMode,
+                savedPlayer, savedEntities, Stations, savedStations, new InFlightSaves(Explosions, _falling, Throws.Thrown, _toppling));
             // A tamed animal out of every player's play is set aside whole, never faded (a client mirrors only)
             if (!clientMode && Populations.WildlifeManager != null)
             {
                 Populations.WildlifeManager.ParkTamed = Persistence.Park;
                 Populations.WildlifeManager.CatchUp.Recall = (key, at) => Persistence.RecallParked(key, at, companionsOnly: true);
             }
-            Pickup = new DropPickup(this, _dropManager, _chunkManager, Populations.GoblinManager, _fire, serverMode, clientMode);
+            Pickup = new DropPickup(this, _dropManager, _chunkManager, Populations.GoblinManager, Particles.Fire, serverMode, clientMode);
             // Status effects convert cells only where the world is authoritative: a client's effects
             // are mirrors, and the server's writes reach it through the journal
             var statusBlocks = clientMode
                 ? null
                 : new StatusEffectBlockWriter(_chunkManager, _fluidManager, _leafDecay, _falling) { Fires = Fires, FireHost = FireHost };
-            Director = new MobDirector(this, _chunkManager, _dropManager, Populations.SlimeManager, Populations.GoblinManager, Populations.HellMobManager, Populations.SkyMobManager, Populations.CaveMobManager, Populations.SkeletonManager, Populations.SkeletonKingManager, Populations.SandwormManager, Populations.GardenBossManager,
-                _debris, serverMode ? null : _fire, _health, _mobs, serverMode, clientMode, statusBlocks, Stations.Campfires,
-                Populations.Caps, Populations.WildlifeManager);
+            Director = new MobDirector(this, _chunkManager, _dropManager, Populations, Particles.Debris, serverMode ? null : Particles.Fire, _health,
+                _mobs, serverMode, clientMode, statusBlocks, Stations);
             Spells = statusBlocks == null
                 ? null
-                : new SpellEffects(this, _chunkManager, statusBlocks, ItemUse, _debris, serverMode);
+                : new SpellEffects(this, _chunkManager, statusBlocks, ItemUse, Particles.Debris, serverMode);
             if (Spells != null) Caster.Effect = Spells.Cast;
-            Feedback = serverMode ? null : new SpellFeedback(this, _chunkManager, _debris, clientMode);
+            Feedback = serverMode ? null : new SpellFeedback(this, _chunkManager, Particles.Debris, clientMode);
             if (Feedback != null) Caster.Feedback = Feedback.OnCast;
             Circles = new Magic.Arcana.Casting.CircleCaster(this, _chunkManager, statusBlocks, clientMode);
             if (Feedback != null) Circles.Feedback = Feedback.OnCircleCast;
@@ -664,11 +618,10 @@ public class World
             Circles.Flourish.Shown = _ => Sounds.Play(SfxLibrary.QuestCompleteGroup);
             // The ambient calls are each side's own; a slime's hop is the simulation's, so a client hears the server's
             _voices = serverMode ? null : new WorldVoices(this);
-            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, BellSwings, Explosions, Populations.SlimeManager, Populations.WildlifeManager, Stations.Querns,
-                Stations.Smithing.Bellows);
-            Renderer = new WorldRenderer(this, _window, _chunkManager, Streaming.Lod, _dropManager, Explosions, _falling,
-                Populations.GoblinManager, Stations.Campfires, Stations.Querns, Stations.Kilns, Stations.Casting, _toppling, _projectiles, _remotePlayers, _debris,
-                _leaves, _fire, _lavaFire, _torchFire, _bubbles, _sliceTrails, _health, Hud.HotbarName, Hud.HotbarPops);
+            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, Openables.ChestLids, Openables.DoorSwings, Openables.BellSwings,
+                Explosions, Populations.SlimeManager, Populations.WildlifeManager, Stations.Querns, Stations.Smithing.Bellows);
+            Renderer = new WorldRenderer(this, _window, _chunkManager, Streaming.Lod, _dropManager, Explosions, _falling, Populations,
+                Stations, _toppling, _projectiles, _remotePlayers, Particles, _health, Hud);
 
             // A store means a real world opened from (or created into) a save: it streams first and
             // plays once the chunks around the player are there. Larger, still bounded budgets
@@ -739,21 +692,6 @@ public class World
         return remote;
     }
 
-    /// <summary>The slice trails behind the local and remote players' blade swings; fed outside server mode.</summary>
-    internal SliceTrailSystem SliceTrails => _sliceTrails;
-
-    // Feeds the slice trails and the whips' lashes right after the remote players moved, from the same eye, look and back
-    // offset the held item is drawn with; cosmetic, so never on a server
-    private void UpdateHeldTrails(float deltaTime)
-    {
-        if (_serverMode)
-            return;
-        var held = LocalPlayer.HasHeld ? ItemRegistry.TryGet(LocalPlayer.HeldId) : null;
-        _sliceTrails.Update(Clock.Now, Player, held, Camera.Position, Camera.PlayerYaw, Camera.Pitch,
-            HeldItemPose.BackOffset(Camera.ShoulderBlend), _remotePlayers);
-        Whips.Update(deltaTime, this, held);
-    }
-
     /// <summary>
     /// Raised on a multiplayer client for every cell its own action just changed locally (id 0 for
     /// a removal), with the id and state the cell now holds: the prediction the intent raised right
@@ -789,9 +727,6 @@ public class World
     /// </summary>
     internal Func<float> UseRoll { get; set; } = static () => Random.Shared.NextSingle();
 
-    /// <summary>The local player's magnifying glass: its search term and the chests that hold a match.</summary>
-    internal ChestFilter ChestFilter { get; } = new();
-
     /// <summary>The drop manager, for the interactions that hand an item back as a drop when the pool is full.</summary>
     internal DropManager DropSpawner => _dropManager;
 
@@ -800,17 +735,6 @@ public class World
 
     /// <summary>The chest panel's UI state: which chest is open and what it shows (see <see cref="ChestView"/>).</summary>
     public ChestView ChestPanel { get; } = new();
-
-    /// <summary>Which chests stand open and what their lids are playing: open while a chest has a viewer (this
-    /// player's panel, or a server's players), shut when the last one leaves.</summary>
-    public ChestLids ChestLids { get; } = new(ChestModel.Open, ChestModel.Close, ChestModel.Wobble);
-
-    /// <summary>The doors that are swinging open or shut right now: drawn turning and moving the bodies in their
-    /// way until the panel arrives. Every side runs its own from the state flips it sees.</summary>
-    public DoorSwings DoorSwings { get; }
-
-    /// <summary>The bells that are swinging after a stroke. Every side runs its own from the strokes it sees.</summary>
-    public BellSwings BellSwings { get; }
 
     /// <summary>Whether this world is a multiplayer client's mirror (the server decides outcomes).</summary>
     internal bool IsClientMode => _clientMode;
@@ -871,7 +795,7 @@ public class World
         Railway.Riding.PinRemoteRiders(_remotePlayers);
         foreach (var remotePlayer in _remotePlayers)
             remotePlayer.Update(deltaTime, _chunkManager);
-        UpdateHeldTrails((float)deltaTime);
+        Particles.UpdateHeldTrails((float)deltaTime);
 
         // The purely cosmetic systems a client's own edits still feed (mining debris, leaf bursts
         // and the ambient leaf fall) run locally, or what WorldRenderer.Render draws would hang in
@@ -884,23 +808,12 @@ public class World
         // StationState snapshots replace them. A throw this client released flies as a cosmetic
         // copy of the server's, which alone deals damage and lands as a drop.
         FrameProfiler.Begin(ProfileSection.Entities);
-        _leaves.Update((float)deltaTime, Camera.RenderEye, _chunkManager, windTime: Clock.LightingTime);
-        _debris.Update((float)deltaTime, _chunkManager);
-        Crumbles.Update((float)deltaTime);
+        Particles.UpdateAir((float)deltaTime);
         Landmarks.Statues.Animate((float)deltaTime);
         Stations.AnimateMirrors((float)deltaTime);
-        _tapDrips.Update((float)deltaTime, this);
-        _fallSpray?.Update((float)deltaTime, Camera.RenderEye);
-        MilkStream.Update((float)deltaTime, this);
-        ChestLids.Update((float)deltaTime, ChestPanel.OpenCell);
-        // A client holds no chest contents: its server sends the matches
-        ChestFilter.Update((float)deltaTime, Inventory, chests: null, _chunkManager, Camera.Position);
-        // A client owns its own body, so its doors move it; the mobs and drops are the server's to move
-        DoorSwings.Update((float)deltaTime);
-        DoorPush.PushPlayer(DoorSwings.Active, Camera, _chunkManager);
-        DoorSwings.Release(Director.RefreshTargets(), Mobs);
-        BellSwings.Update((float)deltaTime);
-        Populations.AnimateMirrors((float)deltaTime, _debris, _chunkManager, DayCycle.NightFactor(Clock.LightingTime));
+        Particles.UpdateDrips((float)deltaTime);
+        Openables.Update((float)deltaTime);
+        Populations.AnimateMirrors((float)deltaTime, Particles.Debris, _chunkManager, DayCycle.NightFactor(Clock.LightingTime));
         Dummies.AnimateMirrors((float)deltaTime);
         // The server's primed blocks, lit sticks and falling cubes glide on between its snapshots, and a falling cube shoves this
         // client's own body aside as in singleplayer
@@ -912,20 +825,9 @@ public class World
         Populations.ForestEntManager?.KeepOut(Camera, _chunkManager);
         // A tree the server felled falls here as a cosmetic copy (BlockEditor.MirrorFell): no drops, no strikes
         Edits.UpdateToppling((float)deltaTime);
-        Ambient.UpdateSprites((float)deltaTime);
-        Ambient.UpdateStatusParticles((float)deltaTime);
-        Ambient.UpdateBloomClouds((float)deltaTime);
-        Ambient.UpdateCaveMotes((float)deltaTime, LocalPlayer.EyeCaveBiome);
-        Ambient.UpdateSurfaceMotes((float)deltaTime, LocalPlayer.EyeSurfaceBiome, LocalPlayer.EyeCaveBiome,
-            CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(Clock.LightingTime)));
-        Ambient.UpdateBossEffects((float)deltaTime);
+        Ambient.UpdateAirborne((float)deltaTime);
         Shows!.Update((float)deltaTime);
-        Ambient.GatherStationFires((float)deltaTime);
-        Ambient.AddGoblinTorches();
-        _fire.Update((float)deltaTime, Ambient.FireCells, Camera.RenderEye, wind: Wind.Direction(Clock.LightingTime));
-        Ambient.UpdateTorchFlames((float)deltaTime, Wind.Direction(Clock.LightingTime));
-        Ambient.UpdateBubbles((float)deltaTime);
-        Footprints.Update((float)deltaTime, _chunkManager);
+        Particles.UpdateFires((float)deltaTime);
         Throws.UpdateThrown((float)deltaTime);
         // The server's projectiles fly on between its snapshots
         ClientMirror.AdvanceProjectiles((float)deltaTime);
@@ -1016,61 +918,22 @@ public class World
 
         Pickup.Update(deltaTime);
 
-        Explosions.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager, _falling, _leaves, _leafDecay);
+        Explosions.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager, _falling, Particles.Leaves, _leafDecay);
         Stations.CharcoalPiles.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager, _leafDecay, _falling);
         // The fire's own tick of the burning blocks: each burns through, spreads or is rained out
         Fires.Update((float)deltaTime, _chunkManager, FireHost, WeatheringInputs.Of(this), Random.Shared);
-        // Every blast this frame hurts and shoves the players and mobs in range, and is shown (a server sends it on)
-        foreach (var blast in Explosions.Blasts)
-        {
-            ExplosiveEffects.Show(blast);
-            _blastHarm.Strike(blast);
-            Populations.MakeNoise(blast.Center, TRexConfig.BlastNoiseBlocks * MathF.Max(1f, blast.Size));
-        }
+        _blastHarm.StrikeAll(Explosions.Blasts);
         ExplosiveEffects.UpdateFuses((float)deltaTime, Explosions);
         _falling.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager);
-        // A cube that settled thuds like the block set down, and throws a skirt of its own chips (cosmetic, so never
-        // on a server)
-        foreach (var landing in _falling.Landings)
-        {
-            if (BlockType.PlaceSfxOf(landing.BlockId) is { } thud) Sounds.PlayAt(thud, landing.Cell + new Vector3(0.5f));
-            if (!_serverMode)
-                GroundDust.LandBlock(landing.Cell, landing.BlockId, landing.FallBlocks, landing.Submerged, _debris,
-                    _chunkManager.ColumnSource);
-        }
-        _leaves.Update((float)deltaTime, Camera.RenderEye, _chunkManager, windTime: Clock.LightingTime);
-        _debris.Update((float)deltaTime, _chunkManager);
-        Crumbles.Update((float)deltaTime);
+        Particles.TakeBlockLandings(_falling.Landings);
+        Particles.UpdateAir((float)deltaTime);
         Stations.Update((float)deltaTime);
-        ChestLids.Update((float)deltaTime, ChestPanel.OpenCell);
-        ChestFilter.Update((float)deltaTime, Inventory, Stations.Chests, _chunkManager, Camera.Position);
-        // A door moves whoever stands where it comes to rest: the mobs and drops here, and the local body (a server's
-        // players move their own, each on its client)
-        DoorSwings.Update((float)deltaTime);
-        DoorPush.PushBodies(DoorSwings.Active, Mobs, _dropManager.Drops, _chunkManager);
-        if (!_serverMode)
-            DoorPush.PushPlayer(DoorSwings.Active, Camera, _chunkManager);
-        DoorSwings.Release(Director.RefreshTargets(), Mobs);
-        BellSwings.Update((float)deltaTime);
+        Openables.Update((float)deltaTime);
         Waystones.Registry.Update(_chunkManager);
         Searches.Poll();
         Stations.UpdateMetalworks((float)deltaTime);
-        if (!_serverMode) _tapDrips.Update((float)deltaTime, this);
-        _fallSpray?.Update((float)deltaTime, Camera.RenderEye);
-        if (!_serverMode) MilkStream.Update((float)deltaTime, this);
-        Ambient.GatherStationFires((float)deltaTime);
-        Ambient.AddGoblinTorches();
-        // The lighting clock (window time plus VOXEL_TIME), so the smoke blows the way the leaves lean
-        var wind = Wind.Direction(Clock.LightingTime);
-        _fire.Update((float)deltaTime, Ambient.FireCells, Camera.RenderEye, wind: wind);
-        Ambient.GatherLavaVents(Camera.RenderEye);
-        _lavaFire.Update((float)deltaTime, Ambient.LavaVents, Camera.RenderEye, wind: wind);
-        // Hot springs steam while the eye is in range; cosmetic, so never on a server
-        if (!_serverMode)
-            Ambient.UpdateSpringSteam((float)deltaTime, Camera.RenderEye);
-        Ambient.UpdateTorchFlames((float)deltaTime, wind);
-        Ambient.UpdateBubbles((float)deltaTime);
-        Footprints.Update((float)deltaTime, _chunkManager);
+        Particles.UpdateDrips((float)deltaTime);
+        Particles.UpdateFires((float)deltaTime);
 
         // Falling cubes shove the player aside instead of landing inside them; strictly
         // one-way, the player never deflects a cube
@@ -1091,19 +954,13 @@ public class World
         Director.RefreshMobs();
         MobSeparation.Separate(_mobs, _chunkManager);
         // A walking mob's footfall sounds on the block under it (a server queues it for the players near)
-        Footsteps.TakeMobFootfalls(_mobs, _chunkManager, Sounds, _serverMode ? null : Camera.Position);
+        Particles.Footsteps.TakeMobFootfalls(_mobs, _chunkManager, Sounds, _serverMode ? null : Camera.Position);
         // A mob that landed this frame kicks up its dust and an affected mob sheds its effects'
         // particles; a server spawns no particles
         if (!_serverMode)
         {
-            _dust.TakeMobLandings(_mobs, _chunkManager, _debris);
-            Ambient.UpdateSprites((float)deltaTime);
-            Ambient.UpdateStatusParticles((float)deltaTime);
-            Ambient.UpdateBloomClouds((float)deltaTime);
-            Ambient.UpdateCaveMotes((float)deltaTime, LocalPlayer.EyeCaveBiome);
-            Ambient.UpdateSurfaceMotes((float)deltaTime, LocalPlayer.EyeSurfaceBiome, LocalPlayer.EyeCaveBiome,
-                CritterHoursRule.Admits(CritterHours.Day, DayCycle.NightFactor(Clock.LightingTime)));
-            Ambient.UpdateBossEffects((float)deltaTime);
+            Particles.Dust.TakeMobLandings(_mobs, _chunkManager, Particles.Debris);
+            Ambient.UpdateAirborne((float)deltaTime);
             Shows!.Update((float)deltaTime);
         }
 
@@ -1125,7 +982,7 @@ public class World
         Railway.Riding.PinRemoteRiders(_remotePlayers);
         for (var i = 0; i < _remotePlayers.Count; i++)
             _remotePlayers[i].Update(deltaTime, _chunkManager);
-        UpdateHeldTrails((float)deltaTime);
+        Particles.UpdateHeldTrails((float)deltaTime);
         FrameProfiler.End(ProfileSection.Entities);
 
         // Chunks that streamed in this frame hand over their water/air frontier, so a sea a
@@ -1149,7 +1006,7 @@ public class World
         // Like the fluid tick: after every edit path of the frame, so the leaves and orphaned
         // wood they scheduled re-derive together, and never while loading (UpdateLoading skips it)
         FrameProfiler.Begin(ProfileSection.LeafDecay);
-        _leafDecay.Update((float)deltaTime, _chunkManager, _dropManager, _leaves);
+        _leafDecay.Update((float)deltaTime, _chunkManager, _dropManager, Particles.Leaves);
         FrameProfiler.End(ProfileSection.LeafDecay);
 
         // Grass, mud, vines, melting snow and ice and the snowfall (RandomTickManager), after every other edit path like
@@ -1285,7 +1142,7 @@ public class World
         return _disposeResult;
     }
 
-    // Only once StopWorkers returned true
+    // Only once Streaming.Stop returned true
     private void Release()
     {
         Streaming.ReleaseAll();
@@ -1296,6 +1153,4 @@ public class World
     }
 
     public ChunkManager GetChunkManager() => _chunkManager;
-
-    internal BlockDebrisSystem GetDebrisSystem() => _debris;
 }

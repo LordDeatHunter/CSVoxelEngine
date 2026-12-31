@@ -45,24 +45,23 @@ internal sealed class BlockInteractions
 
     private BlockEditor Edits => _world.Edits;
 
-    internal BlockInteractions(World world, ChunkManager chunkManager, DropManager dropManager,
-        CampfireManager campfires, QuernManager querns, KilnManager kilns, CastingManager casting,
+    internal BlockInteractions(World world, ChunkManager chunkManager, DropManager dropManager, WorldStations stations,
         FluidManager fluidManager, LeafDecayManager leafDecay)
     {
         _world = world;
         _chunkManager = chunkManager;
         _dropManager = dropManager;
-        _campfires = campfires;
-        _querns = querns;
-        _kilns = kilns;
-        _casting = casting;
+        _campfires = stations.Campfires;
+        _querns = stations.Querns;
+        _kilns = stations.Kilns;
+        _casting = stations.Casting;
         _fluidManager = fluidManager;
         _leafDecay = leafDecay;
-        Smeltery = new SmelteryInteractions(world, chunkManager, kilns, casting);
-        Ladle = new MetalLadle(world, kilns);
+        Smeltery = new SmelteryInteractions(world, chunkManager, stations.Kilns, stations.Casting);
+        Ladle = new MetalLadle(world, stations.Kilns);
         Quench = new QuenchInteraction(world, chunkManager);
         Upgrades = new StationUpgradeInteraction(world, chunkManager, WriteCellState);
-        Fittings = new StationFittingInteraction(world, chunkManager, kilns, () => Edits);
+        Fittings = new StationFittingInteraction(world, chunkManager, stations.Kilns, () => Edits);
         CokeOvens = new CokeOvenInteraction(world, chunkManager, GiveAll);
         Barrels = new BarrelInteraction(world, chunkManager);
         TakeOut = new StationTakeOut(world, chunkManager);
@@ -840,7 +839,7 @@ internal sealed class BlockInteractions
     {
         var target = DoorState.WithOpen(state, open);
         // Before the write, so the remesh it triggers already leaves a swinging door to the door pass
-        _world.DoorSwings.Start((int)cell.X, (int)cell.Y, (int)cell.Z, id, target);
+        _world.Openables.DoorSwings.Start((int)cell.X, (int)cell.Y, (int)cell.Z, id, target);
         WriteCellState(cell, target);
         if (TallBlock.TryGetPartner(id, state, cell, out var partner, out var partnerId)
             && _chunkManager.TryGetCell((int)partner.X, (int)partner.Y, (int)partner.Z, out var held, out _)

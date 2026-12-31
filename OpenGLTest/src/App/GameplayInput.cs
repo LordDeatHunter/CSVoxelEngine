@@ -170,7 +170,7 @@ internal sealed class GameplayInput
 
     // True unless the panel is a chest whose lid is still opening (a lantern panel has no lid)
     private static bool ChestSettled(World w) =>
-        w.ChestPanel.OpenCell is not { } c || w.ChestLids.IsFullyOpen(c.X, c.Y, c.Z);
+        w.ChestPanel.OpenCell is not { } c || w.Openables.ChestLids.IsFullyOpen(c.X, c.Y, c.Z);
 
     /// <summary>Whether the HUD draws (F1).</summary>
     internal bool HudVisible => hudVisible;
