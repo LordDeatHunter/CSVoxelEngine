@@ -216,15 +216,15 @@ OpenGLTest/
         ChunkFaceTables.cs     # the mesher's per-face tables (neighbor/AO deltas, the AO neighbor table AONeighbors,
                                #   ShadeLut, SmoothLightDivisor) and the shared corner/UV helpers (BoxFaceCorners,
                                #   TiledUv, CropUv, VertexAO)
-        ChunkLighting.cs       # the wide light-volume snapshot and flood (sun + colored lamp) + corner light queries;
-                               #   the sky cover rule (no sun under a coversSky block, gated by AnySkyCover; BT-10)
-        ChunkMeshBuilder.cs    # the per-chunk mesh build: neighborhood resolve, padded and light snapshots, the light flood,
+        ChunkLighting.cs       # the corner light queries over a build's light, and the build's 3x3 column terrain
+        LightFlood.cs          # the light volume and flood (sky + colored lamps), as bits a level at a time; the sky cover rule (BT-10)
+        ChunkMeshBuilder.cs    # the per-chunk mesh build: neighborhood resolve, padded snapshot, the light flood,
                                #   the greedy pass and the VoxelEmitter loop over the rest (behind Chunk.GenerateMeshData)
         ChunkMeshData.cs       # CPU-side mesh of one chunk (opaque + translucent lists, light snapshot, vents, flame points, visibility set)
         ChunkOccupancy.cs      # bounds of a chunk's camera geometry and which of their 4^3 boxes hold any, for the occlusion cull
         ChunkIndexRanges.cs    # where a chunk's opaque list parts lie and which index runs the camera, mirror and shadow passes draw
         FaceBucketEnds.cs      # the per-face-direction buckets of a chunk's solid part, and whether a bucket can face an eye
-        ChunkVisibility.cs     # a chunk's face-to-face visibility set for the cave cull: flood fill over its open cells at mesh time
+        ChunkVisibility.cs     # a chunk's face-to-face visibility set for the cave cull: the components of its open cells at mesh time
         ChunkMeshScheduler.cs  # the dirty set, the thread-pool mesh runners, the completed queue and budgeted upload,
                                #   the immediate remesh paths (behind ChunkManager.Update, MarkDirty, ImmediateRemesh*), the remesh
                                #   holds (HoldRemesh: a chunk kept on its mesh, e.g. a felled tree's until its falling copy is drawn)
@@ -254,6 +254,10 @@ OpenGLTest/
         FringeDistance.cs      # the Leaf Fringe Distance option's levels and rule: a chunk draws its fins while its box is within reach of the eye, its spreading turf within a shorter one
         GreedyKey.cs           # the greedy pass's packed face key (id 0-15, AO 16-23, submerged 24, water surface 25-31): Pack, WithSurface and the decoders
         HotWaterCells.cs       # the mesher's hot-water reader: the padded snapshot plus the heaters (heatsWater blocks) within reach in the chunk below
+        GreedyCells.cs         # the greedy pass's view of a snapshot: per-cell traits and light, which faces show as bit rows, a face's corner AO and light
+        CellTraits.cs          # the one byte per block that view reads (BlockType.TraitsById): AO, passes light, occludes, greedy
+        CubeFaceQuad.cs        # one plain cube face ready but for its place, plain or biome-tinted: what both mesh paths emit
+        VertexQuad.cs          # the four vertices of a quad, by value
         MeshScratch.cs         # per-thread scratch buffers of a mesh build: the greedy pass, the neighborhood, the columns, the face corners
         ShadowCasterMesh.cs    # the depth-only shadow caster range: solid cube faces merged ignoring texture/AO/light, solid
                                #   sub-cell rectangles (tree wood, snow) coalesced, two-sided twins drawn once; the fins, then the spreading turf laid out as the camera range's tail

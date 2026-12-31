@@ -14,6 +14,9 @@ internal static class ClusterGrowth
     /// <summary>The most pieces one face grows, whatever the shape.</summary>
     internal const int PiecesMax = 1 + SurfaceShadingConfig.CrystalCompanionsMax;
 
+    /// <summary>The most sides a piece has.</summary>
+    internal const int SidesMax = BigRockSides;
+
     private const int LeadSides = 5;
     private const int CompanionSides = 4;
     private const int BigRockSides = 6;

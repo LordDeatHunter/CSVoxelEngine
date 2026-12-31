@@ -9,14 +9,14 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Chunks.Meshing;
 
-/// <summary>The wide light-volume flood (<see cref="ChunkLighting.ComputeLight"/>) against a naive reference written
+/// <summary>The light flood (<see cref="LightFlood"/>) against a naive reference written
 /// here with no engine flood code.</summary>
 public sealed class LightFloodTests
 {
     private const int Size = Chunk.Size;
     private const int LightSize = Chunk.LightSize;
-    private const int LightSq = Chunk.LightSq;
-    private const int LightCount = Chunk.LightCount;
+    private const int LightSq = LightSize * LightSize;
+    private const int LightCount = LightSize * LightSq;
     private const int Center = 13;
 
     public LightFloodTests() => TestContent.EnsureLoaded();
@@ -39,19 +39,12 @@ public sealed class LightFloodTests
         var neighbors = BuildScene(scene);
         var center = neighbors[Center]!;
 
-        var light = new ushort[LightCount];
-        var storages = neighbors.Select(c => c?.Storage).ToArray();
-        ChunkLighting.FillLightSnapshot(light, storages);
+        var light = VolumeIds(neighbors);
+        var (floodedSun, floodedBlock, anyTinted) = Flood(center, neighbors);
+        var (sun, block, expectedTinted) = ReferenceFlood(center, light);
 
-        // The mesh build's lamp scan reads only the slots whose palette can hold an emitter, searching for the
-        // emitting ids those palettes list
-        var lampIds = new ushort[ChunkLighting.MaxLampIds];
-        var emitterChunks = ChunkLighting.EmitterChunks(storages, lampIds, out var lampIdCount);
-        var (sun, block, anyTinted) = Flood(center, light, emitterChunks, lampIds[..lampIdCount]);
-        var (expectedSun, expectedBlock, expectedTinted) = ReferenceFlood(center, light);
-
-        AssertSameVolume("sun", expectedSun, sun);
-        AssertSameVolume("block", expectedBlock, block);
+        AssertSameReadBox("sun", sun, floodedSun);
+        AssertSameReadBox("block", block, floodedBlock);
         Assert.Equal(expectedTinted, anyTinted);
 
         // The scenes must exercise what they claim to, or a broken flood could pass vacuously
@@ -112,27 +105,42 @@ public sealed class LightFloodTests
         return (lx * LightSize + ly) * LightSize + lz;
     }
 
+    // The ids of the whole light volume, cell by cell; a missing chunk is air
+    private static ushort[] VolumeIds(Chunk?[] neighbors)
+    {
+        var ids = new ushort[LightCount];
+        for (var i = 0; i < LightCount; i++)
+        {
+            // Cells from the lowest corner of the first of the 3x3x3 chunks
+            var x = i / LightSq + Size - Chunk.LightBorder;
+            var y = i / LightSize % LightSize + Size - Chunk.LightBorder;
+            var z = i % LightSize + Size - Chunk.LightBorder;
+            ids[i] = neighbors[(x / Size * 3 + y / Size) * 3 + z / Size]?.GetLocalBlock(x % Size, y % Size, z % Size) ?? 0;
+        }
+        return ids;
+    }
+
     // ---- the engine flood ----
 
-    private static (byte[] Sun, byte[] Block, bool AnyTinted) Flood(Chunk center, ushort[] light,
-        int emitterChunks = ChunkLighting.AllChunks, ushort[]? lampIds = null)
+    private static (byte[] Sun, byte[] Block, bool AnyTinted) Flood(Chunk center, Chunk?[] neighbors)
     {
-        var sun = new byte[LightCount];
-        var block = new byte[LightCount];
-        // Garbage, so the flood is proven never to read a queue slot it did not write
-        var queue = new int[LightCount];
-        Array.Fill(queue, -1);
-
+        // Garbage, so the flood is proven never to leave a cell it did not write
+        var sun = new byte[Chunk.PaddedCount];
+        var block = new byte[Chunk.PaddedCount];
+        Array.Fill(sun, (byte)0xEE);
+        Array.Fill(block, (byte)0xEE);
+        var scratch = MeshScratch.Current;
         try
         {
             Assert.True(ChunkLighting.FillColumns(WorldgenColumnSource.Instance,
-                (int)center.Position.X, (int)center.Position.Z, MeshScratch.Current.Columns));
-            var anyTinted = ChunkLighting.ComputeLight(center, light, sun, block, queue, emitterChunks, lampIds);
+                (int)center.Position.X, (int)center.Position.Z, scratch.Columns));
+            var anyTinted = scratch.Light.Compute(center.LowerBoundY, neighbors.Select(c => c?.Storage).ToArray(),
+                scratch.Columns, sun, block);
             return (sun, block, anyTinted);
         }
         finally
         {
-            MeshScratch.Current.ClearColumns();
+            scratch.ClearColumns();
         }
     }
 
@@ -166,7 +174,7 @@ public sealed class LightFloodTests
         Bfs(light, sun, sunSeeds);
 
         // Block: one plain flood per color slot over that slot's lamps, then each cell keeps the
-        // brightest level and, at a tie, the lowest slot reaching it. SpreadBlockLight's
+        // brightest level and, at a tie, the lowest slot reaching it. LightFlood's
         // dominant-color rule (brighter wins, equal level goes to the lower slot) is order-free,
         // so its fixed point is exactly this per-slot max.
         var seedsBySlot = new SortedDictionary<int, List<(int Index, byte Level)>>();
@@ -231,18 +239,17 @@ public sealed class LightFloodTests
         }
     }
 
-    // Only the cells the mesh build reads must match: the flood leaves the rest of the volume partial
-    // (ChunkLighting.InReadBox)
-    private static void AssertSameVolume(string what, byte[] expected, byte[] actual)
+    // The flood gives only the cells the mesh build reads: the padded snapshot's
+    private static void AssertSameReadBox(string what, byte[] expected, byte[] actual)
     {
-        for (var i = 0; i < LightCount; i++)
+        const int border = Chunk.LightBorder - 1;
+        for (var x = 0; x < Chunk.Padded; x++)
+        for (var y = 0; y < Chunk.Padded; y++)
+        for (var z = 0; z < Chunk.Padded; z++)
         {
-            if (!ChunkLighting.InReadBox(i) || expected[i] == actual[i]) continue;
-            var lx = i / LightSq;
-            var ly = i / LightSize % LightSize;
-            var lz = i % LightSize;
-            Assert.Fail($"{what} light differs at index {i} (lx {lx}, ly {ly}, lz {lz}): " +
-                        $"expected {expected[i]}, flood wrote {actual[i]}");
+            var level = expected[((x + border) * LightSize + y + border) * LightSize + z + border];
+            var flooded = actual[(x * Chunk.Padded + y) * Chunk.Padded + z];
+            Assert.True(level == flooded, $"{what} light differs at padded cell ({x}, {y}, {z}): expected {level}, flood wrote {flooded}");
         }
     }
 

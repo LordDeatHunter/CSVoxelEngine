@@ -15,18 +15,8 @@ internal sealed class MeshScratch
 
     internal static MeshScratch Current => _current ??= new MeshScratch();
 
-    /// <summary>Bit columns per axis (X, Y, Z) over the padded snapshot: column
-    /// <c>(row + 1) * 18 + (col + 1)</c> holds one bit per padded coordinate along the axis
-    /// (0..17; chunk cells are bits 1..16), set where the cell is a greedy block.</summary>
-    internal readonly uint[][] GreedyColumns =
-        [new uint[Chunk.PaddedSq], new uint[Chunk.PaddedSq], new uint[Chunk.PaddedSq]];
-
-    /// <summary>Same layout, set where the cell occludes (<see cref="BlockType.Occludes"/>).</summary>
-    internal readonly uint[][] OccluderColumns =
-        [new uint[Chunk.PaddedSq], new uint[Chunk.PaddedSq], new uint[Chunk.PaddedSq]];
-
-    /// <summary>Face mask of the current cube face per (row, col) column: one bit per depth.</summary>
-    internal readonly uint[] Visible = new uint[Chunk.Size * Chunk.Size];
+    /// <summary>The snapshot as the greedy pass reads it.</summary>
+    internal readonly GreedyCells Cells = new();
 
     /// <summary>Open-addressed key table for one depth slice: slot holds plane index + 1, 0 is
     /// empty. A slice has at most 16 x 16 faces, so at most 256 distinct keys.</summary>
@@ -51,6 +41,9 @@ internal sealed class MeshScratch
     /// bit <c>col</c>.</summary>
     internal readonly ushort[] PlaneRows = new ushort[Chunk.Size * Chunk.Size * Chunk.Size];
 
+    /// <summary>The build's light flood and its boards.</summary>
+    internal readonly LightFlood Light = new();
+
     /// <summary>The build's light in the layout of <see cref="ChunkMeshData.Light"/>, before it is known whether the chunk
     /// needs a new array for it (<see cref="Chunk.LightArrayOf"/>).</summary>
     internal readonly byte[] PackedLight = new byte[2 * Chunk.BlockCount];
@@ -59,7 +52,7 @@ internal sealed class MeshScratch
     /// neighbor's storage and state reference is read once, so one build sees one picture of each even
     /// when an edit swaps a storage mid-build. The build never awaits, so sharing the thread's scratch
     /// instead of allocating three 27-element arrays per build is safe; slots are cleared once the
-    /// light snapshot no longer needs them so pooled threads hold no chunk references at rest.</summary>
+    /// light flood no longer needs them so pooled threads hold no chunk references at rest.</summary>
     internal readonly Chunk?[] Neighbors = new Chunk?[27];
     internal readonly ChunkBlocks?[] NeighborBlocks = new ChunkBlocks?[27];
     internal readonly byte[]?[] NeighborStates = new byte[27][];

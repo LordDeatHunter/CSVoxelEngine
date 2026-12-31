@@ -2,15 +2,15 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Data;
 using VoxelEngine.Rendering.Geometry;
 using static VoxelEngine.Chunks.Chunk;
-using static VoxelEngine.Chunks.Meshing.ChunkLighting;
 
 namespace VoxelEngine.Chunks.Meshing;
 
-/// <summary>The per-chunk mesh build behind <see cref="Chunk.GenerateMeshData(ChunkManager)"/>: neighborhood resolve, padded and light snapshots, the light flood (<see cref="ChunkLighting"/>) and the per-voxel emitter loop after <see cref="ChunkMesher.EmitGreedyFaces"/>. Runs on mesh pool threads and on the main thread; allocation-free apart from the result, with every scratch array rented or thread-static.</summary>
+/// <summary>The per-chunk mesh build behind <see cref="Chunk.GenerateMeshData(ChunkManager)"/>: neighborhood resolve, padded snapshot, the light flood (<see cref="LightFlood"/>) and the per-voxel emitter loop after <see cref="ChunkMesher.EmitGreedyFaces"/>. Runs on mesh pool threads and on the main thread; allocation-free apart from the result, with every scratch array rented or thread-static.</summary>
 internal static class ChunkMeshBuilder
 {
     /// <inheritdoc cref="Chunk.GenerateMeshData(ChunkManager, bool)"/>
@@ -57,13 +57,8 @@ internal static class ChunkMeshBuilder
 
         var padded = ArrayPool<ushort>.Shared.Rent(PaddedCount);
         var paddedState = ArrayPool<byte>.Shared.Rent(PaddedCount);
-        // Rented arrays arrive dirty: the light snapshot is fully overwritten by the fill,
-        // but the outputs must start at zero. Oversized rents are fine — everything below
-        // only touches the first LightCount entries.
-        var lightBlocks = ArrayPool<ushort>.Shared.Rent(LightCount);
-        var sunLight = ArrayPool<byte>.Shared.Rent(LightCount);
-        var blockLight = ArrayPool<byte>.Shared.Rent(LightCount);
-        var queue = ArrayPool<int>.Shared.Rent(LightCount);
+        var sunLight = ArrayPool<byte>.Shared.Rent(PaddedCount);
+        var blockLight = ArrayPool<byte>.Shared.Rent(PaddedCount);
         try
         {
             // A server world draws nothing: it only needs the light its mobs, crops and spawns read
@@ -75,31 +70,16 @@ internal static class ChunkMeshBuilder
                 FillPaddedSnapshot(padded, paddedState, neighborBlocks, neighborStates);
                 SeeThroughFlooded(padded, paddedState, wheelHubs);
             }
-            FillLightSnapshot(lightBlocks, neighborBlocks);
-            Span<ushort> lampIds = stackalloc ushort[MaxLampIds];
-            var emitterChunks = EmitterChunks(neighborBlocks, lampIds, out var lampIdCount);
+            var colored = scratch.Light.Compute(chunk.LowerBoundY, neighborBlocks, scratch.Columns, sunLight, blockLight);
             var visibility = ChunkVisibility.Compute(neighborBlocks[13]!);
             // The chunk below's heaters, for the hot water vents (slot 10 is the -y face neighbor)
             scratch.AnyHeatersBelow = !lightOnly && HotWaterCells.FillBelow(neighborBlocks[10], scratch.HeatersBelow);
             if (!lightOnly) scratch.FillSecondBelow(neighborBlocks[10]);
             scratch.ClearNeighbors();
-            Array.Clear(sunLight, 0, LightCount);
-            Array.Clear(blockLight, 0, LightCount);
-            var anyTinted = ComputeLight(chunk, lightBlocks, sunLight, blockLight, queue, emitterChunks, lampIds[..lampIdCount]);
             // Keep the chunk's own cells of the flood for entity lighting, published by UpdateMesh
             // with the mesh they belong to. A chunk lit by colored light appends a second half holding each cell's color slot.
-            var packed = scratch.PackedLight.AsSpan(0, anyTinted ? BlockCount * 2 : BlockCount);
-            var anySun = false;
-            for (var x = 0; x < Size; x++)
-            for (var y = 0; y < Size; y++)
-            for (var z = 0; z < Size; z++)
-            {
-                var li = LightIdx(x, y, z);
-                var b = blockLight[li];
-                anySun |= sunLight[li] != 0;
-                packed[Idx(x, y, z)] = (byte)(sunLight[li] << 4 | (b & BlockLevelMask));
-                if (anyTinted) packed[BlockCount + Idx(x, y, z)] = (byte)(b >> 4);
-            }
+            var packed = scratch.PackedLight.AsSpan(0, colored ? BlockCount * 2 : BlockCount);
+            var anySun = PackLight(sunLight, blockLight, colored, packed);
             var light = chunk.LightArrayOf(packed);
             if (lightOnly)
                 return new ChunkMeshData([], [], [], [], false) { Light = light, Visibility = visibility, HasSkyLight = anySun };
@@ -111,12 +91,29 @@ internal static class ChunkMeshBuilder
         {
             ArrayPool<ushort>.Shared.Return(padded);
             ArrayPool<byte>.Shared.Return(paddedState);
-            ArrayPool<ushort>.Shared.Return(lightBlocks);
             ArrayPool<byte>.Shared.Return(sunLight);
             ArrayPool<byte>.Shared.Return(blockLight);
-            ArrayPool<int>.Shared.Return(queue);
             scratch.ClearColumns();
         }
+    }
+
+    // Packs the light of the chunk's own cells into the layout of ChunkMeshData.Light, a z row at a time, and returns
+    // whether any of them holds sun
+    private static bool PackLight(byte[] sun, byte[] block, bool colored, Span<byte> packed)
+    {
+        var anySun = Vector128<byte>.Zero;
+        for (var x = 0; x < Size; x++)
+        for (var y = 0; y < Size; y++)
+        {
+            var from = VoxelEmitter.PaddedIndex(x, y, 0);
+            var row = Idx(x, y, 0);
+            var sunRow = Vector128.Create<byte>(sun.AsSpan(from, Size));
+            var blockRow = Vector128.Create<byte>(block.AsSpan(from, Size));
+            anySun |= sunRow;
+            (sunRow << 4 | blockRow & Vector128.Create((byte)BlockLevelMask)).CopyTo(packed.Slice(row, Size));
+            if (colored) (blockRow >>> 4).CopyTo(packed.Slice(BlockCount + row, Size));
+        }
+        return anySun != Vector128<byte>.Zero;
     }
 
     // Slots of the six face-adjacent chunks in the 3x3x3 (cx*3+cy)*3+cz neighborhood
@@ -272,11 +269,11 @@ internal static class ChunkMeshBuilder
                 else middle.Clear();
                 padded[rowBase + Padded - 1] = blocks[neighborRow + 2]?.Get(blockRow) ?? BlockType.Air;
 
-                for (var pz = 0; pz < Padded; pz++)
-                {
-                    var cz = pz == 0 ? 0 : pz == Padded - 1 ? 2 : 1;
-                    paddedState[rowBase + pz] = neighborStates[neighborRow + cz]?[blockRow | ((pz - 1) & SizeMask)] ?? 0;
-                }
+                paddedState[rowBase] = neighborStates[neighborRow]?[blockRow | SizeMask] ?? 0;
+                var states = paddedState.AsSpan(rowBase + 1, Size);
+                if (neighborStates[neighborRow + 1] is { } stateRun) stateRun.AsSpan(blockRow, Size).CopyTo(states);
+                else states.Clear();
+                paddedState[rowBase + Padded - 1] = neighborStates[neighborRow + 2]?[blockRow] ?? 0;
             }
         }
     }
@@ -348,11 +345,14 @@ internal static class ChunkMeshBuilder
 
         for (var x = 0; x < Size; x++)
         for (var y = 0; y < Size; y++)
-        for (var z = 0; z < Size; z++)
         {
-            // Already emitted (merged) by the greedy pass above
-            if (greedy && BlockType.IsGreedy(padded[VoxelEmitter.PaddedIndex(x, y, z)])) continue;
-            emitter.Emit(x, y, z);
+            var ids = padded.AsSpan(VoxelEmitter.PaddedIndex(x, y, 0), Size);
+            for (var z = 0; z < ids.Length; z++)
+            {
+                // Nothing to emit, or already emitted (merged) by the greedy pass above
+                if (ids[z] == BlockType.Air || greedy && BlockType.IsGreedy(ids[z])) continue;
+                emitter.Emit(x, y, z);
+            }
         }
 
         if (emitter.TVertices != null) DrawGreedyBlendedLast(emitter.TVertices, greedyBlended);
@@ -370,8 +370,7 @@ internal static class ChunkMeshBuilder
             CasterIndexStart = casterIndexStart, CasterIndexCount = casterIndexCount,
             FinIndexStart = finIndexStart, FinIndexCount = finIndexCount, SpreadIndexCount = spreadIndexCount,
             SolidFaceEnds = solidFaceEnds,
-            Occupancy = ChunkOccupancy.Of(CollectionsMarshal.AsSpan(vertices), CollectionsMarshal.AsSpan(indices),
-                indices.Count - casterIndexCount, solidFaceEnds),
+            Occupancy = ChunkOccupancy.Of(CollectionsMarshal.AsSpan(vertices), indices.Count - casterIndexCount, solidFaceEnds),
             HotFluidVents = emitter.Vents?.ToArray(), SpringVents = emitter.SpringVents?.ToArray(),
             SprayVents = emitter.SprayVents?.ToArray(), FoamFeet = emitter.FoamFeet?.ToArray(),
             FlamePoints = emitter.Flames?.ToArray(), ChestCells = emitter.Chests?.ToArray(),

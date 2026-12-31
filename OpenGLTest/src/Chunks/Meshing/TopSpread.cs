@@ -5,6 +5,7 @@ using VoxelEngine.Data;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Graphics;
+using VoxelEngine.Rendering.Geometry;
 using static VoxelEngine.Chunks.Chunk;
 
 namespace VoxelEngine.Chunks.Meshing;
@@ -99,14 +100,14 @@ internal static class TopSpread
             }
             // The top itself, then what lies on it, lowest rank first
             Fill(quad, type, type.BiomeTint?.Tinted[Up] ?? type.FaceTiles[Up], qShade, qSun, qBlock, qTint, in fields);
-            AddQuad(topVertices, topIndices, ref topOffset, quad);
+            quad.CopyTo(QuadIndices.AddQuad(topVertices, topIndices, ref topOffset));
             foreach (var way in order)
             {
                 var other = BlockType.ById[lying[way]]!;
                 var tile = other.SpreadTiles[BlockType.SpreadIndex(Around[way].X, Around[way].Z)];
                 if (!TextureAtlas.HasTexels(tile, dx, 1 - dz)) continue;
                 Fill(quad, other, tile, qShade, qSun, qBlock, qTint, in fields);
-                AddQuad(vertices, indices, ref indexOffset, quad);
+                quad.CopyTo(QuadIndices.AddQuad(vertices, indices, ref indexOffset));
             }
 
             void Fill(Span<Vertex> quad, BlockType wears, ushort tile, ReadOnlySpan<byte> shade, ReadOnlySpan<float> sun,
@@ -171,24 +172,12 @@ internal static class TopSpread
         return new Vector3((corner.X + dx) * 0.5f, 1f, (corner.Z + dz) * 0.5f);
     }
 
-    private static void AddQuad(List<Vertex> vertices, List<uint> indices, ref uint indexOffset, ReadOnlySpan<Vertex> quad)
-    {
-        foreach (var vertex in quad) vertices.Add(vertex);
-        indices.Add(indexOffset + 0);
-        indices.Add(indexOffset + 1);
-        indices.Add(indexOffset + 2);
-        indices.Add(indexOffset + 0);
-        indices.Add(indexOffset + 2);
-        indices.Add(indexOffset + 3);
-        indexOffset += 4;
-    }
-
     // The block at that offset that spreads onto this type, or null. A solid block on it holds it down, be it a slab, a
     // chest or glass; a plant or a torch does not
     private static BlockType? SpreaderAt(ushort[] padded, int pIdx, int dx, int dz, BlockType type, (int X, int Y, int Z) world)
     {
         var at = pIdx + dx * PaddedSq + dz;
-        if (BlockType.ById[padded[at]] is not { Spreads: true } other || other.Id == type.Id
+        if (padded[at] == type.Id || BlockType.ById[padded[at]] is not { Spreads: true } other
             || other.SpreadRank < type.SpreadRank || !other.MaySpreadOnto(type.Id) || BlockType.IsSolid(padded[at + Padded]))
             return null;
         // Of one rank, the positions decide, unless only the other may lie on this one

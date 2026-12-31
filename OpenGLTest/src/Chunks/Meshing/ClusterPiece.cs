@@ -36,10 +36,11 @@ internal readonly record struct ClusterPiece(Vector2 Root, Vector3 Axis, float L
     /// The four corners of facet <paramref name="index"/>, wound counterclockwise seen from outside, with their UVs in
     /// blocks: X across the facet from its middle, Y down the axis from the tip, and for a flat top both from its middle.
     /// A triangle's last two corners are the same point. Returns the facet's outward unit normal.
+    /// <paramref name="edges"/> are the piece's own (<see cref="Edges"/>).
     /// </summary>
-    public Vector3 Facet(int index, Span<Vector3> corners, Span<Vector2> uvs)
+    public Vector3 Facet(int index, ReadOnlySpan<Edge> edges, Span<Vector3> corners, Span<Vector2> uvs)
     {
-        if (IsTop(index)) return Top(index - Sides, corners, uvs);
+        if (IsTop(index)) return Top(index - Sides, edges, corners, uvs);
 
         var side = index % Sides;
         var reachesTip = !HasShaft || index >= Sides;
@@ -50,10 +51,10 @@ internal readonly record struct ClusterPiece(Vector2 Root, Vector3 Axis, float L
         var high = reachesTip ? Length : shoulder;
         var highRadius = reachesTip ? TopRadius : shoulderRadius;
 
-        corners[0] = Point(low, lowRadius, side);
-        corners[1] = Point(low, lowRadius, side + 1);
-        corners[2] = Point(high, highRadius, side + 1);
-        corners[3] = Point(high, highRadius, side);
+        corners[0] = Point(low, lowRadius, side, edges);
+        corners[1] = Point(low, lowRadius, side + 1, edges);
+        corners[2] = Point(high, highRadius, side + 1, edges);
+        corners[3] = Point(high, highRadius, side, edges);
 
         var lowHalf = Vector3.Distance(corners[0], corners[1]) * 0.5f;
         var highHalf = Vector3.Distance(corners[3], corners[2]) * 0.5f;
@@ -67,27 +68,40 @@ internal readonly record struct ClusterPiece(Vector2 Root, Vector3 Axis, float L
 
     // Quad `index` of the flat top, all of them fanned out from edge 0. On a wall X runs up and Y to the left, so the
     // tile's rows run down the wall and its columns to the right, as on the block's own face
-    private Vector3 Top(int index, Span<Vector3> corners, Span<Vector2> uvs)
+    private Vector3 Top(int index, ReadOnlySpan<Edge> edges, Span<Vector3> corners, Span<Vector2> uvs)
     {
         var middle = Root + new Vector2(Axis.X, Axis.Y) * Length;
         for (var j = 0; j < 4; j++)
         {
-            corners[j] = Point(Length, TopRadius, j == 0 ? 0 : Math.Min(2 * index + j, Sides - 1));
+            corners[j] = Point(Length, TopRadius, j == 0 ? 0 : Math.Min(2 * index + j, Sides - 1), edges);
             uvs[j] = new Vector2(middle.Y - corners[j].Y, middle.X - corners[j].X);
         }
         return Axis;
     }
 
-    // The point `along` the axis from the face and `radius` out from it, on edge `edge`
-    private Vector3 Point(float along, float radius, int edge)
+    /// <summary>One edge up the piece's side: its unit direction out from the axis, and the share of a radius it stands at.</summary>
+    internal readonly record struct Edge(Vector3 Out, float Share);
+
+    /// <summary>Fills in the piece's edges, one a side, which every facet's corners lie on, and returns that part of
+    /// <paramref name="edges"/>.</summary>
+    public ReadOnlySpan<Edge> Edges(Span<Edge> edges)
     {
         var across = Vector3.Normalize(Vector3.UnitX - Axis * Axis.X);
         var up = Vector3.Cross(Axis, across);
+        for (var corner = 0; corner < Sides; corner++)
+        {
+            var (sin, cos) = MathF.SinCos(Turn + corner * MathF.Tau / Sides);
+            // Each corner its own share of the way in, the same one at every height, so the sides stay flat
+            edges[corner] = new Edge(across * cos + up * sin, 1f - Uneven * (0.5f + 0.5f * MathF.Cos(Turn * 5f + corner * 2.4f)));
+        }
+        return edges[..Sides];
+    }
+
+    // The point `along` the axis from the face and `radius` out from it, on edge `edge`
+    private Vector3 Point(float along, float radius, int edge, ReadOnlySpan<Edge> edges)
+    {
         // The last side ends exactly on the first edge
-        var corner = edge % Sides;
-        var (sin, cos) = MathF.SinCos(Turn + corner * MathF.Tau / Sides);
-        // Each corner its own share of the way in, the same one at every height, so the sides stay flat
-        radius *= 1f - Uneven * (0.5f + 0.5f * MathF.Cos(Turn * 5f + corner * 2.4f));
-        return new Vector3(Root, 0f) + Axis * along + (across * cos + up * sin) * radius;
+        var (way, share) = edges[edge % Sides];
+        return new Vector3(Root, 0f) + Axis * along + way * (radius * share);
     }
 }

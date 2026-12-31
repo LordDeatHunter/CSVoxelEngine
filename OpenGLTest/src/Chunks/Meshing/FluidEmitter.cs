@@ -30,17 +30,18 @@ internal static class FluidEmitter
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
         int x, int y, int z, BlockType type, Vector3 basePos)
     {
+        if (IsClosedIn(padded, pIdx)) return;
+
         // Smooth light per (X, Z) corner, averaged over the same 2x2 cells CornerHeight reads.
         // That set is identical for every fluid cell meeting at the corner and the fill of a
         // blocked sample is order-independent, so neighbors agree at shared corners exactly as
         // their heights do and a shoreline shows no light step along a cell edge. (Full cube
         // faces use SmoothCornerLight's asymmetric front-substitution rule instead.) Side and
         // bottom vertices sit on integer X/Z, so they take the corner values unchanged.
-        var lightBase = LightIdx(x, y, z);
-        var l00 = FluidCornerLight(padded, pIdx, sunLight, blockLight, lightBase, 0, 0);
-        var l01 = FluidCornerLight(padded, pIdx, sunLight, blockLight, lightBase, 0, 1);
-        var l10 = FluidCornerLight(padded, pIdx, sunLight, blockLight, lightBase, 1, 0);
-        var l11 = FluidCornerLight(padded, pIdx, sunLight, blockLight, lightBase, 1, 1);
+        var l00 = FluidCornerLight(padded, pIdx, sunLight, blockLight, 0, 0);
+        var l01 = FluidCornerLight(padded, pIdx, sunLight, blockLight, 0, 1);
+        var l10 = FluidCornerLight(padded, pIdx, sunLight, blockLight, 1, 0);
+        var l11 = FluidCornerLight(padded, pIdx, sunLight, blockLight, 1, 1);
         var topCorners = CubeFaces[4].face;
         var light = FaceLight.FromCorners(4,
             FluidCornerPick(topCorners[0], l00, l01, l10, l11),
@@ -170,6 +171,19 @@ internal static class FluidEmitter
         }
     }
 
+    // Whether no face of the cell can show, as in most of a sea: fluid or, but above it, an opaque cube on every side. A
+    // fraying fluid shows through its own spray, so it is never sure
+    private static bool IsClosedIn(ushort[] padded, int pIdx)
+    {
+        if (BlockType.IsFrayingFluid(padded[pIdx])) return false;
+        for (var face = 0; face < 6; face++)
+        {
+            var neighbor = padded[pIdx + ChunkFaceTables.FaceNeighborDelta[face]];
+            if (!BlockType.HoldsFluid(neighbor) && (face == 4 || !BlockType.Occludes(neighbor))) return false;
+        }
+        return true;
+    }
+
     private static readonly ushort FallCode = Vertex.EncodeWaterFlow(Vector2.Zero, falling: true);
 
     // Whether water falls onto the surface in one of the cells that meet a fluid cell at a corner
@@ -268,21 +282,20 @@ internal static class FluidEmitter
     /// corner computes the same code.
     /// </summary>
     internal static int FluidCornerLight(ushort[] padded, int pIdx, byte[] sunLight, byte[] blockLight,
-        int lightBase, int cx, int cz)
+        int cx, int cz)
     {
         var pdx = cx == 0 ? -PaddedSq : PaddedSq;
-        var ldx = cx == 0 ? -LightSq : LightSq;
         var dz = cz == 0 ? -1 : 1;
         var passes = BlockType.PassesLightById;
         var o1 = passes[padded[pIdx + pdx]];
         var o2 = passes[padded[pIdx + dz]];
         var o3 = passes[padded[pIdx + pdx + dz]];
 
-        int s0 = sunLight[lightBase], s1 = sunLight[lightBase + ldx],
-            s2 = sunLight[lightBase + dz], s3 = sunLight[lightBase + ldx + dz];
-        // blockLight holds level | slot << 4 (see ChunkLighting.ComputeLight)
-        int r0 = blockLight[lightBase], r1 = blockLight[lightBase + ldx],
-            r2 = blockLight[lightBase + dz], r3 = blockLight[lightBase + ldx + dz];
+        int s0 = sunLight[pIdx], s1 = sunLight[pIdx + pdx],
+            s2 = sunLight[pIdx + dz], s3 = sunLight[pIdx + pdx + dz];
+        // blockLight holds level | slot << 4 (see LightFlood)
+        int r0 = blockLight[pIdx], r1 = blockLight[pIdx + pdx],
+            r2 = blockLight[pIdx + dz], r3 = blockLight[pIdx + pdx + dz];
         int b0 = r0 & BlockLevelMask, b1 = r1 & BlockLevelMask,
             b2 = r2 & BlockLevelMask, b3 = r3 & BlockLevelMask;
 

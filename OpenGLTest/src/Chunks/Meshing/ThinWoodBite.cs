@@ -99,12 +99,11 @@ internal static class ThinWoodBite
         Span<ushort> nbIds = stackalloc ushort[6];
         Span<byte> nbStates = stackalloc byte[6];
         Span<FaceLight> lights = stackalloc FaceLight[6];
-        var lightBase = LightIdx(x, y, z);
         for (var i = 0; i < 6; i++)
         {
             nbIds[i] = padded[pIdx + ChunkFaceTables.FaceNeighborDelta[i]];
             nbStates[i] = paddedState[pIdx + ChunkFaceTables.FaceNeighborDelta[i]];
-            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight, lightBase, lightBase);
+            lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight);
         }
 
         var cut = BiteBox(state, biteFace, depthPx);

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 using VoxelEngine.Rendering.Geometry;
@@ -38,6 +39,7 @@ internal sealed class ShadowCasterMesh
         current.SolidFaceEnds = default;
         current._casterVertices.Clear();
         current._casterIndices.Clear();
+        current._casterIndexOffset = 0;
         return current;
     }
 
@@ -56,6 +58,7 @@ internal sealed class ShadowCasterMesh
     // The merged depth-only quads, indexed from 0
     private readonly List<Vertex> _casterVertices = new();
     private readonly List<uint> _casterIndices = new();
+    private uint _casterIndexOffset;
 
     /// <summary>The current face slice's solid caster faces: bit <c>col</c> of row <c>row</c>, in the greedy pass's
     /// row/col convention for the face's axis. <see cref="EmitSlice"/> consumes and clears it.</summary>
@@ -112,21 +115,15 @@ internal sealed class ShadowCasterMesh
     private void AddCasterQuad(int f, Vector3 origin, Vector3 extent)
     {
         var (normal, corners) = CubeFaces[f];
-        var offset = (uint)_casterVertices.Count;
-        for (var j = 0; j < 4; j++)
-            _casterVertices.Add(new Vertex(origin + corners[j] * extent, 255, 255, 255, 255, Vector2.Zero,
-                BlockType.SolidCasterTile, normal: normal));
-        _casterIndices.Add(offset);
-        _casterIndices.Add(offset + 1);
-        _casterIndices.Add(offset + 2);
-        _casterIndices.Add(offset);
-        _casterIndices.Add(offset + 2);
-        _casterIndices.Add(offset + 3);
+        var quad = QuadIndices.AddQuad(_casterVertices, _casterIndices, ref _casterIndexOffset);
+        for (var j = 0; j < quad.Length; j++)
+            quad[j] = new Vertex(origin + corners[j] * extent, 255, 255, 255, 255, Vector2.Zero,
+                BlockType.SolidCasterTile, normal: normal);
     }
 
     /// <summary>
-    /// Lays the build out as <c>[solid | moved | rest | fins | spread | casters]</c> in pooled lists of the right size class, every
-    /// part's indices rebased to its place. The rest is the build scratch pair
+    /// Lays the build out as <c>[solid | moved | rest | fins | spread | casters]</c> in pooled lists of the right size class, indexed
+    /// like every mesh by the <see cref="QuadIndices"/> pattern. The rest is the build scratch pair
     /// <paramref name="restVertices"/>/<paramref name="restIndices"/>, which goes back to <paramref name="pool"/>; the
     /// moved quads are the rest's quads the shadow range does without, still drawn in build order before the rest:
     /// the first of two twins (the same quad wound the other way, a leaf fringe fin's or a cross plant's two sides,
@@ -139,115 +136,88 @@ internal sealed class ShadowCasterMesh
     /// so the fins are one tail of the camera range a far chunk leaves off, the mirror (which draws both windings) can
     /// stop after the first halves, and the shadow range takes the second halves on to the casters. The spread's overlays
     /// (<see cref="TopSpread.IsOverlay"/>) leave the rest too, for the <paramref name="spreadIndexCount"/> indices after
-    /// the fins, still behind the tops they lie on. The indices are 32-bit, so every part fits however dense the chunk.
+    /// the fins, still behind the tops they lie on.
     /// </summary>
     internal (List<Vertex> Vertices, List<uint> Indices) Compose(MeshBufferPool pool,
         List<Vertex> restVertices, List<uint> restIndices, out int casterIndexStart, out int casterIndexCount,
         out int finIndexStart, out int finIndexCount, out int spreadIndexCount)
     {
-        var solidCount = SolidVertices.Count;
-        var restCount = restVertices.Count;
-        var restIndexCount = restIndices.Count;
-        var rest = CollectionsMarshal.AsSpan(restVertices);
-        var restIdx = CollectionsMarshal.AsSpan(restIndices);
-
-        // Only quads of four own vertices and six own indices can move; any other layout keeps the rest as it is
-        var quads = restCount / 4;
-        var moved = _moved;
-        var fins = _fins;
+        var rest = MemoryMarshal.Cast<Vertex, VertexQuad>(CollectionsMarshal.AsSpan(restVertices));
+        var (moved, fins, spread) = (_moved, _fins, _spread);
         moved.Clear();
         fins.Clear();
-        var spread = _spread;
         spread.Clear();
-        if (restIndexCount == quads * 6 && OwnQuads(restIdx))
+        if (_leaves.Length < rest.Length) _leaves = new bool[Math.Max(rest.Length, _leaves.Length * 2)];
+        var leaves = _leaves.AsSpan(0, rest.Length);
+        leaves.Clear();
+        for (var q = 0; q + 1 < rest.Length; q++)
         {
-            if (_movedFlags.Length < quads) _movedFlags = new bool[Math.Max(quads, _movedFlags.Length * 2)];
-            var flags = _movedFlags.AsSpan(0, quads);
-            flags.Clear();
-            for (var q = 0; q + 1 < quads; q++)
+            if (!ShadowTwins(in rest[q], in rest[q + 1])) continue;
+            leaves[q] = true;
+            q++;
+        }
+        CoalesceRectangles(rest, leaves);
+        for (var q = 0; q < rest.Length; q++)
+        {
+            if (!leaves[q])
             {
-                if (!ShadowTwins(rest, restIdx, q)) continue;
-                flags[q] = true;
-                q++;
+                if (!TopSpread.IsOverlay(in rest[q][0])) continue;
+                spread.Add(q);
+                leaves[q] = true;
             }
-            CoalesceRectangles(rest, restIdx, flags);
-            for (var q = 0; q < quads; q++)
+            // A twin pair's first quad on a fringe slice: the pair is a fin (a twin is never coalesced)
+            else if (q + 1 < rest.Length && BlockType.IsFringeLayer(rest[q][0].Layer))
             {
-                if (!flags[q])
-                {
-                    if (TopSpread.IsOverlay(rest[q * 4])) spread.Add(q);
-                    continue;
-                }
-                // A twin pair's first quad on a fringe slice: the pair is a fin (a twin is never coalesced)
-                if (q + 1 < quads && BlockType.IsFringeLayer(rest[q * 4].Layer))
-                    fins.Add(q++);
-                else
-                    moved.Add(q);
+                fins.Add(q++);
+                leaves[q] = true;
             }
+            else
+                moved.Add(q);
         }
 
-        var casterCount = _casterVertices.Count;
-        var casterIndices = _casterIndices.Count;
+        var solid = CollectionsMarshal.AsSpan(SolidVertices);
+        var casters = CollectionsMarshal.AsSpan(_casterVertices);
+        var vertexCount = solid.Length + restVertices.Count + casters.Length;
+        var (vertices, indices) = pool.RentBuilt(vertexCount, QuadIndices.CountFor(vertexCount));
+        CollectionsMarshal.SetCount(vertices, vertexCount);
+        CollectionsMarshal.SetCount(indices, QuadIndices.CountFor(vertexCount));
+        QuadIndices.Fill(CollectionsMarshal.AsSpan(indices));
 
-        var (vertices, indices) = pool.RentBuilt(solidCount + restCount + casterCount,
-            SolidIndices.Count + restIndexCount + casterIndices);
-        vertices.AddRange(CollectionsMarshal.AsSpan(SolidVertices));
-        indices.AddRange(CollectionsMarshal.AsSpan(SolidIndices));
-
-        // The moved quads, then every other quad of the rest, each part in build order; with nothing to move the rest
-        // goes over whole, whatever its layout
-        var shadowStart = indices.Count + moved.Count * 6;
-        finIndexCount = fins.Count * 12;
-        spreadIndexCount = spread.Count * 6;
-        if (moved.Count == 0 && fins.Count == 0 && spread.Count == 0)
+        // Each part in build order
+        var output = CollectionsMarshal.AsSpan(vertices);
+        solid.CopyTo(output);
+        casters.CopyTo(output[^casters.Length..]);
+        var quads = MemoryMarshal.Cast<Vertex, VertexQuad>(output[solid.Length..]);
+        var next = 0;
+        foreach (var q in moved)
+            quads[next++] = rest[q];
+        for (var q = 0; q < rest.Length;)
         {
-            vertices.AddRange(rest);
-            AddRebased(indices, restIdx, solidCount);
+            // A run of quads that stay, up to the next one that leaves for another part
+            var run = leaves[q..].IndexOf(true);
+            if (run < 0) run = rest.Length - q;
+            rest.Slice(q, run).CopyTo(quads[next..]);
+            next += run;
+            q += run;
+            while (q < rest.Length && leaves[q]) q++;
         }
-        else
-        {
-            foreach (var q in moved)
-                AddQuad(vertices, indices, rest, restIdx, q);
-            int nextMoved = 0, nextFin = 0, nextSpread = 0;
-            for (var q = 0; q < quads; q++)
-            {
-                if (nextMoved < moved.Count && moved[nextMoved] == q)
-                {
-                    nextMoved++;
-                    continue;
-                }
-                if (nextFin < fins.Count && fins[nextFin] == q)
-                {
-                    nextFin++;
-                    q++;
-                    continue;
-                }
-                if (nextSpread < spread.Count && spread[nextSpread] == q)
-                {
-                    nextSpread++;
-                    continue;
-                }
-                AddQuad(vertices, indices, rest, restIdx, q);
-            }
-            foreach (var q in fins)
-                AddQuad(vertices, indices, rest, restIdx, q);
-            foreach (var q in fins)
-                AddQuad(vertices, indices, rest, restIdx, q + 1);
-            foreach (var q in spread)
-                AddQuad(vertices, indices, rest, restIdx, q);
-        }
-        finIndexStart = indices.Count - spreadIndexCount - finIndexCount;
+        foreach (var q in fins)
+            quads[next++] = rest[q];
+        foreach (var q in fins)
+            quads[next++] = rest[q + 1];
+        foreach (var q in spread)
+            quads[next++] = rest[q];
         pool.ReturnBuildScratch(restVertices, restIndices);
 
-        vertices.AddRange(CollectionsMarshal.AsSpan(_casterVertices));
-        AddRebased(indices, CollectionsMarshal.AsSpan(_casterIndices), solidCount + restCount);
-
-        casterIndexStart = shadowStart;
-        casterIndexCount = casterIndices;
+        casterIndexStart = SolidIndices.Count + moved.Count * QuadIndices.IndicesPerQuad;
+        casterIndexCount = _casterIndices.Count;
+        finIndexCount = fins.Count * 2 * QuadIndices.IndicesPerQuad;
+        spreadIndexCount = spread.Count * QuadIndices.IndicesPerQuad;
+        finIndexStart = indices.Count - casterIndexCount - spreadIndexCount - finIndexCount;
         return (vertices, indices);
     }
 
-    // The quads Compose moves out of the shadow range, ascending, and the same as one flag per rest quad
+    // The quads Compose moves out of the shadow range, ascending
     private readonly List<int> _moved = new();
 
     // The first quad of every leaf fringe fin's twin pair, which Compose lays out as the fins part, ascending
@@ -255,7 +225,9 @@ internal sealed class ShadowCasterMesh
 
     // The top spread's overlays, which Compose lays out behind the fins, ascending
     private readonly List<int> _spread = new();
-    private bool[] _movedFlags = [];
+
+    // Whether each quad of the rest leaves it for one of those three
+    private bool[] _leaves = [];
 
     // One solid axis-aligned rectangle of CoalesceRectangles: its face, its plane along the face's axis, its extent
     // along the two other axes (a = axis + 1, b = axis + 2, mod 3) and the rest quads it covers, as a linked list
@@ -266,8 +238,21 @@ internal sealed class ShadowCasterMesh
         public int Head, Tail, Count;
     }
 
-    private readonly List<Rectangle> _rectangles = new();
+    private List<Rectangle> _rectangles = new(), _merged = new();
     private int[] _nextQuad = [];
+
+    // Where a rectangle comes in a merge pass: by face and plane, by its extent across the merge axis, then by its start along it
+    private readonly record struct MergeOrder(ulong Plane, ulong Across, uint Start, int Rectangle) : IComparable<MergeOrder>
+    {
+        public int CompareTo(MergeOrder other)
+        {
+            if (Plane != other.Plane) return Plane < other.Plane ? -1 : 1;
+            if (Across != other.Across) return Across < other.Across ? -1 : 1;
+            return Start.CompareTo(other.Start);
+        }
+    }
+
+    private readonly List<MergeOrder> _order = new();
 
     /// <summary>
     /// Merges the rest's solid axis-aligned rectangles (<see cref="SolidRectangle"/>; not yet flagged) that share a
@@ -275,24 +260,23 @@ internal sealed class ShadowCasterMesh
     /// more as one caster quad and flags its quads moved. The union of two rectangles that share a whole edge is the
     /// rectangle the merge emits, so the depth map covers the same points at the same depth.
     /// </summary>
-    private void CoalesceRectangles(ReadOnlySpan<Vertex> rest, ReadOnlySpan<uint> restIdx, Span<bool> flags)
+    private void CoalesceRectangles(ReadOnlySpan<VertexQuad> rest, Span<bool> flags)
     {
-        var rectangles = _rectangles;
-        rectangles.Clear();
+        _rectangles.Clear();
         if (_nextQuad.Length < flags.Length) _nextQuad = new int[Math.Max(flags.Length, _nextQuad.Length * 2)];
         var opaque = TextureAtlas.TileOpaque;
         for (var q = 0; q < flags.Length; q++)
         {
-            if (flags[q] || !SolidRectangle(rest, restIdx, q, opaque, out var rectangle)) continue;
+            if (flags[q] || !SolidRectangle(in rest[q], q, opaque, out var rectangle)) continue;
             _nextQuad[q] = -1;
-            rectangles.Add(rectangle);
+            _rectangles.Add(rectangle);
         }
-        if (rectangles.Count < 2) return;
+        if (_rectangles.Count < 2) return;
 
         MergeRuns(alongB: true);
         MergeRuns(alongB: false);
 
-        foreach (var r in rectangles)
+        foreach (var r in _rectangles)
         {
             if (r.Count < 2) continue;
             for (var q = r.Head; q >= 0; q = _nextQuad[q])
@@ -305,16 +289,23 @@ internal sealed class ShadowCasterMesh
     // rectangles that touch end to start along the merge axis and match across it
     private void MergeRuns(bool alongB)
     {
-        var rectangles = _rectangles;
-        var span = CollectionsMarshal.AsSpan(rectangles);
-        span.Sort(alongB ? CompareAlongB : CompareAlongA);
-        var kept = 0;
-        for (var i = 0; i < span.Length; i++)
+        var order = _order;
+        order.Clear();
+        foreach (ref readonly var r in CollectionsMarshal.AsSpan(_rectangles))
+            order.Add(new MergeOrder((ulong)r.Face << 32 | Ordered(r.Plane),
+                alongB ? (ulong)Ordered(r.AMin) << 32 | Ordered(r.AMax) : (ulong)Ordered(r.BMin) << 32 | Ordered(r.BMax),
+                Ordered(alongB ? r.BMin : r.AMin), order.Count));
+        CollectionsMarshal.AsSpan(order).Sort();
+
+        var from = CollectionsMarshal.AsSpan(_rectangles);
+        var merged = _merged;
+        merged.Clear();
+        foreach (var place in order)
         {
-            var current = span[i];
-            if (kept > 0)
+            ref readonly var current = ref from[place.Rectangle];
+            if (merged.Count > 0)
             {
-                ref var last = ref span[kept - 1];
+                ref var last = ref CollectionsMarshal.AsSpan(merged)[^1];
                 var joins = last.Face == current.Face && last.Plane == current.Plane && (alongB
                     ? last.AMin == current.AMin && last.AMax == current.AMax && last.BMax == current.BMin
                     : last.BMin == current.BMin && last.BMax == current.BMax && last.AMax == current.AMin);
@@ -328,27 +319,16 @@ internal sealed class ShadowCasterMesh
                     continue;
                 }
             }
-            span[kept++] = current;
+            merged.Add(current);
         }
-        rectangles.RemoveRange(kept, rectangles.Count - kept);
+        (_rectangles, _merged) = (merged, _rectangles);
     }
 
-    private static int CompareAlongB(Rectangle x, Rectangle y)
+    // A code that compares like the coordinate does (both zeros alike)
+    private static uint Ordered(float coordinate)
     {
-        var c = x.Face.CompareTo(y.Face);
-        if (c == 0) c = x.Plane.CompareTo(y.Plane);
-        if (c == 0) c = x.AMin.CompareTo(y.AMin);
-        if (c == 0) c = x.AMax.CompareTo(y.AMax);
-        return c != 0 ? c : x.BMin.CompareTo(y.BMin);
-    }
-
-    private static int CompareAlongA(Rectangle x, Rectangle y)
-    {
-        var c = x.Face.CompareTo(y.Face);
-        if (c == 0) c = x.Plane.CompareTo(y.Plane);
-        if (c == 0) c = x.BMin.CompareTo(y.BMin);
-        if (c == 0) c = x.BMax.CompareTo(y.BMax);
-        return c != 0 ? c : x.AMin.CompareTo(y.AMin);
+        var bits = BitConverter.SingleToUInt32Bits(coordinate + 0f);
+        return bits >> 31 != 0 ? ~bits : bits | 1u << 31;
     }
 
     /// <summary>
@@ -357,12 +337,9 @@ internal sealed class ShadowCasterMesh
     /// slice is fully opaque (<see cref="TextureAtlas.TileOpaque"/>), so the shadow pass's alpha test passes on all of
     /// it and only its position matters.
     /// </summary>
-    private static bool SolidRectangle(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint> indices, int q,
-        IReadOnlyList<bool> opaque, out Rectangle rectangle)
+    private static bool SolidRectangle(in VertexQuad quad, int q, IReadOnlyList<bool> opaque, out Rectangle rectangle)
     {
         rectangle = default;
-        if (!StandardQuad(indices, q)) return false;
-        var quad = vertices.Slice(q * 4, 4);
         var layer = quad[0].Layer;
         if (layer >= opaque.Count || !opaque[layer]) return false;
         for (var j = 0; j < 4; j++)
@@ -373,40 +350,33 @@ internal sealed class ShadowCasterMesh
         var face = quad[0].Normal & 7;
         if (face > 5) return false;
         var axis = ChunkMesher.FaceAxis[face];
-        int aAxis = (axis + 1) % 3, bAxis = (axis + 2) % 3;
-        var plane = Component(quad[0].Position, axis);
-        float aMin = float.MaxValue, aMax = float.MinValue, bMin = float.MaxValue, bMax = float.MinValue;
-        for (var j = 0; j < 4; j++)
-        {
-            var p = quad[j].Position;
-            if (Component(p, axis) != plane) return false;
-            aMin = Math.Min(aMin, Component(p, aAxis));
-            aMax = Math.Max(aMax, Component(p, aAxis));
-            bMin = Math.Min(bMin, Component(p, bAxis));
-            bMax = Math.Max(bMax, Component(p, bAxis));
-        }
-        if (!(aMin < aMax && bMin < bMax)
-            || quad[1].Position == quad[0].Position || quad[1].Position == quad[2].Position) return false;
-        // Every vertex on a corner, and the 0-2 and 1-3 diagonals each joining opposite corners: then the four are
-        // the rectangle's four corners and the two triangles cover it
-        for (var j = 0; j < 4; j++)
-        {
-            var p = quad[j].Position;
-            var a = Component(p, aAxis);
-            var b = Component(p, bAxis);
-            if ((a != aMin && a != aMax) || (b != bMin && b != bMax)) return false;
-            var o = quad[(j + 2) & 3].Position;
-            if (Component(o, aAxis) == a || Component(o, bAxis) == b) return false;
-        }
+        var (a, b, c, d) = (quad[0].Position.AsVector128(), quad[1].Position.AsVector128(),
+            quad[2].Position.AsVector128(), quad[3].Position.AsVector128());
+        var min = Vector128.Min(Vector128.Min(a, b), Vector128.Min(c, d));
+        var max = Vector128.Max(Vector128.Max(a, b), Vector128.Max(c, d));
+        // Flat across the face's axis and only there, then every vertex on a corner, and the 0-2 and 1-3 diagonals each
+        // joining opposite corners: the four are the rectangle's four corners and the two triangles cover it
+        var flat = 1u << axis;
+        if (SameAxes(min, max) != flat || SameAxes(a, b) == AllAxes || SameAxes(b, c) == AllAxes
+            || (OnBounds(a) & OnBounds(b) & OnBounds(c) & OnBounds(d)) != AllAxes
+            || SameAxes(a, c) != flat || SameAxes(b, d) != flat) return false;
 
+        int aAxis = (axis + 1) % 3, bAxis = (axis + 2) % 3;
         rectangle = new Rectangle
         {
-            Face = face, Plane = plane, AMin = aMin, AMax = aMax, BMin = bMin, BMax = bMax, Head = q, Tail = q, Count = 1,
+            Face = face, Plane = a[axis], AMin = min[aAxis], AMax = max[aAxis], BMin = min[bAxis], BMax = max[bAxis],
+            Head = q, Tail = q, Count = 1,
         };
         return true;
+
+        uint OnBounds(Vector128<float> corner) => SameAxes(corner, min) | SameAxes(corner, max);
     }
 
-    private static float Component(Vector3 v, int axis) => axis switch { 0 => v.X, 1 => v.Y, _ => v.Z };
+    private const uint AllAxes = 7;
+
+    // The axes, one bit each, on which two points have the same coordinate
+    private static uint SameAxes(Vector128<float> p, Vector128<float> q) =>
+        Vector128.Equals(p, q).ExtractMostSignificantBits() & AllAxes;
 
     // One merged rectangle as a plain caster quad on its face's corners, like EmitSlice's
     private void EmitRectangle(in Rectangle r)
@@ -424,40 +394,19 @@ internal sealed class ShadowCasterMesh
         AddCasterQuad(r.Face, origin, extent);
     }
 
-    // Whether every quad q of the rest indexes only its own four vertices 4q..4q+3
-    private static bool OwnQuads(ReadOnlySpan<uint> indices)
-    {
-        for (var i = 0; i < indices.Length; i++)
-        {
-            if (indices[i] >> 2 != i / 6) return false;
-        }
-        return true;
-    }
-
     /// <summary>
-    /// Whether quad <paramref name="q"/> + 1 is quad <paramref name="q"/> wound the other way, as the depth-only
+    /// Whether <paramref name="second"/> is <paramref name="first"/> wound the other way, as the depth-only
     /// shadow program sees it: corners 0, 3, 2, 1 of one are corners 0, 1, 2, 3 of the other in position, UV, slice
-    /// and sway (the sway weight too when it sways), and both split along the 0-2 diagonal, so the two cover the
+    /// and sway (the sway weight too when it sways). Both split along the 0-2 diagonal, so the two cover the
     /// same two triangles with the same depth and the same alpha-tested texels.
     /// </summary>
-    internal static bool ShadowTwins(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint> indices, int q)
+    private static bool ShadowTwins(in VertexQuad first, in VertexQuad second)
     {
-        if (!StandardQuad(indices, q) || !StandardQuad(indices, q + 1)) return false;
-        var a = vertices.Slice(q * 4, 4);
-        var b = vertices.Slice(q * 4 + 4, 4);
         for (var j = 0; j < 4; j++)
         {
-            if (!SameToShadow(a[j], b[(4 - j) & 3])) return false;
+            if (!SameToShadow(in first[j], in second[(4 - j) & 3])) return false;
         }
         return true;
-    }
-
-    // Quad q indexed 0-1-2, 0-2-3 from its first vertex
-    private static bool StandardQuad(ReadOnlySpan<uint> indices, int q)
-    {
-        var i = indices.Slice(q * 6, 6);
-        var v = q * 4;
-        return i[0] == v && i[1] == v + 1 && i[2] == v + 2 && i[3] == v && i[4] == v + 2 && i[5] == v + 3;
     }
 
     // Equal in everything the shadow program reads (shadow-vertex.glsl): position, UV, slice, the sway bit and,
@@ -466,20 +415,4 @@ internal sealed class ShadowCasterMesh
         a.Position == b.Position && a.Uv == b.Uv && a.Layer == b.Layer && a.IsSwaying == b.IsSwaying
         && (!a.IsSwaying || a.PackedColor >> 24 == b.PackedColor >> 24 && a.IsRooted == b.IsRooted)
         && (!a.IsRooted || a.WaterSurface == b.WaterSurface);
-
-    // Appends quad q of the rest (four own vertices, six own indices) at the end of the output
-    private static void AddQuad(List<Vertex> vertices, List<uint> indices, ReadOnlySpan<Vertex> rest,
-        ReadOnlySpan<uint> restIndices, int q)
-    {
-        var shift = vertices.Count - q * 4;
-        vertices.AddRange(rest.Slice(q * 4, 4));
-        foreach (var index in restIndices.Slice(q * 6, 6))
-            indices.Add((uint)(index + shift));
-    }
-
-    private static void AddRebased(List<uint> indices, ReadOnlySpan<uint> source, int baseVertex)
-    {
-        foreach (var index in source)
-            indices.Add((uint)(index + baseVertex));
-    }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Data;
 using VoxelEngine.Effects.Climate;
+using VoxelEngine.Rendering.Geometry;
 using static VoxelEngine.Chunks.Chunk;
 
 namespace VoxelEngine.Chunks.Meshing;
@@ -55,53 +56,66 @@ internal static class LeafFringe
         var e1 = corners[1] - corners[0];
         var e2 = corners[3] - corners[0];
         var center = cell + (corners[0] + corners[2]) * 0.5f;
-        var jitter = SurfaceShadingConfig.LeafFringeJitterDegrees * MathF.PI / 180f;
+        // Each fin end is lit and tinted as the corner its diagonal points at
+        var tint = type.BiomeTint;
+        var field = tint == null ? default : fields.Field(tint.Palette);
+        Span<Vertex> ends = stackalloc Vertex[4];
+        for (var c = 0; c < 4; c++)
+        {
+            byte r = shade[c], g = shade[c], b = shade[c];
+            if (tint != null)
+            {
+                var facePoint = cell + corners[c];
+                BiomeTint.Shade(shade[c], field.Sample(facePoint.X, facePoint.Z), out r, out g, out b);
+            }
+
+            ends[c] = new Vertex(default, r, g, b, 255, default, type.FringeTile, sun[c], block[c], normal,
+                type.Sway ? 1f : 0f, tint: lightTint[c], biomeTint: tint != null);
+        }
+
         // Fin 0 runs corner 0 -> 2, fin 1 corner 1 -> 3; each turns by its own hashed angle
-        // (never exactly zero), so no two fins along one diagonal line share a plane
-        var angle0 = MathF.PI / 4f + jitter * (((hash >> 18) & 63) / 63f * 2f - 1f);
-        var angle1 = 3f * MathF.PI / 4f + jitter * (((hash >> 24) & 0xFF) / 255f * 2f - 1f);
-        EmitFin(vertices, indices, ref indexOffset, type, f, cell, center, normal, e1, e2, angle0, 0, 2,
-            height, uvShift, shade, sun, block, lightTint, in fields);
-        EmitFin(vertices, indices, ref indexOffset, type, f, cell, center, normal, e1, e2, angle1, 1, 3,
-            height, uvShift + new Vector2(0.5f, 0f), shade, sun, block, lightTint, in fields);
+        EmitFin(vertices, indices, ref indexOffset, center, normal, e1, e2, Turns0[(hash >> 18) & 63], in ends[0], in ends[2],
+            height, uvShift);
+        EmitFin(vertices, indices, ref indexOffset, center, normal, e1, e2, Turns1[hash >> 24], in ends[1], in ends[3],
+            height, uvShift + new Vector2(0.5f, 0f));
     }
 
-    /// <summary>One fin through the face center along <c>cos(angle) e1 + sin(angle) e2</c>, its
-    /// near end lit as corner <paramref name="from"/> and its far end as <paramref name="to"/>,
-    /// emitted twice with opposite windings.</summary>
-    private static void EmitFin(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
-        BlockType type, int f, Vector3 cell, Vector3 center, Vector3 normal, Vector3 e1, Vector3 e2,
-        float angle, int from, int to, float height, Vector2 uvShift, ReadOnlySpan<byte> shade,
-        ReadOnlySpan<float> sun, ReadOnlySpan<float> block, ReadOnlySpan<ushort> lightTint, in BiomeTintFields fields)
+    // The cosine and sine of every angle a fin can stand at, by its bits of the hash: the first fin's about the 0-2
+    // diagonal, the second's about the 1-3 one (never exactly on it, so no two fins along one diagonal line share a plane)
+    private static readonly Vector2[] Turns0 = Turns(MathF.PI / 4f, 64), Turns1 = Turns(3f * MathF.PI / 4f, 256);
+
+    private static Vector2[] Turns(float diagonal, int count)
+    {
+        var jitter = SurfaceShadingConfig.LeafFringeJitterDegrees * MathF.PI / 180f;
+        var turns = new Vector2[count];
+        for (var i = 0; i < count; i++)
+        {
+            var angle = diagonal + jitter * (i / (count - 1f) * 2f - 1f);
+            turns[i] = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+        }
+        return turns;
+    }
+
+    /// <summary>One fin through the face center along <c>turn.X e1 + turn.Y e2</c>, its near end's vertices like
+    /// <paramref name="near"/> and its far end's like <paramref name="far"/>, emitted twice with opposite windings.</summary>
+    private static void EmitFin(List<Vertex> vertices, List<uint> indices, ref uint indexOffset, Vector3 center, Vector3 normal,
+        Vector3 e1, Vector3 e2, Vector2 turn, in Vertex near, in Vertex far, float height, Vector2 uvShift)
     {
         var halfSpan = SurfaceShadingConfig.LeafFringeHalfSpan;
         var inset = SurfaceShadingConfig.LeafFringeInset;
-        var along = (MathF.Cos(angle) * e1 + MathF.Sin(angle) * e2) * halfSpan;
+        var along = (turn.X * e1 + turn.Y * e2) * halfSpan;
         var root = -normal * inset;
         var tip = normal * height;
         // Near root, near tip, far tip, far root: the tile runs along the fin and up out of the face,
         // one tile per block either way
-        Span<Vector3> positions = [center - along + root, center - along + tip, center + along + tip, center + along + root];
         var tall = inset + height;
-        Span<Vector2> uvs = [new(0f, tall), new(0f, 0f), new(2f * halfSpan, 0f), new(2f * halfSpan, tall)];
-        Span<int> cornerOf = [from, from, to, to];
-
-        var tint = type.BiomeTint;
-        Span<Vertex> fin = stackalloc Vertex[4];
-        for (var j = 0; j < 4; j++)
-        {
-            var c = cornerOf[j];
-            byte r = shade[c], g = shade[c], b = shade[c];
-            if (tint != null)
-            {
-                var facePoint = cell + CubeFaces[f].face[c];
-                BiomeTint.Shade(shade[c], fields.Field(tint.Palette).Sample(facePoint.X, facePoint.Z), out r, out g, out b);
-            }
-
-            fin[j] = new Vertex(positions[j], r, g, b, 255, uvs[j] + uvShift, type.FringeTile, sun[c], block[c], normal,
-                type.Sway ? 1f : 0f, tint: lightTint[c], biomeTint: tint != null);
-        }
-
+        ReadOnlySpan<Vertex> fin =
+        [
+            near with { Position = center - along + root, Uv = new Vector2(0f, tall) + uvShift },
+            near with { Position = center - along + tip, Uv = new Vector2(0f, 0f) + uvShift },
+            far with { Position = center + along + tip, Uv = new Vector2(2f * halfSpan, 0f) + uvShift },
+            far with { Position = center + along + root, Uv = new Vector2(2f * halfSpan, tall) + uvShift },
+        ];
         EmitBothSides(vertices, indices, ref indexOffset, fin);
     }
 
@@ -111,18 +125,10 @@ internal static class LeafFringe
     internal static void EmitBothSides(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         ReadOnlySpan<Vertex> quad)
     {
-        for (var side = 0; side < 2; side++)
-        {
-            for (var j = 0; j < 4; j++)
-                vertices.Add(quad[side == 0 ? j : (4 - j) & 3]);
-            indices.Add(indexOffset + 0);
-            indices.Add(indexOffset + 1);
-            indices.Add(indexOffset + 2);
-            indices.Add(indexOffset + 0);
-            indices.Add(indexOffset + 2);
-            indices.Add(indexOffset + 3);
-            indexOffset += 4;
-        }
+        quad.CopyTo(QuadIndices.AddQuad(vertices, indices, ref indexOffset));
+        var back = QuadIndices.AddQuad(vertices, indices, ref indexOffset);
+        for (var j = 0; j < back.Length; j++)
+            back[j] = quad[(4 - j) & 3];
     }
 
     private static uint Hash(int x, int y, int z, int f)
