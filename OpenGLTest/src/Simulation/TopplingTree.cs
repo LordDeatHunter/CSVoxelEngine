@@ -505,8 +505,11 @@ public class TopplingTree : IDisposable
         return Task.Run(() => BuildMeshData(blocks, pivot));
     }
 
-    /// <summary>True once every part's latest mesh is built (always for a tree that is never drawn). Until then the
-    /// world keeps the standing tree's chunks as they were drawn (<c>BlockEditor.FellWood</c>), so the tree never
+    /// <summary>Whether every part's latest mesh is done building, so <see cref="PollMeshes"/> would take them in.</summary>
+    internal bool IsMeshBuilt => _parts.TrueForAll(part => part.MeshBuilt);
+
+    /// <summary>True once every part's latest mesh is taken in (always for a tree that is never drawn). Until the first
+    /// ones are, the world keeps the standing tree's chunks as they were drawn (<c>FellRemesh</c>), so the tree never
     /// blinks out between the two.</summary>
     public bool IsMeshReady => _parts.TrueForAll(part => part.MeshReady);
 
@@ -515,7 +518,7 @@ public class TopplingTree : IDisposable
     /// parent's old mesh and as its own part.</summary>
     public void PollMeshes()
     {
-        if (!_parts.TrueForAll(part => part.MeshBuilt)) return;
+        if (!IsMeshBuilt) return;
         foreach (var part in _parts)
             part.PollMesh();
     }

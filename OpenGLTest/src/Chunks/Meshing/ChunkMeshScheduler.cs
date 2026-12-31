@@ -192,6 +192,9 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
                     continue;
                 }
 
+                // Built behind the mesh a held chunk shows: its holder says when
+                if (_held.TryKeep(ChunkKey.Pack(pos), meshData)) continue;
+
                 if (appliedCount < MeshUploadBudget
                     && (appliedCount < StreamingConfig.MinMeshUploadsPerFrame
                         || Stopwatch.GetElapsedTime(started).TotalMilliseconds < timeBudget))
@@ -255,6 +258,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         _clusters.Follow(foci, _dirtyInbox);
         // Before the backpressure return too, so the inbox never grows while the backlog is full
         DrainDirtyInbox();
+        StartHeldBuilds();
         if (_dirtyChunks.Count == 0) return;
 
         // Backpressure (StreamingConfig.MeshBacklogFrames): builds queued, running (at most one per runner) and
@@ -633,11 +637,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         // again below.
         var key = ChunkKey.Pack(pos);
         // A held chunk keeps the mesh it shows; the remesh waits for the release
-        if (_holds.ContainsKey(key))
-        {
-            _heldDirty.Add(key);
-            return;
-        }
+        if (_held.TryNoteDirty(key)) return;
 
         if (!manager.Chunks.TryGetPacked(key, out var chunk)) return;
         if (!chunk.IsBlockDataReady) return;
@@ -741,31 +741,28 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             _dirtyInbox.Enqueue(due);
         while (_dirtyInbox.TryDequeue(out var key))
         {
-            if (_holds.ContainsKey(key)) _heldDirty.Add(key);
-            else _dirtyChunks.Add(key);
+            if (!_held.TryNoteDirty(key)) _dirtyChunks.Add(key);
         }
     }
 
-    // Held chunks by packed key, with how many holders each has, and the held chunks that were asked to remesh
-    // meanwhile. Main thread only
-    private readonly Dictionary<long, int> _holds = [];
-    private readonly HashSet<long> _heldDirty = [];
+    // The chunks kept on the mesh they show, and the meshes built for them meanwhile
+    private readonly HeldMeshes _held = new(manager.MeshBuffers);
 
     /// <summary>
     /// Holds the chunk at <paramref name="pos"/> on the mesh it shows now until every holder has called
     /// <see cref="ReleaseRemesh"/>: its dirty marks and immediate remeshes wait (it stays dirty, never built), and a
     /// build already running is discarded when it finishes. For an edit whose look changes elsewhere at a moment of
-    /// its own (a felled tree's cells, drawn from the old mesh until the falling copy can be drawn). Holds count, so
-    /// two holders of one chunk each release it once. Main thread only.
+    /// its own (a felled tree's cells, drawn from the old mesh until the falling copy can be drawn), which has the new
+    /// mesh built behind the old one (<see cref="RemeshHeld"/>) and shows it at that moment
+    /// (<see cref="ShowHeldMesh"/>). Holds count, so two holders of one chunk each release it once. Main thread only.
     /// </summary>
     public void HoldRemesh(Vector3 pos)
     {
         var key = ChunkKey.Pack(pos);
-        _holds[key] = _holds.GetValueOrDefault(key) + 1;
-        if (_holds[key] > 1) return;
+        if (!_held.Add(key)) return;
 
         DrainDirtyInbox();
-        if (_dirtyChunks.Remove(key)) _heldDirty.Add(key);
+        if (_dirtyChunks.Remove(key)) _held.TryNoteDirty(key);
         // A build that started before the hold carries a newer state than the screen should show yet
         if (manager.Chunks.TryGetPacked(key, out var chunk))
             chunk.AdvanceMeshRevision();
@@ -776,19 +773,64 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     public void ReleaseRemesh(Vector3 pos)
     {
         var key = ChunkKey.Pack(pos);
-        if (!_holds.TryGetValue(key, out var count)) return;
-        if (count > 1)
-        {
-            _holds[key] = count - 1;
-            return;
-        }
-
-        _holds.Remove(key);
-        if (_heldDirty.Remove(key)) _dirtyInbox.Enqueue(key);
+        if (_held.Remove(key)) _dirtyInbox.Enqueue(key);
     }
 
-    /// <summary>Whether the chunk at <paramref name="pos"/> is held (<see cref="HoldRemesh"/>).</summary>
-    public bool IsRemeshHeld(Vector3 pos) => _holds.ContainsKey(ChunkKey.Pack(pos));
+    /// <summary>Has a worker mesh a held chunk's cells as they are now, ahead of the dirty chunks and without showing
+    /// the result (<see cref="IsHeldMeshBuilt"/>, <see cref="ShowHeldMesh"/>). Asking again drops the earlier build.
+    /// Main thread only.</summary>
+    public void RemeshHeld(Vector3 pos)
+    {
+        var key = ChunkKey.Pack(pos);
+        // The marks posted so far belong to the state this build reads
+        DrainDirtyInbox();
+        if (manager.Chunks.TryGetPacked(key, out var chunk))
+            chunk.AdvanceMeshRevision();
+        _held.Want(key);
+        TryStartHeld(key);
+    }
+
+    /// <summary>Whether the chunk's <see cref="RemeshHeld"/> build is done, or there is nothing to wait for: a chunk that
+    /// is not held (any more, after an unload) or shows no mesh yet.</summary>
+    public bool IsHeldMeshBuilt(Vector3 pos)
+    {
+        var key = ChunkKey.Pack(pos);
+        return !_held.Contains(key) || _held.IsBuilt(key)
+            || !manager.Chunks.TryGetPacked(key, out var chunk) || !chunk.IsMeshed;
+    }
+
+    /// <summary>Uploads the held chunk's finished build, if there is one, so this frame draws it. The upload budget does
+    /// not apply: chunks that must change together are shown together. Main thread only.</summary>
+    public void ShowHeldMesh(Vector3 pos)
+    {
+        var key = ChunkKey.Pack(pos);
+        if (!_held.TryTake(key, out var mesh)) return;
+        if (!manager.Chunks.TryGetPacked(key, out var chunk) || !TryMakeRoom(mesh))
+        {
+            manager.MeshBuffers.Return(mesh);
+            _held.TryNoteDirty(key);
+            return;
+        }
+        ApplyMesh(chunk, mesh);
+    }
+
+    private void StartHeldBuilds()
+    {
+        // Removing the current entry while enumerating is safe for a HashSet
+        foreach (var key in _held.Wanted)
+            TryStartHeld(key);
+    }
+
+    // Waits for a build of the chunk under way (discarded when it finishes) and for its neighbors, like a dirty chunk
+    private void TryStartHeld(long key)
+    {
+        if (_generatingMeshes.ContainsKey(key) || !manager.Chunks.TryGetPacked(key, out var chunk)
+            || !chunk.IsBlockDataReady || !_picker.HasAllNeighbors(chunk.Position)
+            || !_picker.HasColumnNeighborhood(chunk, (int)chunk.Position.X, (int)chunk.Position.Z))
+            return;
+        _held.Wanted.Remove(key);
+        StartMeshGeneration(key, chunk.Position, chunk);
+    }
 
     /// <summary>Forgets an unloading chunk's in-flight and dirty entries, in that order (the unload's own order).
     /// Main thread only. Drains the inbox first, so a mark posted before the unload is forgotten with it.</summary>
@@ -801,8 +843,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         _shortage.Forget(key);
         _dirtyChunks.Remove(key);
         // A chunk reloaded here later starts unheld: its first mesh must not wait on a hold made for this one
-        _holds.Remove(key);
-        _heldDirty.Remove(key);
+        _held.Forget(key);
     }
 
     /// <summary>Empties every table of the pipeline for <see cref="ChunkManager.ReleaseAll"/>, under its precondition (no worker, no runner).</summary>
@@ -818,8 +859,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         _dirtyInbox.Clear();
         _dirtyChunks.Clear();
         _shortage.Clear();
-        _holds.Clear();
-        _heldDirty.Clear();
+        _held.Clear();
         _generatingMeshes.Clear();
         _applyScratch.Clear();
         _picker.Clear();

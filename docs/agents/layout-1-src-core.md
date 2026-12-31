@@ -228,6 +228,7 @@ OpenGLTest/
         ChunkMeshScheduler.cs  # the dirty set, the thread-pool mesh runners, the completed queue and budgeted upload,
                                #   the immediate remesh paths (behind ChunkManager.Update, MarkDirty, ImmediateRemesh*), the remesh
                                #   holds (HoldRemesh: a chunk kept on its mesh, e.g. a felled tree's until its falling copy is drawn)
+        HeldMeshes.cs          # the held chunks: their holders, whether they must remesh, and the mesh built behind the shown one
         DirtyChunkPicker.cs    # which dirty chunks start building this frame: nearest-first walk past the scan cap, the capped scan,
                                #   and the meshing preconditions (six face neighbors, nine columns ready)
         MeshShortage.cs        # GPU memory too short for every near chunk: the nearest show, the farthest wait and are tried again

@@ -59,14 +59,12 @@ So the GPU is what is left, and most of it is `worldPass` (1.1 ms), then `shadow
     pixel (3.5 flying, 1.1 in caves), so that pass costs at least a fifth of the 0.41: *estimated* net -0.2 ms (8%) settled, more at 4K.
 #### Hitches
 
-- [ ] **`F95` A fell remeshes up to 8 chunks on the main thread** - P2, S. `FellRemesh` rebuilds `TreeFellSyncRemeshChunks` chunks at once
-  when the falling tree's mesh is in, so the standing tree goes in the same frame its copy appears. **Hook:** queue them on the workers and
-  show the copy once `Chunk.ShownEdits` has caught up, as `FallingCubeShow` does for a falling cube.
 - [ ] **`F97` The first block broken after launch** - P3, S. 8-14 ms in `breaking` on a release publish, 2-3 ms for every later one: first
   use of code and assets. The first frame that aims at a block is the same kind: 17-22 ms, `selectPass` 9-10 and `uiPass`
   6-7 of it (2026-12-27, every run). The crumble pieces are warmed as a world opens (`BlockCrumbles.WarmUp`). **Left:**
   re-measure the first break, and warm the first aimed-at block (`selectPass`, `uiPass`) and whatever of the break path is
-  still cold.
+  still cold. The first felled tree is the same kind: the first physics update of a mahogany took 46-70 ms in
+  `TopplingTree.Update`, later ones 1-4 (2026-12-31, laptop, loaded).
 
 ### B. Worldgen, meshing and streaming
 
@@ -653,6 +651,12 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
 
+- **F95 A fell's chunks rebuild on the mesh workers** (2026-12-31, Quadro T1000 Max-Q, i7-10750H, 1920x1080 Medium, OpenGL, branch fell-remesh). The
+  standing tree's chunks are built behind the meshes they show and swap with the falling copy in one update (`FellRemesh`,
+  `HeldMeshes`). Mahoganies of 1,100 to 1,800 cells on the flat floor, 7 chunks each (a `VOXEL_TRACE` zone around the swap): the main thread's
+  part of a swap 1.2 and 5.3 ms to 0.13-0.30 (4 fells), the first after launch 14.6 to 2.3 and 4.1; chunk builds on the main thread 7 to 0.
+  The swap still comes 1 to 5 updates after the fell. **No frame time**: other sessions had the machine at 100% CPU with collections of
+  seconds in both builds, so the wall times say nothing; only the main thread's own work was compared.
 - **The whole-game pass on the laptop** (2026-12-31, Quadro T1000 Max-Q 4 GB, i7-10750H, 1920x1080 High, OpenGL, branch perf-pass). Every worldgen
   and mesh change is exact: the `RingFillProbe` hashes at depth 0 and 12 and 1,464 hashed mesh builds equal the old build's.
   Whole builds against each other (5ee4b6d61 and the branch):
