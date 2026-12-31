@@ -509,7 +509,9 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `FormWorld.Impact` plays 
   what another pass draws (a chest, a machine). `BlockCutter` halves its solid boxes (`PieceSolids`) into uneven pieces on the
   texel grid, clips every face to each and closes the cuts with the block's own tile, a level cut with its underside; so
   the pieces fill the block exactly at first. Glass stays open (`PieceBody.Shell`) and ice is a closed lump
-  (`PieceBody.Volume`), both blended by `CrumblePasses`. Each `CrumblePiece` moves as a `RigidBox`: impulses at its corners and at the terrain's
+  (`PieceBody.Volume`), both blended by `CrumblePasses`. If a piece's center reads zero light, `EntityLight.SampleFragment`
+  checks the open faces around its cell. This keeps the old solid cell's shadow off the pieces while the chunk remeshes.
+  Each `CrumblePiece` moves as a `RigidBox`: impulses at its corners and at the terrain's
   edges against the open sides of the solid boxes near it (`SolidBox`), asleep once flat and still; pieces do not touch
   each other. It is pushed away from the breaker, or out of the open side when dug out of a mass (`VentSpeed`), and
   shrinks away after about a second. Leaves, swaying plants, crossed sheets, pebbles and loose piles keep the small chips
