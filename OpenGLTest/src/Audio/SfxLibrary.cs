@@ -411,6 +411,9 @@ public static class SfxLibrary
     /// <summary>Group played when a slime lands on the ground after a hop or a fall.</summary>
     public const string SlimeLandGroup = "slime_land";
 
+    /// <summary>A slime's body against the player it hurts.</summary>
+    public const string SlimeSlapGroup = "slime_slap";
+
     /// <summary>Group played ambiently from time to time by a crow near the camera.</summary>
     public const string CrowCawGroup = "crow_caw";
 

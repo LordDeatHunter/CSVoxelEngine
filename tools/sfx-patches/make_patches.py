@@ -4179,6 +4179,39 @@ def _(i, k):
                       recorded("sleeve", f"hit_plant_{1 + i}", 90, -4, -13, 200, [hp(300), lp(3200)])], seed=5241 + i, master=[hp(130), rev(0.14, 0.06, 240)])
 
 
+@group("shard_throw", 3, -21)
+def _(i, k):
+    # A splinter of rock wrenched out of its own arm and flung: grit, a dull break, and the thing turning in the air
+    return patch("", [recorded("wrench", f"hit_rock_{1 + i % 2}", 0, -2 + k, -1, 150, [hp(200), lp(4000)], (42, 9)[i % 2], 1), rub("grind", 0, 150, 210, -5, 0.8, 2200, (0.3, 1.4)), thud(240 + 15 * k, 80, -2),
+                      L("grit", parts("burst", env([(0, 520), (260, 0)]), (700, 3600), (2, 13), q=1.8), env([(0, 1), (280, 0)], "linear"), -6, start=10), swing("arm", 60, 290, 420, 1350 + 100 * k, 1), swing("spin", 200, 230, 700, 1700, -7)],
+                 seed=5251 + i, master=[hp(110), rev(0.18, 0.07, 320)])
+
+
+@group("fire_gather", 3, -23)
+def _(i, k):
+    # Fire called into a hand: a draft drawn in that gets louder and never quite roars, coals ticking in it
+    full = 380 + 15 * i
+    return patch("", [L("draft", noise("pink"), env([(0, 0), (full * 0.8, 1), (full, 0)], "linear"), 0, [bp(env([(0, 260), (full * 0.8, 980 + 60 * k), (full, 700)]), 0.8), flutter(26, 9)]),
+                      L("body", noise("brown"), env([(0, 0), (full * 0.8, 1), (full, 0)], "linear"), -3, [hp(80), lp(420), flutter(13, 6)]),
+                      L("coals", parts("click", env([(0, 15), (full, 170)]), (1500, 5200), (1, 6), jitter=15), env([(0, 0.3), (full * 0.85, 1), (full, 0)], "linear"), -5)], seed=5261 + i, master=[hp(90), rev(0.16, 0.07, 280)])
+
+
+@group("venom_gurgle", 3, -23)
+def _(i, k):
+    # A throat filling before it spits
+    return patch("", [recorded("glot", f"squish_{(6, 7, 8)[i]}", 0, -8 + k, 0, 330, [hp(110), lp(1900)], 0, 20), recorded("throat", f"dire_boar_ambient_{(2, 5, 4)[i]}", 30, -5, -5, 330, [hp(130), lp(1700), flutter(23, 11)]),
+                      L("bubbles", parts("bubble", env([(0, 18), (300, 58), (380, 0)]), (210, 760), (18, 55), chirp=4, jitter=10), env([(0, 0.4), (280, 1), (390, 0)], "linear"), -5), breath("in", 60, 330, 380, 900, -9, 0.8, (31, 10), 0.8)],
+                 seed=5271 + i, master=[hp(100), lp(3600), rev(0.14, 0.06, 240)])
+
+
+@group("venom_spit", 3, -21)
+def _(i, k):
+    # Let go: a hard wet hawk, a gob that tears as it flies, drops behind it
+    return patch("", [recorded("hawk", f"squish_{2 + i}", 0, -2 + k, 1, 210, [hp(180), lp(4200)], 0, 1), breath("blow", 0, 240, 620, 1700 + 100 * k, 0, 0.8, (47, 9), 0.18), thud(280 + 18 * k, 75, -1), recorded("throat", f"dire_boar_hit_{(2, 3, 4)[i]}", 0, -6, -9, 170, [hp(200), lp(2600), shaper(5)], (300, 190, 210)[i]),
+                      L("drops", parts("bubble", env([(0, 90), (260, 0)]), (420, 1500), (8, 26), chirp=4, jitter=12), env([(0, 0.4), (90, 1), (290, 0)], "linear"), -8, start=60), swing("gob", 70, 260, 520, 1300, -4)],
+                 seed=5281 + i, master=[hp(120), lp(6200), rev(0.15, 0.06, 260)])
+
+
 @group("guard_raise", 3, -23)
 def _(i, k):
     # Arms or a shield brought up and braced: the weight of them through the air, two dull contacts, the feet set
@@ -4193,6 +4226,13 @@ def _(i, k):
     return patch("", [recorded("crack", f"hit_wood_{1 + i}", 0, -6 + k, 1, 200, [hp(110), lp(3800), shaper(6)], (56, 45, 52)[i], 1), splinter("split", 5, 130, 150, -4, (500, 3400)), thud(170 + 12 * k, 170, 2), recorded("bone", f"skeleton_hit_{(2, 3, 6)[i]}", 12, -7, -3, 170, [hp(150), lp(3200)], (5, 18, 6)[i], 1),
                       swing("arms", 60, 330, 230, 760, -3), recorded("grunt", f"dire_boar_ambient_{(4, 3, 1)[i]}", 90, -9, -7, 380, [hp(80), lp(2000), shaper(4)]), thud(150 + 10 * k, 150, -3, "step", step), recorded("scuff", f"step_gravel_{1 + i}", step, -6, 0, 260, [hp(90), lp(2800)])],
                  seed=5301 + i, master=[hp(65), shaper(4), rev(0.19, 0.08, 360)])
+
+
+@group("slime_slap", 3, -20)
+def _(i, k):
+    # The whole body of it against yours: a broad wet slap that sticks and pulls off
+    return patch("", [recorded("slap", f"slime_hit_{1 + i}", 0, -3 + k, 0, 260, [hp(90), lp(4200)], 0, 1), recorded("body", f"squish_{(5, 7, 8)[i]}", 0, -6, -1, 280, [hp(90), lp(2800)], 0, 1), thud(190 + 14 * k, 120, 1), L("sheet", noise("pink"), env([(0, 1), (50, 0)]), -5, [bp(900, 0.6)]),
+                      recorded("peel", f"squish_{(3, 4, 2)[i]}", 150 + 15 * i, -4, -7, 260, [hp(140), lp(2400)], 0, 25)], seed=5311 + i, master=[hp(80), rev(0.13, 0.05, 220)])
 
 
 # ---------------------------------------------------------------- electric machines
