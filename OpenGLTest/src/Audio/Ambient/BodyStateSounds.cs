@@ -32,7 +32,7 @@ internal sealed class BodyStateSounds(World world)
 
         var camera = world.Camera;
         FollowPlayer(camera, camera.Effects?.Mask ?? 0, camera.IsDead, camera.Position, deltaTime, listener);
-        foreach (var remote in world.RemotePlayers)
+        foreach (var remote in world.Others.Players)
             FollowPlayer(remote, remote.Effects.Mask, remote.IsDead, remote.Eye, deltaTime, listener);
         foreach (var mob in world.Mobs)
         {

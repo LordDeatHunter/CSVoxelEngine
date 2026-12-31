@@ -52,7 +52,7 @@ internal sealed class ChannelJets
         var local = _world.LocalPlayer.LocalContext();
         if (local.Channel.Look.Form == ChannelForm.Jet && _world.StaffTips.Local() is { } localTip)
             Draw(local.Channel.Look, local.Eye, local.Forward, localTip, sprites);
-        foreach (var remote in _world.RemotePlayers)
+        foreach (var remote in _world.Others.Players)
             if (remote.Staff.Channel.Form == ChannelForm.Jet && StaffTips.Of(remote) is { } remoteTip)
                 Draw(remote.Staff.Channel, remote.Eye, Vector3Utils.FromYawPitch(remote.Yaw, remote.Pitch), remoteTip,
                     sprites);
@@ -68,7 +68,7 @@ internal sealed class ChannelJets
         var count = JetArc.Trace(aim.Origin, direction, look.Range, look.Spread, _chunks, _world.Mobs, points,
             out var mob, out var cell);
         var tint = ShapeStrips.Tint(look.ColorSrgb);
-        var now = (float)_world.Now;
+        var now = (float)_world.Clock.Now;
         var width = look.Spread * 2f;
         for (var i = 1; i < count; i++)
         {

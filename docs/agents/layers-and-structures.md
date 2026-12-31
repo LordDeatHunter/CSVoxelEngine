@@ -114,9 +114,9 @@ Round the heart the floor holds **egg sacs** (`blocks/nests/spider_egg_sac.json`
 `EggSacChance` within `EggSacRadiusShare` of the radii). A block's `hatch` (`HatchProfile`: an entity and a min..max count,
 checked against the entities at load) makes it hatch whenever it breaks, by any path: `BlockEditor.RemoveBlock` calls
 `SpiderDenManager.Hatch` on the authoritative side, which spreads that many of the entity round the cell at its depth's tier (a sac's brood is 3-6 spiderlings, see "Spiders" in `realm-mobs.md`). The
-**living den** (`Simulation/Dens/SpiderDenManager`, built by `World` as `World.Dens`, ticked by `MobDirector` after the cave
+**living den** (`Simulation/Dens/SpiderDenManager`, built by `World` as `World.Landmarks.Dens`, ticked by `MobDirector` after the cave
 mobs, null on a client) bursts sacs three ways, each through the block-edit path so every hook runs: a body landing on one
-from `SacTrampleDrop` or more (`World.TrampleEggSacs`, from both the local landing and a server's accepted state), and every
+from `SacTrampleDrop` or more (`World.Landmarks.TrampleEggSacs`, from both the local landing and a server's accepted state), and every
 `CheckSeconds` for each non-immune player standing in a den, every sac within `SacBurstRadius` of its feet on a
 `SacBurstChance` roll. The same check raises the den's **broodmother** by its heart (`BroodmotherHeartOffset`) when none of
 its own lives (one already standing in it, a save's, is adopted), its last death is `BroodmotherRespawnSeconds` (two days)
@@ -279,7 +279,7 @@ tables (`igloo`, `igloo_hoard`; sealed by `LootChestSeal`); the hearth stone dro
 that lies in the chunk and nothing else, so no igloo writes across a chunk border. `/locate igloo`
 (`StructureLocator.TryFindIgloo`) lands on the doorstep.
 
-**The dweller** (`Simulation/Igloos/IglooDwellers`, built by `World` as `World.Igloos` on authoritative worlds, ticked
+**The dweller** (`Simulation/Igloos/IglooDwellers`, built by `World` as `World.Landmarks.Igloos` on authoritative worlds, ticked
 by `MobDirector` after the wildlife): every `DwellerCheckSeconds`, a player who can be hunted within
 `DwellerWakeBlocks` of a lived-in hall gets its one yeti stood behind the fire (a yeti already in the hall is adopted
 instead). The yeti is an ordinary wildlife yeti, so clients see it as any other; it cannot follow through the tunnel,
@@ -972,7 +972,7 @@ bench and never before a nook's patch (a room without such a place goes without)
 - *The arms* (`StatuePose.Arms`) run from 0 (hanging) to 1 (held out). Along the whole way each forearm turns about its own
   length, eased, until the palms are up and the thumbs point away from the body; a gift lies on the palms (`Hands`). In the
   world a statue is carved at one end or the other (`Holds`), so nothing about its arms is saved or sent.
-- *In the world* `Simulation/Garden/GardenStatues` (`World.Statues`) keeps what changed: `Of(site)` (in the site's order),
+- *In the world* `Simulation/Garden/GardenStatues` (`World.Landmarks.Statues`) keeps what changed: `Of(site)` (in the site's order),
   `TryGetAt(x, y, z)` (either half), `SetHeld`, `Seal` (hands closed for good), `TurnHead` (grinds round at `HeadTurnRate`),
   `TryGaze(statue, out origin, out direction)` (from between the eyes, `StatueBody.Gaze`), and the event `Used`
   (`StatueUse`: which statue, who, which item was given or 0). Change them on the authoritative side only.
@@ -1045,7 +1045,7 @@ keeps a `GardenRecord` per garden a player came near.
 - *Fights.* `GardenFights` starts one when a living, walking player is well inside an unfinished fight room and nobody
   stands in its doorway: thorn vines fill the doorway layer behind the gate's, then two or three waves (`GardenWaves`, from the
   site's hash and the players inside). Nobody living left inside calls it off (mobs fade, vines fall, it starts over); beating
-  the last wave finishes the room. The mobs come from `World.GardenMobs`
+  the last wave finishes the room. The mobs come from `World.Populations.GardenMobs`
   (`TrySpawnAwake`) through two hooks, `SpawnMob` and `LivingMobs`. A mob that got out of the room fades, and no save keeps one
   `Owns(mob)` answers for.
 - *Who lives there.* `GardenLife.Connect` hands the garden the world's mobs and bosses. `GardenGarrisons` posts a few room mobs
@@ -1110,7 +1110,7 @@ always the kind that `TakesTallRoom`. The waterfall is not in that pool: it furn
   try only ever sets it back to its start. A look only changes a block's state unless `MayReplace` allows another block, and a
   solid one never closes round a body. A piece that is a statue is used whenever `GardenStatues.Used` is raised for it;
   `IPuzzleStage` tells what one holds and seals its hands, and hides, wakes and lets go of thornlings.
-- **`GardenPuzzles`** (`World.Puzzles`, ticked after the gardens) wakes them lazily, runs those within `PuzzleRadiusBlocks` of a
+- **`GardenPuzzles`** (`World.Landmarks.Puzzles`, ticked after the gardens) wakes them lazily, runs those within `PuzzleRadiusBlocks` of a
   player, and reports a solved room to `RoomsOf(record)`, an `IGardenRooms` (`FinishRoom`, `IsFinished`), as often as that
   forgets it: the garden's `GardenProgress`, which opens the gates behind it.
   A conquered garden's puzzles rest. Right-clicks come through `RightClickAction` before the crouched placement, once a press.

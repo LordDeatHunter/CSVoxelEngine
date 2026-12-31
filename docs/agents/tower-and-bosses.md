@@ -89,7 +89,7 @@ clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `gu
   (`Combat.VersusUndead`) to every blow on it.
 - **Two attack clips over one count**: `AttackVariants` 2 (0 the rake, 1 the shot), so a mirror plays the right clip
   from the replicated count (see "A mirror's attack clip").
-- **Plumbing**: `World.Skeletons`, `MobDirector` (update, damage billing, status block actions, `RefreshMobs`, the
+- **Plumbing**: `World.Populations.Skeletons`, `MobDirector` (update, damage billing, status block actions, `RefreshMobs`, the
   `spawn` op name `skeleton`), `ThrowAction` (the arrows), `MobPasses.RenderMobs` and the
   near shadow cascade (`ShadowPass.RenderShadows`' `skeletons`), `entities.json` by kind name, the
   `EntityList` kind (protocol 25) and `ClientMirror`'s reconcile, and DevStudio's ENTITIES tab. Tests:
@@ -178,7 +178,7 @@ cave mobs) came after it.
   the `S` palette key of the three `tower_floor_*.json` templates, a marker that is never written (`TowerGenerator.TemplateCell`
   returns nothing for it), found per floor by `TowerSite.PileCells(k)` (a template scan, kept by its consumer). The old
   `skeleton_pile` block is gone (a save that still names it loads those cells as air). Both tiles are placeholders (USER_TODO.md).
-- **`TowerManager`** (`Simulation/Tower/`, owned by `World` as `World.Towers`, main thread, ticked by `MobDirector.Update`
+- **`TowerManager`** (`Simulation/Tower/`, owned by `World` as `World.Landmarks.Towers`, main thread, ticked by `MobDirector.Update`
   right after the skeletons on authoritative worlds only) keeps one `TowerRecord` per tower keyed by its placement cell,
   with a `TowerFloorState` per floor. A record is materialized lazily: every `MobConfig.TowerScanSeconds`, a target whose
   eye chunk is loaded and who stands in no record asks `TowerPlacement.TryFindAt` (the generation workers have usually
@@ -246,8 +246,8 @@ cave mobs) came after it.
   never raises a skeleton or opens a door, and each snapshot replaces its `TowerRecord.Mirror`s; door cells reach
   it through `BlockChanges`, and each floor's pile spots ride the snapshot (a count byte and three floats each, protocol 59).
 - **Look-at line** (`TowerManager.Detail`, `TowerReadout`, on both sides): a sealed door "Floor 2 sealed: clear floor 1 first", "... 2 piles left" or "... 5 skeletons left" (floors counted from 1).
-- **Scenario**: the `towerclear` op (`World.ClearTowerFloor`) clears a floor at once and the `towerdefeat` op
-  (`World.DefeatTower`, `TowerManager.DefeatAt`) marks the king killed, so the real collapse runs;
+- **Scenario**: the `towerclear` op (`World.Landmarks.ClearTowerFloor`) clears a floor at once and the `towerdefeat` op
+  (`World.Landmarks.DefeatTower`, `TowerManager.DefeatAt`) marks the king killed, so the real collapse runs;
   `visual-examples/battle-tower.json` (`VOXEL_TIME=147`) films the tower, the piles, a sealed and an opened door, floor 1
   as it stands and then with three torches, floor 0 under its own lights alone, a wall light and the stair's light up close, and the ruin from outside, inside and above. Tests: `TowerShellTests`, `TowerPlacementTests`,
   `SkeletonPileManagerTests`, `TowerBlockWriterTests`, `TowerManagerTests`, `TowerManagerSaveTests`,
@@ -288,7 +288,7 @@ cave mobs) came after it.
   `TowerManager.Detail` shows for the altar block.
 - **The right-click**: `BlockInteractions.TryUseAltar` claims a click on the altar block (not while sneaking or holding a
   block, which place against it) as `RightClickOutcome.Altar`, right after the waystone claim in
-  `RightClickAction.TryUseSelected`, and calls `World.UseAltar(cell)` (`RightClickAction.LastAltarCell` and
+  `RightClickAction.TryUseSelected`, and calls `World.Landmarks.UseAltar(cell)` (`RightClickAction.LastAltarCell` and
   `LastAltarVerdict`): a client only judges from its mirrored record (a prediction; the chain still raises the usual `Use`
   intent), while singleplayer and the server's replay of that `Use` both begin the ritual through the same call, so
   `IntentReplay` has no altar branch and no message is new. `GameplayInput` toasts the verdict on a fresh press only (a
@@ -451,7 +451,7 @@ cave mobs) came after it.
   Protocol 27: each tower's altar state byte at the end of its `StationState` record, and `NetEntityKind.SkeletonKing` (14),
   its phase in `ItemId` (clamped to 1..3 on read) and its attack count in `Ammo`; a client mirrors it unbound
   (`SkeletonKingManager.SpawnMirror`, no leash, no summons).
-- **Scenario and tests (BT-6)**: the `altar` op (`World.UseAltar` plus its toast); `visual-examples/skeleton-king.json`
+- **Scenario and tests (BT-6)**: the `altar` op (`World.Landmarks.UseAltar` plus its toast); `visual-examples/skeleton-king.json`
   (`VOXEL_TIME=147`) clears the default tower's floors with `towerclear`, then films the altar, the ritual, the rise, the
   boss bar, the slam, the volley and a summon. Tests: `TowerAltarTests`, `TowerAltarWorldTests`,
   `SkeletonKingTests` (the burst's scatter and timing), `SkeletonKingManagerTests` (the slam's shrapnel: `ASlamThrowsBoneShrapnel`,
@@ -470,7 +470,7 @@ cave mobs) came after it.
   film dissolves from the hit outward; while it goes the tower begins to tremble, and trembles on after the scene; only then
   does the collapse begin. One authoritative clock, `TowerRecord.DomeSeconds` (null until it starts, past `ShowSeconds` the
   scene is over, `IsDomeGone`, at `EndSeconds` the collapse is due, `IsDueToFall`), times everything, so it ends the
-  same with nobody there, after a skip, after `World.DefeatTower` and after a reload. `Simulation/Tower/TowerDomeFalls`
+  same with nobody there, after a skip, after `World.Landmarks.DefeatTower` and after a reload. `Simulation/Tower/TowerDomeFalls`
   runs it from `TowerManager.Update` before the collapse: it waits while the king is still dying
   (`TowerRecord.IsKingDying`, set by `SettleAltars` until his body is gone), then takes every living player in, on or close
   round the tower (`IsAtTower`: `ViewerRangeBlocks`) to the scene (`SceneStage`, "Scenes" in `player-systems.md`) and
@@ -603,7 +603,7 @@ size at every moment: the crown changes by whole blocks, never by scale.
   `CellBlocks` cell: forest, not a glade (`MaxOpenness`), dry ground level within `MaxStep` for `LevelRadius`, uncarved, away from
   the spawn, every surface structure, waystone, waterfall and rock. It writes no block; `IsNear` keeps worldgen's trees,
   fallen logs and boulders `TreeClearRadius` off, so none of its rules may read a tree. `EntGrove` (`src/Simulation/Ents/`,
-  `World.EntGrove`, authoritative worlds) stands one asleep on each site within `RaiseBlocks` of a player, once its ground is
+  `World.Landmarks.EntGrove`, authoritative worlds) stands one asleep on each site within `RaiseBlocks` of a player, once its ground is
   loaded and nothing stands where its trunk goes; one asleep with nobody within `SetAsideBlocks` is set aside (`ForestEntManager.Park`). A slain one's cell is kept in
   `stations.json` (`StationSaveData.Ents`) and its site stays empty for good. An awake one is not saved: it is a whole tree after
   a reload. `/locate ent` (`StructureLocator.TryFindEnt`) lands before its face and passes over slain ones.

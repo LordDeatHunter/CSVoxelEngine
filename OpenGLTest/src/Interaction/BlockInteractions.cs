@@ -45,24 +45,23 @@ internal sealed class BlockInteractions
 
     private BlockEditor Edits => _world.Edits;
 
-    internal BlockInteractions(World world, ChunkManager chunkManager, DropManager dropManager,
-        CampfireManager campfires, QuernManager querns, KilnManager kilns, CastingManager casting,
+    internal BlockInteractions(World world, ChunkManager chunkManager, DropManager dropManager, WorldStations stations,
         FluidManager fluidManager, LeafDecayManager leafDecay)
     {
         _world = world;
         _chunkManager = chunkManager;
         _dropManager = dropManager;
-        _campfires = campfires;
-        _querns = querns;
-        _kilns = kilns;
-        _casting = casting;
+        _campfires = stations.Campfires;
+        _querns = stations.Querns;
+        _kilns = stations.Kilns;
+        _casting = stations.Casting;
         _fluidManager = fluidManager;
         _leafDecay = leafDecay;
-        Smeltery = new SmelteryInteractions(world, chunkManager, kilns, casting);
-        Ladle = new MetalLadle(world, kilns);
+        Smeltery = new SmelteryInteractions(world, chunkManager, stations.Kilns, stations.Casting);
+        Ladle = new MetalLadle(world, stations.Kilns);
         Quench = new QuenchInteraction(world, chunkManager);
         Upgrades = new StationUpgradeInteraction(world, chunkManager, WriteCellState);
-        Fittings = new StationFittingInteraction(world, chunkManager, kilns, () => Edits);
+        Fittings = new StationFittingInteraction(world, chunkManager, stations.Kilns, () => Edits);
         CokeOvens = new CokeOvenInteraction(world, chunkManager, GiveAll);
         Barrels = new BarrelInteraction(world, chunkManager);
         TakeOut = new StationTakeOut(world, chunkManager);
@@ -158,7 +157,7 @@ internal sealed class BlockInteractions
             return false;
         VesselMoved = true;
         if (_world.IsClientMode) return true;
-        var vessel = _world.StandingCrucibles.Peek(cell);
+        var vessel = _world.Stations.StandingCrucibles.Peek(cell);
         if (vessel == null || player.Inventory.AddLifted(vessel))
             Edits.RemoveBlock(hit, player, pickedUp: vessel != null);
         return true;
@@ -179,13 +178,13 @@ internal sealed class BlockInteractions
             return false;
         if (!player.IsSneaking && player.Inventory.HeldItem is not (null or BlockItem)) return false;
         if (_world.IsClientMode) return true;
-        if (!_world.IngotPiles.TryTakeLast(cell.X, cell.Y, cell.Z, out var ingot)) return true;
+        if (!_world.Stations.IngotPiles.TryTakeLast(cell.X, cell.Y, cell.Z, out var ingot)) return true;
         if (!player.Inventory.AddToHand(ingot))
         {
-            _world.IngotPiles.TryAdd(_chunkManager, cell.X, cell.Y, cell.Z, ingot);
+            _world.Stations.IngotPiles.TryAdd(_chunkManager, cell.X, cell.Y, cell.Z, ingot);
             return true;
         }
-        if (_world.IngotPiles.CountAt(cell.X, cell.Y, cell.Z) == 0)
+        if (_world.Stations.IngotPiles.CountAt(cell.X, cell.Y, cell.Z) == 0)
             Edits.RemoveBlock(hit, player, pickedUp: true);
         return true;
     }
@@ -215,7 +214,7 @@ internal sealed class BlockInteractions
         if (!_world.Placer.PlaceBlockAtFace(hit, normal, item.StandsAsId, 0, player.ViewDirection, out var cell))
             return false;
         VesselMoved = true;
-        _world.StandingCrucibles.Place(cell.BlockCell(), stack);
+        _world.Stations.StandingCrucibles.Place(cell.BlockCell(), stack);
         inventory.RemoveTool(stack.InstanceId);
         return true;
     }
@@ -256,7 +255,7 @@ internal sealed class BlockInteractions
         if (!_chunkManager.TryGetCell(cell.Item1, cell.Item2, cell.Item3, out var id, out _)
             || BlockType.ById[id]?.Power is not { Kind: Content.Stations.PowerKind.Crank })
             return false;
-        _world.Power.Crank(_chunkManager, cell);
+        _world.Stations.Power.Crank(_chunkManager, cell);
         return true;
     }
 
@@ -275,15 +274,15 @@ internal sealed class BlockInteractions
         if (_world.IsClientMode) return true;
         var inventory = player.Inventory;
         var selected = inventory.SelectedBlockId;
-        if (selected != 0 && inventory.SelectedCount > 0 && _world.Machines.Takes(cell, kind, selected))
+        if (selected != 0 && inventory.SelectedCount > 0 && _world.Stations.Machines.Takes(cell, kind, selected))
         {
-            var taken = _world.Machines.TryInsert(cell, kind, selected, inventory.SelectedCount);
+            var taken = _world.Stations.Machines.TryInsert(cell, kind, selected, inventory.SelectedCount);
             if (taken > 0) SoundInsert(inventory.HeldItem, new Vector3(cell.Item1, cell.Item2, cell.Item3), null);
             if (!player.IsCreative)
                 for (var i = 0; i < taken; i++) inventory.ConsumeSelected();
             return true;
         }
-        if (!_world.Machines.TryTake(cell, out var held)) return true;
+        if (!_world.Stations.Machines.TryTake(cell, out var held)) return true;
         foreach (var (inputId, count) in held)
             _dropManager.Spawn(inputId, new Vector3(cell.Item1, cell.Item2 + 1, cell.Item3),
                 count - inventory.AddUpTo(inputId, count));
@@ -315,7 +314,7 @@ internal sealed class BlockInteractions
             && ContentRegistry.IsMachineCrushIngredient(selected))
         {
             // Only the player's own screen hears of it: a server replaying the click has no one to tell
-            if (player.Camera != null) _world.Toast.Show(QuernRefusal(selected));
+            if (player.Camera != null) _world.Hud.Toast.Show(QuernRefusal(selected));
             return true;
         }
         _querns.Ensure(hx, hy, hz, kind);
@@ -483,7 +482,7 @@ internal sealed class BlockInteractions
         {
             if (hearth.Profile.LiquidCapMl - hearth.LiquidMl < held.LiquidMl)
             {
-                if (player.Camera != null) _world.Toast.Show("The tank has no room for a whole bucket");
+                if (player.Camera != null) _world.Hud.Toast.Show("The tank has no room for a whole bucket");
                 return true;
             }
             _kilns.AddLiquid(anchor, held.LiquidId, held.LiquidMl);
@@ -498,7 +497,7 @@ internal sealed class BlockInteractions
             // Only the player's own screen hears of it: a server replaying the click has no one to tell
             if (player.Camera != null && ContentRegistry.MeltRecipeForInput(inventory.SelectedBlockId) is { } melt
                 && _kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is { } kiln)
-                _world.Toast.Show(MeltRefusal.Text(kiln, melt, held.Id));
+                _world.Hud.Toast.Show(MeltRefusal.Text(kiln, melt, held.Id));
             return held is not BlockItem;
         }
         SoundInsert(held, new Vector3(hx, hy, hz), player);
@@ -531,7 +530,7 @@ internal sealed class BlockInteractions
             || anchorType is not { Bloomery: not null })
             return false;
 
-        _world.Smithing.Bloomeries.Ensure(resolved, facing, anchorType.Id);
+        _world.Stations.Smithing.Bloomeries.Ensure(resolved, facing, anchorType.Id);
         anchor = resolved;
         return true;
     }
@@ -555,7 +554,7 @@ internal sealed class BlockInteractions
         if (!Multiblock.IsMultiblockCell(hitId)) return false;
         if (!TryTrackBloomeryAt(hx, hy, hz, out var anchor)) return false;
 
-        var bloomeries = _world.Smithing.Bloomeries;
+        var bloomeries = _world.Stations.Smithing.Bloomeries;
         var held = inventory.HeldItem;
         switch (held)
         {
@@ -602,7 +601,7 @@ internal sealed class BlockInteractions
             || Mining.IsStationTool(held, profile))
             return false;
 
-        var stations = _world.Smithing.WorkStations;
+        var stations = _world.Stations.Smithing.WorkStations;
         // A first input or a second one (a chain piece's lining) stacks; what does not fit takes nothing back
         var input = held != null && (ContentRegistry.IsWorkInput(profile.Recipes, held.Id)
                                      || ContentRegistry.IsWorkExtra(profile.Recipes, 0, held.Id));
@@ -624,7 +623,7 @@ internal sealed class BlockInteractions
         // Cold metal is refused with a word, and takes nothing back either
         if (held != null && ContentRegistry.IsWorkInput(profile.Recipes, HotMetals.HotOf(held.Id)) && HotMetals.CanHeat(held.Id))
         {
-            if (player.Camera != null) _world.Toast.Show("Too cold to hammer: heat it in a lit kiln, alloy furnace or bloomery");
+            if (player.Camera != null) _world.Hud.Toast.Show("Too cold to hammer: heat it in a lit kiln, alloy furnace or bloomery");
             return true;
         }
         // An input that does not stack (a full stack, another input) takes nothing back, and on a bare-handed station
@@ -645,7 +644,7 @@ internal sealed class BlockInteractions
         if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
         var (x, y, z) = hit.BlockCell();
         var cell = new Vector3(x, y, z);
-        var racks = _world.Smithing.Racks;
+        var racks = _world.Stations.Smithing.Racks;
         if (!_chunkManager.TryGetCell(x, y, z, out var id, out _) || !racks.Ensure(cell, id)) return false;
 
         var inventory = player.Inventory;
@@ -695,7 +694,7 @@ internal sealed class BlockInteractions
         if (!TryAimedWorkStation(maxDistance, player, out cell, out var profile)
             || !Mining.IsStationTool(player.Inventory.HeldItem, profile) || (profile.BareHanded && player.IsSneaking))
             return false;
-        return _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)?.OfferedHere.Count > 1;
+        return _world.Stations.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)?.OfferedHere.Count > 1;
     }
 
     // The work station under this player's crosshair, tracked; false when the ray lands on anything else
@@ -719,13 +718,13 @@ internal sealed class BlockInteractions
         if (TryTrackWorkStationAt(at, out _)) return;
         if (!_chunkManager.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _)) return;
         if (BlockType.ById[id]?.Barrel != null)
-            _world.Smithing.Barrels.Ensure(at, id);
+            _world.Stations.Smithing.Barrels.Ensure(at, id);
         else if (BlockType.ById[id]?.HandStation is { } hand)
             _querns.Ensure(cell.X, cell.Y, cell.Z, hand);
         else if (BlockType.ById[id]?.ArcanaWork is { } work)
         {
-            if (work.Kind == ArcanaWorkKind.Alembic) _world.Works.Alembics.Ensure(cell, id);
-            else _world.Works.OrbTables.Ensure(cell, id);
+            if (work.Kind == ArcanaWorkKind.Alembic) _world.Stations.Works.Alembics.Ensure(cell, id);
+            else _world.Stations.Works.OrbTables.Ensure(cell, id);
         }
     }
 
@@ -738,7 +737,7 @@ internal sealed class BlockInteractions
             || BlockType.ById[id]?.WorkStation is not { } station)
             return false;
         profile = station;
-        _world.Smithing.WorkStations.Ensure(cell, id);
+        _world.Stations.Smithing.WorkStations.Ensure(cell, id);
         return true;
     }
 
@@ -746,16 +745,16 @@ internal sealed class BlockInteractions
     /// One tool hit on the work station at <paramref name="cell"/>, if it has a recipe to work and the gap since the
     /// last hit has run down (<paramref name="slackSeconds"/> of jitter allowed). The last hit throws the recipe's result
     /// and byproduct out: into the item pipes against the station
-    /// first (<see cref="World.StationOutput"/>), what they leave dropped on top of it. It also counts the result
+    /// first (<see cref="WorldStations.StationOutput"/>), what they leave dropped on top of it. It also counts the result
     /// as a craft for the striker's <paramref name="quests"/> (a forged head, a scraped hide, a cut leather piece).
     /// Returns what the hit did; the caller supplies the tool's own pace. A <paramref name="machine"/>'s hit (a trip
     /// hammer's) picks the station's last result again when nothing is picked (<see cref="WorkStationManager.TryHit"/>).
     /// </summary>
-    internal WorkHit WorkStationHit(Vector3 cell, float gapSeconds, float slackSeconds, QuestLog? quests,
+    internal WorkHit WorkStationHit(Vector3 cell, float gapSeconds, float slackSeconds, QuestLog? quests = null,
         bool machine = false)
     {
         if (!TryTrackWorkStationAt(cell, out var profile)) return default;
-        var hit = _world.Smithing.WorkStations.TryHit(cell, gapSeconds, slackSeconds, machine);
+        var hit = _world.Stations.Smithing.WorkStations.TryHit(cell, gapSeconds, slackSeconds, machine);
         if (hit.Kind != WorkHitKind.Finished || _world.IsClientMode) return hit;
 
         quests?.OnCrafted(hit.ResultId, hit.ResultCount);
@@ -764,8 +763,8 @@ internal sealed class BlockInteractions
         // The finishing blow sounds for everyone near, the striker included: only this side knows it finished
         _world.Sounds.PlayAt(profile.DoneSfx, top + new Vector3(0.5f, 0f, 0.5f));
         var at = ((int)cell.X, (int)cell.Y, (int)cell.Z);
-        _world.StationOutput.ThrowOut(at, hit.ResultId, hit.ResultCount, (id, n) => _dropManager.Spawn(id, top, n));
-        _world.StationOutput.ThrowOut(at, hit.ByproductId, hit.ByproductCount, (id, n) => _dropManager.Spawn(id, top, n));
+        _world.Stations.StationOutput.ThrowOut(at, hit.ResultId, hit.ResultCount, (id, n) => _dropManager.Spawn(id, top, n));
+        _world.Stations.StationOutput.ThrowOut(at, hit.ByproductId, hit.ByproductCount, (id, n) => _dropManager.Spawn(id, top, n));
         return hit;
     }
 
@@ -840,7 +839,7 @@ internal sealed class BlockInteractions
     {
         var target = DoorState.WithOpen(state, open);
         // Before the write, so the remesh it triggers already leaves a swinging door to the door pass
-        _world.DoorSwings.Start((int)cell.X, (int)cell.Y, (int)cell.Z, id, target);
+        _world.Openables.DoorSwings.Start((int)cell.X, (int)cell.Y, (int)cell.Z, id, target);
         WriteCellState(cell, target);
         if (TallBlock.TryGetPartner(id, state, cell, out var partner, out var partnerId)
             && _chunkManager.TryGetCell((int)partner.X, (int)partner.Y, (int)partner.Z, out var held, out _)
@@ -943,7 +942,7 @@ internal sealed class BlockInteractions
         if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
         int x = (int)hit.X, y = (int)hit.Y, z = (int)hit.Z;
         if (!_chunkManager.TryGetCell(x, y, z, out var id, out _) || BlockType.ById[id] is not { Withers: true }) return false;
-        if (_world.Gardens.UseGate(x, y, z) is not { } found) return false;
+        if (_world.Landmarks.Gardens.UseGate(x, y, z) is not { } found) return false;
         answer = found;
         return true;
     }

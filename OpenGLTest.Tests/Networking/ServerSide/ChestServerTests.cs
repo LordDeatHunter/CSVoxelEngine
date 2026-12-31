@@ -231,7 +231,7 @@ public sealed class ChestServerTests : IDisposable
         Assert.True(_world.GetChunkManager().TryGetCell(cell.X, cell.Item2, cell.Z, out _, out _));
         var (lx, ly, lz) = VoxelCoords.LocalOf(cell.X, cell.Item2, cell.Z);
         _world.GetChunkManager().ChunkAt(cell.X, cell.Item2, cell.Z)!.SetBlockRaw(lx, ly, lz, ContentRegistry.RequireBlock("sawmill").Id, 2);
-        _world.Chests.Open(_world.GetChunkManager(), chest.X, chest.Y, chest.Z)!.Set(0, new ChestSlot(Flint, 7, null));
+        _world.Stations.Chests.Open(_world.GetChunkManager(), chest.X, chest.Y, chest.Z)!.Set(0, new ChestSlot(Flint, 7, null));
         var wrench = ContentRegistry.RequireItem("wrench").Id;
         PlayerOf(client).Inventory.Add(wrench);
         PlayerOf(client).Inventory.PickBlock(wrench);
@@ -242,7 +242,7 @@ public sealed class ChestServerTests : IDisposable
         TickUntil(() => _inboxes[client].Machine != null, "the machine's screen was never answered");
         var told = _inboxes[client].Machine!;
         Assert.Equal(MachineWait.NoPower, told.Status.Wait);
-        Assert.Equal(_world.Machines.StatusAt(cell), told.Status);
+        Assert.Equal(_world.Stations.Machines.StatusAt(cell), told.Status);
         Assert.Equal((Flint, 7), Assert.Single(told.Sides[SideRoles.Up].Slots));
 
         // A turning wheel's worth of power, faked at the crank beside it: the reason moves on to the missing input
@@ -254,8 +254,8 @@ public sealed class ChestServerTests : IDisposable
         }
         TickUntil(() =>
         {
-            _world.Power.Crank(_world.GetChunkManager(), crank);
-            _world.Power.Crank(_world.GetChunkManager(), (cell.X - 1, cell.Item2, cell.Z));
+            _world.Stations.Power.Crank(_world.GetChunkManager(), crank);
+            _world.Stations.Power.Crank(_world.GetChunkManager(), (cell.X - 1, cell.Item2, cell.Z));
             return _inboxes[client].Machine!.Status.Wait == MachineWait.NoInput;
         }, "the client never heard that the powered sawmill has nothing to saw");
         Assert.Null(_inboxes[stranger].Machine);
@@ -391,7 +391,7 @@ public sealed class ChestServerTests : IDisposable
         chunks.ChunkAt(cell.Item1, cell.Item2, cell.Item3)!.SetBlockRaw(lx, ly, lz,
             ContentRegistry.RequireBlock("lantern").Id, 1);
         // A raw-written lantern is a generated one, stocked with fragile everfuel: empty it so the players fuel it by hand
-        FragileFuel.Strip(LanternState.Of(_world.Lanterns.Open(chunks, cell))!.Storage);
+        FragileFuel.Strip(LanternState.Of(_world.Stations.Lanterns.Open(chunks, cell))!.Storage);
         var coal = ContentRegistry.RequireItem("coal").Id;
         foreach (var client in new[] { a, b })
         {
@@ -407,7 +407,7 @@ public sealed class ChestServerTests : IDisposable
         Send(b, NetMessage.LanternMove, w => ChestNetCodec.WriteMove(w, ChestMove.Withdraw(0, 0)));
         TickUntil(() => PlayerOf(b).Inventory.CountFor(coal) == 3, "shared withdrawal never arrived");
         Assert.Equal(0, PlayerOf(a).Inventory.CountFor(coal));
-        var state = LanternState.Of(_world.Lanterns.Peek(cell))!;
+        var state = LanternState.Of(_world.Stations.Lanterns.Peek(cell))!;
         Assert.True(state.Remaining > 0);
         Assert.Equal(0, state.Storage.CountOf(coal));
         chunks.ChunkAt(cell.Item1, cell.Item2, cell.Item3)!.SetBlockRaw(lx, ly, lz, 0, 0);
@@ -432,7 +432,7 @@ public sealed class ChestServerTests : IDisposable
 
         Open(b, cell);
         Assert.Null(_inboxes[b].Contents);
-        Assert.Null(_world.Chests.Peek(cell.X, cell.Y, cell.Z));
+        Assert.Null(_world.Stations.Chests.Peek(cell.X, cell.Y, cell.Z));
 
         PlayerOf(a).Inventory.Add(key, 2);
         Open(a, cell);
@@ -462,7 +462,7 @@ public sealed class ChestServerTests : IDisposable
         player.Inventory.Add(den, 1);
         Assert.True(player.Inventory.PickBlock(den));
         var placed = (generated.X, generated.Y, generated.Z + 1);
-        Assert.True(_world.TryPlaceSelectedBlockAt(player.Context, new Vector3(placed.X, placed.Y - 1, placed.Item3),
+        Assert.True(_world.Actions.TryPlaceSelectedBlockAt(player.Context, new Vector3(placed.X, placed.Y - 1, placed.Item3),
             Vector3.UnitY, out _), "the chest was not placed");
         Assert.Equal(den, _world.GetChunkManager().GetBlockGlobal(placed.X, placed.Y, placed.Item3));
         Open(a, placed);
@@ -476,7 +476,7 @@ public sealed class ChestServerTests : IDisposable
         var b = Connect("Bob");
         var cell = PlaceChest(a);
         Open(b, cell);
-        ChestTransfer.Place(_world.Chests.Peek(cell.X, cell.Y, cell.Z)!, Flint, 1);
+        ChestTransfer.Place(_world.Stations.Chests.Peek(cell.X, cell.Y, cell.Z)!, Flint, 1);
         var held = PlayerOf(a).Inventory;
         held.Import(new PlayerSaveData.InventoryData());
         held.Add(Flint, 7);
@@ -582,7 +582,7 @@ public sealed class ChestServerTests : IDisposable
         var cell = PlaceChest(a);
         var inventory = PlayerOf(a).Inventory;
         Open(a, cell);
-        var chest = _world.Chests.Peek(cell.X, cell.Y, cell.Z)!;
+        var chest = _world.Stations.Chests.Peek(cell.X, cell.Y, cell.Z)!;
         void Answered(ChestMove move)
         {
             var answers = _inboxes[a].Answers;
@@ -616,7 +616,7 @@ public sealed class ChestServerTests : IDisposable
         var tool = ContentRegistry.RequireItem("iron_bucket").Id;
         inventory.Add(Flint, 3);
         Open(a, cell);
-        var chest = _world.Chests.Peek(cell.X, cell.Y, cell.Z)!;
+        var chest = _world.Stations.Chests.Peek(cell.X, cell.Y, cell.Z)!;
         void Answered(ChestMove move)
         {
             var answers = _inboxes[a].Answers;
@@ -663,7 +663,7 @@ public sealed class ChestServerTests : IDisposable
         for (var i = 0; i < 25; i++) Tick(0.02);
 
         Assert.Equal(4, PlayerOf(b).Inventory.CountFor(Flint));
-        Assert.Equal(0, _world.Chests.Peek(cell.Item1, cell.Item2, cell.Item3)!.CountOf(Flint));
+        Assert.Equal(0, _world.Stations.Chests.Peek(cell.Item1, cell.Item2, cell.Item3)!.CountOf(Flint));
         Assert.False(_inboxes[b].Answered);
     }
 
@@ -685,7 +685,7 @@ public sealed class ChestServerTests : IDisposable
         Move(a, ChestMove.DepositStack(Flint, 0));
         TickUntil(() => _inboxes[a].Contents?.CountOf(Flint) == 2, "the deposit after the refused one never arrived");
 
-        var chest = _world.Chests.Peek(cell.Item1, cell.Item2, cell.Item3)!;
+        var chest = _world.Stations.Chests.Peek(cell.Item1, cell.Item2, cell.Item3)!;
         Assert.Equal(2, Enumerable.Range(0, chest.SlotCount).Sum(i => chest[i].Count));
         Assert.Equal(0, PlayerOf(a).Inventory.CountFor(Flint));
     }
@@ -734,7 +734,7 @@ public sealed class ChestServerTests : IDisposable
         var chunk = _world.GetChunkManager().ChunkAt(cell.X, cell.Y, cell.Z)!;
         chunk.SetBlockRaw(lx, ly, lz, TowerPalette.ChestBlock, ChestStates.Generated(1));
         // A tower round the chest whose ground floor lies below it; no pile near the players
-        var record = _world.Towers.Track(TowerRecord.Build((902, 902), cell.X, cell.Z, 8,
+        var record = _world.Landmarks.Towers.Track(TowerRecord.Build((902, 902), cell.X, cell.Z, 8,
         [
             (cell.Y - 12, cell.Y - 2, (IReadOnlyList<(int X, int Y, int Z)>)[(cell.X, cell.Y - 11, cell.Z)], []),
             (cell.Y - 2, cell.Y + 6, [], []),
@@ -743,12 +743,12 @@ public sealed class ChestServerTests : IDisposable
         Open(a, cell);
         Assert.Null(_inboxes[a].Contents);
         PlayerOf(a).Creative = true;
-        Assert.False(_world.BreakBlockFor(PlayerOf(a).Context, new Vector3(cell.X, cell.Y, cell.Z)));
+        Assert.False(_world.Actions.BreakBlockFor(PlayerOf(a).Context, new Vector3(cell.X, cell.Y, cell.Z)));
         Assert.Equal(TowerPalette.ChestBlock, _world.GetChunkManager().GetBlockGlobal(cell.X, cell.Y, cell.Z));
 
         record.Floors[0].DoorOpen = true;
         Open(a, cell);
         Assert.NotNull(_inboxes[a].Contents);
-        Assert.True(_world.BreakBlockFor(PlayerOf(a).Context, new Vector3(cell.X, cell.Y, cell.Z)));
+        Assert.True(_world.Actions.BreakBlockFor(PlayerOf(a).Context, new Vector3(cell.X, cell.Y, cell.Z)));
     }
 }

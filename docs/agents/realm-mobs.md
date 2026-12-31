@@ -42,7 +42,7 @@ torso) checked at startup (`Hellbrute.ValidateContent`, `Cinderwitch.ValidateCon
   `HellSpawnMaxBlockLight` (lava's natural light never counts; no skylight reaches hell); the overworld
   cave slimes stop above `HellTopY`. `HellCasterShare` of the spawns are casters. Despawn and the shared
   hazards work as for the goblin.
-- **Plumbing**: `World.HellMobs`, `MobDirector` (update, damage billing, `RefreshMobs`, the `spawn` op names),
+- **Plumbing**: `World.Populations.HellMobs`, `MobDirector` (update, damage billing, `RefreshMobs`, the `spawn` op names),
   `MobPasses.RenderMobs` and the near shadow cascade (no mirror: hell lies far under the water plane),
   `entities.json` by kind name, the `EntityList` kinds above and `ClientMirror`'s reconcile, and DevStudio's
   ENTITIES tab. Tests: `HellMobManagerTests`, the hell round trip in
@@ -182,7 +182,7 @@ Both models' rigs and clips come from `tools/generate-sky-mob-models.py`
   its column's surface). Within `SkyHomeCalmRadiusBlocks` of a home, hamlet or shrine of the sky people
   (`SkyHomes.IsNear`), or `HangingPlatformConfig.CalmRadiusBlocks` of a platform hung under an island
   (`HangingPlatforms.IsNear`), only `SkyHomeSpawnShare` of the ring's turns spawn, and none on the decks of a waystone terrace (`IsOnTerrace`). Despawn and the shared hazards work as for the other mobs.
-- **Plumbing**: `World.SkyMobs`, `MobDirector` (update, damage billing, `RefreshMobs`, the `spawn` op names
+- **Plumbing**: `World.Populations.SkyMobs`, `MobDirector` (update, damage billing, `RefreshMobs`, the `spawn` op names
   `galeraptor`/`cloudgolem`, exact feet with `[x, y, z]`), `MobPasses.RenderMobs` and the near shadow
   cascade, `entities.json` by kind name, the `EntityList` kinds (protocol 18) and `ClientMirror`'s reconcile,
   and DevStudio's ENTITIES tab (its `fly` mode moves the mirror like `walk`). Tests:
@@ -244,7 +244,7 @@ under the torso) checked at startup (each kind's `ValidateContent` over `EntityC
   their spawns at the shared torch-safe limit (measured on the default seed over 200 spawn turns: the fungal spot still
   lands a fungal floor on 33 turns at block light 8, and a limit of 15 only lifts that to 63, so
   `CaveMobSpawnBlockLightLimit` stays at `MobSpawnBlockLightLimit`).
-- **Plumbing**: `World.CaveMobs`, `MobDirector` (update, damage billing, status block actions, `RefreshMobs`, the `spawn` op
+- **Plumbing**: `World.Populations.CaveMobs`, `MobDirector` (update, damage billing, status block actions, `RefreshMobs`, the `spawn` op
   names `shardling`/`sporeling`/`magmaborn` with the optional `tier`), `ThrowAction` (the shards), `MobPasses.RenderMobs`
   and the near shadow cascade, `entities.json` by kind name with the tier, the `EntityList` kinds (protocol 29) and
   `ClientMirror`'s reconcile (a different tier replaces the mirror), and DevStudio's ENTITIES tab (tier 0). Tests:
@@ -634,10 +634,10 @@ strikes in the openings (his pool stands between the Skeleton King's and the san
 The five mobs of the Lost Garden's rooms (`Entities/GardenMobs/`, tuning `Config/GardenMobConfig`), made for zone 8 (the
 magmasteel kit): the statue and the boar are worth a cloud golem each, the fragile three are weighed as the group they come
 in. All are `thornProof` and extend `GardenMob` (a `RealmMob`), run by `GardenMobManager`
-(`Simulation/Garden/`, `World.GardenMobs`).
+(`Simulation/Garden/`, `World.Populations.GardenMobs`).
 
 **Raising a room.** Nothing spawns on its own. `TrySpawn(name, feet)` is the plain call (also the `spawn` scenario op and
-`World.SpawnEntity`): a statue or thornling hidden, a bloom on the first face of that cell with a block behind it (false in
+`World.Director.SpawnEntity`): a statue or thornling hidden, a bloom on the first face of that cell with a block behind it (false in
 open air), a random quarter turn. The overload with a `GardenMobState` says it all: `Dormant`, a bloom's `Face`, a boar's
 `Harry`, a spore's `HomeHeight`, and an optional yaw. `WakeWithin(center, radius)` is a room's call. The manager has its own
 cap (`MaxAlive`); its mobs are `IsBoosted`, so they never take the natural spawns' room. They are let go, without loot,
@@ -776,7 +776,7 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   only the limbs while the fight carries the body. The stag's mask follows `Head`, its chin and beard follow
   `Jaw`, and both crowns and their lanterns belong to `AntlerR` and `AntlerL` for `StagDecay`. A rounded growth
   of glowing sap between split bark marks the vulnerable rear and stays on `Body` when the tail swings.
-- **Plumbing**: `World.GardenBosses`, `World.GardenBossManager`, the `spawn` op, DevStudio's ENTITIES tab, the entity kinds
+- **Plumbing**: `World.Populations.GardenBosses`, `World.Populations.GardenBossManager`, the `spawn` op, DevStudio's ENTITIES tab, the entity kinds
   `OldBloom`, `AntleredOne` and `GardenMark` (see "The garden bosses' fights" in `multiplayer.md`).
 - Tests: `BodyDecayTests`, `BloomFightTests`, `GardenMarkTests`, `GardenBossManagerTests`, `NetGardenMarkTests`, and cases in
   `NetworkEntitySyncTests`, `GameServerTests`. `visual-examples/garden-bosses.json`
@@ -826,7 +826,7 @@ Keep the triceratops' two saddle groups and chests aligned with the mount defini
   "Minibosses" in `entities.md`), on the first floor near the cell that is open enough (`DinosaurSpawns.PlaceTRex`). The others
   keep away from it (`DinosaurDread`: a stroll within `DreadRangeBlocks` of one leads off).
 - **Asleep** (`TRexSlumber`): it lies there and snores. A gauge fills by who is near (sneaking hardly, walking near, running from
-  afar) and at once by noises (`World.MakeNoise`, which `Animal.Hear` takes: a block broken, a blow struck, a blast), and empties
+  afar) and at once by noises (`World.Populations.MakeNoise`, which `Animal.Hear` takes: a block broken, a blow struck, a blast), and empties
   in quiet. Half full an eye opens (`stir`), full it gets up with a roar; a hit wakes it at once. Its health bar shows only then.
 - **The fight** (`TRex.Decide`, `TryBlow`): `bite`, `grab`, `stomp` at its feet (a ring a jump clears), `tail` behind it, `roar`
   (no wound; a shove and `slowness` for a moment), and after `windup` the **charge**, a straight line toward where a runner will

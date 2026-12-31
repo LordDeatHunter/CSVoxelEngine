@@ -50,7 +50,7 @@ internal sealed class PetrifiedEffects(World world, ChunkManager chunks, FirePar
         foreach (var drop in world.Drops)
         {
             drop.Tremble = 0f;
-            if (!IsNear(drop.Position) || !PetrifiedSoak.TryFind(drop, chunks, world.Puzzles, out _, out _)) continue;
+            if (!IsNear(drop.Position) || !PetrifiedSoak.TryFind(drop, chunks, world.Landmarks.Puzzles, out _, out _)) continue;
             var soak = _soaking.GetValueOrDefault(drop, new Soak(0f, drop.Count, drop.Position));
             // One of the pile is done and the next begins
             if (drop.Count < soak.Count)
@@ -110,7 +110,7 @@ internal sealed class PetrifiedEffects(World world, ChunkManager chunks, FirePar
         debris.Spark(at, DarkStone, 0.25f, BurstChips / 2, 2.2f, ChipSize);
         particles.Glints(at, Gold, 6, 0.9f, 0.05f);
         particles.Glints(at, Jade, 5, 1.4f, 0.08f);
-        world.GardenEffects?.Glow(at);
+        world.Shows?.GardenEffects.Glow(at);
     }
 
     private bool IsNear(Vector3 at) =>

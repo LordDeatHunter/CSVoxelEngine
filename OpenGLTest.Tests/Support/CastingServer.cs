@@ -264,7 +264,7 @@ internal sealed class CastingServer : IDisposable
     {
         var before = World.Mobs.Count;
         var eye = player.Position;
-        Assert.True(World.SpawnEntity(entity, new Vector3(eye.X + ahead, FloorY + 1f, eye.Z + aside), size));
+        Assert.True(World.Director.SpawnEntity(entity, new Vector3(eye.X + ahead, FloorY + 1f, eye.Z + aside), size));
         Assert.Equal(before + 1, World.Mobs.Count);
         return World.Mobs[^1];
     }
@@ -275,13 +275,13 @@ internal sealed class CastingServer : IDisposable
     {
         var eye = player.Position;
         player.Aim(eye, Vector3.Normalize(at - eye));
-        return World.CastFor(player.Context, 0, new CastPacing(), World.Now, 0, charge);
+        return World.Circles.CastFor(player.Context, 0, new CastPacing(), World.Clock.Now, 0, charge);
     }
 
     /// <summary>Runs one cast of the staff's first slot on the player itself (sneak + right-click) on the server,
     /// with no pacing between casts.</summary>
     public CastVerdict CastSelf(ServerPlayer player, float charge = 0f) =>
-        World.CastFor(player.Context, 0, new CastPacing(), World.Now, 0, charge, onSelf: true);
+        World.Circles.CastFor(player.Context, 0, new CastPacing(), World.Clock.Now, 0, charge, onSelf: true);
 
     /// <summary>A joined mage in survival with a full pool of mana, so a self cast can reach it.</summary>
     public (NetworkClient Client, ServerPlayer Player) SurvivalMage(string name)
@@ -316,5 +316,5 @@ internal sealed class CastingServer : IDisposable
     }
 
     /// <summary>Kills every mob, so the next one set down is the only one.</summary>
-    public void ClearMobs() => World.KillMobs(MobSelector.All);
+    public void ClearMobs() => World.Director.KillMobs(MobSelector.All);
 }

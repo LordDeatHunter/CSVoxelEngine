@@ -53,7 +53,7 @@ public sealed class BucketPourTests : IDisposable
         var floor = new Vector3(6.5f, _world.Top + 0.99f, 8.5f);
         player.Aim(player.Context.Eye, Vector3.Normalize(floor - player.Context.Eye));
 
-        Assert.True(_world.World.TryUseSelected(World.InteractionReach, player.Context, out var outcome));
+        Assert.True(_world.World.RightClick.TryUseSelected(World.InteractionReach, player.Context, out var outcome));
         Assert.Equal(RightClickOutcome.ItemUse, outcome);
         Assert.Equal(bucket.UseFluidId, _world.IdAt(6, _world.Top + 1, 8));
         var held = player.Inventory.SelectedBlockId;
@@ -68,7 +68,7 @@ public sealed class BucketPourTests : IDisposable
         var floor = new Vector3(6.5f, _world.Top + 0.99f, 8.5f);
         player.Aim(player.Context.Eye, Vector3.Normalize(floor - player.Context.Eye));
         player.Context.RemoteSneaking = sneaking;
-        return _world.World.TryUseSelected(World.InteractionReach, player.Context, out outcome);
+        return _world.World.RightClick.TryUseSelected(World.InteractionReach, player.Context, out outcome);
     }
 
     [Fact]

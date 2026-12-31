@@ -149,7 +149,7 @@ public sealed class MobCaps
         }
     }
 
-    /// <summary>The world's lighting clock (<see cref="World.LightingTime"/>), which the world sets each frame; a manager
+    /// <summary>The world's lighting clock (<see cref="WorldClock.LightingTime"/>), which the world sets each frame; a manager
     /// built alone keeps 0, in the first morning.</summary>
     public double WorldTime { get; set; }
 

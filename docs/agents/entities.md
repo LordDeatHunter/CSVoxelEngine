@@ -72,7 +72,7 @@ hostile ring spawn (slime, goblin, cave, spider, scorpion, hell and sky, each me
 `MobCaps.AllowsNaturalSpawnAt(spot)`, which refuses once `MobLocalCap` living hostile mobs of any kind stand within
 `MobLocalCapRadiusBlocks` (3D) of it (`IMobPopulation.LivingWithin` over `MobCaps.CountLivingWithin`; of the wildlife
 only the hostile kinds count, `WildlifeSpecies.FillsHostileCap`), so one cave or island never soaks up the whole cap (`MobCapTests`). No natural spawn of
-any kind, animals and critters included, lands in a Lost Garden (`MobCaps.IsClosedToNature`; a new spawner must ask it for each body). `MobCaps.NaturalSpawns` (on by default; `World.NaturalMobSpawns`) shuts every natural spawner off while
+any kind, animals and critters included, lands in a Lost Garden (`MobCaps.IsClosedToNature`; a new spawner must ask it for each body). `MobCaps.NaturalSpawns` (on by default; `World.Populations.Caps.NaturalSpawns`) shuts every natural spawner off while
 forced spawns still land: a perf-lab test world turns it off so its scenario's crowd is exact.
 **Spawn boosts** (`Simulation/SpawnBoosts/`, `SpawnBoostConfig`) make some kinds far more common where a player
 stands: `SpawnBoostTable.Rules` is one row per boost (the places it holds in, its kinds, its interval, headroom, ring
@@ -314,7 +314,7 @@ rolled `LootRolls` times). The size is saved (`EntitySaveData.MobData.Size`, abs
 slime entry's `NetEntity.Ammo`). A ring spawn rolls its size (`SlimeSize.Roll`, a pure function of the
 night, an underground flag and one uniform roll): size 2 is reached with the large-size
 chance, which eases from `SlimeLargeChanceDay` to `SlimeLargeChanceNight` with
-`DayCycle.NightFactor(World.LightingTime)` — the same sun `FrameLighting.SetLighting` lights the world
+`DayCycle.NightFactor(World.Clock.LightingTime)` — the same sun `FrameLighting.SetLighting` lights the world
 by — and is the night value for ground at least `SlimeUndergroundDepthBlocks` under its column's
 surface (`SlimeSize.IsUnderground`; the surface-only ring never finds such a spot today). Sizes past 2 are reached only in the dark, so by day a ring spawn is size 1 or rarely size 2, and the ring's timer waits `SlimeSpawnIntervalDaySeconds` in full day instead of `SlimeSpawnIntervalSeconds` (eased by the same night factor). A rolled body
 that would overlap a block beside the cleared column steps down a size until it fits. A slime larger
@@ -395,7 +395,7 @@ flight keeps the hotbar on the whip, and winding up walks at a charging blade's 
   shoulder camera's own way, sent from the head, would pass beside the mob under the crosshair. `WhipEnd.Tip`, where the lash
   is drawn to, is on the struck body's skin (with nothing met,
   `MissSink` under the aim: on the crosshair it would seem to touch what stands out of range), and the tip's model ends there (`WhipProfile.TipLength`), so nothing of a lash is
-  drawn past the range. The blow is an ordinary melee one (`World.WhipFor` through `StrikeMob`: guards, armor, parts, `onHit`) with
+  drawn past the range. The blow is an ordinary melee one (`World.LeftClick.Whip.StrikeFor` through `StrikeMob`: guards, armor, parts, `onHit`) with
   `ShoveShare` of a punch's shove.
 - **The look**: `WhipPose` is the body's clock (carried, raised, lashing, returning), read by `PlayerModel` as a
   `BladeSwingFrame` like any swing. `WhipGuide` gives the lash's curve for it: loops hung from the fist (in first
@@ -555,7 +555,7 @@ names a `sleeper`, `BlockType.SleeperEntity`) within `SleeperSpawnRadiusBlocks` 
 (`SleeperBed`: state bit 0 clear) that holds no sleeper yet, asleep or woken, facing a way hashed from the cell. A sleeper wakes when a non-immune player comes within
 `SleeperWakeRadiusBlocks` (`SleeperSneakWakeFactor` of it while sneaking), when struck, or by an alarm: each waking wakes the
 sleepers within `SleeperAlarmRadiusBlocks` of it in a cascade, and opening a chest inside a dungeon wakes every sleeper in it
-(`World.OnChestOpened`, the one hook the singleplayer chest input and the server's chest session call, which also alarms a
+(`World.Landmarks.OnChestOpened`, the one hook the singleplayer chest input and the server's chest session call, which also alarms a
 tower's piles and may begin its ritual). A woken sleeper stays bound to its bed, which lays no second one down while it lives; only its death vacates the
 bed, through `BlockInteractions.WriteCellState` (the edit hooks, so the bit is saved and sent), and it never lays another. One
 that leaves play alive, asleep or awake (it despawns once every player is far off, a dead player's respawn included), leaves
@@ -1122,7 +1122,7 @@ No scenario films these two yet (no open water at the known coordinates).
 
 **The earthworm** (`Earthworm`, a critter no spawn turn picks): mining a block whose file says `worms`
 (`BlockType.Worms`: dirt, grass) turns one up in the hole for `EarthwormChance` of them, when solid ground lies
-under it (`BlockEditor.RemoveBlock` -> `World.TurnUpWorm` -> `MobDirector` -> `WildlifeManager.TurnUpWorm`,
+under it (`BlockEditor.RemoveBlock` -> `World.Director.TurnUpWorm` -> `MobDirector` -> `WildlifeManager.TurnUpWorm`,
 authoritative side only; the worm reaches a client as a mob). It wriggles about and, more than
 `EarthwormLeashBlocks` from where it surfaced, has strayed (`Animal.HasStrayed`), which the manager treats like a
 critter out of its hours: it fades, without a drop. Killed, its loot table drops the `worm` item (the best fishing bait, see "Fishing" in

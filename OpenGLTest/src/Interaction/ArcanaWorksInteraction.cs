@@ -20,7 +20,7 @@ namespace VoxelEngine.Interaction;
 /// </summary>
 internal sealed class ArcanaWorksInteraction(World world, ChunkManager chunks)
 {
-    private ArcanaWorks Works => world.Works;
+    private ArcanaWorks Works => world.Stations.Works;
 
     /// <summary>A player at an orb table: orbs put on by hand and its screen.</summary>
     internal OrbTableInteraction OrbTable { get; } = new(world, chunks);

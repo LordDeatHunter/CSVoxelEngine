@@ -38,17 +38,17 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
         return null;
     }
 
-    public double LightingTime => state.World.LightingTime;
+    public double LightingTime => state.World.Clock.LightingTime;
 
     public void SetLightingTime(double seconds)
     {
-        state.World.SetLightingTime(seconds);
+        state.World.Clock.SetLightingTime(seconds);
         broadcasts.BroadcastTime();
     }
 
     public void ForceWeather(WeatherKind kind, double seconds)
     {
-        state.World.Weather.Force(kind, 1f, state.World.LightingTime, seconds);
+        state.World.Weather.Force(kind, 1f, state.World.Clock.LightingTime, seconds);
         broadcasts.BroadcastTime();
     }
 
@@ -64,21 +64,21 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
         broadcasts.BroadcastTime();
     }
 
-    public bool ConquerGarden(Vector3 at) => state.World.Gardens.TryConquerNear(at);
+    public bool ConquerGarden(Vector3 at) => state.World.Landmarks.Gardens.TryConquerNear(at);
 
-    public bool SpawnEntity(string name, Vector3 feet) => state.World.SpawnEntity(name, feet);
+    public bool SpawnEntity(string name, Vector3 feet) => state.World.Director.SpawnEntity(name, feet);
 
-    public int KillMobs(MobSelector selector) => state.World.KillMobs(selector);
+    public int KillMobs(MobSelector selector) => state.World.Director.KillMobs(selector);
 
-    public int SummonTamed(ICommandPlayer player, out int left) => state.World.SummonTamed(player.Name, player.Feet, out left);
+    public int SummonTamed(ICommandPlayer player, out int left) => state.World.Director.SummonTamed(player.Name, player.Feet, out left);
 
     public bool RaycastBlock(Vector3 origin, Vector3 direction, float range, out Vector3 cell, out Vector3 normal) =>
         BlockRaycaster.Raycast(origin, direction, range, 0f, stopAtRange: false, state.World.GetChunkManager(), out cell, out normal,
             out _, out _, includeFluids: false);
 
-    public TowerManager? Towers => state.World.Towers;
+    public TowerManager? Towers => state.World.Landmarks.Towers;
 
-    public EntGrove? Ents => state.World.EntGrove;
+    public EntGrove? Ents => state.World.Landmarks.EntGrove;
 
     public IWorldSource? WorldSource => state.World.GetChunkManager().WorldSource;
 

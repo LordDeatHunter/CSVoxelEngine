@@ -56,7 +56,7 @@ internal sealed class GroupSessions(ServerState state)
     /// <summary>The frame's sharing among the players online, then the news of every changed membership.</summary>
     internal void Tick()
     {
-        Groups.Sync(state.PlayerList, state.World.Towers);
+        Groups.Sync(state.PlayerList, state.World.Landmarks.Towers);
         foreach (var group in Groups.TakeMembershipChanges())
             TellMembers(group);
     }

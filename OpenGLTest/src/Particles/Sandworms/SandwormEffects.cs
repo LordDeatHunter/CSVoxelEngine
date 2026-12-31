@@ -59,7 +59,7 @@ internal sealed class SandwormEffects
     {
         if (deltaTime <= 0f) return;
         Simmer(deltaTime);
-        _stand.Simmer(_world.Quicksand, deltaTime);
+        _stand.Simmer(_world.Populations.Quicksand, deltaTime);
         foreach (var state in _states.Values) state.Seen = false;
         foreach (var worm in worms)
         {
@@ -327,7 +327,7 @@ internal sealed class SandwormEffects
     // Quicksand never lies quite still
     private void Simmer(float dt)
     {
-        var pools = _world.Quicksand;
+        var pools = _world.Populations.Quicksand;
         Splat(pools, SandwormPoolKind.Quicksand, ref _freshSand);
         Splat(pools, SandwormPoolKind.Venom, ref _freshVenom);
         if (pools.Count == 0) return;

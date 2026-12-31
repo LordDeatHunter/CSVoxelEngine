@@ -1082,8 +1082,8 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Fishing** - `fishing_cast_1..2`, `fishing_bite_1..2` and `fishing_reel` (a loop), sfxer patches. Nobody has listened to them, only sfxer's judge has. Weak: the cast and the
   reel (static). Wanted: a real rod and reel.
 - [ ] **Felled trees** - `tree_give_1..3` (the trunk letting go), `tree_fall` and `tree_rush` (loops: its groan, its crown in the air),
-  `tree_break_1..4` and `tree_crash_1..3`, sfxer patches. Nobody has listened to them, only sfxer's judge has.
-  Weak: the groan (static). Wanted: a recorded felling.
+  `tree_break_1..4`, `tree_crash_1..3` and `tree_boom_1..2` (the ground under a whole tree), sfxer patches. Second take, after the first
+  sounded like cardboard pipes; nobody has listened to it yet. Weak: the groan. Wanted: a recorded felling.
 - [ ] **The pharaoh struck** - `pharaoh_hit_1..4`, `pharaoh_hit_bare_1..3` (his mask off) and `pharaoh_death`, sfxer patches over the game's
   recorded bone and linen. Nobody has listened to them, only sfxer's judge has. The judge hears a splat in the hits, as it does in the
   recorded skeleton's, and a laser in the death.

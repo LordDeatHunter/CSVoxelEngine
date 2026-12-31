@@ -43,7 +43,7 @@ internal sealed class SupportTestWorld : IDisposable
         // The world is never updated, so its generation workers would only fill the whole load sphere round the
         // eye in the background, on CPU the rest of the suite needs, and could claim a chunk Load then has to wait
         // for; with no focus they stay idle and Load generates every chunk a test needs on the test's own thread
-        World.Focus.SetEyes([]);
+        World.Streaming.Focus.SetEyes([]);
     }
 
     public World World { get; }
@@ -99,11 +99,11 @@ internal sealed class SupportTestWorld : IDisposable
     {
         Player.Inventory.Add(id);
         Assert.True(Player.Inventory.PickBlock(id));
-        return World.TryPlaceSelectedBlockAt(Player.Context, hitCell, normal);
+        return World.Actions.TryPlaceSelectedBlockAt(Player.Context, hitCell, normal);
     }
 
     /// <summary>Breaks the cell for the player, with everything a break sets off.</summary>
-    public bool Break(int x, int y, int z) => World.BreakBlockFor(Player.Context, new Vector3(x, y, z));
+    public bool Break(int x, int y, int z) => World.Actions.BreakBlockFor(Player.Context, new Vector3(x, y, z));
 
     public void Dispose() => World.SaveAndDispose();
 }

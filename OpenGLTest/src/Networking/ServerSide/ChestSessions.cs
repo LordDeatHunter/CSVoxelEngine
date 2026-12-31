@@ -39,7 +39,7 @@ internal sealed class ChestSessions(ServerState state)
         }
 
         var locked = target.IsBlock
-            && ChestAccess.IsLocked(state.World.Chests, state.World.GetChunkManager(), target.X, target.Y, target.Z, out _);
+            && ChestAccess.IsLocked(state.World.Stations.Chests, state.World.GetChunkManager(), target.X, target.Y, target.Z, out _);
         var chest = ChestTargets.TryOpen(state.World, target, player.Position, player.Inventory);
         if (chest == null)
         {
@@ -49,7 +49,7 @@ internal sealed class ChestSessions(ServerState state)
         // A locked chest's first opening took a key
         if (locked) player.InventoryChanged = true;
         player.OpenChest = target;
-        if (target.IsBlock) state.World.OnChestOpened(target.Cell);
+        if (target.IsBlock) state.World.Landmarks.OnChestOpened(target.Cell);
         SendContents(client, target, chest);
         _sentVersions[target] = chest.Version;
     }
@@ -112,7 +112,7 @@ internal sealed class ChestSessions(ServerState state)
                 _viewed.Add(target);
                 if (target.IsBlock) _viewedCells.Add(target.Cell);
             }
-        state.World.ChestLids.SetViewed(_viewedCells);
+        state.World.Openables.ChestLids.SetViewed(_viewedCells);
 
         foreach (var target in _viewed)
         {
@@ -130,8 +130,8 @@ internal sealed class ChestSessions(ServerState state)
     // A viewed chest's contents as they stand, wherever its viewer is
     private ChestState? Peek(ChestTarget target) => target.IsCart
         ? state.World.Railway.Carts.Find(target.CartId)?.Chest
-        : target.IsMount ? MountChests.Find(state.World.Wildlife, target.MountId)?.Bond?.Chests
-        : state.World.Chests.Peek(target.X, target.Y, target.Z);
+        : target.IsMount ? MountChests.Find(state.World.Populations.Wildlife, target.MountId)?.Bond?.Chests
+        : state.World.Stations.Chests.Peek(target.X, target.Y, target.Z);
 
     private void Close(ServerPlayer player)
     {

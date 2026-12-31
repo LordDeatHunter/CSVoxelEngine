@@ -66,15 +66,15 @@ internal sealed class ChestInput
         ChestState? contents = null;
         if (!Connected)
         {
-            var locked = ChestAccess.IsLocked(world.Chests, chunks, x, y, z, out var key);
-            contents = ChestAccess.TryOpen(world.Chests, chunks, world.Camera.Position, x, y, z, World.InteractionReach,
+            var locked = ChestAccess.IsLocked(world.Stations.Chests, chunks, x, y, z, out var key);
+            contents = ChestAccess.TryOpen(world.Stations.Chests, chunks, world.Camera.Position, x, y, z, World.InteractionReach,
                 world.Inventory);
             if (contents == null)
             {
                 if (locked) ChestTargets.Refuse(world, (x, y, z), ChestAccess.LockedMessage(key));
                 return;
             }
-            world.OnChestOpened((x, y, z));
+            world.Landmarks.OnChestOpened((x, y, z));
         }
         Show(world, ChestTarget.AtCell(x, y, z), type.DisplayName, contents);
     }
@@ -96,7 +96,7 @@ internal sealed class ChestInput
     /// local player in the same panel: in singleplayer when it is in reach, connected once the server answers.</summary>
     internal void OpenMount(World world, int chestId)
     {
-        if (MountChests.Find(world.Wildlife, chestId) is not { } mount) return;
+        if (MountChests.Find(world.Populations.Wildlife, chestId) is not { } mount) return;
         var target = ChestTarget.OfMount(chestId);
         ChestState? contents = null;
         if (!Connected && (contents = ChestTargets.TryOpen(world, target, world.Camera.Position, world.Inventory)) == null)
@@ -115,7 +115,7 @@ internal sealed class ChestInput
     internal void OpenLantern(World world, int instance, Vector3 cell)
     {
         var target = cell.BlockCell();
-        var fuel = Connected ? null : world.Lanterns.Resolve(world.LocalPlayer.LocalContext(), world.GetChunkManager(), instance, target);
+        var fuel = Connected ? null : world.Stations.Lanterns.Resolve(world.LocalPlayer.LocalContext(), world.GetChunkManager(), instance, target);
         if (!Connected && fuel == null) return;
         panel.SetInventoryOpen(true);
         world.ChestPanel.ShowLantern(target, instance, fuel);
@@ -141,7 +141,7 @@ internal sealed class ChestInput
         if (!view.IsOpen) return;
         if (view.LanternInstance is { } instance)
         {
-            var fuel = world.Lanterns.Resolve(world.LocalPlayer.LocalContext(), world.GetChunkManager(), instance, view.Cell);
+            var fuel = world.Stations.Lanterns.Resolve(world.LocalPlayer.LocalContext(), world.GetChunkManager(), instance, view.Cell);
             if (fuel == null) { if (!Connected || instance > 0) Close(); }
             else if (!Connected) view.SetLantern(fuel);
             return;
@@ -152,7 +152,7 @@ internal sealed class ChestInput
             // cart or mount its mirror draws) and the server's closed answer covers the rest
             var target = view.Target;
             var outOfReach = target.IsMount
-                ? MountChests.Find(world.Wildlife, target.MountId) is not { } mount
+                ? MountChests.Find(world.Populations.Wildlife, target.MountId) is not { } mount
                     || !MountChests.InReach(mount, world.Camera.Position, World.InteractionReach)
                 : target.IsCart
                 ? world.Railway.Carts.Find(target.CartId) is not { } cart
@@ -330,7 +330,7 @@ internal sealed class ChestInput
             return;
         }
         if (world.ChestPanel.LanternInstance is { } instance)
-            world.Lanterns.Resolve(world.LocalPlayer.LocalContext(), world.GetChunkManager(), instance, world.ChestPanel.Cell)
+            world.Stations.Lanterns.Resolve(world.LocalPlayer.LocalContext(), world.GetChunkManager(), instance, world.ChestPanel.Cell)
                 ?.Move(world.Inventory, move);
         else if (world.ChestPanel.Contents is { } chest)
             ChestAccess.Apply(world.Inventory, chest, move, world.Camera.IsCreative);

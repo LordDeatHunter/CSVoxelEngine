@@ -27,7 +27,7 @@ public sealed class GardenGateServerTests : IDisposable
         var hub = probe.Layout.HubOf(1);
         var (x, z) = probe.ToWorld(hub.Box.CenterU, hub.Box.CenterV);
         var (atX, _, atZ) = player.Position.BlockCell();
-        return _server.World.Gardens.Track(new GardenSite(9, 9, 0, atX - x, atZ - z, _server.FloorY - hub.FloorY, 1, hash));
+        return _server.World.Landmarks.Gardens.Track(new GardenSite(9, 9, 0, atX - x, atZ - z, _server.FloorY - hub.FloorY, 1, hash));
     }
 
     private bool Answer(NetworkClient client, WorldIntent intent)

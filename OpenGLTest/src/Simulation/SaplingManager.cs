@@ -12,7 +12,7 @@ namespace VoxelEngine.Simulation;
 /// GL-free and main thread only: each is one cell with a species and a clock, and every
 /// <see cref="SimulationConfig.SaplingPulseSeconds"/> (jittered per pulse) the manager grows
 /// it one <see cref="TreeGrower.GrowFurther"/> pulse through the same reactive path a player's
-/// ash uses (<see cref="World.TryGrowTree"/>), until the species' own maturity step
+/// ash uses (<see cref="Simulation.Growing.TreeTending.TryGrowTree"/>), until the species' own maturity step
 /// (<see cref="TreeGrower.MaturityStepsAt"/>) — so a sapling becomes a tree over a few minutes.
 /// A cell in an unloaded chunk waits (nothing is judged from air); a cell whose wood is gone
 /// (mined, or grown over) is forgotten. Saved with the stations (<see cref="Capture"/>/<see cref="Restore"/>,

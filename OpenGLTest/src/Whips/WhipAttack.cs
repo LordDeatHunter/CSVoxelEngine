@@ -123,6 +123,6 @@ internal sealed class WhipAttack(World world, LeftClickAction leftClick, bool cl
     // A connected client tells the server what became of the hold: the others see it, and the server times it
     private void Tell(in WorldIntent intent)
     {
-        if (clientMode) world.RaiseIntent(intent);
+        if (clientMode) world.Intents.RaiseIntent(intent);
     }
 }

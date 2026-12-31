@@ -4801,56 +4801,117 @@ def _(i, k):
 
 
 # ---------------------------------------------------------------- a felled tree comes down
-@group("tree_crash", 3, -15)
-def _(i, k):
-    # The crown first, its boughs breaking under it, then the trunk on the ground and twigs raining after
-    trunk = 210 + 30 * i
-    return patch("", [boughs(0, 1 + i, -9, 0, 620), dry_leaves("crown", 0, 1100, 420, -3, (900, 5200)), splinter("boughs", 60, 520, 170, 0, (420, 2900)),
-                      recorded("wood", f"break_wood_{1 + i}", trunk - 60, -9, 0, 420, attack=1), recorded("trunk", f"hit_wood_{1 + i}", trunk, -5, -3, 420, skip=30, attack=2), thud(125 + 8 * k, 300, 0, "weight", trunk),
-                      L("ground", noise("brown"), env([(0, 0), (10, 1), (520, 0)]), -4, [hp(55), lp(270, slope=24)], start=trunk), clods("soil", trunk + 40, 700, 180, -9),
-                      dry_leaves("settle", 700, 1300, 130, -10, (1400, 6200))], seed=4301 + i, master=[hp(55), shaper(5), rev(0.34, 0.11, 700)])
+# The first take was cardboard tubes: `break_wood` rings 17 to 24 dB over its surroundings at 470-610 Hz, the knocks were alike and
+# everything was over in 100 ms. A trunk is wet and solid and does not ring: only broad noise here (no resonator, no q over 0.8), a
+# real low end, no two moments alike and seconds of tail. Lows alone are lost on small speakers, so 90-250 Hz carries every weight too
+def uneven(r, ms, step, low, high, fade=0.0):
+    """An envelope that jumps between `low` and `high` (by ratio) about every `step` ms; `fade` is how much of it dies away by the end."""
+    points, at = [], 0.0
+    while at < ms:
+        points.append((round(at, 1), round(low * (high / low) ** r.random() * (1 - fade * at / ms), 3)))
+        at += step * (0.35 + 1.3 * r.random())
+    return env(points + [(ms, 0 if fade else low)], "linear")
 
 
-@group("tree_give", 3, -16)
+def crack(id, at, size, gain, low=0.0, dry=1.0):
+    """A trunk's fibers parting in one go: the edge of it, the rip it opens, the splinters flying off that (without them it is
+    a gunshot), its body and the weight under it. `low` lifts the last two against the rest, `dry` shortens the rip."""
+    return [
+        L(f"{id}_edge", noise(), env([(0, 0), (0.4, 1), (6, 0.42), (44 * size, 0)]), gain, [hp(420), lp(8200)], start=at),
+        L(f"{id}_rip", noise("pink"), env([(0, 0), (2, 1), (70 * size * dry, 0.5), (300 * size * dry, 0)]), gain - 1,
+          [bp(env([(0, 1500 / size), (240 * size, 430 / size)]), 0.35), flutter(64, 10)], start=at + 2),
+        L(f"{id}_split", parts("burst", env([(0, 1500), (60 * size, 520), (420 * size * dry, 25)]), (420 / size, 5200), (1.5, 17), q=0.6, jitter=22),
+          env([(0, 1), (110 * size, 0.7), (420 * size * dry, 0)]), gain + 9, start=at + 1),
+        L(f"{id}_body", noise("pink"), env([(0, 0), (3, 1), (120 * size, 0.45), (430 * size, 0)]), gain + 5 + low, [hp(85), lp(270 / size, slope=24), flutter(23, 5)], start=at),
+        L(f"{id}_low", noise("brown"), env([(0, 0), (6, 1), (520 * size, 0)]), gain + 3 + low, [hp(34), lp(105, slope=24)], start=at),
+    ]
+
+
+def tearing(id, r, at, ms, rate, gain, hz=(240, 3600), amp=None):
+    """Fibers tearing one bundle after another: broad dull snaps in uneven gushes, none with a pitch."""
+    return L(id, parts("burst", uneven(r, ms, 75, rate * 0.12, rate * 1.6, 0.7), hz, (3, 34), q=0.6, jitter=20),
+             amp or env([(0, 0.8), (ms * 0.3, 1), (ms, 0)], "linear"), gain, start=at)
+
+
+@group("tree_give", 3, -15)
 def _(i, k):
-    # The last fibers of the hinge let go: a few slow heavy cracks running together, the trunk groaning as it starts to lean
+    # The hinge lets go: a crack like a gunshot, one or two later and lesser ones, then long fibers tearing as the trunk starts to lean
     r = random.Random(4310 + i)
-    cracks = [(0, 0), (120 + 40 * r.random(), -4), (300 + 60 * r.random(), -2), (430 + 50 * r.random(), -5), (540 + 40 * r.random(), -3), (620 + 30 * r.random(), -6)]
-    return patch("", [recorded("snap", f"break_wood_{1 + i}", 0, -8 + k, 1, 420, attack=1), sticks("fibers", 4311 + i, cracks, 1, 300, 2600, 760, (6, 26), 22), splinter("splinters", 60, 760, 70, -4, (420, 2600)),
-                      strain("groan", 90, 900, 14 + 2 * i, 48, 0, 0.8), L("weight", noise("brown"), env([(0, 0), (8, 1), (420, 0)]), -5, [hp(55), lp(260, slope=24)])], seed=4311 + i, master=[hp(55), shaper(6), rev(0.3, 0.1, 620)])
+    second, third = round(210 + 170 * r.random()), round(620 + 260 * r.random())
+    return patch("", crack("shot", 0, 1.25 + 0.1 * k, 0, 1) + crack("second", second, 0.9, -8) + crack("third", third, 1.05, -11, 2)
+                 + [tearing("fibers", r, 60, 1700, 130, 1, (200, 2900)), tearing("strands", r, 300, 1500, 60, -5, (900, 5200)),
+                    L("lean", {"type": "friction", "rate_hz": uneven(r, 1700, 160, 13, 46), "roughness": 0.9, "grain_ms": [2, 8], "cascade": 0.3, "gain_jitter_db": 14},
+                      env([(0, 0), (350, 1), (1100, 0.8), (1700, 0)], "linear"), 3, [hp(60), lp(520)], start=140)],
+                 seed=4311 + i, master=[hp(32), shaper(5), rev(0.55, 0.12, 1300)])
 
 
-@group("tree_fall", 1, -21)
+@group("tree_fall", 1, -19)
 def _(i, k):
-    # The hinge under the whole weight of the tree, held: an uneven groan with fibers parting in it. The game plays it faster
-    # as the tree picks up speed
-    r, snaps, at = random.Random(4320), [], 40
-    while at < 3900:
-        snaps.append((round(at), -12 * r.random()))
-        at += 60 + 330 * r.random()
-    p = patch("", [L("groan", parts("burst", {"random": {"rate_hz": 1.6, "depth": 9}, "base": 24}, (150, 620), (5, 18), q=1.6, reg=0.6, jitter=8, spread=0.2), None, -6),
-                   L("grain", {"type": "friction", "rate_hz": {"random": {"rate_hz": 2.2, "depth": 14}, "base": 34}, "roughness": 1, "grain_ms": [0.4, 2.2], "cascade": 0.35, "gain_jitter_db": 11}, None, 3,
-                     [{"type": "resonator", "mix": 0.85, "modes": [{"hz": hz, "gain_db": db, "decay_ms": d} for hz, db, d in TIMBER]}, hp(130), lp(4200), flutter(9, 5)]),
-                   sticks("fibers", 4321, snaps, 1, 340, 3000, 850, (5, 20), 18)], seed=4321, master=[hp(70), shaper(5), rev(0.2, 0.07, 420)], duration=4000)
+    # The stump's last wood bending under the whole tree, held: slow heavy slips, never two alike, over the ground taking the load.
+    # The game plays it faster as the tree picks up speed
+    r = random.Random(4320)
+    p = patch("", [L("groan", {"type": "friction", "rate_hz": uneven(r, 6000, 260, 10, 44), "roughness": 0.85, "grain_ms": [3, 13], "cascade": 0.3, "gain_jitter_db": 15}, uneven(r, 6000, 330, 0.25, 1), 4, [hp(48), lp(330)]),
+                   L("fibers", {"type": "friction", "rate_hz": uneven(r, 6000, 210, 14, 70), "roughness": 1, "grain_ms": [0.8, 4], "cascade": 0.5, "gain_jitter_db": 16}, uneven(r, 6000, 270, 0.12, 1), -1, [bp(430, 0.4)]),
+                   L("snaps", parts("burst", uneven(r, 6000, 240, 1.5, 30), (220, 2600), (4, 40), q=0.6, jitter=20), None, -3),
+                   L("load", noise("brown"), uneven(r, 6000, 420, 0.3, 1), -5, [hp(34), lp(120, slope=24)])], seed=4321, master=[hp(32), shaper(4), rev(0.4, 0.1, 800)], duration=6000)
     p["master"]["loop"] = True
     return p
 
 
-@group("tree_rush", 1, -21)
+@group("tree_rush", 1, -17)
 def _(i, k):
-    # A crown swept through the air: thousands of leaves and the wind they drag
-    p = patch("", [L("leaves", parts("burst", 420, (900, 5600), (2, 13), q=2, jitter=15), None, 0, [flutter(9, 5)]), L("air", noise("pink"), None, -3, [bp({"random": {"rate_hz": 1.8, "depth": 160}, "base": 520}, 0.7), flutter(7, 4)]),
-                   L("low", noise("brown"), None, -4, [hp(60), lp(240, slope=24), flutter(5, 4)])], seed=4331, master=[hp(60)], duration=4000)
+    # A crown swept through the air: a roar of wind with thousands of leaves tearing at it
+    r = random.Random(4330)
+    p = patch("", [L("leaves", parts("burst", uneven(r, 5000, 260, 700, 1500), (900, 7000), (2, 12), q=0.8, jitter=15), uneven(r, 5000, 300, 0.6, 1), -1, [hp(500)]),
+                   L("air", noise("pink"), uneven(r, 5000, 340, 0.6, 1), 1, [bp({"random": {"rate_hz": 1.5, "depth": 150}, "base": 480}, 0.4), flutter(8, 4)]),
+                   L("roar", noise("brown"), uneven(r, 5000, 380, 0.55, 1), 1, [hp(45), lp(210, slope=24), flutter(5, 4)])], seed=4331, master=[hp(38)], duration=5000)
     p["master"]["loop"] = True
     return p
 
 
 @group("tree_break", 4, -15)
 def _(i, k):
-    # A length of trunk snapped across: one sharp heavy crack, the split running on along the grain, splinters thrown out
-    return patch("", [recorded("snap", f"break_wood_{1 + i % 3}", 0, -6 + 1.5 * k, 1, 340, attack=1), sticks("crack", 4341 + i, [(0, 0), (14 + 5 * i, -2), (47 + 9 * i, -5), (96, -9)], 4, 260, 3400, 900, (7, 30), 24),
-                      splinter("split", 15, 330, 210, -1, (450, 3600)), L("weight", noise("brown"), env([(0, 0), (4, 1), (200, 0)]), -2, [hp(60), lp(330, slope=24)]),
-                      sticks("splinters", 4345 + i, [(230, -4), (310 + 20 * i, -7), (420, -9), (520 + 15 * i, -12)], -4, 700, 4600, 1900, (2, 9), 9)], seed=4341 + i, master=[hp(60), shaper(8), rev(0.26, 0.09, 520)])
+    # A length of trunk snapped across, each clip another way: clean through; torn first and then gone; thick and slow; and one
+    # that splinters all along the grain
+    r = random.Random(4340 + i)
+    if i == 0:
+        layers = crack("snap", 0, 1.15, 0, 1, 0.7) + [tearing("bits", r, 40, 520, 90, -6)]
+    elif i == 1:
+        layers = [tearing("strain", r, 0, 130, 420, 3, (300, 3000), env([(0, 0.3), (95, 1), (130, 0)], "linear"))] + crack("snap", 90, 1.0, 0) + [tearing("bits", r, 130, 700, 70, -3, (500, 5000))]
+    elif i == 2:
+        layers = crack("snap", 0, 1.7, 0, 4) + [tearing("fibers", r, 90, 1000, 110, -1, (170, 1900))]
+    else:
+        layers = crack("snap", 0, 0.85, 0, 0) + crack("again", 74, 1.2, -3, 2) + [tearing("grain", r, 20, 850, 300, 1, (500, 5600)), tearing("bits", r, 500, 700, 28, -4, (900, 5200))]
+    return patch("", layers, seed=4341 + i, master=[hp(34), shaper(6), rev(0.5, 0.1, 1000)])
+
+
+@group("tree_crash", 3, -15)
+def _(i, k):
+    # The trunk and its crown on the ground: a heavy blow, a hundred boughs snapping for most of a second under it, then branches,
+    # soil and leaves raining down and settling. The ground's own boom is tree_boom, played with it by size
+    r = random.Random(4300 + i)
+    late = sorted(round(130 + 720 * r.random()) for _ in range(4))
+    layers = crack("trunk", 25, 1.6, 0, 3)
+    for n, at in enumerate(late):
+        layers += crack(f"bough{n}", at, 0.55 + 0.5 * r.random(), -7 - 4 * r.random())[:-1]  # no weight under a bough
+    return patch("", layers + [
+        tearing("boughs", r, 0, 1000, 420, 4, (200, 4200), env([(0, 0.5), (90, 1), (520, 0.75), (1000, 0)], "linear")),
+        L("crush", noise("pink"), uneven(r, 1150, 60, 0.2, 1, 0.95), 0, [bp(env([(0, 1500), (1100, 520)]), 0.35)]),
+        boughs(0, 1 + i, -9, 6, 700), boughs(240, 4 - i, -7, 5, 640), boughs(560, 5 - i, -10, 4, 800),
+        earth(40, 1 + i, -10, 2, 800), clods("soil", 260, 1700, 120, 0),
+        tearing("debris", r, 700, 2300, 46, 7, (170, 2600), env([(0, 0.4), (250, 1), (1400, 0.35), (2300, 0)], "linear")),
+        dry_leaves("crown", 0, 1500, 700, 0, (800, 5600)), dry_leaves("settle", 700, 2900, 420, 4, (1100, 6000)),
+    ], seed=4301 + i, master=[hp(34), shaper(5), rev(0.6, 0.12, 1500)])
+
+
+@group("tree_boom", 2, -19)
+def _(i, k):
+    # The ground under a big trunk, felt more than heard: 30-90 Hz for a second and a half, a dense 90-250 Hz body for speakers that
+    # have no lows, and the trunk's one heavy bounce
+    bounce = 330 + 120 * i
+    ground = lambda id, at, ms, gain: [L(f"{id}_deep", noise("brown"), env([(0, 0), (14, 1), (ms * 0.35, 0.5), (ms, 0)]), gain + 6, [hp(28), lp(88, slope=24), flutter(7, 3)], start=at),
+                                       L(f"{id}_body", noise("pink"), env([(0, 0), (6, 1), (ms * 0.2, 0.45), (ms * 0.7, 0)]), gain + 2, [hp(90), lp(235, slope=24), flutter(17, 5)], start=at)]
+    return patch("", ground("blow", 0, 1900, 0) + ground("bounce", bounce, 1300, -7), seed=4351 + i, master=[hp(26), shaper(6), rev(0.7, 0.14, 1700)])
 
 
 # ---------------------------------------------------------------- status effects

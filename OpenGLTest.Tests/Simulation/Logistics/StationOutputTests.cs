@@ -34,7 +34,7 @@ public sealed class StationOutputTests : IDisposable
     private static ushort Pipe => ContentRegistry.RequireBlock("item_pipe").Id;
     private static ushort Chest => ContentRegistry.RequireBlock("wooden_chest").Id;
     private World World => _world.World;
-    private ChestState ChestAt(int x, int z) => World.Chests.Open(_world.Manager, x, _y, z)!;
+    private ChestState ChestAt(int x, int z) => World.Stations.Chests.Open(_world.Manager, x, _y, z)!;
 
     // The station at x 2, a pipe at x 3 and a chest at x 4, all at z 2
     private void StationPipeChest(string station)
@@ -49,19 +49,19 @@ public sealed class StationOutputTests : IDisposable
     // Turns the quern at x 2 until its crushable is gone (each rotation rolls), feeding it through the pipes first
     private void GrindOnce()
     {
-        World.Querns.Ensure(2, _y, 2);
-        for (var turn = 0; turn < 200 && World.Querns.StateAt(2, _y, 2) is not { HasInput: true }; turn++)
-            World.Pipes.Update(1f, _world.Manager, World.Chests, World.Machines, World.DropSpawner);
-        Assert.True(World.Querns.StateAt(2, _y, 2)!.HasInput, "the quern never got its crushable");
-        for (var turn = 0; turn < 200 && World.Querns.StateAt(2, _y, 2)!.HasInput; turn++)
+        World.Stations.Querns.Ensure(2, _y, 2);
+        for (var turn = 0; turn < 200 && World.Stations.Querns.StateAt(2, _y, 2) is not { HasInput: true }; turn++)
+            World.Stations.Pipes.Update(1f, _world.Manager, World.Stations.Chests, World.Stations.Machines, World.DropSpawner);
+        Assert.True(World.Stations.Querns.StateAt(2, _y, 2)!.HasInput, "the quern never got its crushable");
+        for (var turn = 0; turn < 200 && World.Stations.Querns.StateAt(2, _y, 2)!.HasInput; turn++)
         {
-            World.Querns.StartSpin(2, _y, 2);
-            World.Querns.Update(QuernManager.FullRotationSeconds, _world.Manager, World.DropSpawner, World.Power);
+            World.Stations.Querns.StartSpin(2, _y, 2);
+            World.Stations.Querns.Update(QuernManager.FullRotationSeconds, _world.Manager, World.DropSpawner, World.Stations.Power);
         }
-        Assert.False(World.Querns.StateAt(2, _y, 2)!.HasInput, "the quern never crushed");
+        Assert.False(World.Stations.Querns.StateAt(2, _y, 2)!.HasInput, "the quern never crushed");
     }
 
-    private void InsertCrushable() => Assert.True(World.Querns.TryInsert(2, _y, 2, Crush.InputId));
+    private void InsertCrushable() => Assert.True(World.Stations.Querns.TryInsert(2, _y, 2, Crush.InputId));
 
     [Fact]
     public void AQuernsCrushGoesThroughAPipeIntoTheChestAndNothingDrops()
@@ -69,7 +69,7 @@ public sealed class StationOutputTests : IDisposable
         StationPipeChest("quern");
         // The wrench offers the quern's output, and pulling there is what takes it
         Assert.Contains(StationPort.Product, StationPortCatalog.PortsOf(ContentRegistry.RequireBlock("quern").Id));
-        World.Querns.Ensure(2, _y, 2);
+        World.Stations.Querns.Ensure(2, _y, 2);
         InsertCrushable();
         GrindOnce();
 
@@ -85,7 +85,7 @@ public sealed class StationOutputTests : IDisposable
         var chest = ChestAt(4, 2);
         var filler = _world.Stone;
         while (ChestTransfer.Place(chest, filler, 999) > 0) { }
-        World.Querns.Ensure(2, _y, 2);
+        World.Stations.Querns.Ensure(2, _y, 2);
         InsertCrushable();
         GrindOnce();
 
@@ -99,7 +99,7 @@ public sealed class StationOutputTests : IDisposable
         StationPipeChest("anvil");
         var chest = ChestAt(4, 2);
         var tool = ItemRegistry.All.First(i => Inventory.IsInstanceKind(i.Id)).Id;
-        World.StationOutput.ThrowOut((2, _y, 2), tool, chest.SlotCount + 1,
+        World.Stations.StationOutput.ThrowOut((2, _y, 2), tool, chest.SlotCount + 1,
             (id, n) => World.DropSpawner.Spawn(id, new Vector3(2, _y + 1, 2), n));
 
         // A slot without an instance would hold a stack of tools, which a save refuses

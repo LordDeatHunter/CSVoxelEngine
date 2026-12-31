@@ -55,7 +55,7 @@ public sealed class CrucibleInteractionTests : IDisposable
         var stack = new ItemStack(0, ContentRegistry.RequireItem("crucible").Id);
         stack.Set(new CrucibleComponent(Copper, moltenMl, 0));
         _world.Set(x, y, z, ContentRegistry.RequireItem("crucible").StandsAsId);
-        _world.World.StandingCrucibles.Place((x, y, z), stack);
+        _world.World.Stations.StandingCrucibles.Place((x, y, z), stack);
     }
 
     [Fact]

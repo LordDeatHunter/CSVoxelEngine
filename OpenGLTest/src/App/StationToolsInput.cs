@@ -59,7 +59,7 @@ internal sealed class StationToolsInput(InputManager inputManager, RenderManager
         View.Slots.Clear();
         foreach (var upgrade in station.Upgrades)
         {
-            var tool = upgrade.IsSet(state) ? w.StationTools.ToolAt(main, upgrade) : null;
+            var tool = upgrade.IsSet(state) ? w.Stations.StationTools.ToolAt(main, upgrade) : null;
             View.Slots.Add(new StationToolSlot(upgrade.ItemId, upgrade.Label, tool,
                 tool != null && StationUpgradeInteraction.Fits(w.Inventory, tool)));
         }
@@ -82,7 +82,7 @@ internal sealed class StationToolsInput(InputManager inputManager, RenderManager
     internal void Take(World w, int index)
     {
         if (session.Client != null)
-            w.RaiseIntent(WorldIntent.TakeStationTool(w.Camera.AimEye, w.Camera.LastAimDirection, View.Cell, index));
+            w.Intents.RaiseIntent(WorldIntent.TakeStationTool(w.Camera.AimEye, w.Camera.LastAimDirection, View.Cell, index));
         else
             w.Interactions.Upgrades.TryTake(View.Cell, index, w.LocalPlayer.LocalContext());
         Update(w);

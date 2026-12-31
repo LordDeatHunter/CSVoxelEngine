@@ -31,10 +31,10 @@ internal sealed class PedestalInteraction(World world, bool clientMode)
         if (pedestal.RefusalOf(held) is { } refusal)
         {
             // Only the player's own screen hears of it: a server replaying the click has no one to tell
-            if (player.Camera != null) world.Toast.Show(refusal);
+            if (player.Camera != null) world.Hud.Toast.Show(refusal);
             return true;
         }
-        if (clientMode || !world.Pedestals.TrySet(pedestal, held)) return true;
+        if (clientMode || !world.Stations.Pedestals.TrySet(pedestal, held)) return true;
         if (!player.IsCreative) player.Inventory.ConsumeSelected();
         PlayAt(pedestal, BlockSounds.InsertWoodGroup, MuseumConfig.KnockVolume);
         // The last part: nothing but this click completes one, so loading or emptying a pedestal plays nothing
@@ -57,7 +57,7 @@ internal sealed class PedestalInteraction(World world, bool clientMode)
 
     private void TakeOut(PlayerContext player, Pedestal pedestal)
     {
-        foreach (var part in world.Pedestals.TakeAll(pedestal))
+        foreach (var part in world.Stations.Pedestals.TakeAll(pedestal))
             if (player.Inventory.AddUpTo(part, 1) == 0)
                 world.DropSpawner.SpawnAt(part, player.Eye - Vector3.UnitY);
         PlayAt(pedestal, SfxLibrary.WoodGroup, MuseumConfig.TakeOutVolume);
@@ -84,9 +84,9 @@ internal sealed class PedestalInteraction(World world, bool clientMode)
             if (meets && cell == hit) break;
             if (cell == last) continue;
             last = cell;
-            if (world.Pedestals.TryAt(cell, out pedestal)) return true;
+            if (world.Stations.Pedestals.TryAt(cell, out pedestal)) return true;
         }
         pedestal = default;
-        return meets && world.Pedestals.TryAt(hit, out pedestal);
+        return meets && world.Stations.Pedestals.TryAt(hit, out pedestal);
     }
 }

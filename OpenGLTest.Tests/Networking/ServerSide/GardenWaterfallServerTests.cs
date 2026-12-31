@@ -40,7 +40,7 @@ public sealed class GardenWaterfallServerTests : IDisposable
 
         // The pedestal stands two blocks from the player
         var (site, room) = GardenWithPedestalAt(px + 2, pz);
-        var progress = _server.World.Gardens.Track(site).Progress;
+        var progress = _server.World.Landmarks.Gardens.Track(site).Progress;
         var pedestal = room.Pieces[Waterfall.PedestalPiece][0];
         WaitFor(site, pedestal);
         Lay(site, pedestal);

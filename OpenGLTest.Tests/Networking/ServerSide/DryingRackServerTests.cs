@@ -29,7 +29,7 @@ public sealed class DryingRackServerTests : IDisposable
             using var reader = new PacketReader(payload);
             Assert.Equal(NetMessage.StationState, reader.Message);
             mirror.ClientMirror.ApplyNetworkStations(reader);
-            return mirror.Smithing.Racks.StateAt(cell.X, cell.Y, cell.Z);
+            return mirror.Stations.Smithing.Racks.StateAt(cell.X, cell.Y, cell.Z);
         }
         finally
         {
@@ -48,7 +48,7 @@ public sealed class DryingRackServerTests : IDisposable
         var cell = (X: (int)MathF.Floor(eye.X) + 2, Y: _server.FloorY + 1, Z: (int)MathF.Floor(eye.Z));
         _server.SetCell(cell.X, cell.Y, cell.Z, rack.Id);
         // Nothing dries in the rain
-        _server.World.Weather.Force(WeatherKind.Clear, 0f, _server.World.LightingTime, 1e6);
+        _server.World.Weather.Force(WeatherKind.Clear, 0f, _server.World.Clock.LightingTime, 1e6);
         player.Creative = false;
         Assert.True(player.Inventory.Add(recipe.InputId, 1));
         Assert.True(player.Inventory.PickBlock(recipe.InputId));
@@ -56,7 +56,7 @@ public sealed class DryingRackServerTests : IDisposable
         var middle = new Vector3(cell.X + 0.5f, cell.Y + 0.6f, cell.Z + 0.5f);
         void Click() => _server.Send(client, WorldIntent.Use(player.Position, Vector3.Normalize(middle - player.Position), null));
         Click();
-        RackState? OnServer() => _server.World.Smithing.Racks.StateAt(cell.X, cell.Y, cell.Z);
+        RackState? OnServer() => _server.World.Stations.Smithing.Racks.StateAt(cell.X, cell.Y, cell.Z);
         _server.TickUntil(() => OnServer() is { IsEmpty: false }, "the server never hung the meat");
         Assert.Equal(0, player.Inventory.CountFor(recipe.InputId));
         _server.TickUntil(() => Mirrored(watcher, cell)?.ItemOn(0) == recipe.InputId, "the watcher never saw the fresh meat");
@@ -76,7 +76,7 @@ public sealed class DryingRackServerTests : IDisposable
         _server.TickUntil(() => OnServer()!.IsDry(0), "the server never dried them");
         _server.TickUntil(() => Mirrored(watcher, cell)?.ItemOn(0) == recipe.ResultId, "the watcher never saw them dry");
 
-        Assert.True(_server.World.BreakBlockFor(player.Context, new Vector3(cell.X, cell.Y, cell.Z)));
+        Assert.True(_server.World.Actions.BreakBlockFor(player.Context, new Vector3(cell.X, cell.Y, cell.Z)));
         _server.TickUntil(() => _server.World.Drops.CountOf(recipe.ResultId) + player.Inventory.CountFor(recipe.ResultId) == 1,
             "the broken rack kept what hung on it");
         _server.TickUntil(() => Mirrored(watcher, cell) == null, "the watcher still sees the rack");

@@ -27,7 +27,7 @@ internal sealed class TapDrips
     /// </summary>
     internal static (int X, int Y, int Z, int Face)? LocalHole(World world)
     {
-        if (!world.IsClientMode) return world.Taps.FlowingHoleOf(null);
+        if (!world.IsClientMode) return world.Stations.Taps.FlowingHoleOf(null);
         if (world.RightClick.TapHole is not { } hole || !world.LeftClick.HasSelectedBlock) return null;
         return world.LeftClick.SelectedBlockPosition.BlockCell() == (hole.X, hole.Y, hole.Z) ? hole : null;
     }
@@ -37,10 +37,10 @@ internal sealed class TapDrips
     {
         _running.Clear();
         if (LocalHole(world) is { } local) _running.Add(local);
-        foreach (var remote in world.RemotePlayers)
+        foreach (var remote in world.Others.Players)
             if (remote.TapHole is { } hole && !_running.Contains(hole))
                 _running.Add(hole);
-        Drip(deltaTime, world.GetChunkManager(), world.GetDebrisSystem(), world.Sounds);
+        Drip(deltaTime, world.GetChunkManager(), world.Particles.Debris, world.Sounds);
     }
 
     private void Drip(float deltaTime, ChunkManager chunks, BlockDebrisSystem debris, WorldSounds sounds)

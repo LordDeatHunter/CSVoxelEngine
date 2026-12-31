@@ -46,7 +46,7 @@ public sealed class FloraPushField
     /// <summary>Takes this frame's bodies of <paramref name="world"/> at the level the settings hold.</summary>
     internal void Update(World world, float deltaTime)
     {
-        FloraBodies.Gather(GameSettings.FloraPush, world.Camera, world.RemotePlayers, world.Mobs, _gathered);
+        FloraBodies.Gather(GameSettings.FloraPush, world.Camera, world.Others.Players, world.Mobs, _gathered);
         Update(_gathered, world.Camera.RenderEye, deltaTime);
     }
 

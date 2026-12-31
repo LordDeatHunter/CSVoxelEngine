@@ -40,13 +40,13 @@ public sealed class SpinningAndWeavingTests : IDisposable
     public void Dispose() => _world.Dispose();
 
     private World World => _world.World;
-    private QuernManager Stations => World.Querns;
+    private QuernManager Stations => World.Stations.Querns;
 
     private static ushort Block(string name) => ContentRegistry.RequireBlock(name).Id;
     private static CrushRecipe RecipeOf(string station) =>
         ContentRegistry.HandStationRecipes(ContentRegistry.RequireBlock(station).HandStation!.Value).First();
 
-    private void Turn() => Stations.Update(QuernManager.FullRotationSeconds, _world.Manager, World.DropSpawner, World.Power);
+    private void Turn() => Stations.Update(QuernManager.FullRotationSeconds, _world.Manager, World.DropSpawner, World.Stations.Power);
 
     [Theory]
     [InlineData("spinning_wheel")]
@@ -62,7 +62,7 @@ public sealed class SpinningAndWeavingTests : IDisposable
         void Click()
         {
             player.Aim(player.Context.Eye, Vector3.Normalize(new Vector3(8.5f, _y + 0.05f, 6.5f) - player.Context.Eye));
-            Assert.True(World.TryUseSelected(World.InteractionReach, player.Context, out _));
+            Assert.True(World.RightClick.TryUseSelected(World.InteractionReach, player.Context, out _));
         }
 
         // One click loads the unit and no more; every further one turns it, the last turn giving the product once
@@ -102,12 +102,12 @@ public sealed class SpinningAndWeavingTests : IDisposable
         {
             for (var i = 0; i < turns; i++)
             {
-                World.Power.Crank(_world.Manager, (3, _y, 2));
-                World.Power.Update(0.05f, _world.Manager, authoritative: true);
+                World.Stations.Power.Crank(_world.Manager, (3, _y, 2));
+                World.Stations.Power.Update(0.05f, _world.Manager, authoritative: true);
                 Turn();
             }
         }
-        World.Power.Update(PowerConfig.SweepSeconds, _world.Manager, authoritative: true);
+        World.Stations.Power.Update(PowerConfig.SweepSeconds, _world.Manager, authoritative: true);
 
         for (var i = 1; i < recipe.Ingredients[0].Count; i++) Assert.True(Stations.TryInsert(2, _y, 2, recipe.InputId));
         Drive(recipe.Turns * 2);
@@ -135,14 +135,14 @@ public sealed class SpinningAndWeavingTests : IDisposable
         _world.Set(5, _y, 2, chest);
         _world.Set(2, _y, 2, pipe);
         _world.Set(1, _y, 2, chest);
-        World.Pipes.Ports.Set((4, _y, 2), East, SideRole.Input);
-        ChestState ChestAt(int x) => World.Chests.Open(_world.Manager, x, _y, 2)!;
+        World.Stations.Pipes.Ports.Set((4, _y, 2), East, SideRole.Input);
+        ChestState ChestAt(int x) => World.Stations.Chests.Open(_world.Manager, x, _y, 2)!;
         var given = recipe.Ingredients[0].Count * units + 1;
         Assert.Equal(given, ChestTransfer.Place(ChestAt(5), recipe.InputId, given));
 
         for (var i = 0; i < 200; i++)
         {
-            World.Pipes.Update(1f, _world.Manager, World.Chests, World.Machines, World.DropSpawner);
+            World.Stations.Pipes.Update(1f, _world.Manager, World.Stations.Chests, World.Stations.Machines, World.DropSpawner);
             Stations.StartSpin(3, _y, 2);
             Turn();
         }
@@ -165,18 +165,18 @@ public sealed class SpinningAndWeavingTests : IDisposable
         for (var i = 0; i < line.Length; i++) _world.Set(1 + i, _y, 2, line[i]);
         _world.Set(3, _y, 3, crank, alongZ);
         _world.Set(5, _y, 3, crank, alongZ);
-        World.Pipes.Ports.Set((2, _y, 2), West, SideRole.Input);
-        ChestState ChestAt(int x) => World.Chests.Open(_world.Manager, x, _y, 2)!;
+        World.Stations.Pipes.Ports.Set((2, _y, 2), West, SideRole.Input);
+        ChestState ChestAt(int x) => World.Stations.Chests.Open(_world.Manager, x, _y, 2)!;
         var fiber = cloth * weave.Ingredients[0].Count * spin.Ingredients[0].Count / spin.ResultCount;
         Assert.Equal(fiber, ChestTransfer.Place(ChestAt(1), spin.InputId, fiber));
-        World.Power.Update(PowerConfig.SweepSeconds, _world.Manager, authoritative: true);
+        World.Stations.Power.Update(PowerConfig.SweepSeconds, _world.Manager, authoritative: true);
 
         for (var i = 0; i < 100; i++)
         {
-            World.Pipes.Update(PipeConfig.TransferSeconds, _world.Manager, World.Chests, World.Machines, World.DropSpawner);
-            World.Power.Crank(_world.Manager, (3, _y, 3));
-            World.Power.Crank(_world.Manager, (5, _y, 3));
-            World.Power.Update(0.05f, _world.Manager, authoritative: true);
+            World.Stations.Pipes.Update(PipeConfig.TransferSeconds, _world.Manager, World.Stations.Chests, World.Stations.Machines, World.DropSpawner);
+            World.Stations.Power.Crank(_world.Manager, (3, _y, 3));
+            World.Stations.Power.Crank(_world.Manager, (5, _y, 3));
+            World.Stations.Power.Update(0.05f, _world.Manager, authoritative: true);
             Turn();
         }
 

@@ -30,7 +30,7 @@ internal sealed class DummyInteraction(World world, bool clientMode)
         if (clientMode) return true;
 
         world.Dummies.Remove(dummy);
-        world.RefreshMobs();
+        world.Director.RefreshMobs();
         world.Sounds.PlayAt("break_wood", dummy.Position);
         if (player.IsCreative) return true;
         var item = ContentRegistry.RequireItem(TrainingDummy.EntityName).Id;

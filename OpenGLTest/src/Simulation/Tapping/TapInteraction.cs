@@ -34,12 +34,12 @@ internal sealed class TapInteraction(World world, bool clientMode)
         var refusal = Judge(player, x, y, z, face);
         if (refusal != null)
         {
-            if (player.Camera != null) world.Toast.Show(refusal);
+            if (player.Camera != null) world.Hud.Toast.Show(refusal);
             return TapClick.Refused;
         }
 
         LastHole = (x, y, z, face);
-        if (!clientMode) world.Taps.Start(player, (x, y, z), face, player.Camera == null ? player : null);
+        if (!clientMode) world.Stations.Taps.Start(player, (x, y, z), face, player.Camera == null ? player : null);
         world.Sounds.PlayAt(Audio.SfxLibrary.PlopGroup, TapHoles.HolePoint(x, y, z, face,
             chunks.GetStateGlobal(x, y, z)), player.PlayerId);
         return TapClick.Started;
@@ -59,7 +59,7 @@ internal sealed class TapInteraction(World world, bool clientMode)
         }
 
         var hole = BlockType.ById[chunks.GetBlockGlobal(x, y, z)]!.TapHole!;
-        if (world.Taps.IsDry(x, y, z, hole)) return TapText.Dry;
+        if (world.Stations.Taps.IsDry(x, y, z, hole)) return TapText.Dry;
         var inventory = player.Inventory;
         var container = inventory.OffhandUsable ? inventory.OffhandItem : null;
         var stack = container != null && inventory.OffhandToolInstance > 0

@@ -26,11 +26,11 @@ internal sealed class LocalCommandHost(World world, ChatView chat) : ICommandHos
     public ICommandPlayer? FindPlayer(string name) =>
         string.Equals(name, chat.LocalName, StringComparison.OrdinalIgnoreCase) ? _self : null;
 
-    public double LightingTime => world.LightingTime;
+    public double LightingTime => world.Clock.LightingTime;
 
-    public void SetLightingTime(double seconds) => world.SetLightingTime(seconds);
+    public void SetLightingTime(double seconds) => world.Clock.SetLightingTime(seconds);
 
-    public void ForceWeather(WeatherKind kind, double seconds) => world.Weather.Force(kind, 1f, world.LightingTime, seconds);
+    public void ForceWeather(WeatherKind kind, double seconds) => world.Weather.Force(kind, 1f, world.Clock.LightingTime, seconds);
 
     public bool FireSpread
     {
@@ -40,22 +40,22 @@ internal sealed class LocalCommandHost(World world, ChatView chat) : ICommandHos
 
     public void ForceMist(float? strength) => world.Weather.ForceMist(strength);
 
-    public bool ConquerGarden(Vector3 at) => world.Gardens.TryConquerNear(at);
+    public bool ConquerGarden(Vector3 at) => world.Landmarks.Gardens.TryConquerNear(at);
 
-    public bool SpawnEntity(string name, Vector3 feet) => world.SpawnEntity(name, feet);
+    public bool SpawnEntity(string name, Vector3 feet) => world.Director.SpawnEntity(name, feet);
 
-    public int KillMobs(MobSelector selector) => world.KillMobs(selector);
+    public int KillMobs(MobSelector selector) => world.Director.KillMobs(selector);
 
     // The local player's key is empty (TameBond.IsOwnedBy)
-    public int SummonTamed(ICommandPlayer player, out int left) => world.SummonTamed("", player.Feet, out left);
+    public int SummonTamed(ICommandPlayer player, out int left) => world.Director.SummonTamed("", player.Feet, out left);
 
     public bool RaycastBlock(Vector3 origin, Vector3 direction, float range, out Vector3 cell, out Vector3 normal) =>
         BlockRaycaster.Raycast(origin, direction, range, 0f, stopAtRange: false, world.GetChunkManager(), out cell, out normal,
             out _, out _, includeFluids: false);
 
-    public TowerManager? Towers => world.Towers;
+    public TowerManager? Towers => world.Landmarks.Towers;
 
-    public EntGrove? Ents => world.EntGrove;
+    public EntGrove? Ents => world.Landmarks.EntGrove;
 
     public IWorldSource? WorldSource => world.GetChunkManager().WorldSource;
 

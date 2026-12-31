@@ -25,7 +25,7 @@ internal sealed class SkeletonKingEffects(World world, BlockDebrisSystem debris,
     internal void Update(Vector3 eye, float deltaTime)
     {
         _untilBurst -= deltaTime;
-        var kings = world.SkeletonKings;
+        var kings = world.Populations.SkeletonKings;
         for (var i = 0; i < kings.Count; i++)
         {
             var king = kings[i];

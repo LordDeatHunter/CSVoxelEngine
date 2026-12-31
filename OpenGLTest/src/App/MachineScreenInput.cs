@@ -49,23 +49,23 @@ internal sealed class MachineScreenInput(SideConfigInput owner, ClientSession se
         view.Stocks = report?.Sides ?? [];
         for (var face = 0; face < SideRoles.Faces.Length; face++)
         {
-            view.Roles[face] = w.Machines.Ports.RoleOf(cell, face);
+            view.Roles[face] = w.Stations.Machines.Ports.RoleOf(cell, face);
             view.Links[face] = MachineSides.Look(chunks, cell, face);
         }
-        var state = w.Machines.StateAt(cell);
+        var state = w.Stations.Machines.StateAt(cell);
         view.Recipes = MachineRecipes.For(kind);
-        view.Picked = w.Machines.PickAt(cell, kind);
+        view.Picked = w.Stations.Machines.PickAt(cell, kind);
         view.Recipe = view.Picked != MachineRecipes.Auto ? view.Recipes[view.Picked]
-            : state != null ? w.Machines.RecipeFor(cell, kind, state)
+            : state != null ? w.Stations.Machines.RecipeFor(cell, kind, state)
             : null;
         view.Held = state?.Held ?? [];
-        view.Progress = Math.Clamp(w.Machines.WorkCycle(cell, profile, chunks) ?? 0f, 0f, 1f);
+        view.Progress = Math.Clamp(w.Stations.Machines.WorkCycle(cell, profile, chunks) ?? 0f, 0f, 1f);
         view.Seconds = profile.Seconds;
-        view.Speed = w.Power.SpeedAt(cell);
-        var network = w.Power.NetworkAt(cell);
+        view.Speed = w.Stations.Power.SpeedAt(cell);
+        var network = w.Stations.Power.NetworkAt(cell);
         view.Draw = network?.Draw ?? 0f;
         view.Capacity = network?.Capacity ?? 0f;
-        view.Watered = kind == MachineKind.Wash ? w.Machines.Watered(cell, chunks) : null;
+        view.Watered = kind == MachineKind.Wash ? w.Stations.Machines.Watered(cell, chunks) : null;
     }
 
     private MachineReport? ReportOf(World w, (int X, int Y, int Z) cell)
@@ -79,7 +79,7 @@ internal sealed class MachineScreenInput(SideConfigInput owner, ClientSession se
         var now = Environment.TickCount64;
         if (_report != null && now - _reportAt < MachineConfig.ReportSeconds * 1000f) return _report;
         _reportAt = now;
-        return _report = MachineReport.Of(cell, w.Machines, w.GetChunkManager(), w.Chests);
+        return _report = MachineReport.Of(cell, w.Stations.Machines, w.GetChunkManager(), w.Stations.Chests);
     }
 
     internal void HandleClick(World w, MachineView view, Vector2 point, Vector2 canvas)

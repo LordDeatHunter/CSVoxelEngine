@@ -9,7 +9,7 @@ namespace VoxelEngine.Farming;
 /// <summary>
 /// Picking a ripe plant without breaking it (a block's <c>harvest</c>, <see cref="Content.Blocks.HarvestProfile"/>): a
 /// right-click on a ripe crop or cotton plant (<see cref="TryHarvest"/>, in the right-click chain) or a scythe's sweep
-/// passing over one (<see cref="TryHarvestCell"/>, from <see cref="World.ReapFor"/>) rolls the harvest's loot as drops at
+/// passing over one (<see cref="TryHarvestCell"/>, from <see cref="Interaction.Players.PlayerActions.ReapFor"/>) rolls the harvest's loot as drops at
 /// the cell and sets the cell back to its reset stage, so the block stays where it stood. An unripe cell is left alone.
 /// The stage goes through <see cref="Interaction.BlockInteractions.WriteCellState"/>, the state write's edit path
 /// (remesh, fluid and decay schedules, the client's prediction staging); the loot is rolled only where the world is

@@ -35,7 +35,7 @@ internal sealed class ChestFilterSessions(ServerState state)
     private void Send(ServerPlayer player, ClientConnection client)
     {
         HashSet<(int X, int Y, int Z)> found =
-            ChestFilter.Find(state.World.Chests, state.World.GetChunkManager(), player.Position, player.ChestFilterTerm);
+            ChestFilter.Find(state.World.Stations.Chests, state.World.GetChunkManager(), player.Position, player.ChestFilterTerm);
         if (player.ChestFilterSent is { } sent && sent.SetEquals(found)) return;
         player.ChestFilterSent = found;
         using var writer = new PacketWriter(NetMessage.ChestFilterMatches);

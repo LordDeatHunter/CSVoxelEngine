@@ -26,7 +26,7 @@ internal sealed class ChargeCasting(World world, bool clientMode)
     internal bool DroppedThisHold { get; private set; }
 
     /// <summary>Seconds the local charge has been held.</summary>
-    internal double HeldSeconds => Local.Charge.HeldSeconds(world.Now);
+    internal double HeldSeconds => Local.Charge.HeldSeconds(world.Clock.Now);
 
     /// <summary>
     /// Begins charging <paramref name="slot"/> of the staff in <paramref name="player"/>'s hand when it holds a
@@ -39,10 +39,10 @@ internal sealed class ChargeCasting(World world, bool clientMode)
             || !reading!.Chargeable)
             return false;
         if (player.Charge.IsHeld) return true;
-        player.Charge.Begin(ChargeLook.Of(reading), player.Inventory.SelectedToolInstance, slot, world.Now,
+        player.Charge.Begin(ChargeLook.Of(reading), player.Inventory.SelectedToolInstance, slot, world.Clock.Now,
             player.Health?.Health ?? 0, onSelf);
         if (clientMode)
-            world.RaiseIntent(WorldIntent.ChargeStart(world.Camera.AimEye, world.Camera.LastAimDirection, slot, onSelf));
+            world.Intents.RaiseIntent(WorldIntent.ChargeStart(world.Camera.AimEye, world.Camera.LastAimDirection, slot, onSelf));
         return true;
     }
 
@@ -54,12 +54,12 @@ internal sealed class ChargeCasting(World world, bool clientMode)
         if (!player.Charge.IsHeld) return false;
         var slot = player.Charge.Slot;
         var onSelf = player.Charge.OnSelf;
-        var level = SpellCharge.LevelOf(player.Charge.Release(world.Now));
-        var verdict = world.CastFor(player, slot, world.Circles.LocalPacing, world.Now, 0, level, onSelf);
+        var level = SpellCharge.LevelOf(player.Charge.Release(world.Clock.Now));
+        var verdict = world.Circles.CastFor(player, slot, world.Circles.LocalPacing, world.Clock.Now, 0, level, onSelf);
         var cast = verdict == CastVerdict.Cast;
-        if (!cast) world.RightClick.Refusals.Refused(verdict, world.Toast);
+        if (!cast) world.RightClick.Refusals.Refused(verdict, world.Hud.Toast);
         if (clientMode)
-            world.RaiseIntent(WorldIntent.ChargeRelease(world.Camera.AimEye, world.Camera.LastAimDirection, slot));
+            world.Intents.RaiseIntent(WorldIntent.ChargeRelease(world.Camera.AimEye, world.Camera.LastAimDirection, slot));
         if (cast) world.LocalPlayer.CastSwing(onSelf);
         return cast;
     }
@@ -71,7 +71,7 @@ internal sealed class ChargeCasting(World world, bool clientMode)
         if (!player.Charge.IsHeld) return;
         player.Charge.Drop();
         if (clientMode)
-            world.RaiseIntent(WorldIntent.UseRelease(world.Camera.AimEye, world.Camera.LastAimDirection));
+            world.Intents.RaiseIntent(WorldIntent.UseRelease(world.Camera.AimEye, world.Camera.LastAimDirection));
     }
 
     /// <summary>The button is up: the next press may charge again.</summary>
@@ -82,7 +82,7 @@ internal sealed class ChargeCasting(World world, bool clientMode)
     internal void Update()
     {
         var player = Local;
-        if (player.Charge.Tick(player.Inventory, player.Health?.IsDead ?? false, player.Health?.Health ?? 0, world.Now))
+        if (player.Charge.Tick(player.Inventory, player.Health?.IsDead ?? false, player.Health?.Health ?? 0, world.Clock.Now))
             DroppedThisHold = true;
     }
 }

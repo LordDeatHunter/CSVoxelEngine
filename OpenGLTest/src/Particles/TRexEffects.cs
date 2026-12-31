@@ -29,7 +29,7 @@ internal sealed class TRexEffects(World world, BlockDebrisSystem debris, ChunkMa
     internal void Update(float deltaTime, Vector3 eye)
     {
         _breathIn -= deltaTime;
-        var animals = world.Wildlife;
+        var animals = world.Populations.Wildlife;
         for (var i = 0; i < animals.Count; i++)
         {
             if (animals[i] is not TRex rex) continue;

@@ -29,7 +29,7 @@ public sealed class OrbTableWorldTests : IDisposable
         var (x, y, z) = PipeCell;
         _rig.World.Set(x, y, z, Block("item_pipe"));
         _rig.World.Set(x + 1, y, z, Block("wooden_chest"));
-        _rig.World.World.Pipes.Ports.Set(PipeCell, West, SideRole.Input);
+        _rig.World.World.Stations.Pipes.Ports.Set(PipeCell, West, SideRole.Input);
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class OrbTableWorldTests : IDisposable
         for (var i = 0; i < ArcanaWorksConfig.TableFilledCap; i++) Table.Filled.Add(FilledOrb(gas));
         var waiting = Table.Filled.Count;
 
-        _rig.World.World.Pipes.Update(PipeConfig.TransferSeconds, _rig.World.Manager, _rig.World.World.Chests, _rig.World.World.Machines,
+        _rig.World.World.Stations.Pipes.Update(PipeConfig.TransferSeconds, _rig.World.Manager, _rig.World.World.Stations.Chests, _rig.World.World.Stations.Machines,
             _rig.World.World.DropSpawner);
         _rig.Run(1f);
         Assert.Equal(waiting, Table.Filled.Count);

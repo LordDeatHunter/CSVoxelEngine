@@ -38,7 +38,7 @@ public sealed class BlockFireServerTests : IDisposable
         _world = new World(null!, null!, null!, null!, null!, null!, null, null, serverMode: true, worldSource: source);
         // A dry sky for as long as the test runs, held since before it began so that no fade in from the cycle's
         // weather is left: rain would put the fires out by its own chance
-        _world.Weather.Force(VoxelEngine.Weather.WeatherKind.Clear, 1f, _world.LightingTime - WeatherConfig.TransitionSeconds, 1e6);
+        _world.Weather.Force(VoxelEngine.Weather.WeatherKind.Clear, 1f, _world.Clock.LightingTime - WeatherConfig.TransitionSeconds, 1e6);
         _server = new GameServer(_world, "Test World", WorldSeed.Default, 0);
         _server.Start();
     }
@@ -203,7 +203,7 @@ public sealed class BlockFireServerTests : IDisposable
         var cell = (X: x + 4, Y: _top + 1, Z: z + 4);
         var flint = ContentRegistry.RequireItem("flint").Id;
         SetCell(cell.X, cell.Y, cell.Z, Block("wooden_chest"));
-        var chest = _world.Chests.Open(_world.GetChunkManager(), cell.X, cell.Y, cell.Z)!;
+        var chest = _world.Stations.Chests.Open(_world.GetChunkManager(), cell.X, cell.Y, cell.Z)!;
         Assert.Equal(9, ChestTransfer.Place(chest, flint, 9));
 
         Assert.True(Strike(cell.X, cell.Y, cell.Z));

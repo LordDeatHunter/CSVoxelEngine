@@ -170,7 +170,7 @@ internal sealed class GameplayInput
 
     // True unless the panel is a chest whose lid is still opening (a lantern panel has no lid)
     private static bool ChestSettled(World w) =>
-        w.ChestPanel.OpenCell is not { } c || w.ChestLids.IsFullyOpen(c.X, c.Y, c.Z);
+        w.ChestPanel.OpenCell is not { } c || w.Openables.ChestLids.IsFullyOpen(c.X, c.Y, c.Z);
 
     /// <summary>Whether the HUD draws (F1).</summary>
     internal bool HudVisible => hudVisible;
@@ -657,7 +657,7 @@ internal sealed class GameplayInput
                 if (outcome == RightClickOutcome.SpellTable && rightPressed)
                     arcanaInput.OpenFromStation(w);
                 else if (outcome == RightClickOutcome.SpellTable && HeldStaff.TryGet(w.Inventory, out _, out _))
-                    w.RightClick.Refusals.Tell(CastRefusalNotice.SpellTableText, w.Toast);
+                    w.RightClick.Refusals.Tell(CastRefusalNotice.SpellTableText, w.Hud.Toast);
                 // A chest opens its panel beside the [E] list (the click itself changes nothing here)
                 if (outcome == RightClickOutcome.Lantern)
                     panelInput.Chest.OpenLantern(w, w.RightClick.Lantern.Instance, w.RightClick.Lantern.Cell);
@@ -699,11 +699,11 @@ internal sealed class GameplayInput
                 // A tower altar says what the click came to, once per press: a held button repeats the use on the
                 // place timer (harmless, the ritual's start is idempotent) but must not repeat the toast
                 if (outcome == RightClickOutcome.Altar && rightPressed)
-                    w.Toast.Show(TowerReadout.AltarToast(w.RightClick.LastAltarVerdict));
+                    w.Hud.Toast.Show(TowerReadout.AltarToast(w.RightClick.LastAltarVerdict));
                 // ...and so does a garden's gate that stays shut
                 if (outcome == RightClickOutcome.GardenGate && rightPressed
                     && GardenGateToast.Of(w.RightClick.LastGateAnswer) is { } gateToast)
-                    w.Toast.Show(gateToast);
+                    w.Hud.Toast.Show(gateToast);
                 // Nothing in the main hand claimed the click and something in hand guards: raise it, on the press or
                 // as soon as a button already held gets something to guard with
                 if (outcome == RightClickOutcome.Guard)
@@ -822,7 +822,7 @@ internal sealed class GameplayInput
         else
         {
             middleWasPressed = false;
-            w.HoldLightingClock(deltaTime);
+            w.Clock.HoldLightingClock(deltaTime);
             // A quest card and its chime play on while the world holds still (World.Update, which steps them, is skipped)
             w.LocalPlayer.UpdateQuestToasts((float)deltaTime);
         }

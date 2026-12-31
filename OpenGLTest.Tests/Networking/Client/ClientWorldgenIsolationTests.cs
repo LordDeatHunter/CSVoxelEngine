@@ -150,21 +150,21 @@ public sealed class ClientWorldgenIsolationTests
             var reads = WorldgenReads.Count;
 
             // Mining the surface top
-            Assert.True(client.BreakBlockFor(player, top));
+            Assert.True(client.Actions.BreakBlockFor(player, top));
             Assert.Equal(BlockType.Air, CellAt(manager, top));
 
             // Placing a full cube back on it
             Assert.True(client.Inventory.Add(dirt));
             Assert.True(client.Inventory.PickBlock(dirt));
-            Assert.True(client.TryPlaceSelectedBlockAt(player, top - Vector3.UnitY, Vector3.UnitY));
+            Assert.True(client.Actions.TryPlaceSelectedBlockAt(player, top - Vector3.UnitY, Vector3.UnitY));
             Assert.Equal(dirt, CellAt(manager, top));
 
             // A leaf placed on it and mined
             Assert.True(client.Inventory.Add(leaves));
             Assert.True(client.Inventory.PickBlock(leaves));
-            Assert.True(client.TryPlaceSelectedBlockAt(player, top, Vector3.UnitY));
+            Assert.True(client.Actions.TryPlaceSelectedBlockAt(player, top, Vector3.UnitY));
             Assert.Equal(leaves, CellAt(manager, above));
-            Assert.True(client.BreakBlockFor(player, above));
+            Assert.True(client.Actions.BreakBlockFor(player, above));
             Assert.Equal(BlockType.Air, CellAt(manager, above));
 
             Assert.Equal(reads, WorldgenReads.Count);

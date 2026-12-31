@@ -64,12 +64,12 @@ internal sealed class ChannelBeams
             track.Followed = false;
 
         var local = _world.LocalPlayer.LocalContext();
-        local.Channel.Tick(_world.Inventory, local.Health?.IsDead ?? false, _world.Now);
+        local.Channel.Tick(_world.Inventory, local.Health?.IsDead ?? false, _world.Clock.Now);
         _world.Player.Channeling = local.Channel.IsHeld;
         _world.Player.ChargingSpell = local.Charge.IsHeld;
         if (local.Channel.Look.Form == ChannelForm.Beam && _world.StaffTips.Local() is { } localTip)
             Follow(LocalKey, local.Channel.Look, local.Eye, local.Forward, localTip, deltaTime);
-        foreach (var remote in _world.RemotePlayers)
+        foreach (var remote in _world.Others.Players)
             if (remote.Staff.Channel.Form == ChannelForm.Beam && StaffTips.Of(remote) is { } remoteTip)
                 Follow(remote.Id, remote.Staff.Channel, remote.Eye, Vector3Utils.FromYawPitch(remote.Yaw, remote.Pitch),
                     remoteTip, deltaTime);

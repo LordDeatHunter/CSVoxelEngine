@@ -220,7 +220,7 @@ internal sealed class LeftClickAction
         {
             if (!_hasSelectedBlock || !Mining.IsAxe(HeldItem())) return 0f;
             var (x, y, z) = _selectedBlockPosition.BlockCell();
-            if (_world.Stumps.LogAt(x, y, z) is not { } log) return 0f;
+            if (_world.Stations.Stumps.LogAt(x, y, z) is not { } log) return 0f;
             if (BlockType.ById[log.LogId] is not { SplitLoot: not null, SplitHits: > 0 } block) return 0f;
             var swing = 0f;
             if (_splitCell != null)
@@ -272,10 +272,10 @@ internal sealed class LeftClickAction
             return new LookLabelState(state.Text, state.Known, mineable, _selectedBlockPosition,
                 blockId, _chunkManager.GetStateGlobal(x, y, z),
                 EntityLight.Sample(_chunkManager, _selectedBlockPosition),
-                ElectricReadout.Detail(_world, blockId, (x, y, z)) ?? IronWorksDetail(blockId, anchorPos, x, y, z) ?? _world.Towers.Detail(blockId, x, y, z)
-                ?? (_world.CharcoalPiles.PileTouching((x, y, z)) is { } pile ? CharcoalPileReadout.Detail(pile) : null),
+                ElectricReadout.Detail(_world, blockId, (x, y, z)) ?? IronWorksDetail(blockId, anchorPos, x, y, z) ?? _world.Landmarks.Towers.Detail(blockId, x, y, z)
+                ?? (_world.Stations.CharcoalPiles.PileTouching((x, y, z)) is { } pile ? CharcoalPileReadout.Detail(pile) : null),
                 StationBarsAt(blockId, anchorPos, x, y, z)
-                ?? (_world.CharcoalPiles.PileTouching((x, y, z)) is { } charring ? CharcoalPileReadout.Bars(charring) : null),
+                ?? (_world.Stations.CharcoalPiles.PileTouching((x, y, z)) is { } charring ? CharcoalPileReadout.Bars(charring) : null),
                 DetailIconAt(blockId, x, y, z),
                 Aspects: LookAspects.For(Inventory, ArcanaThings.Of(blockId)));
         }
@@ -286,29 +286,29 @@ internal sealed class LeftClickAction
     {
         var type = BlockType.ById[blockId];
         if (type == null) return null;
-        if (ArcanaWorkProfile.Of(blockId) != null) return ArcanaWorksReadout.Bars(_world.Works, _chunkManager, blockId, (x, y, z));
+        if (ArcanaWorkProfile.Of(blockId) != null) return ArcanaWorksReadout.Bars(_world.Stations.Works, _chunkManager, blockId, (x, y, z));
         var (ax, ay, az) = ((int)anchor.X, (int)anchor.Y, (int)anchor.Z);
         if (type.Renderer == BlockRenderer.BranchPile)
-            return StationBars.Campfire(_world.Campfires, x, y, z, _chunkManager.GetStateGlobal(x, y, z), type.StackMax);
-        if (type.HandStation != null) return StationBars.Quern(_world.Querns.StateAt(x, y, z));
-        if (type.CrucibleStand) return StationBars.StandingCrucible(_world.StandingCrucibles.Peek((x, y, z)));
+            return StationBars.Campfire(_world.Stations.Campfires, x, y, z, _chunkManager.GetStateGlobal(x, y, z), type.StackMax);
+        if (type.HandStation != null) return StationBars.Quern(_world.Stations.Querns.StateAt(x, y, z));
+        if (type.CrucibleStand) return StationBars.StandingCrucible(_world.Stations.StandingCrucibles.Peek((x, y, z)));
         if (BatteryCharges.ProfileOf(blockId) != null) return ElectricReadout.Bars(_world, blockId, (x, y, z));
-        if (type.Kiln != null) return StationBars.Kiln(_world.Kilns.StateAt(ax, ay, az));
+        if (type.Kiln != null) return StationBars.Kiln(_world.Stations.Kilns.StateAt(ax, ay, az));
         if (type.IsFaucet)
             return StationBars.Faucet(_world.Interactions.Smeltery.FurnaceOfFaucet(new Vector3(x, y, z), out var furnace)
-                ? _world.Kilns.StateAt((int)furnace.X, (int)furnace.Y, (int)furnace.Z)
+                ? _world.Stations.Kilns.StateAt((int)furnace.X, (int)furnace.Y, (int)furnace.Z)
                 : null);
-        if (type.Bloomery != null) return StationBars.Bloomery(_world.Smithing.Bloomeries.StateAt(ax, ay, az));
-        if (type.CokeOven != null) return StationBars.CokeOven(_world.Smithing.CokeOvens.StateAt(anchor));
-        if (type.WorkStation != null) return StationBars.WorkStation(_world.Smithing.WorkStations.StateAt(x, y, z));
-        if (type.Barrel != null) return BarrelReadout.Bars(_world.Smithing.Barrels.StateAt(x, y, z));
-        if (type.Drying != null) return DryingReadout.Bars(_world.Smithing.Racks.StateAt(x, y, z));
-        if (type.TapHole != null) return TapReadout.Bars(_world.Taps, _chunkManager, Inventory, x, y, z);
+        if (type.Bloomery != null) return StationBars.Bloomery(_world.Stations.Smithing.Bloomeries.StateAt(ax, ay, az));
+        if (type.CokeOven != null) return StationBars.CokeOven(_world.Stations.Smithing.CokeOvens.StateAt(anchor));
+        if (type.WorkStation != null) return StationBars.WorkStation(_world.Stations.Smithing.WorkStations.StateAt(x, y, z));
+        if (type.Barrel != null) return BarrelReadout.Bars(_world.Stations.Smithing.Barrels.StateAt(x, y, z));
+        if (type.Drying != null) return DryingReadout.Bars(_world.Stations.Smithing.Racks.StateAt(x, y, z));
+        if (type.TapHole != null) return TapReadout.Bars(_world.Stations.Taps, _chunkManager, Inventory, x, y, z);
         if (type.Power is { Kind: PowerKind.Machine } power)
-            return StationBars.Machine(_world.Machines.StateAt(MachineManager.AnchorOf(_chunkManager, (x, y, z))), power.Seconds,
-                _world.Power.SpeedAt((x, y, z)),
-                _world.Power.NetworkAt((x, y, z)));
-        return StationBars.Mold(blockId, _world.Casting.StateAt(x, y, z));
+            return StationBars.Machine(_world.Stations.Machines.StateAt(MachineManager.AnchorOf(_chunkManager, (x, y, z))), power.Seconds,
+                _world.Stations.Power.SpeedAt((x, y, z)),
+                _world.Stations.Power.NetworkAt((x, y, z)));
+        return StationBars.Mold(blockId, _world.Stations.Casting.StateAt(x, y, z));
     }
 
     // The item a stamp mill, sawmill, quern, spinning wheel or loom under the crosshair holds, drawn beside its status line; 0 for anything else
@@ -316,8 +316,8 @@ internal sealed class LeftClickAction
     {
         var type = BlockType.ById[blockId];
         if (type?.Power is { Kind: PowerKind.Machine })
-            return _world.Machines.StateAt(MachineManager.AnchorOf(_chunkManager, (x, y, z))) is { Count: > 0 } machine ? machine.InputId : (ushort)0;
-        if (type?.HandStation != null) return _world.Querns.StateAt(x, y, z)?.InputId ?? 0;
+            return _world.Stations.Machines.StateAt(MachineManager.AnchorOf(_chunkManager, (x, y, z))) is { Count: > 0 } machine ? machine.InputId : (ushort)0;
+        if (type?.HandStation != null) return _world.Stations.Querns.StateAt(x, y, z)?.InputId ?? 0;
         return 0;
     }
 
@@ -325,36 +325,36 @@ internal sealed class LeftClickAction
     private string? IronWorksDetail(ushort blockId, Vector3 anchor, int x, int y, int z)
     {
         var type = BlockType.ById[blockId];
-        if (ArcanaWorkProfile.Of(blockId) != null) return ArcanaWorksReadout.Detail(_world.Works, _chunkManager, blockId, (x, y, z));
-        if (type?.Bloomery != null && _world.Smithing.Bloomeries.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is { } bloomery)
+        if (ArcanaWorkProfile.Of(blockId) != null) return ArcanaWorksReadout.Detail(_world.Stations.Works, _chunkManager, blockId, (x, y, z));
+        if (type?.Bloomery != null && _world.Stations.Smithing.Bloomeries.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is { } bloomery)
             return SmithingReadout.Bloomery(bloomery);
-        if (type?.CokeOven != null && _world.Smithing.CokeOvens.StateAt(anchor) is { } oven) return SmithingReadout.CokeOven(oven);
-        if (type?.WorkStation != null && _world.Smithing.WorkStations.StateAt(x, y, z) is { } station)
+        if (type?.CokeOven != null && _world.Stations.Smithing.CokeOvens.StateAt(anchor) is { } oven) return SmithingReadout.CokeOven(oven);
+        if (type?.WorkStation != null && _world.Stations.Smithing.WorkStations.StateAt(x, y, z) is { } station)
             return SmithingReadout.WorkStation(station);
-        if (type?.Barrel != null) return BarrelReadout.Detail(_world.Smithing.Barrels.StateAt(x, y, z));
-        if (type?.Drying != null && _world.Smithing.Racks.StateAt(x, y, z) is { } rack)
+        if (type?.Barrel != null) return BarrelReadout.Detail(_world.Stations.Smithing.Barrels.StateAt(x, y, z));
+        if (type?.Drying != null && _world.Stations.Smithing.Racks.StateAt(x, y, z) is { } rack)
             return DryingReadout.Detail(rack, DryingRules.AirAt(_chunkManager, _world.WeatherNow, x, y, z));
         if (type?.Power is { Kind: PowerKind.Machine } power)
         {
             // A machine structure keeps its state, pick and recipe under its anchor, whichever cell is looked at
             var cell = MachineManager.AnchorOf(_chunkManager, (x, y, z));
-            var pick = _world.Machines.PickAt(cell, power.Machine);
-            var state = _world.Machines.StateAt(cell);
+            var pick = _world.Stations.Machines.PickAt(cell, power.Machine);
+            var state = _world.Stations.Machines.StateAt(cell);
             // What it holds is worked by: its pick, or on auto the recipe that takes every stack (a mix names its result)
-            var recipe = state is { Held.Count: > 0 } ? _world.Machines.RecipeFor(cell, power.Machine, state) : null;
+            var recipe = state is { Held.Count: > 0 } ? _world.Stations.Machines.RecipeFor(cell, power.Machine, state) : null;
             var named = pick != MachineRecipes.Auto ? MachineRecipes.For(power.Machine)[pick] : recipe?.Mix != null ? recipe : null;
-            return StationBars.MachineDetail(power.Machine, _world.Power.SpeedAt((x, y, z)), state,
-                _world.Power.NetworkAt((x, y, z)), named == null ? null : Inventory.DisplayName(named.ResultId),
+            return StationBars.MachineDetail(power.Machine, _world.Stations.Power.SpeedAt((x, y, z)), state,
+                _world.Stations.Power.NetworkAt((x, y, z)), named == null ? null : Inventory.DisplayName(named.ResultId),
                 recipe == null || state == null ? null : MachineManager.Missing(recipe, state),
                 unworkable: state is { Held.Count: > 0 } && recipe == null && MachineKinds.HoldsInput(power.Machine));
         }
         // A big wheel is in its network by its hub, whichever cell is looked at
         if (type?.WheelRimId is not (null or 0)) (x, y, z) = WheelCells.HubAt(_chunkManager, (x, y, z));
         if (type?.Power is { } block)
-            return StationBars.PowerDetail(_world.Power.NetworkAt((x, y, z)), _world.Power.SpeedAt((x, y, z)),
+            return StationBars.PowerDetail(_world.Stations.Power.NetworkAt((x, y, z)), _world.Stations.Power.SpeedAt((x, y, z)),
                 block.Kind == PowerKind.Clutch
                 && (_chunkManager.GetStateGlobal(x, y, z) & PowerProfile.ClutchOpenBit) != 0);
-        if (type?.HandStation != null) return StationBars.QuernDetail(_world.Querns.StateAt(x, y, z));
+        if (type?.HandStation != null) return StationBars.QuernDetail(_world.Stations.Querns.StateAt(x, y, z));
         return null;
     }
 
@@ -523,7 +523,7 @@ internal sealed class LeftClickAction
             if (!justPressed || !_world.Interactions.StageWork.TryUse(World.InteractionReach, player)) return;
             Camera.NotifyPlayerAction();
             LocalPlayer.PunchSwing();
-            _world.RaiseIntent(WorldIntent.Hammer(Camera.AimEye, _selectedAimDirection, _selectedBlockPosition));
+            _world.Intents.RaiseIntent(WorldIntent.Hammer(Camera.AimEye, _selectedAimDirection, _selectedBlockPosition));
             // The button still held after the last cut must not swing at what the block stood on
             _awaitRelease = true;
             return;
@@ -600,7 +600,7 @@ internal sealed class LeftClickAction
         }
 
         // A log standing on a stump takes the blow (it wobbles) instead of the stump being mined
-        if (_world.Stumps.LogAt((int)_selectedBlockPosition.X, (int)_selectedBlockPosition.Y, (int)_selectedBlockPosition.Z) != null)
+        if (_world.Stations.Stumps.LogAt((int)_selectedBlockPosition.X, (int)_selectedBlockPosition.Y, (int)_selectedBlockPosition.Z) != null)
         {
             StopBreaking();
             UpdateStumpHit();
@@ -665,7 +665,7 @@ internal sealed class LeftClickAction
             _popElapsed = BlockPopSeconds;
             // A connected client: the server starts its own count of this break here, and judges
             // the completion against it (BreakProgress)
-            _world.RaiseIntent(WorldIntent.BreakStart(Camera.AimEye, _selectedAimDirection, _breakingBlockPosition));
+            _world.Intents.RaiseIntent(WorldIntent.BreakStart(Camera.AimEye, _selectedAimDirection, _breakingBlockPosition));
         }
 
         // Zero hardness covers two cases: a real block of hardness 0 (pebbles) pops on first
@@ -727,7 +727,7 @@ internal sealed class LeftClickAction
 
             _breakDamage += _breakPower;
             // The server hears of a client's blows itself (SharedBreaks)
-            if (!_clientMode) _world.WaspNests?.Hit(_breakingBlockPosition, _breakingBlockId, Camera.Position);
+            if (!_clientMode) _world.Landmarks.WaspNests?.Hit(_breakingBlockPosition, _breakingBlockId, Camera.Position);
 
             var breaks = _breakDamage >= _breakHardness;
             if (!breaks)
@@ -789,7 +789,7 @@ internal sealed class LeftClickAction
             var lead = seconds * PlayerModel.SwordImpactProgress(SwordSwing.HammerStrike);
             if (_workCooldown > lead) return;
             _world.Interactions.TryTrackWorkStationAt(cell, out _);
-            if (_world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z) is not { Workable: not null })
+            if (_world.Stations.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z) is not { Workable: not null })
                 return;
             _strikeCell = cell;
             _strikeImpactIn = lead;
@@ -838,15 +838,15 @@ internal sealed class LeftClickAction
     {
         var gap = WorkGapSeconds(held);
         // Read before the hit counts: the last hit of a recipe clears the pick
-        var worked = _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z);
+        var worked = _world.Stations.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z);
         var finishes = worked?.Workable is { } recipe && worked.Hits + 1 >= recipe.Hits;
         if (_clientMode)
         {
             _world.Interactions.TryTrackWorkStationAt(cell, out _);
-            if (_world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z) is not { Workable: not null })
+            if (_world.Stations.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z) is not { Workable: not null })
                 return false;
         }
-        else if (_world.WorkStationHitFor(cell, gap, 0f, LocalPlayer.LocalContext().Quests).Kind == WorkHitKind.Refused)
+        else if (_world.Interactions.WorkStationHit(cell, gap, 0f, LocalPlayer.LocalContext().Quests).Kind == WorkHitKind.Refused)
         {
             return false;
         }
@@ -860,7 +860,7 @@ internal sealed class LeftClickAction
         else
             _debris.Burst(cell, stationId, ParticleConfig.BlockDebrisPerHit, columns: _chunkManager.ColumnSource);
         Camera.AddHitKick(Vector3.Zero, BreakKick.Strength(finishes ? WorkKickHardness * 2f : WorkKickHardness, false));
-        _world.RaiseIntent(WorldIntent.Hammer(Camera.AimEye, _selectedAimDirection, cell));
+        _world.Intents.RaiseIntent(WorldIntent.Hammer(Camera.AimEye, _selectedAimDirection, cell));
         return true;
     }
 
@@ -876,7 +876,7 @@ internal sealed class LeftClickAction
 
         var cell = _selectedBlockPosition;
         var (x, y, z) = cell.BlockCell();
-        if (_world.Stumps.LogAt(x, y, z) is not { } log) return;
+        if (_world.Stations.Stumps.LogAt(x, y, z) is not { } log) return;
         Camera.NotifyPlayerAction();
 
         if (Mining.IsAxe(HeldItem()) && BlockType.ById[log.LogId]?.SplitLoot != null)
@@ -893,8 +893,8 @@ internal sealed class LeftClickAction
         LocalPlayer.PunchSwing();
         PlayHitSfx(log.LogId, cell);
         _debris.Burst(cell, log.LogId, ParticleConfig.BlockDebrisPerHit, columns: _chunkManager.ColumnSource);
-        _world.StumpHitFor(cell, split: false);
-        _world.RaiseIntent(WorldIntent.StumpHit(Camera.AimEye, _selectedAimDirection, cell));
+        _world.RightClick.Stump.TryHit(cell, split: false);
+        _world.Intents.RaiseIntent(WorldIntent.StumpHit(Camera.AimEye, _selectedAimDirection, cell));
     }
 
     /// <summary>
@@ -912,7 +912,7 @@ internal sealed class LeftClickAction
         _splitCell = null;
 
         var (x, y, z) = cell.BlockCell();
-        if (_world.Stumps.LogAt(x, y, z) is not { } log) return;
+        if (_world.Stations.Stumps.LogAt(x, y, z) is not { } log) return;
 
         PlayHitSfx(log.LogId, cell);
         // Only the blow that finishes the split bursts the whole log; the ones before it chip it
@@ -920,9 +920,9 @@ internal sealed class LeftClickAction
         _debris.Burst(cell, log.LogId, finishes ? ParticleConfig.StumpSplitDebris : ParticleConfig.BlockDebrisPerHit,
             columns: _chunkManager.ColumnSource);
         Camera.AddHitKick(Vector3.Zero, BreakKick.Strength(finishes ? SplitKickHardness : SplitKickHardness / 2f, false));
-        _world.StumpHitFor(cell, split: true);
+        _world.RightClick.Stump.TryHit(cell, split: true);
         _awaitRelease = finishes;
-        _world.RaiseIntent(WorldIntent.StumpHit(Camera.AimEye, _selectedAimDirection, cell));
+        _world.Intents.RaiseIntent(WorldIntent.StumpHit(Camera.AimEye, _selectedAimDirection, cell));
     }
 
     // The hardness the camera kick of a split is sized as: a heavy blow, like felling a trunk
@@ -957,7 +957,7 @@ internal sealed class LeftClickAction
         // The rest of a trunk's row comes down with it; a client's comes from the server, which judges it
         if (!_clientMode) ChopRow.TakeDown(_world, player, _breakRow, cell, BiteFace);
         Edits.RemoveBlock(cell, player);
-        _world.MakeNoise(cell, TRexConfig.BreakNoiseBlocks);
+        _world.Populations.MakeNoise(cell, TRexConfig.BreakNoiseBlocks);
         RemeshRow();
         // A felled trunk's root stays behind as its stump, so the cell need not end as air, only as something else
         if (Edits.BlockIdAt(cell) != mined)
@@ -966,7 +966,7 @@ internal sealed class LeftClickAction
             // Only the mined cell counts, never the torches and pebbles it was holding up
             player.Quests?.OnBroke(mined);
         }
-        _world.RaiseIntent(WorldIntent.BreakComplete(Camera.AimEye, _selectedAimDirection, cell));
+        _world.Intents.RaiseIntent(WorldIntent.BreakComplete(Camera.AimEye, _selectedAimDirection, cell));
         // Completed, so the StopBreaking that follows sends no abort
         _isBreaking = false;
     }
@@ -976,7 +976,7 @@ internal sealed class LeftClickAction
     private void RaiseBreakAbort()
     {
         if (_isBreaking)
-            _world.RaiseIntent(WorldIntent.BreakAbort(Camera.AimEye, _selectedAimDirection, _breakingBlockPosition, _breakDamage));
+            _world.Intents.RaiseIntent(WorldIntent.BreakAbort(Camera.AimEye, _selectedAimDirection, _breakingBlockPosition, _breakDamage));
     }
 
     // The engine side face (0 -Z, 1 +Z, 2 -X, 3 +X) a horizontal normal points out of, or -1 for a vertical one
@@ -1085,7 +1085,7 @@ internal sealed class LeftClickAction
             var weight = LocalPlayer.PunchSwing();
             if (_clientMode)
             {
-                _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, NetAttackKind.Punch));
+                _world.Intents.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, NetAttackKind.Punch));
                 // The predicted connect sparks too, like the hit-stop's freeze below
                 Strikes.SpawnHitSparks(target, player.Eye, held, at);
             }
@@ -1118,7 +1118,7 @@ internal sealed class LeftClickAction
         Camera.NotifyPlayerAction();
         LocalPlayer.PunchSwing();
         if (_clientMode)
-            _world.RaiseIntent(WorldIntent.CartStrike(player.Eye, player.ViewDirection, cartId));
+            _world.Intents.RaiseIntent(WorldIntent.CartStrike(player.Eye, player.ViewDirection, cartId));
         return true;
     }
 
@@ -1147,7 +1147,7 @@ internal sealed class LeftClickAction
         bool connected;
         if (_clientMode)
         {
-            _world.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, kind, charge));
+            _world.Intents.RaiseIntent(WorldIntent.AttackWith(player.Eye, _selectedAimDirection, kind, charge));
             connected = HasBladeTarget(player.Eye, _selectedAimDirection, cone, HeldItem(), out var predicted);
             if (connected) Strikes.SpawnHitSparks(predicted.Mob, player.Eye, HeldItem(), predicted.At);
         }
@@ -1218,7 +1218,7 @@ internal sealed class LeftClickAction
         {
             if (BlockType.ById[Edits.BlockIdAt(cell)] is not { CutBySwings: true }) continue;
             if (!BlockRaycaster.ClearLineToCell(player.Eye, cell, _chunkManager)) continue;
-            _world.BreakBlockFor(player, cell, predicted: false);
+            _world.Actions.BreakBlockFor(player, cell, predicted: false);
         }
     }
 

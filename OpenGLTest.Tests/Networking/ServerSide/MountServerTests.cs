@@ -139,7 +139,7 @@ public sealed class MountServerTests : IDisposable
         var at = new Vector3(MathF.Floor(owner.Position.X) + 4.5f, feetY, MathF.Floor(owner.Position.Z) + 0.5f);
         var chunks = _world.GetChunkManager();
         TickUntil(() => chunks.ChunkAt((int)at.X, (int)at.Y - 1, (int)at.Z) != null, "the camel's chunk never loaded");
-        Assert.True(_world.SpawnEntity(Deer.CamelName, at));
+        Assert.True(_world.Director.SpawnEntity(Deer.CamelName, at));
         var camel = _world.Mobs.OfType<Animal>().Last(m => m.Type.Name == Deer.CamelName);
         camel.Tame(owner.Name);
         camel.Bond!.Saddles = 1;
@@ -165,7 +165,7 @@ public sealed class MountServerTests : IDisposable
         TickUntil(() => chunks.ChunkAt((int)at.X, (int)at.Y - 1, (int)at.Z) != null, "the mount's chunk never loaded");
         Animal Put(string name, Vector3 feet)
         {
-            Assert.True(_world.SpawnEntity(name, feet));
+            Assert.True(_world.Director.SpawnEntity(name, feet));
             return _world.Mobs.OfType<Animal>().Last(m => m.Type.Name == name);
         }
         var mount = Put(Triceratops.EntityName, at);
@@ -228,7 +228,7 @@ public sealed class MountServerTests : IDisposable
         var at = new Vector3(MathF.Floor(anaPlayer.Position.X) + 4.5f, feetY, MathF.Floor(anaPlayer.Position.Z) + 0.5f);
         var chunks = _world.GetChunkManager();
         TickUntil(() => chunks.ChunkAt((int)at.X, (int)at.Y - 1, (int)at.Z) != null, "the camel's chunk never loaded");
-        Assert.True(_world.SpawnEntity(Deer.CamelName, at));
+        Assert.True(_world.Director.SpawnEntity(Deer.CamelName, at));
         var camel = _world.Mobs.OfType<Animal>().Single(m => m.Type.Name == Deer.CamelName);
         camel.Tame("Ana");
         camel.Bond!.Saddles = 1;

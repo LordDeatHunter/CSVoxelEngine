@@ -9,7 +9,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Simulation.Tower;
 
 /// <summary>A right-click on a tower's roof altar through the real chain (<see
-/// cref="RightClickAction.TryUseSelected(float, out RightClickOutcome)"/>, <see cref="World.UseAltar"/>).</summary>
+/// cref="RightClickAction.TryUseSelected(float, out RightClickOutcome)"/>, <see cref="Simulation.Landmarks.WorldLandmarks.UseAltar"/>).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class TowerAltarWorldTests : IDisposable
@@ -54,7 +54,7 @@ public sealed class TowerAltarWorldTests : IDisposable
         manager.Chunks[chunkPos] = chunk;
         chunk.SetBlockRaw((int)AltarCell.X - (int)chunkPos.X * Chunk.Size, (int)AltarCell.Y - (int)chunkPos.Y * Chunk.Size,
             (int)AltarCell.Z - (int)chunkPos.Z * Chunk.Size, TowerPalette.AltarBlock, 0);
-        return (_world, _world.Towers.Track(Record(open)));
+        return (_world, _world.Landmarks.Towers.Track(Record(open)));
     }
 
     private static RightClickOutcome Click(World world)
@@ -70,7 +70,7 @@ public sealed class TowerAltarWorldTests : IDisposable
         var (world, record) = WorldWithAltar(clientMode: false);
 
         Assert.Equal(RightClickOutcome.Altar, Click(world));
-        Assert.Equal(AltarCell, world.LastAltarCell);
+        Assert.Equal(AltarCell, world.RightClick.LastAltarCell);
         Assert.Equal(AltarVerdict.Begin, world.RightClick.LastAltarVerdict);
         Assert.Equal(TowerAltarState.Ritual, record.AltarState);
 
@@ -84,13 +84,13 @@ public sealed class TowerAltarWorldTests : IDisposable
     {
         var (world, record) = WorldWithAltar(clientMode: true);
         var intents = new System.Collections.Generic.List<WorldIntent>();
-        world.IntentRaised += intents.Add;
+        world.Intents.IntentRaised += intents.Add;
 
         Assert.Equal(RightClickOutcome.Altar, Click(world));
         Assert.Equal(AltarVerdict.Begin, world.RightClick.LastAltarVerdict);
         // The prediction changes nothing: the server's replay of the Use intent begins the ritual
         Assert.Equal(TowerAltarState.Dormant, record.AltarState);
-        Assert.Equal(AltarVerdict.Begin, world.UseAltar(AltarCell));
+        Assert.Equal(AltarVerdict.Begin, world.Landmarks.UseAltar(AltarCell));
         Assert.Equal(TowerAltarState.Dormant, record.AltarState);
         var intent = Assert.Single(intents);
         Assert.Equal(NetIntentKind.Use, intent.Kind);

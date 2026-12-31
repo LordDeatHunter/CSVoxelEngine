@@ -246,7 +246,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 if (step.Target == "player")
                     world.LocalPlayer.DamagePlayer(step.Amount);
                 else
-                    world.DamageAllMobs(step.Amount);
+                    world.Director.DamageAllMobs(step.Amount);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} damage {step.Target} by {step.Amount}");
                 Advance();
                 break;
@@ -322,7 +322,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "champion":
                 // The live mob nearest the column becomes a champion with the named trait (none when omitted)
                 var trait = step.Text is { } traitName ? Enum.Parse<ChampionTrait>(traitName, ignoreCase: true) : ChampionTrait.None;
-                if (!world.MakeChampionNear(step.Pos!.Value, trait))
+                if (!world.Director.MakeChampionNear(step.Pos!.Value, trait))
                     throw new InvalidOperationException($"Step {_step + 1} (champion) found no live mob.");
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} champion {trait} near {step.Pos}");
                 Advance();
@@ -342,7 +342,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "raptor":
                 // The nearest galeraptor that is free starts the named attack on the player now
                 var attack = Enum.Parse<RaptorAttack>(step.Text!, ignoreCase: true);
-                var started = world.BeginRaptorAttack(attack);
+                var started = world.Director.BeginRaptorAttack(attack);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} raptor {attack}: {(started ? "started" : "no free galeraptor")}");
                 Advance();
                 break;
@@ -350,14 +350,14 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "pharaoh":
                 // Every risen pharaoh does the named move next
                 var pharaohMove = Enum.Parse<PharaohMove>(step.Text!, ignoreCase: true);
-                foreach (var pharaoh in world.CaveMobs.OfType<Pharaoh>()) pharaoh.Combat?.Order(pharaohMove);
+                foreach (var pharaoh in world.Populations.CaveMobs.OfType<Pharaoh>()) pharaoh.Combat?.Order(pharaohMove);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} pharaoh {pharaohMove}");
                 Advance();
                 break;
             case "sandworm":
                 // Every sandworm starts the named move as soon as it digs
                 var move = Enum.Parse<SandwormPhase>(step.Text!, ignoreCase: true);
-                foreach (var worm in world.Sandworms) worm.Brain.Order(move);
+                foreach (var worm in world.Populations.Sandworms) worm.Brain.Order(move);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} sandworm {move}");
                 Advance();
                 break;
@@ -449,7 +449,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
 
             case "statuecrumble":
-                world.Statues.CrumbleLoose();
+                world.Landmarks.Statues.CrumbleLoose();
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} statues crumble");
                 Advance();
                 break;
@@ -504,7 +504,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
             case "hammer":
                 // One hit that ignores the hammer's gap, so a scenario can film the whole work in a few frames
-                world.WorkStationHitFor(step.Pos!.Value, 0f, 0f);
+                world.Interactions.WorkStationHit(step.Pos!.Value, 0f, 0f);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} hammer {step.Pos}");
                 Advance();
                 break;
@@ -523,7 +523,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "towerclear":
                 // Clears the floor of the tower around the camera (its piles spent, its skeletons dead), so its
                 // door opens on the next frames as if the floor had been fought
-                var cleared = world.ClearTowerFloor(world.Camera.Position, step.Floor);
+                var cleared = world.Landmarks.ClearTowerFloor(world.Camera.Position, step.Floor);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} towerclear floor {step.Floor}: "
                               + (cleared ? "cleared" : "no tower here"));
                 Advance();
@@ -531,15 +531,15 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
             case "altar":
                 // A right-click on the tower altar at that cell, through the same call the click chain makes
-                var verdict = world.UseAltar(step.Pos!.Value);
-                world.Toast.Show(TowerReadout.AltarToast(verdict));
+                var verdict = world.Landmarks.UseAltar(step.Pos!.Value);
+                world.Hud.Toast.Show(TowerReadout.AltarToast(verdict));
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} altar {step.Pos}: {verdict}");
                 Advance();
                 break;
 
             case "towerdefeat":
                 // Marks the Skeleton King of the tower around the camera killed, so the real collapse runs
-                var defeated = world.DefeatTower(world.Camera.Position);
+                var defeated = world.Landmarks.DefeatTower(world.Camera.Position);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} towerdefeat: "
                               + (defeated ? "defeated" : "no tower here"));
                 Advance();
@@ -610,7 +610,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 // The random tick, the weather draw and the drying racks this many times faster, for a scenario that films
                 // a snowfall or a cheese ripening
                 world.RandomTicks.Speed = step.Scale;
-                world.Smithing.Racks.Speed = step.Scale;
+                world.Stations.Smithing.Racks.Speed = step.Scale;
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} tickspeed {step.Scale}");
                 Advance();
                 break;
@@ -673,7 +673,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                         if (gear.Info.Eyewear != null) worn[ArmorLook.EyewearIndex] = gear.Id;
                         else if ((int)gear.Info.Slot < GearConfig.ArmorSlotCount) worn[(int)gear.Info.Slot] = gear.Id;
                 var standInId = StandInId + 1 + step.Slot;
-                var standIn = world.RemotePlayers.FirstOrDefault(r => r.Id == standInId) ?? world.AddStandIn(standInId, step.Text ?? "Stand-in");
+                var standIn = world.Others.Players.FirstOrDefault(r => r.Id == standInId) ?? world.Others.AddStandIn(standInId, step.Text ?? "Stand-in");
                 if (step.Look is { } character) standIn.Look = character;
                 standIn.SetTarget(step.Pos!.Value, step.Yaw ?? 0f, step.Pitch ?? 0f,
                     action: step.Action switch
@@ -701,7 +701,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 var seat = Entities.Taming.Taming.SeatFor(bond, mount.Type.Mount!, maySteer: false);
                 if (seat < 0) throw new InvalidOperationException($"Step {_step + 1}: the {step.Entity} has no free seat behind, or no saddle.");
                 bond.Seat(seat, StandInId);
-                world.AddStandIn(StandInId, "Passenger");
+                world.Others.AddStandIn(StandInId, "Passenger");
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} passenger on the {step.Entity} (seat {seat})");
                 Advance();
                 break;
@@ -711,7 +711,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             {
                 // The locked rattle (a locked chest plays it when refused), on demand
                 var cell = step.Pos!.Value;
-                var played = world.ChestLids.Wobble((int)cell.X, (int)cell.Y, (int)cell.Z);
+                var played = world.Openables.ChestLids.Wobble((int)cell.X, (int)cell.Y, (int)cell.Z);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} chest wobble at {cell}"
                               + (played ? "" : " (ignored: the lid is open or moving)"));
                 Advance();
@@ -733,7 +733,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "chestfill":
             {
                 var cell = step.Pos!.Value;
-                var chest = world.Chests.Open(world.GetChunkManager(), (int)cell.X, (int)cell.Y, (int)cell.Z)
+                var chest = world.Stations.Chests.Open(world.GetChunkManager(), (int)cell.X, (int)cell.Y, (int)cell.Z)
                             ?? throw new InvalidOperationException($"chestfill: no chest at {cell}");
                 var put = ChestTransfer.Place(chest, ContentRegistry.Require(step.Block!), step.Count);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} chest fill {put} {step.Block} at {cell}");
@@ -742,7 +742,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             }
 
             case "glassfilter":
-                world.ChestFilter.Search(step.Text!);
+                world.Openables.ChestFilter.Search(step.Text!);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} glass filter '{step.Text}'");
                 Advance();
                 break;
@@ -948,7 +948,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         var type = ContentRegistry.RequireBlock("bloomery");
         var anchor = BuildStructure(step, type);
 
-        var bloomeries = world.Smithing.Bloomeries;
+        var bloomeries = world.Stations.Smithing.Bloomeries;
         bloomeries.Ensure(anchor, step.State & 3, type.Id);
         for (var i = 0; i < step.Ore; i++)
             bloomeries.TryAddOre(anchor, type.Bloomery!.OreId);
@@ -969,7 +969,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         // A one-cell stove is set down as itself, facing the step's state; a multiblock kiln is built and converted
         var anchor = type.Multiblock == null ? SetStove(step, type) : BuildStructure(step, type);
 
-        var kilns = world.Kilns;
+        var kilns = world.Stations.Kilns;
         kilns.Ensure(anchor, step.State & 3, type.Id);
         var fuel = ContentRegistry.RequireItem("coal");
         for (var i = 0; i < step.Fuel; i++)
@@ -1045,7 +1045,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         var chunk = chunks.ChunkAt((int)cell.X, (int)cell.Y, (int)cell.Z)
             ?? throw new InvalidOperationException($"Step {_step + 1} builds at {cell}, which is not in a loaded chunk.");
         chunk.PlaceBlockAt(cell, type.Id, chunks, 0);
-        var anvils = world.Smithing.WorkStations;
+        var anvils = world.Stations.Smithing.WorkStations;
         anvils.Ensure(cell, type.Id);
         if (step.Metal == null) return;
         // A scenario names the metal cold; an anvil takes it hot
@@ -1073,7 +1073,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             ?? throw new InvalidOperationException($"Step {_step + 1} builds at {cell}, which is not in a loaded chunk.");
         chunk.PlaceBlockAt(cell, type.Id, chunks, 0);
         var unknown = new List<string>();
-        world.Smithing.Barrels.Ensure(cell, type.Id).Contents = BarrelSaveCodec.Import(step.Barrel, type.Barrel!, unknown);
+        world.Stations.Smithing.Barrels.Ensure(cell, type.Id).Contents = BarrelSaveCodec.Import(step.Barrel, type.Barrel!, unknown);
         if (unknown.Count > 0) throw new InvalidOperationException($"Step {_step + 1} fills a barrel with {string.Join(", ", unknown)}, which no barrel holds.");
     }
 
@@ -1089,7 +1089,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         var chunk = chunks.ChunkAt((int)cell.X, (int)cell.Y, (int)cell.Z)
             ?? throw new InvalidOperationException($"Step {_step + 1} builds at {cell}, which is not in a loaded chunk.");
         chunk.PlaceBlockAt(cell, type.Id, chunks, 0);
-        var racks = world.Smithing.Racks;
+        var racks = world.Stations.Smithing.Racks;
         racks.Ensure(cell, type.Id);
         var state = racks.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
         var recipe = step.Metal == null ? profile.Recipes[0]
@@ -1117,7 +1117,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
         if (step.Target == "player")
         {
-            var applied = world.ApplyPlayerEffect(step.Effect!, step.Scale);
+            var applied = world.LocalPlayer.ApplyPlayerEffect(step.Effect!, step.Scale);
             Log.WriteLine(applied ? label : $"{label}: refused (immune or dead)");
             return;
         }
@@ -1150,16 +1150,16 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 return;
             case "bite":
                 // A fish that already bit by itself is as good as a forced one
-                if (world.Fishing.IsPlaying(world.LocalAnglerId)) return;
-                if (!world.Fishing.ForceBite(world.LocalAnglerId, world.Wildlife))
+                if (world.Fishing.IsPlaying(world.Angling.LocalAnglerId)) return;
+                if (!world.Fishing.ForceBite(world.Angling.LocalAnglerId, world.Populations.Wildlife))
                 {
-                    var lure = world.Fishing.LureOf(world.LocalAnglerId);
+                    var lure = world.Fishing.LureOf(world.Angling.LocalAnglerId);
                     throw new InvalidOperationException($"Step {_step + 1} (fish bite) found no calm fish near a floating lure "
                         + $"(lure {lure?.Position}, floating {lure?.InWater}, bitten {lure?.IsBitten}).");
                 }
                 return;
             case "hold":
-                world.Fishing.SetInput(world.LocalAnglerId, step.Text == "left", step.Text == "right");
+                world.Fishing.SetInput(world.Angling.LocalAnglerId, step.Text == "left", step.Text == "right");
                 return;
             case "reel":
                 world.Fishing.Reel(context);
@@ -1191,12 +1191,12 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
     {
         if (step.SnapToGround)
         {
-            if (!world.TryGroundHeight((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), out var ground))
+            if (!world.GetChunkManager().TryGroundHeight((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), out var ground))
                 throw new InvalidOperationException(
                     $"Step {_step + 1} spawns on column ({feet.X}, {feet.Z}), whose ground height is unavailable.");
             feet.Y = ground + 1;
         }
-        if (!world.SpawnEntity(step.Entity!, feet, step.Size, step.Tier))
+        if (!world.Director.SpawnEntity(step.Entity!, feet, step.Size, step.Tier))
             throw new InvalidOperationException(
                 $"Step {_step + 1} cannot spawn '{step.Entity}': an unknown entity, or the mob hard cap is full.");
         Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} spawn {step.Entity} (size {step.Size}, tier {step.Tier}) at {feet}");
@@ -1207,10 +1207,10 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
     {
         var gx = (int)MathF.Floor(point.X);
         var gz = (int)MathF.Floor(point.Z);
-        if (!world.TryGroundHeight(gx, gz, out var growGround))
+        if (!world.GetChunkManager().TryGroundHeight(gx, gz, out var growGround))
             throw new InvalidOperationException(
                 $"Step {_step + 1} grows on column ({gx}, {gz}), whose ground height is unavailable.");
-        var result = world.TryGrowTree(step.Species!, gx, growGround + 1, gz, step.GrowSteps);
+        var result = world.Trees.TryGrowTree(step.Species!, gx, growGround + 1, gz, step.GrowSteps);
         if (!result.Succeeded)
             throw new InvalidOperationException(
                 $"Step {_step + 1} could not grow {step.Species} on column ({gx}, {gz}): {result.Status}.");

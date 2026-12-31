@@ -27,12 +27,12 @@ internal sealed class LocalCommandPlayer(World world, Func<string> name) : IComm
     // Held until the cells there are in and lifted out of any solid, so a teleport never buries the player
     public bool TryTeleport(Vector3 feet, out string refusal)
     {
-        if (world.Pyramids.RefusesTeleport(Name, Eye, feet, out refusal)) return false;
+        if (world.Landmarks.Pyramids.RefusesTeleport(Name, Eye, feet, out refusal)) return false;
         world.LocalPlayer.Arrival.BeginAt(feet);
         return true;
     }
 
-    public int Give(ushort id, int count) => world.CreditItem(id, count);
+    public int Give(ushort id, int count) => world.Pickup.CreditItem(id, count);
 
     // Singleplayer's modes are the player's own to switch (a keybind does it too)
     public bool TrySetModes(bool creative, bool flying, out string refusal)

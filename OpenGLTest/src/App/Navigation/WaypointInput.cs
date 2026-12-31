@@ -145,7 +145,7 @@ internal sealed class WaypointInput(InputManager inputManager, RenderManager ren
         if (View.Page != WaypointPage.Edit) return;
         if (!View.Confirm(w.LocalPlayer.Waypoints))
         {
-            if (View.CanConfirm) w.Toast.Show(WaypointText.Full);
+            if (View.CanConfirm) w.Hud.Toast.Show(WaypointText.Full);
             return;
         }
         if (View.Page == WaypointPage.List) RefreshRows(w);

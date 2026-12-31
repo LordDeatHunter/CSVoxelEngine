@@ -276,7 +276,7 @@ internal sealed class InventoryPanelInput
         if (ActiveWorld is not { IsPlaying: true } world) return;
         SetInventoryOpen(false);
         world.SiteGhost.Show(recipe);
-        world.Toast.Show("Right-click to set it down, left-click to put it away");
+        world.Hud.Toast.Show("Right-click to set it down, left-click to put it away");
     }
 
     /// <summary>

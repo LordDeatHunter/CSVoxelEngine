@@ -9,7 +9,7 @@ namespace VoxelEngine.Interaction;
 /// pipes. Owned by <see cref="ArcanaWorksInteraction"/>.</summary>
 internal sealed class ArcanaWorksOutlet(World world) : IArcanaWorksOutlet
 {
-    public SideRoles ItemPipeSides => world.Pipes.Ports;
+    public SideRoles ItemPipeSides => world.Stations.Pipes.Ports;
 
     public void Drop(ushort id, Vector3 at, int count, Vector3? hop = null) =>
         world.DropSpawner.SpawnAt(id, at, hop, count: count);

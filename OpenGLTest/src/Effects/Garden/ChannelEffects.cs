@@ -45,7 +45,7 @@ internal sealed class ChannelEffects(World world, ChunkManager chunks, FireParti
         _near.Clear();
         Aimed = null;
         var (x, y, z) = world.Camera.Position.BlockCell();
-        foreach (var record in world.Gardens.Records)
+        foreach (var record in world.Landmarks.Gardens.Records)
         {
             if (!record.Site.Holds(x, y, z)) continue;
             foreach (var room in record.Site.Furniture.Puzzles)
@@ -64,7 +64,7 @@ internal sealed class ChannelEffects(World world, ChunkManager chunks, FireParti
 
     private void Show(GardenRecord record, GardenPuzzleRoom room, float deltaTime)
     {
-        var live = (LiveRootChannels)world.Puzzles.Of(record, room);
+        var live = (LiveRootChannels)world.Landmarks.Puzzles.Of(record, room);
         _near.Add(live);
         if (!_views.TryGetValue(live, out var view)) _views[live] = view = new ChannelView(chunks, record.Site, live);
         var bloomed = view.Bloom;
@@ -126,7 +126,7 @@ internal sealed class ChannelEffects(World world, ChunkManager chunks, FireParti
         fire.Glints(crown, GreenGlint, 14, 1.3f, 0.05f);
         fire.Puff(crown, 8, 0.9f, FireParticleKind.Pollen);
         Splash(view.Basin + new Vector3(0.5f, WaterRow, 0.5f), 0.45f, 10, 1.4f);
-        world.GardenEffects?.Glow(crown + Vector3.UnitY * 0.4f);
+        world.Shows?.GardenEffects.Glow(crown + Vector3.UnitY * 0.4f);
     }
 
     private int? AimedTileOf(ChannelView view)

@@ -21,7 +21,7 @@ namespace VoxelEngine.Networking.ServerSide;
 /// start and completion, placement, a claimed right-click, a throw, a landed attack) carrying a
 /// per-player sequence id and the eye and aim it was made from. The server checks the eye against
 /// the player's authoritative position, that the aim reaches and sees the named cell
-/// (<see cref="World.RaycastFor"/>), the player's edit rate and, for a break, its own count of the
+/// (<see cref="Interaction.Players.PlayerActions.RaycastFor"/>), the player's edit rate and, for a break, its own count of the
 /// hits since the start (<see cref="BreakProgress"/>), then replays the action for that player
 /// through the singleplayer rules (<see cref="ServerPlayer.Context"/>). Every intent is answered, in
 /// order: the authoritative cells around its target (<see cref="NetMessage.BlockCorrection"/>, for
@@ -63,7 +63,7 @@ namespace VoxelEngine.Networking.ServerSide;
 /// with a <see cref="NetMessage.PlayerStatus"/> carrying the modes the player really has.
 /// </para>
 /// <para>
-/// The world streams chunks around every connected player (<see cref="World.Focus"/>, fed from
+/// The world streams chunks around every connected player (<see cref="Chunks.Streaming.WorldStreaming.Focus"/>, fed from
 /// <see cref="World.ServerPlayers"/>), so players far apart each get their own terrain and a chunk
 /// unloads only once it is outside every player's radius. The server's own camera stays at the
 /// world spawn: it is the streaming focus only while nobody is online, and where joiners appear.
@@ -104,7 +104,7 @@ public sealed class GameServer : IDisposable
         _transport = new ServerTransport(port);
         _broadcasts = new ServerBroadcasts(_state);
         _streaming = new StreamRequests(_state);
-        _state.World.GetLodManager().ColumnRecordChanged += _streaming.OnColumnRecordChanged;
+        _state.World.Streaming.Lod.ColumnRecordChanged += _streaming.OnColumnRecordChanged;
         _chat = new ServerChat(_state, _broadcasts);
         _sessions = new PlayerSessions(_state, _chat, worldName, seed);
         _sessions.ClientRemoved = _streaming.RemoveClient;
@@ -480,7 +480,7 @@ public sealed class GameServer : IDisposable
             client.Close();
         _state.Pending.Clear();
         _streaming.Stop();
-        _state.World.GetLodManager().ColumnRecordChanged -= _streaming.OnColumnRecordChanged;
+        _state.World.Streaming.Lod.ColumnRecordChanged -= _streaming.OnColumnRecordChanged;
         _state.Clients.Clear();
         _state.Players.Clear();
         _state.PlayerList.Clear();

@@ -48,9 +48,9 @@ public sealed class StationNullWorldTests
             worldStore = new ChunkSaveStore(directory);
             world = new World(null!, null!, null!, null!, null!, null!, null, worldStore);
             Assert.True(RunUntil(world, () => world.IsPlaying, 60), "the store-backed world did not become ready");
-            Assert.False(world.LoadTimedOut);
-            Assert.True(world.Campfires.IsLit(2, (int)High, 2));
-            Assert.Equal(15f, LanternState.Of(world.Lanterns.Peek((4, (int)High, 4)))!.Remaining);
+            Assert.False(world.Streaming.LoadTimedOut);
+            Assert.True(world.Stations.Campfires.IsLit(2, (int)High, 2));
+            Assert.Equal(15f, LanternState.Of(world.Stations.Lanterns.Peek((4, (int)High, 4)))!.Remaining);
             Assert.True(world.SaveAndDispose());
 
             var saved = StationSaveCodec.TryParse(File.ReadAllBytes(Path.Combine(directory, StationSaveCodec.FileName)));
