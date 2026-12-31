@@ -1218,6 +1218,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ChamberCandidate.cs    # a cell's candidate room before linking: fits, center, floor, radius, height, hash
         ChamberDome.cs         # a dome over a gently tilted, rolling floor with scree at the foot: its signed distance
         ChamberPassage.cs      # a passage between two rooms (arch, slope, squeeze, drop with a lip): its signed distance
+        NeighborCells.cs       # a chamber cell's 26 neighbors, enumerated without an allocation
         ChamberPassages.cs     # picks the kinds and sizes of the passages between two linked rooms
         PassageKind.cs         # the passage kinds
         ChamberShaft.cs        # a drifting vertical shaft (the sinkhole's drop into a lower room): its signed distance
@@ -1429,7 +1430,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         OutpostHut.cs          # one hut: an outpost template, its turns and origin
         OutpostGallery.cs      # one gallery: heading, first and last step, rope side, chest; the lane-to-column rule
         OutpostBridge.cs       # what the terrain asks of one gallery: open floor per step, prop drops, rope lengths
-        OutpostSites.cs        # where the outposts are (cheap, cached per cell), nearest search, Reaches, Prepare
+        OutpostSites.cs        # where the outposts are (cheap, cached per cell), nearest search, Prepare, and
+                               #   the hash-only spot (TryPlace) with the lookups that ask it first (TryGetNear, TryGetReaching)
         OutpostPlans.cs        # the bridge plan of a site, read through CaveTerrainProbe and cached per cell
         OutpostStamp.cs        # a chunk's share: the propped hall, the galleries with frames, decks, rails, props
                                #   and ropes, the hut stamps, the waystone shrine (ShrineOf); its band

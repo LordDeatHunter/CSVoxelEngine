@@ -17,6 +17,10 @@ internal static class MountainPassages
 
     private static readonly Func<(int X, int Z), MountainPassage?> BuildFor = PassageFinder.Build;
 
+    /// <summary>No passage's floor lies lower, nor the ground it takes down in front of a mouth: both feet stand over the sea
+    /// (<see cref="PassageFinder"/>).</summary>
+    internal const int LowestGroundY = WorldGenerationConfig.SeaLevel + 1;
+
     /// <summary>Whether passages generate at all: a Dynamic world with the feature on.</summary>
     internal static bool Active => PassageConfig.Enabled > 0f && WorldSeed.Profile == WorldGenProfile.Dynamic;
 
