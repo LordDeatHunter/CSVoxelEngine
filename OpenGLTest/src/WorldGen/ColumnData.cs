@@ -167,6 +167,10 @@ public sealed class ColumnData
     /// it.</summary>
     internal readonly bool[]? Craggy;
 
+    /// <summary>What the columns in alpine dress wear (<c>WorldGen/Alps</c>), <see cref="CraggySurface.Land"/> on every
+    /// other: null when none is. Only <see cref="TerrainGenerator.Compute(int, int)"/> fills it.</summary>
+    internal CraggySurface[]? Alpine { get; init; }
+
     /// <summary>The floors of the trails that cross this chunk column (<see cref="TrailPaving"/>), or null. Only
     /// <see cref="TerrainGenerator.Compute(int, int)"/> fills it.</summary>
     internal TrailRows? Trails { get; init; }

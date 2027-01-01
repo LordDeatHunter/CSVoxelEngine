@@ -10,6 +10,9 @@ internal sealed class RangeColumns(int count)
     /// <summary>The columns on a range's body (<see cref="ColumnData.Craggy"/>).</summary>
     internal bool[]? OnRange { get; private set; }
 
+    /// <summary>What the columns in alpine dress wear (<see cref="ColumnData.Alpine"/>), or null.</summary>
+    internal CraggySurface[]? Alpine { get; private set; }
+
     /// <summary>The columns whose rock is opened under their top (<see cref="CraggyHollows.Apply"/>).</summary>
     internal CraggyColumn[]? Hollowed { get; private set; }
 
@@ -25,6 +28,8 @@ internal sealed class RangeColumns(int count)
     internal void Add(int index, in CraggyColumn range, bool waterfall)
     {
         if (range.Fade >= 1f) MarkOnRange(index);
+        // A hollow keeps its opening, so nothing seals its rock
+        if (range.Alpine && !range.Hollow) (Alpine ??= new CraggySurface[count])[index] = range.Surface;
         if (range.OnLedge || range.TrailFloor != TrailFloor.None) (Paths ??= new bool[count])[index] = true;
         if (waterfall) return;
         if (range.Hollow) (Hollowed ??= new CraggyColumn[count])[index] = range;

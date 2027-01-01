@@ -8,12 +8,12 @@ namespace VoxelEngine.WorldGen.Ranges;
 internal readonly record struct TrailStride(float X, float Z, float UpX, float UpZ, float Slope, float Y);
 
 /// <summary>
-/// The walk a trail is laid out along: from the foot of a range's smooth face (<see cref="CraggyRanges.SmoothRise"/>) round
+/// The walk a trail is laid out along: from the foot of a mountain's smooth face (<see cref="ITrailFace"/>) round
 /// its contour, climbing at each leg's grade, to a goal near the top. A leg ends where the face does, at a river's gap or a
 /// saddle lower than the trail, or sooner, and the next one doubles back over it from a spot gentle enough for a switchback;
-/// where that leads nowhere the walk goes back and turns elsewhere. Pure in the body and the hash.
+/// where that leads nowhere the walk goes back and turns elsewhere. Pure in the face and the hash.
 /// </summary>
-internal sealed class TrailWalk(CraggyRangeSite body, ulong hash, float goal)
+internal sealed class TrailWalk(ITrailFace face, ulong hash, float goal)
 {
     /// <summary>Blocks between two strides.</summary>
     internal const float Step = 2f;
@@ -39,20 +39,9 @@ internal sealed class TrailWalk(CraggyRangeSite body, ulong hash, float goal)
     /// <summary>Walks to the goal; false when this hash's walk does not get there.</summary>
     internal bool Run()
     {
-        var along = body.HalfLength * (1.7f * SplitMix64.Unit(hash, 1) - 0.85f);
-        var side = SplitMix64.Unit(hash, 2) < 0.5f ? -1f : 1f;
-        for (var aside = body.Width * 1.5f; aside > body.Width * 0.4f; aside -= 1.5f)
-        {
-            // The foot, where the range's own ground begins
-            var (x, z) = body.CrestPoint(along, side * aside);
-            if (CraggyRanges.SmoothRise(body, x, z, out _) < TrailRangeConfig.StartRise) continue;
-            return IsOpen(x, z) && Leg(x, z, SurfaceAt(x, z, out _), SplitMix64.Unit(hash, 3) < 0.5f ? -1f : 1f, 0f);
-        }
-        return false;
+        if (!face.TryFoot(hash, out var x, out var z)) return false;
+        return IsOpen(x, z) && Leg(x, z, face.SurfaceAt(x, z, out _), SplitMix64.Unit(hash, 3) < 0.5f ? -1f : 1f, 0f);
     }
-
-    private float SurfaceAt(float x, float z, out CraggySpot spot) =>
-        CraggyRanges.SmoothRise(body, x, z, out spot) + body.BaseAt(spot.Along);
 
     // One leg from (x, z, y), the flank's way up on its left or right, and every leg over it
     private bool Leg(float x, float z, float y, float way, float easeBefore)
@@ -108,8 +97,8 @@ internal sealed class TrailWalk(CraggyRangeSite body, ulong hash, float goal)
         for (var step = 0; step * Step < TrailRangeConfig.MaxLeg && _budget-- > 0; step++)
         {
             const float probe = 3f;
-            var gx = (SurfaceAt(x + probe, z, out _) - SurfaceAt(x - probe, z, out _)) / (2f * probe);
-            var gz = (SurfaceAt(x, z + probe, out _) - SurfaceAt(x, z - probe, out _)) / (2f * probe);
+            var gx = (face.SurfaceAt(x + probe, z, out _) - face.SurfaceAt(x - probe, z, out _)) / (2f * probe);
+            var gz = (face.SurfaceAt(x, z + probe, out _) - face.SurfaceAt(x, z - probe, out _)) / (2f * probe);
             var slope = MathF.Sqrt(gx * gx + gz * gz);
             if (slope < 0.05f) return false;
             // The way up turns slowly, so a dent in the face does not kink the trail
@@ -134,28 +123,20 @@ internal sealed class TrailWalk(CraggyRangeSite body, ulong hash, float goal)
         var steep = MathF.Max(from.Slope, 0.35f);
         for (var i = 0; i < 3; i++)
         {
-            var move = Math.Clamp((y - SurfaceAt(x, z, out _)) / steep, -2.5f, 2.5f);
+            var move = Math.Clamp((y - face.SurfaceAt(x, z, out _)) / steep, -2.5f, 2.5f);
             x += from.UpX * move;
             z += from.UpZ * move;
         }
-        var surface = SurfaceAt(x, z, out var spot);
+        var surface = face.SurfaceAt(x, z, out var ground);
         // Past a ridge's end its base line runs on over lower land: the trail keeps where the range itself stands
-        return MathF.Abs(surface - y) < 2.5f && surface - body.BaseAt(spot.Along) > TrailRangeConfig.StartRise - 2f;
+        return MathF.Abs(surface - y) < 2.5f && surface - ground > TrailRangeConfig.StartRise - 2f;
     }
 
     // Whether the range stands ungated round (x, z): no river's gap, shore or desert edge near
-    private static bool IsOpen(float x, float z)
+    private bool IsOpen(float x, float z)
     {
         const float round = 11f;
-        return IsWhole(x - round, z - round) && IsWhole(x + round, z - round) && IsWhole(x - round, z + round)
-               && IsWhole(x + round, z + round);
-    }
-
-    private static bool IsWhole(float x, float z)
-    {
-        var biome = BiomeClassifier.BiomeWeights(x, z, out var ocean, out var desert);
-        var climate = new CraggyClimate(MathF.Max(ocean, BiomeClassifier.PreIslandOceanWeight(x, z)), desert,
-            BiomeClassifier.WetlandWeight(x, z, ocean), biome);
-        return CraggyRanges.Gate(x, z, climate) >= 1f;
+        return face.IsWhole(x - round, z - round) && face.IsWhole(x + round, z - round) && face.IsWhole(x - round, z + round)
+               && face.IsWhole(x + round, z + round);
     }
 }

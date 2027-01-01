@@ -123,6 +123,7 @@ down, which matters for ramp thresholds).
 | `DesertLifeNoise` | 613 | 1/520 | 2 | Dynamic desert life zones (`Desert/DesertZones`): dead sand vs plain vs lively, red ground, ridge fade |
 | `FrostTerrain` noises | 881..889 | 1/670 (zones), 1/56, 1/29, 1/161..1/32 (spikes), 1/83, 1/222, 1/133 | 1..2 | Dynamic frozen wasteland only (zones, plains swell, heave ridges, three spike octaves, spike warp, envelope, massif lump); block salt `FROB` |
 | `FrostCracks` noises | 890..893 | 1/17 (warp), 1/56 (mask), 1/33 (depth, width) | 1 | Dynamic frozen plains' cracks only; cell salts `FRCR`, `FRBR`, width jitter `FRJT` |
+| `Alpine` noises | 851..854 | 1/430 (bend), 1 (form, scaled by the caller), 1 (flutes), 1 (turf) | 1 | Dynamic alpine regions and the great ranges' meadows only; site salt `ALPS`, flora salt `ALPF` |
 | `CliffProw` noises | 831..833 | 1/26, 1/7, 1/22 | 1 | Dynamic cliff prows' outline, flutes and top only; site salt `PROW` |
 | Desert hollows | none | `ValueLattice` only | - | Dynamic red desert only; hash salts `HOLO`, `HOSC`, `HOFE`, `HOFL`, `HOLE`, `HOJT`, `HOBD`, `HOSD`, `HOCP`, `HOSP`, `HORG`. Added 2026-12-31: re-lays the red desert under a hollow, and drops the desert rock, anomaly, sinkhole, oil pool or salt flat that stood there |
 | `ScorchRelief` noises | 401..410 | 1/52..1/400 | 1..2 | Dynamic shattered scorchlands only (fissures coarse and fine, their warp, plateau tilt, ridges, dunes, scars and their mask, fissure lava); district salt `SCHD`, crater, sinkhole and form salts in `ScorchCraters`/`ScorchSinkholes`/`ScorchForms` |
@@ -675,6 +676,9 @@ wild massifs and the shelf term follows the lifted land; `CraggyHollows` opens t
 **Trailed ranges (`WorldGen/Ranges/TrailRanges.cs`, Dynamic only).** The great ranges (ceiling Y 286) and the mid ranges with
 their walkable trails share the craggy ranges' place in the height term (`RangeSites.Sample`); `TrailPaving` dresses the
 floors in the chunk fill. Full description: `docs/agents/biomes.md` "Trailed ranges".
+
+**Alpine regions (`WorldGen/Alps/AlpineRegions.cs`, Dynamic only).** Sampled in `RangeSites.Sample` over the ranges, on the land
+without them. Full description: `docs/agents/biomes.md` "Alpine regions".
 
 #### Surface/soil blocks (`ColumnCache.GenerateColumn`)
 | Biome | Top | Soil | Notes |
@@ -1250,7 +1254,9 @@ Grep `Biome\.` to confirm; at time of writing:
 27. **A trail is walkable and the clouds stay out of the rock.** Every trailed range has a trail from its foot to near its
    summit by single steps with room over it, whatever else worldgen lays there. Only a great range stands over the relief
    ceiling, and it stays under the sky's cloud sea; a craggy range without one in its place is bit for bit the same. The
-   verdicts ask in one direction: craggy spots, great, craggy, mid (`TrailRangesTests`).
+   verdicts ask in one direction: craggy spots, great, craggy, mid (`TrailRangesTests`). An alpine region's verdict asks only
+   spots and climates (`IsSpotNear`, `MayLieNear`) and `WildFreeLandHeight`, so every other verdict may ask it; its trail is
+   walkable too (`AlpineRegionsTests`).
 28. **A passage is walked straight through and its roof holds.** From foot to foot the floor changes by single steps with room
    over it, whatever chunk it crosses, and every roofed column keeps `PassageConfig.MinRoof` rows of whole rock. Off a passage's
    columns and in a Legacy world nothing changes. The verdict reads the finished land, the water and the other features'
@@ -1528,6 +1534,9 @@ unchanged); 23 of 300 random chunk columns changed.
   features that keep off them change existing Dynamic seeds there, with the same seams. The great salt was picked so the
   default seed keeps its best known craggy ranges. Any change to a `TrailRangeConfig` cell, salt, try count or trail number
   re-lays them.
+* **Alpine regions and meadows re-lay their footprints (2026-12).** Existing Dynamic seeds change inside a region, on the great
+  ranges that carry a meadow, and where a landform, a passage or a river that reached into a region gives way or moves within its
+  own cell; all other land is bit for bit the same. Any change to an `AlpineConfig` cell, salt or shape number re-lays them.
 * **Rock towers re-lay their footprints.** Existing Dynamic seeds regenerate unmodified chunks under a tower (about 2 %
   of land) with the tower, so a saved world shows a cliff at the edge of its edited chunks there; the tree thinning round
   a tower changes the trees there too. Any change to a `RockTowerConfig` frequency, threshold, cell size, salt or offset
