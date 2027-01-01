@@ -516,6 +516,19 @@ internal static class WaterBodies
     /// ocean weight are the river's inland field.</summary>
     internal static float RiverWeight(float x, float z, float oceanWeight, out float reach)
     {
+        var weight = UndriedRiverWeight(x, z, oceanWeight, out reach);
+        if (reach >= 1f) return 0f;
+        // A river runs dry at the rim of an alpine region
+        var kept = Alps.AlpineRegions.RiverKept(x, z);
+        if (kept <= 0f) reach = float.MaxValue;
+        return weight * kept;
+    }
+
+    /// <summary><see cref="RiverWeight(float, float, float, out float)"/> as if no alpine region dried the river: what the
+    /// verdicts an alpine region's own verdict reads must ask (a wild massif's tarn), or the two ask each other without
+    /// end.</summary>
+    internal static float UndriedRiverWeight(float x, float z, float oceanWeight, out float reach)
+    {
         reach = float.MaxValue;
         var widening = RiverMouth.WidthScale(oceanWeight);
         var ridge = RiverRidge(x, z, RiverMouth.MaskOpening(oceanWeight), out var mask);
@@ -526,11 +539,7 @@ internal static class WaterBodies
         var width = BigRivers.ChannelWidthAt(x, z, BigRivers.Grade(x, z)) * widening;
         var t = ridge / width;
         reach = t;
-        if (t >= 1f) return 0f;
-        // A river runs dry at the rim of an alpine region
-        var kept = Alps.AlpineRegions.RiverKept(x, z);
-        if (kept <= 0f) reach = float.MaxValue;
-        return mask * (1f - t * t) * kept;
+        return t >= 1f ? 0f : mask * (1f - t * t);
     }
 
     /// <summary>0..1 how far (x, z) lies from a river's channel, for a mountain that must leave the river its valley
