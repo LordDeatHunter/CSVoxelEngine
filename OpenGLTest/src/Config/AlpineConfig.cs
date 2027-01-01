@@ -191,9 +191,6 @@ public static class AlpineConfig
     public const float MeadowChance = 0.75f;
     /// <summary>How many of the points along its crest (<c>CraggyRangeSite.Knots</c>) must lie in such a climate.</summary>
     public const int MeadowKnots = 4;
-    /// <summary>How far the meadow side's walls melt into one even ramp.</summary>
-    public const float MeadowEven = 0.9f;
-
     /// <summary>Steepest smooth face a meadow lies on, and how much higher the snow begins on its side.</summary>
     public const float MeadowMaxSlope = 2.1f;
     public const float MeadowSnowLift = 118f;

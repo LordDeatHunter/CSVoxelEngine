@@ -214,7 +214,7 @@ internal static class CraggyRanges
     internal static Flank FlankOf(CraggyRangeSite site, in CraggySpot spot, float x, float z, float gate)
     {
         var form = _formNoise.GetNoise(x, z);
-        var even = EvenAt(site, spot, x, z);
+        var even = EvenAt(x, z);
         var climb = MathF.Min(spot.Climb, 1f) * gate;
         var crest = site.CrestAt(spot.Along);
         var step = 2f / spot.Width;
@@ -231,16 +231,12 @@ internal static class CraggyRanges
     {
         spot = Locate(site, x, z);
         if (spot.Climb <= 0f) return 0f;
-        return site.CrestAt(spot.Along) * Section(MathF.Min(spot.Climb, 1f), _formNoise.GetNoise(x, z), EvenAt(site, spot, x, z));
+        return site.CrestAt(spot.Along) * Section(MathF.Min(spot.Climb, 1f), _formNoise.GetNoise(x, z), EvenAt(x, z));
     }
 
     // How far the flank's walls melt into an even slope at (x, z)
-    private static float EvenAt(CraggyRangeSite site, in CraggySpot spot, float x, float z)
-    {
-        var even = CraggyRangeConfig.MaxEvenShare * MathUtils.SmoothStep(0.05f, 0.5f, _formNoise.GetNoise(x - 9001f, z + 9001f));
-        // A meadow's ramp is even all over, and runs out round the range's ends
-        return site.MeadowSide == spot.Side ? MathUtils.Lerp(even, MathF.Max(even, AlpineConfig.MeadowEven), spot.Facing) : even;
-    }
+    private static float EvenAt(float x, float z) =>
+        CraggyRangeConfig.MaxEvenShare * MathUtils.SmoothStep(0.05f, 0.5f, _formNoise.GetNoise(x - 9001f, z + 9001f));
 
     /// <summary>
     /// The share of the crest's rise at <paramref name="climb"/> (0 foot, 1 crest line): a gentle apron, a wall, a

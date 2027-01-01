@@ -81,25 +81,23 @@ internal static class TrailRanges
         if (surface == CraggySurface.Green
             && baseHeight + rise >= MathF.Max(CraggyRangeConfig.GreenTopHeight, baseHeight + TrailRangeConfig.GreenRise))
             surface = CraggySurface.Bare;
-        // The high meadow: a whole ramp of turf on one side, the shoulders and ledges on the other
-        if (body.MeadowSide != 0 && fade >= 1f && !hollow)
-            surface = Meadow(body, spot, flank, surface, flat, tier.Ceiling - baseHeight, ref rise);
+        // The high meadow lies on the range as it stands; its walls keep their own rock
+        var meadow = site.MeadowSide != 0 && fade >= 1f && !hollow;
+        if (meadow) surface = Meadow(site, spot, flank, surface, flat);
         var column = new CraggyColumn(baseHeight + rise, fade, surface, flat >= 1f,
-            hollow, gate) { OwnCeiling = tier.Ceiling, Alpine = body.MeadowSide != 0 && fade >= 1f };
+            hollow, gate) { OwnCeiling = tier.Ceiling, Alpine = meadow && surface is not (CraggySurface.Bare or CraggySurface.Green) };
         return trailed && trail.Distance < TrailRangeConfig.ShapeReach ? TrailShape.Cut(column, trail, x, z) : column;
     }
 
-    private static CraggySurface Meadow(CraggyRangeSite body, in CraggySpot spot, in CraggyRanges.Flank flank,
-        CraggySurface surface, float flat, float room, ref float rise)
+    // What a column of a range with a meadow wears: turf wherever one side is gentle enough, and on the other the shoulders
+    // and ledges only. Where the range is green already it stays as it is
+    private static CraggySurface Meadow(TrailRangeSite site, in CraggySpot spot, in CraggyRanges.Flank flank,
+        CraggySurface surface, float flat)
     {
-        var salt = (int)(body.Hash & 1023) + spot.Side;
-        var turf = AlpineTurf.At(spot.Contour, (1f - spot.Climb) * spot.Width, spot.Climb, salt);
-        if (spot.Side != body.MeadowSide)
-            return surface != CraggySurface.Bare || flat >= 1f || flank.Slope < CraggyRangeConfig.BareSlope ? turf.Surface : surface;
-        if (flank.Slope > AlpineConfig.MeadowMaxSlope) return CraggySurface.Bare;
-        // The fins and ribs stand off the paths and grow in from the foot
-        rise = MathF.Min(rise + turf.Lift * (1f - flat) * MathUtils.SmoothStep(14f, 40f, flank.Rise) * spot.Facing, room);
-        return turf.Surface;
+        var steepest = spot.Side == site.MeadowSide ? AlpineConfig.MeadowMaxSlope : CraggyRangeConfig.BareSlope;
+        if (surface != CraggySurface.Bare || flat < 1f && flank.Slope > steepest) return surface;
+        var body = site.Body;
+        return AlpineTurf.At(spot.Contour, (1f - spot.Climb) * spot.Width, spot.Climb, (int)(body.Hash & 1023) + spot.Side).Surface;
     }
 
     /// <summary>The cells the hollows take out of a trailed range's column (<see cref="CraggyRanges.HollowCells"/>).</summary>
@@ -122,7 +120,7 @@ internal static class TrailRanges
 
     /// <summary>0..1 how far the meadow tint covers the grass at (x, z): nothing off the great ranges that carry one.</summary>
     internal static float MeadowTint(float x, float z) =>
-        Active && Great.At(x, z, out var spot) is { Body.MeadowSide: not 0 } ? MathUtils.SmoothStep(0.05f, 0.3f, spot.Climb) : 0f;
+        Active && Great.At(x, z, out var spot) is { MeadowSide: not 0 } ? MathUtils.SmoothStep(0.05f, 0.3f, spot.Climb) : 0f;
 
     /// <summary>Whether a great range takes the place of a craggy one: their bodies would run into each other.</summary>
     internal static bool TakesPlaceOf(CraggyRangeSite craggy) => Active && Great.Crowds(craggy);
@@ -134,7 +132,7 @@ internal static class TrailRanges
         if (!Active || Great.At(x, z, out var spot) is not { } site) return 0f;
         var warm = TerrainStrata.IsArid(TerrainGenerator.BiomeAt(x, z));
         var lift = warm ? TrailRangeConfig.WarmSnowLift : TrailRangeConfig.SnowLift;
-        if (site.Body.MeadowSide == spot.Side) lift = MathF.Max(lift, AlpineConfig.MeadowSnowLift);
+        if (site.MeadowSide == spot.Side) lift = MathF.Max(lift, AlpineConfig.MeadowSnowLift);
         return lift * MathUtils.SmoothStep(0f, 0.15f, spot.Climb);
     }
 

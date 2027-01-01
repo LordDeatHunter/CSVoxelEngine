@@ -129,14 +129,11 @@ internal static class TrailRangeVerdict
             highest = body.Crest[k];
             tops = body.Base[k];
         }
-        // A range stands by the trail up its own body, so a meadow, which reshapes one side, never adds or drops a range
         if (Trail(body, tops, highest) is not { } trail) return null;
-        if (lattice.Tier.Great && MeadowSide(body) is var side and not 0)
+        return new TrailRangeSite(lattice.Tier, body, 700f + 90f * SplitMix64.Unit(body.Hash, 42), [trail])
         {
-            var green = body.WithMeadow(side);
-            if (Trail(green, tops, highest) is { } climb) (body, trail) = (green, climb);
-        }
-        return new TrailRangeSite(lattice.Tier, body, 700f + 90f * SplitMix64.Unit(body.Hash, 42), [trail]);
+            MeadowSide = lattice.Tier.Great ? MeadowSide(body) : 0,
+        };
     }
 
     private static RangeTrail? Trail(CraggyRangeSite body, float tops, float highest)

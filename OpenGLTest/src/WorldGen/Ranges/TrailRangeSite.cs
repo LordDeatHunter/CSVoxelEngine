@@ -15,6 +15,10 @@ internal sealed class TrailRangeSite(TrailRangeTier tier, CraggyRangeSite body, 
     /// <summary>The trails, the one that runs from the foot to near the top first.</summary>
     internal RangeTrail[] Trails { get; } = trails;
 
+    /// <summary>The side of the crest, -1 or 1, whose slopes carry a high meadow (<see cref="Alps.AlpineTurf"/>), or 0 on a
+    /// range without one. The meadow is a dress: it never moves a block of the range's shape.</summary>
+    internal int MeadowSide { get; init; }
+
     /// <summary>The nearest point of any trail within <paramref name="reach"/> blocks of (x, z).</summary>
     internal bool TryTrail(float x, float z, float reach, out TrailPoint nearest)
     {

@@ -1466,11 +1466,11 @@ the climate and the spawns); **mid** ranges are craggy-sized. About one range in
   (`SurfaceClearance`).
 
 - **High meadows.** About one great range in four carries grass (`TrailRangeVerdict.MeadowSide`: `MeadowChance`, and `MeadowKnots`
-  of its crest's points in forest, steppe, savanna or jungle with no desert, burnt or frozen land on the rest). One flank, the
-  meadow side, melts into an even ramp of turf up to the crest (`CraggyRanges.EvenAt`), the other wears turf on its shoulders and
-  ledges only; the dress is the alpine regions' (`AlpineTurf`, see "Alpine regions"), the snow begins `MeadowSnowLift` higher and
-  the grass takes the lush meadow tint. The range stands or falls by the trail of its plain body, so a meadow never adds or drops
-  one, and a meadow body without a trail falls back to the plain one. Switch `AlpineMeadow`.
+  of its crest's points in forest, steppe, savanna or jungle with no desert, burnt or frozen land on the rest). The range
+  keeps its shape and its trail to the block; only what was bare changes its dress (`TrailRanges.Meadow`). One flank, the meadow side, wears turf wherever it is no
+  steeper than `MeadowMaxSlope`, the other on its shoulders and ledges only, and the walls keep their own rock; the dress is the
+  alpine regions' (`AlpineTurf`, see "Alpine regions"), the snow begins `MeadowSnowLift` higher and the grass takes the lush meadow
+  tint. Switch `AlpineMeadow`.
 
 `TrailRangesTests`; `visual-examples/great-ranges.json` (`VOXEL_TIME=147`).
 

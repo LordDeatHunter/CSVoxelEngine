@@ -54,9 +54,9 @@
     { "op": "teleport", "pos": [-2499.5, 131, 2230.5], "yaw": 36, "pitch": 15 },
     { "op": "screenshot", "name": "standing_on_the_trail", "hideHud": true },
 
-    { "op": "teleport", "pos": [330.5, 150.5, -1420.5], "yaw": 137, "pitch": 2 },
+    { "op": "teleport", "pos": [420.5, 150, -1049.5], "yaw": -180, "pitch": -1 },
     { "op": "wait", "seconds": 110 },
-    { "op": "teleport", "pos": [330.5, 150.5, -1420.5], "yaw": 137, "pitch": 2 },
+    { "op": "teleport", "pos": [420.5, 150, -1049.5], "yaw": -180, "pitch": -1 },
     { "op": "screenshot", "name": "great_range_meadow", "hideHud": true }
   ]
 }
