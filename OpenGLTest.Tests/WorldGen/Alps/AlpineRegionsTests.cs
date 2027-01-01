@@ -56,6 +56,24 @@ public sealed class AlpineRegionsTests
         });
     }
 
+    // A verdict that a landform it reads asks back never returns (a massif's tarn once asked for the river a region dries)
+    [Theory]
+    [InlineData(7)]
+    [InlineData(8)]
+    [InlineData(99)]
+    public void ARegionsVerdictNeverAsksItself(int seed)
+    {
+        TestContent.EnsureLoaded();
+        try
+        {
+            WorldSeed.Apply(seed, WorldGenProfile.Dynamic);
+            for (var gx = -2; gx < 2; gx++)
+                for (var gz = -2; gz < 2; gz++)
+                    AlpineRegions.SiteAt(gx, gz);
+        }
+        finally { WorldSeed.Apply(WorldSeed.Default); }
+    }
+
     // A mountain with a body, not a fin: wider than it is tall, and still thick halfway up
     [Fact]
     public void AHornIsWiderThanItIsTall()
