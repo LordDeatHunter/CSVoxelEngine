@@ -1063,13 +1063,14 @@ winding clefts ("slots") in their floor where tall dark ironbarks reach for the 
   the foot the land is left alone.
 - **Clefts**: the main one comes down a ramp from the basin's floor and winds across the middle, 2 to 6 branches leave its floor
   sideways and pinch out. They are cut last, row by row, leaning and fluted with the height; the lowest rows keep the floor's width. A
-  line that would cut the ramp is turned down (`CrossesRamp`, `MeetsOwnRamp`), and a notch with a fan of rubble leads from the basin over the
+  line that would cut the ramp is turned down (`CrossesRamp`, `MeetsOwnRamp`), no other cleft cuts the ramp's rows (`RampRow`), the loose ground
+  slopes down to its head (`RampBowl`), the way out is rolled again while a cleft parts it from that head (`LeadsToRamp`), and a notch with a fan of rubble leads from the basin over the
   rim (`Way`), so whoever falls in can walk out without a tool.
 - **Dress** (`DesertHollowStrata`, `BandCover.Hollow*`): red, dark red and orange sandstone beds, folded and darker in the clefts,
   cream caps, red sand on floors only and always on rock. `GroundAt` says what grows: ironbarks in the clefts' rooms (`worldgen.hollow`,
   see `trees.md`), dead trees and a few dry shrubs on the basin, nothing else.
-- **Frequency** (default seed, 16,384 blocks square): 12 hollows, 4 of them raised. Good sites:
-  raised (3233, 4440) beside a dry tower group, (-2602, 7342), (-5801, 4685); level (2935, 5530), (1523, 3890). `visual-examples/desert-slots.json` (`VOXEL_TIME=285`). Cost: `PERF.md`. Tests:
+- **Frequency** (default seed, 16,384 blocks square): 12 hollows, 3 of them raised. Good sites:
+  raised (3233, 4440) beside a dry tower group, (-5801, 4685); level (2935, 5530), (1523, 3890). `visual-examples/desert-slots.json` (`VOXEL_TIME=285`). Cost: `PERF.md`. Tests:
   `DesertHollowTests`.
 
 **Double hills** (`WorldGen/Uplands/DoubleHills.cs`, `DoubleHillClimate.cs`, `DoubleHillTiers.cs`, tuning

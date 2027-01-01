@@ -1,6 +1,6 @@
 {
   // The desert hollows (docs/agents/biomes.md "Desert hollows") on the default seed. Level rims: e at (2935, 5530) and g at
-  // (1523, 3890). Raised rims: a at (3233, 4440), beside a row of dry towers, and c at (-2602, 7342), from the plain, the air and
+  // (1523, 3890). Raised rims: a at (3233, 4440), beside a row of dry towers, and c at (-5801, 4685), from the plain, the air and
   // the floor. Then a's, e's and g's clefts from their floors, and a from far off. Dynamic. The waits let the land load after each
   // far teleport. Run from OpenGLTest/ with
   //   VOXEL_TIME=285 VOXEL_SCRIPT=visual-examples/desert-slots.json
@@ -65,19 +65,19 @@
     {"op": "teleport", "pos": [2903.0, 80.0, 4340.0], "yaw": 17, "pitch": -9},
     {"op": "wait", "seconds": 0.5},
     {"op": "screenshot", "name": "a_far", "hideHud": true},
-    {"op": "teleport", "pos": [-2417.0, 62.0, 7402.0], "yaw": 198, "pitch": 2},
+    {"op": "teleport", "pos": [-5616.0, 37.0, 4745.0], "yaw": 198, "pitch": 2},
     {"op": "wait", "seconds": 90},
-    {"op": "teleport", "pos": [-2417.0, 62.0, 7402.0], "yaw": 198, "pitch": 2},
+    {"op": "teleport", "pos": [-5616.0, 37.0, 4745.0], "yaw": 198, "pitch": 2},
     {"op": "wait", "seconds": 0.5},
     {"op": "screenshot", "name": "c_plain", "hideHud": true},
-    {"op": "teleport", "pos": [-2717.0, 125.0, 7227.0], "yaw": 45, "pitch": -35},
+    {"op": "teleport", "pos": [-5916.0, 100.0, 4570.0], "yaw": 45, "pitch": -35},
     {"op": "wait", "seconds": 6},
-    {"op": "teleport", "pos": [-2717.0, 125.0, 7227.0], "yaw": 45, "pitch": -35},
+    {"op": "teleport", "pos": [-5916.0, 100.0, 4570.0], "yaw": 45, "pitch": -35},
     {"op": "wait", "seconds": 0.5},
     {"op": "screenshot", "name": "c_air", "hideHud": true},
-    {"op": "teleport", "pos": [-2612.0, 16.0, 7362.0], "yaw": 260, "pitch": 14},
+    {"op": "teleport", "pos": [-5811.0, -9.0, 4705.0], "yaw": 260, "pitch": 14},
     {"op": "wait", "seconds": 5},
-    {"op": "teleport", "pos": [-2612.0, 16.0, 7362.0], "yaw": 260, "pitch": 14},
+    {"op": "teleport", "pos": [-5811.0, -9.0, 4705.0], "yaw": 260, "pitch": 14},
     {"op": "wait", "seconds": 0.5},
     {"op": "screenshot", "name": "c_floor", "hideHud": true},
     {"op": "teleport", "pos": [1428.0, 105.0, 3795.0], "yaw": 45, "pitch": -35},

@@ -13,6 +13,7 @@ internal sealed class HollowPlan
 {
     private const float StepBlocks = 5f;
     // The room between the middle of the ramp and that of any other stretch of cleft
+    private const int WayTries = 24;
     private const float RampClear = DesertHollowConfig.RampHalf + DesertHollowConfig.MaxRoomHalf + 1f;
 
     // A pillar whose top lies this far down has lost its cap
@@ -46,8 +47,12 @@ internal sealed class HollowPlan
         var branches = DesertHollowConfig.MinBranches + _random.NextInt(most - DesertHollowConfig.MinBranches + 1);
         for (var i = 0; i < branches; i++) AddBranch(i, branches);
         // The way out lies off to the side of the ramp's foot, so the walk between them crosses the basin
-        WayAngle = heading + (_random.NextFloat() < 0.5f ? -1f : 1f) * _random.NextFloat(0.5f, 1.3f);
-        Way = MakeWay(WayAngle);
+        var tries = 0;
+        do
+        {
+            WayAngle = heading + (_random.NextFloat() < 0.5f ? -1f : 1f) * _random.NextFloat(0.5f, 1.3f + 0.05f * tries);
+            Way = MakeWay(WayAngle);
+        } while (++tries < WayTries && !LeadsToRamp(Way));
         AddGullies(heading);
         AddFins(WayAngle);
         AddTowers();
@@ -190,6 +195,22 @@ internal sealed class HollowPlan
         var last = Polar(angle + bend, rim + outside - run);
         points.Add(new HollowPathVertex(last.X, last.Z, DesertHollowConfig.WayHalf, _depth, 0f));
         return new HollowPath(points);
+    }
+
+    // Whether one can walk from the way's foot to the ramp's head with no cleft between
+    private bool LeadsToRamp(HollowPath way)
+    {
+        var (foot, head) = (way.Points[^1], _clefts[0].Points[0]);
+        var distance = Apart((foot.X, foot.Z), (head.X, head.Z));
+        // The last blocks before the head are the ramp's own
+        for (var left = distance; left > 2f * DesertHollowConfig.RampHalf; left -= 2f)
+        {
+            var share = left / distance;
+            var (x, z) = (MathUtils.Lerp(head.X, foot.X, share), MathUtils.Lerp(head.Z, foot.Z, share));
+            foreach (var cleft in _clefts)
+                if (cleft.TryNearest(x, z, DesertHollowConfig.RampHalf + 1f, out _)) return false;
+        }
+        return true;
     }
 
     private void AddGullies(float heading)

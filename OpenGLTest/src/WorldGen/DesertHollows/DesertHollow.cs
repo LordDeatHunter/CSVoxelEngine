@@ -249,7 +249,8 @@ internal sealed class DesertHollow
         // Sand and rubble lie on the floor, never on the rock that stands on it, unless they ran over it
         cover = GroundTop(rock) <= ground ? kind : spill > 0.6f ? BandCover.HollowSand : BandCover.HollowRock;
         CutWay(dx, dz, plain, ground, bowl, ref rock, ref cover);
-        foreach (var cleft in _clefts) CutCleft(cleft, x, z, ground, ref rock, ref cover);
+        var ramp = RampRow(dx, dz);
+        foreach (var cleft in _clefts) CutCleft(cleft, x, z, ground, cleft == _clefts[0] ? 0 : ramp, ref rock, ref cover);
         return true;
     }
 
@@ -379,7 +380,12 @@ internal sealed class DesertHollow
         cover = side <= 0f ? BandCover.HollowRubble : BandCover.HollowRock;
     }
 
-    private void CutCleft(HollowPath cleft, int x, int z, int ground, ref UInt128 rock, ref BandCover cover)
+    // The row of the main cleft's ramp at (dx, dz), which no other cleft may cut away, or 0 off the ramp
+    private int RampRow(float dx, float dz) =>
+        _clefts[0].TryNearest(dx, dz, DesertHollowConfig.RampHalf, out var at) && at.Depth < CleftFloor - 0.5f
+            ? DatumRow - (int)MathF.Round(at.Depth) : 0;
+
+    private void CutCleft(HollowPath cleft, int x, int z, int ground, int keep, ref UInt128 rock, ref BandCover cover)
     {
         if (!cleft.TryNearest(x - X, z - Z, DesertHollowConfig.CleftReach, out var at) || at.Half <= 0.4f) return;
         var floor = Math.Min(ground, DatumRow - (int)MathF.Round(at.Depth));
@@ -407,7 +413,7 @@ internal sealed class DesertHollow
                 half += free * DesertHollowConfig.FluteBlocks * flute * (0.4f + 0.6f * steady);
                 side -= free * DesertHollowConfig.LeanBlocks * lean * steady;
             }
-            if (MathF.Abs(side) < half) rock &= ~(UInt128.One << (floor + up));
+            if (MathF.Abs(side) < half && floor + up > keep) rock &= ~(UInt128.One << (floor + up));
         }
         var top = GroundTop(rock);
         if (top <= floor) cover = BandCover.HollowSand;
