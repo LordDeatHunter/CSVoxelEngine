@@ -137,6 +137,15 @@ Traps:
 
 ### Measured baselines
 
+#### 2027-01-01 Alpine region column cost (headless, branch alpine-ranges, a busy shared desktop, rough)
+
+Warm `TerrainGenerator.Compute` over 16x16 chunk columns (best of 3 passes), seed 1337 Dynamic, one build with the regions and
+meadows on and off (`VOXEL_WORLDGEN_OFF=Alpine,AlpineMeadow`), five interleaved pairs, best run of each, off -> on: inside a region
+at (-2694, -2100) 1.15 -> 1.17 ms a chunk column, near the spawn at (400, 400) 0.82 -> 0.80, on a great range with a meadow at
+(-67, -1051) 1.11 -> 1.15. Single runs spread by up to 80 %, so this only says that the difference is too small to see there. The
+verdict is the real work, once per 5000-block cell: 80-250 ms of its own, and 1-5 s cold where it is the first to ask for the other
+landforms' verdicts.
+
 #### 2026-12-30 Wheat fields (branch wheat-fields, a busy shared desktop, rough)
 
 A field adds nothing to a column's `Compute`; it is a stamp. Headless, seeds 1337 and 424242, a throwaway timing test:
