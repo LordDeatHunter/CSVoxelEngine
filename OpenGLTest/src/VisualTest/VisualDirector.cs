@@ -339,6 +339,17 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "watch":
+            {
+                // The flying camera stands off the nearest mob, seen along the step's yaw; with none it stays
+                var (watchYaw, watchPitch) = (step.Yaw ?? world.Camera.Yaw, step.Pitch ?? 0f);
+                var stand = ScenarioAim.StandOff(world.Camera.Position, world.Mobs, step.Entity, step.On, watchYaw, watchPitch, step.Scale);
+                if (stand is { } standAt) world.Camera.TestTeleport(standAt, watchYaw, watchPitch);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} watch {step.Entity}: {(stand is { } s ? $"from {s}" : "none")}");
+                Advance();
+                break;
+            }
+
             case "raptor":
                 // The nearest galeraptor that is free starts the named attack on the player now
                 var attack = Enum.Parse<RaptorAttack>(step.Text!, ignoreCase: true);

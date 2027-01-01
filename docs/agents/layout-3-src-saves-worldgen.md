@@ -896,7 +896,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, circle screen, waystone, forge, chat, menu)
       CharacterPageStep.cs     # what a menu step does to the character page
       VisualDirector.cs        # runs a VisualScenario inside the live game
-      ScenarioAim.cs           # GL-free: the look that faces the nearest live mob (the aim op)
+      ScenarioAim.cs           # GL-free: the look that faces the nearest live mob (the aim op) and the spot that stands off it (watch)
       ScenarioGarden.cs        # GL-free: the garden op's stand in a space, before a gate, a puzzle or its mural, of the nearest
                                #   Lost Garden, and gardenplay
       ScenarioStatues.cs       # the statue op: a garden statue stood anywhere, posed and holding
