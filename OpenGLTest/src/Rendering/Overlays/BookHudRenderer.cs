@@ -31,6 +31,9 @@ internal sealed class BookHudRenderer(UIRenderer ui)
     private const float AspectIcon = 32f;
     private const float LearnedIcon = 54f;
     private const float AspectGap = 12f;
+    private const float FoodIcon = 24f;
+    private const float FoodGap = 4f;
+    private const string FoodsTitle = "Eats";
 
     private static readonly Rgba FillTrack = new(20, 16, 14, 200);
     private static readonly Rgba FillInk = new(0xE0, 0xD6, 0xBA);
@@ -121,7 +124,24 @@ internal sealed class BookHudRenderer(UIRenderer ui)
             ui.DrawTextCenteredY(text, x + AspectIcon + 3f, rowY, scale, amount.Tier == 2 ? ColorOf(amount.Aspect) : Rgba.White);
             x += AspectIcon + 3f + ui.MeasureTextWidth(text, scale) + AspectGap;
         }
-        return top + AspectIcon + 4f;
+        top += AspectIcon + 4f;
+        return aspects.Foods is { } foods ? DrawLookFoods(foods, centerX, top) : top;
+    }
+
+    // "Eats" and an icon for each food of a studied creature
+    private float DrawLookFoods(IReadOnlyList<ushort> foods, float centerX, float top)
+    {
+        var label = ui.MeasureTextWidth(FoodsTitle, ui.CountScale) + FoodGap;
+        var x = centerX - (label + foods.Count * (FoodIcon + FoodGap) - FoodGap) * 0.5f;
+        var rowY = top + FoodIcon * 0.5f;
+        ui.DrawTextCenteredY(FoodsTitle, x, rowY, ui.CountScale, Rgba.White);
+        x += label;
+        foreach (var id in foods)
+        {
+            ui.DrawIdIcon(new Vector2(x + FoodIcon * 0.5f, rowY), FoodIcon, id, 0f, 0f);
+            x += FoodIcon + FoodGap;
+        }
+        return top + FoodIcon + 4f;
     }
 
     private string Amount(int amount)

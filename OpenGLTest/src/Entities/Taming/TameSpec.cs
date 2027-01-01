@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using VoxelEngine.Content;
+using VoxelEngine.Items;
 
 namespace VoxelEngine.Entities.Taming;
 
@@ -31,6 +33,9 @@ public sealed class TameSpec(IReadOnlySet<ushort> items, IReadOnlyList<string> t
     /// <summary>Whether a wild one takes food only while it lies worn out by its own temper
     /// (<see cref="Wildlife.Animal.IsWornOut"/>): held out before that, its food neither lures nor calms it.</summary>
     public bool OnlyWornOut { get; } = onlyWornOut;
+
+    /// <summary>Every food it takes, named ones and its tags' members, in the item registry's order.</summary>
+    public IReadOnlyList<ushort> Foods() => ItemRegistry.All.Select(item => item.Id).Where(Accepts).ToList();
 
     /// <summary>Whether <paramref name="id"/> is one of its foods.</summary>
     public bool Accepts(ushort id)
