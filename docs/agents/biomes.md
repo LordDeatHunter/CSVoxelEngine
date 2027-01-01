@@ -1276,7 +1276,7 @@ the ocean biome over land `MinSeaDepth..MaxSeaDepth` (3-40) under the sea with a
 (`CoastShores.LandBiomeAt`); a cluster scatters 6-15 islets over a 28-90-block disc (up to `PlacementTries` candidates
 each), radius 2-17 skewed small, and keeps an islet only where its center and eight rim points past its farthest lobe
 (plus `WaterMargin`) lie in that depth band, clear of the cluster's other islets by `IsletGap` and of every mega arch and
-funky spire (whose verdicts measure the probe columns, which never fold the islets in). Lakes, small next to the
+funky spire (whose verdicts measure the probe columns, which never fold the islets in). Lakes (never a grand lake, which has islands of its own), small next to the
 sea, roll their own 40-block grid (salt `KLAK`) of 1-3 islets of radius 2-6, kept where every sample sees the same lake
 surface at a lake weight of at least `LakeMinWeight`. The verdict reads the climate, `LandHeight` and the lake sample,
 none of which include the islets. **Shape** (`KarstIslet.TryColumn`): a jittered `LobedOutline`; the cap stands
@@ -1546,7 +1546,8 @@ cells hold one on the default seed, so roughly one every 11 km, the nearest at (
   horn needs its whole foot. Of a few such spots the one whose ridges stand most nearly whole wins. The spot
   must keep off the lakes, massifs, towers and ranges that `IsNear` can answer for without a height, so the verdict never asks in
   a circle: it reads `WildFreeLandHeight` and no other landform's settled site. Everything else keeps off a region through
-  `RangeSites.IsNear`. Rivers run dry at its rim (`RiverKept`), and river levels are measured without it (`ValleyFreeLandHeight`).
+  `RangeSites.IsNear`. Rivers run dry at its rim (`RiverKept`; the wild massifs' tarns,
+  which the verdict reads, ask `UndriedRiverWeight` instead), and river levels are measured without it (`ValleyFreeLandHeight`).
 - **Shape** (`AlpineShape`). Mountains with a body, wider than they are tall and still thick at half height. Every flank follows an
   `AlpineProfile` in shares of the mountain's own rise, so a lower one is narrower and never steeper: foothills first, then the
   long grass slope, then rock, steepest at the top. A ridge is grass to its crest on one side, the same side all over the region,
@@ -1624,7 +1625,13 @@ lake at its surface, and an outflow channel may leave the lake's low side down t
 whose rivers cannot step down from it rests at `SeaLevel` instead. A cold great lake freezes like any
 lake (one bare ice lid in a frozen tundra, open in a taiga; see "Cold weather"). `visual-examples/terrain-shape.json` shoots them (`great_lake_shore`,
 `great_lake_height`, `great_lake_bay`, `great_lake_island`, `great_lake_river`, `great_lake_elevated`,
-`great_lake_outflow`, `great_lake_inflow`, `great_lake_lod_vista`).
+`great_lake_outflow`, `great_lake_inflow`, `great_lake_lod_vista`). Those poses are from Legacy worlds. A Dynamic
+world's land rolls some 50 blocks over a lake's width, so the Legacy rim tolerance (`GreatLakeSiteFlatness`) refused every
+candidate looked at there; a water lake has its own (`DynamicGreatLakeSiteFlatness`, `DynamicGreatLakeInteriorRiseMax`;
+switch `RollingGreatLakes`), a Charred one keeps the Legacy tolerance, so no lava lakes are added. They stay rare
+(none within 15 km of the origin at seed 1337), since few spots hold water and are level enough, and they give way to a grand lake; the
+large lakes of a Dynamic world are the grand lakes. A Dynamic great lake wears shore forms (see "Shore forms" under "Big
+water").
 **Big water** (`WorldGen/Water/`, tuning `BigWaterConfig`, Dynamic only; a Legacy world is unchanged). Rarer,
 larger shapes on top of the ordinary rivers and ponds:
 - **Big rivers** (`BigRivers`): a low-frequency mask (`TerrainNoise.BigRiverMask`, seed offset 311), scaled toward its dry
@@ -1658,7 +1665,38 @@ larger shapes on top of the ordinary rivers and ponds:
   is exactly the inland one up to `MouthStart`, the climb and the raised levels change only where the ocean has weight, and
   a Legacy world has no mouths. `visual-examples/river-mouths.json`
   (`VOXEL_SEED=639535579`, `VOXEL_TIME=147`).
-- **Winding lakes** (`WindingLakes`, `WindingLakeSite`, `WindingLakeReach`; noises 576-578, salt `WIND`): long, narrow,
+- **Grand lakes** (`WorldGen/Water/Grand/`: `GrandLakes`, `GrandLakeVerdict`, `GrandLakeSite`; tuning `GrandLakeConfig`;
+  noises 872-876; switch `GrandLakes`): the largest lakes, 900 blocks to (rarely) 2900 long and 280 to 520 wide, 30 to 46 deep, in
+  a valley of their own; about one in every 6.5 kilometers square, sea included (13 or 14 in the 24 km square round the origin at seeds 1337, 7 and 99), the nearest at least `SpawnClear` from the origin. A tier
+  beside the great lakes, not a bigger one of them: a great lake takes its surface from a measured rim, which no ground
+  this wide allows, while a grand lake stands at the sea level and cuts its own basin like a winding lake. One candidate
+  per `CellBlocks` cell of two grids, the second half a cell over (`GrandLakeVerdict.TryRoll` counts cells in `CellStep`s, even ones
+  the first grid, odd ones the second), is laid `Lays` ways as a bent line (`LakeReach`), each cut to its longest stretch whose
+  water and shores hold water by climate and stay in the cell, `CellMargin` off the next; a second-grid lake also keeps `LakeGap`
+  off the first grid's, which never ask back. All of them, best first by flank height, length and an open climate, are cut again
+  to keep clear of mountain ranges and alpine regions, volcanoes, massifs and lone peaks, and the best one left wins; a cell where none is left
+  tries as many again, up to `Rounds` times. `GrandLakes.Shape` runs before `WindingLakes.Carve` in the full land height: the bed drops off over `DropBlocks`;
+  the shore stands at `BankRise` over the water, a meadow of rolled width behind it, then a flank steepening with distance
+  (which only cuts), and past that a wooded mountainside is raised (`MinWall..MaxWall`, crest `WallCrest` from the water)
+  along the stretches a mask opens. The raise yields to coasts, deserts, wetlands, ranges, river valleys and land that is
+  high already, and is left out of the valley-free profile that river levels and great lakes read. Rock shows only where
+  the side is steeper than `BareSlope`; sand only where the beach noise passes. No river runs inside the outline, ponds and
+  great lakes keep off (`NearWater`), and a cold lake freezes like any other. `visual-examples/grand-lakes.json`.
+- **Shore forms** (`WorldGen/Water/Shores/`: `ShoreForms`, `ShoreFormLayout`; switch `ShoreForms`): shapes set along a
+  lake's shore one slot after another, a quarter of them left calm. Each is a chain of discs (`ShoreNode`), of land or of
+  water: a **knob** (a neck swelling into a round head), a **tongue** (often with islets off its tip), a **hook** (a
+  spit curling round a bay), a **headland** (24 to 44 blocks of rock and forest dropping straight into deep water), a
+  **bay**, a narrow **inlet**, and one to three **islands**. One shore of every grand lake holds a knob and a headland side
+  by side with the bay between them. Low forms have shallows along them (`ShoreSample.Apron`), headlands none, and one
+  ragged noise (871) moves every outline. A great lake wears them sized to its lobes (`GreatLakeShores`), land only: its
+  ground was measured with the lake, so water dug past the rim could open a bank, and a hook or tongue stands in for a bay
+  or an inlet. **Their trees** (`LakeHeads`): every knob, headland and island, each islet too, rolls its own amount: bare
+  (`BareHeadShare`), a few trees (`FewTreesShare`), a loose grove (`GroveShare`) or a dense wood, as the chance a column roots a
+  tree (`ShoreNode.Wood`); necks, tongues and hooks keep `NeckWood`, next to none. On a form `TreeGenerator.TryGetSite` takes that
+  chance for the species' density and its thinnings; spacing, footing and slope stay the species' own, and trees may stand one
+  block over the water. The species' ground bands hold too, so the heads of a great lake above the tree line stay bare. Where the land is open (steppe, frozen) the species are those of the woodland of the same climate
+  (taiga, forest or savanna), and a grove or a wood there wears its undergrowth (`LakeHeads.FloraBiome`, in the column's biome too).
+- **Winding lakes** (`WindingLakes`, `WindingLakeSite`, `LakeReach`; noises 576-578, salt `WIND`): long, narrow,
   meandering sea-level lakes in mountain valleys, after the Diablo Lake reference. One candidate per
   `WindingLakeCellBlocks` cell (`WindingLakeChance`) past `WindingLakeSpawnClear`; a main reach
   `WindingLakeMin..MaxHalfLength` either side of its center bending with two sine bends of rolled wavelength and

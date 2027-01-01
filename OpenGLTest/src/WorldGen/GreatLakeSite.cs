@@ -1,3 +1,5 @@
+using VoxelEngine.WorldGen.Water.Shores;
+
 namespace VoxelEngine.WorldGen;
 
 /// <summary>
@@ -9,7 +11,7 @@ namespace VoxelEngine.WorldGen;
 /// (<see cref="ShoreShare"/>), 1 to 3 lobe discs (<see cref="LobeCount"/>; <see cref="Lobe0"/> is the
 /// main lobe at the cell's rolled center) and an optional <see cref="Island"/> inside the main lobe
 /// (radius 0 when it has none). <see cref="Reach"/> is the largest distance from
-/// <see cref="Lobe0"/>'s center to any lobe edge.
+/// <see cref="Lobe0"/>'s center to any lobe edge. <see cref="Shores"/> holds its peninsulas, spits and headlands.
 /// <para>
 /// <see cref="RampLength"/> is 0 for a lake without a river ramp, else
 /// (<see cref="Surface"/> - <see cref="WorldGenerationConfig.SeaLevel"/>) times
@@ -40,7 +42,8 @@ internal readonly record struct GreatLakeSite(
     GreatLakeLobe Lobe0,
     GreatLakeLobe Lobe1,
     GreatLakeLobe Lobe2,
-    GreatLakeLobe Island)
+    GreatLakeLobe Island,
+    ShoreForms? Shores)
 {
     /// <summary>Whether the lake has an outflow channel (<see cref="OutflowLength"/> above 0).</summary>
     internal bool HasOutflow => OutflowLength > 0f;

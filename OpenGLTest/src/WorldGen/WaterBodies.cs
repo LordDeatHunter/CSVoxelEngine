@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.WorldGen.Water;
+using VoxelEngine.WorldGen.Water.Grand;
 using VoxelEngine.WorldGen.Ranges;
 
 namespace VoxelEngine.WorldGen;
@@ -149,12 +150,24 @@ internal static class WaterBodies
         // its footprint (WindingLakes.NearFootprint), so it is the only lake wherever it has weight
         var winding = WindingLakes.Sample(x, z, out var windingFloor, out var windingGuard);
         if (windingGuard > ravineGuard) ravineGuard = windingGuard;
+        // A grand lake's water stands there too and the land height already dug its bed, so its floor is the surface. No
+        // river runs on through its peninsulas, and its beaches carry a trace of weight
+        var grand = GrandLakes.Sample(x, z, out var inGrand, out var grandGuard);
+        if (grandGuard > ravineGuard) ravineGuard = grandGuard;
         if (winding > 0f)
         {
             lakeWeight = winding;
             lakeSurface = WorldGenerationConfig.SeaLevel;
             lakeFloor = windingFloor;
             riverWeight = 0f;
+            return;
+        }
+        if (inGrand) riverWeight = 0f;
+        if (grand > 0f || inGrand)
+        {
+            lakeWeight = grand;
+            lakeSurface = WorldGenerationConfig.SeaLevel;
+            lakeFloor = WorldGenerationConfig.SeaLevel;
             return;
         }
         if (great <= 0f)
@@ -426,6 +439,7 @@ internal static class WaterBodies
         // Tested first, which also skips the rim samples near a lake.
         if (GreatLakes.NearAnyFootprint(centerX, centerZ, radius + WorldGenerationConfig.GreatLakePondClearance)
             || WindingLakes.NearFootprint(centerX, centerZ, radius + WorldGenerationConfig.GreatLakePondClearance)
+            || GrandLakes.NearWater(centerX, centerZ, radius + GrandLakeConfig.FlankReach)
             || RangeSites.IsNear(centerX, centerZ, radius + WorldGenerationConfig.GreatLakePondClearance))
         {
             surface = 0;

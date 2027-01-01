@@ -1,6 +1,8 @@
 using System;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.WorldGen.Water;
+using VoxelEngine.WorldGen.Water.Grand;
+using VoxelEngine.WorldGen.Water.Shores;
 using VoxelEngine.WorldGen.Ranges;
 
 namespace VoxelEngine.WorldGen;
@@ -172,7 +174,7 @@ internal static class GreatLakes
             return default;
 
         var probe = new GreatLakeSite(true, 0, 0, 0f, false, 0f, 0f, 0f, 0f, 0f, 0f, 0f,
-            lobeCount, reach, lobe0, lobe1, lobe2, default);
+            lobeCount, reach, lobe0, lobe1, lobe2, default, null);
         if (MeetsReliefSite(probe)) return default;
         // Nor on or against a wild massif, whose flanks would stand inside the bowl
         if (WildMassifs.IsNear(centerX, centerZ, reach + Guard)) return default;
@@ -181,6 +183,8 @@ internal static class GreatLakes
         {
             var shape = probe.Lobe(lobe);
             if (WindingLakes.NearFootprint(shape.X, shape.Z, shape.Radius + RiverReach)) return default;
+            // Nor in a grand lake's valley, whose sides are raised after the land the rim is measured on
+            if (GrandLakes.NearWater(shape.X, shape.Z, shape.Radius + RiverReach + GrandLakeConfig.WallReach)) return default;
         }
         for (var lobe = 0; lobe < probe.LobeCount; lobe++)
         {
@@ -190,6 +194,14 @@ internal static class GreatLakes
             if (RangeSites.IsRangeNear(shape.X, shape.Z, shape.Radius + Guard)) return default;
         }
 
+        // A Dynamic world's land rolls more, so its lakes may lie under higher banks on their uphill side; a Charred one,
+        // which fills with lava, may not
+        var dynamic = WorldGenerationConfig.RollingGreatLakesEnabled && WorldSeed.Profile == WorldGenProfile.Dynamic
+                      && !WaterBodies.IsCharredPool(centerX, centerZ);
+        var flatness = dynamic ? WorldGenerationConfig.DynamicGreatLakeSiteFlatness : WorldGenerationConfig.GreatLakeSiteFlatness;
+        var interiorRise = dynamic ? WorldGenerationConfig.DynamicGreatLakeInteriorRiseMax
+            : WorldGenerationConfig.GreatLakeInteriorRiseMax;
+
         // Rim walk: the shore annulus of every lobe, tracking one rim range over all of them.
         var rimMin = float.PositiveInfinity;
         var rimMax = float.NegativeInfinity;
@@ -198,7 +210,7 @@ internal static class GreatLakes
         {
             var lobe = probe.Lobe(k);
             if (!TryWalkRings(lobe.X, lobe.Z, RimInner(lobe.Radius), lobe.Radius + 1f,
-                    WorldGenerationConfig.GreatLakeRimSpacing, WorldGenerationConfig.GreatLakeSiteFlatness,
+                    WorldGenerationConfig.GreatLakeRimSpacing, flatness,
                     trackRange: true, ref rimMin, ref rimMax, ref interiorMax))
                 return default;
         }
@@ -212,10 +224,10 @@ internal static class GreatLakes
                 return default;
         }
 
-        if (interiorMax > rimMax + WorldGenerationConfig.GreatLakeInteriorRiseMax) return default;
+        if (interiorMax > rimMax + interiorRise) return default;
 
         var shore = MathUtils.Lerp(WorldGenerationConfig.GreatLakeShoreShareMin, WorldGenerationConfig.GreatLakeShoreShareMax,
-            (rimMax - rimMin) / WorldGenerationConfig.GreatLakeSiteFlatness);
+            (rimMax - rimMin) / flatness);
         var depth = MathUtils.Lerp(WorldGenerationConfig.GreatLakeMinDepth, WorldGenerationConfig.GreatLakeMaxDepth,
             SplitMix64.Unit(hash, 4));
         var surface = (int)MathF.Round(rimMin - WorldGenerationConfig.GreatLakeBankDepth);
@@ -265,7 +277,7 @@ internal static class GreatLakes
             rampLength > 0f ? surface : WorldGenerationConfig.SeaLevel);
         return new GreatLakeSite(true, surface, floor, shore, riverFed, rampLength, outflow.OutflowX, outflow.OutflowZ,
             outflow.OutflowDirX, outflow.OutflowDirZ, outflow.OutflowStart, outflow.OutflowLength,
-            lobeCount, reach, lobe0, lobe1, lobe2, island);
+            lobeCount, reach, lobe0, lobe1, lobe2, island, GreatLakeShores.Lay(probe, hash));
     }
 
     /// <summary>
@@ -794,7 +806,7 @@ internal static class GreatLakes
 
             best = weight;
             surface = site.Surface;
-            floor = site.Floor;
+            floor = site.Shores is { } shores ? GreatLakeShores.FloorAt(shores, x, z, site.Surface, site.Floor) : site.Floor;
             cell = (gx, gz);
         }
 

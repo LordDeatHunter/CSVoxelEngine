@@ -958,7 +958,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   joined worker threads share a miss instead of building it twice (point 12, PERF G17)
       GreatLakeLobe.cs         # one disc of a great lake's outline, or its island (Radius 0 = none)
       GreatLakeSite.cs         # one great-lake cell's cached verdict: surface, floor, shore share, river-fed, river
-                               #   ramp length, outflow channel, up to three lobes and an island (default = no lake)
+                               #   ramp length, outflow channel, up to three lobes, an island and shore forms (default = no lake)
       GreatLakes.cs            # the second, rare lake tier: hashed lobed sites on TerrainSites, the cached verdict
                                #   (SiteAt/BuildSite: rim walk, interior pass, relief overlap, river ramp and outflow,
                                #   sea-level fallback, island), the per-column Sample (weight, surface, floor, ravine
@@ -1024,7 +1024,21 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         WindingLakes.cs        # winding lakes: the hashed, cached site verdict (laid several ways, the highest flanks
                                #   win), Carve (the land height term), Sample (water, floor, ravine guard), NearFootprint
         WindingLakeSite.cs     # an accepted winding lake: depth, islet threshold, reach, main reach and two arms
-        WindingLakeReach.cs    # one meandering reach of a winding lake: its bends, PointAt and the distance to its line
+        LakeReach.cs           # one meandering reach of a winding or grand lake: its bends, PointAt, the distance to its line
+        Grand/                 # grand lakes; namespace VoxelEngine.WorldGen.Water.Grand
+          GrandLakes.cs        # Shape (basin, banks, raised sides: a land height term), Sample (water, guard), FormSoil, TryForm,
+                               #   NearWater, the verdict cache
+          GrandLakeVerdict.cs  # the hashed verdict: the lays, what they are cut and scored by, the forms along the shores
+          GrandLakeSite.cs     # an accepted grand lake: line, depth, reach, forms, width along it
+          GrandLakeClimate.cs  # the climate and range weights Shape fades its raised sides by
+        Shores/                # shore forms; namespace VoxelEngine.WorldGen.Water.Shores
+          ShoreFormKind.cs     # calm, knob, tongue, hook, headland, bay, inlet, islands
+          ShoreForm.cs         # one form: a chain of discs (ShoreNode) of land or of water, its crest, trees and woodland
+          ShoreForms.cs        # a lake's forms and where a column lies against them (Sample)
+          ShoreSample.cs       # that answer: distance to land, its rise, the shallows beside it, distance to a bay, its trees
+          ShoreFormLayout.cs   # which kind a slot holds and the discs each kind is made of
+          LakeHeads.cs         # the trees of knobs, headlands and islands: each one's roll, its woodland in open country
+          GreatLakeShores.cs   # the forms round a great lake's lobes, land only, and the floor they give it
         PondCandidate.cs       # a pond candidate's hash, center, nominal radius, size and steep (tarn) flag, as LakeSample rolled it
         LakeIslands.cs         # a larger pond's island: TryGetIsland, the raised floor dome (Floor) and CarveTarget
         WaterfallSite.cs       # an accepted fall: springs, along/across frame, width, slot, level, spring height, Box

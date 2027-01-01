@@ -186,8 +186,8 @@ internal static class WindingLakes
         var halfLength = HalfLengthFor(size);
 
         var main = MakeReach(hash, 6, x, z, angle, halfLength, halfWidth, 1f);
-        var arm0 = default(WindingLakeReach);
-        var arm1 = default(WindingLakeReach);
+        var arm0 = default(LakeReach);
+        var arm1 = default(LakeReach);
         for (var a = 0; a < BigWaterConfig.WindingLakeMaxArms; a++)
         {
             var i = 20 + a * 10;
@@ -246,7 +246,7 @@ internal static class WindingLakes
 
     // The mean relief height a reach's two flanks stand at, sampled past its widest water along its length; the relief
     // profile never sees a winding lake, so the score reads the land the lake will cut
-    private static float FlankScore(in WindingLakeReach reach)
+    private static float FlankScore(in LakeReach reach)
     {
         var side = reach.HalfWidth * WidthGrowth + 16f;
         var sum = 0f;
@@ -262,7 +262,7 @@ internal static class WindingLakes
     }
 
     // One reach with its rolled bends, read from the hash at `i` on
-    private static WindingLakeReach MakeReach(ulong hash, int i, float x, float z, float angle, float halfLength,
+    private static LakeReach MakeReach(ulong hash, int i, float x, float z, float angle, float halfLength,
         float halfWidth, float waveShare)
     {
         var wave1 = waveShare * MathUtils.Lerp(BigWaterConfig.WindingLakeWave1Min, BigWaterConfig.WindingLakeWave1Max,
@@ -273,18 +273,18 @@ internal static class WindingLakes
             SplitMix64.Unit(hash, i + 2));
         var amp2 = wave2 * MathUtils.Lerp(BigWaterConfig.WindingLakeBend2Min, BigWaterConfig.WindingLakeBend2Max,
             SplitMix64.Unit(hash, i + 3));
-        return new WindingLakeReach(x, z, MathF.Cos(angle), MathF.Sin(angle), halfLength, halfWidth,
+        return new LakeReach(x, z, MathF.Cos(angle), MathF.Sin(angle), halfLength, halfWidth,
             MathF.Tau / wave1, amp1, SplitMix64.Unit(hash, i + 4) * MathF.Tau,
             MathF.Tau / wave2, amp2, SplitMix64.Unit(hash, i + 5) * MathF.Tau,
             SplitMix64.Unit(hash, i + 6) * 100000f);
     }
 
     // How far past its center line a reach changes the land: its widest water plus the flank
-    private static float MarginOf(in WindingLakeReach reach) =>
+    private static float MarginOf(in LakeReach reach) =>
         reach.HalfWidth * WidthGrowth + BigWaterConfig.WindingLakeFlankReach;
 
     // Points along a reach's center line and past both ends to the round tips
-    private static IEnumerable<(float X, float Z)> LinePoints(WindingLakeReach reach, float shore)
+    private static IEnumerable<(float X, float Z)> LinePoints(LakeReach reach, float shore)
     {
         var steps = (int)MathF.Ceiling(2f * (reach.HalfLength + shore) / BigWaterConfig.WindingLakeSampleSpacing);
         for (var s = 0; s <= steps; s++)
@@ -303,7 +303,7 @@ internal static class WindingLakes
     }
 
     // The climate along a reach's center line and along both of its widest shores holds water
-    private static bool ClimateHolds(in WindingLakeReach reach)
+    private static bool ClimateHolds(in LakeReach reach)
     {
         var shore = reach.HalfWidth * WidthGrowth;
         foreach (var (px, pz) in LinePoints(reach, shore))
@@ -313,14 +313,16 @@ internal static class WindingLakes
         return true;
     }
 
-    private static bool HoldsWater(float x, float z)
+    /// <summary>Whether the climate at (x, z) holds a lake's open water: no sea, desert or Charred land, nor, unless it may
+    /// be <paramref name="frozen"/>, snow.</summary>
+    internal static bool HoldsWater(float x, float z, bool frozen = false)
     {
         var biome = BiomeClassifier.BiomeWeights(x, z, out var ocean, out var desert);
         if (biome is Biome.Desert or Biome.Charred or Biome.Ocean || ocean > 0f
             || desert > BigWaterConfig.WindingLakeMaxDesert)
             return false;
         // Open water: a lake whose shore climate already snows would freeze over and read as a snowfield
-        if (BiomeClassifier.ColdWeight(x, z) >= WorldGenerationConfig.SnowColdThreshold) return false;
+        if (!frozen && BiomeClassifier.ColdWeight(x, z) >= WorldGenerationConfig.SnowColdThreshold) return false;
         return BiomeClassifier.VolcanicProvince(x, z, ocean) < WorldGenerationConfig.VolcanicClassifyThreshold - 0.15f;
     }
 

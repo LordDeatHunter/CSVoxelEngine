@@ -77,7 +77,7 @@ climate borders bend and wander instead of tracing the smooth contours of the ra
 | `WorldGen/ColumnData.cs` | Per-chunk-column arrays incl. `Biomes[]`, `CornerWarmth`, `CornerWetness`. |
 | `Chunks/ColumnCache.cs` | Column cache + `GenerateColumn` (surface/soil block per biome). |
 | `WorldGen/WaterBodies.cs` | Lakes/rivers/sea level; which biomes may hold surface water. Lake candidates roll, wobble and sample their rim through `TerrainSites`. `SampleSurfaceWater` is the one place ponds, rivers and great lakes compose (`WaterLevelAt`, `SurfaceWaterWeight`, `Compute`). |
-| `WorldGen/Water/` | Dynamic big water: `BigRivers` (the river grade and the widths and bed it scales), `RiverShape` (width, pools, second meander, braids along every river), `WindingLakes`/`WindingLakeSite`/`WindingLakeReach` (the winding lakes and their land-height carve, salt `WIND`), `LakeIslands` (pond islands), `WaterfallSites`/`WaterfallSite`/`WaterfallProbe` (the cached fall verdict over real columns and its `ShapeColumn` hook in `Compute`), `WaterfallStamp` (`Stage.Waterfalls`). Tuning in `Config/BigWaterConfig.cs`; salt `FALL` for the fall cells. |
+| `WorldGen/Water/` | Dynamic big water: `BigRivers` (the river grade and the widths and bed it scales), `RiverShape` (width, pools, second meander, braids along every river), `WindingLakes`/`WindingLakeSite`/`LakeReach` (the winding lakes and their land-height carve, salt `WIND`), `LakeIslands` (pond islands), `WaterfallSites`/`WaterfallSite`/`WaterfallProbe` (the cached fall verdict over real columns and its `ShapeColumn` hook in `Compute`), `WaterfallStamp` (`Stage.Waterfalls`). Tuning in `Config/BigWaterConfig.cs`; salt `FALL` for the fall cells. |
 | `WorldGen/GreatLakes.cs`, `GreatLakeSite.cs`, `GreatLakeLobe.cs` | The great-lake tier (§6): the cached verdict `SiteAt` (built by `BuildSite`), the per-column `Sample` (bowl weight, surface, floor, ravine guard, river level, river bank, outflow weight), `RiverLevelAt` (the river ramp), `RampRiverBeside` (the bank-raise support test), `RiverShare`, `NearAnyFootprint` (the pond yield), `ResetCaches` (from `WorldSeed.Apply`); `GreatLakeSite` is one cell's verdict (`default` = none) with its ramp length and outflow channel, `GreatLakeLobe` one disc of its outline or its island. |
 | `WorldGen/Features/SnowGenerator.cs` | Snow, ice, `ColdWeightAt` (cold + altitude), `IsFrozenWater` (the pack-ice rule), `SurfaceFreezes` (which water freezes and whether its ice wears snow), `SnowsOnSeaIce`. |
 | `WorldGen/Features/*`, `WorldGen/Features/Underground/*` | Per-biome vegetation/scenery (see §8). |
@@ -120,6 +120,7 @@ down, which matters for ramp thresholds).
 | `BigRiverMask` | 311 | 1/1100 | 2 | Dynamic big-river grade of the river band (`BigRivers.Grade` only) |
 | `RiverWidthNoise`, `RiverPoolNoise`, `RiverMeanderWarp`, `RiverMeanderMask`, `RiverBraidNoise` | 571..575 | 1/190, 1/85, 1/95 (warp, amplitude 24), 1/900, 1/34 | 1 | Dynamic irregular rivers (`RiverShape` only) |
 | `WindingLakeWidthNoise`, `WindingLakeBayNoise`, `WindingLakeIsletNoise` | 576..578 | 1/170, 1/70, 1/48 | 1, 2, 1 | Dynamic winding lakes (`WindingLakes` only) |
+| `ShoreRaggedNoise`, `GrandLakeWidthNoise`, `GrandLakeMeadowNoise`, `GrandLakeWallNoise`, `GrandLakeRidgeNoise`, `GrandLakeBeachNoise` | 871..876 | 1/46, 1/520, 1/340, 1/430, 1/170, 1/150 | see `Reseed` | Dynamic grand lakes (`Water/Grand`) and shore forms (`Water/Shores`) only |
 | `DesertLifeNoise` | 613 | 1/520 | 2 | Dynamic desert life zones (`Desert/DesertZones`): dead sand vs plain vs lively, red ground, ridge fade |
 | `FrostTerrain` noises | 881..889 | 1/670 (zones), 1/56, 1/29, 1/161..1/32 (spikes), 1/83, 1/222, 1/133 | 1..2 | Dynamic frozen wasteland only (zones, plains swell, heave ridges, three spike octaves, spike warp, envelope, massif lump); block salt `FROB` |
 | `FrostCracks` noises | 890..893 | 1/17 (warp), 1/56 (mask), 1/33 (depth, width) | 1 | Dynamic frozen plains' cracks only; cell salts `FRCR`, `FRBR`, width jitter `FRJT` |
@@ -711,6 +712,12 @@ block (`assets/data/blocks/soil/permafrost.json`, `hit_rock`, hand-diggable, dro
   (chance 0.9) past 1100 blocks from the origin, half length 280..700, half width 26..62 (x0.45..1.5 along, bays
   x(1 +- 0.35)), depth 14..30, up to two arms, laid 12 ways for the highest flanks; water at `SeaLevel`, a flank of
   `0.6 + 0.011 d` per block out to 110 blocks. See `docs/agents/biomes.md` "Big water".
+  Grand lakes (`Water/Grand/GrandLakes`, `GrandLakeConfig`): one candidate per 4096-block cell of two grids half a cell
+  apart, past 1100 blocks from the origin, 400 blocks off the next cell and 900 off the other grid's lakes, half length 440..1450, half width 140..260 (x(1 +- 0.24) along, x0.5 at the ends), depth 30..46, laid 64 ways,
+  up to three times; 13, 13 and 14 lakes in the 24 km square round the origin at seeds 1337, 7 and 99. Water at `SeaLevel`; a meadow up to 70 blocks wide, a flank
+  of `0.7 + 0.011 d` out to 180, sides raised 70..112 with the crest at 200 and gone at 420. Shore forms
+  (`Water/Shores`): a slot every 190..360 blocks, 0.24 of them calm, reaching 0.55..0.85 of the half width into the lake; of
+  the heads and islands 0.22 are bare, 0.26 carry 3..8 trees, 0.26 a grove (tree chance 0.003..0.008) and the rest a wood (0.025..0.045).
   River mouths (`RiverMouth`): over ocean weight 0.2..0.35 the river's mask noise is raised by up to 0.3 and its carve
   strength x3; its width grows to x1.6 by 0.42; the carve runs on in ocean columns and fades out over 0.5..0.62. A raised
   river's reference eases to the sea level over 0.1..0.32.
@@ -719,7 +726,8 @@ block (`assets/data/blocks/soil/permafrost.json`, `hit_rock`, hand-diggable, dro
   no cold (> 0.3), desert, Charred or province >= `WaterfallMaxProvince 0.4`; about 16 per 7680^2 blocks at the default seed, most off coastal bluffs and river
   banks (§11).
 * Great lakes (phase D): hashed 1280-block cells, `GreatLakeChance 0.3`, one to three lobes with a
-  main radius 120..400, depth 15..30, the rim-chosen surface; composed with ponds and rivers in
+  main radius 120..400, depth 15..30, the rim-chosen surface; rim spread at most 20 (60 for water in a Dynamic
+  world), interior rise 12 (30), and shore forms in a Dynamic world; composed with ponds and rivers in
   `WaterBodies.SampleSurfaceWater` (above).
 * Rivers stand at `SeaLevel`, except on an elevated great lake's ramp (phase E), where their level
   steps down from the lake's surface (`GreatLakes.RiverLevelAt`); an outflow channel runs down the
@@ -1225,6 +1233,10 @@ Grep `Biome\.` to confirm; at time of writing:
    reads only the climate, `ReliefLandHeight` and the massif, lone-peak and volcano verdicts, none of which sees the carve
    (it runs only in the profiles with lone peaks and knolls), so it cannot recurse; ponds and great lakes ask
    `NearFootprint` one way. `RiverShape` is the identity in a Legacy world.
+   **Grand lakes hold the same rule**: `GrandLakes.Shape` returns its input itself in a Legacy world, near the spawn and
+   past `WallReach` of the water, and every column past the water's edge, bays included, stands at least `BankRise` over
+   the sea unless other water already lies lower there (`GrandLakeTests`). Its verdict never reads a profile that holds
+   the lake. Shore forms on a great lake only raise its floor over its surface, inside the measured outline.
 22. **Rock-sided land stays in its place.** `LiftedLand.Apply` returns its input bit for bit off every block, in a
    Legacy world and wherever the desert, ocean, wetland or range fade is 0, and its verdict reads only the climate
    and the rock tower verdicts, which read only the climate (`RockTowers.IsNear`), so it stays off every tower
@@ -1490,6 +1502,9 @@ unchanged); 23 of 300 random chunk columns changed.
   profile reshapes every sand sea's dunes, the dead-sand ridges raise the open desert, the red ground recolors the
   lively stretches, the flora and saguaros moved into the zones, and skeletons are new. A Dynamic save made before them
   regenerates its unmodified desert chunks in the new shape, and an edited chunk can show a seam. Legacy is untouched.
+* **Grand lakes, and great lakes in Dynamic worlds, re-lay the land they stand on**: a Dynamic save made before them
+  regenerates its unmodified chunks within `WallReach` of a grand lake, or inside a great lake and its banks, in the new
+  shape, and an edited chunk can show a seam. Land away from them, and Legacy, is untouched.
 * **Irregular rivers and winding lakes re-lay every Dynamic river and many valleys** (`RiverShape`, `WindingLakes`): the
   second meander warp moves every river's course and the new big-river mask range grades more of them big, so a Dynamic
   save made before them regenerates its unmodified chunks with the rivers in new channels, and the winding lakes cut new

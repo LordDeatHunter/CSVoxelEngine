@@ -14,6 +14,7 @@ using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
 using VoxelEngine.WorldGen.Uplands;
+using VoxelEngine.WorldGen.Water.Shores;
 
 namespace VoxelEngine.WorldGen;
 
@@ -72,7 +73,7 @@ public static class TreeGenerator
 
     /// <summary>The species planted at a column: an oasis palm inside its disc, none round a Dynamic cenote, desert sinkhole or salt flat or in a bamboo grove, otherwise the
     /// Legacy first biome member or a separately rolled Dynamic eligible member.</summary>
-    private static TreeSpecies? SpeciesAt(int x, int z)
+    private static TreeSpecies? SpeciesAt(int x, int z, Biome? headWoodland)
     {
         if (WorldSeed.Profile != WorldGenProfile.Dynamic)
             return OasisSpecies != null && OasisGenerator.IsDisc(x, z)
@@ -92,8 +93,9 @@ public static class TreeGenerator
         // A bamboo grove is bamboo alone
         if (BambooGroves.IsGrove(x, z)) return null;
         var biome = TerrainGenerator.FloraBiomeAt(x, z);
+        if (headWoodland is { } woodland && LakeHeads.IsOpen(biome)) biome = woodland;
         // The river country's trees stand apart, so its rivers show between them
-        if (biome == Biome.Jungle && DynamicTable.RiverCountry.Length > 0 && JungleRivers.IsAt(x, z))
+        if (headWoodland is null && biome == Biome.Jungle && DynamicTable.RiverCountry.Length > 0 && JungleRivers.IsAt(x, z))
             return ChooseDynamicSpecies(DynamicTable.RiverCountry, x, z);
         return DynamicSpeciesFor(biome, x, z);
     }
@@ -289,11 +291,18 @@ public static class TreeGenerator
         if (!WinsSpacing(x, z, own, minSpacing))
             return false;
 
-        var found = SpeciesAt(x, z);
+        // A lake's peninsula head or island grows its own amount of trees (LakeHeads)
+        var wood = 0f;
+        var woodland = Biome.Forest;
+        var onHead = WorldSeed.Profile == WorldGenProfile.Dynamic && LakeHeads.TryWoodAt(x, z, out wood, out woodland);
+        if (onHead && own >= wood)
+            return false;
+
+        var found = SpeciesAt(x, z, onHead ? woodland : null);
         if (found?.Worldgen == null)
             return false;
         var rules = found.Worldgen;
-        var density = rules.DensityFor(WorldSeed.Profile);
+        var density = onHead ? wood : rules.DensityFor(WorldSeed.Profile);
         if (own >= density)
             return false;
         if (rules.Spacing > minSpacing && !WinsSpacing(x, z, own, rules.Spacing))
@@ -322,7 +331,7 @@ public static class TreeGenerator
         // Open regions thin the trees (see TerrainGenerator.ForestOpenness), each species by its
         // own share of it. The mask is read only for the few columns that already pass the raw
         // density, so the common case never pays for the noise.
-        if (rules.Openness > 0f
+        if (rules.Openness > 0f && !onHead
             && own >= density * (1f - rules.Openness * TerrainGenerator.ForestOpenness(x, z)))
             return false;
 
@@ -336,20 +345,22 @@ public static class TreeGenerator
             && own >= density * (1f - rules.BeachGroves * (1f - WideBeaches.GroveShare(x, z))))
             return false;
 
+        // How far up its density the column rolled, for the meadows that keep only the lowest; a head keeps its own amount
+        var rank = onHead ? 0f : own / density;
         // An earth-pillar field is an open meadow and keeps trunks off its spires (Uplands)
-        if (EarthPillars.ClearsTree(x, z, own / density))
+        if (EarthPillars.ClearsTree(x, z, rank))
             return false;
         // A rock tower stands in open ground (Ranges)
-        if (RockTowers.ClearsTree(x, z, own / density))
+        if (RockTowers.ClearsTree(x, z, rank))
             return false;
         // Nor on the dry towers or their scree slopes, and few round them
-        if (DryTowers.DryTowerSites.ClearsTree(x, z, own / density))
+        if (DryTowers.DryTowerSites.ClearsTree(x, z, rank))
             return false;
         // Nor on a wild massif's bare faces and risers
         if (WildMassifs.ClearsTree(x, z))
             return false;
         // A cliff prow's top is an open meadow
-        if (Prows.CliffProwSites.ClearsTree(x, z, own / density))
+        if (Prows.CliffProwSites.ClearsTree(x, z, rank))
             return false;
         // An alpine region has hardly a tree in its valleys and none on its slopes
         if (Alps.AlpineRegions.ClearsTree(x, z, own / density))
@@ -367,7 +378,7 @@ public static class TreeGenerator
         if (Ents.EntSites.IsNear(x, z))
             return false;
         // A wild wheat field is open land with hardly a tree in it (Dynamic)
-        if (WheatFields.ClearsTree(x, z, own / density))
+        if (WheatFields.ClearsTree(x, z, rank))
             return false;
 
         // A landmark species stands alone among the biome's common trees
@@ -393,9 +404,10 @@ public static class TreeGenerator
             return false;
         // The trees climb a craggy range's shoulders and ledges as far as its soil does
         var treeLine = rules.MaxGround + (column.Craggy?[li] == true ? CraggyRangeConfig.TreeLineLift : 0);
-        // A hollow's floor may lie under the sea level
+        // On a lake's head they stand close to the water, and a hollow's floor may lie under the sea level
+        var lowest = onHead ? Math.Min(rules.MinGround, WorldGenerationConfig.SeaLevel + 1) : rules.MinGround;
         var hollow = rules.Hollow == HollowGround.None ? null : DesertHollowSites.At(x, z);
-        if (height > treeLine || height < rules.MinGround && hollow == null)
+        if (height > treeLine || height < lowest && hollow == null)
             return false;
         // Where a cleft's walls close over its room, the open ground is the basin's
         if (rules.Hollow == HollowGround.Cleft && hollow?.IsCleftFloor(height) != true) return false;

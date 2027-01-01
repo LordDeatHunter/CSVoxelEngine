@@ -31,6 +31,8 @@ using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Karst;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Water;
+using VoxelEngine.WorldGen.Water.Grand;
+using VoxelEngine.WorldGen.Water.Shores;
 using VoxelEngine.WorldGen.Wetlands;
 
 namespace VoxelEngine.WorldGen;
@@ -194,8 +196,8 @@ public static class TerrainGenerator
         var biome = BiomeWeights(x, z, out var oceanWeight, out var desertWeight);
         if (WorldSeed.Profile != WorldGenProfile.Dynamic) return biome;
         var flora = BiomeClassifier.DitherBiome(x, z, biome, oceanWeight, desertWeight);
-        // A sea karst islet's top grows its coast's flora
-        return flora == Biome.Ocean ? KarstIslets.FloraBiome(x, z) : flora;
+        // A sea karst islet's top grows its coast's flora, a lake's wooded head in open country its climate's woodland
+        return flora == Biome.Ocean ? KarstIslets.FloraBiome(x, z) : LakeHeads.FloraBiome(x, z, flora);
     }
 
     /// <summary>The ocean and desert weights and the biome they classify to (<see cref="BiomeClassifier.BiomeWeights(float, float, out float, out float)"/>).</summary>
@@ -596,8 +598,14 @@ public static class TerrainGenerator
         if (oceanWeight > 0f && WorldSeed.Profile == WorldGenProfile.Dynamic)
             heightF = ArchipelagoShelf.Lift(worldX, worldZ, heightF);
 
-        // A winding lake (WindingLakes) presses its gorge in last; the relief site profiles never see it
-        if (lonePeaks && knolls) heightF = WindingLakes.Carve(worldX, worldZ, heightF);
+        // A grand lake (GrandLakes) and its valley, then a winding lake's gorge (WindingLakes), are pressed in last; the
+        // relief site profiles never see them. The valley-free profile leaves the grand lake's mountainsides out
+        if (lonePeaks && knolls)
+        {
+            heightF = GrandLakes.Shape(worldX, worldZ, heightF, valley, new GrandLakeClimate(
+                MathF.Max(oceanWeight, preOceanWeight), desertWeight, wetland, MathF.Max(craggy.Fade, wildColumn.Fade)));
+            heightF = WindingLakes.Carve(worldX, worldZ, heightF);
+        }
 
         return WorldSeed.Profile == WorldGenProfile.Dynamic
             ? MathF.Min(heightF, craggy.Ceiling) : heightF;
@@ -970,6 +978,8 @@ public static class TerrainGenerator
                 var soil = Math.Clamp((int)MathF.Round(dirt), 1, 8);
                 // A lifted block's rim keeps a thin lip of soil so its wall shows rock (Uplands)
                 soil = LiftedLand.WallSoil(worldX, worldZ, soil);
+                // And a grand lake's headlands show theirs where they drop into the water
+                soil = GrandLakes.FormSoil(worldX, worldZ, soil);
                 // A foot shelf's boulder wall is bare rock
                 var shelf = FootShelves.Sample(worldX, worldZ);
                 var onShelf = shelf.Exists && heights[i] == (int)MathF.Floor(shelf.Height);
@@ -995,7 +1005,8 @@ public static class TerrainGenerator
                 // A craggy range's shoulders and ledges carry a thin soil, so their edges show rock and not a bank of dirt
                 if (crag.Surface == CraggySurface.Green) soil = Math.Min(soil, CraggyRangeConfig.GreenSoil);
                 if (crag.Surface == CraggySurface.Turf) soil = Math.Min(soil, AlpineConfig.TurfSoil);
-                if (bareRock && !oasis[i] && heights[i] >= waterLevel[i]) soil = 0;
+                // A grand lake's land forms replace the ground the relief bared
+                if (bareRock && !oasis[i] && heights[i] >= waterLevel[i] && !GrandLakes.TryForm(worldX, worldZ, out _)) soil = 0;
                 // The entire accepted erg column owns its sand cover, including canyon cuts.
                 if (ergCore) soil = Math.Max(soil, 1);
                 if (biome == Biome.Charred && VolcanoShape.InCrater(volcano, worldX, worldZ)) soil = 0;
@@ -1093,7 +1104,8 @@ public static class TerrainGenerator
                 ranges.Add(i, crag, waterfall);
 
                 intensity[i] = TerrainNoise.IntensityNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.CaveIntensityRange;
-                biomes[i] = BiomeClassifier.DitherBiome(worldX, worldZ, biome, oceanWeight, desertWeight);
+                biomes[i] = LakeHeads.FloraBiome(worldX, worldZ,
+                    BiomeClassifier.DitherBiome(worldX, worldZ, biome, oceanWeight, desertWeight));
                 // Ground left standing over a wide beach is the land behind it, not sand
                 if (biomes[i] == Biome.Beach && heights[i] > WorldGenerationConfig.SeaLevel + BeachConfig.SandTop)
                     biomes[i] = CoastShores.LandBiomeAt(worldX, worldZ);

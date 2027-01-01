@@ -1,0 +1,79 @@
+{
+  // Grand lakes, their shore forms and the trees on them (Dynamic, default seed; WorldGen/Water/Grand,
+  // WorldGen/Water/Shores). Run from OpenGLTest/ with
+  //   VOXEL_TIME=60 VOXEL_SCRIPT=visual-examples/grand-lakes.json
+  // Shots land in visual/grand-lakes/; the run takes some twelve minutes, most of it loading the far land. Vantage points
+  // from a headless probe over GrandLakes.SiteAt and TreeGenerator.TryGetTree:
+  //   peninsula_air   - the lake centered at (-11382,-6503), 1.1 km long between mountains: over its north headland, looking
+  //                     west past the bay to the densely wooded knob and down the lake
+  //   lake_along      - the same lake from over its east end, looking west along the valley
+  //   neck_ground     - standing on the open neck of that knob, looking at its wood
+  //   headland, bay   - from the water of the bay between them: the headland's rock side and wooded top, then the shallows
+  //   empty_head      - the bare knob of the south shore, in forest
+  //   lake_map        - the map once the camera has been over both ends
+  //   few_trees       - the lake nearest the spawn, centered at (-1426,3634): two knobs of its north end in the steppe, one bare
+  //                     and one with seven oaks
+  //   near_spawn_air  - the same lake toward its south end, past the densely wooded knob
+  //   jungle_lake     - the lake centered at (1345,-9487), 1.6 km long: wooded heads, islands, swamp and jungle
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-11145.5, 82.7, -6505.5], "yaw": 163, "pitch": -20 },
+    { "op": "wait", "seconds": 150 },
+    { "op": "teleport", "pos": [-11145.5, 82.7, -6505.5], "yaw": 163, "pitch": -20 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "peninsula_air", "hideHud": true },
+    { "op": "teleport", "pos": [-10830.5, 110.7, -6430.5], "yaw": -175, "pitch": -12 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-10830.5, 110.7, -6430.5], "yaw": -175, "pitch": -12 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "lake_along", "hideHud": true },
+    { "op": "teleport", "pos": [-11275.5, 9.7, -6530.5], "yaw": 128, "pitch": 2 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [-11275.5, 9.7, -6530.5], "yaw": 128, "pitch": 2 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "neck_ground", "hideHud": true },
+    { "op": "teleport", "pos": [-11240.5, 7.7, -6400.5], "yaw": -40, "pitch": 6 },
+    { "op": "wait", "seconds": 70 },
+    { "op": "teleport", "pos": [-11240.5, 7.7, -6400.5], "yaw": -40, "pitch": 6 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "headland", "hideHud": true },
+    { "op": "teleport", "pos": [-11225.5, 5.7, -6512.5], "yaw": 140, "pitch": 0 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "teleport", "pos": [-11225.5, 5.7, -6512.5], "yaw": 140, "pitch": 0 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "bay", "hideHud": true },
+    { "op": "teleport", "pos": [-11025.5, 46.7, -6335.5], "yaw": 137, "pitch": -20 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "teleport", "pos": [-11025.5, 46.7, -6335.5], "yaw": 137, "pitch": -20 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "empty_head", "hideHud": true },
+    { "op": "teleport", "pos": [-11750.5, 70.7, -6450.5], "yaw": 180, "pitch": -10 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [-11380.5, 70.7, -6450.5], "yaw": 180, "pitch": -10 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "map", "action": "open" },
+    { "op": "map", "action": "zoom", "factor": 0.5 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "lake_map" },
+    { "op": "map", "action": "close" },
+    { "op": "teleport", "pos": [-1290.5, 40.7, 3180.5], "yaw": -46, "pitch": -16 },
+    { "op": "wait", "seconds": 110 },
+    { "op": "teleport", "pos": [-1290.5, 40.7, 3180.5], "yaw": -46, "pitch": -16 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "few_trees", "hideHud": true },
+    { "op": "teleport", "pos": [-1440.5, 80.7, 3440.5], "yaw": 133, "pitch": -16 },
+    { "op": "wait", "seconds": 60 },
+    { "op": "teleport", "pos": [-1440.5, 80.7, 3440.5], "yaw": 133, "pitch": -16 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "near_spawn_air", "hideHud": true },
+    { "op": "teleport", "pos": [1470.5, 85.7, -9330.5], "yaw": -169, "pitch": -18 },
+    { "op": "wait", "seconds": 80 },
+    { "op": "teleport", "pos": [1470.5, 85.7, -9330.5], "yaw": -169, "pitch": -18 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "jungle_lake", "hideHud": true }
+  ]
+}

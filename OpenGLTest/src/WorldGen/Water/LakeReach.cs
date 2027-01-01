@@ -3,7 +3,7 @@ using System;
 namespace VoxelEngine.WorldGen.Water;
 
 /// <summary>
-/// One reach of a winding lake (<see cref="WindingLakeSite"/>): a meandering center line through
+/// One reach of a winding lake (<see cref="WindingLakeSite"/>), or a grand lake's one (<see cref="Grand.GrandLakeSite"/>): a meandering center line through
 /// (<see cref="X"/>, <see cref="Z"/>) along the unit direction (<see cref="DirX"/>, <see cref="DirZ"/>), running
 /// <see cref="HalfLength"/> blocks either way, displaced sideways by two sine bends (wavenumbers <see cref="K1"/>,
 /// <see cref="K2"/>, amplitudes <see cref="Amp1"/>, <see cref="Amp2"/>, phases <see cref="Phase1"/>,
@@ -11,7 +11,7 @@ namespace VoxelEngine.WorldGen.Water;
 /// read on row <see cref="WidthRow"/>, and its ends round off. A <see cref="HalfLength"/> of 0 (the <c>default</c>) is an
 /// absent reach.
 /// </summary>
-internal readonly record struct WindingLakeReach(
+internal readonly record struct LakeReach(
     float X,
     float Z,
     float DirX,
