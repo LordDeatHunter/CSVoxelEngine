@@ -13,6 +13,8 @@ namespace VoxelEngine.Entities.Taming;
 public sealed class TameSpec(IReadOnlySet<ushort> items, IReadOnlyList<string> tags, float chance,
     bool companion = false, bool eatsOffGround = false, bool onlyWornOut = false)
 {
+    private IReadOnlyList<ushort>? _foods;
+
     /// <summary>The foods named one by one.</summary>
     public IReadOnlySet<ushort> Items { get; } = items;
 
@@ -34,8 +36,10 @@ public sealed class TameSpec(IReadOnlySet<ushort> items, IReadOnlyList<string> t
     /// (<see cref="Wildlife.Animal.IsWornOut"/>): held out before that, its food neither lures nor calms it.</summary>
     public bool OnlyWornOut { get; } = onlyWornOut;
 
-    /// <summary>Every food it takes, named ones and its tags' members, in the item registry's order.</summary>
-    public IReadOnlyList<ushort> Foods() => ItemRegistry.All.Select(item => item.Id).Where(Accepts).ToList();
+    /// <summary>Every food it takes, named ones and its tags' members, in the item registry's order. Worked out on the
+    /// first ask, once the content is loaded, and kept: the look-at label asks every frame. A content reload makes new
+    /// specs with the entity types. Main thread only.</summary>
+    public IReadOnlyList<ushort> Foods() => _foods ??= ItemRegistry.All.Select(item => item.Id).Where(Accepts).ToList();
 
     /// <summary>Whether <paramref name="id"/> is one of its foods.</summary>
     public bool Accepts(ushort id)
