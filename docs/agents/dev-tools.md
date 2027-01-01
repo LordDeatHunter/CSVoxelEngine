@@ -67,7 +67,7 @@ moved the pointer), `rightclick`, `key`, the number key of the 1-based hotbar `"
 `book` (`{ "op": "book", "action": "hold" }`) drives the held Codex Arcana or Field Guide (it must be in hand: give it last, into the
 selected slot): `hold` and `release` press and let go of right-click as `BookHold` reads it (the hold runs from
 `LocalPlayer.UpdatePlayerModel`, so the scan fills in a scenario); `menu` opens the menu on `"page"` `aspects`, `study`
-or `spells`; `close` shuts it; `aspect` chooses the aspect `"item"` names; `study` studies the carried item `"item"`;
+or `spells`; `close` shuts it; `aspect` chooses the aspect `"item"` names; `study` studies the carried item `"item"`, or a creature outright when `"item"` is its `mob/<entity>` key;
 `discover` records the spell circle in `"text"` (`heart:a,b,c,d`, `_` for an empty seat) as cast; `rename` names the
 spell in `"row"` with `"text"`. `visual-examples/arcana-book.json` (`VOXEL_TIME=147`) films the book in the hand, a
 block scan frame by frame, a learned aspect, a mob scan, every menu page and the Deep Cave moment. The guide's pages, in

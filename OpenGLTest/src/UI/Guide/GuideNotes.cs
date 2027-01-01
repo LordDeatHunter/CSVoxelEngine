@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Taming;
 using VoxelEngine.Items;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
@@ -40,7 +41,7 @@ public static class GuideNotes
             lines.Add(new GuideLine(GuideLineKind.Faint, "You know too little to write about this."));
             return lines;
         }
-        if (entry.Creature is { } creature) AddCreature(lines, creature, inventory);
+        if (entry.Creature is { } creature) AddCreature(lines, entry, creature, inventory);
         else if (entry.Pattern is { } pattern)
             lines.Add(new GuideLine(GuideLineKind.Body, pattern.Anchor.Description ?? ""));
         else AddThing(lines, entry.Id, inventory);
@@ -71,7 +72,7 @@ public static class GuideNotes
         lines.AddRange(GuideSources.Of(id, inventory).Select(line => new GuideLine(GuideLineKind.Faint, line)));
     }
 
-    private static void AddCreature(List<GuideLine> lines, EntityType creature, Inventory inventory)
+    private static void AddCreature(List<GuideLine> lines, GuideEntry entry, EntityType creature, Inventory inventory)
     {
         lines.Add(new GuideLine(GuideLineKind.Kind, creature.Attitude == EntityAttitude.Hostile ? "Hostile" : "Leaves you alone"));
         if (creature.Description is { } description) lines.Add(new GuideLine(GuideLineKind.Body, description));
@@ -79,14 +80,26 @@ public static class GuideNotes
         if (creature.WeakTo.Count > 0) lines.Add(new GuideLine(GuideLineKind.Body, "Weak to: " + EffectNames(creature.WeakTo)));
         if (creature.FireProof) lines.Add(new GuideLine(GuideLineKind.Body, "Fire and lava do nothing to it."));
         else if (creature.Immune.Count > 0) lines.Add(new GuideLine(GuideLineKind.Body, "Immune to: " + EffectNames(creature.Immune)));
-        if (creature.Tame is { } tame)
-        {
-            var foods = ItemRegistry.All.Where(i => tame.Accepts(i.Id) && inventory.Knows(i.Id)).Select(i => i.Name).ToList();
-            lines.Add(new GuideLine(GuideLineKind.Body, foods.Count > 0
-                ? $"Tamed with: {string.Join(", ", foods)}"
-                : "It can be tamed with a food you have not held yet."));
-        }
+        if (creature.Tame is { } tame) AddFoods(lines, tame, GuideLore.IsResearched(entry, inventory), inventory);
         if (GuideSources.LeftBy(creature, inventory) is { } left) lines.Add(new GuideLine(GuideLineKind.Faint, left));
+    }
+
+    // A researched creature names every food it likes; before that only those its reader has held
+    private static void AddFoods(List<GuideLine> lines, TameSpec tame, bool researched, Inventory inventory)
+    {
+        var foods = tame.Foods().Where(id => researched || inventory.Knows(id)).ToList();
+        if (researched)
+        {
+            lines.Add(new GuideLine(GuideLineKind.Body, "Tamed with:"));
+            foreach (var pair in foods.Chunk(2))
+                lines.Add(new GuideLine(GuideLineKind.Foods, string.Join(", ", pair.Select(Inventory.DisplayName)),
+                    Food: pair[0], OtherFood: pair.Length > 1 ? pair[1] : (ushort)0));
+            return;
+        }
+        lines.Add(new GuideLine(GuideLineKind.Body, foods.Count > 0
+            ? $"Tamed with: {string.Join(", ", foods.Select(Inventory.DisplayName))}"
+            : "It can be tamed with a food you have not held yet."));
+        lines.Add(new GuideLine(GuideLineKind.Faint, "Study it with the Codex Arcana to learn every food it likes."));
     }
 
     // The codex's own part: the aspects of a studied thing and its deeper text, or that there is more to learn

@@ -22,7 +22,12 @@ public static class GuideLore
     public static bool IsStudied(GuideEntry entry, Inventory inventory) =>
         entry.Thing is { } thing && inventory.Arcana.Scanned.Contains(thing);
 
+    /// <summary>Whether the player has all that research tells of <paramref name="entry"/>'s thing: it was studied, or it
+    /// carries no aspects, so there is nothing to study it by.</summary>
+    public static bool IsResearched(GuideEntry entry, Inventory inventory) =>
+        IsStudied(entry, inventory) || !CarriesAspects(entry);
+
     /// <summary>The deeper text the Codex Arcana shows of <paramref name="entry"/> now, or null.</summary>
     public static string? Open(GuideEntry entry, Inventory inventory) =>
-        entry.IsKnownTo(inventory) && (IsStudied(entry, inventory) || !CarriesAspects(entry)) ? Written(entry) : null;
+        entry.IsKnownTo(inventory) && IsResearched(entry, inventory) ? Written(entry) : null;
 }

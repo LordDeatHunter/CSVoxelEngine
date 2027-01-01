@@ -226,6 +226,20 @@ public sealed class GuidePageTests
     }
 
     [Fact]
+    public void ResearchingACreatureTellsEveryFoodItLikes()
+    {
+        var inventory = Knowing([]);
+        var entry = EntryOf(GuideSection.Creatures, e => e.Creature!.Tame != null && GuideLore.CarriesAspects(e));
+        var foods = entry.Creature!.Tame!.Foods().Select(Inventory.DisplayName).ToList();
+        inventory.Creatures.Add(entry.Creature.Name);
+        Assert.All(foods, food => Assert.DoesNotContain(food, TextOf(entry, inventory, codex: false)));
+
+        inventory.Arcana.Scan(entry.Thing!);
+
+        Assert.All(foods, food => Assert.Contains(food, TextOf(entry, inventory, codex: false)));
+    }
+
+    [Fact]
     public void EveryPageCanBeWritten()
     {
         var inventory = KnowingAll();

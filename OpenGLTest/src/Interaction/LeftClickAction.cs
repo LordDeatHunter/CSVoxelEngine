@@ -254,7 +254,7 @@ internal sealed class LeftClickAction
                 is { } mob)
                 return EntityLookLabel.For(mob, _chunkManager, BossSelection.Shown(_mobs, Camera.Position)) with
                 {
-                    Aspects = LookAspects.For(Inventory, ArcanaThings.Mob(mob.Type.Name)),
+                    Aspects = LookAspects.For(Inventory, ArcanaThings.Mob(mob.Type.Name), mob.Type.Tame),
                 };
             if (Rails.IsAimed)
                 return new LookLabelState(_world.Railway.NextStart is { NodeId: not 0 } ? "Track: go on from here" : "Track",

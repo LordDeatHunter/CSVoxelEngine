@@ -643,7 +643,10 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
                                    ?? throw new InvalidOperationException($"'{text}' is no aspect.");
                 break;
             case "study":
-                if (!book.StudyItem(world, ContentRegistry.Require(text!)))
+                // A creature is studied outright: holding the book on one that moves is not what is filmed
+                if (text!.StartsWith(ArcanaThings.MobPrefix, StringComparison.Ordinal))
+                    world.Inventory.Arcana.Scan(text);
+                else if (!book.StudyItem(world, ContentRegistry.Require(text)))
                     throw new InvalidOperationException($"'{text}' could not be studied (not in the pack?).");
                 break;
             case "discover":

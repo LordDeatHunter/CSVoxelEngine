@@ -1237,6 +1237,11 @@ shows the same pages.
   leave it (`GuideSources`, unknown ingredients and creatures counted, not named), and in the codex the aspects of a studied
   thing and its deeper text (`GuideLore`, the `lore` field of block, item and entity files): it opens once the thing was
   scanned, and at once for a thing that carries no aspects.
+- **A creature's foods** (`tame`, `TameSpec.Foods`): once researched (`GuideLore.IsResearched`, the same gate as the deeper
+  text), its page lists every food, tag members included, as rows of two icons and names; before that only the foods its
+  reader has held, and a line saying research tells the rest. With the codex in hand, the look-at label of a studied
+  creature shows the food icons under its aspects (`LookAspects.Foods`), so they appear as the scan completes. Both are
+  derived from the study a client already has.
 - **A multiblock's page**: its use, its blocks' counts, the fitting it needs, and its blocks in 3D
   (`GuidePlanRenderer`, the block icons' own meshes from `BlockCubeCache`), all from `MultiblockPattern`, which reads the same
   JSON the converter builds by. It opens whole, the front turned a little aside and marked on the ground; the slider or the
