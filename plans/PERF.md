@@ -389,6 +389,16 @@ busy, so roughly 0.2 ms spread over each of its 400 chunk columns.
 The openness rule added later that day costs nothing measurable: over 144 cells on one thread the scan took 45.6 ms a cell cold and 8.7
 warm with it (`LandHeight` at 6.1 us) against 51.5 and 17.7 without (at 12.0 us, the machine busier).
 
+#### 2026-12-31 Dry towers column cost (headless, branch dry-towers)
+
+Release, seed 1337, Dynamic, on a machine busy with other sessions, two runs with `VOXEL_WORLDGEN_OFF=DryTowers` and two without.
+Filling the 2109 chunks round (3361, 24, 4265), beside a group, on four threads as the workers do, warm: 1.7-2.1 s with the towers,
+1.7-1.9 s without, so they cost nothing measurable per chunk. The site search is the cost, once per 1536-block cell (2304
+chunk columns) that holds dry land, and the workers that need the cell wait for it: from cold the same chunks take 17.5 and 18.4 s
+against 16.5 and 16.6, the 60th of them 12.9 and 13.8 s against 12.5 and 12.5. The search asks its tests by price (climate, heights,
+then lakes, then the other landforms) and lays every sample on one world grid, so a cell's candidates share the cached ones.
+`FunkyTerrain.Reshapes` no longer asks a lake verdict where the dry land would not be funky anyway: the same answer, for every caller.
+
 #### 2026-12-30 Giant leaning rocks column cost (headless, branch leaning-rocks)
 
 Release, single thread, Dynamic, on a machine busy with other sessions: `TerrainGenerator.Compute` warm on a rock's own chunk
