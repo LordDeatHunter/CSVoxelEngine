@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Particles;
+using Voxelite.Audio;
+using Voxelite.Content.Definitions;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Content.StatusEffects;
+namespace Voxelite.Content.StatusEffects;
 
 /// <summary>
 /// Loads <c>data/effects/&lt;name&gt;.json</c> into <see cref="StatusEffectRegistry"/>. A missing folder is

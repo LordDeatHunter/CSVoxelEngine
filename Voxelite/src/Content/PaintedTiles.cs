@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Content.Definitions;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>One atlas tile made at load: a gray tile in one color, over a plain one if it is a cutout.</summary>
 /// <param name="Name">The tile's atlas name, which no texture file has.</param>
@@ -15,7 +15,7 @@ public sealed record PaintedTile(string Name, string Gray, string? Base, Vector3
 /// <summary>
 /// The tiles a biome-tinted block's icon, drop and held cube wear when no colored texture is drawn for them: the faces of
 /// its <c>biomeTint</c> with a <c>paints</c>, in its <c>itemColor</c>. Collected during <see cref="ContentRegistry.Load"/>;
-/// <see cref="VoxelEngine.Graphics.TextureAtlas"/> paints them behind the textures' own tiles. Read-only after load.
+/// <see cref="Voxelite.Graphics.TextureAtlas"/> paints them behind the textures' own tiles. Read-only after load.
 /// </summary>
 public static class PaintedTiles
 {

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
-namespace VoxelEngine.Simulation.Charcoal;
+namespace Voxelite.Simulation.Charcoal;
 
 /// <summary>
 /// One lit log pile (<see cref="CharcoalPileManager"/>): its log cells, nearest the cell it was lit at first (the order

@@ -3,13 +3,13 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
-using VoxelEngine.Config;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Flora;
-using VoxelEngine.Rendering;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Config;
+using Voxelite.Data;
+using Voxelite.Effects.Flora;
+using Voxelite.Rendering;
+using Voxelite.Rendering.Geometry;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// Where in its cell a chunk's camera geometry lies, for the occlusion cull (<see cref="HizOcclusion"/>): the bounds of

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.TowerMobs;
+namespace Voxelite.Entities.TowerMobs;
 
 /// <summary>
 /// The Skeleton King's ranged attack as a burst: the volley's bones leave the hand one after another over a short window

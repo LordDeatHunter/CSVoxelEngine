@@ -4,10 +4,10 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Loot;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Loot;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// Makes the blocks of every family under <c>assets/data/block_families</c> (<see cref="BlockFamilyDefinition"/>):

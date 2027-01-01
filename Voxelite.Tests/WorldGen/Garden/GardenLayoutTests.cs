@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.WorldGen.Garden;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Garden;
+namespace Voxelite.Tests.WorldGen.Garden;
 
 /// <summary>The rules of a garden's layout over many sites and seeds.</summary>
 [Collection("Worldgen seed")]

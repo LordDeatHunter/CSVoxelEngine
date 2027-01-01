@@ -1,4 +1,4 @@
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>Why a container refuses a liquid (<see cref="LiquidVessels.Judge"/>).</summary>
 public enum VesselVerdict

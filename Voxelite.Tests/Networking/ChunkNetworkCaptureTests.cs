@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
+using Voxelite.Networking;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>The server's network capture must not clear a chunk's save-dirty flag (unlike the save snapshot) and must
 /// carry the current blocks, which is what lets a server stream chunks to clients without pretending it saved them.</summary>

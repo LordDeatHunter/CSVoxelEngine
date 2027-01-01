@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Alps;
+namespace Voxelite.WorldGen.Alps;
 
 /// <summary>One place on a mountain's smooth flank: its rise over the valley floors and that as a share of the whole
 /// mountain's (0..1), the share its rock begins at, the blocks along the contour and down from the crest, the point the ribs

@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Circle;
+namespace Voxelite.UI.Circle;
 
 /// <summary>How a line of the circle screen's note is written.</summary>
 public enum CircleNoteStyle : byte

@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Sky;
-using VoxelEngine.WorldGen.Sky.Ground;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Sky;
+using Voxelite.WorldGen.Sky.Ground;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Sky;
+namespace Voxelite.Tests.WorldGen.Sky;
 
 /// <summary>The sky's storeys over its first band.</summary>
 [Collection("Worldgen seed")]

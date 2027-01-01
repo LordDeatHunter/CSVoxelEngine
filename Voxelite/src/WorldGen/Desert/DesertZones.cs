@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Desert;
+namespace Voxelite.WorldGen.Desert;
 
 /// <summary>
 /// The Dynamic desert's life field, a pure function of (x, z) and the seed: a low-frequency noise

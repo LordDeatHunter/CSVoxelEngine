@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.Entities;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// The mobs waiting in the gardens' rooms (<see cref="GardenGarrison"/>), on the authoritative side. A room's are set down

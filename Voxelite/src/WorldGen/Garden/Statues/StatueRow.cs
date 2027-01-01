@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 
-namespace VoxelEngine.WorldGen.Garden.Statues;
+namespace Voxelite.WorldGen.Garden.Statues;
 
 /// <summary>
 /// Finds room for statues standing in a row along a wall of a space, facing in: as far apart as they fit, against a wall

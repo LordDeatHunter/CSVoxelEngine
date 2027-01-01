@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Status effect tuning (<see cref="VoxelEngine.Status.StatusEffectSet"/>): the shared limits every
+/// Status effect tuning (<see cref="Voxelite.Status.StatusEffectSet"/>): the shared limits every
 /// effect from <c>assets/data/effects</c> runs under. The per-effect numbers live in the effect JSON.
 /// </summary>
 public static class StatusEffectConfig
@@ -11,7 +11,7 @@ public static class StatusEffectConfig
     public const float MaxDurationScale = 4f;
 
     /// <summary>How far, in blocks horizontally, around an affected body's feet its effect's block
-    /// actions reach (<see cref="VoxelEngine.Status.StatusEffectBlockWriter"/>); vertically the scan is
+    /// actions reach (<see cref="Voxelite.Status.StatusEffectBlockWriter"/>); vertically the scan is
     /// the cell under the feet, the feet's own cell and the one above.</summary>
     public const int BlockReachBlocks = 1;
 

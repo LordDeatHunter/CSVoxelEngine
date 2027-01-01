@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>What a <see cref="MossBoar"/> is up to; sent by number, so a new one goes at the end.</summary>
 public enum BoarStance : byte

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Simulation;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Audio.Ambient;
+namespace Voxelite.Audio.Ambient;
 
 /// <summary>
 /// A felled tree heard until it lies: the trunk giving way as it starts to tip, then its groan and the rush of its crown for

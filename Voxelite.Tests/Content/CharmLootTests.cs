@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Entities;
+using Voxelite.Content.Loot;
+using Voxelite.Entities;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>
 /// The ability charms are loot-only: no recipe makes one, every one drops from a chest

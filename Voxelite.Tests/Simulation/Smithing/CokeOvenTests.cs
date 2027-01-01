@@ -1,15 +1,15 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Smithing;
+using Voxelite.Content.Recipes;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Smithing;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Smithing;
+namespace Voxelite.Tests.Simulation.Smithing;
 
 /// <summary>
 /// The coke oven's one core rule (a full one beats a covered log pile and gives no less charcoal) and that nothing put into

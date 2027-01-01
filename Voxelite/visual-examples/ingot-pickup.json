@@ -1,5 +1,5 @@
 {
-  // Ingot pile pickup: run with VOXEL_TIME=147 (noon) and VOXEL_SCRIPT=visual-examples/ingot-pickup.json from OpenGLTest/.
+  // Ingot pile pickup: run with VOXEL_TIME=147 (noon) and VOXEL_SCRIPT=visual-examples/ingot-pickup.json from Voxelite/.
   // Shots land in visual/ingot-pickup/. Same sand patch as ingot-piles.json.
   //   three    a pile of three ingots (no pop-in cube while it is placed)
   //   two      an empty-handed right-click took one ingot into the selected slot (the hotbar shows it, and a click with it in hand would lay it back)

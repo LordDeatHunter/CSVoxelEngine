@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Rendering.Actors;
-using VoxelEngine.UI;
+using Voxelite.Content.Models;
+using Voxelite.Content.Stations;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Magic.Arcana;
+using Voxelite.Rendering.Actors;
+using Voxelite.UI;
 
-namespace VoxelEngine.DevStudio.Machines;
+namespace Voxelite.DevStudio.Machines;
 
 /// <summary>
 /// Draws the block a <see cref="MachinePreviewState"/> shows, standing on the origin: what stands still as its chunk meshes

@@ -1,6 +1,6 @@
 {
   // The short and medium hairstyles (tools/generate-player-hair.py) on stand-ins, four or five at a time: front, side and back,
-  // then under a cap, then looking down and up. Run from OpenGLTest/ with VOXEL_TIME=260
+  // then under a cap, then looking down and up. Run from Voxelite/ with VOXEL_TIME=260
   // VOXEL_SCRIPT=visual-examples/player-hair.json, again with VOXEL_RENDERER=vulkan.
   "output": "visual/player-hair",
   "steps": [

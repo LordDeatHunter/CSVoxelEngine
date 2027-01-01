@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Logistics;
+using Voxelite.Chunks;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Logistics;
 
-namespace VoxelEngine.Simulation.Power;
+namespace Voxelite.Simulation.Power;
 
 /// <summary>What the chests against one side of a machine hold: how many slots they have and every filled one.</summary>
 public sealed record SideStock(int SlotCount, IReadOnlyList<(ushort Id, int Count)> Slots)

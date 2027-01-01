@@ -2,11 +2,11 @@ using System;
 using System.Threading.Tasks;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
-using VoxelEngine.Graphics;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.VisualTest;
+using Voxelite.Graphics;
+using Voxelite.UI.Menus;
+using Voxelite.VisualTest;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// Takes a saved world's menu backdrop (<see cref="Saves.WorldBackdrop"/>): once each time its pause menu opens, the frame's

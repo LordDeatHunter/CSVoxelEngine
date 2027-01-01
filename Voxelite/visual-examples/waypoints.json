@@ -1,5 +1,5 @@
 {
-  // Waypoints: run with VOXEL_SCRIPT=visual-examples/waypoints.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // Waypoints: run with VOXEL_SCRIPT=visual-examples/waypoints.json VOXEL_TIME=147 from Voxelite/. Shots land in
   // visual/waypoints/. Makes three waypoints on the map screen (the popup), lists and searches them, shares one in the
   // chat and clicks its card, deletes it with the X's two clicks and takes it back from the card. Then the compass: its icons
   // with a waystone discovered, the panel, and the bar with the waypoints taken off it. Last a death away from the spawn and

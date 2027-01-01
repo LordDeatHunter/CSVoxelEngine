@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// A randomized repeat timer for ambient calls: each interval is drawn uniformly from

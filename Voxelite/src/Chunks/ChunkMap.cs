@@ -4,9 +4,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Threading;
-using VoxelEngine.Chunks.Culling;
+using Voxelite.Chunks.Culling;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// The loaded-chunk table, keyed internally on a packed <see cref="ChunkKey"/> <c>long</c> so a

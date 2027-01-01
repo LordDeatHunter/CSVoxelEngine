@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The GL-free twin of <c>slice-trail-fragment.glsl</c>'s glow profile across and along the slice-trail

@@ -1,7 +1,7 @@
 using System;
-using static VoxelEngine.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
+using static Voxelite.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms.Terrace;
 
 /// <summary>The smaller decks round a waystone terrace: the stair or bridge out to each, its floor on beams between four hung posts,
 /// and what it is for (<see cref="TerraceWingKind"/>). One of them holds the terrace's chest.</summary>

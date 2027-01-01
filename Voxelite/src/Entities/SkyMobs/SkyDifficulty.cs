@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Entities.HellMobs;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.Entities.HellMobs;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.Entities.SkyMobs;
+namespace Voxelite.Entities.SkyMobs;
 
 /// <summary>
 /// How much harder a sky mob is in a bigger island zone: the zone's tier (<see cref="SkyZone.Tier"/>, 0 small,

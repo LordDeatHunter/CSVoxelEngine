@@ -1,6 +1,6 @@
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Dungeons;
+namespace Voxelite.UI.Dungeons;
 
 /// <summary>Where everything on the dungeon strip goes (<see cref="DungeonStripLayout.Plan"/>); what the readout does not
 /// have is null.</summary>

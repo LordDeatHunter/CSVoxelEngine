@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Caves;
+using Voxelite.Entities;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Player;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Caves;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>A hall the size of a burial chamber, walls, pillars and all, with a risen pharaoh before its far wall, its fight
 /// run through the cave manager the way the world ticks it, on dice of its own.</summary>

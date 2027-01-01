@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
 
-namespace VoxelEngine.Simulation.Logistics;
+namespace Voxelite.Simulation.Logistics;
 
 /// <summary>
 /// The transfer clock and network walk every pipe kind shares (plans/TODO.md P-20): every <paramref name="seconds"/> it

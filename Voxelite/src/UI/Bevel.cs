@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>
 /// The GL-free twin of <c>ui-fragment.glsl</c>'s pixel bevel (<c>uBevel</c> 1), the look of every panel, button, chip,

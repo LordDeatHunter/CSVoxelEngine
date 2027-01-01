@@ -1,9 +1,9 @@
 // Moonlight check (Moonlight, RenderManager.SetLighting): at night the moon is the key light, a
 // faint cool light from above that keeps the trees' shadows, and the sun hands over to it with
-// both dark, so the light never pops. Run from OpenGLTest/, once per time, copying
+// both dark, so the light never pops. Run from Voxelite/, once per time, copying
 // visual/moonlight/ aside between runs:
 //   $env:VOXEL_SCRIPT='visual-examples/moonlight.json'; $env:VOXEL_TIME='<t>'
-//   bin/Release/net10.0/VoxelEngine.exe
+//   bin/Release/net10.0/Voxelite.exe
 // Times: 455 (the handover: the shots step through it ~3 s apart at the same pose, the sun
 // reaching the switch elevation at t ~467), 950 (a low moon: long shadows), 700 (the moon high),
 // 5450 (the same hour on day 4, a new moon: the dimmest moonlight).

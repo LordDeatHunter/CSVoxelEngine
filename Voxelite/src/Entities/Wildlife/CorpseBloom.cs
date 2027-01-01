@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The corpse bloom: the jungle's rooted carrion flower. It never moves. Shut (its <c>closed</c> loop) until a player

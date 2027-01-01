@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Effects.Climate;
+namespace Voxelite.Effects.Climate;
 
 /// <summary>
 /// Which palette a <c>modelTint</c> plant wears: the one of the turf it stands on, so a bush or a fern has the grass's

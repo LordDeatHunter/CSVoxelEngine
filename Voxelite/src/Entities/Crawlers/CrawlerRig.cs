@@ -2,9 +2,9 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Models;
+using Voxelite.Content.Models;
 
-namespace VoxelEngine.Entities.Crawlers;
+namespace Voxelite.Entities.Crawlers;
 
 /// <summary>
 /// What the leg solver needs to know about a spider model, read once from its Blockbench project: the eight

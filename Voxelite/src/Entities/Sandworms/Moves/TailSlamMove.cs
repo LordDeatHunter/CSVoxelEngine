@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms.Moves;
+namespace Voxelite.Entities.Sandworms.Moves;
 
 /// <summary>The tail slam (CB-13): a target by the tail as a dash ends or a dive goes under (<see cref="Prime"/>) sees the
 /// tail rise over where it stands, a point that is marked and churns, and come down on it once

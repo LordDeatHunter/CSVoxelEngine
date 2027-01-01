@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Fossils;
-using VoxelEngine.Interaction;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Chunks;
+using Voxelite.Content.Fossils;
+using Voxelite.Interaction;
+using Voxelite.Simulation.Fluids;
 
-namespace VoxelEngine.Simulation.Museum;
+namespace Voxelite.Simulation.Museum;
 
 /// <summary>
 /// The museum pedestals: the space each keeps free and the bones that stand in it. The space is filled with an unseen,

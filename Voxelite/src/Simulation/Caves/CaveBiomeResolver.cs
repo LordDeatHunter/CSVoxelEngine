@@ -1,7 +1,7 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.Simulation.Caves;
+namespace Voxelite.Simulation.Caves;
 
 /// <summary>
 /// The cave biome of the cell (<paramref name="x"/>, <paramref name="y"/>, <paramref name="z"/>), the standing cell

@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Map;
+using Voxelite.Chunks;
+using Voxelite.Map;
 
-namespace VoxelEngine.Lod.Cells;
+namespace Voxelite.Lod.Cells;
 
 /// <summary>
 /// One chunk's far-LOD cells at every level (plans/LOD.md): level 0 is 8x8x8 cells of 2 blocks, halved from the

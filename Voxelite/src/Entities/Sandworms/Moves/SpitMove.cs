@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms.Moves;
+namespace Voxelite.Entities.Sandworms.Moves;
 
 /// <summary>The spit (PR-10): at range the head comes up over the sand, waits a moment and lobs its blasts one after
 /// another (<see cref="Take"/>), more of them enraged. A worm whose target is gone stops at once.</summary>

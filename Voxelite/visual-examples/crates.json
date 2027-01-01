@@ -1,5 +1,5 @@
 {
-  // Crates check: run from OpenGLTest/ with
+  // Crates check: run from Voxelite/ with
   //   VOXEL_TIME=1494 VOXEL_SCRIPT=visual-examples/crates.json
   // Shots land in visual/crates/. Night, so the first three are lit by torches alone: every crate in a row on a stone
   // slab in the sky (row_all, then row_left and row_right closer: the wooden crate shut and with its lid askew, the

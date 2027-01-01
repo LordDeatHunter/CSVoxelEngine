@@ -5,7 +5,7 @@ using System.Numerics;
 using System.Threading;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks;
+namespace Voxelite.Tests.Chunks;
 
 /// <summary>
 /// A deferred batch of block edits (<see cref="ChunkManager.DeferRemesh"/>) against the same edits made one by one: it may

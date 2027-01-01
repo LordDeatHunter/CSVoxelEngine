@@ -1,17 +1,17 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Drying;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.Weather;
-using VoxelEngine.WorldGen;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Saves;
+using Voxelite.Simulation.Drying;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.Weather;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// The sky's harvest from the plant to its use, a player's right-clicks in a live world: millet from the seed to a food,

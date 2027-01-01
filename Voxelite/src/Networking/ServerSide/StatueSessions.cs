@@ -1,4 +1,4 @@
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>The garden statues' side of the server: every player is sent all that changed about them at join and whenever any
 /// of it does (<see cref="Simulation.Garden.GardenStatues.Version"/>). What a player does to one arrives as its ordinary

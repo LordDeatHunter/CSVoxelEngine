@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Player.Look;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.Networking.Client;
+namespace Voxelite.Networking.Client;
 
 /// <summary>
 /// What the other players' characters look like, by player id, as the server told it (<see cref="NetMessage.PlayerLooks"/>):

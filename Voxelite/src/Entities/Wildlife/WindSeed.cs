@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The wind seed of the sky's meadows: a tufted seed riding the air between the islands, slowly, never landing. Not

@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Simulation.Lanterns;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Outposts;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Interaction;
+using Voxelite.Simulation.Lanterns;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Outposts;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen.Outposts;
+namespace Voxelite.Tests.WorldGen.Outposts;
 
 /// <summary>The abandoned outposts' rules over a generated site (Dynamic, the profile that builds them).</summary>
 [Collection("Worldgen seed")]
@@ -97,14 +97,14 @@ public sealed class OutpostTests : IDisposable
 
         public ushort At(int x, int y, int z)
         {
-            const int shift = VoxelEngine.Chunks.Chunk.SizeShift, mask = VoxelEngine.Chunks.Chunk.SizeMask;
-            return Chunk(x >> shift, y >> shift, z >> shift).Blocks[VoxelEngine.Chunks.Chunk.Idx(x & mask, y & mask, z & mask)];
+            const int shift = Voxelite.Chunks.Chunk.SizeShift, mask = Voxelite.Chunks.Chunk.SizeMask;
+            return Chunk(x >> shift, y >> shift, z >> shift).Blocks[Voxelite.Chunks.Chunk.Idx(x & mask, y & mask, z & mask)];
         }
 
         /// <summary>Every non-air cell of the outpost's box: its reach either way, from under its longest rope to its roof.</summary>
         public IEnumerable<(int X, int Y, int Z, ushort Id, byte State)> Cells()
         {
-            const int shift = VoxelEngine.Chunks.Chunk.SizeShift, size = VoxelEngine.Chunks.Chunk.Size;
+            const int shift = Voxelite.Chunks.Chunk.SizeShift, size = Voxelite.Chunks.Chunk.Size;
             const int reach = OutpostConfig.Reach;
             for (var cx = (site.CenterX - reach) >> shift; cx <= (site.CenterX + reach) >> shift; cx++)
             for (var cz = (site.CenterZ - reach) >> shift; cz <= (site.CenterZ + reach) >> shift; cz++)
@@ -115,7 +115,7 @@ public sealed class OutpostTests : IDisposable
                 for (var y = 0; y < size; y++)
                 for (var z = 0; z < size; z++)
                 {
-                    var index = VoxelEngine.Chunks.Chunk.Idx(x, y, z);
+                    var index = Voxelite.Chunks.Chunk.Idx(x, y, z);
                     if (blocks[index] == BlockType.Air) continue;
                     yield return ((cx << shift) + x, (cy << shift) + y, (cz << shift) + z, blocks[index],
                         state?[index] ?? 0);

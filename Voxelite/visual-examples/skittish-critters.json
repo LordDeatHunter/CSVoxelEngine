@@ -1,5 +1,5 @@
 // The skittish critters (Mouse, Lizard, Grasshopper, Jerboa) and the dart frog: run with
-// VOXEL_SCRIPT=visual-examples/skittish-critters.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+// VOXEL_SCRIPT=visual-examples/skittish-critters.json VOXEL_TIME=147 from Voxelite/. Shots land in
 // visual/skittish-critters/. The camera hovers low over goblins.json's forest clearing at noon with the five spawned
 // in a row on the ground in front of it (mouse, lizard, grasshopper, jerboa, dart frog, left to right). "row" is the
 // row with the camera flying (a flying player is no threat, so they stay; the jerboa, a night critter, is fading

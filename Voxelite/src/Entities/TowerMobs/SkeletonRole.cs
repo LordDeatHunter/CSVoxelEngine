@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.TowerMobs;
+namespace Voxelite.Entities.TowerMobs;
 
 /// <summary>
 /// How a tower skeleton fights, fixed at its spawn and named by its entity kind (<see cref="Skeleton.EntityName"/>,

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The state byte of an openable block (a trapdoor, a door half; <see cref="BlockType.Openable"/>):

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>The form of an ordinary sky island (<see cref="SkyIslandShapes"/>).</summary>
 public enum SkyIslandShape

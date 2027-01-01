@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// Where the Magma Elemental's ranged attacks land (GL-free, pure): the lance's lines, the barrage's row and the ground

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Simulation.LeafDecay;
+namespace Voxelite.Simulation.LeafDecay;
 
 /// <summary>The orphaned-wood support test: a wood cell's parent-chain walk, the full <see cref="TreeSupport"/> search on a broken chain, and their frame memos. Owned by <see cref="LeafDecayManager"/>; main thread only.</summary>
 internal sealed class OrphanWoodCheck

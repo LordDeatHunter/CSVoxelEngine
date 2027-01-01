@@ -1,6 +1,6 @@
-using VoxelEngine.Magic.Arcana;
+using Voxelite.Magic.Arcana;
 
-namespace VoxelEngine.UI.Circle;
+namespace Voxelite.UI.Circle;
 
 /// <summary>The orb under the pointer while a button is down on the circle screen, and where it was picked up
 /// (<see cref="CirclePlaces"/>).</summary>

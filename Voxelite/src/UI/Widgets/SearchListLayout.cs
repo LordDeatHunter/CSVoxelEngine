@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>
 /// GL-free geometry of a panel holding a searched list, in canvas units: a title row, the search field under it, the

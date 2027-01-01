@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// The parts a cave formation is built of, from its point to its root: a one-cell formation is a lone tip, a two-cell

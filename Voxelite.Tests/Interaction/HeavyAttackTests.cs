@@ -1,11 +1,11 @@
 using System.Linq;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>The charged heavy blow and the quicker dagger.</summary>
 public sealed class HeavyAttackTests

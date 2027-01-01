@@ -2,13 +2,13 @@ using System;
 using System.Diagnostics;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Data;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen;
+using Voxelite.Data;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// A headless server-mode <see cref="World"/> over a flat stone plateau, for edit tests that need

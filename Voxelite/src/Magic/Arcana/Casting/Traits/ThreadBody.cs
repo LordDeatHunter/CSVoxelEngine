@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>The thread of life a leech draws: only seen, it flies from the mob to the caster's chest, wherever the
 /// caster has moved to, and is over when it arrives.</summary>

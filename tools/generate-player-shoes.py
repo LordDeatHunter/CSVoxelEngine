@@ -1,9 +1,9 @@
 """The shoes a player's character can wear: a data file, a paint and a model for each style.
 
 Writes, for every style in STYLES:
-  OpenGLTest/assets/data/look/shoes/<id>.json          its name and place in the list
-  OpenGLTest/assets/models/player/shoes/<id>.png       what the shoe leaves of the foot and the trouser leg, in the body's UV layout
-  OpenGLTest/assets/models/player/shoes/<id>.bbmodel   the shoe itself, with its texture <id>_model.png beside it
+  Voxelite/assets/data/look/shoes/<id>.json            its name and place in the list
+  Voxelite/assets/models/player/shoes/<id>.png         what the shoe leaves of the foot and the trouser leg, in the body's UV layout
+  Voxelite/assets/models/player/shoes/<id>.bbmodel     the shoe itself, with its texture <id>_model.png beside it
 
 Grays take the player's shoe color (LookTint: 160 is the color itself), pure blues its accent, one part a shoe (the soles, the
 laces, the fur: Accent), which comes in the color its material is drawn in here. Everything else (laces, brass, beads) is drawn
@@ -22,7 +22,7 @@ from PIL import Image
 
 from player_shoe_kit import Ramp, Shoe, bbmodel, body_faces, flicker, noise, texture
 
-ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets"
 ART = ASSETS / "models" / "player" / "shoes"
 DATA = ASSETS / "data" / "look" / "shoes"
 

@@ -1,9 +1,9 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Alps;
+namespace Voxelite.WorldGen.Alps;
 
 /// <summary>
 /// What grows on the high turf (<see cref="CraggySurface.Turf"/>): scattered tufts of grass and small patches of one alpine

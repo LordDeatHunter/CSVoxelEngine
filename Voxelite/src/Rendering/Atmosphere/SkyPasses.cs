@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Player;
-using VoxelEngine.UI;
+using Voxelite.Effects.Sky;
+using Voxelite.Player;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Atmosphere;
+namespace Voxelite.Rendering.Atmosphere;
 
 /// <summary>
 /// The sky passes: the dome and the sun and moon discs, painted into the scene target (and into the

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Dinosaurs;
+namespace Voxelite.Entities.Dinosaurs;
 
 /// <summary>Which blow a <see cref="TRex"/> strikes next, and when it may: every one waits out its own cooldown, and all of them
 /// the pause after the last. Its actions are the <see cref="TRex"/>'s own numbers.</summary>

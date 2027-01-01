@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.Crawlers;
+namespace Voxelite.Entities.Crawlers;
 
 /// <summary>
 /// A spider's pose: its clips for the body, and for the legs the rotations <see cref="CrawlerLegs"/> solved against

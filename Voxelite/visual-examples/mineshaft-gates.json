@@ -1,7 +1,7 @@
 {
   // Mineshaft/outpost gate height and the lantern chain (branch mineshaft-gates): the outposts' galleries are four cells
   // high (a post-beam-post frame, the lintel beam its top row) and a hanging lantern's chain climbs up to the lintel
-  // beam's underside. Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/mineshaft-gates.json (seed
+  // beam's underside. Run from Voxelite/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/mineshaft-gates.json (seed
   // 1337, the outpost at center (-56, -82, 48), as outposts.json). Stands 8 and 16 blocks out along each axis, looking
   // outward; the lanterns hang under the frames at 15 blocks.
   "steps": [

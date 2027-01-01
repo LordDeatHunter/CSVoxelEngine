@@ -1,5 +1,5 @@
 {
-  // The magnifying glass's gold and dimmed chests: run from OpenGLTest/ with
+  // The magnifying glass's gold and dimmed chests: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/magnifying-glass.json
   // on both renderers (VOXEL_RENDERER=vulkan). Shots land in visual/magnifying-glass/. The same row of chests stands under the
   // open sky and in a sealed stone room: wooden and iron with flint (a match for the search "flint"), bronze and a ruin

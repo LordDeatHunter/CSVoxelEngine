@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Arches;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Spires;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Arches;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Spires;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// Where a Dynamic world's waterfalls are, and how they shape the columns they cross. A

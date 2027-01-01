@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Player;
-using VoxelEngine.Settings;
+using Voxelite.Entities;
+using Voxelite.Networking.Client;
+using Voxelite.Player;
+using Voxelite.Settings;
 
-namespace VoxelEngine.Effects.Flora;
+namespace Voxelite.Effects.Flora;
 
 /// <summary>Whose bodies push plants at each level of <see cref="FloraPushLevels"/>, where this side of the game shows
 /// them: a client reads its mirrors, so nothing of it is on the wire. GL-free.</summary>

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Drying;
+namespace Voxelite.Simulation.Drying;
 
 /// <summary>What the look-at label says of a drying rack: what is done, what dries, the catalyst the next piece lacks,
 /// and what keeps it from drying. GL-free,

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Simulation.Swarms;
+namespace Voxelite.Simulation.Swarms;
 
 /// <summary>
 /// One swarm as everyone sees it, and all of it that is sent: its insects are made up from it on each side

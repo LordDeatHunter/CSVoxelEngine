@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// The shared mob-to-mob body rule: living mobs whose body boxes overlap push each other apart

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Content.Shapes;
+namespace Voxelite.Content.Shapes;
 
 /// <summary>
 /// How many cells a multiblock's volume has along each axis, as authored with its front on north (<see cref="X"/> across

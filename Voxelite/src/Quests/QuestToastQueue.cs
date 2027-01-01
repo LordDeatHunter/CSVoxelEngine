@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Quests;
+using Voxelite.Content.Quests;
 
-namespace VoxelEngine.Quests;
+namespace Voxelite.Quests;
 
 /// <summary>
 /// The quest-complete toasts waiting to be shown, presented strictly one card at a time: each slides in

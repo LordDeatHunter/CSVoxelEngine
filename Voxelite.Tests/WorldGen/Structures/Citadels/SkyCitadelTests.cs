@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures.Citadels;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Structures.Citadels;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Structures.Citadels;
+namespace Voxelite.Tests.WorldGen.Structures.Citadels;
 
 /// <summary>The sky citadels (<see cref="SkyCitadels"/>).</summary>
 [Collection("Worldgen seed")]

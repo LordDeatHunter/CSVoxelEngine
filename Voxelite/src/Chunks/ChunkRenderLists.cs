@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Chunks.Culling;
+using Voxelite.Chunks.Culling;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>The loaded chunks that have something to draw, kept in step with their meshes by swap-remove, and <see cref="MeshVersion"/>, which moves whenever the loaded, meshed set changes. Owned by <see cref="ChunkManager"/>, which forwards the four public members; main thread only.</summary>
 internal sealed class ChunkRenderLists

@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Simulation;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Entities.Slimes;
+namespace Voxelite.Entities.Slimes;
 
 /// <summary>
 /// The slime merge, GL-free: the inverse of the split (<see cref="SlimeSize.SplitsOnHit"/>). Two

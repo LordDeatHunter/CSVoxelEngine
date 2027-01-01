@@ -99,14 +99,14 @@ If the selected metadata point fails, the diagnostic does not try another.
 ## Future opt-in procedure only
 
 Root must review this exact source and grant execution separately. Only then
-temporarily copy it by name to `OpenGLTest.Tests/WorldGen/Features/` in the
+temporarily copy it by name to `Voxelite.Tests/WorldGen/Features/` in the
 assigned isolated worktree, verify byte identity, build the Release solution
 with installed SDK 10 and scoped `DOTNET_ROLL_FORWARD=LatestMajor`, discover
 exactly one test, and run only this filter with `--no-build --no-restore` and
 an owned TRX destination:
 
 ```text
-FullyQualifiedName=VoxelEngine.Tests.WorldGen.Features.TaigaAlignedAdmissionDiagnosticTests.FixedAlignedGridReportsPureGatesAndAtMostOneMetadataColumn
+FullyQualifiedName=Voxelite.Tests.WorldGen.Features.TaigaAlignedAdmissionDiagnosticTests.FixedAlignedGridReportsPureGatesAndAtMostOneMetadataColumn
 ```
 
 Preserve full source and both csproj identities, the temporary inclusion,

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Entities.GardenMobs;
+using Voxelite.Entities.GardenMobs;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.GardenMobs;
+namespace Voxelite.Tests.Entities.GardenMobs;
 
 /// <summary>
 /// The garden bosses' ground marks: each warns long enough, never moves once shown and hurts only who stands in it when it

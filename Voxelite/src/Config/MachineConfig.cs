@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the powered machines (<c>Simulation/Power/MachineManager</c>, plans/TODO.md P-21): the stamp mill, the
 /// mechanical bellows and the sawmill.</summary>

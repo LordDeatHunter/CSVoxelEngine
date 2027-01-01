@@ -7,73 +7,73 @@ using System.Linq;
 using System.Net.Sockets;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Lod;
-using VoxelEngine.Lod.Cells;
-using VoxelEngine.Lod.Distant;
-using VoxelEngine.Audio;
-using VoxelEngine.Commands;
-using VoxelEngine.Commands.Definitions;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Dungeons;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Crawlers;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Entities.HellMobs;
-using VoxelEngine.Entities.Sandworms;
-using VoxelEngine.Entities.SkyMobs;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Juice;
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Magic.Channels;
-using VoxelEngine.Map.Waypoints;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Climate;
-using VoxelEngine.Player.Grapple;
-using VoxelEngine.Player.Ledge;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Dens;
-using VoxelEngine.Simulation.Explosives;
-using VoxelEngine.Simulation.Weathering;
-using VoxelEngine.Simulation.Dungeons;
-using VoxelEngine.Simulation.Fishing;
-using VoxelEngine.Simulation.Smithing;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.Status;
-using VoxelEngine.Tests.Magic;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.Weather;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Lod;
+using Voxelite.Lod.Cells;
+using Voxelite.Lod.Distant;
+using Voxelite.Audio;
+using Voxelite.Commands;
+using Voxelite.Commands.Definitions;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Dungeons;
+using Voxelite.Content.Quests;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Entities;
+using Voxelite.Entities.Crawlers;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Entities.Goblins;
+using Voxelite.Entities.HellMobs;
+using Voxelite.Entities.Sandworms;
+using Voxelite.Entities.SkyMobs;
+using Voxelite.Entities.Slimes;
+using Voxelite.Entities.TowerMobs;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Juice;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Magic.Channels;
+using Voxelite.Map.Waypoints;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Player.Climate;
+using Voxelite.Player.Grapple;
+using Voxelite.Player.Ledge;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Dens;
+using Voxelite.Simulation.Explosives;
+using Voxelite.Simulation.Weathering;
+using Voxelite.Simulation.Dungeons;
+using Voxelite.Simulation.Fishing;
+using Voxelite.Simulation.Smithing;
+using Voxelite.Simulation.Tower;
+using Voxelite.Simulation.Waystones;
+using Voxelite.Status;
+using Voxelite.Tests.Magic;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.Weather;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
+using Voxelite.Content.Shapes;
 using Xunit;
-using VoxelEngine.WorldGen.Hell;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Pyramids;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.WorldGen.Hell;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Pyramids;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>
 /// A real <see cref="GameServer"/> over loopback: a malformed frame drops only its sender, chunks
@@ -138,7 +138,7 @@ public sealed class GameServerTests : IDisposable
         public bool Dead;
         public string DeathLine = "";
         public uint EffectMask;
-        public VoxelEngine.WorldGen.Biome? SurfaceBiome;
+        public Voxelite.WorldGen.Biome? SurfaceBiome;
         public byte Heat;
         public byte Cold;
         public byte ColdHits;
@@ -176,7 +176,7 @@ public sealed class GameServerTests : IDisposable
         /// <see cref="NetMessage.PlayerList"/>, by name (null for none).</summary>
         public readonly Dictionary<string, (int X, int Y, int Z, int Face)?> ListedTap = new();
 
-        /// <summary>Each listed player's ledge byte (<see cref="VoxelEngine.Player.Ledge.LedgeClimb.ToWire"/>) from the
+        /// <summary>Each listed player's ledge byte (<see cref="Voxelite.Player.Ledge.LedgeClimb.ToWire"/>) from the
         /// newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
         public readonly Dictionary<string, byte> ListedLedge = new();
 
@@ -376,7 +376,7 @@ public sealed class GameServerTests : IDisposable
         public Inventory Mirror()
         {
             Assert.NotNull(Inventory);
-            var mirror = VoxelEngine.UI.InventoryPanel.Inventory.Empty();
+            var mirror = Voxelite.UI.InventoryPanel.Inventory.Empty();
             mirror.Import(Inventory!);
             return mirror;
         }
@@ -967,43 +967,43 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Theory]
-    [InlineData(VoxelEngine.Entities.Wildlife.Firefly.FireflyName, NetEntityKind.Firefly)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Crab.EntityName, NetEntityKind.Crab)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Moth.MothName, NetEntityKind.Moth)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Moth.AshName, NetEntityKind.AshMoth)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Beetle.ScarabName, NetEntityKind.Scarab)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Firefly.EmberName, NetEntityKind.EmberFly)]
-    [InlineData(VoxelEngine.Entities.Wildlife.ShellCritter.SnailName, NetEntityKind.Snail)]
-    [InlineData(VoxelEngine.Entities.Wildlife.ShellCritter.SkullCrabName, NetEntityKind.SkullCrab)]
-    [InlineData(VoxelEngine.Entities.Wildlife.SkittishCritter.JerboaName, NetEntityKind.Jerboa)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Frog.DartName, NetEntityKind.DartFrog)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Deer.PenguinName, NetEntityKind.Penguin)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Rat.PlagueName, NetEntityKind.PlagueRat)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Bird.OwlName, NetEntityKind.Owl)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Bird.ParrotName, NetEntityKind.Parrot)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Bat.CaveBatName, NetEntityKind.CaveBat)]
-    [InlineData(VoxelEngine.Entities.Wildlife.WindSeed.EntityName, NetEntityKind.WindSeed)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Bird.DuckName, NetEntityKind.Duck)]
-    [InlineData(VoxelEngine.Entities.Wildlife.WaterStrider.EntityName, NetEntityKind.WaterStrider)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Earthworm.EntityName, NetEntityKind.Earthworm)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Tumbleweed.EntityName, NetEntityKind.Tumbleweed)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Squirrel.EntityName, NetEntityKind.Squirrel)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Deer.CamelName, NetEntityKind.Camel)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Deer.CowName, NetEntityKind.Cow)]
-    [InlineData(VoxelEngine.Entities.Wildlife.GiantWasp.EntityName, NetEntityKind.GiantWasp)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Boar.BuffaloName, NetEntityKind.Buffalo)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Boar.MooseName, NetEntityKind.Moose)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Deer.OstrichName, NetEntityKind.Ostrich)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Fish.TroutName, NetEntityKind.Trout)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Fish.CatfishName, NetEntityKind.Catfish)]
-    [InlineData(VoxelEngine.Entities.Wildlife.KingCrab.EntityName, NetEntityKind.KingCrab)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Vulture.EntityName, NetEntityKind.Vulture)]
-    [InlineData(VoxelEngine.Entities.Wildlife.GiantScarab.EntityName, NetEntityKind.GiantScarab)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Sky.SkyManta.EntityName, NetEntityKind.SkyManta)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Sky.CloudSheep.EntityName, NetEntityKind.CloudSheep)]
-    [InlineData(VoxelEngine.Entities.Wildlife.Sky.ShrineFox.EntityName, NetEntityKind.ShrineFox)]
-    [InlineData(VoxelEngine.Entities.Dinosaurs.Triceratops.EntityName, NetEntityKind.Triceratops)]
-    [InlineData(VoxelEngine.Entities.Dinosaurs.TRex.EntityName, NetEntityKind.TRex)]
+    [InlineData(Voxelite.Entities.Wildlife.Firefly.FireflyName, NetEntityKind.Firefly)]
+    [InlineData(Voxelite.Entities.Wildlife.Crab.EntityName, NetEntityKind.Crab)]
+    [InlineData(Voxelite.Entities.Wildlife.Moth.MothName, NetEntityKind.Moth)]
+    [InlineData(Voxelite.Entities.Wildlife.Moth.AshName, NetEntityKind.AshMoth)]
+    [InlineData(Voxelite.Entities.Wildlife.Beetle.ScarabName, NetEntityKind.Scarab)]
+    [InlineData(Voxelite.Entities.Wildlife.Firefly.EmberName, NetEntityKind.EmberFly)]
+    [InlineData(Voxelite.Entities.Wildlife.ShellCritter.SnailName, NetEntityKind.Snail)]
+    [InlineData(Voxelite.Entities.Wildlife.ShellCritter.SkullCrabName, NetEntityKind.SkullCrab)]
+    [InlineData(Voxelite.Entities.Wildlife.SkittishCritter.JerboaName, NetEntityKind.Jerboa)]
+    [InlineData(Voxelite.Entities.Wildlife.Frog.DartName, NetEntityKind.DartFrog)]
+    [InlineData(Voxelite.Entities.Wildlife.Deer.PenguinName, NetEntityKind.Penguin)]
+    [InlineData(Voxelite.Entities.Wildlife.Rat.PlagueName, NetEntityKind.PlagueRat)]
+    [InlineData(Voxelite.Entities.Wildlife.Bird.OwlName, NetEntityKind.Owl)]
+    [InlineData(Voxelite.Entities.Wildlife.Bird.ParrotName, NetEntityKind.Parrot)]
+    [InlineData(Voxelite.Entities.Wildlife.Bat.CaveBatName, NetEntityKind.CaveBat)]
+    [InlineData(Voxelite.Entities.Wildlife.WindSeed.EntityName, NetEntityKind.WindSeed)]
+    [InlineData(Voxelite.Entities.Wildlife.Bird.DuckName, NetEntityKind.Duck)]
+    [InlineData(Voxelite.Entities.Wildlife.WaterStrider.EntityName, NetEntityKind.WaterStrider)]
+    [InlineData(Voxelite.Entities.Wildlife.Earthworm.EntityName, NetEntityKind.Earthworm)]
+    [InlineData(Voxelite.Entities.Wildlife.Tumbleweed.EntityName, NetEntityKind.Tumbleweed)]
+    [InlineData(Voxelite.Entities.Wildlife.Squirrel.EntityName, NetEntityKind.Squirrel)]
+    [InlineData(Voxelite.Entities.Wildlife.Deer.CamelName, NetEntityKind.Camel)]
+    [InlineData(Voxelite.Entities.Wildlife.Deer.CowName, NetEntityKind.Cow)]
+    [InlineData(Voxelite.Entities.Wildlife.GiantWasp.EntityName, NetEntityKind.GiantWasp)]
+    [InlineData(Voxelite.Entities.Wildlife.Boar.BuffaloName, NetEntityKind.Buffalo)]
+    [InlineData(Voxelite.Entities.Wildlife.Boar.MooseName, NetEntityKind.Moose)]
+    [InlineData(Voxelite.Entities.Wildlife.Deer.OstrichName, NetEntityKind.Ostrich)]
+    [InlineData(Voxelite.Entities.Wildlife.Fish.TroutName, NetEntityKind.Trout)]
+    [InlineData(Voxelite.Entities.Wildlife.Fish.CatfishName, NetEntityKind.Catfish)]
+    [InlineData(Voxelite.Entities.Wildlife.KingCrab.EntityName, NetEntityKind.KingCrab)]
+    [InlineData(Voxelite.Entities.Wildlife.Vulture.EntityName, NetEntityKind.Vulture)]
+    [InlineData(Voxelite.Entities.Wildlife.GiantScarab.EntityName, NetEntityKind.GiantScarab)]
+    [InlineData(Voxelite.Entities.Wildlife.Sky.SkyManta.EntityName, NetEntityKind.SkyManta)]
+    [InlineData(Voxelite.Entities.Wildlife.Sky.CloudSheep.EntityName, NetEntityKind.CloudSheep)]
+    [InlineData(Voxelite.Entities.Wildlife.Sky.ShrineFox.EntityName, NetEntityKind.ShrineFox)]
+    [InlineData(Voxelite.Entities.Dinosaurs.Triceratops.EntityName, NetEntityKind.Triceratops)]
+    [InlineData(Voxelite.Entities.Dinosaurs.TRex.EntityName, NetEntityKind.TRex)]
     public void AWildAnimalOnTheServerReachesAClientAsItsOwnKind(string name, NetEntityKind kind)
     {
         using var client = Connect("Watcher");
@@ -1026,8 +1026,8 @@ public sealed class GameServerTests : IDisposable
     {
         using var client = Connect("Watcher");
         var eye = PlayerOf(client).Position;
-        Assert.True(_world.Director.SpawnEntity(VoxelEngine.Entities.Wildlife.Vulture.EntityName, eye + new Vector3(2f, 6f, 0f)));
-        Assert.True(_world.Director.SpawnEntity(VoxelEngine.Entities.Wildlife.GiantScarab.EntityName, eye + new Vector3(-3f, 1f, 0f)));
+        Assert.True(_world.Director.SpawnEntity(Voxelite.Entities.Wildlife.Vulture.EntityName, eye + new Vector3(2f, 6f, 0f)));
+        Assert.True(_world.Director.SpawnEntity(Voxelite.Entities.Wildlife.GiantScarab.EntityName, eye + new Vector3(-3f, 1f, 0f)));
 
         var inbox = InboxOf(client);
         bool Both() => inbox.Entities is { } entities && entities.Any(e => e.Kind == NetEntityKind.Vulture)
@@ -2198,7 +2198,7 @@ public sealed class GameServerTests : IDisposable
         var arena = PrepareArena(fitter.Server!.Value.Spawn);
         var water = ContentRegistry.RequireBlock("water").Id;
         // A water source west of a fluid pipe at eye height, and an outlet east of it over air
-        SetCell(arena.Front - Vector3.UnitX, water, VoxelEngine.Simulation.Fluids.FluidState.Source);
+        SetCell(arena.Front - Vector3.UnitX, water, Voxelite.Simulation.Fluids.FluidState.Source);
         SetCell(arena.Front, ContentRegistry.RequireBlock("fluid_pipe").Id);
         SetCell(arena.Front + Vector3.UnitX, ContentRegistry.RequireBlock("fluid_outlet").Id);
         SetCell(arena.Front + Vector3.UnitX - Vector3.UnitY, 0);
@@ -5044,14 +5044,14 @@ public sealed class GameServerTests : IDisposable
     }
 
     // The eye of a body standing on the surface of the nearest column of `biome` to the spawn
-    private static Vector3 SurfaceEyeIn(VoxelEngine.WorldGen.Biome biome)
+    private static Vector3 SurfaceEyeIn(Voxelite.WorldGen.Biome biome)
     {
         for (var r = 0; r < 4000; r += 48)
         for (var a = 0; a < 16; a++)
         {
             var x = (int)(r * MathF.Cos(a * MathF.PI / 8f));
             var z = (int)(r * MathF.Sin(a * MathF.PI / 8f));
-            if (VoxelEngine.WorldGen.TerrainGenerator.BiomeAt(x, z) != biome) continue;
+            if (Voxelite.WorldGen.TerrainGenerator.BiomeAt(x, z) != biome) continue;
             var column = ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
             var i = ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
             // Dry land: a body in water would cool or chill by the water's rule instead
@@ -5083,7 +5083,7 @@ public sealed class GameServerTests : IDisposable
         var inbox = InboxOf(client);
         var frostburn = StatusEffectRegistry.Require(FrostVignette.FrostburnEffect);
 
-        var eye = SurfaceEyeIn(VoxelEngine.WorldGen.Biome.Frozen);
+        var eye = SurfaceEyeIn(Voxelite.WorldGen.Biome.Frozen);
         player.Teleport(eye);
         AwaitChunkAt(eye);
 
@@ -6157,7 +6157,7 @@ public sealed class GameServerTests : IDisposable
             Assert.Same(bone.ThrowModel, ItemRegistry.TryGet(mirrored.ItemId)!.ThrowModel);
             Assert.Equal(launched!.Flight, mirrored.Flight);
             var across = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, velocity));
-            var tip = Vector3.TransformNormal(Vector3.UnitY, VoxelEngine.Content.Models.HeldModel.ToSpriteSpace * mirrored.Orientation);
+            var tip = Vector3.TransformNormal(Vector3.UnitY, Voxelite.Content.Models.HeldModel.ToSpriteSpace * mirrored.Orientation);
             Assert.Equal(0f, Vector3.Dot(tip, across), 3);
         }
         finally
@@ -6887,7 +6887,7 @@ public sealed class GameServerTests : IDisposable
         var inbox = InboxOf(watcher);
 
         // What the watcher's client does with the list: the medic's body, fed every action it is sent
-        var body = new VoxelEngine.Networking.Client.RemotePlayer(1, "Medic", VoxelEngine.Player.PlayerRig.BuiltIn());
+        var body = new Voxelite.Networking.Client.RemotePlayer(1, "Medic", Voxelite.Player.PlayerRig.BuiltIn());
         var last = NetPlayerAction.None;
         byte seq = 0;
         void AwaitAction(NetPlayerAction action)

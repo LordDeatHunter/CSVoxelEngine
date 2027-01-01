@@ -1,9 +1,9 @@
 using System;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
-using VoxelEngine.Player.Climate;
+using Voxelite.Player.Climate;
 
-namespace VoxelEngine.Rendering.Overlays.Climate;
+namespace Voxelite.Rendering.Overlays.Climate;
 
 /// <summary>
 /// The frost crystals growing in from the screen's border (<see cref="FrostVignette"/>): the faceted blades and frost

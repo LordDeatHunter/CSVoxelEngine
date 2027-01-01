@@ -1,4 +1,4 @@
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>Reads a player sidecar and reports actual codec rejections to its save store.</summary>
 internal static class PlayerSaveReader

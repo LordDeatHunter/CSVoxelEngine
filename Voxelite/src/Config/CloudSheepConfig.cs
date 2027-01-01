@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the cloud sheep (<see cref="Entities.Wildlife.Sky.CloudSheep"/>), its shearing

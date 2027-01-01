@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Player.Look;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>What each tab of the character page edits: its name, its style slot (the body has none) and what its tiles offer.
 /// GL-free.</summary>

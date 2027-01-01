@@ -2,7 +2,7 @@
   // Great ranges and their trails (TrailRanges, Dynamic only) on seed 1337: the forest one round (-67, -1051) from afar, a
   // carved and an extruding stretch at eye level, the foot of its trail; a taiga summit (-3581, 146) through the block
   // clouds; carved stretches of the steppe one (5019, 1720); the jungle one (4187, 796).
-  // From OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/great-ranges.json.
+  // From Voxelite/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/great-ranges.json.
   "steps": [
     { "op": "creative" },
     { "op": "fly", "on": true },

@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Entities.Wildlife.Sky;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Riding;
-using VoxelEngine.Simulation;
+using Voxelite.Entities;
+using Voxelite.Entities.Taming;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Entities.Wildlife.Sky;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Player.Riding;
+using Voxelite.Simulation;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player.Riding;
+namespace Voxelite.Tests.Player.Riding;
 
 /// <summary>
 /// Riding, headless: the ride a rider's side runs (<see cref="MountMotion"/>) passes the server's check of it

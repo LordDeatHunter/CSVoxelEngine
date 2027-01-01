@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Map;
+using Voxelite.Chunks;
+using Voxelite.Map;
 
-namespace VoxelEngine.Lod.Cells;
+namespace Voxelite.Lod.Cells;
 
 /// <summary>
 /// Snow as far cells show it: a layer of it is far thinner than a cell, so the block it lies on turns to snow and the layer

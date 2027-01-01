@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// The magmaborn: a hulking brute of cracked rock in the magma-touched deep, a <see cref="MeleeBrute"/> whose blow sets

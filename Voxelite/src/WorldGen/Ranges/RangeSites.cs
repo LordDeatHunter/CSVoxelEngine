@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Alps;
+using Voxelite.WorldGen.Alps;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// The hashed mountains as one: the gate that keeps another land form, a landmark or a lake off the rare

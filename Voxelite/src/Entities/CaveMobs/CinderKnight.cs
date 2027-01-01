@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// The cinder knight: the volcano dungeon's armored brute, a <see cref="MeleeBrute"/> tougher and harder-hitting than

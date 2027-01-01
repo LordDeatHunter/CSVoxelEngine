@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Simulation.Logistics;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.SideConfig;
+namespace Voxelite.UI.SideConfig;
 
 /// <summary>
 /// GL-free geometry of a pipe's side configuration panel in canvas units, centered on the canvas, after EnderIO's

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Networking;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>The waystone messages on the wire.</summary>
 public sealed class WaystoneNetCodecTests

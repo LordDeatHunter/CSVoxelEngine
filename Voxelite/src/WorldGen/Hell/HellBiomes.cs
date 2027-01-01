@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Content;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.WorldGen.Hell;
+namespace Voxelite.WorldGen.Hell;
 
 /// <summary>
 /// Which <see cref="HellBiome"/> a hell cell belongs to (L-7), and what each biome

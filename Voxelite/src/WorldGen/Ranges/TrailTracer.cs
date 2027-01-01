@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// Lays one trail up a trailed range's flank along a <see cref="TrailWalk"/>: moved into the face where the trail is to be

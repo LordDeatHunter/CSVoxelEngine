@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Statues;
-using VoxelEngine.WorldGen.Pyramids;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Statues;
+using Voxelite.WorldGen.Pyramids;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// The statues of the Lost Gardens. Where they stand and how they were carved is a pure function of the garden

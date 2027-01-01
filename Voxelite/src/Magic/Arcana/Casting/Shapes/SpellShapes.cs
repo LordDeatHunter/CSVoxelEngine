@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>
 /// Draws the spell bodies that are more than a sprite, where frames are drawn: every <see cref="ISpellShape"/> class

@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// Room on the stack for every island one box can yield (<see cref="SkyIslands.MaxIslandsPerBox"/>): what a caller of

@@ -1,6 +1,6 @@
 """Placeholder icons of the HUD's dungeon strip (logged in USER_TODO.md; replace the PNGs, then delete this script).
 
-Writes to OpenGLTest/assets/textures/ui/dungeons/:
+Writes to Voxelite/assets/textures/ui/dungeons/:
   <dungeon>.png   32x32, the emblem in the strip's well, one a dungeon
   pieces.png      3x8 cells of 16x16: a piece whole, cracked and broken (columns), one row a DungeonPiece
   bosses.png      4x5 cells of 24x24: a boss asleep, stirring, awake and slain (columns), one row a DungeonBossFace
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image
 
-OUT = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "textures" / "ui" / "dungeons"
+OUT = Path(__file__).resolve().parent.parent / "Voxelite" / "assets" / "textures" / "ui" / "dungeons"
 
 
 def ramp(hexes):

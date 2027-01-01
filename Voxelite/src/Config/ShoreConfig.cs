@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>The shore field round the eye and the waves that run on it (<c>Effects/Water/Shores/</c>). How a fluid's waves go is its
 /// block's <c>flow.waves</c>.</summary>

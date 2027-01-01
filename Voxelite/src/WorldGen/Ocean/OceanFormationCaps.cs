@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>
 /// Dresses the tops of the ocean's 3D rock (<see cref="OceanFormations"/>): a formation cell with

@@ -1,5 +1,5 @@
 {
-  // Snow sparkle check: run from OpenGLTest/ with
+  // Snow sparkle check: run from Voxelite/ with
   //   VOXEL_TIME=405 VOXEL_SCRIPT=visual-examples/snow-sparkle.json   (low sun: the glints show)
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/snow-sparkle.json   (noon)
   // Shots land in visual/snow-sparkle/. The 20 s streaming wait runs the clock on, so the shots

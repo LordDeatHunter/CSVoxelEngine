@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.UI.Hud;
+using Voxelite.Content.Stations;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>What the look-at label says of an electric block: its network's supply, demand and flow, and a battery's
 /// charge. The numbers are the server's in multiplayer.</summary>

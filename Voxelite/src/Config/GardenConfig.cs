@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the Lost Garden (<c>WorldGen/Garden</c>, <c>Simulation/Garden</c>): how often a great sky landmass holds one,

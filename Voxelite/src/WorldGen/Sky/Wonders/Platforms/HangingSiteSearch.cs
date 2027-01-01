@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.WorldGen.Sky.Wonders.Platforms.Terrace;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms;
 
 /// <summary>
 /// Finds the places the platforms of an island hang at (<see cref="SkyIslandFeature.Platform"/>), asking only its finished land:

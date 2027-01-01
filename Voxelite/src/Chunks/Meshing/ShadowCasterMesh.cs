@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Rendering.Geometry;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Rendering.Geometry;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// Per-thread builder of a chunk's depth-only shadow caster mesh, filled by the greedy pass

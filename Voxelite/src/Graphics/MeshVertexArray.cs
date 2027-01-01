@@ -1,7 +1,7 @@
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>
 /// The one vertex array every <see cref="Mesh"/> is drawn with, pointed at the mesh's buffers for each draw. With an array

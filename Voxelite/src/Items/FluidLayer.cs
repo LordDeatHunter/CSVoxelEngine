@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Data;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content;
+using Voxelite.Data;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// What a filled bucket shows over its base sprite (item JSON <c>fluidLayer</c>): the liquid, in one of three heights and

@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Simulation.Garden;
+using Voxelite.Simulation.Garden;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// The server's side of the Lost Gardens' shows: what a garden's gates, vines and keys do goes to every player near it the

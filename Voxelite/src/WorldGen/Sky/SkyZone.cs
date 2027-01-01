@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The sky island zone at a point (<see cref="SkyIslands.ZoneAt"/>): how deep the point lies in it

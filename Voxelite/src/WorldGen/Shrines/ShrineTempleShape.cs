@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>
 /// The size and layout of a surface shrine: one to three stepped tiers under a chamber the stairs down start in. In its

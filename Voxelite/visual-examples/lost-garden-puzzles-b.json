@@ -1,6 +1,6 @@
 {
   // Four more puzzles of the Lost Garden: run with VOXEL_SCRIPT=visual-examples/lost-garden-puzzles-b.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/lost-garden-puzzles-b/. Every garden step goes to the garden nearest the camera
+  // from Voxelite/. Shots land in visual/lost-garden-puzzles-b/. Every garden step goes to the garden nearest the camera
   // that has a puzzle of its kind, on any seed (Dynamic); the long waits are for a garden not loaded yet. Each kind is filmed
   // with its mural (channels and the climb have none), unsolved, after a wrong move and solved: the holding statues given an
   // apple nobody wants, then what they want (the watching ones: garden-watching-statues.json); one channel turned, then the

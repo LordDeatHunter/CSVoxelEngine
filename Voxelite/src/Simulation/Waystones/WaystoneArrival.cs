@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>
 /// Where a waystone traveler lands, GL-free and pure over a cell reader (<see cref="IArrivalCells"/>), shared by

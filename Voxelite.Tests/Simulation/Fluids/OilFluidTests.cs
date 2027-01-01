@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Fluids;
+namespace Voxelite.Tests.Simulation.Fluids;
 
 /// <summary>Oil as a world fluid beside the others.</summary>
 public sealed class OilFluidTests

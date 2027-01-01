@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Simulation.SpawnBoosts;
+namespace Voxelite.Simulation.SpawnBoosts;
 
 /// <summary>
 /// One manager's spawn boosts (<see cref="SpawnBoostRule"/>s) over its players: each player's place is judged at most

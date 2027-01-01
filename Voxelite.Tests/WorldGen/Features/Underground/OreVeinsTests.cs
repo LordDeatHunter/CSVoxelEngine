@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Features.Underground;
 using Xunit;
-using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
+using Stage = Voxelite.WorldGen.WorldgenStageTimer.Stage;
 
-namespace VoxelEngine.Tests.WorldGen.Features.Underground;
+namespace Voxelite.Tests.WorldGen.Features.Underground;
 
 /// <summary>
 /// The vein ores' shared host scan (<see cref="OreVeins"/>, <see cref="OreHostScan"/>, PERF G14): in real chunks of

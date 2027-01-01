@@ -2,7 +2,7 @@
 right-click on an orb table opens draws its gases, orbs and text over (Rendering/Overlays/OrbTableScreenRenderer.cs, laid
 out by UI/OrbTable/OrbTableLayout.cs, whose texel numbers this file repeats).
 
-Writes, under OpenGLTest/assets/textures/arcana/orb_table:
+Writes, under Voxelite/assets/textures/arcana/orb_table:
   table.png  448x320  the table: the gas tray on the left, the cradle in its inlaid hoop with a plate beside it at the top
                       right, the INFUSE button's bed, the strip for its line of text and the orb shelf under them
   gas.png    34x34    one well of the gas tray (the screen draws one per aspect, the piped ones first)
@@ -24,7 +24,7 @@ _spec = importlib.util.spec_from_file_location(
 art = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(art)
 
-OUT = os.path.join(art.ROOT, "OpenGLTest", "assets", "textures", "arcana", "orb_table")
+OUT = os.path.join(art.ROOT, "Voxelite", "assets", "textures", "arcana", "orb_table")
 SLATE, BRASS = art.SLATE, art.BRASS
 
 # ---- layout (OrbTableLayout's texels) ----------------------------------------------------------------------

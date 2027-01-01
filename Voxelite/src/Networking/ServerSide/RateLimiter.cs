@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// A token bucket: <see cref="TryTake"/> succeeds while tokens are left, and the bucket refills at a

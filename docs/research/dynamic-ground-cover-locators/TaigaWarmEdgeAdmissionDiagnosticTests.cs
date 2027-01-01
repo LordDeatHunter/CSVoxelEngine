@@ -1,9 +1,9 @@
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen.Features;
+namespace Voxelite.Tests.WorldGen.Features;
 
 /// <summary>
 /// Opt-in research diagnostic for the fixed seed-1337 warm edge observed by the earlier

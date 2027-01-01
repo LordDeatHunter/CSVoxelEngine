@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Mires;
+namespace Voxelite.Mires;
 
 /// <summary>
 /// A body's hold in a mire, read from the live cells alone, so the client's prediction, the server and the mobs all ask the

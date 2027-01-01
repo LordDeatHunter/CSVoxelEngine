@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// A tree wood's tap holes (<c>wood.tapHole</c>): on a mature trunk some cells show a cut on one side, drawn with

@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Models;
+using Voxelite.Chunks;
+using Voxelite.Content.Models;
 
-namespace VoxelEngine.Content.Shapes;
+namespace Voxelite.Content.Shapes;
 
 /// <summary>
 /// Quarter turns about the vertical axis through the middle of a <c>size</c>-wide footprint,

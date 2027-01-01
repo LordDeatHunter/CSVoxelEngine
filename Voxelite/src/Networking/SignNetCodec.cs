@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Simulation.Signs;
+using Voxelite.Simulation.Signs;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire forms of the sign messages (GL-free): a client's <see cref="NetMessage.SignWrite"/> and the server's

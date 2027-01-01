@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction.Outlines;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction.Outlines;
 
-namespace VoxelEngine.Interaction.Planning;
+namespace Voxelite.Interaction.Planning;
 
 /// <summary>
 /// GL-free: everything one placement would write, worked out before anything is (<see cref="PlacementPlanner"/>). The

@@ -1,8 +1,8 @@
 using System.Linq;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
 
-namespace VoxelEngine.Electricity.Net;
+namespace Voxelite.Electricity.Net;
 
 /// <summary>
 /// The server's side of the wires: each pump the changes since the last go to every client, and the wires of a chunk

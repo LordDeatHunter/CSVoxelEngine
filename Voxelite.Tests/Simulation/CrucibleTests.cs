@@ -1,15 +1,15 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Crucibles;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Crucibles;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>The crucible: a vessel whose molten contents ride on its own item instance, the kiln slot it stands in and
 /// the melting that slot drives.</summary>

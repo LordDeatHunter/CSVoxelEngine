@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Scorch;
+namespace Voxelite.WorldGen.Scorch;
 
 /// <summary>
 /// The collapsed sinkholes of the scorchlands: hashed candidates on a dense grid (<see cref="ScorchConfig.SinkholeDenseBlocks"/>,

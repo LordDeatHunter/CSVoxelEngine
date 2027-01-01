@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Effects.Climate;
+using Voxelite.Chunks;
+using Voxelite.Content.Definitions;
+using Voxelite.Effects.Climate;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// A biome-tinted block's resolved faces (<see cref="BlockType.BiomeTint"/>): per face, the

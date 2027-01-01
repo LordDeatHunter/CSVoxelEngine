@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Entities;
-using VoxelEngine.Player.Scenes;
+using Voxelite.Entities;
+using Voxelite.Player.Scenes;
 
-namespace VoxelEngine.Simulation.Scenes;
+namespace Voxelite.Simulation.Scenes;
 
 /// <summary>
 /// The scenes of a world, on the authoritative side: <see cref="Play"/> takes players to watch a row of camera shots, and

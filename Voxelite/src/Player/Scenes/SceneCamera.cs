@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Scenes;
+namespace Voxelite.Player.Scenes;
 
 /// <summary>
 /// A temporary camera over the player's own: it cuts through black to a row of shots (<see cref="SceneShot"/>), one

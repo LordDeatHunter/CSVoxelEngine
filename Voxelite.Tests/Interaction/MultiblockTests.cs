@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// A multiblock lives in the chunk storage as an anchor plus its parts, with the facing and each

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Graphics.Vulkan.Shaders;
+namespace Voxelite.Graphics.Vulkan.Shaders;
 
 /// <summary>A plain uniform: where its elements sit in its block, which every stage of the program shares. A
 /// <see cref="Count"/> of 0 is no array.</summary>

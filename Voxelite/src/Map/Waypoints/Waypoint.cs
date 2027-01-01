@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Map.Waypoints;
+namespace Voxelite.Map.Waypoints;
 
 /// <summary>One waypoint of the local player (<see cref="WaypointBook"/>).</summary>
 /// <param name="Id">What the lists and buttons know it by; given out for the session, never saved.</param>

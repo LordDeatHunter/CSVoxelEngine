@@ -4,17 +4,17 @@ using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Content;
-using VoxelEngine.Particles;
-using VoxelEngine.Particles.Crumble;
-using VoxelEngine.Quests;
-using VoxelEngine.Simulation;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Content;
+using Voxelite.Particles;
+using Voxelite.Particles.Crumble;
+using Voxelite.Quests;
+using Voxelite.Simulation;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// Fells one tree nobody sees, on a thread of its own as the process starts, so the first real fell does not compile the

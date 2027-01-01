@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Electricity;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Electricity;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Building;
+namespace Voxelite.Simulation.Building;
 
 /// <summary>One part a right-click puts into a site: <paramref name="Count"/> of <paramref name="Id"/> for the recipe's part
 /// <paramref name="Part"/>, after giving back what is in there when it <paramref name="Swaps"/>.</summary>

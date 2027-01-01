@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Simulation.Pyramids;
+namespace Voxelite.Simulation.Pyramids;
 
 /// <summary>One cell of the slab that seals a burial chamber (<see cref="BurialChamber.SlabCells"/>): where it is, its row
 /// from the floor up and the block it is cut from.</summary>

@@ -1,5 +1,5 @@
 {
-  // Ice spikes: run with VOXEL_SCRIPT=visual-examples/ice-spikes.json VOXEL_TIME=147 from OpenGLTest/ (default seed, Dynamic).
+  // Ice spikes: run with VOXEL_SCRIPT=visual-examples/ice-spikes.json VOXEL_TIME=147 from Voxelite/ (default seed, Dynamic).
   // Films three clusters in the frozen biome far west: a tall one with satellites (-1500, 800), a short crowded one
   // (-1499, 308) and the tallest (-1497, -833), each from the east looking west. Shots land in visual/ice-spikes/.
   "steps": [

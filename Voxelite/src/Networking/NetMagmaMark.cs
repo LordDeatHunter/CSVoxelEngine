@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Entities.CaveMobs;
+using Voxelite.Entities.CaveMobs;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire form of one of a Magma Elemental's ground marks (<see cref="MagmaMark"/>): a

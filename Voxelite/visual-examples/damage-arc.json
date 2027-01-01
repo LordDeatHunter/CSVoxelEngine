@@ -1,6 +1,6 @@
 {
   // Damage direction arc: run with VOXEL_SCRIPT=visual-examples/damage-arc.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/damage-arc/.
+  // Voxelite/. Shots land in visual/damage-arc/.
   // A survival player stands in the open forest clearing goblins.json uses (ground at y 9..10 over
   // x -56..-32, z 32..68) facing -Z, and one goblin is spawned 8 blocks to the +X side, i.e. on the
   // player's right, inside its 4-12 block throw band. Its first stone flies after the 1 s first-throw

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Simulation.Waystones;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Waystone;
+namespace Voxelite.UI.Waystone;
 
 /// <summary>
 /// The teleport list's rows, GL-free: every waystone the player discovered whose name contains the search query

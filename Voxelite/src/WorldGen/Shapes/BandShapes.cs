@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Funky;
+using Voxelite.WorldGen.Funky;
 
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>
 /// Turns any solid shape into the funky terrain's per-column band masks (<see cref="FunkyColumns"/>): bit k of a

@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player.Scenes;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Chunks;
+using Voxelite.Player.Scenes;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// The shot of a finished floor's scene: from the hub, a little to one side of the symbol gate and a step over a body's

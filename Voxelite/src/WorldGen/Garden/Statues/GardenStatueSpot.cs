@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden.Statues;
+namespace Voxelite.WorldGen.Garden.Statues;
 
 /// <summary>
 /// Where a statue stands in a garden and how it was carved, in the garden's own frame (<see cref="GardenSite.ToLocal"/>):

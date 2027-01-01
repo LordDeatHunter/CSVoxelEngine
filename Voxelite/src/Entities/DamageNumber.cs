@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// One floating damage number in a <see cref="DamageNumberPool"/>: where it started, the damage it

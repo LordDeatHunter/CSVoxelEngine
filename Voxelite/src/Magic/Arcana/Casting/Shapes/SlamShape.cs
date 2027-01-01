@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>A gravity slam: a ring of its strip's glyphs lying flat on the ground at its radius, with an inner ring
 /// turning the other way, so from the side it reads as a band of down-pointing marks and from above as a circle.</summary>

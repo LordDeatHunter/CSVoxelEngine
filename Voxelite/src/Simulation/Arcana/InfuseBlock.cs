@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Arcana;
+namespace Voxelite.Simulation.Arcana;
 
 /// <summary>Why an orb table cannot start infusing an orb (<see cref="ArcanaWorks.BlockOf"/>), the first that holds. The
 /// server judges a press by it and the table's screen says it, from the same mirrored state.</summary>

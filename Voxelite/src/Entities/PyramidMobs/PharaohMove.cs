@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>The moves of a <see cref="Pharaoh"/>, each its attack variant: the attack count a server broadcasts names it, so a
 /// client's mirror plays the same clip.</summary>

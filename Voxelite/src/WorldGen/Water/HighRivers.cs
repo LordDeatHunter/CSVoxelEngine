@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// The level a Dynamic world's river stands at, which is no longer always the sea level: a pure function of position,

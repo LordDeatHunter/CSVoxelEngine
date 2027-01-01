@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Goblins;
+namespace Voxelite.Entities.Goblins;
 
 /// <summary>
 /// GL-free ballistic aim for a goblin's thrown stone: the launch velocity of fixed speed that

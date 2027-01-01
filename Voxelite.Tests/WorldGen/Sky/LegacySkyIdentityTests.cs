@@ -4,10 +4,10 @@ using System.IO;
 using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Sky;
+namespace Voxelite.Tests.WorldGen.Sky;
 
 /// <summary>
 /// Frozen samples of a Legacy world's sky, taken before the Dynamic worlds' islands got a generator of their own: every
@@ -21,7 +21,7 @@ public sealed class LegacySkyIdentityTests
 {
     public LegacySkyIdentityTests() => TestContent.EnsureLoaded();
 
-    private const string Fixture = "VoxelEngine.Tests.WorldGen.Sky.LegacySkyIdentity.csv";
+    private const string Fixture = "Voxelite.Tests.WorldGen.Sky.LegacySkyIdentity.csv";
 
     // Every sky chunk of the column bottom up, by block name (ids move with content) and state byte
     private static string ColumnDigest(int cx, int cz)

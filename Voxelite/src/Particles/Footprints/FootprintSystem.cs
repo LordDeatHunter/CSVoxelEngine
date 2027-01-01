@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
+using Voxelite.Audio;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Particles.Footprints;
+namespace Voxelite.Particles.Footprints;
 
 /// <summary>One print on the ground: where its quad lies, how clear it started and how long it lasts.</summary>
 public struct Footprint

@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Simulation.Dungeons;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks.Sources;
+using Voxelite.Simulation.Dungeons;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.Simulation.Maps;
+namespace Voxelite.Simulation.Maps;
 
 /// <summary>
 /// The map items' rules over a player's <see cref="PlaceMarks"/>: a read marks the nearest place of its kind the player

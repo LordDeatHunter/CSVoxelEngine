@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Rendering;
+using Voxelite.Rendering;
 
-namespace VoxelEngine.Effects.Lighting;
+namespace Voxelite.Effects.Lighting;
 
 /// <summary>
 /// One flickering dynamic point light: the cell it sits in, its linear color and its strength relative to a

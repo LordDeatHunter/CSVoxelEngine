@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana.Casting.Shapes;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana.Casting.Shapes;
 
-namespace VoxelEngine.Magic.Sprites;
+namespace Voxelite.Magic.Sprites;
 
 /// <summary>
 /// The body and impact strips of every base aspect (<c>arcana/fx/&lt;aspect&gt;_body</c> and <c>_impact</c>) and the

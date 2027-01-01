@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// How a mob that moves by itself keeps out of what hurts it (<c>src/Entities/Hazards/</c>: <c>HarmProbe</c>,

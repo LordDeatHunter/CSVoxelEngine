@@ -1,5 +1,5 @@
 {
-  // Bone shrapnel: run with VOXEL_SCRIPT=visual-examples/bone-shrapnel.json VOXEL_TIME=147 from OpenGLTest/.
+  // Bone shrapnel: run with VOXEL_SCRIPT=visual-examples/bone-shrapnel.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/bone-shrapnel/.
   // The camera hovers (fly: immune, so the slimes cannot knock it about) three blocks from two slimes in the
   // open forest clearing the other mob scripts use (ground at y 9..10 over x -56..-32, z 32..68). The

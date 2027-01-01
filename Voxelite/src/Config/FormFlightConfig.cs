@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// How the spell forms of the first set move and hit (<c>Magic/Arcana/Casting/Forms</c>): the ground runs (frost's

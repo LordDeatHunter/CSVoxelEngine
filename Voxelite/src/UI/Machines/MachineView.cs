@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
 
-namespace VoxelEngine.UI.Machines;
+namespace Voxelite.UI.Machines;
 
 /// <summary>
 /// What a machine's screen shows, GL-free: the machine and what it does or waits for, what stands against each side

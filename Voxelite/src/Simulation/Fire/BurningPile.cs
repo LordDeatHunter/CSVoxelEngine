@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Simulation.Fire;
+namespace Voxelite.Simulation.Fire;
 
 /// <summary>
 /// The fire of one lit branch pile: its top stick burns, and a stick laid on it burns first, so the ones it covered keep

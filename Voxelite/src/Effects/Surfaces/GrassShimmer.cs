@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Effects.Sky;
+using Voxelite.Effects.Sky;
 
-namespace VoxelEngine.Effects.Surfaces;
+namespace Voxelite.Effects.Surfaces;
 
 /// <summary>
 /// GL-free twin of the grass wind shimmer in test-fragment.glsl: soft bright bands that lie across

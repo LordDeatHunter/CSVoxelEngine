@@ -1,6 +1,6 @@
-using VoxelEngine.Settings;
+using Voxelite.Settings;
 
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>
 /// The popup over the settings page after the renderer was changed: whether to restart now, or, for a machine that cannot

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.Dinosaurs;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities.Dinosaurs;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Simulation.Dinosaurs;
+namespace Voxelite.Simulation.Dinosaurs;
 
 /// <summary>The other dinosaurs keep away from a T-rex, asleep or not: one that strolls within
 /// <see cref="TRexConfig.DreadRangeBlocks"/> of it strolls off.</summary>

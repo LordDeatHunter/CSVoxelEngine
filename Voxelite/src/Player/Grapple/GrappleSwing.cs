@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Player.Grapple;
+namespace Voxelite.Player.Grapple;
 
 /// <summary>
 /// A body hanging on a grappling hook's rope, GL-free: a real pendulum integrated at the fixed

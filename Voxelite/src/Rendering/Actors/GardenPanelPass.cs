@@ -4,17 +4,17 @@ using System.IO;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using StbImageSharp;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Simulation.Garden.Puzzles;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Player;
+using Voxelite.Simulation.Garden;
+using Voxelite.Simulation.Garden.Puzzles;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The pictures on the Lost Gardens' stones (<see cref="GardenPanel"/>): the murals' rows and grids of icons, the things over

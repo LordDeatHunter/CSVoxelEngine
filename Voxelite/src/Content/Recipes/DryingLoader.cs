@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Stations;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Content.Recipes;
+namespace Voxelite.Content.Recipes;
 
 /// <summary>
 /// Loads what drying racks dry (<c>recipes/dry</c>) and gives every rack the recipes it can bear. A file that names nothing

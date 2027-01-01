@@ -3,15 +3,15 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Lod;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Saves;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Chunks.Sources;
+using Voxelite.Lod;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Saves;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>
 /// End-to-end chunk streaming over a real loopback connection: a server-mode world serves a loaded

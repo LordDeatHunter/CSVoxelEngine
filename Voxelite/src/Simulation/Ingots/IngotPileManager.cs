@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Config;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
+using Voxelite.Chunks;
+using Voxelite.Config;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation.Ingots;
+namespace Voxelite.Simulation.Ingots;
 
 /// <summary>
 /// Block-entity registry for ingot piles (<see cref="BlockRenderer.IngotPile"/>): which ingots, in laying order, rest in

@@ -1,7 +1,7 @@
 """Deterministic generator of the yeti, the frost lands' three-meter brute. Writes:
 
-    OpenGLTest/assets/models/entity/yeti.bbmodel             the model with its embedded skin and clips
-    OpenGLTest/assets/textures/entities_emissive/yeti.png    the mask of its glowing eyes
+    Voxelite/assets/models/entity/yeti.bbmodel               the model with its embedded skin and clips
+    Voxelite/assets/textures/entities_emissive/yeti.png      the mask of its glowing eyes
 
 Rig: the humanoid contract (Torso > Head, ArmL, ArmR, and the top-level LegL, LegR) with a joint more in each limb
 and a jaw: Head > Jaw, ArmR > ForearmR, LegR > ShinR and their left twins. It stands 49 px to the horn tips on y = 0

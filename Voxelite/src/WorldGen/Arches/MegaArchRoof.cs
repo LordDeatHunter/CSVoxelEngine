@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Arches;
+namespace Voxelite.WorldGen.Arches;
 
 /// <summary>
 /// A mega arch's roof slab proportions, rolled per site from its size and top style (<see cref="MegaArchLayout"/>):

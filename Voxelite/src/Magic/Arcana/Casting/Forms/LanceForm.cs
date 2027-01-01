@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// Blood's form: a lance, fast, long and thin, that flies straight from the staff's tip for the reading's reach and

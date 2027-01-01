@@ -1,7 +1,7 @@
-using VoxelEngine.Player;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The mana pool: it refills slowly up to its max, a cast is refused when short and free in
 /// creative, the max grows with known parts up to its cap, a dead player does not regenerate, the wire

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Settings;
+namespace Voxelite.Settings;
 
 /// <summary>
 /// The Plants Move Away option's levels (<see cref="GraphicsOptions.FloraPush"/>): whose bodies push the plants aside,

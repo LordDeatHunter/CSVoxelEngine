@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Quests;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Dungeons;
-using VoxelEngine.Simulation.Maps;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Quests;
+using Voxelite.Quests;
+using Voxelite.Saves;
+using Voxelite.Simulation.Dungeons;
+using Voxelite.Simulation.Maps;
+using Voxelite.Simulation.Tower;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// A server's player groups: any player may start one (<see cref="Create"/>), which gets a short invite code

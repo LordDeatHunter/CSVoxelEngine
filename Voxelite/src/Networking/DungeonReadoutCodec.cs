@@ -1,8 +1,8 @@
 using System;
 using System.IO;
-using VoxelEngine.Simulation.Dungeons.Readouts;
+using Voxelite.Simulation.Dungeons.Readouts;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The <see cref="NetMessage.DungeonReadout"/> frame, its only writer and reader: a flag byte (0: in no dungeon), then

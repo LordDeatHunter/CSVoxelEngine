@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.SkyMobs;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Entities.Wildlife.Sky;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.SkyMobs;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Entities.Wildlife.Sky;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.Simulation.SkyFauna;
+namespace Voxelite.Simulation.SkyFauna;
 
 /// <summary>
 /// What the cloud sheep do together: a herd appears on a meadow with room for it (<see cref="TrySpawnHerd"/>), its sheep

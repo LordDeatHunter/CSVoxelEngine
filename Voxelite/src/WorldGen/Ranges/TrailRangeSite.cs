@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// One trailed range (<see cref="TrailRanges"/>): the body it shares its shape with a craggy range through, and the trails

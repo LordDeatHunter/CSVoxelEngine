@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using VoxelEngine.Chunks;
-using VoxelEngine.Lod;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.Lod;
+using Voxelite.Saves;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>Answers a client's streaming requests from the loaded world: chunks, column terrain and far-LOD regions, the
 /// regions queued, built one at a time on a pool thread and sent a bounded number of pages per Pump. A column not generated

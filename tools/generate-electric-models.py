@@ -11,7 +11,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FOLDER = os.path.join(ROOT, "OpenGLTest", "assets", "models", "block")
+FOLDER = os.path.join(ROOT, "Voxelite", "assets", "models", "block")
 SIDES = ("north", "south", "west", "east", "up", "down")
 
 TILES = {

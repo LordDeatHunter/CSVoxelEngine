@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Hazards;
+namespace Voxelite.Entities.Hazards;
 
 /// <summary>
 /// Reads the live cells for what would hurt one mob (<see cref="Mob.Harm"/>), GL-free and state-free: whether a body box

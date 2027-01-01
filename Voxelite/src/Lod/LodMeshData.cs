@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Data;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Data;
+using Voxelite.Rendering.Geometry;
 
-namespace VoxelEngine.Lod;
+namespace Voxelite.Lod;
 
 /// <summary>
 /// One finished region build on its way from the LodGen worker (or the server) to the main thread: the opaque and

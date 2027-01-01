@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Player.Look;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// Keeps a forearm held across the body before the chest it crosses. The arms are posed for the torso that was modeled; where

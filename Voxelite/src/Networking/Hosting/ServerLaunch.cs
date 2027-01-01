@@ -1,12 +1,12 @@
 using System;
 using System.IO;
 using System.Net.Sockets;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Saves;
+using Voxelite.Effects.Sky;
+using Voxelite.Chunks.Sources;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Networking.Hosting;
+namespace Voxelite.Networking.Hosting;
 
 /// <summary>Why <see cref="ServerLaunch.Start"/> did not start a server.</summary>
 public enum ServerLaunchFailure

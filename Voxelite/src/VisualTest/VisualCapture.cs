@@ -2,9 +2,9 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Silk.NET.OpenGL;
-using VoxelEngine.Graphics;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.VisualTest;
+namespace Voxelite.VisualTest;
 
 /// <summary>
 /// Reads the finished frame back from the GPU and writes it as a PNG. Called at the end of

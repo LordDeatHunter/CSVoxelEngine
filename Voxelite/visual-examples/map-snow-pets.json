@@ -1,6 +1,6 @@
 {
   // Snow and tamed animals on the map: run with VOXEL_SCRIPT=visual-examples/map-snow-pets.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/map-snow-pets/. "taiga-minimap" and "taiga-map" are a taiga whose ground and
+  // Voxelite/. Shots land in visual/map-snow-pets/. "taiga-minimap" and "taiga-map" are a taiga whose ground and
   // treetops read white; "pets" is a desert with a tamed camel's paw icon beside a wild one's yellow arrow, on the
   // minimap and then on the [M] map; "lizard" has the desert lizard beside the mouse, for their sizes.
   "steps": [

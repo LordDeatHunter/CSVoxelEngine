@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Map;
+namespace Voxelite.Map;
 
 /// <summary>
 /// What the minimap shows while its layer changes: a stack of pictures, one per layer, the oldest filling the map and

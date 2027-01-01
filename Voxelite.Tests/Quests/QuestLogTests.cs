@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Networking;
-using VoxelEngine.Quests;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Definitions;
+using Voxelite.Networking;
+using Voxelite.Quests;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
-using static VoxelEngine.Tests.Support.QuestFixtures;
+using static Voxelite.Tests.Support.QuestFixtures;
 
-namespace VoxelEngine.Tests.Quests;
+namespace Voxelite.Tests.Quests;
 
 /// <summary>The quest log's rules: unlocking by parents, progress only while unlocked, obtain read on a gain (never
 /// polled) and once on unlock, completion raised once, and the by-id save and wire round trips.</summary>

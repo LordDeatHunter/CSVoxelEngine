@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Where a ring spawn search is centered and which way that center is moving: a target's eye and its

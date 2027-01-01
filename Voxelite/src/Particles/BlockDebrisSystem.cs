@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Effects.Climate;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Sources;
+using Voxelite.Effects.Climate;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// Owns the live mining debris: small textured cubes chipped off on every mining hit plus

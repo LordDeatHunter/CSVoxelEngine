@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles;
+using Voxelite.Audio;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
+using Voxelite.Juice;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>The hand at the mouth, of a meal and of a drink. The hand follows the head and the contacts run on the item's
 /// shared use clock: a meal's three bites, or a drink's two swallows, over which the cup tips further and further

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.WorldGen.DryTowers;
+namespace Voxelite.WorldGen.DryTowers;
 
 /// <summary>
 /// The crown of one dry tower: how high the rock stands over its whole plan before the walls cut it, by its

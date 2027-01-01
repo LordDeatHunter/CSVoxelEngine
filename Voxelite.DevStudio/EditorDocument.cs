@@ -1,8 +1,8 @@
 using System.Text.Json;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Content;
+using Voxelite.Content.Definitions;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// One content file as the QUESTS tab edits it (a quest, a label): the definition being edited (its

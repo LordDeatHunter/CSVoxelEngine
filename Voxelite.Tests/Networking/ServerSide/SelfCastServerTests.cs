@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana.Casting.Self;
-using VoxelEngine.Networking;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana.Casting.Self;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>A self cast over a loopback server with two clients.</summary>
 [Collection("Worldgen seed")]

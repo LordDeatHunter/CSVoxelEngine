@@ -1,10 +1,10 @@
 using System.Linq;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.InventoryPanel;
+namespace Voxelite.Tests.UI.InventoryPanel;
 
 /// <summary>
 /// The offhand slot beside the hotbar: while a use runs for it the selected-slot readers address it, it shares the

@@ -3,20 +3,20 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Channels;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Tests.Magic;
-using VoxelEngine.WorldGen;
+using Voxelite.Content.Arcana;
+using Voxelite.Content.Quests;
+using Voxelite.Magic.Arcana;
+using Voxelite.Magic.Channels;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Tests.Magic;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>Spell circles over a loopback server with two clients.</summary>
 [Collection("Worldgen seed")]

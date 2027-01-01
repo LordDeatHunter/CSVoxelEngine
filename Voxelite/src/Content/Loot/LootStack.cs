@@ -1,6 +1,6 @@
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content.Loot;
+namespace Voxelite.Content.Loot;
 
 /// <summary>One rolled loot result: an item id and how many, and for a piece of gear the rarity it rolled
 /// (null for everything that has none).</summary>

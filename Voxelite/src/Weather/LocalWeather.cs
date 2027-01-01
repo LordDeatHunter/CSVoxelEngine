@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Effects.Climate;
+using Voxelite.Effects.Climate;
 
-namespace VoxelEngine.Weather;
+namespace Voxelite.Weather;
 
 /// <summary>
 /// The weather as it shows at the eye, each part 0..1, GL-free: the global <see cref="WeatherState"/> turned into

@@ -1,7 +1,7 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// Where each face direction's bucket of a chunk's solid part ends (<see cref="ShadowCasterMesh"/>'s <c>solid</c>, the

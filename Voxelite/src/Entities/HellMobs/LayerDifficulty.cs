@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Hell;
+using Voxelite.WorldGen.Hell;
 
-namespace VoxelEngine.Entities.HellMobs;
+namespace Voxelite.Entities.HellMobs;
 
 /// <summary>
 /// How much harder a realm mob is on a deeper layer: one multiplier per layer index,

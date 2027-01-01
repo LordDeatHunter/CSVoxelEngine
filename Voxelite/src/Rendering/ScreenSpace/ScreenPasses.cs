@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Post;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Juice;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Atmosphere;
-using VoxelEngine.UI;
-using VoxelEngine.Weather;
+using Voxelite.Chunks;
+using Voxelite.Effects.Post;
+using Voxelite.Effects.Sky;
+using Voxelite.Juice;
+using Voxelite.Player;
+using Voxelite.Rendering.Atmosphere;
+using Voxelite.UI;
+using Voxelite.Weather;
 
-namespace VoxelEngine.Rendering.ScreenSpace;
+namespace Voxelite.Rendering.ScreenSpace;
 
 /// <summary>
 /// The full-screen passes over the HDR scene: the bloom, the tonemap resolve into the default framebuffer,

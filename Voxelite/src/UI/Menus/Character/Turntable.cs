@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>
 /// How the character page's preview is turned and zoomed, GL-free. It turns by itself until it is touched; a drag turns

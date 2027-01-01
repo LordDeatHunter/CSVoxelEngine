@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using NAudio.Wave;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// A decoded track playing on and on: from the file's start to the end of its first round, then back by exactly one loop

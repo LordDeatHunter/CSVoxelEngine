@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// The things a garden boss's attacks bring up from the floor and down from the ceiling (roots, thorn patches, boulders,

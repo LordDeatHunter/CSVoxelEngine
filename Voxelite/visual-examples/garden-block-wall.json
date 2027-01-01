@@ -1,5 +1,5 @@
 {
-  // The Lost Garden's blocks as a player's own: run from OpenGLTest/ with
+  // The Lost Garden's blocks as a player's own: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/garden-block-wall.json
   // Shots land in visual/garden-block-wall/. Every garden block with an item stands on a stepped wall in the open sky over
   // the spawn (full blocks, part blocks, carved stones, the petrified set, plants, the two-cell flowers and statues), shot

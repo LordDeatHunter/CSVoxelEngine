@@ -7,7 +7,7 @@
       "id": "squeeze0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_4.wav",
+        "file": "../../Voxelite/assets/sfx/squish_4.wav",
         "pitch_semitones": -14,
         "start_ms": 0
       },
@@ -109,7 +109,7 @@
       "id": "squeeze1",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_5.wav",
+        "file": "../../Voxelite/assets/sfx/squish_5.wav",
         "pitch_semitones": -12,
         "start_ms": 0
       },
@@ -213,7 +213,7 @@
       "id": "squeeze2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_6.wav",
+        "file": "../../Voxelite/assets/sfx/squish_6.wav",
         "pitch_semitones": -10,
         "start_ms": 0
       },
@@ -317,7 +317,7 @@
       "id": "gag",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_3.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_3.wav",
         "pitch_semitones": -17,
         "start_ms": 0
       },

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Funky;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Funky;
 
-namespace VoxelEngine.WorldGen.Passages;
+namespace Voxelite.WorldGen.Passages;
 
 /// <summary>
 /// Cuts the mountain passages (<see cref="MountainPassages"/>) into one chunk column at the end of

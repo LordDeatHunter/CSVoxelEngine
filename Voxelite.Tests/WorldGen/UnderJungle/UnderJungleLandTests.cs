@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.UnderJungle;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.UnderJungle;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.UnderJungle;
+namespace Voxelite.Tests.WorldGen.UnderJungle;
 
 /// <summary>The underground jungle's rules over generated land (Dynamic, the profile that digs it).</summary>
 [Collection("Worldgen seed")]

@@ -1,6 +1,6 @@
 {
   // Farmed cotton (blocks/plants/cotton_crop.json, see "Farming" in docs/agents/content-blocks-items.md): a stone platform in the air
-  // at y 40 near spawn. Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cotton-farm.json.
+  // at y 40 near spawn. Run from Voxelite/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cotton-farm.json.
   // On the far row of wet farmland, west to east: seedling, young plant, in flower, ripe, picked. In front of the water, on
   // grass, the wild plant ripe and picked, which must look the same as the farmed one. Look for a plant growing taller on one
   // unmoving stem, then the cotton seeds in hand (seeds_in_hand) and a seedling on the bare farmland (seed_planted). A random

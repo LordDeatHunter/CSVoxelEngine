@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering;
+using Voxelite.Player;
+using Voxelite.Rendering;
 using Xunit;
 
-namespace VoxelEngine.Tests.Rendering;
+namespace Voxelite.Tests.Rendering;
 
 /// <summary><see cref="HizOcclusion"/> and <see cref="HizPyramid"/> decide which chunks the opaque pass may skip, and
 /// the skip must be exact.</summary>

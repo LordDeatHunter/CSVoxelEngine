@@ -1,8 +1,8 @@
 using System.Numerics;
 using System;
-using VoxelEngine.Magic.Arcana.Casting.Self;
+using Voxelite.Magic.Arcana.Casting.Self;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>Phase: the spell passes through blocks to reach what is behind them (each form reads
 /// <see cref="FormTuning.Phase"/>), and it shatters the glass and ice the world generated where it touches and around

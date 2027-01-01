@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the vanished sky people's homes and hamlets (<c>WorldGen/Sky/Homes</c>), Dynamic worlds only.</summary>
 public static class SkyHomeConfig

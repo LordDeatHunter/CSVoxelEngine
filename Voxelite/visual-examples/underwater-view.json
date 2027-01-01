@@ -1,5 +1,5 @@
 {
-  // The view from under water: run from OpenGLTest/ with
+  // The view from under water: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/underwater-view.json
   // Shots land in visual/underwater-view/. Flight holds every pose (see deep-water.json).
   // The underside of the surface should show the world above it (sky, clouds, the sun, any

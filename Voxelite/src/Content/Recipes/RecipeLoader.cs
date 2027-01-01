@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Interaction.Planning;
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.Saves;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Stations;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Interaction.Planning;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Content.Recipes;
+namespace Voxelite.Content.Recipes;
 
 /// <summary>Loads <c>data/recipes</c> (crafting), <c>recipes/assemble</c>, <c>recipes/cook</c>, <c>recipes/bake</c>, <c>recipes/crush</c>, <c>recipes/quench</c>, <c>data/molten</c>, <c>recipes/melt</c>, <c>recipes/cast</c>, <c>recipes/alloy</c> and <c>recipes/forge</c> into the compiled lists <see cref="ContentRegistry"/> serves; a missing folder is no recipes.</summary>
 internal static class RecipeLoader

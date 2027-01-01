@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Tuning of the spider dens (<see cref="VoxelEngine.WorldGen.Dens.SpiderDenSites"/>): where they sit, how big the
+/// Tuning of the spider dens (<see cref="Voxelite.WorldGen.Dens.SpiderDenSites"/>): where they sit, how big the
 /// webbed cavern is, the cracks that tie it to the caves around and how thickly it is dressed.
 /// </summary>
 public static class SpiderDenConfig
@@ -16,7 +16,7 @@ public static class SpiderDenConfig
     public const float Chance = 0.75f;
 
     /// <summary>The further share of cells that try one in a Dynamic world (<see
-    /// cref="VoxelEngine.WorldGen.Dens.ExtraDens"/>): dens added later, which give way to an outpost and to the chunks a
+    /// cref="Voxelite.WorldGen.Dens.ExtraDens"/>): dens added later, which give way to an outpost and to the chunks a
     /// world had already saved.</summary>
     public const float ExtraChance = 0.24f;
 

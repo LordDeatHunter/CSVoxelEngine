@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>
 /// The shrine on the surface: stepped tiers of weathered stone with a fretted edge and masks set in their sides, a stair up

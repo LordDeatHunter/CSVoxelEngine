@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Player.Posing;
+using Voxelite.Player.Posing;
 
-namespace VoxelEngine.Audio.Ambient;
+namespace Voxelite.Audio.Ambient;
 
 /// <summary>
 /// The books in every hand near this side: the quill scratching while a study's ink draws, the page turning after it, and the

@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
+using Voxelite.Particles;
+using Voxelite.Player;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// Poses the previewed blade for one <see cref="PlayerPreviewState"/> step: <paramref name="blade"/> is the

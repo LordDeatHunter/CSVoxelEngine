@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Book;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Book;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Guide;
+namespace Voxelite.UI.Guide;
 
 /// <summary>
 /// The guide pages' geometry in the open book's texels (<see cref="BookMenuLayout.Texels"/>), GL-free and shared by their

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Water.Shores;
+namespace Voxelite.WorldGen.Water.Shores;
 
 /// <summary>
 /// The shore forms of one lake, laid out once with its verdict (<see cref="ShoreFormLayout"/>) and read per column. Every

@@ -1,6 +1,6 @@
 {
   // Falling leaves carried by the wind (LeafParticle / LeafParticleSystem over Wind.cs): run twice
-  // from OpenGLTest/, with VOXEL_TIME=147 and VOXEL_TIME=1347. Shots land in visual/leaf-wind/.
+  // from Voxelite/, with VOXEL_TIME=147 and VOXEL_TIME=1347. Shots land in visual/leaf-wind/.
   // 1200 s apart the wind, turning 0.15 degrees a second (SkyConfig.WindTurnDegreesPerSecond, 360 degrees
   // per 2400 s day), has swung half way round (180 degrees), so the two runs must show the leaf cloud
   // streaming off to opposite sides. The lighting differs: with the 2400 s day 147 is a high morning sun

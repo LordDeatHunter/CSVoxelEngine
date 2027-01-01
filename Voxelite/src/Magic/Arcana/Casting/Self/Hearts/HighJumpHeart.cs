@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Self.Hearts;
+namespace Voxelite.Magic.Arcana.Casting.Self.Hearts;
 
 /// <summary>Air on yourself: a high jump, a gust that throws the body up (and a little along the look), with a breath of featherfall so the landing does not hurt.</summary>
 internal sealed class HighJumpHeart : ISelfHeart

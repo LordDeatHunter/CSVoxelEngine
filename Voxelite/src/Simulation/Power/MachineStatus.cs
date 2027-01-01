@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Power;
+namespace Voxelite.Simulation.Power;
 
 /// <summary>
 /// What a machine is doing, or waits for: the reason, and the item it is about (0 for none): the part it lacks, the stack no

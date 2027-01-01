@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// What a random tick does to a cell of a block (its JSON <c>randomTick.behavior</c>, parsed once at

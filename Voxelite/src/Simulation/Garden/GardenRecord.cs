@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// What a world remembers of one Lost Garden (<see cref="GardenManager"/>): how far it was played and whether it is

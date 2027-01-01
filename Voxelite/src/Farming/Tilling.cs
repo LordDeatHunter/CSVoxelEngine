@@ -1,7 +1,7 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Farming;
+namespace Voxelite.Farming;
 
 /// <summary>
 /// The hoe's rule (<see cref="TillItem"/>): a block with a <c>tillsTo</c> (dirt, grass) turns into that block (farmland)

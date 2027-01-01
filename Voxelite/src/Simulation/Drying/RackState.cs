@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Stations;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Simulation.Drying;
+namespace Voxelite.Simulation.Drying;
 
 /// <summary>
 /// Live state of one drying rack: its block and what hangs on each peg. It takes one kind of thing at a time, as many as

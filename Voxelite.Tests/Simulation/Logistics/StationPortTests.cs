@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation.Logistics;
+using Voxelite.Networking;
+using Voxelite.Simulation.Logistics;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Logistics;
+namespace Voxelite.Tests.Simulation.Logistics;
 
 /// <summary>Item pipes into stations (plans/TODO.md P-20).</summary>
 public sealed class StationPortTests

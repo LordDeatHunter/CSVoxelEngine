@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Features.Underground;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Features.Underground;
+namespace Voxelite.Tests.WorldGen.Features.Underground;
 
 /// <summary>The shared ore and pocket lattice (<see cref="OreNoiseLattice"/>, PERF_TODO G3).</summary>
 [Collection("Worldgen seed")]

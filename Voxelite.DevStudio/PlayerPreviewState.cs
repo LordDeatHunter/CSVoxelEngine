@@ -1,18 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Config;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Interaction;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Dodge;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Player.Ledge;
-using VoxelEngine.Player.Posing;
-using VoxelEngine.Whips;
+using Voxelite.Config;
+using Voxelite.Content.Blocks;
+using Voxelite.Interaction;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Player.Dodge;
+using Voxelite.Entities.Taming;
+using Voxelite.Player.Ledge;
+using Voxelite.Player.Posing;
+using Voxelite.Whips;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// GL-free state behind DevStudio's player animations (the ITEMS tab): which animation the
@@ -341,7 +341,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     }
 
     /// <summary>How the guard modes turn the raised item: the selected item's own
-    /// <see cref="VoxelEngine.Items.GuardProfile.RaisedRotation"/>, set by the studio each frame.</summary>
+    /// <see cref="Voxelite.Items.GuardProfile.RaisedRotation"/>, set by the studio each frame.</summary>
     public Vector3 GuardRotation { get; set; }
 
     /// <summary>In Punch mode the selected pick uses its mining stroke and hit interval.</summary>

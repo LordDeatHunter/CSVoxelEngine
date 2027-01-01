@@ -1,14 +1,14 @@
 using System;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Interaction;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Content.Structures;
+namespace Voxelite.Content.Structures;
 
 /// <summary>
 /// Loads <c>data/structures/&lt;name&gt;.json</c> into <see cref="StructureRegistry"/>, after the blocks. A missing folder is

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Hell.BasaltRuins;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Hell.BasaltRuins;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Hell.BasaltRuins;
+namespace Voxelite.Tests.WorldGen.Hell.BasaltRuins;
 
 /// <summary>The basalt ruins (<see cref="BasaltRuinPlacement"/>, <see cref="BasaltRuinGenerator"/>, <see
 /// cref="BasaltRuinDecay"/>).</summary>

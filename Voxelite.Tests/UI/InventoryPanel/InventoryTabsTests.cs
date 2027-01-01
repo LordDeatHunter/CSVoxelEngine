@@ -1,8 +1,8 @@
 using System.Linq;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.InventoryPanel;
+namespace Voxelite.Tests.UI.InventoryPanel;
 
 /// <summary>A tab is where the panel lists an item, not how it is stored: a lantern keeps its own fuel as an instance yet is listed with the blocks.</summary>
 public sealed class InventoryTabsTests

@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Simulation;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Wildlife;
+namespace Voxelite.Tests.Entities.Wildlife;
 
 /// <summary>The sky jellyfish, driven headless.</summary>
 public sealed class SkyJellyfishTests

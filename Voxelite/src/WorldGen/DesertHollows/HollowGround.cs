@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.DesertHollows;
+namespace Voxelite.WorldGen.DesertHollows;
 
 /// <summary>What part of a <see cref="DesertHollow"/> a column is to what grows there.</summary>
 public enum HollowGround : byte

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// Soul's form: a small spirit that flies out of the staff's tip, picks its own targets for the reading's duration and

@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.UI;
+using Voxelite.Data;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// Draws every other player's name over their head as world-space text (<see cref="WorldTextBatch"/>), far names first.

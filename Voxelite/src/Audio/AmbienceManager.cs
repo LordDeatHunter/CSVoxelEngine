@@ -4,9 +4,9 @@ using System.IO;
 using System.Threading.Tasks;
 using NAudio.Wave;
 using NLayer.NAudioSupport;
-using VoxelEngine.UI;
+using Voxelite.UI;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// The surface ambience: short day (birdsong) and night (cricket) clips played one after another at

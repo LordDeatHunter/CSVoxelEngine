@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Arches;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Shapes;
-using VoxelEngine.WorldGen.Spires;
-using VoxelEngine.WorldGen.Water.Grand;
+using Voxelite.WorldGen.Arches;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Shapes;
+using Voxelite.WorldGen.Spires;
+using Voxelite.WorldGen.Water.Grand;
 
-namespace VoxelEngine.WorldGen.Karst;
+namespace Voxelite.WorldGen.Karst;
 
 /// <summary>
 /// Karst islets (Dynamic only), after Ha Long Bay: clusters of sheer rock islets with green tops standing apart from

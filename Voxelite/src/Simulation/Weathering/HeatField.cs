@@ -3,9 +3,9 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Simulation.Weathering;
+namespace Voxelite.Simulation.Weathering;
 
 /// <summary>
 /// How much heat reaches a cell, 0..1, read where the world is authoritative: from every block whose JSON <c>warms</c>

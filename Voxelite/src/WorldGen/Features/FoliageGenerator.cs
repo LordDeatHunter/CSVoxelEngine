@@ -1,8 +1,8 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Desert;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Desert;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Ground cover on the biome's own surface: a forest grass tuft on dry grass columns and a dead

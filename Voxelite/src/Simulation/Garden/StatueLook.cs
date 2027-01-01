@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.WorldGen.Garden.Statues;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>How a statue's figure looks at one moment, for drawing it: in the world, breaking, or in the DevStudio.</summary>
 /// <param name="Floor">The middle of the floor its plinth stands on.</param>

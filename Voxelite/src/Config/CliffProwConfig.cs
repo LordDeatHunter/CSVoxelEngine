@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the cliff prows (<c>WorldGen/Prows/</c>, Dynamic worlds only): large tongues of rock growing out of a mountain

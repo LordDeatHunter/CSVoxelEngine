@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Pyramids;
+using Voxelite.Entities;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Simulation.Pyramids;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>
 /// The fight for a burial chamber on a loopback server with several players: one enters and the far one is brought in and

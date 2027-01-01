@@ -1,8 +1,8 @@
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>Rules of the worldgen tree front-end (<see cref="TreeGenerator"/>).</summary>
 [Collection("Worldgen shape cache")]

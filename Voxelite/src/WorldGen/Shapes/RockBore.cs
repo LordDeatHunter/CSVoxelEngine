@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>
 /// A hollow eroded into rock: a flat-floored passage with a rounded roof, from its mouth at (<see cref="StartX"/>,

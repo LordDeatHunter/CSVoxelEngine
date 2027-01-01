@@ -1,6 +1,6 @@
-using VoxelEngine.Magic.Arcana.Casting.Self;
+using Voxelite.Magic.Arcana.Casting.Self;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>
 /// Devour: every mob the spell hits and every wild plant it touches is a meal (<see cref="FormCast.Meals"/>), and each

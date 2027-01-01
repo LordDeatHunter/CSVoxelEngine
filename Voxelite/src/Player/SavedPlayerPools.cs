@@ -1,8 +1,8 @@
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Discovery;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Saves;
+using Voxelite.Simulation.Discovery;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// Restores a saved player's inventory, health and mana in the one order that keeps them consistent,

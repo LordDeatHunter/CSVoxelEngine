@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>
 /// Where a tamed animal goes with nobody to react to: nowhere while it stays, as it does until told otherwise (it stands,

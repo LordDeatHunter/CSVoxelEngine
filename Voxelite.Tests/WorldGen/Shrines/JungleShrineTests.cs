@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Shrines;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Shrines;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Shrines;
+namespace Voxelite.Tests.WorldGen.Shrines;
 
 /// <summary>The jungle shrines (<see cref="JungleShrinePlacement"/>): the way down can be walked, and only through the
 /// doors, and no other part of worldgen cuts into it.</summary>

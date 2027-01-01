@@ -1,13 +1,13 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Grapple;
-using VoxelEngine.VisualTest;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Player.Grapple;
+using Voxelite.VisualTest;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The grappling hook (<see cref="GrappleHook"/>, <see cref="GrappleSwing"/>), driven through the real <see
 /// cref="PlayerPhysics"/> where the keys matter.</summary>

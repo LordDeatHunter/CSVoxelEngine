@@ -1,5 +1,5 @@
 {
-  // Mining a conquered Lost Garden: run from OpenGLTest/ with
+  // Mining a conquered Lost Garden: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/garden-mined.json
   // Shots land in visual/garden-mined/. In the first hub out of creative the turf underfoot does not break; after
   // /conquer lost_garden it does, and gives garden turf (the pickup line and the hotbar name it), as the wall gives its own.

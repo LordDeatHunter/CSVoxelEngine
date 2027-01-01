@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Particles.Heave;
+namespace Voxelite.Particles.Heave;
 
 /// <summary>
 /// A shockwave running out through the floor as the floor's own blocks: a ring of them rises and settles as the crest goes

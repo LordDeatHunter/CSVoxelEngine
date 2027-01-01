@@ -1,8 +1,8 @@
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Entities;
+using Voxelite.Player;
 
-namespace VoxelEngine.Status;
+namespace Voxelite.Status;
 
 /// <summary>
 /// The one way to put a status effect on something (what a spell's element applies on hit): a mob, a

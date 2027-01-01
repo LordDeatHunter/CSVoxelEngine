@@ -1,7 +1,7 @@
-using VoxelEngine.Data;
-using VoxelEngine.Items;
+using Voxelite.Data;
+using Voxelite.Items;
 
-namespace VoxelEngine.UI.Look;
+namespace Voxelite.UI.Look;
 
 /// <summary>
 /// What the interface is made of: the sprite sheet of its frames, plates and slots (<see cref="SkinSheet"/>) and the

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Trees.Logics;
+namespace Voxelite.WorldGen.Trees.Logics;
 
 /// <summary>
 /// Gnarled growth: a thick trunk that leans out and bends back under a wide, flat crown. The tree follows its own

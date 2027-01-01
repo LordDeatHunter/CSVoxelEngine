@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Sandworms;
-using VoxelEngine.Status;
+using Voxelite.Entities;
+using Voxelite.Entities.Sandworms;
+using Voxelite.Status;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// The pools a sandworm left (GL-free): quicksand from its globs, which lies there for

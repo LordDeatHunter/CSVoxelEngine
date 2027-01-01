@@ -1,7 +1,7 @@
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.WorldGen.Sky.Ground;
+namespace Voxelite.WorldGen.Sky.Ground;
 
 /// <summary>
 /// Where the sky's meadow is wood and where open plain, and which tree stands there: a noise (seed offset 241) that eases

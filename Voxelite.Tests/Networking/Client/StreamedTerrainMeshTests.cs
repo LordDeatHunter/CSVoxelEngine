@@ -4,16 +4,16 @@ using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Threading;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Data;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Chunks.Sources;
+using Voxelite.Data;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.Client;
+namespace Voxelite.Tests.Networking.Client;
 
 /// <summary>
 /// A multiplayer client meshes a streamed chunk exactly as the server's own worldgen-backed build

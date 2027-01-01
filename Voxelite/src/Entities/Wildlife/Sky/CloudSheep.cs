@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Chunks;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.Wildlife.Sky;
+namespace Voxelite.Entities.Wildlife.Sky;
 
 /// <summary>
 /// The cloud sheep of the islands' meadows: a small grazer in a fleece like a cloud, which keeps to its herd

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// The one lookup that answers "what does this thing carry", over the published <see cref="ArcanaSourceTable"/>. Cheap

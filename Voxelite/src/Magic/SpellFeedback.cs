@@ -1,19 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Magic.Arcana.Casting.Charging;
-using VoxelEngine.Magic.Arcana.Casting.Shapes;
-using VoxelEngine.Magic.Beams;
-using VoxelEngine.Magic.Channels;
-using VoxelEngine.Magic.Sprites;
-using VoxelEngine.Magic.Tip;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Magic.Arcana.Casting.Charging;
+using Voxelite.Magic.Arcana.Casting.Shapes;
+using Voxelite.Magic.Beams;
+using Voxelite.Magic.Channels;
+using Voxelite.Magic.Sprites;
+using Voxelite.Magic.Tip;
+using Voxelite.Particles;
+using Voxelite.Player;
 
-namespace VoxelEngine.Magic;
+namespace Voxelite.Magic;
 
 /// <summary>
 /// The cosmetic side of a cast, a <see cref="World"/> component built only where frames are drawn

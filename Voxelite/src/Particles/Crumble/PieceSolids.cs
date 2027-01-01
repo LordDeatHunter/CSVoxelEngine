@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Particles.Crumble;
+namespace Voxelite.Particles.Crumble;
 
 /// <summary>
 /// Which solid boxes a block's drawn geometry is: its hitboxes, when faces are drawn on the outside of each of them, or

@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>
 /// The block tiles' folder, whose subfolders only sort the files for people: a tile's file name alone is its name, so the

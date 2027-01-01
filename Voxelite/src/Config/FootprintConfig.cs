@@ -1,4 +1,4 @@
-namespace VoxelEngine;
+namespace Voxelite;
 
 /// <summary>
 /// Footprint tuning (<c>FootprintSystem</c>, <c>FootprintRules</c>, <c>FootprintRenderer</c>): how clear a

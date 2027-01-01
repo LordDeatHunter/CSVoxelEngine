@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Hell;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Coast;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Hell;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// The scattered dressing of the overworld's caves (CL-2, tuning <see cref="CaveLifeConfig"/>), one

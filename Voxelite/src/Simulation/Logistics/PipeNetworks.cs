@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Simulation.Logistics;
+namespace Voxelite.Simulation.Logistics;
 
 /// <summary>One end of a pipe network: the pipe cell, the side its arm leaves through, and the container's cell there.</summary>
 public readonly record struct PipeEnd((int X, int Y, int Z) Pipe, int Face, (int X, int Y, int Z) Target);

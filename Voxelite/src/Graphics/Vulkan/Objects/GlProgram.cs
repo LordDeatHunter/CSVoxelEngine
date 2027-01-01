@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
-using VoxelEngine.Graphics.Vulkan.Shaders;
+using Voxelite.Graphics.Vulkan.Shaders;
 
-namespace VoxelEngine.Graphics.Vulkan.Objects;
+namespace Voxelite.Graphics.Vulkan.Objects;
 
 /// <summary>
 /// One linked GL program: its shader modules and layouts, and the uniform values GL keeps in the program. A uniform

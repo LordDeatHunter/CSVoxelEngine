@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.DesertRocks;
+namespace Voxelite.WorldGen.DesertRocks;
 
 /// <summary>The kinds of desert rock formation (<see cref="DesertRockSites"/>).</summary>
 internal enum DesertRockKind : byte

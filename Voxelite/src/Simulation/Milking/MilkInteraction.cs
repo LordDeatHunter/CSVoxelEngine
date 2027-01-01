@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Tapping;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Simulation.Tapping;
 
-namespace VoxelEngine.Simulation.Milking;
+namespace Voxelite.Simulation.Milking;
 
 /// <summary>
 /// A right-click with a container that takes milk (<see cref="LiquidVessels.Judge"/>: an empty or part-full bucket) on an

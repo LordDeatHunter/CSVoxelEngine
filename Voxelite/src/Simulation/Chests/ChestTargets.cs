@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Player;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Entities.Taming;
+using Voxelite.Player;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Chests;
+namespace Voxelite.Simulation.Chests;
 
 /// <summary>
 /// The rules of reaching a <see cref="ChestTarget"/> as a player, shared by singleplayer and a server: a chest block by

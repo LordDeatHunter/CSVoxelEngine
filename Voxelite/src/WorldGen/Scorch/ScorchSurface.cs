@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Scorch;
+namespace Voxelite.WorldGen.Scorch;
 
 /// <summary>
 /// The cover a scorched column wears in place of the province's plain charred stone, ash and cinder

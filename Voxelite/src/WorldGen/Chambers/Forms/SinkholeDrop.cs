@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Chambers.Forms;
+namespace Voxelite.WorldGen.Chambers.Forms;
 
 /// <summary>
 /// The sinkhole theme: no rock left standing but a drop dug through the floor to a lower room, kept over the barrier: a

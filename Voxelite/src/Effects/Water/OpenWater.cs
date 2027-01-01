@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Effects.Water;
+namespace Voxelite.Effects.Water;
 
 /// <summary>
 /// How much the water around a submerged eye is open water (a sea, a wide lake) rather than a pond,

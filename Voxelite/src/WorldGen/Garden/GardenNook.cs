@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// A tiny hidden space behind a room's wall (<see cref="GardenNookBuilder"/>). A patch of loose earth, one or two columns

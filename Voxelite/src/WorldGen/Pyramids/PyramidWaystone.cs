@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Pyramids;
+namespace Voxelite.WorldGen.Pyramids;
 
 /// <summary>
 /// A pyramid's one waystone, GL-free and pure: it stands in the middle of the entry hall, straight down the entrance

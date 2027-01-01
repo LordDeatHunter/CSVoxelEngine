@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Entities.Dummies;
-using VoxelEngine.Rendering.Actors;
-using VoxelEngine.UI;
+using Voxelite.Data;
+using Voxelite.Entities.Dummies;
+using Voxelite.Rendering.Actors;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// Writes each training dummy's damage per second on the sign its model wears (<see cref="TrainingDummy.SignPart"/>): dark

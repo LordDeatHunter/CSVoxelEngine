@@ -1,5 +1,5 @@
 {
-  // Translucent ice check: run from OpenGLTest/ with
+  // Translucent ice check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ice-translucent.json
   // Shots land in visual/ice-translucent/. Ice is a oneSided translucent block (ice.json): its tile
   // carries partial alpha, so the scene behind shows dimly through a light blue tint and only the

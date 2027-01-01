@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.RandomTicks;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.RandomTicks;
 
-namespace VoxelEngine.Simulation.Charcoal;
+namespace Voxelite.Simulation.Charcoal;
 
 /// <summary>
 /// The lit log piles that smolder into charcoal, the renewable fuel. A player stacks logs, covers every

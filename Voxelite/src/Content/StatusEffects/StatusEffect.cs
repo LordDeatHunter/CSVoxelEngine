@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Particles;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Content.StatusEffects;
+namespace Voxelite.Content.StatusEffects;
 
 /// <summary>
 /// One compiled status effect from <c>assets/data/effects/&lt;name&gt;.json</c>, immutable after

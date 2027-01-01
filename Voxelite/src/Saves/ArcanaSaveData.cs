@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// The JSON shape of a player's study of the new magic in <c>player.json</c> (<see cref="PlayerSaveData.Arcana"/>),

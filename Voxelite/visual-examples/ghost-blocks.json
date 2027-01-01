@@ -1,6 +1,6 @@
 {
   // The ghost blocks of a structure the held Field Guide shows in the world (player-systems.md, "Show in world"): run with
-  // VOXEL_SCRIPT=visual-examples/ghost-blocks.json from OpenGLTest/, once with VOXEL_TIME=147 and once at night with
+  // VOXEL_SCRIPT=visual-examples/ghost-blocks.json from Voxelite/, once with VOXEL_TIME=147 and once at night with
   // VOXEL_TIME=1494. Shots land in visual/ghost-blocks/. A kiln fixed on grass, whole and half built with a wrong block, a
   // kiln and an alloy furnace on sand, and a kiln in a dark stone cave. What is missing must be seen through and still
   // read as itself in every one of them.

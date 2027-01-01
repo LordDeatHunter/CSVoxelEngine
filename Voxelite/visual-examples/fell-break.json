@@ -1,7 +1,7 @@
 {
   // A falling tree is fragile: it breaks into segments wherever it hits blocks. Two mahoganies and an oak on the flat
   // floor, each shot through its fall from the side: the first lands flat, the second falls across a stone wall.
-  // Run from OpenGLTest/ with VOXEL_TIME=147.
+  // Run from Voxelite/ with VOXEL_TIME=147.
   "testWorld": { "floor": { } },
   "steps": [
     {"op": "creative"},

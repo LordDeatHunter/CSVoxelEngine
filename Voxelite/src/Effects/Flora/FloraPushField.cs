@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.UI;
+using Voxelite.UI;
 
-namespace VoxelEngine.Effects.Flora;
+namespace Voxelite.Effects.Flora;
 
 /// <summary>
 /// The bodies that push plants this frame as the world and shadow vertex shaders take them, GL-free: two vec4 each

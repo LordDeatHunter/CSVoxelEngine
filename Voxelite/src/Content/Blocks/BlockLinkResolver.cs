@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Items;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Shapes;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// Resolves the cross-block references of <c>data/blocks</c> once every file is loaded: files load

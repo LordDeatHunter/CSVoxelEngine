@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.UI.Crafting;
+using Voxelite.UI.Crafting;
 
-namespace VoxelEngine.UI.Steps;
+namespace Voxelite.UI.Steps;
 
 /// <summary>
 /// Walks back from an item through every way to make or find things (<see cref="StepWays"/>), GL-free, to the one road the

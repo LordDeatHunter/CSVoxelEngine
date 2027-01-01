@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>Where a cell's candidate stands and how far from there it can change a column, before its verdict; a
 /// <paramref name="reach"/> of 0 where the cell rolls none.</summary>

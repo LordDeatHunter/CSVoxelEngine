@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Rendering.ScreenSpace;
+using Voxelite.Rendering.ScreenSpace;
 
-namespace VoxelEngine.Effects.Post;
+namespace Voxelite.Effects.Post;
 
 /// <summary>The contact AO pass's tuning, uploaded as uniforms by <see cref="ContactAoRenderer"/>.
 /// Distances are in blocks except <see cref="MaxPx"/> and the two reach bounds, which are in tap

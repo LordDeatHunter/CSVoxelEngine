@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.TowerMobs;
+namespace Voxelite.Entities.TowerMobs;
 
 /// <summary>
 /// One Skeleton King block rise (the bone eruption, PR-9), GL-free: one to three lines of burst

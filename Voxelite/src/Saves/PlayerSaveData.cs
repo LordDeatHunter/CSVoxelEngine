@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// The JSON shape of a world's <c>player.json</c>: where the player stands and looks, which
@@ -79,7 +79,7 @@ public sealed class PlayerSaveData
         /// rule). Absent, as in a save written before it existed, reads as empty.</summary>
         public List<string>? Known { get; set; }
 
-        /// <summary>The name of the <see cref="VoxelEngine.Items.MaterialAge"/> this player has reached. Null in an inventory saved
+        /// <summary>The name of the <see cref="Voxelite.Items.MaterialAge"/> this player has reached. Null in an inventory saved
         /// before the ages existed, whose player gets the age of the best metal in <see cref="Known"/>.</summary>
         public string? Age { get; set; }
 

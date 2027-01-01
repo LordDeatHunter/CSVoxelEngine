@@ -1,6 +1,6 @@
-using VoxelEngine.Simulation.Waystones;
+using Voxelite.Simulation.Waystones;
 
-namespace VoxelEngine.UI.Waystone;
+namespace Voxelite.UI.Waystone;
 
 /// <summary>
 /// One row of the teleport list (<see cref="WaystoneRows.Build"/>): a discovered waystone's cell, the name it goes by,

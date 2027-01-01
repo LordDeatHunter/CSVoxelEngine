@@ -1,5 +1,5 @@
 {
-  // Funky features made common (docs/agents/biomes.md "Funky terrain" .. "Hill outcrops"): run from OpenGLTest/ with
+  // Funky features made common (docs/agents/biomes.md "Funky terrain" .. "Hill outcrops"): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/funky-common.json
   // Default seed, Dynamic. Shots land in visual/funky-common/. The same spots filmed before and after the frequency
   // raise (run the scenario in a checkout of each): an aerial over the land north of spawn (two spire clusters at

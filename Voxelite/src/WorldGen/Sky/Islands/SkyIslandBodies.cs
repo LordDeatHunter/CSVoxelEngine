@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Sky.Caves;
+using Voxelite.WorldGen.Sky.Caves;
 
-namespace VoxelEngine.WorldGen.Sky.Islands;
+namespace Voxelite.WorldGen.Sky.Islands;
 
 /// <summary>
 /// The built islands (<see cref="SkyIslandBody"/>), a large one's caves carved into it last

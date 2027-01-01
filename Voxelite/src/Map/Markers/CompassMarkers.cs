@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.UI.Hud;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Map.Markers;
+namespace Voxelite.Map.Markers;
 
 /// <summary>
 /// Picks what the HUD compass points at out of the map's pins and the world spawn: of each kind the player has not hidden

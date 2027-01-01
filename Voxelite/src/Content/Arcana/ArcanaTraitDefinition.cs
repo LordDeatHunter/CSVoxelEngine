@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>The JSON shape of one entry of <c>assets/data/arcana/traits.json</c> (keyed by trait id).</summary>
 public sealed class ArcanaTraitDefinition

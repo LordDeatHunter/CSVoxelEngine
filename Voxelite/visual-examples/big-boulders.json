@@ -1,5 +1,5 @@
 {
-  // Big lone boulders (WorldGen/Features/BigBoulders, Dynamic, default seed): run from OpenGLTest/ with
+  // Big lone boulders (WorldGen/Features/BigBoulders, Dynamic, default seed): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/big-boulders.json
   // Low hovering shots looking north at the steppe cluster at (95, 122), the savanna giant at (489, -204), the steppe
   // giants at (158, 518), the desert sandstone rock at (261, 405) and the rock standing in a stream at (-53, 450), then

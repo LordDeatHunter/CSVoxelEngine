@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Content.Structures;
+namespace Voxelite.Content.Structures;
 
 /// <summary>
 /// One compiled structure template: a square footprint, a height and the four quarter turns of its cells, built once at load.

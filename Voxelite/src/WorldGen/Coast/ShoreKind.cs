@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>
 /// What a stretch of Dynamic sea coast is made of (<see cref="CoastShores"/>). Stored per column in

@@ -1,5 +1,5 @@
 {
-  // A chop on a wide trunk is shared over the row across the side faced (ChopRow): run from OpenGLTest/ with
+  // A chop on a wide trunk is shared over the row across the side faced (ChopRow): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/chop-row.json
   // Default seed (1337). Shots land in visual/chop-row/. The baobab at (358, 11, -130) above its buttresses: standing on a
   // stone ledge in survival, an iron axe cuts its -X side. One slit runs along the whole row, deeper in every block with each

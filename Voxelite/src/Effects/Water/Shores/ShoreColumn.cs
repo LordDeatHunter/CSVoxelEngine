@@ -1,4 +1,4 @@
-namespace VoxelEngine.Effects.Water.Shores;
+namespace Voxelite.Effects.Water.Shores;
 
 /// <summary>
 /// One column of the shore field: how far its middle is from the edge (<paramref name="Distance"/>, above 0 on the fluid, under

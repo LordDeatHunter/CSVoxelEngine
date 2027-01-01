@@ -1,8 +1,8 @@
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// How a block turns into chunk geometry. <see cref="Model"/> emits the baked quads of its

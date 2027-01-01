@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// One player's mining of track: the section it hits and the damage dealt to it, which a pickaxe's blows add up to

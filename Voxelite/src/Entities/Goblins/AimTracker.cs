@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Goblins;
+namespace Voxelite.Entities.Goblins;
 
 /// <summary>
 /// A ranged mob's eye on the target it winds up at, GL-free (main thread: it reads the live chunk map).

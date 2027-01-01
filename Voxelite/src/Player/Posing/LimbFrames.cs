@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>The arm-frame builders (an abduction, flexion and yaw frame for the upper arm, a flexion and bend frame for the forearm, the weighted blend) and the shoulder socket's slide toward the torso.</summary>
 internal static class LimbFrames

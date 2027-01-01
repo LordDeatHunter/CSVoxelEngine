@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Arcana;
+using Voxelite.Content.Arcana;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// The pure compile step from a <see cref="SpellCircle"/> to a <see cref="SpellReading"/>. No dice: the same circle always

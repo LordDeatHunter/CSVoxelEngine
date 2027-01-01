@@ -1,8 +1,8 @@
 using System.IO;
-using VoxelEngine.Content.Models;
+using Voxelite.Content.Models;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content.Models;
+namespace Voxelite.Tests.Content.Models;
 
 /// <summary>Every Blockbench model that ships can be read: most are loaded as the game starts, so one that cannot keeps it
 /// from opening at all, and nothing headless would notice.</summary>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>
 /// One scanner's hold on the authoritative side, GL-free: which thing the scan was begun on and when, so its

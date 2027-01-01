@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The numbers one bear species lives by (<see cref="Bear"/>, <see cref="BearConfig"/>): its body, its paces, how near a

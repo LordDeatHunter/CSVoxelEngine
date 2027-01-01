@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation.Fire;
+namespace Voxelite.Simulation.Fire;
 
 /// <summary>
 /// The burning cells in <c>stations.json</c> (<see cref="StationSaveData.BlockFires"/>) and the world's

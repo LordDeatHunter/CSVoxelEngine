@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Ranges;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Ranges;
+namespace Voxelite.Tests.WorldGen.Ranges;
 
 /// <summary>The wild massifs' rules (<see cref="WildMassifs"/>).</summary>
 [Collection("Worldgen seed")]

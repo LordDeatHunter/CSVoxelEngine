@@ -1,16 +1,16 @@
 using System;
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Power;
+namespace Voxelite.Tests.Simulation.Power;
 
 /// <summary>A crush recipe of several ingredients (black powder's mix) in a powered crusher.</summary>
 public sealed class MachineMixTests

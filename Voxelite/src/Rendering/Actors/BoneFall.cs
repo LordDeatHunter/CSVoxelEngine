@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>One detached rig part. Advance only to the mob's current death tick so shadows,
 /// reflections and the main pass share one trajectory even when a frame skips a pass.</summary>

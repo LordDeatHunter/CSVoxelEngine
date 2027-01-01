@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// What is left of a span after a section was cut out of it (<see cref="Cut"/>): the stub on its node A's side, the one

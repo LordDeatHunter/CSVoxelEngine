@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Shape;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Trees;
+namespace Voxelite.Tests.WorldGen.Trees;
 
 /// <summary>Rules of <see cref="TreeGrower"/>.</summary>
 public sealed class TreeGrowerTests

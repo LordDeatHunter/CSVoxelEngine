@@ -1,13 +1,13 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>
 /// A block's damage over a loopback server: what several players deal to one block adds up, everyone is told, a block let

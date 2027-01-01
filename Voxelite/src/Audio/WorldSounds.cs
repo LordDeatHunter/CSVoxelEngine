@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// A sound a world event made: its group, where it happened, the player (a server's player id) who already

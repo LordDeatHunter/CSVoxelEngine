@@ -1,6 +1,6 @@
 {
   // A crucible lifted out of a kiln and stood on the ground: run with VOXEL_SCRIPT=visual-examples/crucible-ground.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/crucible-ground/. The lit kiln of kiln-bake.json is charged
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/crucible-ground/. The lit kiln of kiln-bake.json is charged
   // with crushed copper and melts part of it; an empty hand lifts the crucible out (the unmelted charge drops at the
   // kiln, CrucibleCharge.TakeUnmelted) and it is stood on the sand, its molten pool drawn in the bowl
   // (StationPasses.RenderStandingCrucibles).

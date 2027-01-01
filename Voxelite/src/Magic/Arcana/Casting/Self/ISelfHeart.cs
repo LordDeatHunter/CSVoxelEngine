@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Self;
+namespace Voxelite.Magic.Arcana.Casting.Self;
 
 /// <summary>
 /// What a heart does cast on yourself: one class with a parameterless constructor anywhere in the game assembly,

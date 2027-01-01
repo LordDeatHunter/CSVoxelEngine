@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.HellMobs;
+namespace Voxelite.Entities.HellMobs;
 
 /// <summary>
 /// A mob of hell's cavern pockets (<see cref="Hellbrute"/>, <see cref="Cinderwitch"/>): a

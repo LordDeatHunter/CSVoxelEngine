@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Sky.Ground;
+using Voxelite.Content;
+using Voxelite.WorldGen.Sky.Ground;
 
-namespace VoxelEngine.WorldGen.Sky.Caves;
+namespace Voxelite.WorldGen.Sky.Caves;
 
 /// <summary>
 /// What the floor of a sky island's cave is dressed in (<see cref="SkyCover.Of"/> asks here for it): bare skystone with patches

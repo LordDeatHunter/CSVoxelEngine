@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Entities.BossMarks;
+namespace Voxelite.Entities.BossMarks;
 
 /// <summary>
 /// The live ground marks of one boss, the same book on both sides: the authoritative fight lays them and runs their clocks

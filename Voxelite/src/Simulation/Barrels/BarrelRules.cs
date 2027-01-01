@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Barrels;
+namespace Voxelite.Simulation.Barrels;
 
 /// <summary>
 /// What may go into a barrel and what happens to it there, GL-free. A barrel either keeps things dry

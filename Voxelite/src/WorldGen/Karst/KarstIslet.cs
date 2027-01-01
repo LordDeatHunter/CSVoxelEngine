@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Karst;
+namespace Voxelite.WorldGen.Karst;
 
 /// <summary>
 /// One accepted karst islet (<see cref="KarstIslets"/>): a sheer rock block standing in its water at

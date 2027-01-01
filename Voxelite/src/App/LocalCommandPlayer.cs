@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Commands;
-using VoxelEngine.Player;
+using Voxelite.Commands;
+using Voxelite.Player;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>The singleplayer player as commands see it: the camera, the world's inventory and health. Main thread
 /// only.</summary>

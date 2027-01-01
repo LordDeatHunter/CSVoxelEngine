@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>What <c>linger</c> and <c>cloud</c> share: where a zone goes for a landing, and when one may be left.</summary>
 internal static class ZoneTraits

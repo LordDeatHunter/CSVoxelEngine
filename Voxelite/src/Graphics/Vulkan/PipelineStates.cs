@@ -1,9 +1,9 @@
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
-using VoxelEngine.Graphics.Vulkan.Objects;
+using Voxelite.Graphics.Vulkan.Objects;
 using BlendFactor = Silk.NET.Vulkan.BlendFactor;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>GL's names for pipeline state as Vulkan's.</summary>
 internal static class PipelineStates

@@ -1,15 +1,15 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Interaction.Upgrades;
+namespace Voxelite.Interaction.Upgrades;
 
 /// <summary>
 /// Building a structure from its source blocks and fitting the found parts the furnaces need

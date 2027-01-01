@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Hazards;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Hazards;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The show of water hurting a mob (<see cref="MobWater.Scalds"/>: a magmaborn in a stream or soaked by a spell): steam

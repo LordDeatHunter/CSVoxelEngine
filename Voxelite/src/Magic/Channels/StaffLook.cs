@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Magic.Arcana.Casting.Charging;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Magic.Arcana.Casting.Charging;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Magic.Channels;
+namespace Voxelite.Magic.Channels;
 
 /// <summary>
 /// What a caster's staff shows to everyone, as plain data: the color of the spell it has ready (its selected slot's)

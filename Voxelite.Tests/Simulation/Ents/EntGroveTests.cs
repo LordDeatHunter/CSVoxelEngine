@@ -1,12 +1,12 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Ents;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Ents;
-using VoxelEngine.WorldGen.Ents;
+using Voxelite.Entities;
+using Voxelite.Entities.Ents;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Ents;
+using Voxelite.WorldGen.Ents;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Ents;
+namespace Voxelite.Tests.Simulation.Ents;
 
 /// <summary>
 /// The forest ents' sites come alive (<see cref="EntGrove"/>): one tree stands asleep on a site while somebody is near, and

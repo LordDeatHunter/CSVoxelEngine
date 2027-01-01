@@ -1,5 +1,5 @@
 {
-  // Breakables check: run from OpenGLTest/ with
+  // Breakables check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/breakables.json
   // Shots land in visual/breakables/. Clay pots, urns and wild plants on a stone slab in the open sky: the slab from
   // above (overview), the player standing at it in survival with a copper dagger (before), one slice (after: the pots

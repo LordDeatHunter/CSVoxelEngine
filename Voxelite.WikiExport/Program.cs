@@ -1,12 +1,12 @@
 using System;
 using System.IO;
-using VoxelEngine.Content;
-using VoxelEngine.Graphics;
+using Voxelite.Content;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.WikiExport;
+namespace Voxelite.WikiExport;
 
 /// <summary>
-/// Headless exporter for the wiki: <c>dotnet run --project OpenGLTest.WikiExport -- treesDir [sheetsDir]</c>
+/// Headless exporter for the wiki: <c>dotnet run --project Voxelite.WikiExport -- treesDir [sheetsDir]</c>
 /// writes one growth file per tree species into <c>treesDir</c> and, when given, the lava spritesheet, the filled
 /// buckets' sprites and the block tiles made at load as the game shows them into <c>sheetsDir</c>.
 /// </summary>
@@ -16,7 +16,7 @@ public static class Program
     {
         if (args.Length is < 1 or > 2)
         {
-            Console.Error.WriteLine("usage: VoxelEngine.WikiExport <treesDir> [<sheetsDir>]");
+            Console.Error.WriteLine("usage: Voxelite.WikiExport <treesDir> [<sheetsDir>]");
             return 2;
         }
 

@@ -1,10 +1,10 @@
 using System;
 using System.IO;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Content.Definitions;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Turns a piece of gear's <c>equip.glide</c> object into a <see cref="GlideProfile"/>, refusing the item (naming
 /// its file) when the object and the slot disagree, a field is missing or out of range, or its model is no file. Called by

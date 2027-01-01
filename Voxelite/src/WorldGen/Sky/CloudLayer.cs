@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// One solid cloud layer's shape, shared by the cloud patches (<see cref="CloudPatchGenerator"/>) and the

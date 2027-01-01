@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Hazards;
+namespace Voxelite.Entities.Hazards;
 
 /// <summary>What a walker finds in one column beside it.</summary>
 public enum FootingKind

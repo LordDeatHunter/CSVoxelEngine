@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Settings;
+namespace Voxelite.Settings;
 
 /// <summary>
 /// The Render Scale option's levels (<see cref="GraphicsOptions.RenderScale"/>): the share of the window's width and

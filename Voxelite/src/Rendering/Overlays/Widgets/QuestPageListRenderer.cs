@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Quests;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Content.Quests;
+using Voxelite.UI;
+using Voxelite.UI.Quests;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Widgets;
+namespace Voxelite.Rendering.Overlays.Widgets;
 
 /// <summary>
 /// Draws the quest book's page list (<see cref="QuestPageList"/>) for the game's book and the DevStudio quest editor: an

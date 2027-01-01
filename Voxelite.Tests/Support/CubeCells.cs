@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// The cells of a cube of one block, worked out here rather than read from its pattern: the five structures that are such

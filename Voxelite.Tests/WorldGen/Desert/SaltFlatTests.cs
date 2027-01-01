@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Desert;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Desert;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Desert;
+namespace Voxelite.Tests.WorldGen.Desert;
 
 /// <summary>
 /// The desert's salt flats (<see cref="SaltFlats"/>) as the world lays them: a pan is dead level, meets the ground round

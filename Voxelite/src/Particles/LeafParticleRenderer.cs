@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Graphics;
+using Voxelite.Data;
+using Voxelite.Effects.Climate;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// Draws every live <see cref="LeafParticle"/> as a camera-facing billboard in a single

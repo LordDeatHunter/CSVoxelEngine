@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Lod;
+namespace Voxelite.Lod;
 
 /// <summary>
 /// The far-LOD regions whose rebuild waits: water spreading through caves changes a region several times a second, and

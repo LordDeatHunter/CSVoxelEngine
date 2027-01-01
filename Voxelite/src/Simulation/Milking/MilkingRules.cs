@@ -1,11 +1,11 @@
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Player;
-using VoxelEngine.UI.Hud;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Player;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Simulation.Milking;
+namespace Voxelite.Simulation.Milking;
 
 /// <summary>What the click, the running milking and a client's own stream all ask alike.</summary>
 internal static class MilkingRules

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the shattered scorchlands (<c>WorldGen/Scorch/</c>, Dynamic worlds only): the Charred province's ground

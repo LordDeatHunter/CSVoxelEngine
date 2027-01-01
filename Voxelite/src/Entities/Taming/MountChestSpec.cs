@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Interaction;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>
 /// The pair of chests a kind of mount can carry (the entity file's <c>mount.chests</c>): one chest block puts both on.

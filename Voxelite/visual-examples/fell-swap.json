@@ -2,7 +2,7 @@
   // The first frames of a mahogany fell, shot one by one (the world only runs in a "wait", so one frame of it goes between
   // two shots): the standing tree stays drawn until its falling copy and its chunks' new meshes are built, so no frame
   // shows the tree missing or doubled. The camera steps back right after the cut, so the whole crown is in view.
-  // Run from OpenGLTest/ with VOXEL_TIME=147.
+  // Run from Voxelite/ with VOXEL_TIME=147.
   "testWorld": { "floor": { } },
   "steps": [
     {"op": "creative"},

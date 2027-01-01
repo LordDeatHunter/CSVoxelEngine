@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Funky;
-using VoxelEngine.WorldGen.Prows;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Funky;
+using Voxelite.WorldGen.Prows;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Prows;
+namespace Voxelite.Tests.WorldGen.Prows;
 
 /// <summary>The cliff prows' rules (<see cref="CliffProwSites"/>).</summary>
 [Collection("Worldgen seed")]

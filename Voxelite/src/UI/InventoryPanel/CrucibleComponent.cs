@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Simulation;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// Crucible component: what one vessel holds, one <see cref="CrucibleMetal"/> per molten material

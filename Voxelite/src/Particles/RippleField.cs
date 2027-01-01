@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// This frame's ripples as the water shader takes them, GL-free: two vec4 per ripple

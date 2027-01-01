@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of hot metal: how it is heated, how far it glows and how hot things burn whoever carries or stands on them.</summary>
 public static class HeatConfig

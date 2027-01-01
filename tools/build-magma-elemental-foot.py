@@ -21,8 +21,8 @@ import uuid
 
 from PIL import Image
 
-MODEL = "OpenGLTest/assets/models/entity/magma_elemental.bbmodel"
-EMISSIVE = "OpenGLTest/assets/textures/entities_emissive/magma_elemental.png"
+MODEL = "Voxelite/assets/models/entity/magma_elemental.bbmodel"
+EMISSIVE = "Voxelite/assets/textures/entities_emissive/magma_elemental.png"
 NAMESPACE = uuid.UUID("0b6d2f3c-5a57-4e0e-8a53-0f2f3b1c9d10")
 OWN = ("stem", "foot_1", "foot_2", "foot_3", "waist_core")
 FREE = (48, 190, 512, 256)          # the skin's free corner this script owns

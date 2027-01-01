@@ -1,6 +1,6 @@
 {
   // Pyramid maps and a mummy out by day: run with VOXEL_SCRIPT=visual-examples/pyramid-map.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/pyramid-map/. On seed 1337 (Dynamic), standing (survival, so each read spends a map)
+  // Voxelite/. Shots land in visual/pyramid-map/. On seed 1337 (Dynamic), standing (survival, so each read spends a map)
   // on the open sand east of the pyramid of cell (-1, -7) (center (-964, -7860), its entrance tunnel's mouth at (-964, -7817) on its
   // south face, see pyramid-entrance.json): two pyramid maps in hand (the item icon), a read starting (the toast), the
   // pyramid marked (the toast with its distance, one map left, its pin on the minimap's rim), the [M] map with the pin

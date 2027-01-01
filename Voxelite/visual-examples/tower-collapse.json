@@ -1,5 +1,5 @@
 {
-  // A defeated battle tower falling into its ruin, with its collapse show (TowerCollapseEffects): run from OpenGLTest/ with
+  // A defeated battle tower falling into its ruin, with its collapse show (TowerCollapseEffects): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tower-collapse.json
   // Shots land in visual/tower-collapse/. The tower is tower-living-limit.json's: center (6687, 7039), ground slab
   // at y 12, roof slab at y 40, top y 56. towerdefeat

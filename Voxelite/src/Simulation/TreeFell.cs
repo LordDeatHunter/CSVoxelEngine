@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// What a server tells its clients when a tree falls: the felled blocks (each where it stood, with its id and state),

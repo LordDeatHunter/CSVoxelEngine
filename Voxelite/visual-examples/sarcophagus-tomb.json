@@ -1,6 +1,6 @@
 {
   // The sarcophagi of a pyramid, each one coffin two cells long: run with VOXEL_TIME=147
-  // VOXEL_SCRIPT=visual-examples/sarcophagus-tomb.json (working directory OpenGLTest/). The pyramid of placement cell
+  // VOXEL_SCRIPT=visual-examples/sarcophagus-tomb.json (working directory Voxelite/). The pyramid of placement cell
   // (-1, -7) of the default seed (pyramid-rooms.json): a tomb with three coffins, one of them from above, the false
   // burial chamber's empty one on its dais, and then a survival player walking into the tomb so its mummies rise.
   "steps": [

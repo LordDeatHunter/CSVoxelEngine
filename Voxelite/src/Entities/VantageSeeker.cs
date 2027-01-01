@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// GL-free vantage seeking for a ranged mob whose line to its target is blocked (the skeleton archer): instead of

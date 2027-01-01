@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
+using Voxelite.Chunks;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Meadow flowers: one X-shaped cross block sitting on the surface. A meadow is a clump placed through

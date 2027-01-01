@@ -1,7 +1,7 @@
 using System;
 using Silk.NET.OpenGL;
 
-namespace VoxelEngine.Rendering.Geometry;
+namespace Voxelite.Rendering.Geometry;
 
 /// <summary>
 /// The per-frame instance records of the instanced entity draws (<see cref="EntityInstanceBatch"/>): one immutable

@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Config;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Config;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Chests;
+namespace Voxelite.Simulation.Chests;
 
 /// <summary>
 /// The rules of moving things between a player's <see cref="Inventory"/> and a <see cref="ChestState"/>, GL-free and

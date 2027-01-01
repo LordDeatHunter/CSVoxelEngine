@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 using System.Threading;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// The block ids of one chunk, palette-compressed. A chunk's cells are stored in one of three

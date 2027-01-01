@@ -2,9 +2,9 @@ using System;
 using System.Numerics;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
-using VoxelEngine.Effects.Post;
+using Voxelite.Effects.Post;
 
-namespace VoxelEngine.Rendering.ScreenSpace;
+namespace Voxelite.Rendering.ScreenSpace;
 
 /// <summary>
 /// Bloom: blurs the glow buffer (<see cref="RenderTargets.GlowTex"/>, written only by emissive

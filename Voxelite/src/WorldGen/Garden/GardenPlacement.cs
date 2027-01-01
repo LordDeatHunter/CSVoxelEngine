@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// Where the Lost Gardens stand (Dynamic worlds): at most one on a great sky landmass (<see cref="SkyLandmasses"/>), of

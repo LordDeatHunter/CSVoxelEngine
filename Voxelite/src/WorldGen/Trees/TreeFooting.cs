@@ -1,14 +1,14 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Arches;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.LeaningRocks;
-using VoxelEngine.WorldGen.Mires;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Trees.Shape;
-using VoxelEngine.WorldGen.Spires;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Arches;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.LeaningRocks;
+using Voxelite.WorldGen.Mires;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Trees.Shape;
+using Voxelite.WorldGen.Spires;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Trees;
+namespace Voxelite.WorldGen.Trees;
 
 /// <summary>
 /// Whether a Dynamic worldgen tree keeps its footing once the rest of worldgen has run, judged at placement

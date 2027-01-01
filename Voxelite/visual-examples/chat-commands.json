@@ -1,5 +1,5 @@
 {
-  // Chat commands and their autocomplete: run from OpenGLTest/ with
+  // Chat commands and their autocomplete: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/chat-commands.json
   // Shots land in visual/chat-commands/. Films the command-name popup, an item list narrowed by what is typed with
   // its ghost text, Tab cycling, the coordinates step's completions, the usage hint where nothing is offered, and

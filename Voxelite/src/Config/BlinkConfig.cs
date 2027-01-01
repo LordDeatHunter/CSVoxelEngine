@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>The rhythm a character blinks in (<c>Player/Look/EyeBlink</c>).</summary>
 public static class BlinkConfig

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// The parts of a long hairstyle that hang off the head: one chain of two links down the back and one before each shoulder.

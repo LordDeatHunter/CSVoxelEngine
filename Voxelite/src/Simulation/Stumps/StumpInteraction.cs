@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Config;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Player;
+using Voxelite.Config;
+using Voxelite.Content.Loot;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Stumps;
+namespace Voxelite.Simulation.Stumps;
 
 /// <summary>
 /// What a player's clicks do to a tree stump: right-click stands a held log on an empty stump or, on one holding a log,

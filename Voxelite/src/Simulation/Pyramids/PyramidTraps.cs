@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.Simulation.Traps;
-using VoxelEngine.WorldGen.Pyramids;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Player;
+using Voxelite.Simulation.Tower;
+using Voxelite.Simulation.Traps;
+using Voxelite.WorldGen.Pyramids;
 
-namespace VoxelEngine.Simulation.Pyramids;
+namespace Voxelite.Simulation.Pyramids;
 
 /// <summary>
 /// One pyramid's traps at work, on the authoritative side (<see cref="PyramidManager"/>). A player's step sets them off

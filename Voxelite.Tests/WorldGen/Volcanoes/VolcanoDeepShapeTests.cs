@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Content.Blocks;
+using Voxelite.Player;
+using Voxelite.WorldGen.Volcanoes;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen.Volcanoes;
+namespace Voxelite.Tests.WorldGen.Volcanoes;
 
 /// <summary>Integer-only rules of the volcano dungeon: its shaft and stairs, the three halls, the stairwells, the
 /// antechamber, the gate and the chamber's arena; no seed, registry or column is initialized. The sites are synthetic,

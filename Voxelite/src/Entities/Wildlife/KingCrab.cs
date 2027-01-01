@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Guarding;
+using Voxelite.Chunks;
+using Voxelite.Entities.Guarding;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The King Crab: the crab's oversized kin and a sandy beach's miniboss (<c>king_crab.json</c>, <c>"miniboss": true</c>),

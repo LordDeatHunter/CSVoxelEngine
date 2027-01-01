@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders;
+namespace Voxelite.WorldGen.Sky.Wonders;
 
 /// <summary>
 /// Carves the room of a hollow island out of its finished land (<see cref="SkyIslandFeature.Hollow"/>): a few round lobes

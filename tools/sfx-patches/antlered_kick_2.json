@@ -67,7 +67,7 @@
       "id": "flag",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_2.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_2.wav",
         "pitch_semitones": -9,
         "start_ms": 0
       },
@@ -113,7 +113,7 @@
       "id": "hooves",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_rock_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_rock_2.wav",
         "pitch_semitones": -9,
         "start_ms": 0
       },
@@ -152,7 +152,7 @@
       "id": "second",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_rock_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_rock_1.wav",
         "pitch_semitones": -11,
         "start_ms": 24
       },
@@ -368,7 +368,7 @@
       "id": "stone260_0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_1.wav",
         "pitch_semitones": -3.2,
         "start_ms": 0
       },
@@ -414,7 +414,7 @@
       "id": "stone260_1",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_1.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_1.wav",
         "pitch_semitones": -6.0,
         "start_ms": 0
       },
@@ -460,7 +460,7 @@
       "id": "stone260_2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_1.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_1.wav",
         "pitch_semitones": -3.8,
         "start_ms": 0
       },
@@ -506,7 +506,7 @@
       "id": "stone260_3",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_2.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_2.wav",
         "pitch_semitones": -5.8,
         "start_ms": 0
       },

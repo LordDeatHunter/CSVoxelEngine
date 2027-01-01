@@ -1,14 +1,14 @@
 using System;
 using System.IO;
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Look;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Models;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Player;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.Content.Look;
+namespace Voxelite.Content.Look;
 
 /// <summary>Loads the character styles (<c>assets/data/look/&lt;slot&gt;/&lt;id&gt;.json</c>) with their art under
 /// <c>assets/models/player/&lt;slot&gt;/</c>.</summary>

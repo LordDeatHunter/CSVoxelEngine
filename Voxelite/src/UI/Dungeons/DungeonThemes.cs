@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Dungeons;
-using VoxelEngine.Data;
-using VoxelEngine.Simulation.Dungeons.Readouts;
+using Voxelite.Content.Dungeons;
+using Voxelite.Data;
+using Voxelite.Simulation.Dungeons.Readouts;
 
-namespace VoxelEngine.UI.Dungeons;
+namespace Voxelite.UI.Dungeons;
 
 /// <summary>Every dungeon's <see cref="DungeonTheme"/>: the ones worldgen builds in code here, the room-set dungeons' from
 /// the <c>banner</c> of their files.</summary>

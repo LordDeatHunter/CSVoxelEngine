@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.GardenMobs;
+using Voxelite.Entities.GardenMobs;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.GardenMobs;
+namespace Voxelite.Tests.Entities.GardenMobs;
 
 /// <summary>What the garden dungeon relies on from its boss's manager: one boss to a hall, asleep until somebody comes, tougher
 /// for more players, whole again once the hall stood empty, and its defeat reported exactly once.</summary>

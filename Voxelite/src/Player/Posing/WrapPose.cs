@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Particles;
+using Voxelite.Audio;
+using Voxelite.Content.Blocks;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// A bandage wound round the forearm (<see cref="UsePose.Wrap"/>), GL-free: the free arm comes up across the body, the

@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Models;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Models;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Turns an item's <c>throwModel</c> object into a <see cref="ThrowModel"/>, refusing the item (naming its
 /// file) when the object contradicts the item's other looks or names a model or a flight that does not load. Called by

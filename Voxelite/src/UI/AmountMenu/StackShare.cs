@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.AmountMenu;
+namespace Voxelite.UI.AmountMenu;
 
 /// <summary>How much of a stack a click on its row, or Q over it, moves in the [E] panel (<see cref="StackShares.Of"/>).</summary>
 public enum StackShare : byte

@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Goblins;
+using Voxelite.Chunks;
+using Voxelite.Effects.Sky;
+using Voxelite.Entities;
+using Voxelite.Entities.Goblins;
 
-namespace VoxelEngine.Simulation.Camps;
+namespace Voxelite.Simulation.Camps;
 
 /// <summary>
 /// Goblin camps, met by chance while exploring at night: once the night is dark enough

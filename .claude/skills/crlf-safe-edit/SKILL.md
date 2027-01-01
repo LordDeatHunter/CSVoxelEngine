@@ -1,6 +1,6 @@
 ---
 name: crlf-safe-edit
-description: Edit CSVoxelEngine files without corrupting line endings. The working tree is CRLF (core.autocrlf=true) and sed -i or text-mode scripts silently rewrite files as LF. Use before any scripted or bulk edit of repo files, and to verify after one.
+description: Edit Voxelite files without corrupting line endings. The working tree is CRLF (core.autocrlf=true) and sed -i or text-mode scripts silently rewrite files as LF. Use before any scripted or bulk edit of repo files, and to verify after one.
 ---
 
 # CRLF-safe editing

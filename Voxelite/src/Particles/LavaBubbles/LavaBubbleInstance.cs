@@ -1,7 +1,7 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 
-namespace VoxelEngine.Particles.LavaBubbles;
+namespace Voxelite.Particles.LavaBubbles;
 
 /// <summary>One dome, ring or drop as the instance attributes of <c>lava-bubble-vertex.glsl</c> take it.</summary>
 /// <param name="Place">Its place in the world (a dome's and a ring's on the still surface) and its radius.</param>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>Where a block's or item's aspects came from, in the order <see cref="ArcanaSourceLoader"/> tries them.</summary>
 public enum SourceOrigin : byte

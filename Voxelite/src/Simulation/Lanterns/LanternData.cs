@@ -1,6 +1,6 @@
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation.Lanterns;
+namespace Voxelite.Simulation.Lanterns;
 
 /// <summary>Versioned, name-based lantern state shared by inventory, placed, drop saves and wire snapshots.</summary>
 public sealed class LanternData

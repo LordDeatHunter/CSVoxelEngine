@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenAL;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// The positional one-shots: a fixed pool of OpenAL sources of the shared <see cref="AudioDevice"/>, each playing a

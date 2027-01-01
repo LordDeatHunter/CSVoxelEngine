@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>A face of a chunk's cell that grew crystals, packed: the cell's <see cref="Chunk.Idx"/> and the face.</summary>
 internal static class SpikeFace

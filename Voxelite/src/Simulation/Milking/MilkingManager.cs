@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Milking;
+namespace Voxelite.Simulation.Milking;
 
 /// <summary>
 /// The milkings under way: a held right-click with a container on a tamed animal (<see cref="MilkInteraction"/>). While its

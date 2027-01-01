@@ -1,6 +1,6 @@
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>Generated ocean warmth at the four corners of one chunk column.</summary>
 internal readonly record struct OceanHabitatField(float C00, float C10, float C01, float C11)

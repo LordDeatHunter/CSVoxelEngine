@@ -67,7 +67,7 @@
       "id": "flesh",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_3.wav",
+        "file": "../../Voxelite/assets/sfx/squish_3.wav",
         "pitch_semitones": -10,
         "start_ms": 0
       },
@@ -198,7 +198,7 @@
       "id": "boughs10",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_2.wav",
         "pitch_semitones": -5,
         "start_ms": 0
       },

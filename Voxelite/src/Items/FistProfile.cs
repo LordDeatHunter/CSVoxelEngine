@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// What a pair of gloves (an item's <c>equip.fists</c>, worn in the <see cref="GearSlot.Gloves"/> slot) adds to a bare

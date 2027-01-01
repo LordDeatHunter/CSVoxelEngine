@@ -4,14 +4,14 @@ using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Fire;
-using VoxelEngine.Graphics;
-using VoxelEngine.Simulation.Fire;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Data;
+using Voxelite.Effects.Fire;
+using Voxelite.Graphics;
+using Voxelite.Simulation.Fire;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// Draws the blocks on fire (<see cref="BlockFireManager"/>) as one batch, however many burn: each burning cell's

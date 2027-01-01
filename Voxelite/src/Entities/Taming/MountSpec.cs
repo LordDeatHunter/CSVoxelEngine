@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>How a mount moves under its rider.</summary>
 public enum MountKind : byte

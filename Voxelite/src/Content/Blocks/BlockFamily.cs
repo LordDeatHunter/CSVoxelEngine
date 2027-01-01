@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// A loaded block family (<see cref="BlockFamilyExpander"/>): for every rock in its list, the id of each part made

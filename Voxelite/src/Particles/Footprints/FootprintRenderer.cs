@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
+using Voxelite.Data;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Particles.Footprints;
+namespace Voxelite.Particles.Footprints;
 
 /// <summary>
 /// Draws every live <see cref="Footprint"/> as a flat quad lying on the ground in one dynamic draw,

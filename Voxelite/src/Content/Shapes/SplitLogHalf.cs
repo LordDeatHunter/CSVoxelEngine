@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Content.Models;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Content.Models;
 
-namespace VoxelEngine.Content.Shapes;
+namespace Voxelite.Content.Shapes;
 
 /// <summary>
 /// One half of a log an axe is splitting on a stump: its baked model cut in two across X at the cell's middle. Every

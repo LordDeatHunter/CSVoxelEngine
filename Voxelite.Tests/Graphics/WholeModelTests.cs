@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Models;
+using Voxelite.Graphics;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Graphics;
+namespace Voxelite.Tests.Graphics;
 
 /// <summary>
 /// The standalone shape every icon, drop, held item and look-at label draws (<see cref="BlockCubeCache.WholeModel"/>):

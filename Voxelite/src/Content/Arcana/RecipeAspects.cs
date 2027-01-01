@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// Derives what crafted things carry from the recipes that make them, deterministically and without cycles. A recipe's

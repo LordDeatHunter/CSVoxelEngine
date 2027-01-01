@@ -1,6 +1,6 @@
 """Deterministic generator of the 27 aspect icons of the magic system (17 aspects, 10 fused).
 
-Writes OpenGLTest/assets/textures/arcana/aspects/<name>.png, 32x32 each, hard alpha. Every icon is a small object or
+Writes Voxelite/assets/textures/arcana/aspects/<name>.png, 32x32 each, hard alpha. Every icon is a small object or
 scene drawn below at its own 32x32 detail with the brush of arcana_emblem_brush.py: a body of about 28x28 texels,
 one light from the top left, a fixed palette of its own around the aspect's main color (arcana_art_common.ALL), and a
 contour in a dark tone of that color which is lit where the light meets it, so it reads on the book's paper and on

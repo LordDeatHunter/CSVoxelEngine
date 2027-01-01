@@ -1,6 +1,6 @@
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.StationTools;
+namespace Voxelite.UI.StationTools;
 
 /// <summary>One slot of a crafting station's tool window: an upgrade the station takes, the item that sets it and how it
 /// is called ("a saw"), the tool on the station now (null for an empty slot) and whether the player has room for

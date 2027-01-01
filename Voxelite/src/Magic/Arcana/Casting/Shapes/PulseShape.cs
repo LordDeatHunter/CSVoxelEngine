@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>An echo pulse: a hoop of glints of its strip square to its flight, its radius the view's, turning as it
 /// goes; seen from the caster it is an opening ring, from the side a growing bar.</summary>

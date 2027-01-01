@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>How a drying rack's load hangs when so many pieces of its kind fit on it.</summary>
 /// <param name="Size">The size a piece is drawn at, in blocks: 1 is a block's own size.</param>

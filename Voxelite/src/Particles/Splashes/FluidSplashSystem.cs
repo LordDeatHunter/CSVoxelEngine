@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Particles.Splashes;
+namespace Voxelite.Particles.Splashes;
 
 /// <summary>
 /// The live fluid splashes (<see cref="FluidSplash"/>): <see cref="WaterSplash.Track"/> starts one where a body falls into a

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Doors;
+namespace Voxelite.Simulation.Doors;
 
 /// <summary>
 /// Eases the bodies that stand where a swinging door will come to rest (<see cref="DoorSwingShape.RestingBox"/>) out of

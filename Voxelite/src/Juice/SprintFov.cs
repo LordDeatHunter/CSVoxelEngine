@@ -1,6 +1,6 @@
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Juice;
+namespace Voxelite.Juice;
 
 /// <summary>
 /// GL-free rule of the sprint FOV widening: how many degrees the view eases out by while the

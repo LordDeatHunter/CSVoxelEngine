@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Ents;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Ents;
+using Voxelite.Entities;
+using Voxelite.Entities.Ents;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Ents;
 
-namespace VoxelEngine.Tests.Entities.Ents;
+namespace Voxelite.Tests.Entities.Ents;
 
 /// <summary>
 /// A forest ent fought headless, the way the world runs it: its manager stands it asleep on a wide grass floor and ticks the

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Particles.Telegraphs;
+namespace Voxelite.Particles.Telegraphs;
 
 /// <summary>The outline a <see cref="GroundMark"/> covers.</summary>
 public enum GroundMarkShape

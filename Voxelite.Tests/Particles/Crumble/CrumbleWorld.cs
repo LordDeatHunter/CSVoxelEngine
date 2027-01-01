@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Particles;
-using VoxelEngine.Particles.Crumble;
-using VoxelEngine.WorldGen;
+using Voxelite.Particles;
+using Voxelite.Particles.Crumble;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Tests.Particles.Crumble;
+namespace Voxelite.Tests.Particles.Crumble;
 
 /// <summary>An empty meshable area to break blocks in, a stone floor over its center chunk's bottom layer, and the
 /// component that shows them breaking.</summary>

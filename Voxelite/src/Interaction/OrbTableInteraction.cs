@@ -1,14 +1,14 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
+using Voxelite.Player;
+using Voxelite.Simulation.Arcana;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// A player at an orb table (<see cref="OrbTableManager"/>): a right-click with an orb it takes puts the orb on

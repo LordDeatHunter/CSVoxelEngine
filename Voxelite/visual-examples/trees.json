@@ -1,6 +1,6 @@
 {
   // Tree cutover check: one grown oak, spruce and cactus each, a cut limb and a felled trunk.
-  // Run from OpenGLTest/ with
+  // Run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/trees.json
   // Look for floating wood, gaps between a node box and its tubes, black faces, wrong tiles, a
   // crown still standing after the limb cut and nothing left standing after the base cut.

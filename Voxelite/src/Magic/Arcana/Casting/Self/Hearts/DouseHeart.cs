@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Self.Hearts;
+namespace Voxelite.Magic.Arcana.Casting.Self.Hearts;
 
 /// <summary>Water on yourself: puts out the flames on you and around your feet and wets you through (<c>soaked</c>).</summary>
 internal sealed class DouseHeart : ISelfHeart

@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Hell.BasaltRuins;
+namespace Voxelite.WorldGen.Hell.BasaltRuins;
 
 /// <summary>
 /// Where a teleport to a basalt ruin lands (<c>/locate basalt_ruin</c>): inside the ruin's first room, which the layout

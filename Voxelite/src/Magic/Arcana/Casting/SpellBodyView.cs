@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>What is drawn of one <see cref="SpellBody"/>, as plain data: the same on the side that simulates it and
 /// on a client that only mirrors it (<see cref="Networking.SpellBodiesCodec"/>).</summary>

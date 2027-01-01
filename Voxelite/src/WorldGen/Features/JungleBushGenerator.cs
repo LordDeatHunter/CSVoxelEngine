@@ -1,8 +1,8 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.RiverCountry;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.RiverCountry;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>Small horizontal bushes; every member stands on its own flat ground in one chunk column.</summary>
 internal static class JungleBushGenerator

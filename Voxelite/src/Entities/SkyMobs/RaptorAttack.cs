@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.SkyMobs;
+namespace Voxelite.Entities.SkyMobs;
 
 /// <summary>The attacks a <see cref="Galeraptor"/> can start (<see cref="Galeraptor.Begin"/>).</summary>
 public enum RaptorAttack

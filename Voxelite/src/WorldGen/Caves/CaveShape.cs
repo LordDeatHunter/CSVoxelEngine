@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// How a cave biome changes the carved shape (CB-2): crystal opens bigger cheese rooms,

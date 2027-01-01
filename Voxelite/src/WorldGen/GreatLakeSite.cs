@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Water.Shores;
+using Voxelite.WorldGen.Water.Shores;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// The verdict of one great-lake cell (<see cref="GreatLakes.SiteAt"/>). <c>default</c>

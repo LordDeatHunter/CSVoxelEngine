@@ -1,9 +1,9 @@
 using System.Numerics;
 using System;
-using VoxelEngine.Magic.Arcana.Casting.Forms;
-using VoxelEngine.Magic.Arcana.Casting.Self;
+using Voxelite.Magic.Arcana.Casting.Forms;
+using Voxelite.Magic.Arcana.Casting.Self;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>
 /// Chain: after a hit the spell jumps on as lightning to the next mob in reach, once per point of strength, further

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
 
-namespace VoxelEngine.UI.Book;
+namespace Voxelite.UI.Book;
 
 /// <summary>
 /// What the Codex Arcana's aspect page writes about one aspect, GL-free, and never more than the study has earned: an

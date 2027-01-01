@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>
 /// Pure settings-page geometry (no GL): one framed panel under the title, a strip of tab chips

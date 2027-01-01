@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.DryTowers;
+namespace Voxelite.WorldGen.DryTowers;
 
 /// <summary>What a group of dry towers makes of one chunk column's columns (<see cref="DryTowerColumns"/>), kept for the
 /// paint: which stand in solid rock (a tower or a boulder), which of those in a crack, and which lie under scree.</summary>

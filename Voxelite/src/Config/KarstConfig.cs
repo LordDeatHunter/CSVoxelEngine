@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the karst islets (<c>WorldGen/Karst/</c>, Dynamic worlds only): clusters of sheer rock islets with green

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Particles;
+using Voxelite.Chunks;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>
 /// What a gust tears off the ground as it passes, where frames are drawn: every <see cref="SpellBodyShape.Gust"/>

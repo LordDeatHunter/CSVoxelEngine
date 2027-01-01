@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
+using Voxelite.Chunks;
+using Voxelite.Content;
 
-namespace VoxelEngine.Particles.Collapse;
+namespace Voxelite.Particles.Collapse;
 
 /// <summary>The chips a boss's blow throws off whatever the floor is made of where it lands. Cosmetic, main thread
 /// only.</summary>

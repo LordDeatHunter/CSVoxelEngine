@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Funky;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Funky;
 
-namespace VoxelEngine.WorldGen.Spires;
+namespace Voxelite.WorldGen.Spires;
 
 /// <summary>
 /// Folds the funky spires (<see cref="SpireSites"/>) into one chunk column at the end of

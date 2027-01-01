@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.Content.Dungeons;
+namespace Voxelite.Content.Dungeons;
 
 /// <summary>
 /// A rope shaft lined with <see cref="Wall"/> dropping from <see cref="Entrance"/>, a template of kind

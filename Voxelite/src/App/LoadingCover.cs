@@ -1,8 +1,8 @@
 using Silk.NET.Windowing;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI.Menus;
+using Voxelite.Rendering;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The loading screen over a world that already plays: it still covers the first frames, then its tiles vanish over them

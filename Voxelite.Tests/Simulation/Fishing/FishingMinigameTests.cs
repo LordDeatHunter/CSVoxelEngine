@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Simulation.Fishing;
+using Voxelite.Simulation.Fishing;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Fishing;
+namespace Voxelite.Tests.Simulation.Fishing;
 
 /// <summary>The reel minigame's rules.</summary>
 public sealed class FishingMinigameTests

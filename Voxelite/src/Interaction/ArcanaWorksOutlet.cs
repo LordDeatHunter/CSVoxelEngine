@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Simulation.Arcana;
+using Voxelite.Simulation.Logistics;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>The arcana works' way into the world (<see cref="IArcanaWorksOutlet"/>): its drops, its sounds and its item
 /// pipes. Owned by <see cref="ArcanaWorksInteraction"/>.</summary>

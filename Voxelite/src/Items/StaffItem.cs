@@ -1,7 +1,7 @@
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Magic.Arcana;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// A spell staff. Each of its <see cref="Slots"/> holds one spell circle, carried as the

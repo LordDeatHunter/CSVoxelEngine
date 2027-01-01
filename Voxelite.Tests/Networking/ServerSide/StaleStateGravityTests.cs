@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>The server's own gravity (<see cref="StaleStateGravity"/>).</summary>
 public sealed class StaleStateGravityTests

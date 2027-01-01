@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Swimming;
-using VoxelEngine.VisualTest;
+using Voxelite.Content.Blocks;
+using Voxelite.Player;
+using Voxelite.Player.Swimming;
+using Voxelite.VisualTest;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>
 /// The lily pad rules: a pad is a thin floor a walker steps onto and stands on without sinking, a swimmer well under

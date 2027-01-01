@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>
 /// The item or block drawn beside each page title and section header, by content name: the UI's one table of them, so a

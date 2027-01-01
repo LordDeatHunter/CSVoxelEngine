@@ -1,8 +1,8 @@
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation.Fluids;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// Scoops a targeted fluid source into the item (empty bucket). An empty bucket scoops whatever

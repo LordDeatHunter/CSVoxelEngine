@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Forge;
+namespace Voxelite.UI.Forge;
 
 /// <summary>What a <see cref="ForgeView"/> lists: a work station's recipes, or a smeltery's molten metals.</summary>
 public enum ForgeListKind

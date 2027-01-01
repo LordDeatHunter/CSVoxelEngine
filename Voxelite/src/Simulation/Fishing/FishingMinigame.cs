@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Simulation.Fishing;
+namespace Voxelite.Simulation.Fishing;
 
 /// <summary>
 /// The reel minigame a bite starts, GL-free and deterministic for its random source: a marker on a bar from -1 (the

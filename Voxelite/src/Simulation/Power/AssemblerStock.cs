@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Items;
+using Voxelite.Simulation.Chests;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Power;
+namespace Voxelite.Simulation.Power;
 
 /// <summary>
 /// What an assembler's chests hold for one craft: consumed ingredients are plain stacks, never an item with a state of

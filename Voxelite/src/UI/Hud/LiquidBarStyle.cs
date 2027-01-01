@@ -1,6 +1,6 @@
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// One liquid bar's look (<see cref="LiquidBar"/>): the fill's dark body and lit color, and the breath its

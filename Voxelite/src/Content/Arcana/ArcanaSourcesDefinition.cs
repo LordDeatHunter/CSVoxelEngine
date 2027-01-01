@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// The JSON shape of a raw source file (<c>assets/data/arcana/sources/&lt;name&gt;.json</c>, <see cref="Things"/>) and of

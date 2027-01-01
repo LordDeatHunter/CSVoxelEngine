@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>The tabs of the character page, in their order: the body and the head, then the clothes.</summary>
 public enum CharacterCategory

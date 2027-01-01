@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The extreme ranges' knobs (<c>WorldGen/Ranges/ExtremeRanges</c>, Dynamic worlds only): rare, elongated chains of

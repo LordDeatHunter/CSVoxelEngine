@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Rendering.Geometry;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.Data;
+using Voxelite.Effects.Climate;
+using Voxelite.Rendering.Geometry;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// The bushy canopy outline: a leaf block with a fringe tile (<see cref="BlockType.HasFringe"/>)

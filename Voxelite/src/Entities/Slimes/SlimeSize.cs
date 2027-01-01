@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Effects.Sky;
+using Voxelite.Effects.Sky;
 
-namespace VoxelEngine.Entities.Slimes;
+namespace Voxelite.Entities.Slimes;
 
 /// <summary>
 /// GL-free per-size slime rules. A slime's size is an integer from <see cref="Min"/> to

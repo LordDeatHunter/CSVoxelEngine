@@ -1,4 +1,4 @@
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>What the look-at label says of a network: what it could give, what it is asked for, what flows, the share each
 /// consumer gets and whether its bare wires shock. The server's in multiplayer.</summary>

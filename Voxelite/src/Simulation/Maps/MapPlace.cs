@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Maps;
+namespace Voxelite.Simulation.Maps;
 
 /// <summary>The kind of place a map item marks (<c>use.place</c> of a <c>mark_place</c> item): each kind has its own marks
 /// per player (<see cref="PlaceMarks"/>), search (<see cref="PlaceMarking.TryFindNearest"/>), map icon and label.</summary>

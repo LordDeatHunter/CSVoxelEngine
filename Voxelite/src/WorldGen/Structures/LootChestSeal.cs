@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
 
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// Generation's last word on chests: every chest block with a loot table a chunk generated (a ruin, tower, den, outpost

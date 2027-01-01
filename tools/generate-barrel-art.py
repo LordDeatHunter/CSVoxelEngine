@@ -15,7 +15,7 @@ from random import Random
 
 from PIL import Image
 
-ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets"
 TILES = ASSETS / "textures" / "blocks" / "storage"
 MODELS = ASSETS / "models" / "block"
 

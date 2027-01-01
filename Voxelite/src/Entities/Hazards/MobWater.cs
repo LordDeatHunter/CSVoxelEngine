@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.StatusEffects;
+using Voxelite.Chunks;
+using Voxelite.Content.StatusEffects;
 
-namespace VoxelEngine.Entities.Hazards;
+namespace Voxelite.Entities.Hazards;
 
 /// <summary>
 /// The rule of a mob water hurts (a kind whose entity file's <c>weakTo</c> names <see cref="SoakedEffect"/>: the

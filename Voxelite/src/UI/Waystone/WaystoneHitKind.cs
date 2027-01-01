@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Waystone;
+namespace Voxelite.UI.Waystone;
 
 /// <summary>What a point on the waystone screen lands on (<see cref="WaystoneLayout.HitAt"/>).</summary>
 public enum WaystoneHitKind

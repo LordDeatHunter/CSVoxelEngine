@@ -1,12 +1,12 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Sky.Caves;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Sky.Wonders.Platforms;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Sky.Caves;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Sky.Wonders.Platforms;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders;
+namespace Voxelite.WorldGen.Sky.Wonders;
 
 /// <summary>
 /// The <see cref="SkyGrowth"/> of every strange island and of the caves in a large one, built whole on first use from its

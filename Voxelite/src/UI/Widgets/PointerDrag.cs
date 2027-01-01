@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>
 /// One press-drag-release of the pointer carrying a payload, GL-free: a press picks the payload up, a move of

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The Lost Garden's statues (<c>Simulation/Garden/GardenStatues</c>, <c>Rendering/Actors/StatuePasses</c>): how they turn a

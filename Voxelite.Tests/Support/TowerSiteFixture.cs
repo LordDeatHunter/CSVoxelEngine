@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// Battle tower sites built by hand from the loaded floor and altar templates, independent of the seed: the shell tests'

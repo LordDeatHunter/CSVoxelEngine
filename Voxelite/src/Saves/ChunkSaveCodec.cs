@@ -5,10 +5,10 @@ using System.IO;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
+using Voxelite.Chunks;
+using Voxelite.Content;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// The on-disk format of one saved chunk (<see cref="ChunkSnapshot"/>). Block ids are only

@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.UI.Guide;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Shapes;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.UI.Guide;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.Guide;
+namespace Voxelite.Tests.UI.Guide;
 
 /// <summary>
 /// The guide's pages: every control is hit where it is drawn, a list and a plan never scroll past their ends, a plan opens

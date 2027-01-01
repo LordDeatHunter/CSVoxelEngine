@@ -1,7 +1,7 @@
 ---
 layout: home
 hero:
-  name: CSVoxelEngine
+  name: Voxelite
   text: A Minecraft-style voxel game in C#
   tagline: Blocks, items, mobs and the engine behind them — with 3D previews you can rotate.
   actions:

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>What closes a doorway of the garden (<see cref="GardenLink"/>), and so what opens it.</summary>
 public enum GardenGateKind : byte

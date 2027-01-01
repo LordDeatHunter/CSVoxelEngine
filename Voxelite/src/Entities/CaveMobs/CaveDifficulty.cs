@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Entities.HellMobs;
+using Voxelite.Entities.HellMobs;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// How much harder a cave mob is deeper down (CB-4): its tier is 0 at or above

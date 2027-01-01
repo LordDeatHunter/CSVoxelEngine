@@ -1,7 +1,7 @@
-using VoxelEngine.Networking;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>The player-name rule (<see cref="PlayerNames"/>): what the menu refuses, what a server makes of any name a
 /// client sends, and a fresh install's random default.</summary>

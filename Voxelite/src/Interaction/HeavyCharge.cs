@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>What one frame of the attack button did to a blade's press (<see cref="HeavyCharge.Update"/>).</summary>
 public enum HeavyChargeStep : byte

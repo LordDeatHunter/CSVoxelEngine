@@ -1,17 +1,17 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction;
-using VoxelEngine.Simulation;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Stations;
+using Voxelite.Interaction;
+using Voxelite.Simulation;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
-/// The crouched click that takes a station's inputs back out (<see cref="VoxelEngine.Interaction.Stations.StationTakeOut"/>)
+/// The crouched click that takes a station's inputs back out (<see cref="Voxelite.Interaction.Stations.StationTakeOut"/>)
 /// gives back exactly what went in: nothing lost to a full inventory, nothing doubled by work half done.
 /// </summary>
 [Collection("Worldgen seed")]

@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.Simulation.Garden.Puzzles;
+namespace Voxelite.Simulation.Garden.Puzzles;
 
 /// <summary>
 /// The holding statues at play. They keep their own gifts (<see cref="GardenStatues"/>), so the puzzle only looks at the

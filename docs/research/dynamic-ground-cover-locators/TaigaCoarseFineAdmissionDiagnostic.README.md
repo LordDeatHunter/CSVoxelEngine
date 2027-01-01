@@ -121,12 +121,12 @@ assertion, skips, synthetic gate or adaptive retry.
 
 Root must first review this exact source/ledger and separately grant
 execution. Only then copy this file by name into
-`OpenGLTest.Tests/WorldGen/Features/`, verify byte identity, build the
+`Voxelite.Tests/WorldGen/Features/`, verify byte identity, build the
 Release solution with installed SDK 10 and scoped
 `DOTNET_ROLL_FORWARD=LatestMajor`, discover exactly one method and run only:
 
 ```text
-FullyQualifiedName=VoxelEngine.Tests.WorldGen.Features.TaigaCoarseFineAdmissionDiagnosticTests.FixedCoarseThenFineGridReportsPublicAdmission
+FullyQualifiedName=Voxelite.Tests.WorldGen.Features.TaigaCoarseFineAdmissionDiagnosticTests.FixedCoarseThenFineGridReportsPublicAdmission
 ```
 
 Retain exact source, both csprojs, owning APIs, temporary inclusion,

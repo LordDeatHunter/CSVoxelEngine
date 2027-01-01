@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the King Crab (<c>KingCrab</c>), the sandy beaches' miniboss: its body, its notice and anger, the pinch,

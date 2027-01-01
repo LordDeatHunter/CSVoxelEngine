@@ -2,19 +2,19 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Simulation.Garden.Puzzles;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.Audio;
+using Voxelite.Networking;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.Garden;
+using Voxelite.Simulation.Garden.Puzzles;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Garden.Puzzles;
+namespace Voxelite.Tests.Simulation.Garden.Puzzles;
 
 /// <summary>
 /// The puzzles of the gardens together: a solved one finishes its room, once and again after a load; a save and the wire

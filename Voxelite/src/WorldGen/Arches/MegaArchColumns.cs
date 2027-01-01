@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Funky;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Funky;
 
-namespace VoxelEngine.WorldGen.Arches;
+namespace Voxelite.WorldGen.Arches;
 
 /// <summary>
 /// Folds the mega arches (<see cref="MegaArchSites"/>) into one chunk column at the end of

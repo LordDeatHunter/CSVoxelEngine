@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>World fluid-surface and flow queries over a <see cref="ChunkManager"/>'s loaded cells, which forwards them; they read only its cells and <see cref="ChunkManager.ColumnSource"/>. Main thread, like every chunk-table read.</summary>
 internal static class ChunkFluidQueries

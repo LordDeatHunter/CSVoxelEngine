@@ -1,8 +1,8 @@
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Content.Blocks;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// Builds up a multi-state block (a pebble on its pile, flint or obsidian on the flint pile): augments the

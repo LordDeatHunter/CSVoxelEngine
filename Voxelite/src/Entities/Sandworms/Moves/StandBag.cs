@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Entities.Sandworms.Moves;
+namespace Voxelite.Entities.Sandworms.Moves;
 
 /// <summary>
 /// Which attack of the stand comes next: a shuffled round of all three, never the same one twice in a row and never a round in

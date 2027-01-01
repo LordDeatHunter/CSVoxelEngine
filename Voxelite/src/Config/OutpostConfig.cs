@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Tuning of the abandoned cave outposts (<see cref="VoxelEngine.WorldGen.Outposts.OutpostSites"/>): where they sit, how
+/// Tuning of the abandoned cave outposts (<see cref="Voxelite.WorldGen.Outposts.OutpostSites"/>): where they sit, how
 /// big the carved hall is, its huts, and the mine galleries that leave it and bridge the caves they cross.
 /// </summary>
 public static class OutpostConfig

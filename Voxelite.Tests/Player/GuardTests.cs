@@ -1,14 +1,14 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player.Guard;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player.Guard;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 public sealed class GuardTests
 {

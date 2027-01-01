@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>One music track: its .mp3 and how long its loop is.</summary>
 /// <param name="LoopSeconds">The length of the loop. The file plays it once and runs on past its end for longer than

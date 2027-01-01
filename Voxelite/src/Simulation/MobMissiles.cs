@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
+using Voxelite.Chunks;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// The missiles a mob manager's kinds launch at players (a hell caster's fire bolts, a skeleton's arrows, the

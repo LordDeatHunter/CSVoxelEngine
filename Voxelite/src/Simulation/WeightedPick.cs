@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>The weighted roll every spawn rule table shares (<see cref="WildlifeSpawnRules"/>,
 /// <see cref="CritterSpawnRules"/>).</summary>

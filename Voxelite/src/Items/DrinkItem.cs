@@ -1,6 +1,6 @@
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// A drink (<c>use.action: "drink"</c>): gives the player the use runs for the status effect of its

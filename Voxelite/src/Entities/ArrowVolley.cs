@@ -1,6 +1,6 @@
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// The arrows one draw of a bow shot together (<see cref="BowProfile.Arrows"/>): what they share in flight. A volley let

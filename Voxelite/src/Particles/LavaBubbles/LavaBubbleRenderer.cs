@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Effects.Surfaces;
-using VoxelEngine.Graphics;
+using Voxelite.Effects.Surfaces;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Particles.LavaBubbles;
+namespace Voxelite.Particles.LavaBubbles;
 
 /// <summary>
 /// Draws the lava's bubbles, their rings and their flung drops (<see cref="LavaBubbleSystem"/>) as instances of one small

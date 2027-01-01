@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Player;
+using Voxelite.Items;
+using Voxelite.Networking.Client;
+using Voxelite.Player;
 
-namespace VoxelEngine.Magic.Tip;
+namespace Voxelite.Magic.Tip;
 
 /// <summary>
 /// The one answer to "where is this caster's staff tip in the world right now", a <see cref="World"/> component; main

@@ -1,5 +1,5 @@
 {
-  // Buckets in the hand: run with VOXEL_SCRIPT=visual-examples/bucket-hand.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // Buckets in the hand: run with VOXEL_SCRIPT=visual-examples/bucket-hand.json VOXEL_TIME=147 from Voxelite/. Shots land in
   // visual/bucket-hand/. Each hangs from the fist by its bail as the bucket that stands on the ground: empty, water, lava,
   // wood, a third and a full one of milk seen from above, milk from the side and the front; then a sip of it ("drink*") and
   // copper poured into a mold ("pour*"), in first person and from the side.

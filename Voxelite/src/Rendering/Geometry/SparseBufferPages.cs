@@ -1,6 +1,6 @@
 using Silk.NET.OpenGL;
 
-namespace VoxelEngine.Rendering.Geometry;
+namespace Voxelite.Rendering.Geometry;
 
 /// <summary>
 /// <c>GL_ARB_sparse_buffer</c>, which core GL 4.6 lacks: a buffer whose address range is reserved up front and backed

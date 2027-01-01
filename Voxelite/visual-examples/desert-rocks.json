@@ -1,5 +1,5 @@
 {
-  // Desert rock formations (WorldGen/DesertRocks, docs/agents/biomes.md "Desert rock formations"): run from OpenGLTest/ with
+  // Desert rock formations (WorldGen/DesertRocks, docs/agents/biomes.md "Desert rock formations"): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/desert-rocks.json (VOXEL_TIME=760 for golden hour)
   // Default seed, Dynamic. Shots land in visual/desert-rocks/. Spots from DesertRockTests.ReportCostAndPlaces: buttes,
   // slender and great arches side on across their axis, wave rock, cave rocks from outside each hollow's mouth and inside looking out.

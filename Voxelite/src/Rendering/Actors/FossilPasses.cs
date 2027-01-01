@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Fossils;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.Simulation.Museum;
+using Voxelite.Content.Fossils;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Player;
+using Voxelite.Rendering.Geometry;
+using Voxelite.Simulation.Museum;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The skeletons on the museum pedestals, as far as their chunks are loaded: each part that is on one where it belongs, a

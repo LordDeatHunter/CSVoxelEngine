@@ -1,5 +1,5 @@
 {
-  // The HUD's dungeon strip in every dungeon: run from OpenGLTest/ with
+  // The HUD's dungeon strip in every dungeon: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/dungeon-strips.json
   // (default seed 1337, Dynamic), once per renderer. Shots land in visual/dungeon-strips/, all with the HUD: look at the
   // top-left corner. Every stop is the one of the dungeon's own scenario (battle-tower, pyramid-rooms, volcano-shaft,

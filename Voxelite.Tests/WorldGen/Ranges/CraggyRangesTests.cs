@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Passages;
-using VoxelEngine.WorldGen.Prows;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Passages;
+using Voxelite.WorldGen.Prows;
+using Voxelite.WorldGen.Ranges;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Ranges;
+namespace Voxelite.Tests.WorldGen.Ranges;
 
 /// <summary>The craggy ranges' rules (<see cref="CraggyRanges"/>).</summary>
 [Collection("Worldgen seed")]

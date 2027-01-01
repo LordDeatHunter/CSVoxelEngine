@@ -5,7 +5,7 @@ using Silk.NET.Vulkan;
 using Semaphore = Silk.NET.Vulkan.Semaphore;
 using VkBuffer = Silk.NET.Vulkan.Buffer;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>
 /// The memory behind the sparse buffers, in blocks of up to <see cref="BlockBytes"/> that come and go one by one

@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
+using Voxelite.Interaction;
+using Voxelite.Items;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>The bow's shot (<see cref="BowShot"/>, <see cref="ThrowAction.ShootFor"/>).</summary>
 [Collection("Worldgen seed")]
@@ -48,7 +48,7 @@ public sealed class BowShotTests : IDisposable
         var inventory = _world.Player.Inventory;
         var bow = ContentRegistry.RequireItem(bowName).Id;
         Assert.True(inventory.Add(bow));
-        for (var slot = 0; slot < VoxelEngine.UI.InventoryPanel.Inventory.SlotCount && inventory.SelectedBlockId != bow; slot++)
+        for (var slot = 0; slot < Voxelite.UI.InventoryPanel.Inventory.SlotCount && inventory.SelectedBlockId != bow; slot++)
             inventory.Select(slot);
         Assert.Equal(bow, inventory.SelectedBlockId);
         if (arrows > 0) Assert.True(inventory.Add(Bow.AmmoId, arrows));
@@ -92,7 +92,7 @@ public sealed class BowShotTests : IDisposable
         var quill = ContentRegistry.RequireItem("quill_arrow").Id;
         foreach (var bow in ItemRegistry.All.Select(i => i.Bow).OfType<BowProfile>().Where(b => !b.Fork))
         {
-            var inventory = VoxelEngine.UI.InventoryPanel.Inventory.Empty();
+            var inventory = Voxelite.UI.InventoryPanel.Inventory.Empty();
             Assert.True(inventory.Add(plain, 1));
             Assert.Equal(plain, BowShot.AmmoIn(bow, inventory));
             Assert.True(inventory.Add(quill, 1));

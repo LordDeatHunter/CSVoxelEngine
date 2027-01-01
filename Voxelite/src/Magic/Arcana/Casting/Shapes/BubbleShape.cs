@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>A time bubble: a clear dome of faint glints of its strip standing on its position, the radius its size,
 /// in rings that turn slowly the opposite way to each other, and one glint at its crown.</summary>

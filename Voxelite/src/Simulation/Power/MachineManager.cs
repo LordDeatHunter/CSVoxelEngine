@@ -2,18 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Logistics;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Interaction;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Logistics;
 
-namespace VoxelEngine.Simulation.Power;
+namespace Voxelite.Simulation.Power;
 
 /// <summary>
 /// The powered machines (plans/TODO.md P-21): the machine blocks of the power networks (<see cref="PowerKind.Machine"/>)

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Volcanoes;
+namespace Voxelite.WorldGen.Volcanoes;
 
 /// <summary>What a column of a volcano's boss arena is (<see cref="VolcanoArena.ZoneAt"/>): open lava, a part of the
 /// hanging deck that never breaks (<see cref="Core"/>, <see cref="Span"/>), a part of it an attack may break

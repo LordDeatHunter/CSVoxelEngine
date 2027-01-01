@@ -1,5 +1,5 @@
 {
-  // The minimap's layer change: run with VOXEL_SCRIPT=visual-examples/minimap-layers.json VOXEL_TIME=147 from OpenGLTest/
+  // The minimap's layer change: run with VOXEL_SCRIPT=visual-examples/minimap-layers.json VOXEL_TIME=147 from Voxelite/
   // (and again with VOXEL_RENDERER=vulkan). Shots land in visual/minimap-layers/. Frame sequences of the new layer growing
   // over the old one from the center: surface to cave and back on the square map, the same on the round one, then two cave
   // slices one right after the other with a walk and a shape toggle meanwhile. The first wait of a sequence is the hold on a

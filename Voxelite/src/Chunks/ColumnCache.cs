@@ -1,19 +1,19 @@
 using System;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Alps;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.DesertHollows;
-using VoxelEngine.WorldGen.DesertRocks;
-using VoxelEngine.WorldGen.Desert;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Funky;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.RiverCountry;
-using VoxelEngine.WorldGen.Scorch;
-using VoxelEngine.WorldGen.Wetlands;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Alps;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.DesertHollows;
+using Voxelite.WorldGen.DesertRocks;
+using Voxelite.WorldGen.Desert;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Funky;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.RiverCountry;
+using Voxelite.WorldGen.Scorch;
+using Voxelite.WorldGen.Wetlands;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// The process-global, seed-dependent column-data cache and the accessors over it, extracted

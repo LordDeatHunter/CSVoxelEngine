@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// The GL-free, state-free depth rules of a swimmer (<see cref="Mob.Swims"/>): how deep the water of a column is,

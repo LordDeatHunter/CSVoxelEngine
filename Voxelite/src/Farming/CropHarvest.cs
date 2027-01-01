@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
+using Voxelite.Chunks;
+using Voxelite.Player;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Farming;
+namespace Voxelite.Farming;
 
 /// <summary>
 /// Picking a ripe plant without breaking it (a block's <c>harvest</c>, <see cref="Content.Blocks.HarvestProfile"/>): a

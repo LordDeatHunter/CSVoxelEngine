@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Effects.Surfaces;
+namespace Voxelite.Effects.Surfaces;
 
 /// <summary>
 /// GL-free twin of the ore glint in test-fragment.glsl: a <see cref="SurfaceShadingConfig.OreGlintDensity"/>

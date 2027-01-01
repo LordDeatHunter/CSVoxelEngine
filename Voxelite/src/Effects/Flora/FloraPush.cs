@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Effects.Flora;
+namespace Voxelite.Effects.Flora;
 
 /// <summary>
 /// GL-free twin of <c>FloraPush</c> in test-vertex.glsl and shadow-vertex.glsl: how far the bodies near a rooted plant move

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Funky;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Funky;
 
-namespace VoxelEngine.WorldGen.Monoliths;
+namespace Voxelite.WorldGen.Monoliths;
 
 /// <summary>
 /// Folds the rock monoliths (<see cref="MonolithSites"/>) into one chunk column inside

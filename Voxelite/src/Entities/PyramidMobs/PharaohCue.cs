@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>A moment of a <see cref="Pharaoh"/>'s clips the show answers (<see cref="Pharaoh.TryTakeCue"/>), raised on both
 /// sides from the clip's own events.</summary>

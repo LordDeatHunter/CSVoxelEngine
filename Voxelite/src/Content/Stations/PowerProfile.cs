@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>What a power block does in its network (plans/TODO.md P-19).</summary>
 public enum PowerKind : byte
@@ -48,7 +48,7 @@ public enum PowerKind : byte
 /// sawmill's) and the load it puts on its network (<see cref="Draw"/>). Every power block lies along the axis its state
 /// byte names (it is placed with <c>axisFromFace</c>); all but a machine, a gearbox and a hub are one rotor spinning about
 /// it (<see cref="Spins"/>). What moves on any of them is its model's to say (its <c>parts</c>,
-/// <see cref="VoxelEngine.Content.Models.ModelPart"/>): the part pass draws those elements and the chunk the rest.
+/// <see cref="Voxelite.Content.Models.ModelPart"/>): the part pass draws those elements and the chunk the rest.
 /// </summary>
 public sealed record PowerProfile(PowerKind Kind, float Output, MachineKind Machine = MachineKind.None, float Seconds = 0f,
     float Capacity = 0f, float Draw = 0f)

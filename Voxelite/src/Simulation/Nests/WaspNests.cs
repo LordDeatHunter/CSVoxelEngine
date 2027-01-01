@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Saves;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation.Nests;
+namespace Voxelite.Simulation.Nests;
 
 /// <summary>
 /// The living side of the paper nests, authoritative worlds only (singleplayer and a server; a client mirrors the wasps

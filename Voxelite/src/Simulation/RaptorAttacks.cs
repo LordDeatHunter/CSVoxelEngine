@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.SkyMobs;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.SkyMobs;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// What the galeraptors' attacks do to players, on the authoritative side only (owned by <see cref="SkyMobManager"/>):

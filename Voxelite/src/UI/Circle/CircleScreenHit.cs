@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Circle;
+namespace Voxelite.UI.Circle;
 
 /// <summary>What <see cref="CircleScreenLayout.HitAt"/> found, and which one of its kind.</summary>
 public readonly record struct CircleScreenHit(CircleScreenHitKind Kind, int Index = 0)

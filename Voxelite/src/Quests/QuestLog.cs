@@ -1,15 +1,15 @@
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content;
+using Voxelite.Content.Quests;
+using Voxelite.Saves;
+using Voxelite.Simulation.Waystones;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Quests;
+namespace Voxelite.Quests;
 
 /// <summary>
 /// One player's quest progress against a <see cref="QuestBook"/>: which quests are complete and how far

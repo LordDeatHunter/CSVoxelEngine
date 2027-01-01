@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Chunks;
+using Voxelite.Player;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The row of a wide trunk one chop works on: the blocks beside the one hit, across the side of the trunk the player faces.

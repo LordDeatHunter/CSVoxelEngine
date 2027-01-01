@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// Everything a form needs to deliver one cast (or one tick of a held one): who cast what, where it leaves the staff

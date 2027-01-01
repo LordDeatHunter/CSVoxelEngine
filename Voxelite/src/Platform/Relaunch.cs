@@ -3,9 +3,9 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using VoxelEngine.Settings;
+using Voxelite.Settings;
 
-namespace VoxelEngine.Platform;
+namespace Voxelite.Platform;
 
 /// <summary>Starts the game again, for a setting that only a new process can take.</summary>
 internal static class Relaunch
@@ -15,7 +15,7 @@ internal static class Relaunch
     internal static void Start()
     {
         if (Environment.ProcessPath is not { } program) return;
-        // The first argument is the game's dll: an apphost finds it itself, `dotnet VoxelEngine.dll` must be told
+        // The first argument is the game's dll: an apphost finds it itself, `dotnet Voxelite.dll` must be told
         var hosted = Path.GetFileNameWithoutExtension(program).Equals("dotnet", StringComparison.OrdinalIgnoreCase);
         var info = new ProcessStartInfo(program, Environment.GetCommandLineArgs().Skip(hosted ? 0 : 1))
         {

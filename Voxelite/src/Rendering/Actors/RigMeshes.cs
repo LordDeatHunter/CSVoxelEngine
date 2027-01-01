@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Posing;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Posing;
+using Voxelite.Graphics;
+using Voxelite.Player;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// One clip-animated entity kind's GL side: its rig, one mesh per Blockbench group and its skin,

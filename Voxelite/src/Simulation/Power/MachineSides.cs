@@ -1,12 +1,12 @@
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Logistics;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Logistics;
 
-namespace VoxelEngine.Simulation.Power;
+namespace Voxelite.Simulation.Power;
 
 /// <summary>
 /// The six sides of a machine of any size: a side of a machine structure is its whole face, so a chest or a pipe against any

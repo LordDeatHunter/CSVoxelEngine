@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Scorch;
+namespace Voxelite.WorldGen.Scorch;
 
 /// <summary>
 /// The districts of the scorchlands: a jittered Voronoi (<see cref="JitteredCells"/>, cells of

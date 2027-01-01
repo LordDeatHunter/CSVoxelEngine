@@ -1,11 +1,11 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Lod.Cells;
-using VoxelEngine.Simulation;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Content.Loot;
+using Voxelite.Lod.Cells;
+using Voxelite.Simulation;
+using Voxelite.WorldGen.Features;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Features;
+namespace Voxelite.Tests.WorldGen.Features;
 
 /// <summary>The wild wheat fields (<see cref="WheatFields"/>).</summary>
 public sealed class WheatFieldTests

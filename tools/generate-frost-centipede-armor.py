@@ -1,4 +1,4 @@
-"""Deterministic generator of two worn armor sets, ten models under OpenGLTest/assets/models/armor:
+"""Deterministic generator of two worn armor sets, ten models under Voxelite/assets/models/armor:
 
     rimesteel_{cap,tunic,pants,boots,gloves}.bbmodel    pale steel with frost-blue veins: keeled, winged, swept back
     centipede_{cap,tunic,pants,boots,gloves}.bbmodel    dark red-brown plates with amber edges: banded lames, fangs

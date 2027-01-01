@@ -1,17 +1,17 @@
 using System.Diagnostics;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Map;
-using VoxelEngine.Map.Waypoints;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.Map;
-using VoxelEngine.UI.Waypoints;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Map;
+using Voxelite.Map.Waypoints;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.UI.Hud;
+using Voxelite.UI.Map;
+using Voxelite.UI.Waypoints;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.App.Navigation;
+namespace Voxelite.App.Navigation;
 
 /// <summary>
 /// The waypoint UI's input over the [M] map screen: a double click on the bare map opens the popup for a waypoint there,

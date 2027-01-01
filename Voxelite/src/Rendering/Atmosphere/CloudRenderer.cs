@@ -1,13 +1,13 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.UI;
-using VoxelEngine.WorldGen;
+using Voxelite.Data;
+using Voxelite.Effects.Sky;
+using Voxelite.Rendering.Geometry;
+using Voxelite.UI;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Rendering.Atmosphere;
+namespace Voxelite.Rendering.Atmosphere;
 
 /// <summary>
 /// Draws the cloud layer: one static mesh built once from <see cref="CloudField"/>, a 2D grid of

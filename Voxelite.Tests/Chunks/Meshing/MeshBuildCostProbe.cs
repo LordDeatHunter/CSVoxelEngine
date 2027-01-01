@@ -2,12 +2,12 @@ using System;
 using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.Chunks.Meshing;
+using Voxelite.WorldGen;
+using Voxelite.Chunks.Meshing;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.Chunks.Meshing;
+namespace Voxelite.Tests.Chunks.Meshing;
 
 /// <summary>
 /// A MEASUREMENT HARNESS for the chunk mesh build, not a regression guard. It prints the mean

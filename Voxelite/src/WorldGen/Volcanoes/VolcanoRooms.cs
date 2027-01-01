@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Blocks;
+using Voxelite.Content.Blocks;
 
-namespace VoxelEngine.WorldGen.Volcanoes;
+namespace Voxelite.WorldGen.Volcanoes;
 
 /// <summary>
 /// What stands in the volcano dungeon's three halls, as data: every locked chest and every guard post, in the local

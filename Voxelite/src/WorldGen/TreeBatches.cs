@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// The grown tree shapes worldgen stamps and the far LOD reads: the SOLO shapes (one tree grown

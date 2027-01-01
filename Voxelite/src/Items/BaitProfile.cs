@@ -1,4 +1,4 @@
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// What an item does on a fishing rod's hook (an item's <c>bait</c>): <see cref="Range"/> multiplies how far a cast lure

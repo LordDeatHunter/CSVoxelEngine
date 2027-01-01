@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Ingots;
+using Voxelite.Items;
+using Voxelite.Simulation.Ingots;
 using Xunit;
 
-namespace VoxelEngine.Tests.Items;
+namespace Voxelite.Tests.Items;
 
 /// <summary>
 /// Ingot piles (<see cref="PlaceIngotItem"/>, <see cref="IngotPileManager"/>): every ingot item lays onto the same

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// GL-free geometry of the hotbar strip centered along the bottom edge, in canvas units (see

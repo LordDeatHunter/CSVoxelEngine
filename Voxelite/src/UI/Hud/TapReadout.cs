@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Simulation.Tapping;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Simulation.Tapping;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// The bars under a tap hole in the crosshair: the latex the hole has left (or that it is dry), and, while a sap

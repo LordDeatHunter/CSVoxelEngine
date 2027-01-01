@@ -1,15 +1,15 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Data;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Book;
-using VoxelEngine.UI.Guide;
-using VoxelEngine.UI.InventoryPanel;
-using static VoxelEngine.Rendering.Overlays.Book.BookPageKit;
+using Voxelite.Content.Shapes;
+using Voxelite.Data;
+using Voxelite.UI;
+using Voxelite.UI.Book;
+using Voxelite.UI.Guide;
+using Voxelite.UI.InventoryPanel;
+using static Voxelite.Rendering.Overlays.Book.BookPageKit;
 
-namespace VoxelEngine.Rendering.Overlays.Book;
+namespace Voxelite.Rendering.Overlays.Book;
 
 /// <summary>
 /// A structure's page as a plan: what it does, the blocks it takes, and the blocks themselves in 3D, which a drag turns

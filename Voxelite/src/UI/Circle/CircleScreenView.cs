@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Circle;
+namespace Voxelite.UI.Circle;
 
 /// <summary>
 /// The circle screen's state, GL-free: which staff slot is shown, the circle being laid out for it (a draft: nothing

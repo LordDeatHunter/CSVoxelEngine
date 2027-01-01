@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// The rule by which a player's body stands on a mob (<see cref="Mob.IsPlatform"/>: a sky jellyfish's bell), GL-free

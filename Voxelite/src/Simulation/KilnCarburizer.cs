@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Simulation.Smithing;
+using Voxelite.Content;
+using Voxelite.Content.Stations;
+using Voxelite.Simulation.Smithing;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// A smeltery's carburizer (<see cref="CarburizeProfile"/>, PR-6): iron blooms packed with coke in

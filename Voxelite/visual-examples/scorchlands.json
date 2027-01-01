@@ -2,7 +2,7 @@
   // The shattered scorchlands (docs/agents/biomes.md "Shattered scorchlands"): two wide aerials, one shot per
   // district kind (shattered plateaus, fissures, craters, ridges, sinkholes, ash dunes, slabs, shards) plus the
   // floating rocks, a look down a fissure, the lava pits, and eye-level views. Seed default, Dynamic. Run from
-  // OpenGLTest/ with
+  // Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/scorchlands.json
   // Shots land in visual/scorchlands/. Spots come from ScorchTests.ReportCostAndPlaces.
  "steps": [

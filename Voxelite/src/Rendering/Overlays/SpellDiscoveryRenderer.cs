@@ -1,13 +1,13 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Magic.Arcana;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.UI;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The flourish of a spell cast for the first time (<see cref="SpellDiscoveries"/>): a card over the HUD with the

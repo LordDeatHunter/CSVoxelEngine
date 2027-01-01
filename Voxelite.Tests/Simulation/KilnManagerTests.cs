@@ -1,17 +1,17 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Particles;
-using VoxelEngine.Rendering;
-using VoxelEngine.Simulation;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Particles;
+using Voxelite.Rendering;
+using Voxelite.Simulation;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>
 /// The kiln's block-entity rules: what it accepts as fuel, how a strike burns through it, where

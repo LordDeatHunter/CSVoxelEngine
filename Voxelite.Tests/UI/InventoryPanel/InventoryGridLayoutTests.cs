@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.InventoryPanel;
+namespace Voxelite.Tests.UI.InventoryPanel;
 
 /// <summary>The inventory's grid view: a click lands on the cell that was drawn, whatever the canvas and the scroll.</summary>
 public class InventoryGridLayoutTests

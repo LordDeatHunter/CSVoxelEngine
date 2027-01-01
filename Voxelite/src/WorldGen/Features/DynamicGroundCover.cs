@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.RiverCountry;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.RiverCountry;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>Dynamic-only weighted ground cover on real dry grass or Jungle mud, thickened on open grass by
 /// <see cref="MeadowGrass"/>'s plain tall grass where the weighted roll grows nothing.</summary>

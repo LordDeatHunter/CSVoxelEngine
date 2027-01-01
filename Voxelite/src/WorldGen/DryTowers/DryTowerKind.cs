@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.DryTowers;
+namespace Voxelite.WorldGen.DryTowers;
 
 /// <summary>The outline of one dry tower's crown (<see cref="DryTowerCrown"/>).</summary>
 internal enum DryTowerKind : byte

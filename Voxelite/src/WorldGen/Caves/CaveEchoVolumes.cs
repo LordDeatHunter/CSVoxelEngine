@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>Overlapping ellipsoids seeded by frozen and desert surface columns (never jungle ones), extending the echo material
 /// through solid rock in three dimensions. Sites depend only on position and seed; no chunk reads

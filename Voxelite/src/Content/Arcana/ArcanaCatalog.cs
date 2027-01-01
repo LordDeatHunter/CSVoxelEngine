@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// Everything <see cref="ArcanaLoader"/> read from <c>assets/data/arcana</c> except the sources: the aspects (base and

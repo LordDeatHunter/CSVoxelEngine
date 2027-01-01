@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Riding;
-using VoxelEngine.WorldGen.Pyramids;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Player;
+using Voxelite.Player.Riding;
+using Voxelite.WorldGen.Pyramids;
 
-namespace VoxelEngine.Simulation.Pyramids;
+namespace Voxelite.Simulation.Pyramids;
 
 /// <summary>
 /// A pyramid's burial chamber as its fight sees it: who stands in it, the nine cells of its one doorway that the slab fills

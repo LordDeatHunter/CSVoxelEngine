@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Player;
+using Voxelite.Content.Models;
+using Voxelite.Player;
 
-namespace VoxelEngine.Content.Fossils;
+namespace Voxelite.Content.Fossils;
 
 /// <summary>The dinosaurs of <c>data/fossils</c> (<see cref="FossilSkeleton"/>), by the ids a save knows them by and by their
 /// parts. Loaded with the content, once blocks and items are in.</summary>

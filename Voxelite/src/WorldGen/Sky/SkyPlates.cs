@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The plates a sky landmass is shattered into: a Voronoi diagram of one hashed site per square cell of the

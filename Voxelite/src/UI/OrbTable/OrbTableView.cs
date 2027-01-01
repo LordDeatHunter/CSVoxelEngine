@@ -1,13 +1,13 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.UI.AmountMenu;
-using VoxelEngine.UI.Book;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Arcana;
+using Voxelite.UI.AmountMenu;
+using Voxelite.UI.Book;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.OrbTable;
+namespace Voxelite.UI.OrbTable;
 
 /// <summary>
 /// The orb table screen's state, GL-free: the table it is open on and, as the world last showed them

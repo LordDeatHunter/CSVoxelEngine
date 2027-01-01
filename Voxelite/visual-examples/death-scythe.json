@@ -1,5 +1,5 @@
 {
-  // The Death Scythe on a flat test world: run from OpenGLTest/ with
+  // The Death Scythe on a flat test world: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/death-scythe.json
   // Shots land in visual/death-scythe/. In a hall of plain blocks: held in first person and from the shoulder, the sweep through
   // tall grass and cobwebs, which all stay, then one swing at the Old Bloom, shut in its petals, which wilts at once with

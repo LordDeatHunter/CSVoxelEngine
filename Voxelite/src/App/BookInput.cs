@@ -1,19 +1,19 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.App.Book;
-using VoxelEngine.Audio;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Book;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI.Book;
-using VoxelEngine.UI.Guide;
+using Voxelite.App.Book;
+using Voxelite.Audio;
+using Voxelite.Content;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
+using Voxelite.Magic.Book;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.UI.Book;
+using Voxelite.UI.Guide;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The Codex Arcana or the Field Guide in hand. With the book in the main hand the right button is the book's alone, like a

@@ -430,7 +430,7 @@ trunk's top or a wide trunk's rim reaches the right root; the column scan below 
 hint, and no cell over the hint counts as ground, so a sapling is planted on the aimed ground and never on an overhang
 or a cloud above it.
 
-**DevStudio's TREES tab** (`OpenGLTest.DevStudio/TreePreviewState.cs`, see "Build and
+**DevStudio's TREES tab** (`Voxelite.DevStudio/TreePreviewState.cs`, see "Build and
 run") grows any species pulse by pulse over flat grass at a fixed seed through `GrowSteps`, and
 meshes it with `CellBatchMesher` (`src/Chunks/Meshing/CellBatchMesher.cs`): the real chunk mesher over as many
 scratch chunks as the cells span, each at its real position inside an empty one-chunk ring, so a

@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.Tests.Interaction;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
+using Voxelite.Tests.Interaction;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>
 /// The spinning wheel and the loom (<see cref="QuernManager"/>) neither lose nor double an item, however they are worked:

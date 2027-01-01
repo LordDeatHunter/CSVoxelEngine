@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Entities.GardenMobs;
+using Voxelite.Entities.GardenMobs;
 
-namespace VoxelEngine.Particles.Telegraphs;
+namespace Voxelite.Particles.Telegraphs;
 
 /// <summary>
 /// The ground marks of a garden boss (GL-free): the decals of its live <see cref="GardenMark"/>s, the exact floor each

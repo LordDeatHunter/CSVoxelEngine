@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.TowerMobs;
+namespace Voxelite.Entities.TowerMobs;
 
 /// <summary>
 /// One Skeleton King bone rain (PR-9), GL-free: <see cref="MobConfig.SkeletonKingRainPoints"/>

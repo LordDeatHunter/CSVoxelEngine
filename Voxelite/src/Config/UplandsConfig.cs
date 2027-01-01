@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the temperate hill-country features (<c>WorldGen/Uplands/</c>, Dynamic worlds only): the

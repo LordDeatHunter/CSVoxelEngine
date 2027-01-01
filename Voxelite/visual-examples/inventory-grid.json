@@ -1,5 +1,5 @@
 {
-  // The inventory's grid view: run with VOXEL_SCRIPT=visual-examples/inventory-grid.json VOXEL_TIME=147 from OpenGLTest/.
+  // The inventory's grid view: run with VOXEL_SCRIPT=visual-examples/inventory-grid.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/inventory-grid/. On a flat test world a survival player switches from the list to the grid with
   // the buttons right of the search field, hovers, picks, wears and drags cells and searches; then the creative catalog as
   // a grid (click, Shift, Ctrl, Delete, scrolled) and an open chest filled from it. The switch is saved with the

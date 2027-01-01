@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>The JSON names and display labels of the <see cref="GearAbility"/> flags (GL-free).</summary>
 public static class GearAbilities

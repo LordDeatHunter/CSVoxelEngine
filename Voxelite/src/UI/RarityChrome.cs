@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using static VoxelEngine.Config.RarityStyleConfig;
+using static Voxelite.Config.RarityStyleConfig;
 
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>
 /// The GL-free twin of <c>ui-fragment.glsl</c>'s rarity chrome (<c>uChrome</c> 1): the dressing a

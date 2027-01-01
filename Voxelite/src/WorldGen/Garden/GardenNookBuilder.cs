@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// Hides a garden's nooks (<see cref="GardenNook"/>) once its floors are laid: up to

@@ -1,6 +1,6 @@
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// Ledge caution, GL-free (main thread: it reads the live chunk map): how far the ground lies under a

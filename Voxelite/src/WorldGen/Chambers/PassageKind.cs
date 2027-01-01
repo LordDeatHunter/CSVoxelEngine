@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Chambers;
+namespace Voxelite.WorldGen.Chambers;
 
 /// <summary>How a passage joins two chambers.</summary>
 internal enum PassageKind : byte

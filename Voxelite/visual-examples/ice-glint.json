@@ -1,5 +1,5 @@
 {
-  // Ice glint check: run from OpenGLTest/ with
+  // Ice glint check: run from Voxelite/ with
   //   VOXEL_TIME=405 VOXEL_SCRIPT=visual-examples/ice-glint.json
   // Shots land in visual/ice-glint/. At VOXEL_TIME=405 (about 425 by the shots) the sun stands
   // about 6 degrees up toward yaw ~160, low enough that the sunlit snow sits under the tonemap clip

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>What an electric block does in its network (docs/agents/electricity.md).</summary>
 public enum ElectricKind : byte

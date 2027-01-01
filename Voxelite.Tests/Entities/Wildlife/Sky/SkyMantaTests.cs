@@ -1,14 +1,14 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Entities.Wildlife.Sky;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.SkyFauna;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Entities.Wildlife.Sky;
+using Voxelite.Simulation;
+using Voxelite.Simulation.SkyFauna;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Wildlife.Sky;
+namespace Voxelite.Tests.Entities.Wildlife.Sky;
 
 /// <summary>
 /// The sky manta, driven headless: it goes round its circle and stays on it, a group keeps its order, it never minds a
@@ -111,7 +111,7 @@ public sealed class SkyMantaTests
         var drops = new DropManager();
         var circle = new MantaCircle(new Vector3(0f, 34f, -6f), SkyMantaConfig.CircleRadiusMinBlocks);
         var manta = On(manager, circle, 0f);
-        var eye = new Vector3(0.5f, SkyIsle.FeetY + VoxelEngine.Player.Camera.EyeHeight, 0.5f);
+        var eye = new Vector3(0.5f, SkyIsle.FeetY + Voxelite.Player.Camera.EyeHeight, 0.5f);
         var holder = new StubTarget(eye) { HeldItem = ContentRegistry.RequireItem("jellyfish_gel").Id };
 
         for (var t = 0f; t < 45f; t += Dt) manager.Update(Dt, isle.Chunks, drops, [holder]);

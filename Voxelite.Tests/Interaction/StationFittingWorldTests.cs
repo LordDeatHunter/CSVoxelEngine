@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// The furnaces built around a found part, through the real right-click: a finished cube of a structure's source block

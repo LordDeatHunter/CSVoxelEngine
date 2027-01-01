@@ -1,22 +1,22 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Desert;
-using VoxelEngine.WorldGen.DesertHollows;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.RiverCountry;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Shape;
-using VoxelEngine.WorldGen.Uplands;
-using VoxelEngine.WorldGen.Water.Shores;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Desert;
+using Voxelite.WorldGen.DesertHollows;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.RiverCountry;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Shape;
+using Voxelite.WorldGen.Uplands;
+using Voxelite.WorldGen.Water.Shores;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// The worldgen front-end over the tree growth engine (<see cref="TreeGrower"/>): decides which

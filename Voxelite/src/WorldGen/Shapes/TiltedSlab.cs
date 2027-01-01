@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>
 /// A thick slab of rock broken off and tilted: a box of half extents <see cref="HalfLength"/> (along its long axis),

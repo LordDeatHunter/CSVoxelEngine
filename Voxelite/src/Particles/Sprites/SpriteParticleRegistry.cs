@@ -5,9 +5,9 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using StbImageSharp;
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.Particles.Sprites;
+namespace Voxelite.Particles.Sprites;
 
 /// <summary>
 /// Every <see cref="SpriteParticleKind"/>, read from <c>data/particles</c> and checked against its strip in

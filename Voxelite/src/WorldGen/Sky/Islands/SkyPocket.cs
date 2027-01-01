@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.WorldGen.Sky.Islands;
+namespace Voxelite.WorldGen.Sky.Islands;
 
 /// <summary>
 /// One niche in an island's rock (<see cref="SkyIslandPockets"/>): from <see cref="Mouth"/> on the surface it runs

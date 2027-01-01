@@ -1,7 +1,7 @@
-using VoxelEngine.UI.Menus;
+using Voxelite.UI.Menus;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.Menus;
+namespace Voxelite.Tests.UI.Menus;
 
 public sealed class RespawnPromptTests
 {

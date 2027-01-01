@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Tuning of the jungle shrines (<see cref="VoxelEngine.WorldGen.Shrines.JungleShrinePlacement"/>): a stepped shrine in the
+/// Tuning of the jungle shrines (<see cref="Voxelite.WorldGen.Shrines.JungleShrinePlacement"/>): a stepped shrine in the
 /// surface jungle, the short dungeon winding down from it and the shrine it comes out by in the underground jungle.
 /// Lengths are blocks.
 /// </summary>

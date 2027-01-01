@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Sky.Homes;
+namespace Voxelite.WorldGen.Sky.Homes;
 
 /// <summary>
 /// The one home, or bell pavilion with its gate, of a cell of the sky (<see cref="SkyHomeConfig.HomeCellBlocks"/>), on

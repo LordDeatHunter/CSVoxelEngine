@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Crafting;
+namespace Voxelite.UI.Crafting;
 
 /// <summary>What a stretch of the crafting list holds.</summary>
 public enum CraftSlotKind

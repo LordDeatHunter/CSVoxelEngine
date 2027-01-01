@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Effects.Post;
+using Voxelite.Effects.Post;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Post and screen-space tuning: the biome grade, damage fringe, underwater wobble, FXAA, contact

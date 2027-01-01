@@ -1,6 +1,6 @@
 {
   // The Lost Garden's gates, keys, rooms and floor scene: run with VOXEL_SCRIPT=visual-examples/lost-garden-gates.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/lost-garden-gates/, the number in a name the hundredths of a second
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/lost-garden-gates/, the number in a name the hundredths of a second
   // since the gate moved. The garden steps find their places from the layout, floor 0 being whichever upper floor has one, so
   // no coordinate is written here; a seed whose garden has no gate behind a puzzle or a fight stops at that step (take
   // another VOXEL_SEED). First a key gate that rattles, a key taken in its room, the same gate unlocked; then the bud and the

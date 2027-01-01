@@ -1,6 +1,6 @@
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>What a point of the character page is on, with the tab, tile, choice or preset it names (-1 for anything else).</summary>
 public readonly record struct CharacterHit(CharacterHitKind Kind, int Index = -1, ColorPickerPart Part = ColorPickerPart.None)

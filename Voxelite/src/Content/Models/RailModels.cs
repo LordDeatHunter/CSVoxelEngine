@@ -1,9 +1,9 @@
 using System;
 using System.IO;
-using VoxelEngine.Player;
-using VoxelEngine.Railway;
+using Voxelite.Player;
+using Voxelite.Railway;
 
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>
 /// The railway's two models (<c>models/railway/</c>, built by <c>tools/generate-railway-art.py</c>): the track piece,

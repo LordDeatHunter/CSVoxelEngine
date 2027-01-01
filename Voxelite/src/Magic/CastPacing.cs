@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic;
+namespace Voxelite.Magic;
 
 /// <summary>
 /// One caster's cast pace: two deliveries are at least the spell's interval apart

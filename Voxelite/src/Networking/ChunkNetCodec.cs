@@ -4,10 +4,10 @@ using System.IO;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text;
-using VoxelEngine.Chunks;
-using VoxelEngine.Saves;
+using Voxelite.Chunks;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// Compact wire form of one chunk's block data: its ids in the palette form of

@@ -1,8 +1,8 @@
 using System;
 using System.IO;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>
 /// The stone figure of the Lost Garden's statues (<c>models/entity/garden_statue.bbmodel</c>, the one a woken statue walks in),

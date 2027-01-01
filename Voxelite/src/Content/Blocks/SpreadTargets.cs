@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Content.Definitions;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// Which blocks one that spreads (<see cref="BlockType.Spreads"/>) may lie on, read from its <c>spreadWhitelist</c> or its

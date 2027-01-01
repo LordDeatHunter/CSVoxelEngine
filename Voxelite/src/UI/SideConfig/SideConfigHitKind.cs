@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.SideConfig;
+namespace Voxelite.UI.SideConfig;
 
 /// <summary>What a point on the side configuration panel lands on (<see cref="SideConfigLayout.HitAt"/>).</summary>
 public enum SideConfigHitKind : byte

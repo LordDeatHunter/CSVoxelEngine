@@ -1,9 +1,9 @@
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Quests;
-using VoxelEngine.Saves;
+using Voxelite.Content.Quests;
+using Voxelite.Quests;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Quests;
+namespace Voxelite.Tests.Quests;
 
 /// <summary>The spell circles' quest requirements.</summary>
 public class QuestCircleTests

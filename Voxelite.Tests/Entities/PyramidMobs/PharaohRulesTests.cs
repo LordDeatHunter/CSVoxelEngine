@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities.PyramidMobs;
+using Voxelite.Entities.PyramidMobs;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.PyramidMobs;
+namespace Voxelite.Tests.Entities.PyramidMobs;
 
 /// <summary>What the pharaoh's fight stands on: nowhere in the hall is a shelter from him, his rage can be lived through, and
 /// nothing of it is left when it is over.</summary>

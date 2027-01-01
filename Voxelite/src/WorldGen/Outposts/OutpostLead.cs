@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Outposts;
+namespace Voxelite.WorldGen.Outposts;
 
 /// <summary>
 /// Where an abandoned outpost leads, rolled from its hash (<see cref="OutpostSite.Lead"/>): a gallery opening into a

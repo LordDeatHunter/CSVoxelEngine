@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Chunks;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Simulation.Fishing;
+namespace Voxelite.Simulation.Fishing;
 
 /// <summary>
 /// A cast lure: the bobber at the end of a player's line, GL-free. On the authoritative side it flies under

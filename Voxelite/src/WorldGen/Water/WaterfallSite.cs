@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// One accepted waterfall (<see cref="WaterfallSites"/>), in its own frame: the spring's first lane column

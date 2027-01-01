@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>The JSON names of the <see cref="FireParticleKind"/>s: a status effect's <c>particle</c> and an item's
 /// <c>flightTrail</c> name a kind through <see cref="ParticleLook"/>, which asks here first. GL-free.</summary>

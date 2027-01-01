@@ -1,5 +1,5 @@
 // Moths (Moth, EmberMoth, FrostMoth, AshMoth) and the light that draws them: run with
-// VOXEL_SCRIPT=visual-examples/moths.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/moths/.
+// VOXEL_SCRIPT=visual-examples/moths.json VOXEL_TIME=147 from Voxelite/. Shots land in visual/moths/.
 // The camera hovers low over goblins.json's forest clearing at midnight under a forced clear sky and plants a torch
 // in front of it. "lamp_moths" is the torch half a minute later, with whatever moths the critter
 // spawner's lamp turns brought to it; "moths_at_torch" adds three more spawned a few blocks off, which have flown in

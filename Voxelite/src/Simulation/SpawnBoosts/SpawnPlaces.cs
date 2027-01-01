@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Hell;
+using Voxelite.Chunks;
+using Voxelite.Player;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Hell;
 
-namespace VoxelEngine.Simulation.SpawnBoosts;
+namespace Voxelite.Simulation.SpawnBoosts;
 
 /// <summary>
 /// Judges which <see cref="SpawnPlace"/>s a player's eye stands in, from worldgen's columns and a few live cells round

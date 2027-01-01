@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Recipes;
+namespace Voxelite.Content.Recipes;
 
 /// <summary>One compiled work-station recipe: so many of one input stacked on a work station whose recipe folder is
 /// <see cref="Station"/> (an anvil's <c>forge</c>, a fleshing beam's <c>scrape</c>, a leather table's <c>cut</c>), picked

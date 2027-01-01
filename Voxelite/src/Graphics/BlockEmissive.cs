@@ -1,4 +1,4 @@
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>
 /// A block's <c>emissive</c> JSON: how strongly its textures glow on their own, and optionally which of

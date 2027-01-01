@@ -1,4 +1,4 @@
-namespace VoxelEngine.Whips;
+namespace Voxelite.Whips;
 
 /// <summary>
 /// What makes an item a whip (item JSON <c>whip</c>, with <c>"attack": "whip"</c>): how far and how hard its one lash

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
+using Voxelite.Entities;
+using Voxelite.Items;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The particles a projectile sheds in flight: every airborne projectile whose item names a

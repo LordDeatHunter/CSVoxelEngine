@@ -1,7 +1,7 @@
-using VoxelEngine.Config;
-using VoxelEngine.Core;
+using Voxelite.Config;
+using Voxelite.Core;
 
-namespace VoxelEngine.Juice;
+namespace Voxelite.Juice;
 
 /// <summary>
 /// GL-free rule of the camera nudge a heavy mining hit gives (a chop at a trunk, an ore breaking):

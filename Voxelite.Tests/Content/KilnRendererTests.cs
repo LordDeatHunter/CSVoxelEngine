@@ -1,13 +1,13 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Entities;
-using VoxelEngine.Simulation;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.Entities;
+using Voxelite.Simulation;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>
 /// The placement and animation contracts the kiln and casting render passes read: where the

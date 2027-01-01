@@ -2,15 +2,15 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Content.Stations;
+using Voxelite.Networking;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Power;
+namespace Voxelite.Tests.Simulation.Power;
 
 /// <summary>
 /// The machines' recipe lists and picks (plans/TODO.md P-21): the sawmill works all woodworking (its own recipes and every

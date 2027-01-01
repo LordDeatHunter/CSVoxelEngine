@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// The battle tower's shell as pure geometry, GL-free: a column's ring (<see cref="RingOf"/>) by its integer squared distance

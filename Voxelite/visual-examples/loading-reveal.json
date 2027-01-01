@@ -1,6 +1,6 @@
 {
   // The loading screen's picture and the reveal that ends it: run with VOXEL_SCRIPT=visual-examples/loading-reveal.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/loading-reveal/. The menu op's "reveal" page shows the loading
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/loading-reveal/. The menu op's "reveal" page shows the loading
   // screen over the scripted world and holds its reveal at "progress" for a still, or plays it when there is none.
   "steps": [
     { "op": "wait", "seconds": 8 },

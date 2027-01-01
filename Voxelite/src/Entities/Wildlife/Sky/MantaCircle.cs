@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Wildlife.Sky;
+namespace Voxelite.Entities.Wildlife.Sky;
 
 /// <summary>The level circle a <see cref="SkyManta"/> flies round, always the same way about. GL-free.</summary>
 /// <param name="Center">The middle of the circle, at the height it is flown at.</param>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// The look-at status lines of a battle tower's skeleton piles, doors and altar (and the altar's toasts), built from a <see cref="TowerFloorState"/>

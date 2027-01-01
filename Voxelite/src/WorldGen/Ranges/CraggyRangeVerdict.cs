@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// The verdict of one cell of the craggy ranges (<see cref="CraggyRanges"/>): the first of a few spots and headings whose

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// How far a dead body has decayed, drawn on its skin's own texel grid (<c>Decay</c> in test-fragment.glsl, the dissolve in

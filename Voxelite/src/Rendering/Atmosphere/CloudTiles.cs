@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.WorldGen;
+using Voxelite.Data;
+using Voxelite.Rendering.Geometry;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Rendering.Atmosphere;
+namespace Voxelite.Rendering.Atmosphere;
 
 /// <summary>
 /// The GL-free half of the cloud layer's tile cull: the static field mesh cut into square tiles of

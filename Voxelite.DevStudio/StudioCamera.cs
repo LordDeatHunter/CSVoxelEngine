@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// DevStudio's camera, GL-free: the orbit every section's scene is seen from (yaw, pitch, distance, pan and the TREES

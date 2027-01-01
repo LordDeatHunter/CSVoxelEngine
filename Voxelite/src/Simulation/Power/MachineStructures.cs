@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Simulation.Power;
+namespace Voxelite.Simulation.Power;
 
 /// <summary>
 /// The integrity sweep of the machine structures (plans/TODO.md P-21): the multiblocks whose anchor is a power block (a

@@ -1,4 +1,4 @@
-// Dynamite: run with VOXEL_SCRIPT=visual-examples/dynamite.json VOXEL_TIME=147 from OpenGLTest/ (and once more with
+// Dynamite: run with VOXEL_SCRIPT=visual-examples/dynamite.json VOXEL_TIME=147 from Voxelite/ (and once more with
 // VOXEL_RENDERER=vulkan). Shots land in visual/dynamite/. The stick in hand and in the slot; one flying past up close, then
 // lying lit; a throw at a stone wall with a goblin and a slime before it: in the air, after its bounce, at rest as the fuse
 // ends, the blast, the hole; and one that lands in water, which goes out.

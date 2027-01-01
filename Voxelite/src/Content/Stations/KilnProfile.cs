@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Simulation;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// How one kind of kiln behaves, compiled from its anchor block's <c>kiln</c> object

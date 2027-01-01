@@ -6,7 +6,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 
-namespace VoxelEngine.Core;
+namespace Voxelite.Core;
 
 /// <summary>
 /// Opt-in timeline recorder: with <c>VOXEL_TRACE=&lt;path&gt;</c> set, every

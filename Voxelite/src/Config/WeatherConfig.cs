@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the dynamic weather (<c>Weather/</c>): how long a spell of weather lasts and how it is drawn, what each

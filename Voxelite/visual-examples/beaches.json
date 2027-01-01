@@ -1,5 +1,5 @@
 {
-  // Three wide beaches and two shipwrecks (Dynamic, storeless seed 1337): run from OpenGLTest/ with
+  // Three wide beaches and two shipwrecks (Dynamic, storeless seed 1337): run from Voxelite/ with
   //   VOXEL_TIME=147  VOXEL_SCRIPT=visual-examples/beaches.json   (day)
   //   VOXEL_TIME=894 VOXEL_SCRIPT=visual-examples/beaches.json   (low sun)
   // and once with VOXEL_RENDERER=vulkan. The props, coconuts and crabs up close are beach-props.json (a flat test world).

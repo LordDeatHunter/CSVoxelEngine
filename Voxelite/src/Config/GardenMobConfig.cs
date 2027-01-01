@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the Lost Garden's room mobs (<c>Entities/GardenMobs</c>). Numbers follow the difficulty ladder for zone 8
@@ -172,7 +172,7 @@ public static class GardenMobConfig
     // --- Drift spore ---
     public const float SporeHeight = 1.2f;
     public const float SporeHalfExtent = 0.35f;
-    /// <summary>Its flight: quick sideways, slow up and down (<see cref="VoxelEngine.Entities.FlightTuning"/>).</summary>
+    /// <summary>Its flight: quick sideways, slow up and down (<see cref="Voxelite.Entities.FlightTuning"/>).</summary>
     public const float SporeDriftSpeed = 6f;
     public const float SporeVerticalSpeed = 0.8f;
     public const float SporeAcceleration = 2.2f;

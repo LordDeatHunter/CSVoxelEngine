@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>The body-wide offsets the second pass adds on top of the pose (see <see cref="SecondaryMotion.ComputeMods"/>).</summary>
 internal readonly struct PoseMods

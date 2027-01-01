@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// One horn of a <see cref="WildMassifSite"/>: its tip, its rise over the massif's base, its footprint radius, the

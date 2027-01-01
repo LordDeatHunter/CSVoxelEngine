@@ -204,7 +204,7 @@
       "id": "grunt",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_2.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_2.wav",
         "pitch_semitones": -12,
         "start_ms": 0
       },

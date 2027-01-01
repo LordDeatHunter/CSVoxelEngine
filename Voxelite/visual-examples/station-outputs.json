@@ -1,6 +1,6 @@
 {
   // Stations that throw their product out hand it to their pipes first (plans/TODO.md P-20): run with
-  // VOXEL_SCRIPT=visual-examples/station-outputs.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // VOXEL_SCRIPT=visual-examples/station-outputs.json VOXEL_TIME=147 from Voxelite/. Shots land in
   // visual/station-outputs/. On the grass of power.json (ground 13), two lines run west to east, each a water wheel in
   // water driving a shaft: at z 262 the shaft turns a quern, at z 266 it drives a trip hammer standing on an anvil
   // stacked with three blooms and the iron axe head picked. West of the quern and of the anvil a plain item pipe (no

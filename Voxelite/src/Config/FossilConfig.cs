@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the dinosaurs' bones in the rock (<see cref="WorldGen.Fossils.FossilSites"/>).</summary>
 public static class FossilConfig

@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.DesertRocks;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.DesertRocks;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen.DesertRocks;
+namespace Voxelite.Tests.WorldGen.DesertRocks;
 
 /// <summary>The desert rock formations (<see cref="DesertRockSites"/>, <see cref="DesertRockForms"/>, <see
 /// cref="DesertRockColumns"/>, <see cref="DesertRockStrata"/>).</summary>

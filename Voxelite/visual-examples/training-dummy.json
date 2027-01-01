@@ -1,4 +1,4 @@
-// The training dummy: run with VOXEL_SCRIPT=visual-examples/training-dummy.json VOXEL_TIME=147 from OpenGLTest/.
+// The training dummy: run with VOXEL_SCRIPT=visual-examples/training-dummy.json VOXEL_TIME=147 from Voxelite/.
 // Shots land in visual/training-dummy/. On a flat test world the player sets a dummy up from the hotbar ("icon", the
 // item in hand; "placed", facing the player), it is seen from three quarters and behind, struck with a bronze sword
 // while its sign counts ("hit-1" to "hit-6", with the damage numbers) and it rocks on its post ("wobble-1", "wobble-2",

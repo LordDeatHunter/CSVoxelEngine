@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Groups;
+namespace Voxelite.UI.Groups;
 
 /// <summary>
 /// Where the group button and card go on the quest book and the map screen, shared by the renderer and the input so what

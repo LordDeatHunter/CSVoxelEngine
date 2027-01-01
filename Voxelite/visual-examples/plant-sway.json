@@ -1,5 +1,5 @@
 {
-  // Rooted plant sway check: run from OpenGLTest/ with
+  // Rooted plant sway check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/plant-sway.json
   // Shots land in visual/plant-sway/. A tall-grass patch in the forest east of the origin, framed
   // close from a hovering camera so the same pose is held across the shots. The wind moves the

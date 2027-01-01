@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>JSON shape of an entity's <c>foliage</c>: the leaves painted on its skin, which take the tint of the place it
 /// stands in.</summary>

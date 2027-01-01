@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>A shard: a small dart, point first along its heading, in flight or stuck in a wall.</summary>
 internal sealed class ShardShape : ISpellShape

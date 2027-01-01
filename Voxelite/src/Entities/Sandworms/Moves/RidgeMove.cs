@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms.Moves;
+namespace Voxelite.Entities.Sandworms.Moves;
 
 /// <summary>The sand ridge (CB-9): the worm drives a ridge of sand along the line to where its target is going
 /// (<see cref="SandRidge"/>) and swims under its front, then turns back to its target while the last of it

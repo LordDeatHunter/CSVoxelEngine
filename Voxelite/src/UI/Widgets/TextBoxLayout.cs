@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>A single-line text field's geometry, GL-free: the text starts one padding in, is centered on
 /// the box's middle, and may use the width left after both paddings and the caret.</summary>

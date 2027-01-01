@@ -1,4 +1,4 @@
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/killmobs all | &lt;radius&gt; | &lt;entity&gt; [radius]</c>: kills every living mob, those within the
 /// radius of the source, or every one of a kind (within the radius when one is given), as a lethal blow would, so

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Particles.Telegraphs;
+namespace Voxelite.Particles.Telegraphs;
 
 /// <summary>
 /// The ring of frost a yeti's slam sends out over the ground (GL-free), from the fists to the edge of what the slam

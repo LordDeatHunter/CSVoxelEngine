@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>The items taming and riding name by file (<c>assets/data/items</c>).</summary>
 public static class MountItems

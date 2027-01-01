@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Look;
+namespace Voxelite.UI.Look;
 
 /// <summary>
 /// Where each piece lies on a look's sprite sheet. Every look's sheet has the same pieces at the same places, but for what sits

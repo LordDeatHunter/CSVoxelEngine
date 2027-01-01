@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/spawn &lt;entity&gt; [x y z]</c>: spawns one mob of a registered kind with its feet at the coordinates
 /// (<c>~</c> relative to the source, as for <c>/tp</c>), or where the source is looking (<see cref="LookSpawnPoint"/>).

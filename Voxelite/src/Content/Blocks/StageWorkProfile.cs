@@ -1,6 +1,6 @@
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// What either click with a tool does to a cell of a staged block (its JSON <c>stageWork</c>, <see cref="BlockType.StageWork"/>):

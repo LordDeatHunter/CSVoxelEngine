@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Player.Riding;
-using VoxelEngine.Saves;
+using Voxelite.Chunks;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Player.Riding;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>
 /// Keeps a companion (<see cref="TameSpec.Companion"/>) from being lost: one told to follow turns up on free ground beside

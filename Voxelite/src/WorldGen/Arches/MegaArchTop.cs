@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Arches;
+namespace Voxelite.WorldGen.Arches;
 
 /// <summary>A mega arch's top profile, rolled per site (<see cref="MegaArchLayout"/>).</summary>
 internal enum MegaArchTop : byte

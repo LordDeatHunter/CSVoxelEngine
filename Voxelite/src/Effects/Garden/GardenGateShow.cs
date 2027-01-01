@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Effects.Garden;
+namespace Voxelite.Effects.Garden;
 
 /// <summary>
 /// One gate, or the vines over one doorway, while it moves: its nine cells are out of the chunk mesh

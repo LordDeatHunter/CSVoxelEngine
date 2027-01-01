@@ -1,4 +1,4 @@
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// What a petrified item turns back into in restoring water (JSON <c>petrified</c>, <see cref="Item.Petrified"/>); exactly

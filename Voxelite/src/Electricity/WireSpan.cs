@@ -1,6 +1,6 @@
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>One wire hung between two connectors: its id, the cells it is tied to, the item it was hung from and the line
 /// it hangs in. It never changes once hung.</summary>

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Garden.Puzzles;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.Garden.Puzzles;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// How a floor's key is hidden (<see cref="GardenRoomPurpose.Falls"/>): a fall of restoring water down a small cliff into a

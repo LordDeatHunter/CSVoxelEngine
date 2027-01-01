@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
+using Voxelite.Audio;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// One species' ambient call (the crows' caw, the boars' grunt): on a randomized timer, plays one clip of

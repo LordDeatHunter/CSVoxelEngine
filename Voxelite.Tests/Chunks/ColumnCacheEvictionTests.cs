@@ -4,11 +4,11 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Threading;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.Chunks;
+namespace Voxelite.Tests.Chunks;
 
 /// <summary>
 /// Item D2's output-preservation fact: a cache is a cache, so the same column must generate the same

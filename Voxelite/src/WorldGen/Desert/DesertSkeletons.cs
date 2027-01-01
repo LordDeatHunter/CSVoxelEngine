@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Desert;
+namespace Voxelite.WorldGen.Desert;
 
 /// <summary>
 /// A large bleached skeleton lying on the Dynamic desert's dead sand (<see cref="DesertZones.IsDead"/>): a spine of

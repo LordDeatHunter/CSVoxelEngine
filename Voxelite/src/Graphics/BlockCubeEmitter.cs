@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Data;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Models;
+using Voxelite.Data;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>
 /// The geometry of a block's standalone copies that stand for the block rather than a cell of the world (the break

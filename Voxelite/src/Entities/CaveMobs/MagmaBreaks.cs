@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// Which breakable pieces of the Magma Elemental's arena are cracked or gone (GL-free, authoritative side): the rules,

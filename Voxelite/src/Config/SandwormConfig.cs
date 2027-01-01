@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The sandworm boss's tuning (plans/SANDWORM.md): its chain of segments, the burrow, breach, air and dash

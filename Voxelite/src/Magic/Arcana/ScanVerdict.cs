@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>What studying a thing does (<see cref="ArcanaStudy.Judge"/>).</summary>
 public enum ScanVerdict : byte

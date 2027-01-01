@@ -2,14 +2,14 @@ using System;
 using System.Diagnostics;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Data;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
+using Voxelite.Data;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Saves;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.Client;
+namespace Voxelite.Tests.Networking.Client;
 
 /// <summary>A multiplayer client never meshes a chunk before the server's terrain for the nine chunk columns around it
 /// has arrived (<see cref="ChunkManager.ColumnSource"/>).</summary>

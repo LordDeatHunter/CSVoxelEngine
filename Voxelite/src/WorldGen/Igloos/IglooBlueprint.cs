@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Igloos;
+namespace Voxelite.WorldGen.Igloos;
 
 /// <summary>
 /// Every cell one igloo writes, in its own coordinates (x and z from the hall's center column, y from its floor

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Simulation.Traps;
+namespace Voxelite.Simulation.Traps;
 
 /// <summary>
 /// The clocks of one structure's dart rows, each named by a <typeparamref name="TRow"/>: a row somebody set off shoots after

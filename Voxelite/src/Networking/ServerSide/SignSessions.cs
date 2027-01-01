@@ -1,4 +1,4 @@
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>The signs' side of the server: a player's writing goes through the world's rules
 /// (<see cref="Simulation.Signs.SignManager.TryWrite"/>), and every player is sent all the writing at join and whenever any

@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Data;
+using Voxelite.Chunks;
+using Voxelite.Data;
 
-namespace VoxelEngine.Simulation.Fluids;
+namespace Voxelite.Simulation.Fluids;
 
 /// <summary>Wakes the water of newly loaded chunks: schedules each chunk's worker-found frontier and scans the faces it shares with its loaded neighbors, so a breached sea pours in and restored poured water picks up where it left off. Reads chunk blocks directly, never through the tick's cache. Owned by <see cref="FluidManager"/>; main thread only.</summary>
 internal sealed class FluidWakeScanner

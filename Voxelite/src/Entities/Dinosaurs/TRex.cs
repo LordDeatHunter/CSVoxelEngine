@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Core;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Core;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Entities.Dinosaurs;
+namespace Voxelite.Entities.Dinosaurs;
 
 /// <summary>
 /// The T-rex, the underground jungle's miniboss. It lies asleep (<see cref="TRexSlumber"/>) until somebody disturbs it: first

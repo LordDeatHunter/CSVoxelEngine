@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Chunks.Sources;
+namespace Voxelite.Chunks.Sources;
 
 /// <summary>
 /// The default <see cref="IWorldSource"/>: worldgen, exactly as before world sources existed.

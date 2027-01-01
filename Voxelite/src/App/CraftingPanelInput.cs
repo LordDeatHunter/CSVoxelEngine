@@ -2,19 +2,19 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Data;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI;
-using VoxelEngine.UI.AmountMenu;
-using VoxelEngine.UI.Crafting;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Data;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Rendering;
+using Voxelite.UI;
+using Voxelite.UI.AmountMenu;
+using Voxelite.UI.Crafting;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The input of the [E] panel's side panel (<see cref="SidePanelLayout"/>): its page buttons, and on the crafting page

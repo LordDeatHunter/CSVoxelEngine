@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Sky.Homes;
+namespace Voxelite.WorldGen.Sky.Homes;
 
 /// <summary>
 /// Puts one site together on its land: stands a template on the highest ground under it with a stone foot down the

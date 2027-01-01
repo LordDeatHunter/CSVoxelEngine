@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Swimming;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Player;
+using Voxelite.Player.Swimming;
 
-namespace VoxelEngine.Interaction.Players;
+namespace Voxelite.Interaction.Players;
 
 /// <summary>
 /// The block actions of any player, the local one or one whose intent a server replays: aim, break, reap, place and swim through

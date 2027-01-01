@@ -1,8 +1,8 @@
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.UI.Menus;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.UI.Groups;
+namespace Voxelite.UI.Groups;
 
 /// <summary>
 /// The group card's state, one instance shared by the quest book and the map screen (each draws a GROUP button that opens

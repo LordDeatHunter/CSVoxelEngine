@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Prows;
+namespace Voxelite.WorldGen.Prows;
 
 /// <summary>
 /// Finds the wall a cell's cliff prow grows from. The cell's land is read on a coarse grid; every point that could be the

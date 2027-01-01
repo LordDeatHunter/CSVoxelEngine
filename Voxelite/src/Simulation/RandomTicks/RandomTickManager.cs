@@ -3,15 +3,15 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Streaming;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Weathering;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Streaming;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.Weathering;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Simulation.RandomTicks;
+namespace Voxelite.Simulation.RandomTicks;
 
 /// <summary>
 /// Minecraft-style random ticks: every <see cref="SimulationConfig.RandomTickSeconds"/>, in every loaded chunk

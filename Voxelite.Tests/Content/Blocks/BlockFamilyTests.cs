@@ -1,8 +1,8 @@
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.Content.Blocks;
+using Voxelite.WorldGen.Features.Underground;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content.Blocks;
+namespace Voxelite.Tests.Content.Blocks;
 
 /// <summary>The block families (<see cref="BlockFamilyExpander"/>).</summary>
 public sealed class BlockFamilyTests

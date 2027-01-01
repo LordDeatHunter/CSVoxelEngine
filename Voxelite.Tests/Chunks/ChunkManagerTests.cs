@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks.Streaming;
-using VoxelEngine.Data;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks.Streaming;
+using Voxelite.Data;
+using Voxelite.Player;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks;
+namespace Voxelite.Tests.Chunks;
 
 public sealed class ChunkManagerTests
 {

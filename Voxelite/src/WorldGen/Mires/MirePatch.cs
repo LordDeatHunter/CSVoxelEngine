@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Mires;
+namespace Voxelite.WorldGen.Mires;
 
 /// <summary>
 /// The shape of a pit inside one chunk column, whatever ground it lies in (<see cref="MirePits"/>, the underground jungle's):

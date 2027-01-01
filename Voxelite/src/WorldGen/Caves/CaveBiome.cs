@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// The cave biome an overworld rock cell belongs to (<see cref="CaveBiomes.At"/>).
@@ -30,7 +30,7 @@ public enum CaveBiome
     /// down to <see cref="WorldGenerationConfig.JungleTubeMaxDepth"/> under the surface.</summary>
     JungleEcho,
 
-    /// <summary>The underground jungle (Dynamic only, <see cref="VoxelEngine.WorldGen.UnderJungle.UnderJungleLand"/>): the
+    /// <summary>The underground jungle (Dynamic only, <see cref="Voxelite.WorldGen.UnderJungle.UnderJungleLand"/>): the
     /// great forested cavern land deep under a jungle, and the rock and cave mouths right round it.</summary>
     UnderJungle,
 }

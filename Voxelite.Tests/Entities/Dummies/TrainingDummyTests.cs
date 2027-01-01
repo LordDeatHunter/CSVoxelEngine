@@ -5,10 +5,10 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Dummies;
+namespace Voxelite.Tests.Entities.Dummies;
 
 /// <summary>The training dummy.</summary>
 [Collection("Worldgen seed")]

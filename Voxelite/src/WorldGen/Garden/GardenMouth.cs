@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// The garden's one way in, GL-free and pure: a hump of mossy rock on the hill's foot with the entrance tunnel's open end

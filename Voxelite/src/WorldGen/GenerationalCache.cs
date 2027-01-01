@@ -2,9 +2,9 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// The shared eviction policy behind the deterministic worldgen caches (PERF_TODO D2). Replaces the

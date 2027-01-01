@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>
 /// A field of smooth slickrock swells: a surface over <see cref="BaseY"/> summed from rounded elliptical domes

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// The knobs a trait may turn on any form (<see cref="ISpellTrait.Tune"/>), all neutral by default: a form reads the

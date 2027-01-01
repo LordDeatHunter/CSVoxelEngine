@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Content;
+using Voxelite.Content.Arcana;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Steps;
+namespace Voxelite.UI.Steps;
 
 /// <summary>
 /// The popup a [?] on a crafting row opens: the steps to its item (<see cref="StepPlan"/>), kept up to date with what the

@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// The loaded chunks that may hold a block a palette sweep looks for (<see cref="BlockType.SweptById"/>: power blocks,

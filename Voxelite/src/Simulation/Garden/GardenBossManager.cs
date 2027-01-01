@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Particles;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// Runs the Lost Garden's bosses, the <see cref="OldBloom"/> and the <see cref="AntleredOne"/>: raises one in its hall

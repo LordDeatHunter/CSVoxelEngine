@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Magic.Arcana;
+using Voxelite.Content.Arcana;
+using Voxelite.Effects.Sky;
+using Voxelite.Magic.Arcana;
 
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>
 /// The moments the book can scan (<c>assets/data/arcana/moments.json</c>) and whether one is there, GL-free: each

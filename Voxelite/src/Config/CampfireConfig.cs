@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>How a campfire's burning stick chars and falls apart (<c>Simulation/CampfireManager</c>,
 /// <c>Rendering/Actors/CharredStickPass</c>).</summary>

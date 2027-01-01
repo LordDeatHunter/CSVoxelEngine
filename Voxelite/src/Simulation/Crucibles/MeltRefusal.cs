@@ -1,7 +1,7 @@
-using VoxelEngine.Content;
-using VoxelEngine.Content.Recipes;
+using Voxelite.Content;
+using Voxelite.Content.Recipes;
 
-namespace VoxelEngine.Simulation.Crucibles;
+namespace Voxelite.Simulation.Crucibles;
 
 /// <summary>What the player is told when a kiln does not take something that melts.</summary>
 public static class MeltRefusal

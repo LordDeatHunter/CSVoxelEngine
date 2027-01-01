@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>
 /// Sea cliffs (Dynamic worlds only): inside a rare regional mask (<see cref="Region"/>) the coast stops shelving into a

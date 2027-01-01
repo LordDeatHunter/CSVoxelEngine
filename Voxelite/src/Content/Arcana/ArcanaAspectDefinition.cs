@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// The JSON shape of an aspect file (<c>assets/data/arcana/aspects/&lt;id&gt;.json</c>) and of a fusion file

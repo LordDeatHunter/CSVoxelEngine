@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Quests;
+using Voxelite.Content.Quests;
+using Voxelite.Quests;
 
-namespace VoxelEngine.Content.Loot;
+namespace Voxelite.Content.Loot;
 
 /// <summary>
 /// Champion loot (CB-10), from <c>data/loot/champion/tiers.json</c>: a champion rolls its own loot again,

@@ -1,8 +1,8 @@
 """Deterministic generator of the art of the swarms weapons call (placeholder art, listed in USER_TODO.md). Writes:
 
-    OpenGLTest/assets/models/swarm/locust.bbmodel           a locust in flight: Body, and WingR and WingL hinged at the back
-    OpenGLTest/assets/models/swarm/scarab.bbmodel           a small running scarab: Body, its feet at the origin
-    OpenGLTest/assets/textures/items/plague_bow.png         the Bow of the Eighth Plague
+    Voxelite/assets/models/swarm/locust.bbmodel             a locust in flight: Body, and WingR and WingL hinged at the back
+    Voxelite/assets/models/swarm/scarab.bbmodel             a small running scarab: Body, its feet at the origin
+    Voxelite/assets/textures/items/plague_bow.png           the Bow of the Eighth Plague
 
 Both insects face -Z and are about a block long; the game draws them at SwarmConfig.LocustSize and ScarabSize and beats the
 wings itself. The scarab is a sibling of the pharaoh's (pharaoh_props.py): the same lapis shell and horn-colored legs.

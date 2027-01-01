@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Trees;
+namespace Voxelite.WorldGen.Trees;
 
 /// <summary>
 /// Finds a tree's root from any of its attached wood cells by following the stored parent directions

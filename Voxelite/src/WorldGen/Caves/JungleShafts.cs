@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// The jungle's leaf-covered shafts (Dynamic only): near-vertical holes that drop from a jungle's surface into

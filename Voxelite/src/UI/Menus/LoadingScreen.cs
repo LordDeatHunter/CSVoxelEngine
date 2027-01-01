@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Rendering.Overlays.Menus;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Rendering.Overlays.Menus;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>What the full-screen loading overlay is announcing.</summary>
 public enum LoadingScreenKind

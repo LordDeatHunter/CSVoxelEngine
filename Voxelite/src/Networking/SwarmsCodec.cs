@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Simulation.Swarms;
+using Voxelite.Simulation.Swarms;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire form of the called swarms near a player (<see cref="NetMessage.Swarms"/>): a count byte, then per swarm its id,

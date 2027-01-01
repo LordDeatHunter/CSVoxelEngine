@@ -4,16 +4,16 @@ using System.IO;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using StbImageSharp;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Magic.Book;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Posing;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Content.Arcana;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Magic.Book;
+using Voxelite.Player;
+using Voxelite.Player.Posing;
+using Voxelite.Rendering.Overlays;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// What happens on the pages of every held Codex Arcana, drawn in the entity pass over the book's own mesh, in the book's

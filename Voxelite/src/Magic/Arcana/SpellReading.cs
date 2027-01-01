@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Arcana;
+using Voxelite.Content.Arcana;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// What a circle compiles to (<see cref="CircleCompiler.TryCompile"/>): everything a form session needs to cast it and a

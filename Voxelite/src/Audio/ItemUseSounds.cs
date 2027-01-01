@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Blocks;
+using Voxelite.Content.Blocks;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// The sound an item's right-click use makes when it names none (<c>use.sfx</c>): one group per

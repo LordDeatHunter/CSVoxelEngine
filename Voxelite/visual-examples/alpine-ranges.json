@@ -1,7 +1,7 @@
 {
   // Alpine regions (AlpineRegions, Dynamic only) on seed 1337 and a great range with a high meadow: the region at (-2807, -2169)
   // with its ridges and valleys, the one at (-2213, 2401) with its trail, and the great range at (-67, -1051).
-  // From OpenGLTest/: VOXEL_TIME=100 VOXEL_SCRIPT=visual-examples/alpine-ranges.json. The waits let the far land load;
+  // From Voxelite/: VOXEL_TIME=100 VOXEL_SCRIPT=visual-examples/alpine-ranges.json. The waits let the far land load;
   // on a busy machine it needs longer.
   "steps": [
     { "op": "creative" },

@@ -1,5 +1,5 @@
 {
-  // Metal plates: run with VOXEL_SCRIPT=visual-examples/metal-plates.json VOXEL_TIME=147 from OpenGLTest/.
+  // Metal plates: run with VOXEL_SCRIPT=visual-examples/metal-plates.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/metal-plates/. In bloomery.json's forest clearing (ground y 9..10):
   //   plates-inventory   every metal's plate in the [E] panel, found by searching "plate"
   //   copper-recipes     a copper ingot on the anvil: the plate is its only work, so the hammer opens no list

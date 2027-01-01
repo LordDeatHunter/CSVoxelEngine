@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Swarms;
+namespace Voxelite.Simulation.Swarms;
 
 /// <summary>
 /// The insects weapons call, owned by <see cref="World"/>: the locusts that stream after a locust bow's arrow

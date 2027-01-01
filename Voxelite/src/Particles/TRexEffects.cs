@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Dinosaurs;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles.Heave;
-using VoxelEngine.Simulation.Dinosaurs;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.Dinosaurs;
+using Voxelite.Juice;
+using Voxelite.Particles.Heave;
+using Voxelite.Simulation.Dinosaurs;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// What is seen, heard and felt of a T-rex, played from what the body itself reports (<see cref="TRex.TakeShows"/>), so the

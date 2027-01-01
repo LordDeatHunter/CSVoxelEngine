@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Entities;
+using Voxelite.Content.Arcana;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>
 /// One thing the book is pointed at, GL-free: its kind, the study key it records

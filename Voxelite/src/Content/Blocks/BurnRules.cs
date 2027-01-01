@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Audio;
+using Voxelite.Content.Definitions;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// What burns, as a rule over block data instead of a list: a block that names <c>flammable</c> burns as it says

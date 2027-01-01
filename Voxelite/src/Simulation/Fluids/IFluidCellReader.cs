@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Fluids;
+namespace Voxelite.Simulation.Fluids;
 
 /// <summary>
 /// Reads one cell's block id and state byte for <see cref="FluidFlow"/>. Returns false when

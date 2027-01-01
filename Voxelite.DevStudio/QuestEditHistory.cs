@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// The quest editor's undo and redo, GL-free. It watches the editor after every change (<see cref="Observe"/>): when

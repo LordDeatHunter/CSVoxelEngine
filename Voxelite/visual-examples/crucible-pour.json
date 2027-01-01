@@ -1,5 +1,5 @@
 {
-  // Held crucible pour: run with VOXEL_SCRIPT=visual-examples/crucible-pour.json VOXEL_TIME=147 from OpenGLTest/.
+  // Held crucible pour: run with VOXEL_SCRIPT=visual-examples/crucible-pour.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/crucible-pour/. The flat desert patch of smeltery.json lifted clear of the ground: a dirt
   // platform with a fired axe mold on it (200 ml, two seconds of pour), and a crucible full of molten copper in hand (the "metal" give).
   //   held_1p      first person: the crucible carried as its bowl, the copper pool in it

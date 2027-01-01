@@ -1,9 +1,9 @@
 using System;
 using System.IO;
 using NAudio.Wave;
-using VoxelEngine.UI;
+using Voxelite.UI;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// The rain bed: one seamless loop played while it rains at the eye, as loud as the eased local rain

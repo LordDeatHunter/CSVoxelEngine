@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Dungeons;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Content.Dungeons;
+using Voxelite.Content.Structures;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.WorldGen.Structures.Dungeons;
+namespace Voxelite.WorldGen.Structures.Dungeons;
 
 /// <summary>
 /// The cells of a buried dungeon (<see cref="DungeonSite"/>). <see cref="CellAt"/> is the one cell rule the chunk stamp

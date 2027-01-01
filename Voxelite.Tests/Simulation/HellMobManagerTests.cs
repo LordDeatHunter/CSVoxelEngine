@@ -1,12 +1,12 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.HellMobs;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
-using VoxelEngine.WorldGen.Hell;
+using Voxelite.Entities;
+using Voxelite.Entities.HellMobs;
+using Voxelite.Player;
+using Voxelite.Simulation;
+using Voxelite.WorldGen.Hell;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>Hell's spawning (<see cref="MobSpawner.TryFindHellSpawn"/>, <see cref="HellMobManager"/>).</summary>
 public sealed class HellMobManagerTests

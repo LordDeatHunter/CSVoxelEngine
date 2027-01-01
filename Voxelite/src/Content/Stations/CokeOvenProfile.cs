@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// How one kind of coke oven behaves, compiled from its anchor block's <c>cokeOven</c> object

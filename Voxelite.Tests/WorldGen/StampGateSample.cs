@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Sky;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Hell;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Sky;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Hell;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>
 /// The fixed, deterministic chunk set the PERF_TODO G6 stamp-gate proof generates (the gated fill

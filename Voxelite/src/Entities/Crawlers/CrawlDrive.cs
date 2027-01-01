@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Hazards;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Entities.Hazards;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Crawlers;
+namespace Voxelite.Entities.Crawlers;
 
 /// <summary>
 /// The crawl of a mob that walks on every surface (the <see cref="CrawlerMob"/>s, the giant centipede): its

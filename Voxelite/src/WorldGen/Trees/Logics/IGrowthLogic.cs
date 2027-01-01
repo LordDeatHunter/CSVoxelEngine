@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Trees.Logics;
+namespace Voxelite.WorldGen.Trees.Logics;
 
 /// <summary>
 /// The direction chooser a tree species' <c>growth.logic</c> names (oak, conifer, cactus, ...).

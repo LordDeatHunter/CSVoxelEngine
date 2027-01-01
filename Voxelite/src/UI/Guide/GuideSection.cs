@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Guide;
+namespace Voxelite.UI.Guide;
 
 /// <summary>The Field Guide's sections, in the order of its side tabs.</summary>
 public enum GuideSection

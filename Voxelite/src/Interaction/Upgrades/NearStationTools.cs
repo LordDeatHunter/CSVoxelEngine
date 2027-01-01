@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Recipes;
+using Voxelite.Content.Recipes;
 
-namespace VoxelEngine.Interaction.Upgrades;
+namespace Voxelite.Interaction.Upgrades;
 
 /// <summary>
 /// The station tools a crafter's recipes would wear, one per <see cref="Content.Stations.StationUpgrade.Key"/> beside

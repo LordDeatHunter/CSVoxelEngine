@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.DryTowers;
+namespace Voxelite.WorldGen.DryTowers;
 
 /// <summary>What a group of dry towers is made of (<see cref="DryTowerPaint"/>).</summary>
 internal enum DryTowerRock : byte

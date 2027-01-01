@@ -1,5 +1,5 @@
 {
-  // The grass skirt (GrassSkirt), on both turfs, in a test world: run from OpenGLTest/ with VOXEL_TIME=147. Shots land
+  // The grass skirt (GrassSkirt), on both turfs, in a test world: run from Voxelite/ with VOXEL_TIME=147. Shots land
   // in visual/grass-skirt/. The floor is stone at y 0; grass steps stand west (x 4..12, z 3..8) and sky grass east.
   //   1 ledge        - a two-step grass ledge: blades hang off every open side at an angle, the short side texture and
   //                    the dirt show under them, nothing hangs between two grass blocks

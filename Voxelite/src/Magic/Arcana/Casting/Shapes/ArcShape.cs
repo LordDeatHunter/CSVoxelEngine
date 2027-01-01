@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>An arc of lightning: a chain of short jagged stretches between its two ends, each showing another frame
 /// of the strip every few hundredths of a second, so the whole arc flickers.</summary>

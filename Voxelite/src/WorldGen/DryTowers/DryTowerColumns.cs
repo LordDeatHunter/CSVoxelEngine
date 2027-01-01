@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Funky;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Funky;
 
-namespace VoxelEngine.WorldGen.DryTowers;
+namespace Voxelite.WorldGen.DryTowers;
 
 /// <summary>
 /// Folds a group of dry towers (<see cref="DryTowerSites"/>) into one chunk column inside

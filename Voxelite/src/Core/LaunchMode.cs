@@ -1,8 +1,8 @@
 using System;
 using System.Globalization;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Core;
+namespace Voxelite.Core;
 
 /// <summary>
 /// Decides whether a launch goes to the main menu or straight into a storeless world.

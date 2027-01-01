@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.UI.Crafting;
-using VoxelEngine.UI.Steps;
+using Voxelite.UI.Crafting;
+using Voxelite.UI.Steps;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.Steps;
+namespace Voxelite.Tests.UI.Steps;
 
 /// <summary>
 /// The steps to an item end for everything that can be crafted, whatever is held or flipped: each thing is made once, after

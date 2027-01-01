@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.WikiExport;
+namespace Voxelite.WikiExport;
 
 /// <summary>
 /// What changed in a grown tree's cells from one growth step to the next. A step is not just the

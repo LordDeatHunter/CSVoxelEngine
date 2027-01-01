@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.RiverCountry;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.RiverCountry;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.RiverCountry;
+namespace Voxelite.Tests.WorldGen.RiverCountry;
 
 /// <summary>The one rule of the jungle's river country (<see cref="JungleRivers"/>): its water is held in.</summary>
 [Collection("Worldgen seed")]

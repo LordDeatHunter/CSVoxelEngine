@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>One thing a dry barrel keeps (an entry of its <c>barrel.stores</c>: black powder).</summary>
 /// <param name="ItemId">The item.</param>

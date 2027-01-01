@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Commands.Arguments;
+namespace Voxelite.Commands.Arguments;
 
 /// <summary>A registered entity kind, by its file name (<see cref="EntityRegistry"/>), matched case-insensitively; its
 /// value is the registered name.</summary>

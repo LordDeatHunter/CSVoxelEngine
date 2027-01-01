@@ -1,7 +1,7 @@
-using VoxelEngine.Content;
-using VoxelEngine.Items;
+using Voxelite.Content;
+using Voxelite.Items;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>What the waterfall room is built of, resolved once after content is loaded.</summary>
 internal static class WaterfallBlocks

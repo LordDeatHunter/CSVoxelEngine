@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>
 /// A repeat waiting to happen: a faint mark of the spell's strip at the spot it left from, which after its delay

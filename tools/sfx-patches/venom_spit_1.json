@@ -7,7 +7,7 @@
       "id": "hawk",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_2.wav",
+        "file": "../../Voxelite/assets/sfx/squish_2.wav",
         "pitch_semitones": -2.0,
         "start_ms": 0
       },
@@ -148,7 +148,7 @@
       "id": "throat",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_2.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_2.wav",
         "pitch_semitones": -6,
         "start_ms": 300
       },

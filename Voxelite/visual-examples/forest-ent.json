@@ -4,7 +4,7 @@
   // hovering camera, which is immune yet still fought since nobody else is there: near-* from close by (slam, sweep, quake, stomp
   // and every fifth one of its far ones), far-* from beyond its arms (roots, acorns; the topple needs somebody within ToppleReach). A "damage" past half its pool
   // brings on its rage, another its death, filmed until the body is gone (EntDeathConfig). The far camera leaves nobody in reach: it walks home, roots itself and is a tree
-  // again, which is filmed on a second one. Run with VOXEL_TIME=147 from OpenGLTest/; shots land in visual/forest-ent/.
+  // again, which is filmed on a second one. Run with VOXEL_TIME=147 from Voxelite/; shots land in visual/forest-ent/.
   // Which attack a shot shows rides on ForestEntConfig, so retuning it moves them.
   "output": "visual/forest-ent",
   "testWorld": {

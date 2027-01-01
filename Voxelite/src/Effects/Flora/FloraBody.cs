@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Flora;
+namespace Voxelite.Effects.Flora;
 
 /// <summary>A body that pushes plants aside this frame.</summary>
 /// <param name="Owner">Whose it is, the same object every frame.</param>

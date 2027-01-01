@@ -1,9 +1,9 @@
-using VoxelEngine.Audio;
-using VoxelEngine.Items;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Look;
+using Voxelite.Audio;
+using Voxelite.Items;
+using Voxelite.UI;
+using Voxelite.UI.Look;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// Decides which look the interface wears (<see cref="UiTheme.Use"/>): the newest the player has reached

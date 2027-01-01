@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles.Heave;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Juice;
+using Voxelite.Particles.Heave;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The cosmetic show of the frost lands' mobs, played from what the bodies themselves report, so the authoritative

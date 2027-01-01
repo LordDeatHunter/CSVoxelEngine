@@ -1,6 +1,6 @@
-using Pose = VoxelEngine.Player.PlayerModel.Pose;
+using Pose = Voxelite.Player.PlayerModel.Pose;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>The right arm's throw and timed-use overrides: the cocked arm, its strike and settle, the raised use pose, and how much of the cocked arm frame shows.</summary>
 internal sealed class ThrowPose

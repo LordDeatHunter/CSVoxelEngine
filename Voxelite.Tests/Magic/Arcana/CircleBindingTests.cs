@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Arcana;
+using Voxelite.Items;
+using Voxelite.Magic.Arcana;
+using Voxelite.Saves;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Magic.Arcana;
+namespace Voxelite.Tests.Magic.Arcana;
 
 /// <summary>Binding a circle to a staff (<see cref="CircleBinding"/>) and filling an orb (<see
 /// cref="OrbFilling"/>).</summary>

@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Entities.Wildlife.Perching;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.WorldGen.Hell;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Entities.Wildlife.Perching;
+using Voxelite.Player;
+using Voxelite.Simulation.Caves;
+using Voxelite.WorldGen.Hell;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Spawns the critters (<see cref="WildlifeSpecies.IsCritter"/>) into a <see cref="WildlifeManager"/>, on a clock

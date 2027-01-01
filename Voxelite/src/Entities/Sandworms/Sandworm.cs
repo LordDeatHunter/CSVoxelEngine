@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Audio;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.Sandworms;
+namespace Voxelite.Entities.Sandworms;
 
 /// <summary>
 /// The desert boss: one <see cref="Mob"/> whose position is its head and whose body is a

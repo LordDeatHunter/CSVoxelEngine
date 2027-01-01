@@ -1,6 +1,6 @@
 {
   // A campfire's top stick charring over its 30 seconds, then crumbling into ash (CharredStickPass), beside an unlit pile. Run
-  // from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/campfire-char.json, and again with VOXEL_RENDERER=vulkan.
+  // from Voxelite/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/campfire-char.json, and again with VOXEL_RENDERER=vulkan.
   "testWorld": {"floor": {"top": 13, "block": "stone", "fill": "stone"}},
   "steps": [
     {"op": "creative"},

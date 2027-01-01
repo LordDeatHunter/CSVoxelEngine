@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The hummingbird of the jungle days: it hovers at a flower, darts to the next and hovers again

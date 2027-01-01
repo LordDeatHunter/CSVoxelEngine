@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Items;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Data;
+using Voxelite.Items;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// The tooltip one frame shows (GL-free), built by <see cref="ItemTooltip.Hover"/>: <see cref="Anchor"/> is the

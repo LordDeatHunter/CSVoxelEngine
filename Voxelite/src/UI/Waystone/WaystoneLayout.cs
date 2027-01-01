@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Waystone;
+namespace Voxelite.UI.Waystone;
 
 /// <summary>
 /// GL-free geometry of the waystone screen in canvas units (see <see cref="UiCanvas"/>), every box centered on the

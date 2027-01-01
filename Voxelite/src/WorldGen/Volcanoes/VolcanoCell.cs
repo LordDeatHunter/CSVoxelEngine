@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Volcanoes;
+namespace Voxelite.WorldGen.Volcanoes;
 
 /// <summary>One owned volcano cell's material; none leaves the previous terrain untouched. Lining is the raw charred
 /// rock, brick, paving, basalt and obsidian the dungeon's masonry, a chest a hall's or the arena's locked treasure chest

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Effects.Climate;
+namespace Voxelite.Effects.Climate;
 
 /// <summary>
 /// One mesh build's tint fields, every palette, which come out of one corner lookup each

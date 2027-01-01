@@ -1,12 +1,12 @@
 using System.Linq;
-using VoxelEngine.Data;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Look;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Data;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Player.Look;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>What a body is drawn wearing: the visible armor pieces and the eyewear of its equipment, and what a peer may claim over the wire.</summary>
 public sealed class ArmorLookTests

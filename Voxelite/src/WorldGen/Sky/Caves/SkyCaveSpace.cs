@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky.Caves;
+namespace Voxelite.WorldGen.Sky.Caves;
 
 /// <summary>
 /// The air of a cave in one column: the row of the floor's highest cell and of the ceiling's lowest, <see cref="None"/>

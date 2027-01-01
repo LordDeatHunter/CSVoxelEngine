@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>A block of ice around a mob: three panes through its middle, one across each axis, half clear, so the
 /// mob shows inside a crystal from every side.</summary>

@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Items;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Content.Models;
+using Voxelite.Items;
+using Voxelite.Particles;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 public sealed class ThrownProjectile
 {

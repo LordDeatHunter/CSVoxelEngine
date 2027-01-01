@@ -1,5 +1,5 @@
 {
-  // Gloves on a bare fist: run with VOXEL_SCRIPT=visual-examples/fist-gloves.json VOXEL_TIME=147 from OpenGLTest/.
+  // Gloves on a bare fist: run with VOXEL_SCRIPT=visual-examples/fist-gloves.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/fist-gloves/. Hovering (flying, so immune) just over the goblins scenario's forest clearing (ground at y 4 on seed 1337 now): a bare
   // punch on a slime floats a 1; then leather, rimesteel and magmasteel gloves are given (a give of gear wears it, the
   // last pair stays on) and the gear list's tooltips (searched one by one) show their "Bare fists" lines and the equipment card the worn

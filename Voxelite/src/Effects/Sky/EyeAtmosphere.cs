@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Weather;
-using VoxelEngine.WorldGen;
+using Voxelite.Weather;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Effects.Sky;
+namespace Voxelite.Effects.Sky;
 
 /// <summary>
 /// The open air around the eye, eased once a frame (<see cref="Update"/>) and read by <c>FrameLighting</c>, GL-free:

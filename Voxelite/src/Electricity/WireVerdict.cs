@@ -1,4 +1,4 @@
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>Why a wire cannot be hung, or <see cref="Ok"/>.</summary>
 public enum WireVerdict : byte

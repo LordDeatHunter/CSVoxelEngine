@@ -1,5 +1,5 @@
 {
-  // The sparkles off crystal tips (CrystalShine). Run from OpenGLTest/ with VOXEL_TIME=147 (day) and again with
+  // The sparkles off crystal tips (CrystalShine). Run from Voxelite/ with VOXEL_TIME=147 (day) and again with
   // VOXEL_TIME=1494 (night), and with VOXEL_RENDERER=vulkan. Shots land in visual/crystal-sparkles/: frame sequences
   // close to the four gems, and a few blocks off.
   "testWorld": { "floor": { "top": 13 } },

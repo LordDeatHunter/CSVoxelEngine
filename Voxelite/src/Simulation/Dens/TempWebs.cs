@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Crawlers;
-using VoxelEngine.Items;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Status;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.Crawlers;
+using Voxelite.Items;
+using Voxelite.Saves;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Status;
 
-namespace VoxelEngine.Simulation.Dens;
+namespace Voxelite.Simulation.Dens;
 
 /// <summary>
 /// The webs a webshot bow's arrow strings where it strikes (<see cref="WebShot"/>): real <c>temp_web</c> cells, so a

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Content.Fossils;
+namespace Voxelite.Content.Fossils;
 
 /// <summary>Reads a multiblock anchor's <c>pedestal</c> object into its <see cref="PedestalProfile"/>. The block of its space
 /// is linked once every block is loaded.</summary>

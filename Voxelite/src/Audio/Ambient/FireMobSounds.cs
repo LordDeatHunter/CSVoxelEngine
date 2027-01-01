@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Particles;
+using Voxelite.Content;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Audio.Ambient;
+namespace Voxelite.Audio.Ambient;
 
 /// <summary>
 /// The sounds of the Charred province's mobs that no clip of theirs times: a scorchback's ball rolling, louder and higher the

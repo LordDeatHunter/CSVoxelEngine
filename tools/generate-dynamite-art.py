@@ -1,6 +1,6 @@
 """The dynamite stick, 32x32.
 
-Writes, under OpenGLTest/assets/textures:
+Writes, under Voxelite/assets/textures:
   items/weapons/dynamite.png          the icon, the drop and the stick in hand
   items/weapons/dynamite_lit.png      the thrown stick, its shortened fuse ending in the spark
   items_emissive/dynamite_lit.png     what of that glows (red channel, TextureAtlas.BuildEmissive's rule)
@@ -15,7 +15,7 @@ from pathlib import Path
 
 from PIL import Image
 
-TEXTURES = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "textures"
+TEXTURES = Path(__file__).resolve().parent.parent / "Voxelite" / "assets" / "textures"
 SIZE = 32
 
 

@@ -2,7 +2,7 @@ using System;
 using Silk.NET.Vulkan;
 using Sampler = Silk.NET.Vulkan.Sampler;
 
-namespace VoxelEngine.Graphics.Vulkan.Objects;
+namespace Voxelite.Graphics.Vulkan.Objects;
 
 /// <summary>A Vulkan image, shared by a texture and the views made of it, and what each of its levels was last used for.</summary>
 internal sealed class VulkanImage

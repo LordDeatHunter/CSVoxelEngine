@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Simulation.Power;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.Simulation.Power;
+namespace Voxelite.Tests.Simulation.Power;
 
 /// <summary>
 /// The machine ladder (docs/agents/recipes-and-metalworks.md, "The machine ladder"): in the order the machines are met,

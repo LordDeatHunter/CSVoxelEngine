@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the electric networks (<c>src/Electricity/</c>, docs/agents/electricity.md). Power is in kilowatts,
 /// charge in kilojoules, lengths in blocks.</summary>

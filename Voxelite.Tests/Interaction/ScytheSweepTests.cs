@@ -1,15 +1,15 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Content.Blocks;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// The scythe (<see cref="ReapSwing"/>, <see cref="ScytheSweep"/>, <see cref="Interaction.Players.PlayerActions.ReapFor"/>): its one slow swing
@@ -62,7 +62,7 @@ public sealed class ScytheSweepTests : IDisposable
     {
         var id = ContentRegistry.RequireItem(item).Id;
         Assert.True(_world!.Player.Inventory.Add(id));
-        for (var slot = 0; slot < VoxelEngine.UI.InventoryPanel.Inventory.SlotCount && _world.Player.Inventory.SelectedBlockId != id; slot++)
+        for (var slot = 0; slot < Voxelite.UI.InventoryPanel.Inventory.SlotCount && _world.Player.Inventory.SelectedBlockId != id; slot++)
             _world.Player.Inventory.Select(slot);
         Assert.Equal(id, _world.Player.Inventory.SelectedBlockId);
     }

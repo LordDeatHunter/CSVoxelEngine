@@ -1,8 +1,8 @@
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// How often a player may land a left-click attack, the server-side twin of the client's own

@@ -1,5 +1,5 @@
 // The beetle's kin (Scarab, CinderBeetle, DungBeetle, Ladybug) and the ember fly: run with
-// VOXEL_SCRIPT=visual-examples/beetle-kin.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/beetle-kin/.
+// VOXEL_SCRIPT=visual-examples/beetle-kin.json VOXEL_TIME=147 from Voxelite/. Shots land in visual/beetle-kin/.
 // The camera hovers low over goblins.json's forest clearing at noon. "beetle_kin" is the four beetles spawned in a
 // row on the ground in front of it (scarab, cinder beetle, dung beetle with its ball, ladybug, left to right) with
 // an ember fly in the air over them; "squashed" looks back at the row after the player has landed and walked along

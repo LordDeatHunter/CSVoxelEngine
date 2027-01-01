@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Rendering.Actors;
-using VoxelEngine.Simulation.Arcana;
+using Voxelite.Content.Arcana;
+using Voxelite.Content.Stations;
+using Voxelite.Magic.Arcana;
+using Voxelite.Rendering.Actors;
+using Voxelite.Simulation.Arcana;
 
-namespace VoxelEngine.DevStudio.Machines;
+namespace Voxelite.DevStudio.Machines;
 
 /// <summary>
 /// What an arcana work of the MACHINES tab holds, GL-free: an alembic's gas, run through the game's own

@@ -1,12 +1,12 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Chests;
+using Voxelite.WorldGen.Caves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Chests;
+namespace Voxelite.Tests.Simulation.Chests;
 
 /// <summary>Cave chests (CB-4).</summary>
 [Collection("Worldgen seed")]

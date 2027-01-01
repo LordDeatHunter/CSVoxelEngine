@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// Each biome's own stone where the cave biomes leave plain rock, a material-only pass that never changes a cave's

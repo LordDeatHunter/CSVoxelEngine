@@ -1,7 +1,7 @@
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.Simulation.Garden.Puzzles;
+namespace Voxelite.Simulation.Garden.Puzzles;
 
 /// <summary>The hidden wall at play: solved once one hole of any of the floor's patches is dug through all its layers, or
 /// somebody stands in one of the nooks however they got there. The dug cells are the world's to remember, so a nook opened

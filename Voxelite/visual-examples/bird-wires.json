@@ -1,6 +1,6 @@
 {
   // Birds on wires (docs/agents/entities.md "Footholds and wires", electricity.md "Danger"): run with
-  // VOXEL_SCRIPT=visual-examples/bird-wires.json VOXEL_TIME=147 from OpenGLTest/, once more with VOXEL_RENDERER=vulkan. Shots land
+  // VOXEL_SCRIPT=visual-examples/bird-wires.json VOXEL_TIME=147 from Voxelite/, once more with VOXEL_RENDERER=vulkan. Shots land
   // in visual/bird-wires/. Two lines hang side by side: rubber on a charged battery (behind), bare copper on an empty one
   // (in front). "rubber", "rubber_end" and "bare": birds side by side on both, their feet on the sagging line. Then the bare one's battery is
   // charged under them: "zap", "flight" a moment later, "after" (nobody back on either line who was shocked). Last a connector of the rubber

@@ -1,6 +1,6 @@
-using VoxelEngine.Magic.Channels;
+using Voxelite.Magic.Channels;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// One spell form: how a circle's heart sends the spell out (a spray, a boulder, a beam). A form is one class with a

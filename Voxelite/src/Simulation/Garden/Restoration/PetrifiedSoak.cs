@@ -1,11 +1,11 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Garden.Puzzles;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Simulation.Garden.Puzzles;
 
-namespace VoxelEngine.Simulation.Garden.Restoration;
+namespace Voxelite.Simulation.Garden.Restoration;
 
 /// <summary>Whether a drop is a petrified thing turning back in restoring water. One rule for the side that restores it and
 /// for every side that shows it, read off what both hold: the drop, the cells and the puzzles.</summary>

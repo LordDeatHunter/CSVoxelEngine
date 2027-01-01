@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Simulation.Garden.Puzzles;
+using Voxelite.Simulation.Garden.Puzzles;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// The root channels: stone tiles let into the floor, each with a piece of a channel, between a spring and a withered root in

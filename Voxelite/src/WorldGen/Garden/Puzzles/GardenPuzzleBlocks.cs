@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.Content;
+using Voxelite.WorldGen.Garden.Statues;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>The blocks the puzzles are built of, resolved once after content is loaded (see
 /// <see cref="GardenPalette"/>).</summary>

@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Structures.Citadels;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Content;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Structures.Citadels;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders;
+namespace Voxelite.WorldGen.Sky.Wonders;
 
 /// <summary>
 /// The water of an island that spills (<see cref="FallDigger"/>): the stream in its bed and the fall over the rim, which

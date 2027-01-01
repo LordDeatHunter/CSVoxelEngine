@@ -1,17 +1,17 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Arches;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.DryTowers;
-using VoxelEngine.WorldGen.LeaningRocks;
-using VoxelEngine.WorldGen.Spires;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Uplands;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Arches;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.DryTowers;
+using Voxelite.WorldGen.LeaningRocks;
+using Voxelite.WorldGen.Spires;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Uplands;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Ents;
+namespace Voxelite.WorldGen.Ents;
 
 /// <summary>
 /// Where the forest ents stand (Dynamic worlds only): one hashed candidate per <see cref="ForestEntConfig.CellBlocks"/>

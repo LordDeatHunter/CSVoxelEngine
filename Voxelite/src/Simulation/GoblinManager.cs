@@ -1,18 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Loot;
+using Voxelite.Entities;
+using Voxelite.Entities.Goblins;
+using Voxelite.Entities.Slimes;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Simulation.Caves;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Owns the live goblins and the stones they throw: ticks their AI and physics, spawns a stone

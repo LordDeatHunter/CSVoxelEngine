@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>What a <see cref="GardenMark"/> announces. Written on the wire in four bits
 /// (<see cref="Networking.NetGardenMark"/>), so at most sixteen kinds.</summary>

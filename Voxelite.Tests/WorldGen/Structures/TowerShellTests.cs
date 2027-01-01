@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Structures;
+namespace Voxelite.Tests.WorldGen.Structures;
 
 /// <summary>The battle tower's shell geometry (<see cref="TowerShell"/>) over the smallest, a middle and the largest
 /// radius, the fewest and the most floors and every quarter turn.</summary>

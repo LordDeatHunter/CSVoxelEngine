@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Fluids;
+namespace Voxelite.Simulation.Fluids;
 
 /// <summary>The neighbor reads the fluid tick's rules are made of: the level a non-source cell should hold (<see cref="ComputeState"/>), contact with a hardening fluid and adjacent sources, all through <see cref="FluidCells.TryGetCell"/>. Owned by <see cref="FluidManager"/>; main thread only.</summary>
 internal sealed class FluidNeighborhood(FluidCells cells)

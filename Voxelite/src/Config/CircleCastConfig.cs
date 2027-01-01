@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for casting a spell circle (<c>Magic/Arcana/Casting</c>): how a reading's numbers become damage, how the

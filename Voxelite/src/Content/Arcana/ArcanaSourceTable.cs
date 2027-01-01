@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// What every thing carries, immutable once <see cref="ArcanaSourceLoader"/> built it: an array indexed by block or item

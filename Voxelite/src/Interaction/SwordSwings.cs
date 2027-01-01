@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// GL-free rules of each sword swing (<see cref="SwordSwing"/>): where in the chain it sits, how

@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.Simulation.Garden.Puzzles;
+namespace Voxelite.Simulation.Garden.Puzzles;
 
 /// <summary>
 /// The puzzles of the Lost Gardens at play. Wakes a room's puzzle the first time something asks for it, hands it the

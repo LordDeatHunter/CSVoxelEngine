@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>
 /// What one player's activation of a waystone came to (<see cref="WaystoneManager.DiscoverFor"/>): the registry row,

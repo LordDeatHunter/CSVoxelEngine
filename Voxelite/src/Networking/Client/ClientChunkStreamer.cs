@@ -3,10 +3,10 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
 
-namespace VoxelEngine.Networking.Client;
+namespace Voxelite.Networking.Client;
 
 /// <summary>
 /// Drives a multiplayer client's chunk loading from the server instead of worldgen: each update it

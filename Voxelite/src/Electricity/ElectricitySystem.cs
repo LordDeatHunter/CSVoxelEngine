@@ -1,11 +1,11 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Networking;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Chunks;
+using Voxelite.Networking;
+using Voxelite.Player;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Power;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>
 /// One world's electricity (docs/agents/electricity.md): the wires, the networks they make, the batteries' charges, what a

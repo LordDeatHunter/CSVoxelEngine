@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>How many tiles the loading picture is divided into (<see cref="LoadingMosaic.GridFor"/>).</summary>
 public readonly record struct MosaicGrid(int Columns, int Rows)

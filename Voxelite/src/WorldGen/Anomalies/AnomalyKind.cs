@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Anomalies;
+namespace Voxelite.WorldGen.Anomalies;
 
 /// <summary>The kind of one worldgen anomaly (<see cref="AnomalySites"/>): the single big form a site holds.</summary>
 internal enum AnomalyKind : byte

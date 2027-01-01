@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Signs;
+namespace Voxelite.Simulation.Signs;
 
 /// <summary>Which side of the board a sign's lines keep to. The values are the wire's byte.</summary>
 public enum SignAlign : byte

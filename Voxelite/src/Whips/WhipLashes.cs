@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Audio;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Whips;
+namespace Voxelite.Whips;
 
 /// <summary>
 /// The lashes of every whip in hand, the local player's and one per remote player, with the sounds they make. A cosmetic

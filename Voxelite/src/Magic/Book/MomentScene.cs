@@ -1,7 +1,7 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Weather;
+using Voxelite.Chunks;
+using Voxelite.Weather;
 
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>
 /// What a moment is read from, GL-free: the world's cells (their light, fluids and stored climate), the lighting clock

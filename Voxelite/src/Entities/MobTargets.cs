@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Interaction;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Interaction;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// GL-free rules the mob managers share for choosing and touching their <see cref="IMobTarget"/>s:

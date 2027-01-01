@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// The bottom-right pickup feed: one row per item recently collected, "+gained (total)". Picking up

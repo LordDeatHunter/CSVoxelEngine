@@ -1,8 +1,8 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// Where a mined block's damage is kept between hits: a natural tree's wood for good (<see cref="WoodDamage"/>, drawn as

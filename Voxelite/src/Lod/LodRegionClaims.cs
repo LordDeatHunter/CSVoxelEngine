@@ -3,9 +3,9 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Lod;
+namespace Voxelite.Lod;
 
 /// <summary>
 /// The LodGen workers' claim and build protocol (item C5): the queued, dirty and building sets, the closest-first

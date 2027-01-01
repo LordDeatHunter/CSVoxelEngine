@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>
 /// One waystone's row in the world's registry (<see cref="WaystoneManager"/>): its name, who discovered it first (the

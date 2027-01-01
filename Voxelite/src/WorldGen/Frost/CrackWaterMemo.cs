@@ -1,6 +1,6 @@
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Frost;
+namespace Voxelite.WorldGen.Frost;
 
 /// <summary>
 /// One chunk column's memo of the pure water samples (<see cref="WaterBodies.WaterLevelAt(float, float)"/>) the crack

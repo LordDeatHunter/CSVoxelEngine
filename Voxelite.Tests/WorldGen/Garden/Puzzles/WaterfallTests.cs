@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.Content.Structures;
+using Voxelite.Simulation.Garden;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Garden.Puzzles;
+namespace Voxelite.Tests.WorldGen.Garden.Puzzles;
 
 /// <summary>The waterfall rooms of many made-up gardens, read off the cells the world gets.</summary>
 [Collection("Worldgen seed")]

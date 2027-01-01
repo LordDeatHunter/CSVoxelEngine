@@ -1,6 +1,6 @@
 {
   // The splash that stands on a fluid where a body falls in: run with VOXEL_SCRIPT=visual-examples/fluid-splash.json
-  // from OpenGLTest/, VOXEL_TIME=147 by day and 1494 by night. Shots land in visual/fluid-splash/. Four pools in a flat
+  // from Voxelite/, VOXEL_TIME=147 by day and 1494 by night. Shots land in visual/fluid-splash/. Four pools in a flat
   // world: water, oil, lava, restoring water. Each burst of shots runs from the fall through the splash: a square crown opens,
   // a pale-tipped column shoots up in its middle, both sink. Lava's keeps its light at night.
   "testWorld": {

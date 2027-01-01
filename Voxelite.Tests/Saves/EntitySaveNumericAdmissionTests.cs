@@ -1,9 +1,9 @@
 using System;
 using System.Text;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Saves;
+namespace Voxelite.Tests.Saves;
 
 /// <summary>Non-finite numeric fields in hand-edited entity JSON degrade as optional fields.</summary>
 public sealed class EntitySaveNumericAdmissionTests

@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Fishing;
+namespace Voxelite.UI.Fishing;
 
 /// <summary>
 /// GL-free geometry of the reel minigame's HUD bar in canvas units (see <see cref="UiCanvas"/>), centered across the

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Goblins;
+using Voxelite.Chunks;
+using Voxelite.Entities.Goblins;
 
-namespace VoxelEngine.Entities.HellMobs;
+namespace Voxelite.Entities.HellMobs;
 
 /// <summary>
 /// The cinderwitch: a ranged fire caster of hell's pockets. It keeps

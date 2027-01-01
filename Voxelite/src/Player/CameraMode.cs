@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>F5 camera modes, cycled FirstPerson -> Shoulder -> Orbit -> FirstPerson.</summary>
 public enum CameraMode

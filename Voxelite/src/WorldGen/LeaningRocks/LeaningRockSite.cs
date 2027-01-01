@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.LeaningRocks;
+namespace Voxelite.WorldGen.LeaningRocks;
 
 /// <summary>
 /// One accepted site of the giant leaning rocks (<see cref="LeaningRockSites"/>): the large rock and, on most, a smaller one

@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 
-namespace VoxelEngine.Data;
+namespace Voxelite.Data;
 
 /// <summary>Opaque colors as text: written <c>#RRGGBB</c>, read with or without the <c>#</c>, in the long or the short
 /// (<c>RGB</c>) form.</summary>

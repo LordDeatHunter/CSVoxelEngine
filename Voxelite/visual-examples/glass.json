@@ -1,6 +1,6 @@
 {
   // Scripted visual test: run with VOXEL_SCRIPT=visual-examples/glass.json
-  // (working directory OpenGLTest/, e.g. via dotnet run). Shots land in visual/glass/.
+  // (working directory Voxelite/, e.g. via dotnet run). Shots land in visual/glass/.
   // Ops: teleport {pos, yaw?, pitch?}, look {yaw?, pitch?}, wait {seconds},
   // walk {keys?, seconds}, mine {seconds}, place, give {block, count?},
   // screenshot {name?, hideHud?}.

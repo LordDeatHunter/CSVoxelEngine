@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Rendering;
-using VoxelEngine.Settings;
-using VoxelEngine.UI;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Rendering;
+using Voxelite.Settings;
+using Voxelite.UI;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>The developer diagnostics: the startup build line, the VOXEL_TIME read, the VOXEL_GRAPHICS override, the live debug flag (the X key, VOXEL_DEBUG) and the X debug line it gates. Owned by Program; main thread only.</summary>
 internal sealed class DevDiagnostics

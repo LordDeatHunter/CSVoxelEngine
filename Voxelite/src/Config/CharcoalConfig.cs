@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the covered log pile that smolders into charcoal (<c>Simulation/Charcoal/CharcoalPileManager</c>).</summary>
 public static class CharcoalConfig

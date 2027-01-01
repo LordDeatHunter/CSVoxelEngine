@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Entities;
-using VoxelEngine.Simulation;
+using Voxelite.Content.Shapes;
+using Voxelite.Entities;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// What every kiln draws the same way, whatever its model: the crucible bowl's own geometry (the

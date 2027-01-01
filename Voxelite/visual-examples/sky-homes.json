@@ -1,6 +1,6 @@
 {
   // The sky people's buildings on a test stage, each outside and inside: run with VOXEL_SCRIPT=visual-examples/sky-homes.json
-  // and VOXEL_TIME=250 (day) or 1000 (dusk, the lanterns lit) from OpenGLTest/. Shots land in visual/sky-homes/.
+  // and VOXEL_TIME=250 (day) or 1000 (dusk, the lanterns lit) from Voxelite/. Shots land in visual/sky-homes/.
   "testWorld": {
     "floor": {"block": "sky_grass", "fill": "skysoil", "top": 0},
     "farLod": false,

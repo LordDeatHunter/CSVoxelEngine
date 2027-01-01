@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
+using Voxelite.Chunks;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic;
+namespace Voxelite.Magic;
 
 /// <summary>
 /// One straight spell flight, GL-free, main thread only: what a spell's aim and a held beam's far end are found with,

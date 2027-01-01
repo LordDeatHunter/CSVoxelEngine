@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
 
-namespace VoxelEngine.Graphics.Vulkan.EntryPoints;
+namespace Voxelite.Graphics.Vulkan.EntryPoints;
 
 /// <summary>Fixed-function state, queries of it, and what the driver says about itself.</summary>
 internal static unsafe class StateCalls

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>The projectiles of one item that ended since the last look, seen by their leaving the draw list
 /// <paramref name="projectiles"/>, which the authoritative side and a client's mirror both have. Main thread only.</summary>

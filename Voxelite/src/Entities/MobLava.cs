@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Hazards;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Entities.Hazards;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// The mobs' lava rule, GL-free: the body box touches a burning fluid (a fluid with a light

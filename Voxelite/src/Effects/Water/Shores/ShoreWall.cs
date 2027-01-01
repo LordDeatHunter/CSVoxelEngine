@@ -1,4 +1,4 @@
-namespace VoxelEngine.Effects.Water.Shores;
+namespace Voxelite.Effects.Water.Shores;
 
 /// <summary>
 /// One block's width of wall a wave washes up: the column of fluid before it (<paramref name="X"/>, <paramref name="Z"/> from the

@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Ents;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen.Ents;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Ents;
+using Voxelite.Saves;
+using Voxelite.WorldGen.Ents;
 
-namespace VoxelEngine.Simulation.Ents;
+namespace Voxelite.Simulation.Ents;
 
 /// <summary>
 /// The living side of the forest ents' sites (<see cref="EntSites"/>), authoritative worlds only (singleplayer and a

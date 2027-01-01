@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Juice;
+using Voxelite.Chunks;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Juice;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// What a bear's slam throws up (<see cref="Bear.TryTakeSlamLanded"/>): chips of the ground it struck and a jolt of a camera

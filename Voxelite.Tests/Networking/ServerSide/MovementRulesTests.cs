@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Status;
-using VoxelEngine.VisualTest;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Status;
+using Voxelite.VisualTest;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>The server's movement rubberband (<see cref="MovementRules"/>).</summary>
 public sealed class MovementRulesTests

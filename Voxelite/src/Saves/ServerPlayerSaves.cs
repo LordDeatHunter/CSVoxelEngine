@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Networking.ServerSide;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// Where a hosted world keeps each multiplayer player: one <see cref="PlayerSaveCodec"/>-shaped

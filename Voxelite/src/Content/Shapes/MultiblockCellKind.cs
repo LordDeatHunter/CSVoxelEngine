@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Shapes;
+namespace Voxelite.Content.Shapes;
 
 /// <summary>What a multiblock's pattern says about one cell of its volume.</summary>
 public enum MultiblockCellKind : byte

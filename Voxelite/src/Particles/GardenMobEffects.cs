@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Juice;
+using Voxelite.Audio;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Juice;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The cosmetic show of the Lost Garden's room mobs, played from the cues their own bodies give

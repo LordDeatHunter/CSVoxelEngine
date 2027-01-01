@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Ents;
+namespace Voxelite.Entities.Ents;
 
 /// <summary>What a <see cref="ForestEnt"/> does, one clip each; its attack count carries the one started last to a client's
 /// mirror, so the order is part of the wire.</summary>

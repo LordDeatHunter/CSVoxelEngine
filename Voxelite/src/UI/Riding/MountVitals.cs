@@ -1,6 +1,6 @@
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.UI.Riding;
+namespace Voxelite.UI.Riding;
 
 /// <summary>
 /// What the HUD shows of the mount the local player sits on (in either seat): its name, its kind (for its icon), its

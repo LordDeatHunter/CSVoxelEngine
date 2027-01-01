@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.RandomTicks;
+namespace Voxelite.Simulation.RandomTicks;
 
 /// <summary>
 /// <c>randomTick.behavior: "soak"</c>. Dirt turns into its <c>becomes</c> block (mud) when its <c>target</c>

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// Hangs the murals a puzzle asked for (<see cref="GardenRoomSketch.WantHint"/>) in the rooms, halls and the hub of its

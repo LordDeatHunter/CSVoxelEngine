@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// Which mobs wait in a garden's rooms before anybody comes, a pure function of the site's hash and the room. A key room is

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The sky biome noise (<c>L-13</c>, seed offset 174): a coherent two-octave 2D noise, regions about a zone

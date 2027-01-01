@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// The JSON shape of <c>data/dungeons/&lt;name&gt;.json</c>: a buried room-set dungeon reached down a rope shaft from a

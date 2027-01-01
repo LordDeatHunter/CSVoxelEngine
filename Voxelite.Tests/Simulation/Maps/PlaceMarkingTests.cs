@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Maps;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen;
+using Voxelite.Items;
+using Voxelite.Simulation.Maps;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Maps;
+namespace Voxelite.Tests.Simulation.Maps;
 
 /// <summary>The map items' rules (<see cref="PlaceMarking"/>, <see cref="PlaceMarks"/>, <see
 /// cref="MapReadings"/>).</summary>

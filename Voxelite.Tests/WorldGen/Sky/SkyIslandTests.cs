@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Sky;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Sky;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Sky;
+namespace Voxelite.Tests.WorldGen.Sky;
 
 /// <summary>The sky islands and the cloud sea (L-12).</summary>
 [Collection("Worldgen seed")]

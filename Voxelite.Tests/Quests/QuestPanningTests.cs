@@ -1,12 +1,12 @@
 using System.Numerics;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Quests;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.Quests;
+using Voxelite.Content.Definitions;
+using Voxelite.Quests;
+using Voxelite.Saves;
+using Voxelite.UI.Quests;
 using Xunit;
-using static VoxelEngine.Tests.Support.QuestFixtures;
+using static Voxelite.Tests.Support.QuestFixtures;
 
-namespace VoxelEngine.Tests.Quests;
+namespace Voxelite.Tests.Quests;
 
 /// <summary>How far a page of the quest book pans: its outermost quests can be brought to the edge of the canvas and never
 /// lost past it, by a drag, a zoom or a smaller window, on a page with one quest as on a wide one.</summary>

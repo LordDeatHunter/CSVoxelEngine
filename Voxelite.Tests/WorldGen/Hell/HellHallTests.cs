@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Hell;
+using Voxelite.WorldGen.Hell;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Hell;
+namespace Voxelite.Tests.WorldGen.Hell;
 
 /// <summary>Hell's halls (<see cref="HellHalls"/>).</summary>
 [Collection("Worldgen seed")]

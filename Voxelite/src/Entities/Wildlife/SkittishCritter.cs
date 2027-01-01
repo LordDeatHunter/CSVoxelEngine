@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Taming;
+using Voxelite.Chunks;
+using Voxelite.Entities.Taming;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The critters that dart away, four species of one habit: the <b>mouse</b> of the grasslands and woods, the

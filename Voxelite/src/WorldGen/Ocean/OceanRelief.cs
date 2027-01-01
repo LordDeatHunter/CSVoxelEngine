@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>
 /// The Dynamic deep-ocean floor relief: rolling hills, warped ridge ranges and irregular seamounts

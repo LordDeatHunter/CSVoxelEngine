@@ -1,6 +1,6 @@
 {
   // Desert pyramid rooms and traps: run with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/pyramid-rooms.json
-  // (working directory OpenGLTest/). Shots land in visual/pyramid-rooms/.
+  // (working directory Voxelite/). Shots land in visual/pyramid-rooms/.
   // The pyramid of placement cell (-1, -7) of the default seed (center -964, -7860, base row 41, entrance on +Z). The
   // first half flies through the room kinds in creative; the second walks a player in bronze through each trap room
   // in survival, so every trap goes off (the sand room, the crumbling floor, the dart hall, the spike hall).

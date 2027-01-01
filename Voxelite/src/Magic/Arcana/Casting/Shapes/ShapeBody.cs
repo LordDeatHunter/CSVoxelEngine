@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>One body as its shape draws it.</summary>
 /// <param name="View">What the authoritative side posted of it.</param>

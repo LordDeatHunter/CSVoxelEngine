@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the self casts (sneak + right-click: <c>Magic/Arcana/Casting/Self</c>). What a lasting effect does is

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Map;
+namespace Voxelite.Map;
 
 /// <summary>
 /// One chunk column of the map for one layer: a texel per world column, row-major with z down the rows (north at the

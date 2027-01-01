@@ -1,12 +1,12 @@
 using System;
-using VoxelEngine.Config;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Player.Climate;
-using VoxelEngine.Status;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Config;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Player.Climate;
+using Voxelite.Status;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// The player's survival pool, 0-100 HP drawn as 10 hearts (1 heart = 10 HP).

@@ -1,6 +1,6 @@
 {
   // Water depth states: run with VOXEL_SCRIPT=visual-examples/water-depth.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/water-depth/. Filmed from the shoulder camera so the body shows.
+  // Voxelite/. Shots land in visual/water-depth/. Filmed from the shoulder camera so the body shows.
   //   wade:       a one-block puddle poured from a bucket in the open forest clearing (ground at y
   //               9..10 over x -56..-32, z 32..68): under half the body is in, so it just stands
   //               (and walks, slowed) with no special pose

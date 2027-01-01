@@ -1,6 +1,6 @@
-using VoxelEngine.Magic.Arcana;
+using Voxelite.Magic.Arcana;
 
-namespace VoxelEngine.UI.OrbTable;
+namespace Voxelite.UI.OrbTable;
 
 /// <summary>One well of the orb table screen's shelf: an orb item, how many, and a partly filled one's inventory instance
 /// (0 for a plain stack) and gas.</summary>

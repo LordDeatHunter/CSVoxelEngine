@@ -24,7 +24,7 @@ from PIL import Image
 
 from lowpoly_kit import Rig, ramp
 
-MODELS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "models" / "entity"
+MODELS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets" / "models" / "entity"
 
 # Dark to light. The leather is the leather armor icons' ramp, the metal the bronze sprites'
 LEATHER = ramp("301c19 49291f 633626 80492e 995f3c b07a4e c99565")

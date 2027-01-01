@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Structures.Citadels;
+namespace Voxelite.WorldGen.Structures.Citadels;
 
 /// <summary>One building of a sky citadel: its template stood unturned, centered on column (<see cref="X"/>, <see cref="Z"/>),
 /// its layer 0 at world <see cref="OriginY"/> (its ground layer on the island's top).</summary>

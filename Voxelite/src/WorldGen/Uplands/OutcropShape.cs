@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
+using Voxelite.Chunks;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Uplands;
+namespace Voxelite.WorldGen.Uplands;
 
 /// <summary>
 /// The rock of one hill outcrop (<see cref="HillOutcrops"/>), voxelized whole from its hash and the ground round it,

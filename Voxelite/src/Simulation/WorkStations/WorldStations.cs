@@ -1,19 +1,19 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Particles;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Museum;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.Simulation.Smithing;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Particles;
+using Voxelite.Simulation.Arcana;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Museum;
+using Voxelite.Simulation.Power;
+using Voxelite.Simulation.Smithing;
 
-namespace VoxelEngine.Simulation.WorkStations;
+namespace Voxelite.Simulation.WorkStations;
 
 /// <summary>
 /// Every station and block entity players work at (fires, mills, chests, metalworks, machines and the pipes and power between

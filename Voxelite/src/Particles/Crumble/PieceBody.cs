@@ -1,4 +1,4 @@
-namespace VoxelEngine.Particles.Crumble;
+namespace Voxelite.Particles.Crumble;
 
 /// <summary>What one sees of a piece's inside, as the block it was cut from has it.</summary>
 internal enum PieceBody

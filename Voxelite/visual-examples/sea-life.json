@@ -1,5 +1,5 @@
 {
-  // The sea's animals: run with VOXEL_SCRIPT=visual-examples/sea-life.json VOXEL_TIME=70 from OpenGLTest/. Shots land
+  // The sea's animals: run with VOXEL_SCRIPT=visual-examples/sea-life.json VOXEL_TIME=70 from Voxelite/. Shots land
   // in visual/sea-life/. The warm sea at x~432, z~0 (10+ blocks deep, see deep-water.json): the player hovers
   // creative and flying (so the shark and the jellyfish leave them alone) below the surface facing +X, with a cod
   // school, a tuna, a jellyfish and a shark in front of them. Then a cod is dropped on the shore sand to flop.

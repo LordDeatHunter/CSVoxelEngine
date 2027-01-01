@@ -1,7 +1,7 @@
 using System.Linq;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// The server's side of the player groups (<see cref="PlayerGroups"/>, loaded from and saved to the world folder's

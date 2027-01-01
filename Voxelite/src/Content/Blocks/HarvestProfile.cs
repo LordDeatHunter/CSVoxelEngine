@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Loot;
+using Voxelite.Content.Loot;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// What harvesting a cell of a block does (its JSON <c>harvest</c>, <see cref="BlockType.Harvest"/>): a cell whose state

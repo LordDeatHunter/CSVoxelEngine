@@ -1,19 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Ents;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Entities.GardenMobs.Deaths;
-using VoxelEngine.Entities.Posing;
-using VoxelEngine.Particles.Sprites;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Effects.Lighting;
+using Voxelite.Entities;
+using Voxelite.Entities.Ents;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Entities.GardenMobs.Deaths;
+using Voxelite.Entities.Posing;
+using Voxelite.Particles.Sprites;
+using Voxelite.Player;
+using Voxelite.Rendering;
 
-namespace VoxelEngine.Particles.Collapse;
+namespace Voxelite.Particles.Collapse;
 
 /// <summary>
 /// The cosmetic show of what becomes of a dead garden boss, beside what its body shows of itself

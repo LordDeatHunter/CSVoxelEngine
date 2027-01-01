@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.OrbTable;
+namespace Voxelite.UI.OrbTable;
 
 /// <summary>What a point on the orb table's screen lands on (<see cref="OrbTableLayout.HitAt"/>).</summary>
 public enum OrbTableHitKind : byte

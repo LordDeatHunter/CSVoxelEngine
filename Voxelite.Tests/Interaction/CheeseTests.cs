@@ -2,10 +2,10 @@ using System;
 using System.Numerics;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>Cutting a cheese through the authoritative world's own right-click (<c>stageWork</c>,
-/// <see cref="VoxelEngine.Interaction.StageWorkInteraction"/>).</summary>
+/// <see cref="Voxelite.Interaction.StageWorkInteraction"/>).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class CheeseTests : IDisposable

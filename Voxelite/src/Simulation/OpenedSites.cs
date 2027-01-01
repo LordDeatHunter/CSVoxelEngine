@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Networking;
+using Voxelite.Networking;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// The boxes of one kind of locked structure (<see cref="Chunks.ChunkManager.SiteLock"/>) that have been opened or conquered,

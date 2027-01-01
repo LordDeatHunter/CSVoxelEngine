@@ -1,4 +1,4 @@
-namespace VoxelEngine.Particles.Sprites;
+namespace Voxelite.Particles.Sprites;
 
 /// <summary>JSON shape of a sprite particle kind (<c>data/particles/&lt;name&gt;.json</c>), read by
 /// <see cref="SpriteParticleRegistry"/>; its frames are the image of the same name in <c>textures/particles/</c>.</summary>

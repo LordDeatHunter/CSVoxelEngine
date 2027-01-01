@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Items;
+using Voxelite.Content.Definitions;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Turns an item's <c>throwBolt</c> object into a <see cref="ThrowBolt"/>, refusing the item (naming its file)
 /// when a field is missing or out of range. Called by <see cref="ItemLoader"/>.</summary>

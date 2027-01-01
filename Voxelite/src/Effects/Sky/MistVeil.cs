@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Sky;
+namespace Voxelite.Effects.Sky;
 
 /// <summary>
 /// One frame's uniform mist: the same <see cref="Density"/> per block everywhere around the eye, with no ground or

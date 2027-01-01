@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Karst;
+namespace Voxelite.WorldGen.Karst;
 
 /// <summary>
 /// The islets of one karst cluster cell (<see cref="KarstIslets"/>): every one stands wholly in its water and keeps

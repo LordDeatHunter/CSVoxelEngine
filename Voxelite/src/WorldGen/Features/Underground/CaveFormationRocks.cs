@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
+using Voxelite.Chunks;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// Gives a Dynamic world's cave formations the rock they grow from, once every stamp has laid its blocks (the cave
@@ -12,7 +12,7 @@ namespace VoxelEngine.WorldGen.Features.Underground;
 /// crystal, a glowing accent: the family's <c>embedded</c> list) borrows the rock beside it; a root of anything else
 /// (soil, sand, wood, a structure's blocks, or air where a later stamp cut the chain) takes the chain away, so nothing
 /// is left as a stone point on a dirt ceiling or hanging from nothing. Each chain is shaped again for the length it has
-/// now (a structure that owns part of its cells cuts it short: <see cref="VoxelEngine.WorldGen.Structures.StructureStamper"/>), ending in a
+/// now (a structure that owns part of its cells cuts it short: <see cref="Voxelite.WorldGen.Structures.StructureStamper"/>), ending in a
 /// tip, or in a middle where it meets the other half of a column; the two halves keep their own roots' rocks. Reads and writes only the chunk's own cells; a chain whose root lies
 /// outside the chunk (one touching its top or bottom layer) is left as it is, which the stamps never make.
 /// </summary>

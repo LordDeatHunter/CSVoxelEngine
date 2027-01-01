@@ -1,7 +1,7 @@
 using System.Globalization;
-using VoxelEngine.Map.Waypoints;
+using Voxelite.Map.Waypoints;
 
-namespace VoxelEngine.UI.Waypoints;
+namespace Voxelite.UI.Waypoints;
 
 /// <summary>The waypoint UI's words.</summary>
 public static class WaypointText

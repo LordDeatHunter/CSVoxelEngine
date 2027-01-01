@@ -6,10 +6,10 @@ using System.Net.Sockets;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Threading;
-using VoxelEngine.Config;
-using VoxelEngine.Player.Look;
+using Voxelite.Config;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.Networking.Client;
+namespace Voxelite.Networking.Client;
 
 /// <summary>Where a connection attempt currently is.</summary>
 public enum NetworkStatus

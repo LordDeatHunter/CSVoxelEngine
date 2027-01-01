@@ -1,8 +1,8 @@
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// How hard a melee weapon hits over time, from the same rules the attack loop runs (GL-free): a sword's chain is the

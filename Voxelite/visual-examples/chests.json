@@ -1,5 +1,5 @@
 {
-  // Chests: run with VOXEL_SCRIPT=visual-examples/chests.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // Chests: run with VOXEL_SCRIPT=visual-examples/chests.json VOXEL_TIME=147 from Voxelite/. Shots land in
   // visual/chests/. Sets the seven chest blocks down in a row on a flat test world (state 1 = facing south, toward the
   // player; a ruin chest's 129 adds the sealed bit worldgen gives it, without which it is as empty as a placed one),
   // opens a ruin chest (it rolls its loot from the hash of its cell), takes from it and puts into it through

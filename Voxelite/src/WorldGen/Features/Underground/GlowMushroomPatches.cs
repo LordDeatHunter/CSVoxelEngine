@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// Where a Dynamic world's glow mushrooms grow: in patches, not one per column. The world is cut into 3D cells of

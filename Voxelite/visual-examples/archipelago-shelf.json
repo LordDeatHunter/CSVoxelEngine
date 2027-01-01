@@ -1,5 +1,5 @@
 {
-  // The archipelago shelf (BIOMEGEN Reference §6, WorldGen/Ocean/ArchipelagoShelf): run from OpenGLTest/ with
+  // The archipelago shelf (BIOMEGEN Reference §6, WorldGen/Ocean/ArchipelagoShelf): run from Voxelite/ with
   //   VOXEL_TIME=200 VOXEL_SCRIPT=visual-examples/archipelago-shelf.json
   // Shots land in visual/archipelago-shelf/. A scripted world is Dynamic (the shelf is Dynamic only). For a
   // before shot, set WorldGenerationConfig.ArchipelagoShelfEnabled to false, rebuild and run the same file.

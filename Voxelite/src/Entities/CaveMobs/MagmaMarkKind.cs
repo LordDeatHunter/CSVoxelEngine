@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>What a <see cref="MagmaMark"/> announces; it names the mark's outline, its tint and its burst.</summary>
 public enum MagmaMarkKind : byte

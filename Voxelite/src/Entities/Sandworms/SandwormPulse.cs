@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms;
+namespace Voxelite.Entities.Sandworms;
 
 /// <summary>
 /// The life in the worm's body (GL-free, cosmetic): the waves of muscle that run down it from the head, slow breaths at rest

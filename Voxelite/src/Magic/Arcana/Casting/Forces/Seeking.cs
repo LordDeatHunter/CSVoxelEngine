@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forces;
+namespace Voxelite.Magic.Arcana.Casting.Forces;
 
 /// <summary>
 /// What a form that has a will of its own goes after (the <c>seek</c> trait, a maw, a spirit): the nearest mob a spell

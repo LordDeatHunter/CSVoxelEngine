@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Garden.Puzzles;
+namespace Voxelite.Tests.WorldGen.Garden.Puzzles;
 
 /// <summary>The puzzles of many made-up gardens.</summary>
 [Collection("Worldgen seed")]

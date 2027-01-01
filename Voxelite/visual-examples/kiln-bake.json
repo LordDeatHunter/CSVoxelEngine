@@ -1,5 +1,5 @@
 {
-  // The kiln's bake chamber: run with VOXEL_SCRIPT=visual-examples/kiln-bake.json VOXEL_TIME=147 from OpenGLTest/.
+  // The kiln's bake chamber: run with VOXEL_SCRIPT=visual-examples/kiln-bake.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/kiln-bake/. A lit mud brick kiln on multiblock-models.json's desert patch with a crucible
   // and five raw fire bricks: the raw stack beside the bowl, then (after a few bakes) the fire bricks on its other side.
   "steps": [

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>The working parts of one shrine, as its simulation asks for them (<c>Simulation/Shrines</c>).</summary>
 public sealed class ShrineFeatures

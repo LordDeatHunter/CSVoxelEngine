@@ -1,5 +1,5 @@
 {
-  // Giant spider check: run from OpenGLTest/ with
+  // Giant spider check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/spiders.json
   // Shots land in visual/spiders/. The camera hovers (creative flight, so it is immune and the spiders still
   // chase it). First on the surface at the spawn: a spider five blocks ahead walks up over the terrain, its

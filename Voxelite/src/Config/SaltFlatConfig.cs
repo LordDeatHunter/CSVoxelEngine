@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the desert's salt flats (WorldGen/Desert/SaltFlats): small dead-level pans of cracked white salt with thin

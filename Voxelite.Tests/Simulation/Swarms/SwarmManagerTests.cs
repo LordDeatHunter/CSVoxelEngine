@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Swarms;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Player;
+using Voxelite.Simulation.Swarms;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Swarms;
+namespace Voxelite.Tests.Simulation.Swarms;
 
 /// <summary>The rules of the insects weapons call (<see cref="SwarmManager"/>): whom they never bite, and that no weapon
 /// calls more than may be about.</summary>

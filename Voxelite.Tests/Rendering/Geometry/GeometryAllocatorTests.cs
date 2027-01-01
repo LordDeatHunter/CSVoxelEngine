@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Rendering.Geometry;
 using Xunit;
 
-namespace VoxelEngine.Tests.Rendering.Geometry;
+namespace Voxelite.Tests.Rendering.Geometry;
 
 /// <summary>
 /// <c>GeometryAllocator</c> is the first-fit free list behind the shared chunk geometry buffers.

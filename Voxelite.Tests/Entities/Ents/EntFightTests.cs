@@ -1,7 +1,7 @@
 using System.Numerics;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Ents;
+namespace Voxelite.Tests.Entities.Ents;
 
 /// <summary>The forest ent's rules, fought headless (<see cref="EntFightRig"/>).</summary>
 public sealed class EntFightTests

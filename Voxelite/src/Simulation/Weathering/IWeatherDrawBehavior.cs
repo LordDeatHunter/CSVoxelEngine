@@ -1,6 +1,6 @@
-using VoxelEngine.Simulation.RandomTicks;
+using Voxelite.Simulation.RandomTicks;
 
-namespace VoxelEngine.Simulation.Weathering;
+namespace Voxelite.Simulation.Weathering;
 
 /// <summary>
 /// What the weather does to a column top <see cref="WeatherDraw"/> drew: the snowfall today, and anything else the sky

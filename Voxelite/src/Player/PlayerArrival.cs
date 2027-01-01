@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// Lands the local player after a jump across the world: the first spawn, a respawn, a <c>/tp</c> or a waystone

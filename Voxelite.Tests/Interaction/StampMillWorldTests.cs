@@ -1,13 +1,13 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Content.Stations;
+using Voxelite.Interaction;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Power;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// The stamp mill, a machine structure (plans/TODO.md P-21), in a live world: built from its frames and converted by

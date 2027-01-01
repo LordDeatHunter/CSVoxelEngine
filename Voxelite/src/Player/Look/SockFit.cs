@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>What of the socks' model (a cuff, folds) shows beside the rest of a look. The paint of a sock lies on the skin, so
 /// pants and shoes cover it by themselves; what stands off the leg would go through them. GL-free.</summary>

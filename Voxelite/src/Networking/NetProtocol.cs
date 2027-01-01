@@ -3,9 +3,9 @@ using System.Buffers.Binary;
 using System.IO;
 using System.Numerics;
 using System.Text;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Networking.ServerSide;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>The message id on the wire (the first byte of every framed payload).</summary>
 public enum NetMessage : byte
@@ -69,7 +69,7 @@ public enum NetMessage : byte
     /// <summary>Client to server: <c>(int x, int y, int z)</c>, a request to open the chest at a cell
     /// (<see cref="ChestNetCodec"/>). Answered with a <see cref="ChestContents"/>.</summary>
     ChestOpen = 62,
-    /// <summary>Client to server: one <see cref="VoxelEngine.Simulation.Chests.ChestMove"/> against the chest the
+    /// <summary>Client to server: one <see cref="Voxelite.Simulation.Chests.ChestMove"/> against the chest the
     /// player has open. Answered with the chest's contents to everyone who has it open, and the mover's inventory.</summary>
     ChestMove = 63,
     /// <summary>Client to server: the player closed its chest panel.</summary>
@@ -94,7 +94,7 @@ public enum NetMessage : byte
     InventoryState = 70,
     /// <summary>Client to server: a sequence id and an <see cref="InventoryIntent"/>.</summary>
     InventoryRequest = 71,
-    /// <summary>Client to server: a <see cref="VoxelEngine.Networking.WorldIntent"/> (break, place, use,
+    /// <summary>Client to server: a <see cref="Voxelite.Networking.WorldIntent"/> (break, place, use,
     /// throw, attack, cast, hammer, waystone trip) with its sequence id (<see cref="WorldIntentCodec"/>).</summary>
     /// <summary>Server to one client: that player's whole quest progress (<see cref="QuestStateCodec"/>), sent on
     /// join and after every change; the client toasts the quests the snapshot newly completes.</summary>
@@ -287,7 +287,7 @@ public static class NetFraming
     /// <see cref="NetMessage.PlayerCorrection"/> that every following
     /// <see cref="NetMessage.PlayerState"/> acks; and a respawn is a
     /// <see cref="NetIntentKind.Respawn"/> world intent. 5: a column answer is the whole
-    /// <see cref="VoxelEngine.Chunks.ColumnTerrain"/> (heights, water levels, corner climate), so a
+    /// <see cref="Voxelite.Chunks.ColumnTerrain"/> (heights, water levels, corner climate), so a
     /// client derives nothing from worldgen. 6: <see cref="NetMessage.EntityList"/> also carries
     /// primed blocks and falling blocks (<see cref="NetEntityKind.PrimedBlock"/>,
     /// <see cref="NetEntityKind.FallingBlock"/>), which a client draws as display-only mirrors.
@@ -860,7 +860,7 @@ public static class NetFraming
     /// <see cref="NetIntentKind.Throw"/> of a bolt item (<see cref="Items.ThrowBolt"/>) that comes with no wind-up; an older
     /// peer would show no swarm.
     /// 252: a player entry carries the accessory worn on the eyes after the armor, which the others draw in place of the
-    /// character's own eyewear (<see cref="VoxelEngine.Player.ArmorLook"/>); an older peer would misread every entry.
+    /// character's own eyewear (<see cref="Voxelite.Player.ArmorLook"/>); an older peer would misread every entry.
     /// 253: whips. A <see cref="NetIntentKind.HeavyCharge"/> carries a byte, whose 2 lets a whip's lash go, and the
     /// <see cref="NetAttackKind.WhipLash"/> attack its charge; <see cref="NetPlayerAction.WhipRaise"/> and
     /// <see cref="NetPlayerAction.WhipLash"/> show them to the others. An older server would misread the first and refuse the

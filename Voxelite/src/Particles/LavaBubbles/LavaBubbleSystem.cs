@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Simulation.Fluids;
 
-namespace VoxelEngine.Particles.LavaBubbles;
+namespace Voxelite.Particles.LavaBubbles;
 
 /// <summary>
 /// The bubbles that swell out of the open lava near the eye and pop, with the drops they fling (drawn by

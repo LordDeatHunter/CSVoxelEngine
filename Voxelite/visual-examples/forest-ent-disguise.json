@@ -4,7 +4,7 @@
   // then by day its tells from close by, its back, the crowns from above, and the crown in the fast leaf style next to the
   // oaks'. Last it wakes (wake-*, every 0.4 s): the oak's leaves shrink into its own crown, in the same green.
   // The trunk, the leaves, their color and their light must match the oaks'; only two knots over a crooked split, a root too
-  // many and a creak may give it away. Run from OpenGLTest/ with VOXEL_TIME=147, once more with VOXEL_RENDERER=vulkan;
+  // many and a creak may give it away. Run from Voxelite/ with VOXEL_TIME=147, once more with VOXEL_RENDERER=vulkan;
   // shots land in visual/forest-ent-disguise/. Its color in another climate: forest-ent-disguise-cold.json.
   "output": "visual/forest-ent-disguise",
   "testWorld": {

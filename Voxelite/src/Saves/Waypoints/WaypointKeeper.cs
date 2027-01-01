@@ -1,7 +1,7 @@
 using System.IO;
-using VoxelEngine.Map.Waypoints;
+using Voxelite.Map.Waypoints;
 
-namespace VoxelEngine.Saves.Waypoints;
+namespace Voxelite.Saves.Waypoints;
 
 /// <summary>
 /// Keeps a <see cref="WaypointBook"/> on this machine: a singleplayer world's in its save folder

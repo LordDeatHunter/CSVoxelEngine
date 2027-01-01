@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Chambers.Forms;
+namespace Voxelite.WorldGen.Chambers.Forms;
 
 /// <summary>
 /// A shard of rock grown like a crystal: a straight hexagonal prism of apothem <see cref="Radius"/> from its foot at

@@ -1,6 +1,6 @@
 {
   // Floating damage numbers: run with VOXEL_SCRIPT=visual-examples/damage-numbers.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/damage-numbers/.
+  // from Voxelite/. Shots land in visual/damage-numbers/.
   // The camera hovers (flying, so immune) at standing height over the goblins scenario's open forest
   // clearing (ground y 9..10), looking down at a slime spawned 2.5 blocks in front and a goblin
   // behind it. A real bare-hand punch (`mine` swings the fist at a mob in the cone before mining)

@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Trees.Features;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Trees.Features;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.WorldGen.Trees;
+namespace Voxelite.WorldGen.Trees;
 
 /// <summary>
 /// The virtual node graph one tree grows in before it is rasterized: one node per wood cell,

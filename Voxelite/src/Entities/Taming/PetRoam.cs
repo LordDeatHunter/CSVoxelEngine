@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Chunks;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>
 /// Where a companion goes (<see cref="TameSpec.Companion"/>), in place of <see cref="PetFollow"/>'s walk at heel: to the

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The life of the water column around a submerged eye, drawn with the bubble billboards: marine

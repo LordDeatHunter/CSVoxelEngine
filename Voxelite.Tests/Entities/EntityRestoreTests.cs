@@ -1,11 +1,11 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Simulation;
+using Voxelite.Entities;
+using Voxelite.Entities.Goblins;
+using Voxelite.Entities.Slimes;
+using Voxelite.Simulation;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities;
+namespace Voxelite.Tests.Entities;
 
 /// <summary>The entity save-restore seams.</summary>
 public sealed class EntityRestoreTests

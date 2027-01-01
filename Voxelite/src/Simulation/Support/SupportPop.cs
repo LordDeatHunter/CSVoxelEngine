@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Simulation.Support;
+namespace Voxelite.Simulation.Support;
 
 /// <summary>
 /// The support pop of the main-thread simulations that write through a <see cref="ChunkCellCache"/>

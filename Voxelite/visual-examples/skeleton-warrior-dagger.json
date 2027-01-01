@@ -1,5 +1,5 @@
 {
-  // Skeleton warrior's held dagger: run from OpenGLTest/ with
+  // Skeleton warrior's held dagger: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/skeleton-warrior-dagger.json
   // Shots land in visual/skeleton-warrior-dagger/. The warrior draws the real copper_dagger item's sprite at the
   // bottom of ArmR (skeleton_warrior.json "held"), not cubes in its model. Same open, flat forest clearing as

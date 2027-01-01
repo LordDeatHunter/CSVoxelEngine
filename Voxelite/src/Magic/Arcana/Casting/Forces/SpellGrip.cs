@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forces;
+namespace Voxelite.Magic.Arcana.Casting.Forces;
 
 /// <summary>
 /// How a spell takes hold of a mob's body (a singularity's pull, a slam's lift and throw, a pull, a lift), and the one

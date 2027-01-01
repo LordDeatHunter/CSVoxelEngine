@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Interaction;
-using VoxelEngine.Juice;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Simulation;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Effects.Climate;
+using Voxelite.Interaction;
+using Voxelite.Juice;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Particles.Crumble;
+namespace Voxelite.Particles.Crumble;
 
 /// <summary>
 /// A block that breaks falls apart: every path that breaks one (<see cref="Interaction.BlockEditor.RemoveBlock"/>, a

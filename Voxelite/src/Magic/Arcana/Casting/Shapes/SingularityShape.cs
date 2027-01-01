@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>A singularity: its dark core, and motes of its strip spiraling in from
 /// <see cref="FieldFormsConfig.SingularityMoteReach"/> core radii, shrinking as they fall in. Reads as a vortex from

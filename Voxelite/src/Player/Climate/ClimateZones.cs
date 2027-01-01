@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Player.Climate;
+namespace Voxelite.Player.Climate;
 
 /// <summary>
 /// Which climate a place has, as a pure rule over what <see cref="ClimateProbe"/> reads of it (GL-free, world-free):

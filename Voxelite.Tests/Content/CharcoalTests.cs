@@ -1,10 +1,10 @@
 using System.Linq;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Lanterns;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
+using Voxelite.Simulation.Lanterns;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>
 /// Charcoal is coal: every place that takes coal (a tag, a recipe's ingredient, a hearth's fuel, a lantern) takes

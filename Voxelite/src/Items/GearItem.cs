@@ -1,6 +1,6 @@
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// A piece of wearable gear: armor or an accessory. It stores in the Gear pool one instance at a time, so a

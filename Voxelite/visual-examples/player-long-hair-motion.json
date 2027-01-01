@@ -1,6 +1,6 @@
 {
   // Long hair in motion (HairSwing): walking, running, crouching, jumping and falling on a plank laid in the open air, then
-  // swimming in the deep ocean, with hair down the back, over the chest and from the crown. Run from OpenGLTest/ with
+  // swimming in the deep ocean, with hair down the back, over the chest and from the crown. Run from Voxelite/ with
   // VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-long-hair-motion.json.
   "output": "visual/player-long-hair-motion",
   "steps": [

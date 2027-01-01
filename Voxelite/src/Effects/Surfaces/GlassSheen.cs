@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Effects.Water;
+using Voxelite.Effects.Water;
 
-namespace VoxelEngine.Effects.Surfaces;
+namespace Voxelite.Effects.Surfaces;
 
 /// <summary>
 /// GL-free twin of the glass sheen in test-fragment.glsl: glass blocks and panes (which share the

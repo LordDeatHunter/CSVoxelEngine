@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Anomalies;
-using VoxelEngine.WorldGen.Arches;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.DesertRocks;
-using VoxelEngine.WorldGen.Funky;
-using VoxelEngine.WorldGen.Karst;
-using VoxelEngine.WorldGen.Monoliths;
-using VoxelEngine.WorldGen.Passages;
-using VoxelEngine.WorldGen.Spires;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Anomalies;
+using Voxelite.WorldGen.Arches;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.DesertRocks;
+using Voxelite.WorldGen.Funky;
+using Voxelite.WorldGen.Karst;
+using Voxelite.WorldGen.Monoliths;
+using Voxelite.WorldGen.Passages;
+using Voxelite.WorldGen.Spires;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Prows;
+namespace Voxelite.WorldGen.Prows;
 
 /// <summary>
 /// Where a Dynamic world's cliff prows (<see cref="CliffProw"/>) stand: at most one per

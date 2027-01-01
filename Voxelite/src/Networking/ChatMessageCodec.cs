@@ -1,7 +1,7 @@
 using System.IO;
-using VoxelEngine.UI.Hud;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// One <see cref="NetMessage.ChatMessage"/> on the wire, the only writer and reader of its fields:

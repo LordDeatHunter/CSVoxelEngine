@@ -7,7 +7,7 @@
       "id": "snarl",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_2.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_2.wav",
         "pitch_semitones": -2,
         "start_ms": 300
       },
@@ -62,7 +62,7 @@
       "id": "throat",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_2.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_2.wav",
         "pitch_semitones": -4,
         "start_ms": 0
       },

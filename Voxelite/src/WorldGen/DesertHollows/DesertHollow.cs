@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Funky;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Funky;
 
-namespace VoxelEngine.WorldGen.DesertHollows;
+namespace Voxelite.WorldGen.DesertHollows;
 
 /// <summary>
 /// One desert hollow: the shape of its rock, column by column (<see cref="TryColumn"/>). Every column is a band of 128 rows

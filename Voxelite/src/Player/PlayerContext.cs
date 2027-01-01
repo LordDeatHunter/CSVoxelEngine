@@ -1,13 +1,13 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Interaction;
-using VoxelEngine.Magic.Arcana.Casting.Charging;
-using VoxelEngine.Magic.Channels;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Quests;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Chunks;
+using Voxelite.Interaction;
+using Voxelite.Magic.Arcana.Casting.Charging;
+using Voxelite.Magic.Channels;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Quests;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// Who an interaction runs for: the eye it is aimed from, the direction it is aimed along, the

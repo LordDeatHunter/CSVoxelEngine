@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Effects.Sky;
+using Voxelite.Effects.Sky;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the surface biomes' own air (<see cref="SurfaceClimate"/>) and the screen-space mist that the biomes and

@@ -1,7 +1,7 @@
-using VoxelEngine.Audio;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Audio;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Entities.Voices;
+namespace Voxelite.Entities.Voices;
 
 /// <summary>
 /// The wings of the flyers whose voice names them (<see cref="VoiceWings"/>: the giant wasp's buzz, the dragonfly's flutter):

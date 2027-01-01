@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Charging;
+namespace Voxelite.Magic.Arcana.Casting.Charging;
 
 /// <summary>
 /// The rules of charging a spell that is not held, GL-free and shared by singleplayer, a client's prediction and a

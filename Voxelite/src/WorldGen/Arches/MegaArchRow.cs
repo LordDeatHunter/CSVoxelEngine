@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Arches;
+namespace Voxelite.WorldGen.Arches;
 
 /// <summary>
 /// A mega arch's row along its axis (<see cref="MegaArch"/>): where each leg stands along the axis, how far the roof's

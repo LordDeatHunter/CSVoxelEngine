@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Loot;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Loot;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 public sealed class LootDepthTests
 {

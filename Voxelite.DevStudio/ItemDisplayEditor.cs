@@ -2,11 +2,11 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Rendering;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// Editable copy of the selected item's <c>display</c> block plus the debugger-only renderer

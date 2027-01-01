@@ -1,7 +1,7 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
+using Voxelite.Chunks;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Lily pads: a flat pad stamped on the cell above a still lake's top water cell. A lake is a

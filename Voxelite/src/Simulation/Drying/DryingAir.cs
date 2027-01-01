@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Drying;
+namespace Voxelite.Simulation.Drying;
 
 /// <summary>What the air at a drying rack does for what hangs on it.</summary>
 public enum DryingAir : byte

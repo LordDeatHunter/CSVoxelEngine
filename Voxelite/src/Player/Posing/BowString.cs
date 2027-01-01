@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
+using Voxelite.Entities;
+using Voxelite.Items;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// Where a held bow's string runs and where the nocked arrow lies, GL-free: the renderer draws what this says, and the

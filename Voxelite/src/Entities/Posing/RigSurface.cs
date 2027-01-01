@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Posing;
+namespace Voxelite.Entities.Posing;
 
 /// <summary>
 /// The skin of a rig as somewhere to pick points on: any point of its faces as likely as any other, in the pose it is

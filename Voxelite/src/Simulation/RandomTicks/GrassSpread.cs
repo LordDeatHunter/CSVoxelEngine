@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Simulation.RandomTicks;
+namespace Voxelite.Simulation.RandomTicks;
 
 /// <summary>
 /// <c>randomTick.behavior: "grassSpread"</c>. A grass cell whose own top is covered

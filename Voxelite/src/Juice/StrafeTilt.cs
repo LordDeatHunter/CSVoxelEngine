@@ -1,6 +1,6 @@
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Juice;
+namespace Voxelite.Juice;
 
 /// <summary>
 /// GL-free rule of the strafe camera tilt: the view rolls a little toward the side the player

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>What a companion is fetching (<see cref="PetFetching"/>): the drop it is after, the one it carries, and how long
 /// it goes on trying. Authoritative side only; not saved (a carried drop is saved as a loose one where the pet is).</summary>

@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Silk.NET.OpenGL;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
+using Voxelite.Graphics;
+using Voxelite.Player;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>One wearable project's skin and bone-local meshes. Owned by the pass that first requests it.</summary>
 internal sealed class ArmorMeshes : IDisposable

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms;
+namespace Voxelite.Entities.Sandworms;
 
 /// <summary>
 /// Where a server's worm was a moment ago (GL-free): a player strikes the body it sees, which is the one the server sent

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>What the quest book remembers for its player: the open page, where each page was looking, the unlocked quests
 /// already seen and the equipped quest. Pages and quests by id, so an edited quest set only loses what it renamed; a save

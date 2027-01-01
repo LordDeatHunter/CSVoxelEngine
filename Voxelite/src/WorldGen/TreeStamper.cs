@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Sources;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// Writes the trees crossing a chunk into its blocks and state bytes during worldgen: the

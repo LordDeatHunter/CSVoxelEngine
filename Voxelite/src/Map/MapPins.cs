@@ -1,17 +1,17 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Dungeons;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Map.Waypoints;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Simulation.Dungeons;
-using VoxelEngine.Simulation.Maps;
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.UI.Hud;
+using Voxelite.Content.Dungeons;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Map.Waypoints;
+using Voxelite.Networking.Client;
+using Voxelite.Simulation.Dungeons;
+using Voxelite.Simulation.Maps;
+using Voxelite.Simulation.Waystones;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Map;
+namespace Voxelite.Map;
 
 /// <summary>What a map pin stands for, which picks its icon and color.</summary>
 public enum MapPinKind : byte

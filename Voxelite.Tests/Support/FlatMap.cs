@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Chunks.Sources;
+using Voxelite.Chunks.Sources;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>A flat loaded map for a fight: 5x5 chunk columns of one block about the origin, up to a top cell.</summary>
 internal static class FlatMap

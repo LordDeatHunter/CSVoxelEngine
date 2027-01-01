@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the wide beaches (<c>WorldGen/Coast/WideBeaches</c>, the <c>Beach</c> biome) and what lies on their sand

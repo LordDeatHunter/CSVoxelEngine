@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Channels;
+namespace Voxelite.Magic.Channels;
 
 /// <summary>
 /// What a held channel shows, as plain data: everything a side that only draws it needs (a remote client gets it in

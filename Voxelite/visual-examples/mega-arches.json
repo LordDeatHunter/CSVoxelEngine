@@ -1,5 +1,5 @@
 {
-  // Mega arches (WorldGen/Arches, docs/agents/biomes.md "Mega arches"): run from OpenGLTest/ with
+  // Mega arches (WorldGen/Arches, docs/agents/biomes.md "Mega arches"): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/mega-arches.json
   // Default seed, Dynamic. Shots land in visual/mega-arches/. The spots come from a headless scan of MegaArchSites:
   // each arch filmed side on from the water or the ground (like the reference), then from under its first arch

@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// A template placed in the world: centered on column (<see cref="X"/>, <see cref="Z"/>), its bottom layer at world y

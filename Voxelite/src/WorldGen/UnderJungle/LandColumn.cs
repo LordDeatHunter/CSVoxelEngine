@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.UnderJungle;
+namespace Voxelite.WorldGen.UnderJungle;
 
 /// <summary>
 /// One world column of the underground jungle: the run of cells the land opens in it and the water that lies there.

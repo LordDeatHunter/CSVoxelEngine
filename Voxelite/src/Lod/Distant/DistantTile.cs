@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Lod.Cells;
+using Voxelite.Lod.Cells;
 
-namespace VoxelEngine.Lod.Distant;
+namespace Voxelite.Lod.Distant;
 
 /// <summary>
 /// The whole-chunk cells of <see cref="Columns"/>^2 chunk columns, which is one region of the outermost far-LOD ring

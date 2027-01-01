@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// Where one world's raw cell writes are reported: a <see cref="ChunkManager"/> owns one and hands it to every chunk

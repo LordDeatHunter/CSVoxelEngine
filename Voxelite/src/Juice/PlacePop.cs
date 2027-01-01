@@ -1,4 +1,4 @@
-namespace VoxelEngine.Juice;
+namespace Voxelite.Juice;
 
 /// <summary>
 /// GL-free twin of the placement pop: the growth a freshly placed block's pop is drawn with

@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.RiverCountry;
+using Voxelite.WorldGen.RiverCountry;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Stepped Dynamic plateau relief, both on <see cref="MathUtils.Terrace"/>: the highland shelves

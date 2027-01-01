@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>Reads one kind of dungeon for the strip. Authoritative side only; main thread only.</summary>
 internal interface IDungeonReader

@@ -2,18 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.RandomTicks;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Caves;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.RandomTicks;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Volcanoes;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Caves;
+namespace Voxelite.Tests.Simulation.Caves;
 
 /// <summary>The volcano arena's breaking deck in the real chamber's generated cells (<see cref="VolcanoDeck"/> writing
 /// what a fight's <see cref="MagmaBreaks"/> decides).</summary>

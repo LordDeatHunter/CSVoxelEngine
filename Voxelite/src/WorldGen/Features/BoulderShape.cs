@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Uplands;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Uplands;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// The rock of one big-boulder cluster (<see cref="BigBoulders"/>), voxelized whole from its hash and the ground round

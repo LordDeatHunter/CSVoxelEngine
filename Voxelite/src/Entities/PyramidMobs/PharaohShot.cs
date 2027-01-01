@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>A cursed orb the pharaoh's fight lets fly this frame, for the manager to launch.</summary>
 /// <param name="Origin">Where it leaves him.</param>

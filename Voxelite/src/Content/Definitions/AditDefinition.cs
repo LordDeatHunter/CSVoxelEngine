@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// The JSON shape of a dungeon's <c>"adit"</c> (<see cref="DungeonDefinition.Adit"/>): a framed tunnel from the entry

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Fishing;
+namespace Voxelite.Simulation.Fishing;
 
 /// <summary>How a <see cref="FishingMinigame"/> stands: still on, or how it ended.</summary>
 public enum FishingOutcome : byte

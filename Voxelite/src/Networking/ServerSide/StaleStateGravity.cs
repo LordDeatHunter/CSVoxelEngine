@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Player;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// The server's own gravity for a player whose client stopped reporting: the movement rules only ever judge the states a

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Igloos;
+namespace Voxelite.WorldGen.Igloos;
 
 /// <summary>
 /// One igloo, as its cell's hash and its ground decided it (<see cref="IglooSites"/>): where its hall stands and how

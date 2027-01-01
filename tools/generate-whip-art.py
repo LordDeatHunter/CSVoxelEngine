@@ -1,6 +1,6 @@
 """Placeholder art of the whips (USER_TODO.md "Whips").
 
-Writes, under OpenGLTest/assets, for each of hide_whip, bone_whip, barbed_whip, rimesteel_whip, magmasteel_whip, stormlash:
+Writes, under Voxelite/assets, for each of hide_whip, bone_whip, barbed_whip, rimesteel_whip, magmasteel_whip, stormlash:
   textures/items/<whip>.png            the 32x32 icon: the lash coiled up, its handle to the lower left
   models/item/<whip>.bbmodel + .png    the handle, drawn in the hand; the lash leaves its "tip" locator
   models/item/<whip>_segment.bbmodel   one piece of the lash: a block along +Y, a block wide, squeezed to size in the game
@@ -23,7 +23,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import texture_folders  # a flat texture path finds the file in its group folder
 
-ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "OpenGLTest", "assets")
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Voxelite", "assets")
 ICONS = os.path.join(ASSETS, "textures", "items")
 MODELS = os.path.join(ASSETS, "models", "item")
 

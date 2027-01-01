@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Interaction.Outlines;
+namespace Voxelite.Interaction.Outlines;
 
 /// <summary>
 /// GL-free: what of an outline an eye would see if the object it is round stood there. A standing object hides the lines

@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Menus;
+using Voxelite.Content.Shapes;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.UI.Guide;
+namespace Voxelite.UI.Guide;
 
 /// <summary>
 /// The guide pages' state, GL-free and the same in both books: the open section, its search, the list it gives and what is

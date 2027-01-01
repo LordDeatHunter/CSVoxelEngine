@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The look of a battle tower's roof altar before, during and at the end of the Skeleton King's ritual

@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using Xunit;
-using static VoxelEngine.Chunks.Chunk;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.Tests.Chunks;
+namespace Voxelite.Tests.Chunks;
 
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.Commands.Arguments;
+namespace Voxelite.Commands.Arguments;
 
 /// <summary>
 /// A block or item by name (a <see cref="ContentItem"/>): a plain name resolves to the block first, like a loot entry,

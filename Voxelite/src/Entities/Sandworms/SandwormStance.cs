@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms;
+namespace Voxelite.Entities.Sandworms;
 
 /// <summary>What the body is shaped by (<see cref="SandwormPosture"/>), all of it known to a client's mirror.</summary>
 /// <param name="Phase">The worm's phase.</param>

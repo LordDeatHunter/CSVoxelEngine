@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Particles.Sprites;
+namespace Voxelite.Particles.Sprites;
 
 /// <summary>
 /// The live sprite particles (<see cref="SpriteParticleKind"/>, named by their file) and the ones an effect holds up for

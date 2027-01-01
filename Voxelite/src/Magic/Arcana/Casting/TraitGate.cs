@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// Paces what a trait does at most now and then for one caster: a patch left where the spell lands, a bolt from the

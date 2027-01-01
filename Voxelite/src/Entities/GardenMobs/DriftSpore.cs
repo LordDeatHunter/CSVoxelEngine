@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// The drift spore: a glowing seedling under a fluffy parachute crown. It drifts quickly sideways round its target at a

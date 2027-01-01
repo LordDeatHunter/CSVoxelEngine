@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
+using Voxelite.Content.Blocks;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Saves;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.Client;
+namespace Voxelite.Tests.Networking.Client;
 
 /// <summary>The client's streamed-chunk path.</summary>
 public sealed class ClientChunkStreamerTests

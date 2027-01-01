@@ -1,19 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles;
-using VoxelEngine.Particles.Crumble;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Barrels;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Juice;
+using Voxelite.Particles;
+using Voxelite.Particles.Crumble;
+using Voxelite.Player;
+using Voxelite.Simulation.Barrels;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
 
-namespace VoxelEngine.Simulation.Explosives;
+namespace Voxelite.Simulation.Explosives;
 
 /// <summary>
 /// Owns everything with a lit fuse: the primed blocks (<see cref="PrimedBlock"/>, any block that explodes,

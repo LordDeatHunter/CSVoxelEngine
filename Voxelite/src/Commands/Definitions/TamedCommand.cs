@@ -1,4 +1,4 @@
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/tamed summon</c>: brings every animal the player tamed to it, wherever it was left.</summary>
 public static class TamedCommand

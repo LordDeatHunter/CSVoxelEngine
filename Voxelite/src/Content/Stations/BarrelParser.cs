@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>Reads a block's <c>barrel</c> object and links each barrel to its filled form. A broken entry throws naming the
 /// block.</summary>

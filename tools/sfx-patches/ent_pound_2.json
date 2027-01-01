@@ -124,7 +124,7 @@
       "id": "earth0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_2.wav",
         "pitch_semitones": -13,
         "start_ms": 0
       },
@@ -169,7 +169,7 @@
       "id": "earth90",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_4.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_4.wav",
         "pitch_semitones": -10,
         "start_ms": 0
       },
@@ -215,7 +215,7 @@
       "id": "boughs20",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_4.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_4.wav",
         "pitch_semitones": -6,
         "start_ms": 0
       },

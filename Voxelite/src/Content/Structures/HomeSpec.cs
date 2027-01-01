@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Structures;
+namespace Voxelite.Content.Structures;
 
 /// <summary>
 /// What a <see cref="StructureKind.SkyHome"/> template tells the ground it stands on: the column a path to it begins at, right

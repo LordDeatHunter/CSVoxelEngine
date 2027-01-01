@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Effects.Surfaces;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering;
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Audio;
+using Voxelite.Effects.Lighting;
+using Voxelite.Effects.Surfaces;
+using Voxelite.Juice;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Rendering;
+using Voxelite.Simulation.Tower;
 
-namespace VoxelEngine.Effects.Tower;
+namespace Voxelite.Effects.Tower;
 
 /// <summary>
 /// What a tower's end looks and sounds like on this side, read off the clock of its record

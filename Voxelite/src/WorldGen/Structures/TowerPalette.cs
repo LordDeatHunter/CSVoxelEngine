@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// What a battle tower is built of, by the biome it stands in: the unbreakable tower brick of its palette (sandstone in the

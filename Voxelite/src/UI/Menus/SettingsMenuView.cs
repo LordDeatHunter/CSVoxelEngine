@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>Per-open state of the settings page: the tab shown (an index into <see cref="SettingsRows.Tabs"/>) and the
 /// slider being dragged (an index into <see cref="SettingsRows.All"/>).</summary>

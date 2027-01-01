@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>Rare, flat-capped desert relief. The site factory uses climate and raw placement
 /// fields only so water and structure queries can safely read the finished land height.</summary>

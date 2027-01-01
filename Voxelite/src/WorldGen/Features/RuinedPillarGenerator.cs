@@ -1,8 +1,8 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Mires;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Mires;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Ruined pillars: a broken stone-brick column of 2-4 cells, some bricks missing, scattered over

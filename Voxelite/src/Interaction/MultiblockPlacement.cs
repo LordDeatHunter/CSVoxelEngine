@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// GL-free search for the build a right-click meant, given the structure's pattern,

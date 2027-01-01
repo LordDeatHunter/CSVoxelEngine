@@ -1,15 +1,15 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Map.Waypoints;
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Waypoints;
-using VoxelEngine.UI.Waystone;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Map.Waypoints;
+using Voxelite.Simulation.Waystones;
+using Voxelite.UI;
+using Voxelite.UI.Waypoints;
+using Voxelite.UI.Waystone;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Navigation;
+namespace Voxelite.Rendering.Overlays.Navigation;
 
 /// <summary>
 /// The waypoint UI over the map screen: the popup that makes or edits a waypoint and the searched list, each row an icon,

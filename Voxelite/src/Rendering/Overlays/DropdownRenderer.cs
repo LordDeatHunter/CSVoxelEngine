@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// Draws a <see cref="DropdownState"/>: the box with the chosen option and a <c>v</c> marker, and while open the

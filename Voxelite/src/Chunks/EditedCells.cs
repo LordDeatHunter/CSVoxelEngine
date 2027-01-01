@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// What a burst of cell edits asks of the mesh pipeline, collected so <see cref="Flush"/> asks it once: each chunk an

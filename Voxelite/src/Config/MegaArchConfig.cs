@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the mega arches (<c>WorldGen/Arches/</c>, Dynamic worlds only): a rock mass standing on 2-4 thick pillars

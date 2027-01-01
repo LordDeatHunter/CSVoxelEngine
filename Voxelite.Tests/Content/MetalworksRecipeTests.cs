@@ -1,10 +1,10 @@
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
+using Voxelite.Content.Recipes;
+using Voxelite.Graphics;
+using Voxelite.Items;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>
 /// The metalworks content pipeline: molten materials, the melt recipes that fill a crucible and

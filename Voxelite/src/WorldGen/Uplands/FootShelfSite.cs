@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Uplands;
+namespace Voxelite.WorldGen.Uplands;
 
 /// <summary>
 /// One foot shelf (<see cref="FootShelves"/>), or the empty default: its middle, its nominal radius and lobed outline, the

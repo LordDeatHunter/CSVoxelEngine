@@ -1,4 +1,4 @@
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// How a glider carries its wearer (<c>equip.glide</c>, worn in the <see cref="GearSlot.Glider"/> slot), in blocks a

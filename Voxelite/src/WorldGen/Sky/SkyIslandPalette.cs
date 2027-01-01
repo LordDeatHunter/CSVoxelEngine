@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// What one <see cref="SkyBiome"/> builds its islands of (<see cref="SkyBiomes.Palette"/>): the

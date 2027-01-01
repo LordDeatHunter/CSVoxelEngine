@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.UI;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.UI;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The inventory list's grid view: a hotbar slot per entry (<see cref="Widgets.ItemSlotRenderer"/>) with its icon and count

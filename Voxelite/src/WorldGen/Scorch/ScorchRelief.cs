@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Scorch;
+namespace Voxelite.WorldGen.Scorch;
 
 /// <summary>
 /// The heightmap half of the shattered scorchlands, folded into each Charred column by

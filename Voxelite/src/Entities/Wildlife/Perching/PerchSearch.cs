@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Entities.Wildlife.Perching;
+namespace Voxelite.Entities.Wildlife.Perching;
 
 /// <summary>Where a bird that likes a perch of its own settles: the nearest tree top (the crow, the owl, the parrot),
 /// a ledge high over the ground (the pterodactyl) or the nearest open water (the duck) among sampled columns round it.</summary>

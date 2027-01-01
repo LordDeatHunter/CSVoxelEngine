@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities.Dinosaurs;
-using VoxelEngine.Entities.Wildlife.Sky;
+using Voxelite.Entities.Dinosaurs;
+using Voxelite.Entities.Wildlife.Sky;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>The animals of the wild, in the order their entity names are listed
 /// (<see cref="WildlifeSpecies.Names"/>) and their network kinds follow.</summary>

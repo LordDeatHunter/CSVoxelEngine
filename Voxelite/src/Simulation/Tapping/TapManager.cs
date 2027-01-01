@@ -3,15 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Player;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation.Tapping;
+namespace Voxelite.Simulation.Tapping;
 
 /// <summary>
 /// The tap holes' latex and the taps draining them (<see cref="TapHoles"/> says where a hole is). A hole nobody drained

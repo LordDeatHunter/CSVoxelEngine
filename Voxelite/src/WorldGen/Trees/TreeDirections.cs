@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Trees;
+namespace Voxelite.WorldGen.Trees;
 
 /// <summary>
 /// The six face directions a tree grows along, in <c>Chunk.CubeFaces</c> order (0 -Z, 1 +Z,

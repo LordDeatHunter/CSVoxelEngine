@@ -1,5 +1,5 @@
 {
-  // Sun glitter check: run from OpenGLTest/ with
+  // Sun glitter check: run from Voxelite/ with
   //   VOXEL_TIME=360 VOXEL_SCRIPT=visual-examples/water-glitter.json
   // Shots land in visual/water-glitter/. At VOXEL_TIME=360 (about 375 by the shots) the sun stands
   // about 20 degrees up toward yaw ~159. Flight holds every pose over the warm sea at x~432, z~0 (10+

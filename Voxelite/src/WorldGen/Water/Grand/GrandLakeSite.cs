@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Water.Shores;
+using Voxelite.WorldGen.Water.Shores;
 
-namespace VoxelEngine.WorldGen.Water.Grand;
+namespace Voxelite.WorldGen.Water.Grand;
 
 /// <summary>
 /// One accepted grand lake (<see cref="GrandLakes.SiteAt"/>; a cell without one is null): its bent center line

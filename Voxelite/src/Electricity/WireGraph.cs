@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>
 /// Every wire of one world, by id, with the lookups its readers need: by the connector it is tied to, by the chunk

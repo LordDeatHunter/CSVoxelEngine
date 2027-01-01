@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.Entities.Ents;
+namespace Voxelite.Entities.Ents;
 
 /// <summary>
 /// The oak a sleeping <see cref="ForestEnt"/> passes for: a mature one grown by the forest's own growth engine, so it has

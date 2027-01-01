@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>
 /// One block texture laid out as a spritesheet: a grid of <see cref="Cols"/> by <see cref="Rows"/> cells
 /// read left to right, top to bottom, of which the first <see cref="Frames"/> are animation frames. A cell is a
 /// pattern <see cref="Span"/> blocks wide and high, so a surface does not repeat on every block: each frame is sliced
 /// into <see cref="LayersPerFrame"/> tile-sized layers (its blocks row by row from the top-left), frame by frame. All of
-/// them lie in the sheet array (<see cref="VoxelEngine.Graphics.TextureAtlas.BuildSheets"/>); the block atlas holds the
+/// them lie in the sheet array (<see cref="Voxelite.Graphics.TextureAtlas.BuildSheets"/>); the block atlas holds the
 /// first frame alone, its very first layer under the texture's own name, which is what a mesh carries. The world shader
 /// picks the frame by the clock and the block of the pattern by world position (<c>SheetPlace</c> in test-fragment.glsl).
 /// </summary>
@@ -37,7 +37,7 @@ public sealed record TextureSheet(string Texture, int Cols, int Rows, int Frames
 
 /// <summary>
 /// Every spritesheet a block or a molten material declares, collected by their loaders during
-/// <see cref="ContentRegistry.Load"/>. Read by <see cref="VoxelEngine.Graphics.TextureAtlas"/> when it
+/// <see cref="ContentRegistry.Load"/>. Read by <see cref="Voxelite.Graphics.TextureAtlas"/> when it
 /// slices the block textures and by the render setup for the frame rate, so it is read-only after load.
 /// </summary>
 public static class TextureSheetRegistry

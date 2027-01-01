@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Trees;
+namespace Voxelite.WorldGen.Trees;
 
 /// <summary>
 /// Static registry of every <see cref="TreeSpecies"/>, published once by

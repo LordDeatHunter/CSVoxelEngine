@@ -1,7 +1,7 @@
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
 
-namespace VoxelEngine.UI.Hud.Passing;
+namespace Voxelite.UI.Hud.Passing;
 
 /// <summary>
 /// Everything the HUD shows for a while and then lets go: the hotbar's name and pops, the toast line, the pickup rows, the

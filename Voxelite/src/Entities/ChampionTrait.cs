@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>The extra a champion mob may roll on top of its bigger body, health and damage (<see cref="RegionDanger"/>,
 /// CB-6); <see cref="None"/> for an ordinary mob or a champion that rolled none.</summary>

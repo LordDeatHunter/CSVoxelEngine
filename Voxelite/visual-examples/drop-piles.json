@@ -1,5 +1,5 @@
 {
-  // Drop piles: run from OpenGLTest/ with
+  // Drop piles: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/drop-piles.json
   // Shots land in visual/drop-piles/. A creative player stands on a stone slab in the sky.
   //   thrown-flight, thrown-flight2: 300 cobblestone thrown as Ctrl+Q does fly as ONE pile, not a scatter

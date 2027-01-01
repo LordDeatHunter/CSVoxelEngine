@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Player.Dodge;
-using Pose = VoxelEngine.Player.PlayerModel.Pose;
+using Voxelite.Player.Dodge;
+using Pose = Voxelite.Player.PlayerModel.Pose;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// The dodge's body as pure functions of its progress t (0..1, <see cref="PlayerModel.DodgeProgress"/>): a slide

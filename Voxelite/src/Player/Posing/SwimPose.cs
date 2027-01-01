@@ -1,7 +1,7 @@
 using System;
-using Pose = VoxelEngine.Player.PlayerModel.Pose;
+using Pose = Voxelite.Player.PlayerModel.Pose;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>The swim stroke's arm-out shape and the swim and surface-float leg pose laid over the base pose.</summary>
 internal sealed class SwimPose

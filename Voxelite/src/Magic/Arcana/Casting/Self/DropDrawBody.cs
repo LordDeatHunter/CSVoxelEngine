@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Self;
+namespace Voxelite.Magic.Arcana.Casting.Self;
 
 /// <summary>
 /// Void or pull cast on yourself: for its seconds the item drops within <see cref="SelfCastConfig.DrawReach"/> of the

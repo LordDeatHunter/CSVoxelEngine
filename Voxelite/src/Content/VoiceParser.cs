@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Voices;
+using Voxelite.Content.Definitions;
+using Voxelite.Entities;
+using Voxelite.Entities.Voices;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Compiles an entity's <c>voice</c> object (<see cref="VoiceDefinition"/>). A wrong number, or a clip or event the
 /// model does not have, refuses the entity; a sound group without clips warns and that part stays silent.</summary>

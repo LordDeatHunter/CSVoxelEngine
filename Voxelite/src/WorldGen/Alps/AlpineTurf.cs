@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.Content;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Alps;
+namespace Voxelite.WorldGen.Alps;
 
 /// <summary>What stands on a grassy ramp at one column: how far rock stands out of it, and what the column wears.</summary>
 internal readonly record struct AlpineTurfColumn(float Lift, CraggySurface Surface);

@@ -1,8 +1,8 @@
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// The one rule set every fluid container follows, read from item data and never from an id: a vessel (any item

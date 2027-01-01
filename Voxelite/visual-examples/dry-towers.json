@@ -1,7 +1,7 @@
 {
   // The dry towers (docs/agents/biomes.md "Dry towers") on the default seed: a pale steppe row from down its scree slope,
   // from the air, from 550 blocks off and from inside a cleft, a red desert row, a sandstone one, a row in the steppe hills,
-  // and the older kinds of rock in dry land beside them. Dynamic. Run from OpenGLTest/ with
+  // and the older kinds of rock in dry land beside them. Dynamic. Run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/dry-towers.json
   "steps": [
     { "op": "fly" },

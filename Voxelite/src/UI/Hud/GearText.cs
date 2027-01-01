@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using VoxelEngine.Items;
-using VoxelEngine.Player.Climate;
+using Voxelite.Items;
+using Voxelite.Player.Climate;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>The words of gear: one stat change as a line, and a stat sum as the lines of the equipment card (GL-free).</summary>
 public static class GearText

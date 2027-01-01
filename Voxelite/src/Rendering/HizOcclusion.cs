@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks.Meshing;
+using Voxelite.Chunks.Meshing;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// One inclusive pixel rectangle of the frame (or of a <see cref="HizPyramid"/>'s source), in

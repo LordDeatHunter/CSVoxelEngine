@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.UI;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Stations;
+namespace Voxelite.Rendering.Overlays.Stations;
 
 /// <summary>The glass in the look's frame between a machine and what stands at its sides, with the items in it, always running to
 /// the right, and the collar the pipes meet the machine in. Render thread only.</summary>

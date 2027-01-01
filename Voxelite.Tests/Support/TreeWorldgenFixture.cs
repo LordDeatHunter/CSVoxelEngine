@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
 using Xunit;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// Shared helpers of the worldgen tree facts: finding a wooded forest chunk column, generating

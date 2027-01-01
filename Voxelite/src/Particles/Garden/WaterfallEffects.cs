@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.Particles.Garden;
+namespace Voxelite.Particles.Garden;
 
 /// <summary>
 /// The life of a Lost Garden's waterfall room near the camera: faint jade and gold stars drift up from the pool, mist hangs

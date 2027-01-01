@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using VoxelEngine.Networking;
+using Voxelite.Networking;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// The player's saved multiplayer servers, in one JSON file. Mirrors <see cref="WorldStore"/>'s
@@ -29,7 +29,7 @@ public sealed class ServerStore(string path)
     /// <summary>Where the game keeps its server list (beside the saves folder).</summary>
     public static string DefaultPath =>
         System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "CSVoxelEngine", "servers.json");
+            "Voxelite", "servers.json");
 
     /// <summary>The list file this store reads and writes.</summary>
     public string Path { get; } = System.IO.Path.GetFullPath(path);

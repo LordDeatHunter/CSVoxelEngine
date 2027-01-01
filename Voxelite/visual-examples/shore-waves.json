@@ -1,6 +1,6 @@
 {
   // Waves on the shores of a lake (the shore field, "Shore waves" in docs/agents/rendering.md): run with
-  // VOXEL_SCRIPT=visual-examples/shore-waves.json VOXEL_TIME=147 from OpenGLTest/, and once more with VOXEL_RENDERER=vulkan. Shots
+  // VOXEL_SCRIPT=visual-examples/shore-waves.json VOXEL_TIME=147 from Voxelite/, and once more with VOXEL_RENDERER=vulkan. Shots
   // land in visual/shore-waves/. A lake 60 by 60: sand along its north shore with a stone block standing out into it and a
   // cove, stone along the west with a wall one block high on part of it, a cliff along the east. One wave from standing height, one from above, the corner, a wave
   // up the cliff and one over the low wall, a pond with no waves, and an edit (a pier and a channel) the waves follow. All of it stands on stone.

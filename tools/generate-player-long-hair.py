@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from player_hair_kit import Hair, around, coplanar  # noqa: E402
 
-ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets"
 
 # A tie is the accent: pure blues, 160 the color itself (LookTint)
 TIE = ((0, 0, 92, 255), (0, 0, 125, 255), (0, 0, 160, 255), (0, 0, 194, 255))

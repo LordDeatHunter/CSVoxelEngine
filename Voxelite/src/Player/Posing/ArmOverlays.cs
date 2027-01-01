@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>Lays the pose-specific arm frames (jump, swim stroke and float, rope climb, dodge slide, punch chamber, cocked throw) over the base arm frames.</summary>
 internal sealed class ArmOverlays

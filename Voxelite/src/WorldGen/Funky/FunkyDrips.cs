@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Funky;
+namespace Voxelite.WorldGen.Funky;
 
 /// <summary>
 /// Stone drips under the funky terrain's overhangs: a hashed share of the underside cells (solid with air right

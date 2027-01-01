@@ -1,8 +1,8 @@
-using VoxelEngine.Quests;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Quests;
+using Voxelite.UI.InventoryPanel;
 
 
-namespace VoxelEngine.Player.Accounts;
+namespace Voxelite.Player.Accounts;
 
 /// <summary>
 /// Which player an inventory, a status pool or a context belongs to, for what the simulation owes them: quest credit, toasts

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Arches;
+namespace Voxelite.WorldGen.Arches;
 
 /// <summary>
 /// The vines on a mega arch whose site rolled them (<see cref="MegaArch.Vines"/>, only where the climate is mild and

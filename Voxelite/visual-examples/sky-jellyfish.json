@@ -1,5 +1,5 @@
 {
-  // Sky jellyfish check: run from OpenGLTest/ with
+  // Sky jellyfish check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-jellyfish.json
   // Shots land in visual/sky-jellyfish/. The camera hovers in the sky band (creative flight), kills whatever the
   // ring spawners raised and spawns one sky jellyfish in the open air in front of it with the exact-feet form of

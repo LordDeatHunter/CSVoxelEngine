@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>
 /// Turns wheel deltas into whole steps, for what moves one item per notch (the hotbar, a staff's spell slot, the

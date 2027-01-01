@@ -2,20 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Garden.Puzzles;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.Content.Structures;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Simulation.Garden.Puzzles;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
+using Voxelite.WorldGen.Sky;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>
 /// A Lost Garden's puzzles over a loopback server: a garden is laid round the joined player so that one room of it stands on

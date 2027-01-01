@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Hazards;
+using Voxelite.Chunks;
+using Voxelite.Entities.Hazards;
 
-namespace VoxelEngine.Entities.Crawlers;
+namespace Voxelite.Entities.Crawlers;
 
 /// <summary>
 /// A* over the faces of the block grid, the graph a crawler walks: a node is a <see cref="CrawlerFoothold"/> (an air

@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Sky.Homes;
+namespace Voxelite.WorldGen.Sky.Homes;
 
 /// <summary>
 /// Where a cliff house can hang: a rim whose top holds the landing, rock behind the whole back wall and down the shaft, and

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>One thing drying racks dry (<c>recipes/dry/&lt;name&gt;.json</c>): an input hung up becomes its result after the
 /// seconds, one for one. Every rack that can bear its weight takes it.</summary>

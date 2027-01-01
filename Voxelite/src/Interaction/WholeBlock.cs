@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction.Outlines;
-using VoxelEngine.Interaction.Wheels;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction.Outlines;
+using Voxelite.Interaction.Wheels;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// GL-free: which object a world cell belongs to. A block that fills several cells (a multiblock's anchor and

@@ -1,10 +1,10 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Simulation.Fluids;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks.Meshing;
+namespace Voxelite.Tests.Chunks.Meshing;
 
 public sealed class FoamFeetTests
 {

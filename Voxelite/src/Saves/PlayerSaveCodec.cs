@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// Reads and writes a world's <see cref="FileName"/> (<see cref="PlayerSaveData"/> as indented

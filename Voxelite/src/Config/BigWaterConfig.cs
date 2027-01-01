@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the Dynamic world's larger water: the big river stretches (<c>WorldGen/Water/BigRivers</c>), the irregular

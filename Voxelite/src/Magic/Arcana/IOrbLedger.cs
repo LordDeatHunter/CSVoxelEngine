@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// Where a bind takes filled orbs from and puts empty ones back: the player's inventory

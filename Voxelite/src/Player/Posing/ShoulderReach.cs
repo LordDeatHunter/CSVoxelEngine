@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>Where each shoulder is pulled toward its reaching arm (jump, swim stroke, cocked throw, a blade swing, punch), the target the owner's pull springs chase.</summary>
 internal sealed class ShoulderReach

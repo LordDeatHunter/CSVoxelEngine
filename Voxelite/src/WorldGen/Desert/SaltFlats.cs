@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.DesertHollows;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.DesertHollows;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Desert;
+namespace Voxelite.WorldGen.Desert;
 
 /// <summary>
 /// The desert's salt flats: rare small <see cref="SaltFlat"/>s, at most one per 2^<see cref="SaltFlatConfig.CellShift"/>-block

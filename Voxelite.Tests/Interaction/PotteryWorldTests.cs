@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Simulation.WorkStations;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Simulation.WorkStations;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>The potter's table in a live world.</summary>
 [Collection("Worldgen seed")]

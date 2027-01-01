@@ -1,12 +1,12 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
+using Voxelite.Entities;
+using Voxelite.Entities.Goblins;
+using Voxelite.Entities.Slimes;
+using Voxelite.Player;
+using Voxelite.Simulation;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Slimes;
+namespace Voxelite.Tests.Entities.Slimes;
 
 /// <summary>Slime splitting.</summary>
 public sealed class SlimeSplitTests

@@ -1,5 +1,5 @@
 {
-  // Seed 1337 Dynamic Jungle closeups. Run from OpenGLTest/ with VOXEL_TIME=147.
+  // Seed 1337 Dynamic Jungle closeups. Run from Voxelite/ with VOXEL_TIME=147.
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },

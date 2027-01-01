@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.CaveMobs;
+using Voxelite.Chunks;
+using Voxelite.Entities.CaveMobs;
 
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>
 /// The mummy: the desert pyramid's undead, a slow, tough <see cref="MeleeBrute"/> that hits hard. In reach it swings

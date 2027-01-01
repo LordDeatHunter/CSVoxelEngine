@@ -1,7 +1,7 @@
 using System;
 using Silk.NET.Input;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// Repeats a held editing key the way the system repeats a held letter: once after

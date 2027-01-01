@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Magic.Arcana.Casting.Forces;
+using Voxelite.Entities;
+using Voxelite.Magic.Arcana.Casting.Forces;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// Storm's form: a bolt that is there at once. It strikes the first mob or cell on the line from the staff's tip

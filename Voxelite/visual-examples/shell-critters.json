@@ -1,5 +1,5 @@
 // The shell critters beside a mouse, and a skull crab that was hurt: run with
-// VOXEL_SCRIPT=visual-examples/shell-critters.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+// VOXEL_SCRIPT=visual-examples/shell-critters.json VOXEL_TIME=147 from Voxelite/. Shots land in
 // visual/shell-critters/. A flat world of sand. "out" is the row with the camera flying (a flying player is no threat:
 // they stay out): snail, crystal snail, hermit crab, skull crab, mouse, left to right, the crabs about the mouse's size.
 // "withdrawn" is the row a moment after the player left creative and landed beside it (the mouse has bolted). Then every mob takes one point

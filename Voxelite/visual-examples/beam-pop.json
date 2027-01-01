@@ -1,6 +1,6 @@
 {
   // The mining and placement pop of a timber beam: it must wear the bark on its long sides and the end grain on its
-  // ends only, as the chunk mesh draws it, never the end grain all round. Run from OpenGLTest/ with VOXEL_TIME=147
+  // ends only, as the chunk mesh draws it, never the end grain all round. Run from Voxelite/ with VOXEL_TIME=147
   // VOXEL_SCRIPT=visual-examples/beam-pop.json. Just over the spawn's canopy: a post at rest, the same post mid-hit (survival), then
   // a post placed on a stone block, shot at once while it pops in and again at rest.
   "steps": [

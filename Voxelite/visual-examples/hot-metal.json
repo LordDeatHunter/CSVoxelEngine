@@ -1,5 +1,5 @@
 {
-  // Hot metal: run with VOXEL_SCRIPT=visual-examples/hot-metal.json VOXEL_TIME=147 (and 1494 for the night) from OpenGLTest/.
+  // Hot metal: run with VOXEL_SCRIPT=visual-examples/hot-metal.json VOXEL_TIME=147 (and 1494 for the night) from Voxelite/.
   // Shots land in visual/hot-metal/. In bloomery.json's forest clearing (ground y 9..10): hot metals in the hotbar and the
   // hand beside their cold ones, dropped on the grass, stacked on anvils, the anvil's outline, and two pieces hissing in water.
   "output": "visual/hot-metal/shots",

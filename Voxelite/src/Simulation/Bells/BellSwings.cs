@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Simulation.Bells;
+namespace Voxelite.Simulation.Bells;
 
 /// <summary>
 /// The bells that are swinging after a stroke (<see cref="BlockType.IsBell"/>). A stroke is a state write

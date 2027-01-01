@@ -10,7 +10,7 @@ import os
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEXTURES = os.path.join(ROOT, "OpenGLTest", "assets", "textures")
+TEXTURES = os.path.join(ROOT, "Voxelite", "assets", "textures")
 
 ASPECTS = {
     "fire": "FF6A1F", "frost": "8FD8FF", "water": "2F7BE6", "earth": "A8743F", "air": "DDF3E4",

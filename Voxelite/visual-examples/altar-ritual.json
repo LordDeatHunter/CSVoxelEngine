@@ -1,5 +1,5 @@
 {
-  // The roof altar's show from its wait to the King's arrival: run from OpenGLTest/ with
+  // The roof altar's show from its wait to the King's arrival: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/altar-ritual.json
   // and again with a night VOXEL_TIME (see the visual-verify skill), each also with VOXEL_RENDERER=vulkan.
   // Shots land in visual/altar-ritual/. The tower is skeleton-king.json's (default seed; the altar at (6687, 41, 7039)).

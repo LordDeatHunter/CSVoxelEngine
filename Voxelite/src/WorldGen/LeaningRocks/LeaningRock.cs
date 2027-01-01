@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.WorldGen.LeaningRocks;
+namespace Voxelite.WorldGen.LeaningRocks;
 
 /// <summary>
 /// One giant leaning rock (<see cref="LeaningRockSites"/>): a wedge like a shark's fin. Along its heading the back climbs

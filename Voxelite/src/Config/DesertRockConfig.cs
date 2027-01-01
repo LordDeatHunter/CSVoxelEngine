@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the desert rock formations (<c>WorldGen/DesertRocks/</c>, Dynamic worlds only): buttes on layered bases,

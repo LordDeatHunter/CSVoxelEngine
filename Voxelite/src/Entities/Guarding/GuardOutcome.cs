@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Guarding;
+namespace Voxelite.Entities.Guarding;
 
 /// <summary>What a blow did to a mob's guard (<see cref="MobGuard.Receive"/>).</summary>
 public enum GuardOutcome : byte

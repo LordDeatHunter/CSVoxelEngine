@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Config;
+using Voxelite.Config;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// How worn armor changes a blow (GL-free). A mob's blow or a blast loses armor's points flat; a blow from the surroundings (a

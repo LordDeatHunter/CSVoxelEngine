@@ -1,6 +1,6 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
-/// <summary>The whips' shared tuning (<see cref="VoxelEngine.Whips.WhipProfile"/> holds what each whip has of its own):
+/// <summary>The whips' shared tuning (<see cref="Voxelite.Whips.WhipProfile"/> holds what each whip has of its own):
 /// the attack's timing and damage, how the aim forgives, and how the lash is moved.</summary>
 public static class WhipConfig
 {

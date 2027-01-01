@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>Paints the texture of a character's body: the skin in its color, the underwear, which is always worn
 /// (<see cref="LookStyles.Underwear"/>), then the face and the clothes that lie on it. A pure green texel (R = B = 0) of a paint is

@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Sky;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Sky;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>
 /// A MEASUREMENT HARNESS for PERF_TODO G1, not a regression guard. It prints the cost of

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Trees.Logics;
+namespace Voxelite.WorldGen.Trees.Logics;
 
 /// <summary>
 /// Tiered growth (a spruce), driven by the species' <see cref="TreeSpecies.Tiers"/>: a straight trunk that forks only

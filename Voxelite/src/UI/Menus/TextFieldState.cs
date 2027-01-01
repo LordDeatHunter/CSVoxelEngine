@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>Where <see cref="TextFieldState.MoveCaret"/> goes.</summary>
 public enum CaretMove { Left, Right, WordLeft, WordRight, Start, End }

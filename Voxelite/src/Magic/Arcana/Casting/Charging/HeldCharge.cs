@@ -1,6 +1,6 @@
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Charging;
+namespace Voxelite.Magic.Arcana.Casting.Charging;
 
 /// <summary>
 /// The charge one caster holds, GL-free, the charging twin of <see cref="Channels.HeldChannel"/>: it begins when the

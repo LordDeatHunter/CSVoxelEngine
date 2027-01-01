@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Particles.Heave;
+namespace Voxelite.Particles.Heave;
 
 /// <summary>
 /// The bosses' blows made visible on the ground (cosmetic: singleplayer and a client, never a server): the

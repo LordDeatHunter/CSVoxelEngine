@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>JSON shape of <c>assets/data/items/&lt;group&gt;/&lt;name&gt;.json</c>.</summary>
 public sealed class ItemDefinition
@@ -115,7 +115,7 @@ public sealed class ItemDefinition
         public float? StaminaCost { get; set; }
     }
 
-    /// <summary>What makes the item a whip (see <see cref="VoxelEngine.Whips.WhipProfile"/> and <see cref="WhipParser"/>), or null.
+    /// <summary>What makes the item a whip (see <see cref="Voxelite.Whips.WhipProfile"/> and <see cref="WhipParser"/>), or null.
     /// Required by, and only legal on, a <c>whip</c> attack, whose damage it gives in place of <c>entityDamage</c>.</summary>
     public WhipDefinition? Whip { get; set; }
 
@@ -200,7 +200,7 @@ public sealed class ItemDefinition
 
     /// <summary>A bow's <c>fullDraw</c>: the sprite particles (<c>data/particles</c>) its full-draw shot leaves, each the
     /// parted air's when absent and nothing when <c>none</c>, and whether <c>burst</c> and <c>chips</c> are <c>tinted</c> by what was shot
-    /// (<see cref="VoxelEngine.Items.ShotLook"/>).</summary>
+    /// (<see cref="Voxelite.Items.ShotLook"/>).</summary>
     public sealed class BowFullDrawDefinition
     {
         public string? Streak { get; set; }
@@ -333,7 +333,7 @@ public sealed class ItemDefinition
 
     /// <summary>The <c>throwModel</c> object: the 3D shape a flying copy is drawn as, and only a flying one (the icon,
     /// the drop and the copy in a hand stay the sprite). Not with <see cref="HeldModel"/>, <see cref="ThrowBlock"/> or
-    /// <see cref="ThrowSticks"/>. See <see cref="VoxelEngine.Content.Models.ThrowModel"/> and
+    /// <see cref="ThrowSticks"/>. See <see cref="Voxelite.Content.Models.ThrowModel"/> and
     /// <see cref="Content.ThrowModelParser"/>.</summary>
     public ThrowModelDefinition? ThrowModel { get; set; }
 
@@ -521,7 +521,7 @@ public sealed class ItemDefinition
         public StaffArcanaDefinition? Arcana { get; set; }
     }
 
-    /// <summary>The <c>staff.arcana</c> object, compiled by <see cref="VoxelEngine.Content.Arcana.StaffArcanaParser"/>.</summary>
+    /// <summary>The <c>staff.arcana</c> object, compiled by <see cref="Voxelite.Content.Arcana.StaffArcanaParser"/>.</summary>
     public sealed class StaffArcanaDefinition
     {
         /// <summary>How many spell circles it holds, one per slot; 1..<see cref="SpellConfig.StaffMaxSlots"/>.</summary>
@@ -800,7 +800,7 @@ public sealed class ItemDefinition
     /// <c>assets/models/item/javelin.bbmodel</c>) the item is drawn as in the world: in a hand, thrown and
     /// dropped. The sprite stays the inventory icon, and the model takes the sprite's place in its own
     /// space, so <see cref="Display"/> and <see cref="ThrowAligned"/> pose it the same way (see
-    /// <see cref="VoxelEngine.Content.Models.HeldModel"/> for how to author one).
+    /// <see cref="Voxelite.Content.Models.HeldModel"/> for how to author one).
     /// </summary>
     public string? HeldModel { get; set; }
 
@@ -868,7 +868,7 @@ public sealed class ItemDefinition
     /// Frames are row-major (frame 0 is the top-left cell) and picked per draw by
     /// <c>mode</c>: <c>heading</c> selects from the player's compass heading (north = 0),
     /// <c>loop</c> slides through them at <c>fps</c>, <c>clock</c> follows the time of day (its frames are laid out
-    /// as <see cref="VoxelEngine.UI.Hud.ClockFace"/> says). Omit the whole object for a plain sprite.
+    /// as <see cref="Voxelite.UI.Hud.ClockFace"/> says). Omit the whole object for a plain sprite.
     /// </summary>
     public SpritesheetDefinition? Spritesheet { get; set; }
 

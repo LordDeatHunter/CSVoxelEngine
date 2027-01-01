@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Chunks;
+using Voxelite.Content.Stations;
+using Voxelite.Magic.Arcana;
+using Voxelite.Simulation.Arcana;
+using Voxelite.Simulation.Power;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// What the look-at label shows over an arcana work, GL-free: on an alembic (either half) a status line when it is

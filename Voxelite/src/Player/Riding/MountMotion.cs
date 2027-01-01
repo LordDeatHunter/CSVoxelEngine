@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Taming;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Taming;
 
-namespace VoxelEngine.Player.Riding;
+namespace Voxelite.Player.Riding;
 
 /// <summary>What a rider asks of its mount this frame: the steer along and across its look (each -1..1), the look
 /// itself (unit; a flyer follows its pitch), the up, down and jump keys, and a walker's sprint.</summary>

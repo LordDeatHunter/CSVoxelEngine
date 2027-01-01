@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.DesertHollows;
+namespace Voxelite.WorldGen.DesertHollows;
 
 /// <summary>
 /// The ground plan of one desert hollow, rolled from its hash: the lobed rim, the cleft that comes down a ramp from the

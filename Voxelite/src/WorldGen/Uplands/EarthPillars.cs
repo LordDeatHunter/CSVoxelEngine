@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Uplands;
+namespace Voxelite.WorldGen.Uplands;
 
 /// <summary>
 /// Earth pillars (Dynamic only): tall, narrow, tapering dirt spires with stone strata, grass on every ledge

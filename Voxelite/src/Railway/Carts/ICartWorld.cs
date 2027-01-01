@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Railway.Carts;
+namespace Voxelite.Railway.Carts;
 
 /// <summary>
 /// What a cart's step asks of the world around the track (<see cref="CartMotion"/>): whether the blocks at a point are

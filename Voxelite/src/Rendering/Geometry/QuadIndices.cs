@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Rendering.Geometry;
+namespace Voxelite.Rendering.Geometry;
 
 /// <summary>
 /// The one index pattern every pooled mesh has: quad <c>q</c> is the triangles <c>4q + (0, 1, 2)</c> and

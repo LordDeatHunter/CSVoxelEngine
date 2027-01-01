@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>Every scar a character can have, as the content loaded them, and which of them do not go together: measured once from
 /// their paints, never listed. Published once; safe to read from any thread after that.</summary>

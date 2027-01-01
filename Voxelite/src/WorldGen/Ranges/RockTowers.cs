@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// Rock towers (Dynamic worlds only): blocky rock that rises abruptly out of gentle land. In temperate and cold

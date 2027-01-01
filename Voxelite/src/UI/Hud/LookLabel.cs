@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Arcana;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// The look-at label's rule, GL-free: what the label under the crosshair reads and how it draws.

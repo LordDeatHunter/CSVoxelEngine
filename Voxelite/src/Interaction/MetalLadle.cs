@@ -1,11 +1,11 @@
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Content;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
+using Voxelite.Audio;
+using Voxelite.Content;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// Fills the vessel in hand with the molten metal standing in a kiln's crucible or a smeltery, by a right-click on the

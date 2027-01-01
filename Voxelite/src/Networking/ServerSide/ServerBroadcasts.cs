@@ -2,29 +2,29 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Entities.HellMobs;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Entities.Sandworms;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.Dummies;
-using VoxelEngine.Entities.Ents;
-using VoxelEngine.Entities.SkyMobs;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Entities.Crawlers;
-using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Juice;
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Simulation.Explosives;
-using VoxelEngine.Simulation.Swarms;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Entities.Goblins;
+using Voxelite.Entities.HellMobs;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Entities.Sandworms;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.Dummies;
+using Voxelite.Entities.Ents;
+using Voxelite.Entities.SkyMobs;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Entities.Slimes;
+using Voxelite.Entities.Crawlers;
+using Voxelite.Entities.TowerMobs;
+using Voxelite.Juice;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Simulation.Explosives;
+using Voxelite.Simulation.Swarms;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>The world state the server broadcasts to every client: the journaled cell writes (BlockChanges), the live entities under stable ids, the station block entities, the day clock and the world sounds (to the players near each). Main thread only, except <see cref="OnCellWritten"/>, which only enqueues.</summary>
 internal sealed class ServerBroadcasts
@@ -231,7 +231,7 @@ internal sealed class ServerBroadcasts
             NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Drop, IdFor(drop), drop.Position, 0f, drop.Count,
                 (int)(drop.IsCarried ? DropStick.None : drop.Stick), drop.BlockId,
                 drop.IsStuck ? drop.StuckHeading : drop.IsCarried ? drop.Host!.Velocity : drop.Velocity, Instance: drop.Instance == null ? null
-                    : VoxelEngine.UI.InventoryPanel.InventorySaveCodec.ExportInstance(drop.Instance, new List<string>())));
+                    : Voxelite.UI.InventoryPanel.InventorySaveCodec.ExportInstance(drop.Instance, new List<string>())));
         }
 
         // The fuse travels in milliseconds in the two int fields, so the client's flash and swell follow the server's

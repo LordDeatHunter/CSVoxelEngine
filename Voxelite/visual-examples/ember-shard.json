@@ -1,5 +1,5 @@
 {
-  // The ember shard as a fire starter, on a stone pad at y 39 near spawn (ash-crops.json's). Run from OpenGLTest/ with
+  // The ember shard as a fire starter, on a stone pad at y 39 near spawn (ash-crops.json's). Run from Voxelite/ with
   // VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ember-shard.json; shots land in visual/ember-shard/. Five shards in hand: a
   // full branch pile lights on the first click (four left), a second click on the burning pile spends nothing, then a mud
   // brick kiln holding coal lights on the next (three left).

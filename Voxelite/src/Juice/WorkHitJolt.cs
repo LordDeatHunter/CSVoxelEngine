@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Juice;
+namespace Voxelite.Juice;
 
 /// <summary>
 /// GL-free twin of the jolt a tool's hit gives what lies on a work station

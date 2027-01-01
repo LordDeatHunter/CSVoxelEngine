@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.RandomTicks;
-using VoxelEngine.Simulation.Weathering;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.RandomTicks;
+using Voxelite.Simulation.Weathering;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Weathering;
+namespace Voxelite.Tests.Simulation.Weathering;
 
 /// <summary>
 /// A small loaded world for the weathering rules: chunk column (0, 0) with a ground chunk (y 0..15) and an all-air

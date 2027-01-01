@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Interaction;
-using VoxelEngine.Player;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Models;
+using Voxelite.Entities.Taming;
+using Voxelite.Interaction;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The player's authored body (player.bbmodel) in motion: its parts turn inside each other at the joints without two
 /// of their faces ever lying in one plane, which would flicker.</summary>

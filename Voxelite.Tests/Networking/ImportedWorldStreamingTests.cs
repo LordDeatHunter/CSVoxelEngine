@@ -4,19 +4,19 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Data;
-using VoxelEngine.Lod;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks.Sources;
+using Voxelite.Data;
+using Voxelite.Lod;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Networking.ServerSide;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>
 /// An imported world end to end over the real server path: a server-mode <see cref="World"/> built

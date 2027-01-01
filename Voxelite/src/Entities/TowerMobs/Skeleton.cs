@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Goblins;
+using Voxelite.Chunks;
+using Voxelite.Entities.Goblins;
 
-namespace VoxelEngine.Entities.TowerMobs;
+namespace Voxelite.Entities.TowerMobs;
 
 /// <summary>
 /// The skeleton: the battle tower's undead, an archer or a warrior (<see cref="Role"/>, by its entity kind). In melee

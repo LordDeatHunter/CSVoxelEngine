@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Player.Look;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>What a tab of the character page offers besides its tiles: the body type, a female body's bust, the eye a one-eyed
 /// piece of eyewear is worn on, an iris of its own for each eye and the eye kept closed, the region whose scars are listed, and the line that

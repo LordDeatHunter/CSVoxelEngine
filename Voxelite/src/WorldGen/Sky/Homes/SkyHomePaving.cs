@@ -1,7 +1,7 @@
-using VoxelEngine.Content;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Sky.Homes;
+namespace Voxelite.WorldGen.Sky.Homes;
 
 /// <summary>What the paths and yards of the sky people are laid with: worn tiles with the turf coming through at their edges,
 /// brick stairs where they climb, rough stone under them.</summary>

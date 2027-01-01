@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// Tin ore veins: commoner than malachite, in a shallower and wider world-Y band

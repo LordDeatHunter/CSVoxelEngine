@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Map.Markers;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Map.Markers;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.CompassPanel;
+namespace Voxelite.UI.CompassPanel;
 
 /// <summary>The compass's panel, GL-free: one row per kind of icon the HUD compass can show, each a switch over
 /// <see cref="GameSettings.HiddenCompassKinds"/>. What a click does is <c>CompassPanelInput</c>, what is drawn

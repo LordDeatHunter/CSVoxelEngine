@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Simulation.Building;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Simulation.Building;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Building;
+namespace Voxelite.UI.Building;
 
 /// <summary>One part on the sign: its icon (0 for a choice not made yet), its name, how much is in of how much, how much of
 /// it the player carries and whether it is the choice they hold.</summary>

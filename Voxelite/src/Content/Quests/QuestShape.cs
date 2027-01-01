@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Quests;
+namespace Voxelite.Content.Quests;
 
 /// <summary>The frame a quest node is drawn in.</summary>
 public enum QuestShape

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Crawlers;
+namespace Voxelite.Entities.Crawlers;
 
 /// <summary>Which of its attacks a <see cref="Scorpion"/> landed (<see cref="Scorpion.TryTakeStrike"/>).</summary>
 public enum ScorpionStrike

@@ -2,18 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Lanterns;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.Interaction;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Lanterns;
+using Voxelite.Simulation.Fluids;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.Interaction;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>Lantern conservation through the same inventory, click and edit paths the server uses.</summary>
 [Collection("Worldgen seed")]
@@ -69,7 +69,7 @@ public sealed class LanternTests : IDisposable
         var drops = new DropManager();
         drops.SpawnInstance(stack, _test.Player.Position - Vector3.UnitY * DropManager.CollectHeightOffset,
             Vector3.Zero, delay: 0f);
-        var pickup = new DropPickup(World, drops, _test.Manager, null, new VoxelEngine.Particles.FireParticleSystem(),
+        var pickup = new DropPickup(World, drops, _test.Manager, null, new Voxelite.Particles.FireParticleSystem(),
             serverMode: true, clientMode: false);
         pickup.Update(1d / 60);
         var refused = Assert.Single(drops.Drops);

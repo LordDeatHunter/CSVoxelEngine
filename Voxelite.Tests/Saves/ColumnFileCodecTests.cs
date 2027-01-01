@@ -2,11 +2,11 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
+using Voxelite.Saves;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Saves;
+namespace Voxelite.Tests.Saves;
 
 /// <summary>The imported-map column format (<see cref="ColumnFileCodec"/>).</summary>
 public class ColumnFileCodecTests

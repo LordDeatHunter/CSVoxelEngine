@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Data;
-using VoxelEngine.WorldGen.Features;
-using static VoxelEngine.Chunks.Chunk;
-using static VoxelEngine.Chunks.Meshing.ChunkLighting;
+using Voxelite.Content.Shapes;
+using Voxelite.Data;
+using Voxelite.WorldGen.Features;
+using static Voxelite.Chunks.Chunk;
+using static Voxelite.Chunks.Meshing.ChunkLighting;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// GL-free emitters of the stack blocks: pebble piles, crossed-stick branch piles and layered

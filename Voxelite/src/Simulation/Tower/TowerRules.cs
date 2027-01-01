@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// The battle tower's lock rules, GL-free and state-free: when a skeleton pile wakes for a target, when a floor is awake

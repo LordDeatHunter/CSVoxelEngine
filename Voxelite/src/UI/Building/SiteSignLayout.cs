@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Building;
+namespace Voxelite.UI.Building;
 
 /// <summary>
 /// GL-free geometry of a building site's sign (<c>SiteSignRenderer</c>), in canvas units: a framed card to the right of the

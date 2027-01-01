@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Simulation.Garden.Puzzles;
+using Voxelite.Simulation.Garden.Puzzles;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire form of <see cref="NetMessage.GardenPuzzles"/> (GL-free): every puzzle somebody touched, as its save remembers

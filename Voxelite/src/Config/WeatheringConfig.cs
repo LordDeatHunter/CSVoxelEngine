@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// What the weather and heat do to the blocks (<c>Simulation/Weathering</c>): how fast falling snow settles and builds up

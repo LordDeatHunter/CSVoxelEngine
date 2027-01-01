@@ -4,15 +4,15 @@
 
 | Project | Role |
 |---|---|
-| `OpenGLTest/` (`VoxelEngine.csproj`) | The game. All code is under the `VoxelEngine` namespace, one sub-namespace per folder. |
-| `OpenGLTest.DevStudio/` | Preview tool for held items, player animations, entity models, machines and trees, and the quest graph editor. |
-| `OpenGLTest.Server/` | The dedicated CLI server. |
-| `OpenGLTest.WikiExport/` | Headless exporter of the tree growth data and the lava sheet for this site. |
-| `OpenGLTest.Tests/` | xUnit tests, headless (no window). |
+| `Voxelite/` (`Voxelite.csproj`) | The game. All code is under the `Voxelite` namespace, one sub-namespace per folder. |
+| `Voxelite.DevStudio/` | Preview tool for held items, player animations, entity models, machines and trees, and the quest graph editor. |
+| `Voxelite.Server/` | The dedicated CLI server. |
+| `Voxelite.WikiExport/` | Headless exporter of the tree growth data and the lava sheet for this site. |
+| `Voxelite.Tests/` | xUnit tests, headless (no window). |
 | `tools/` | Deterministic asset generators (tiles, sprites, models, clips). |
 | `wiki/` | This site. |
 
-## Source layout (`OpenGLTest/src`)
+## Source layout (`Voxelite/src`)
 
 | Folder | Contents |
 |---|---|
@@ -45,7 +45,7 @@
 
 - **No god classes**: one class, one job; past about 700 lines a class is a smell. Prefer composition over `partial`.
 - **No god directories**: keep a folder under about 30 files and group by domain.
-- **Namespaces mirror the folder tree.** Only six files directly in `src/` live in the root `VoxelEngine` namespace.
+- **Namespaces mirror the folder tree.** Only six files directly in `src/` live in the root `Voxelite` namespace.
 - **American English** in identifiers, comments and docs.
 - **No dead code**, **no duplication** (a rule that exists twice becomes one tested helper), and **early returns over nesting**.
 - **GL-free twins**: a shader term gets a pure C# class next to its renderer (`Foo` beside `FooRenderer`), with one definition and two consumers, and tests prove they agree.

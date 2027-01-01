@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 // Shares a collection with TreeWorldgenTests so its shape-cache reset never lands between
 // TrunkShapeIsCachedAcrossChunks' two adjacent ShapeOf calls - that assertion compares the shapes

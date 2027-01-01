@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Lighting;
+namespace Voxelite.Effects.Lighting;
 
 /// <summary>
 /// What night vision (<c>GearAbility.NightVision</c>) does to the light of the wearer's own view: every surface shows at least

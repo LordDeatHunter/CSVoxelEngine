@@ -1,6 +1,6 @@
 {
   // Flow-water check (SH-14): run with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/flow-water.json
-  // (working directory OpenGLTest/). Shots land in visual/flow-water/.
+  // (working directory Voxelite/). Shots land in visual/flow-water/.
   // Generated water is all sources and bakes no flow, so this scenario makes its own: over the
   // snowed-over cold pond ponds.json frames, it stacks a four-stone pillar straight down from a
   // hovering eye (each place lands on the previous stone's top face) and pours a water bucket on

@@ -1,4 +1,4 @@
-"""Deterministic generator of the workbench upgrades' art. Writes, under OpenGLTest/assets:
+"""Deterministic generator of the workbench upgrades' art. Writes, under Voxelite/assets:
 
     textures/items/kings_jaw.png                the Skeleton King's lower jawbone (32x32 icon)
     textures/blocks/workbench_saw_blade.png     the mounted handsaw's bronze (columns run from the back to the teeth)
@@ -25,7 +25,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import texture_folders  # a flat texture path finds the file in its group folder
 
-ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets"
 ITEMS = ASSETS / "textures" / "items"
 BLOCKS = ASSETS / "textures" / "blocks"
 MODELS = ASSETS / "models" / "block"

@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.UI;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Menus;
+namespace Voxelite.Rendering.Overlays.Menus;
 
 /// <summary>
 /// The settings page the main menu and the pause menu share: a framed panel with the tab strip under the title and

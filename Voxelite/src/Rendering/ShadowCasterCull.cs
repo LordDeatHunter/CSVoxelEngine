@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
 using System.Runtime.Intrinsics;
-using VoxelEngine.Chunks;
-using VoxelEngine.UI.Menus;
+using Voxelite.Chunks;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// The GL-free receiver test behind the near shadow cascade's caster cull: which chunk casters can

@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Networking;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>A forest ent on a loopback server: a client is shown the tree asleep, then, once it is struck, the fight with its
 /// ground marks, and it leaves the list when it is dead.</summary>

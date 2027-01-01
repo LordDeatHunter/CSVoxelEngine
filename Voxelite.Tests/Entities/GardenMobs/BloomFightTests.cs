@@ -1,9 +1,9 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities.GardenMobs;
+using Voxelite.Entities.GardenMobs;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.GardenMobs;
+namespace Voxelite.Tests.Entities.GardenMobs;
 
 /// <summary>The Old Bloom's rules, fought headless (<see cref="GardenFightRig"/>).</summary>
 public sealed class BloomFightTests

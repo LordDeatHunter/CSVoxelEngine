@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Sky.Wonders;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Content;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Sky.Wonders;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.WorldGen.Sky.Caves;
+namespace Voxelite.WorldGen.Sky.Caves;
 
 /// <summary>
 /// What hangs, glitters and hides in a sky island's caves: vines where daylight reaches in and in patches of the chambers, a

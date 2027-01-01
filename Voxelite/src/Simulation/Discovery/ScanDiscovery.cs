@@ -1,12 +1,12 @@
 using System.Linq;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Arcana;
+using Voxelite.Content.Blocks;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Saves;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Discovery;
+namespace Voxelite.Simulation.Discovery;
 
 /// <summary>
 /// What the Codex Arcana scans enters the scanner's Field Guide: a creature as if they had hit it, a block or item as if

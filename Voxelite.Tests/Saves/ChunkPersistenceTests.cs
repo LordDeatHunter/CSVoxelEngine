@@ -2,13 +2,13 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Data;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation.Fluids;
 using Xunit;
 
-namespace VoxelEngine.Tests.Saves;
+namespace Voxelite.Tests.Saves;
 
 /// <summary><see cref="ChunkManager"/> with a <see cref="ChunkSaveStore"/> attached.</summary>
 public sealed class ChunkPersistenceTests : IDisposable

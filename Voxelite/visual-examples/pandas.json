@@ -1,4 +1,4 @@
-// Pandas in their bamboo: run with VOXEL_SCRIPT=visual-examples/pandas.json VOXEL_SEED=42 VOXEL_TIME=147 from OpenGLTest/
+// Pandas in their bamboo: run with VOXEL_SCRIPT=visual-examples/pandas.json VOXEL_SEED=42 VOXEL_TIME=147 from Voxelite/
 // (VOXEL_RENDERER=vulkan for the other renderer). Shots land in visual/pandas/. In the glade of the grove round (-565, 252)
 // of a Dynamic world of seed 42 (see bamboo-grove.json), two pandas in front of the camera: standing, then on their own habits
 // (a sit-down meal every so often, a nap now and then), and the player beside them in the third person for size.

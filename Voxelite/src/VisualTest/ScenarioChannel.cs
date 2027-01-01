@@ -1,9 +1,9 @@
 using System;
 using System.IO;
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana;
 
-namespace VoxelEngine.VisualTest;
+namespace Voxelite.VisualTest;
 
 /// <summary>
 /// A scenario's <c>channel</c> step: the cast button held for the step's seconds while the view turns evenly from

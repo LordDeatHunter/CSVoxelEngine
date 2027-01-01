@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Entities.TowerMobs;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// One battle tower's lock state, keyed by its placement cell: its center and footprint radius and a

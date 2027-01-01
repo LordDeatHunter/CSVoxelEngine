@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content.Blocks;
+using Voxelite.Content.Blocks;
 
-namespace VoxelEngine.Content.Loot;
+namespace Voxelite.Content.Loot;
 
 /// <summary>
 /// One thickness band of a <see cref="BlockRenderer.TreeWood"/> block's loot: wood whose

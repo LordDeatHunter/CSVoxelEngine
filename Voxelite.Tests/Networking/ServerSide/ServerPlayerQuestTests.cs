@@ -1,11 +1,11 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Content.Quests;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>A connected player's quests on the server: the newcomer's starter kit completes nothing, a later gain and a
 /// craft replayed from the client's intent both advance its own log, and the progress rides its save.</summary>

@@ -2,10 +2,10 @@ using System;
 using Silk.NET.GLFW;
 using Silk.NET.Maths;
 using Silk.NET.Windowing;
-using VoxelEngine.Settings;
+using Voxelite.Settings;
 using Monitor = Silk.NET.GLFW.Monitor;
 
-namespace VoxelEngine.Platform;
+namespace Voxelite.Platform;
 
 /// <summary>
 /// Puts the live window into a <see cref="WindowMode"/>, on the monitor it is on. It talks to GLFW directly:

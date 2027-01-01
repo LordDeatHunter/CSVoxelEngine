@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Fluids;
+namespace Voxelite.Simulation.Fluids;
 
 /// <summary>
 /// The one rule of hot water, GL-free and read off the cells alone: a cell of a freezing fluid (water, whose

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Water.Shores;
+namespace Voxelite.WorldGen.Water.Shores;
 
 /// <summary>One knot of a shore form's spine: its center, the form's half-width there, its height over the bank and the
 /// chance a column there roots a tree (<see cref="LakeHeads"/>).</summary>

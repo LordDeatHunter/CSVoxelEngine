@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Player;
+using Voxelite.Entities;
+using Voxelite.Entities.Goblins;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities;
+namespace Voxelite.Tests.Entities;
 
 /// <summary>
 /// A ground mob standing flush against a one-block step climbs it: the auto-jump (walkers) and the

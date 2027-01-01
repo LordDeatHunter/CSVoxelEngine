@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities.Wildlife.Perching;
+namespace Voxelite.Entities.Wildlife.Perching;
 
 /// <summary>
 /// The one point a <see cref="FlyingAnimal"/>'s feet rest on while it sits: on the drawn wood of a branch

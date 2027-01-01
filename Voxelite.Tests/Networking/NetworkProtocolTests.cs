@@ -7,15 +7,15 @@ using System.Net.Sockets;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Player;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Player;
+using Voxelite.Networking.ServerSide;
+using Voxelite.UI.Hud;
+using Voxelite.WorldGen.Caves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -247,7 +247,7 @@ public sealed class NetworkProtocolTests
 
         // The air rides along and is clamped to a full lung
         Assert.Equal(7, RoundTrip(hurt with { Air = 7 }).Air);
-        Assert.Equal(VoxelEngine.Player.Breath.NetSteps, RoundTrip(hurt with { Air = 250 }).Air);
+        Assert.Equal(Voxelite.Player.Breath.NetSteps, RoundTrip(hurt with { Air = 250 }).Air);
 
         // The mana and its max ride along; the max is clamped to 1..WireMaxCap and the mana into it
         var casting = hurt with { Mana = 12, MaxMana = ManaConfig.StartMax + ManaConfig.MaxPerLearnedAspect };
@@ -270,10 +270,10 @@ public sealed class NetworkProtocolTests
         Assert.Equal(CaveBiome.Plain, undefined);
 
         // The surface biome under the eye rides along the same way, an undefined byte reading as a defined biome
-        foreach (var biome in Enum.GetValues<VoxelEngine.WorldGen.Biome>())
+        foreach (var biome in Enum.GetValues<Voxelite.WorldGen.Biome>())
             Assert.Equal(biome, RoundTrip(hurt with { SurfaceBiome = biome }).SurfaceBiome);
         Assert.True(RoundTrip(hurt with { InBambooForest = true }).InBambooForest);
-        Assert.True(Enum.IsDefined(RoundTrip(hurt with { SurfaceBiome = (VoxelEngine.WorldGen.Biome)250 }).SurfaceBiome));
+        Assert.True(Enum.IsDefined(RoundTrip(hurt with { SurfaceBiome = (Voxelite.WorldGen.Biome)250 }).SurfaceBiome));
 
         // A correction: the sequence id the client acks, the eye it snaps to, then the way it turns (none here)
         var eye = new Vector3(12.5f, 70.62f, -8.5f);

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// Small deterministic PRNG (SplitMix64) for world generation. Unlike System.Random its

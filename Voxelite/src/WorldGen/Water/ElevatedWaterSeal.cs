@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Chunks;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// Plugs every opening a raised water surface could drain through, per cell, late in the fill (after the waterfalls, so

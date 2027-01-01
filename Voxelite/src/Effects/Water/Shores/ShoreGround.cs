@@ -1,4 +1,4 @@
-namespace VoxelEngine.Effects.Water.Shores;
+namespace Voxelite.Effects.Water.Shores;
 
 /// <summary>What stands beside a surface, in the surface's own row.</summary>
 public enum ShoreGround

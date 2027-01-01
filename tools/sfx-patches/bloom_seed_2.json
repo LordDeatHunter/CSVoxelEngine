@@ -7,7 +7,7 @@
       "id": "husk",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_2.wav",
         "pitch_semitones": -5.0,
         "start_ms": 0
       },
@@ -59,7 +59,7 @@
       "id": "wet",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_3.wav",
+        "file": "../../Voxelite/assets/sfx/squish_3.wav",
         "pitch_semitones": -6,
         "start_ms": 0
       },
@@ -106,7 +106,7 @@
       "id": "earth0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_2.wav",
         "pitch_semitones": -7,
         "start_ms": 0
       },

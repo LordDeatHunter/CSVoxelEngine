@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Desert;
-using VoxelEngine.WorldGen.DesertHollows;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Desert;
+using Voxelite.WorldGen.DesertHollows;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>Pure seeded desert plants on generated Dynamic desert sand, keyed to the desert's life zones
 /// (<see cref="DesertZones"/>): nothing grows on dead sand, the plain desert keeps sparse clumps of small cacti and

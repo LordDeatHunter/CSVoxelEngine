@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.Tower;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Tower;
+namespace Voxelite.Tests.Simulation.Tower;
 
 /// <summary>The battle tower's block writer (<see cref="TowerBlockWriter"/>).</summary>
 public sealed class TowerBlockWriterTests

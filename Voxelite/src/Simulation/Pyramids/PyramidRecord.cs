@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.WorldGen.Pyramids;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.WorldGen.Pyramids;
 
-namespace VoxelEngine.Simulation.Pyramids;
+namespace Voxelite.Simulation.Pyramids;
 
 /// <summary>
 /// What a world remembers of one desert pyramid (<see cref="PyramidManager"/>): whether its pharaoh has died (the pyramid

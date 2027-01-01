@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Farming;
-using VoxelEngine.Tests.Interaction;
+using Voxelite.Farming;
+using Voxelite.Tests.Interaction;
 using Xunit;
 
-namespace VoxelEngine.Tests.Farming;
+namespace Voxelite.Tests.Farming;
 
 /// <summary>
 /// Farming through the authoritative world's own right-click and scythe paths (<see cref="TillItem"/>,

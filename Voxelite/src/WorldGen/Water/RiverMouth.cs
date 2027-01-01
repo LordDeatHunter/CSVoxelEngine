@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// Where a Dynamic world's river meets the sea. The ocean biome begins at

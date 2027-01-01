@@ -1,7 +1,7 @@
-using VoxelEngine.Data;
-using VoxelEngine.UI.Look;
+using Voxelite.Data;
+using Voxelite.UI.Look;
 
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>
 /// The one place the list-based UI takes its spacing, border widths, text sizes and palette from, so a

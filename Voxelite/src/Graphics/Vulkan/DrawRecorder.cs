@@ -3,12 +3,12 @@ using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
-using VoxelEngine.Graphics.Vulkan.Objects;
-using VoxelEngine.Graphics.Vulkan.Shaders;
+using Voxelite.Graphics.Vulkan.Objects;
+using Voxelite.Graphics.Vulkan.Shaders;
 using Sampler = Silk.NET.Vulkan.Sampler;
 using VkBuffer = Silk.NET.Vulkan.Buffer;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>
 /// What GL has bound, and the draws, dispatches and clears made with it. A draw records only what changed since the last

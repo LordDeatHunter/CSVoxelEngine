@@ -1,15 +1,15 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Map.Waypoints;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Waypoints;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Map.Waypoints;
+using Voxelite.UI;
+using Voxelite.UI.Hud;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Waypoints;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The chat HUD of <see cref="UIRenderer"/>: the word-wrapped message log, with its links drawn underlined, and, while the

@@ -1,7 +1,7 @@
 {
   // Tree worldgen perf fly-through: a fixed path over forest, taiga, desert and savanna that forces chunk
   // streaming (and the far-LOD canopy sweep) through each tree species' biome.
-  // Run from OpenGLTest/ with
+  // Run from Voxelite/ with
   //   VOXEL_DEBUG=1 VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tree-perf.json
   // and read the once-a-second `wgen` token of the console perf line: chunks generated, ms per
   // chunk, the tree/cactus stamp's ms/s and ms/chunk, and the tree shape builds (cache misses on

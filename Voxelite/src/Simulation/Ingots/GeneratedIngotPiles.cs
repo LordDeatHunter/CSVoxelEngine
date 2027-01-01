@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Simulation.Ingots;
+namespace Voxelite.Simulation.Ingots;
 
 /// <summary>
 /// Fills the ingot piles the world generated (a forge hall's stores). Generation writes only a block, so such a pile is an

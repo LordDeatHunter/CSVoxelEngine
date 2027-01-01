@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Graphics;
-using VoxelEngine.Saves;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Graphics;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The client's translation between the server's numeric ids and its own. Every numbered content space is handed out

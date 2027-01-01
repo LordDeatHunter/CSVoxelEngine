@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Chest tuning: the biggest chest a block may declare and how much one slot holds.</summary>
 public static class ChestConfig

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Player;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The crouch bridging target: a crouched player looking down at the edge of the block it stands on aims, for a

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>Alloy recipes (<c>data/recipes/alloy</c>) as data.</summary>
 public sealed class AlloyRecipeTests

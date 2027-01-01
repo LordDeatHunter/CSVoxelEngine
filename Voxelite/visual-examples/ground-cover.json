@@ -1,5 +1,5 @@
 {
-  // Dense ground cover (Dynamic, default seed): run from OpenGLTest/ with
+  // Dense ground cover (Dynamic, default seed): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ground-cover.json
   // Shots land in visual/ground-cover/.
   //   meadow_ground / meadow_low / meadow_aerial - the open forest/steppe meadow around (-36, 11, 18):

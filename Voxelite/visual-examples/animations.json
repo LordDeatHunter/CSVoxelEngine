@@ -1,6 +1,6 @@
 {
   // Player and mob animations: run with VOXEL_SCRIPT=visual-examples/animations.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/animations/.
+  // from Voxelite/. Shots land in visual/animations/.
   // The body is filmed from the shoulder camera (`view`) over the open forest clearing the goblins
   // scenario uses (ground y 9..10, x -56..-32, z 32..68), facing -Z. The player is NOT flying, so the
   // landing dip, the crouch and the run cycle show, and the goblins really can hurt: the "hurt"

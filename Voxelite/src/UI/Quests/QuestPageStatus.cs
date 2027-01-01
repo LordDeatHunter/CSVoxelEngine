@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Quests;
-using VoxelEngine.Saves;
+using Voxelite.Content.Quests;
+using Voxelite.Quests;
+using Voxelite.Saves;
 
-namespace VoxelEngine.UI.Quests;
+namespace Voxelite.UI.Quests;
 
 /// <summary>
 /// What the page list says of a page: how many of its quests are done, and whether it holds something new, a quest that can

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Surfaces;
+namespace Voxelite.Effects.Surfaces;
 
 /// <summary>
 /// The strike the forcefield shows (<see cref="ForcefieldDissolve"/>): where the beam hit, how far the film round it goes

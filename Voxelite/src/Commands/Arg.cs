@@ -1,6 +1,6 @@
-using VoxelEngine.Commands.Arguments;
+using Voxelite.Commands.Arguments;
 
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>Starts an argument step of a command tree, named for the key its value is read back by
 /// (<see cref="CommandContext.Get{T}"/>). Each kind says what the step accepts and completes; chain them with

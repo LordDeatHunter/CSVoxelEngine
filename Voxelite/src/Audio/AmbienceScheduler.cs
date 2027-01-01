@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// When the next ambience clip starts and from which pool, free of any audio device so tests drive it.

@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>Joins the gardens' rooms and halls to the managers whose mobs live in them, once their ground is loaded.</summary>
 internal static class GardenLife

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The per-frame HUD string formatting, memoized (PERF_TODO R8). The FPS line, the compass

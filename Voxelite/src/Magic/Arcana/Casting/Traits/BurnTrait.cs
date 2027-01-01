@@ -1,8 +1,8 @@
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Magic.Arcana.Casting.Self;
-using VoxelEngine.Status;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Magic.Arcana.Casting.Self;
+using Voxelite.Status;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>Burn: sets a mob on fire for longer the stronger it is, and burns plants and melts ice and snow where the
 /// spell touches a cell.</summary>

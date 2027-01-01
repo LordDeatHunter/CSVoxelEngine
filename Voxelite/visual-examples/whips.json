@@ -1,4 +1,4 @@
-// The six whips, each carried, wound up, held, rolling out, cracking and gathered in again: run from OpenGLTest/ with
+// The six whips, each carried, wound up, held, rolling out, cracking and gathered in again: run from Voxelite/ with
 //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/whips.json
 // and once more with VOXEL_RENDERER=vulkan. Shots land in visual/whips/. A flat test world: two training dummies in line at 3
 // and 5 blocks to the north (only the nearer is struck), one just inside each whip's own range round the south side, and a

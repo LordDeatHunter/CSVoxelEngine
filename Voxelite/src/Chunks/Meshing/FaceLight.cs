@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Effects.Lighting;
+using Voxelite.Effects.Lighting;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// The smooth corner light of one full cell face (see <see cref="ChunkLighting.SmoothCornerLight"/>),

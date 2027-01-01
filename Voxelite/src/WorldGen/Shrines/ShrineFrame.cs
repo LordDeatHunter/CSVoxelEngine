@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>A level frame of a shrine's part: an origin cell and the level direction <c>v</c> runs in; <c>u</c> runs to the
 /// right of it and <c>h</c> up.</summary>

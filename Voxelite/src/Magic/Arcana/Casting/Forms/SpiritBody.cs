@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Magic.Arcana.Casting.Forces;
+using Voxelite.Entities;
+using Voxelite.Magic.Arcana.Casting.Forces;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// A soul spirit. It flies out along the aim for <see cref="FieldFormsConfig.SpiritLaunchSeconds"/>, then every

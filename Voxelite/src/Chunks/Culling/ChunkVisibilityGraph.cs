@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks.Meshing;
+using Voxelite.Chunks.Meshing;
 
-namespace VoxelEngine.Chunks.Culling;
+namespace Voxelite.Chunks.Culling;
 
 /// <summary>
 /// The cave cull: which loaded chunks a line of sight from the camera's chunk can reach through open cells, walked

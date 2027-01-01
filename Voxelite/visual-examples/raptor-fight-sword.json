@@ -1,5 +1,5 @@
 {
-  // A whole fight with a galeraptor, sword in hand: run from OpenGLTest/ with
+  // A whole fight with a galeraptor, sword in hand: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/raptor-fight-sword.json
   // Shots land in visual/raptor-fight-sword/ (HUD on: the health bar tells who is winning). Same island and kit as
   // raptor-attacks.json. The player keeps stepping side to side and swings at the bird with every step (`aim`, then

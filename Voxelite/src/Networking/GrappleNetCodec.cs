@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Player.Grapple;
+using Voxelite.Player.Grapple;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// A grappling hook's look (<see cref="GrappleLook"/>) on the wire: its state byte, then its point and rope length while

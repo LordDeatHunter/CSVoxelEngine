@@ -1,8 +1,8 @@
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.UI.Hud;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>The look-at label of the wires: the one being hung, with its length and cost or the one reason it cannot be
 /// (red, as an unmineable block reads), and the one a wirecutter would take down.</summary>

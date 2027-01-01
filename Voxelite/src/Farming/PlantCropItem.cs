@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Farming;
+namespace Voxelite.Farming;
 
 /// <summary>
 /// Seeds (<c>use.action: "plant_crop"</c>, <c>use.block</c> the crop): a right-click on the crop's soil (its

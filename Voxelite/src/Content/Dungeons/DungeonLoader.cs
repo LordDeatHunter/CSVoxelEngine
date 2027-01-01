@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Data;
-using VoxelEngine.WorldGen;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Structures;
+using Voxelite.Data;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Content.Dungeons;
+namespace Voxelite.Content.Dungeons;
 
 /// <summary>
 /// Loads <c>data/dungeons/&lt;name&gt;.json</c> into <see cref="DungeonRegistry"/>, after the structures (a dungeon names

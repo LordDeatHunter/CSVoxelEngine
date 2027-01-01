@@ -4,18 +4,18 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Book;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Tests.Magic.Book;
-using VoxelEngine.WorldGen;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Book;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Tests.Magic.Book;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>The Codex Arcana over a loopback server with two clients.</summary>
 [Collection("Worldgen seed")]

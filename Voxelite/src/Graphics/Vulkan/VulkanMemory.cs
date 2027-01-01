@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Silk.NET.Vulkan;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>
 /// GPU memory in large blocks, since a driver allows only a few thousand allocations: first-fit within a block, big

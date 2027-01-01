@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.BossMarks;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Chunks;
+using Voxelite.Entities.BossMarks;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// The Magma Elemental: the volcano dungeon's boss, a legless column of living magma that lives in the chamber's lava

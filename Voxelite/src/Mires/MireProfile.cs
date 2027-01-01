@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Mires;
+namespace Voxelite.Mires;
 
 /// <summary>
 /// How a block swallows what stands on it (its <c>mire</c> JSON; quicksand, deep mud): a solid full cube a body passes into

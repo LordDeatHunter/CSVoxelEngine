@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Entities.TowerMobs;
+using Voxelite.Entities.TowerMobs;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.TowerMobs;
+namespace Voxelite.Tests.Entities.TowerMobs;
 
 /// <summary>The skeleton's own rules, driven headless.</summary>
 public sealed class SkeletonTests

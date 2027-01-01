@@ -1,4 +1,4 @@
-"""Deterministic generator of the giant wasps' art. Writes, under OpenGLTest/assets:
+"""Deterministic generator of the giant wasps' art. Writes, under Voxelite/assets:
 
     models/entity/giant_wasp.bbmodel                  the wasp with its embedded skin and clips
     textures/items/{wasp_stinger,wasp_paper,wasp_honey}.png

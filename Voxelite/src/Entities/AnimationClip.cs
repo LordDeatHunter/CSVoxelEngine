@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Models;
+using Voxelite.Content.Models;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// One keyframe animation authored in Blockbench (a clip in the project's <c>animations</c>

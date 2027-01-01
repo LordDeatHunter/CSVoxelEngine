@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Arcana;
+using Voxelite.Data;
+using Voxelite.Magic.Arcana;
+using Voxelite.Player;
+using Voxelite.Simulation.Arcana;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The arcana works' draws in the entity pass, before the blended glass: every alembic's gas layers inside its glass, and

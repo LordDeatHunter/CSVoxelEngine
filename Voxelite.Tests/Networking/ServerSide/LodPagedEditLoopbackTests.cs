@@ -7,15 +7,15 @@ using System.Net.Sockets;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
-using VoxelEngine.Data;
-using VoxelEngine.Lod;
-using VoxelEngine.Lod.Cells;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Data;
+using Voxelite.Lod;
+using Voxelite.Lod.Cells;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>Real framed loopback for the LOD server/client components.</summary>
 public sealed class LodPagedEditLoopbackTests

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// One <see cref="SkittishCritter"/> species' numbers: its drawn body height and half width, its stroll speed, how

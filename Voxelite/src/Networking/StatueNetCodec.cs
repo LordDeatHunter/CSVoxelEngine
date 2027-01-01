@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation.Garden;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation.Garden;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire form of <see cref="NetMessage.GardenStatues"/> (GL-free): the count of the statues that differ from how they were

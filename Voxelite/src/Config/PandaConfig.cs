@@ -1,6 +1,6 @@
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the panda, the bamboo forest's one animal (<see cref="Deer"/>'s kin): it heeds nobody (no alert and no flee

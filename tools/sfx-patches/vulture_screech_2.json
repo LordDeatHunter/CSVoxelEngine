@@ -7,7 +7,7 @@
       "id": "screech",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/crow_death_1.wav",
+        "file": "../../Voxelite/assets/sfx/crow_death_1.wav",
         "pitch_semitones": -4,
         "start_ms": 0
       },

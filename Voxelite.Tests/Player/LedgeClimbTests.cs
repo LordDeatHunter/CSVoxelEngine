@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Ledge;
-using VoxelEngine.VisualTest;
+using Voxelite.Player;
+using Voxelite.Player.Ledge;
+using Voxelite.VisualTest;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The ledge climb (worn <c>ledge_climb</c> gear, <see cref="LedgeClimb"/>), driven through the real <see
 /// cref="PlayerPhysics"/>.</summary>

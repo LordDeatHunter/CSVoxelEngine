@@ -3,20 +3,20 @@ using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using System.Text.RegularExpressions;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Commands;
-using VoxelEngine.Commands.Definitions;
-using VoxelEngine.Simulation.Maps;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Pyramids;
-using VoxelEngine.WorldGen.Sky.Homes;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks.Sources;
+using Voxelite.Commands;
+using Voxelite.Commands.Definitions;
+using Voxelite.Simulation.Maps;
+using Voxelite.Simulation.Tower;
+using Voxelite.UI.Hud;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Pyramids;
+using Voxelite.WorldGen.Sky.Homes;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.Commands;
+namespace Voxelite.Tests.Commands;
 
 /// <summary>
 /// The <c>/locate tower</c> answer (<see cref="LocateCommand.Tower"/>): the coordinates it shows are the linked span

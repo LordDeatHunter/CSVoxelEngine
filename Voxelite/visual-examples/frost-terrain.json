@@ -1,5 +1,5 @@
 {
-  // The frozen wasteland's own land shape (WorldGen/Frost/, Dynamic, seed 1337): run from OpenGLTest/ with
+  // The frozen wasteland's own land shape (WorldGen/Frost/, Dynamic, seed 1337): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/frost-terrain.json
   // Shots land in visual/frost-terrain/. Vantage points from a headless probe of the frost zones:
   //   cracked plains   - the rough plains round (-1600, 660); a crevasse about 15 deep runs north-south near

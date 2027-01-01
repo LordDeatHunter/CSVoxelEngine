@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Dungeons;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Outposts;
+using Voxelite.Chunks;
+using Voxelite.Content.Dungeons;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Outposts;
 
-namespace VoxelEngine.WorldGen.Structures.Dungeons;
+namespace Voxelite.WorldGen.Structures.Dungeons;
 
 /// <summary>
 /// Shafts that link the surface to the abandoned outposts (Dynamic worlds only): a dungeon kind whose shaft access names a

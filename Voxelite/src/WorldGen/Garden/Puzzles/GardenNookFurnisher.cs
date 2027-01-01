@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// Furnishes the hidden nooks, every one alike whether or not a puzzle asks for one (<see cref="HiddenWall"/>): crumbs

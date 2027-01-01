@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// Why a circle cannot be compiled, bound or cast as it is: one enum for the compile step

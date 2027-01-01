@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Book;
-using VoxelEngine.UI.Guide;
-using VoxelEngine.UI.Menus;
+using Voxelite.Magic.Arcana;
+using Voxelite.Magic.Book;
+using Voxelite.UI.Guide;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.UI.Book;
+namespace Voxelite.UI.Book;
 
 /// <summary>
 /// The Codex Arcana's and the Field Guide's menu state, GL-free: whether the open book is up, its page, what is chosen on each page (an aspect,

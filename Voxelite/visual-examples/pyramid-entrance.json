@@ -1,5 +1,5 @@
 {
-  // The desert pyramid's one waystone: run from OpenGLTest/ with
+  // The desert pyramid's one waystone: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/pyramid-entrance.json
   // Shots land in visual/pyramid-entrance/. The default seed's pyramid of placement cell (-1, -7) (center -964, -7860,
   // base row 41, entrance on its south face, the way in -Z): the waystone's lower half at (-964, 43, -7846) on its dais in

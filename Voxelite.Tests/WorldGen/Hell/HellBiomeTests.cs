@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Hell;
+using Voxelite.WorldGen.Hell;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Hell;
+namespace Voxelite.Tests.WorldGen.Hell;
 
 /// <summary>Hell's biomes and palette (L-7, L-8).</summary>
 [Collection("Worldgen seed")]

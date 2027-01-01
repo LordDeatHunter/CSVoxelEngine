@@ -1,6 +1,6 @@
 {
   // An abandoned cave outpost (OutpostSites): the propped hall with its huts and lanterns, and down its galleries.
-  // Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/outposts.json (seed 1337). The hall is the
+  // Run from Voxelite/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/outposts.json (seed 1337). The hall is the
   // one OutpostTests prints (the nearest to the origin; /locate outpost names it): center (-56, -82, 48), its floor
   // at y -82. A held torch adds to the lanterns' own light.
   "steps": [

@@ -1,19 +1,19 @@
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Items;
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI.Book;
-using VoxelEngine.UI.Circle;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Audio;
+using Voxelite.Content.Arcana;
+using Voxelite.Items;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.UI.Book;
+using Voxelite.UI.Circle;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The input of the circle screen (opened from a spell table with a staff in hand, else a hint toast): closing it

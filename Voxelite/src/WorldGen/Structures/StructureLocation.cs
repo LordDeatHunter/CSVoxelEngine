@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>Where <see cref="StructureLocator"/> found a structure and where a teleport to it lands.</summary>
 /// <param name="X">The structure's center column on the X axis.</param>

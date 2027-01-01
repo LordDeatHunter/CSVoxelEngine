@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>The geometry of the <see cref="GardenFace"/>s: which way a body on one grows, how a model standing on y = 0 is
 /// turned to it, and which face of a cell has a block to root in. GL-free.</summary>

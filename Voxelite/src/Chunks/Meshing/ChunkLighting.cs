@@ -1,9 +1,9 @@
 using System.Runtime.CompilerServices;
-using VoxelEngine.Effects.Lighting;
-using static VoxelEngine.Chunks.Chunk;
-using static VoxelEngine.Chunks.Meshing.ChunkFaceTables;
+using Voxelite.Effects.Lighting;
+using static Voxelite.Chunks.Chunk;
+using static Voxelite.Chunks.Meshing.ChunkFaceTables;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// The per-corner light queries the mesher samples from a build's light (<see cref="LightFlood"/>), which lies in the

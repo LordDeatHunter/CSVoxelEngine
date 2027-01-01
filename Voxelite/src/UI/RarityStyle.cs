@@ -1,7 +1,7 @@
-using VoxelEngine.Data;
-using VoxelEngine.Items;
+using Voxelite.Data;
+using Voxelite.Items;
 
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>
 /// How a rarity dresses an item wherever the UI lists or describes it (GL-free): <see cref="Color"/> for its name,

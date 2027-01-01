@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Recipes;
+using Voxelite.Content.Recipes;
 
-namespace VoxelEngine.UI.Crafting;
+namespace Voxelite.UI.Crafting;
 
 /// <summary>One item of the crafting list.</summary>
 /// <param name="ResultId">The item it makes.</param>

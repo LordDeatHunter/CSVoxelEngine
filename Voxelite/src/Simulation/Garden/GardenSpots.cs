@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>Where a garden room's mobs are set down: on its open floor, over the mounds, clear of whoever stands there.</summary>
 internal static class GardenSpots

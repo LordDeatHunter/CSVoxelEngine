@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles;
-using VoxelEngine.Simulation;
+using Voxelite.Chunks;
+using Voxelite.Juice;
+using Voxelite.Particles;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// A gravity-affected block (sand, gravel) in flight: a full-size cube that falls under

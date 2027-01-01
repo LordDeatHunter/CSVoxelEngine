@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Slimes;
+using Voxelite.Entities;
+using Voxelite.Entities.Slimes;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities;
+namespace Voxelite.Tests.Entities;
 
 public sealed class MobLifeTests
 {

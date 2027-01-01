@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// The arcana work a block is (its <c>arcanaWork</c> object, <see cref="BlockType.ArcanaWork"/>): an alembic or an orb

@@ -1,8 +1,8 @@
 using System.Linq;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Recipes;
+using Voxelite.Content.Models;
+using Voxelite.Content.Recipes;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// One upgrade a crafting station can carry (a saw lying on a workbench, the King's Jaw clamped to it), compiled from a

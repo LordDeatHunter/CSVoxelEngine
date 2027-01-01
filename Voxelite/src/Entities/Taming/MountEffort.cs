@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>What a mount is doing for its stamina's sake this frame (<see cref="MountStamina.Tick"/>).</summary>
 public enum MountEffort : byte

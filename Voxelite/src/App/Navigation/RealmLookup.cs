@@ -1,6 +1,6 @@
-using VoxelEngine.Simulation.Waystones;
+using Voxelite.Simulation.Waystones;
 
-namespace VoxelEngine.App.Navigation;
+namespace Voxelite.App.Navigation;
 
 /// <summary>The realm a block of a loaded world lies in, for the waystone and waypoint lists.</summary>
 internal static class RealmLookup

@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Simulation;
+using Voxelite.Entities;
+using Voxelite.Entities.Slimes;
+using Voxelite.Simulation;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities;
+namespace Voxelite.Tests.Entities;
 
 /// <summary>A thrown item that sticks (<c>throwSticks</c>, the javelin) stays where it landed: in terrain until
 /// someone comes for it, in a mob until the mob is gone.</summary>

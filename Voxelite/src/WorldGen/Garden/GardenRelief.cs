@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// The uneven surface of a garden's spaces, GL-free and pure: walls that swell and lean, corners and ceilings rounded

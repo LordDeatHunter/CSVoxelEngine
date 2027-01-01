@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Particles.Telegraphs;
+namespace Voxelite.Particles.Telegraphs;
 
 /// <summary>
 /// Tessellates <see cref="GroundMark"/>s into flat quads for <c>GroundMarkRenderer</c> (GL-free). Every quad lies

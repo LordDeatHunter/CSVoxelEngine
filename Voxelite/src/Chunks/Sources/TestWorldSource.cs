@@ -2,13 +2,13 @@ using System;
 using System.Collections.Concurrent;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content;
+using Voxelite.Content.Structures;
+using Voxelite.Saves;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.Chunks.Sources;
+namespace Voxelite.Chunks.Sources;
 
 /// <summary>
 /// An <see cref="IWorldSource"/> that supplies every column from a <see cref="TestWorldLayout"/> instead of

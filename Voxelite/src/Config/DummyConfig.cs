@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>The training dummy: its body, how it counts a bout, how it wobbles and how its sign is written
 /// (<see cref="Entities.Dummies.TrainingDummy"/>).</summary>

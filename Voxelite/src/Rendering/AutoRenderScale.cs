@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Settings;
+using Voxelite.Settings;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// The Auto render scale (<see cref="RenderScales.Auto"/>): a GL-free controller fed the GPU's own time for whole

@@ -1,8 +1,8 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Dynamic-only greenery on steep cliff faces: a strand of <c>cliff_vine</c>, a flat vine attached to the

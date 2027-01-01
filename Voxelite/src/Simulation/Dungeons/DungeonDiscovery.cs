@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Pyramids;
-using VoxelEngine.WorldGen.Shrines;
-using VoxelEngine.WorldGen.Structures.Dungeons;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Pyramids;
+using Voxelite.WorldGen.Shrines;
+using Voxelite.WorldGen.Structures.Dungeons;
 
-namespace VoxelEngine.Simulation.Dungeons;
+namespace Voxelite.Simulation.Dungeons;
 
 /// <summary>
 /// Marks a dungeon on a player's map once they come near it (<see cref="DungeonMarks"/>): any site of a kind that names a

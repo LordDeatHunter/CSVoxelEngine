@@ -1,6 +1,6 @@
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>A ready-made color of the character page.</summary>
 public readonly record struct ColorPreset(string Name, Rgba Color);

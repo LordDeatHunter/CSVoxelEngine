@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Items;
+using Voxelite.Content.Definitions;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Turns an item's <c>blade</c> object into a <see cref="BladeHold"/>, refusing the item (naming its file) when
 /// the grip is not a texel of its sprite or the edge is not one of the three sides. Called by <see cref="ItemLoader"/>.</summary>

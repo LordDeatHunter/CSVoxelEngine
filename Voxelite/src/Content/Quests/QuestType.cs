@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Content.Quests;
+namespace Voxelite.Content.Quests;
 
 /// <summary>
 /// One compiled quest: its index in <see cref="QuestBook.Quests"/>, its id, text and icon, the pages it stands on and

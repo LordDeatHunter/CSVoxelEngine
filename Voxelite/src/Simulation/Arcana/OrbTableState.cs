@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
 
-namespace VoxelEngine.Simulation.Arcana;
+namespace Voxelite.Simulation.Arcana;
 
 /// <summary>One orb table's state (<see cref="OrbTableManager"/>).</summary>
 public sealed class OrbTableState(ushort blockId)

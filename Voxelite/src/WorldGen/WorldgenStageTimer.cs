@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// A test and probe seam that charges the wall time of <see cref="ChunkTerrainFill.GenerateBlockData"/>

@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>What a right-click on an animal does (<see cref="Taming.Decide"/>).</summary>
 public enum MobUseKind : byte

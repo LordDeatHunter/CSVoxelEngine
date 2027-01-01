@@ -1,6 +1,6 @@
 {
   // River steps poured as open cascades (Dynamic, default seed; WorldGen/Water/WaterSeal, ElevatedWaterSeal).
-  // Run from OpenGLTest/ with
+  // Run from Voxelite/ with
   //   VOXEL_TIME=294 VOXEL_SCRIPT=visual-examples/river-cascade.json
   // Shots land in visual/river-cascade/. Steps from a headless probe over HighRivers.LevelAt:
   //   forest_eye / forest_above - a forest river stepping down 12 -> 8 toward +Z at (390, -241)

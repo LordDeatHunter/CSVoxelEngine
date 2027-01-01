@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// How much a body of a given height bleeds and bursts, GL-free: the gore counts and sizes of

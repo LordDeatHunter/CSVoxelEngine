@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Simulation.Garden.Puzzles;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Statues;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.Player;
+using Voxelite.Simulation.Garden;
+using Voxelite.Simulation.Garden.Puzzles;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Statues;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.VisualTest;
+namespace Voxelite.VisualTest;
 
 /// <summary>
 /// A scenario's <c>garden</c> step, a place in the Lost Garden nearest the camera (for a puzzle the nearest that has it), and its <c>gardenplay</c> step, what

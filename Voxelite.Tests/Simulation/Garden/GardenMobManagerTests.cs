@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Simulation.Garden;
+using Voxelite.Entities;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Simulation.Garden;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Garden;
+namespace Voxelite.Tests.Simulation.Garden;
 
 /// <summary>What brings the Lost Garden's hidden mobs out (a player who can be hurt, near and with nothing between; the
 /// room's call; a pack mate; the plant cut away) and what does not, and the garrison's own cap, which takes nothing from

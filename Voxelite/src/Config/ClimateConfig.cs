@@ -1,8 +1,8 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Climate exposure tuning (<see cref="VoxelEngine.Player.Climate.ClimateExposure"/>, read where the world is
-/// authoritative by <see cref="VoxelEngine.Player.Climate.ClimateProbe"/>): how fast the heat and cold gauges fill and
+/// Climate exposure tuning (<see cref="Voxelite.Player.Climate.ClimateExposure"/>, read where the world is
+/// authoritative by <see cref="Voxelite.Player.Climate.ClimateProbe"/>): how fast the heat and cold gauges fill and
 /// empty, where they start to hurt and how hard, how the cold slows a body, the shelter and warmth reaches, and how the
 /// frost crystals grow on screen. A gauge is 0..1; "seconds" below are the time to cross it once at the base rate.
 /// </summary>
@@ -89,7 +89,7 @@ public static class ClimateConfig
     public const float ColdHitSecondsAtFull = 2f;
 
     /// <summary>The walk-speed factor of a full cold gauge; it eases in from 1 as the crystals grow
-    /// (<see cref="VoxelEngine.Player.Climate.ClimateTint.Frost"/>), so the body stiffens gradually.</summary>
+    /// (<see cref="Voxelite.Player.Climate.ClimateTint.Frost"/>), so the body stiffens gradually.</summary>
     public const float ColdMoveFactorAtFull = 0.55f;
 
     /// <summary>The share of a frost mob's chill (<c>ClimateExposure.Chill</c>: a yeti's roar, a frost wisp) that gets

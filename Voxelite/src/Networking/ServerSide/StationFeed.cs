@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// When one client is due the next station snapshot (<see cref="NetMessage.StationState"/>). A snapshot carries every

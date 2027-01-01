@@ -1,7 +1,7 @@
 using Silk.NET.Vulkan;
 using Sampler = Silk.NET.Vulkan.Sampler;
 
-namespace VoxelEngine.Graphics.Vulkan.Objects;
+namespace Voxelite.Graphics.Vulkan.Objects;
 
 /// <summary>One GL framebuffer object: its attachments and which color ones are drawn into.</summary>
 internal sealed class GlFramebuffer

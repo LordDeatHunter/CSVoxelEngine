@@ -1,6 +1,6 @@
 {
   // The [E] panel's search and recipe access: run with VOXEL_SCRIPT=visual-examples/inventory-search.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/inventory-search/. Films the survival Craft tab's
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/inventory-search/. Films the survival Craft tab's
   // count (makeable out of listed items), a survival search (only the
   // items the player holds an ingredient of), a hovered search result's tooltip, and the same search in creative, whose
   // item results carry the catalog's +1/+10/+100/X buttons and whose Craft count reads craftable/total.

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.RandomTicks;
+namespace Voxelite.Simulation.RandomTicks;
 
 /// <summary>
 /// <c>randomTick.behavior: "growCrust"</c>, the salt flat: brine drawn up through the pan leaves the block's <c>becomes</c> (a

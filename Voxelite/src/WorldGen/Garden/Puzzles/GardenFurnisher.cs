@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.WorldGen.Garden.Statues;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// Furnishes a garden's upper floors from its hash and layout alone: deals every puzzle room a kind

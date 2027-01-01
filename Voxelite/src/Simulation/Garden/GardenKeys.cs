@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>Where a room's small key floats, a pure function of the site, so the side that hands it out and every side that
 /// draws it agree without a word.</summary>

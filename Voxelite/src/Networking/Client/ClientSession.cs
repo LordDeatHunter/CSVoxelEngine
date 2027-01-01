@@ -3,32 +3,32 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using VoxelEngine.App;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Juice;
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Map.Waypoints;
-using VoxelEngine.Platform;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Grapple;
-using VoxelEngine.Player.Ledge;
-using VoxelEngine.Rendering;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Explosives;
-using VoxelEngine.Simulation.Fishing;
-using VoxelEngine.Simulation.Signs;
-using VoxelEngine.Simulation;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Groups;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Waystone;
-using VoxelEngine.Weather;
+using Voxelite.App;
+using Voxelite.Audio;
+using Voxelite.Content.Blocks;
+using Voxelite.Juice;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana;
+using Voxelite.Map.Waypoints;
+using Voxelite.Platform;
+using Voxelite.Player;
+using Voxelite.Player.Grapple;
+using Voxelite.Player.Ledge;
+using Voxelite.Rendering;
+using Voxelite.Saves;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Explosives;
+using Voxelite.Simulation.Fishing;
+using Voxelite.Simulation.Signs;
+using Voxelite.Simulation;
+using Voxelite.UI;
+using Voxelite.UI.Groups;
+using Voxelite.UI.Hud;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Waystone;
+using Voxelite.Weather;
 
-namespace VoxelEngine.Networking.Client;
+namespace Voxelite.Networking.Client;
 
 /// <summary>The multiplayer client's side of a session: the connection and its handshake, the chunk and far-LOD streamers, the prediction, the send cadences (state, keep-alive, respawn retry), the server-message dispatch and the teardown back to the server list. Owned by Program; main thread only (the connect itself runs on its own thread and touches only the NetworkClient).</summary>
 internal sealed class ClientSession
@@ -385,7 +385,7 @@ internal sealed class ClientSession
             {
                 var count = reader.ReadInt();
                 remoteScratch.Clear();
-                Span<ushort> worn = stackalloc ushort[VoxelEngine.Player.ArmorLook.IdCount];
+                Span<ushort> worn = stackalloc ushort[Voxelite.Player.ArmorLook.IdCount];
                 for (var i = 0; i < count; i++)
                 {
                     var id = reader.ReadInt();
@@ -410,7 +410,7 @@ internal sealed class ClientSession
                     var offhandFill = reader.ReadByte() / (float)byte.MaxValue;
                     (int X, int Y, int Z)? pourCell = reader.ReadBool() ? StationNetCodec.ReadCell(reader) : null;
                     var ledge = reader.ReadByte();
-                    var staff = VoxelEngine.Magic.Channels.StaffLookCodec.Read(reader);
+                    var staff = Voxelite.Magic.Channels.StaffLookCodec.Read(reader);
                     var grapple = GrappleNetCodec.Read(reader);
                     var hookId = BlockTables.RequireAssigned(reader.ReadId());
                     var gliderId = BlockTables.RequireAssigned(reader.ReadId());
@@ -424,7 +424,7 @@ internal sealed class ClientSession
                     }
                     var milkedId = reader.ReadInt();
                     remoteScratch.Add(new RemotePlayerSnapshot(id, name, eye, yaw, pitch, flags, action, actionSeq,
-                        VoxelEngine.Player.ArmorLook.FromWire(worn), heldId, heldLit, offhandId, offhandLit, dead, effects,
+                        Voxelite.Player.ArmorLook.FromWire(worn), heldId, heldLit, offhandId, offhandLit, dead, effects,
                         heldBait, heldMolten, heldFill, offhandMolten, offhandFill, pourCell, ledge, staff, grapple, tapHole, hookId, gliderId, milkedId));
                 }
                 w.ClientMirror.SyncRemotePlayers(remoteScratch, netPlayerId);
@@ -846,7 +846,7 @@ internal sealed class ClientSession
         return true;
     }
 
-    internal bool SendLanternMove(VoxelEngine.Simulation.Chests.ChestMove move)
+    internal bool SendLanternMove(Voxelite.Simulation.Chests.ChestMove move)
     {
         using var writer = new PacketWriter(NetMessage.LanternMove, netClient?.Wire);
         ChestNetCodec.WriteMove(writer, move);
@@ -880,7 +880,7 @@ internal sealed class ClientSession
 
     /// <summary>Sends one move against the chest this player has open; false when not connected. Nothing is predicted:
     /// the panel shows what the server answers.</summary>
-    internal bool SendChestMove(VoxelEngine.Simulation.Chests.ChestMove move)
+    internal bool SendChestMove(Voxelite.Simulation.Chests.ChestMove move)
     {
         if (netClient is not { Status: NetworkStatus.Handshaken } client) return false;
         using var writer = new PacketWriter(NetMessage.ChestMove, netClient?.Wire);

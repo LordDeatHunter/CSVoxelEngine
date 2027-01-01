@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.Chunks;
+using Voxelite.Effects.Climate;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.Map;
+namespace Voxelite.Map;
 
 /// <summary>
 /// Scans one chunk column into a <see cref="MapTile"/> for a <see cref="MapLayer"/>: each world column is walked down

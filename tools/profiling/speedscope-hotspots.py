@@ -10,7 +10,7 @@ frames = [f['name'] for f in data['shared']['frames']]
 
 def short(n):
     n = re.sub(r'\(.*', '', n)
-    n = n.replace('VoxelEngine!VoxelEngine.', '').replace('System.Private.CoreLib!', '')
+    n = n.replace('Voxelite!Voxelite.', '').replace('System.Private.CoreLib!', '')
     return n[:110]
 
 IDLE = re.compile(r'WaitOne|WaitHandle|Monitor\.Wait|SpinWait|Thread\.Sleep|ManualResetEventSlim\.Wait|SemaphoreSlim\.Wait|LowLevelLifoSemaphore|PortableThreadPool.*WaitForWork|BlockingCollection|Thread\.Join|LowLevelMonitor')
@@ -62,7 +62,7 @@ for g, G in sorted(groups.items(), key=lambda kv: -kv[1]['busy']):
     print('-- top exclusive:')
     for n, v in sorted(G['excl'].items(), key=lambda kv: -kv[1])[:25]:
         print(f"  {v/G['busy']*100:5.1f}%  {n}")
-    print('-- top inclusive (VoxelEngine/Silk/GC only):')
+    print('-- top inclusive (Voxelite/Silk/GC only):')
     shown = 0
     for n, v in sorted(G['incl'].items(), key=lambda kv: -kv[1]):
         if not re.search(r'^(?!System)|GC|Silk', n) : continue

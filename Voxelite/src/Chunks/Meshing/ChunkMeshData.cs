@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// CPU-side mesh of one chunk, produced off the main thread. The opaque lists become the

@@ -1,6 +1,6 @@
 // Surface biome atmosphere check (SurfaceClimate, EyeAtmosphere, the mist pass): each biome's own sky tint, fog
 // range and ground mist under a forced clear sky, filmed from a few blocks over the ground looking nearly level so
-// the mist on the ground and the haze on the horizon both show. Run from OpenGLTest/:
+// the mist on the ground and the haze on the horizon both show. Run from Voxelite/:
 //   $env:VOXEL_SCRIPT='visual-examples/biome-atmosphere.json'; $env:VOXEL_TIME='147'
 // Spots (default seed, Dynamic profile, the first column ringed by 64 blocks of its biome, from a headless probe over
 // TerrainGenerator.BiomeAt): forest (-122, 14, -37), desert (382, 11, 37), ocean (640, -30, 0), taiga (-445, 21, 43),

@@ -5,7 +5,7 @@
   // quake's wave. stag-leap: about one attack in four the Antlered One crouches, springs, comes down on its marked disc, and
   // the wave and the boulders start there. stag-kick, before it: the camera hovers behind the waking Antlered One, which kicks
   // back right after its roar; from above, the red arc and then the raised floor run out behind it only, with no boulders. The hovering camera is immune yet fought,
-  // and the halls have no ceiling, so daylight shows the moves. Run with VOXEL_TIME=147 from OpenGLTest/.
+  // and the halls have no ceiling, so daylight shows the moves. Run with VOXEL_TIME=147 from Voxelite/.
   "output": "visual/garden-boss-moves",
   "testWorld": {
     "floor": { "top": 20 },

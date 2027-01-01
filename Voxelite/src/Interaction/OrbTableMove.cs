@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Arcana;
+using Voxelite.Content.Arcana;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// One thing a player does on an orb table's screen, judged and applied by <see cref="OrbTableInteraction.Apply"/> on the

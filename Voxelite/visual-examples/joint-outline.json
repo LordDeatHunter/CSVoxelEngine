@@ -1,6 +1,6 @@
 {
   // One outline round a whole object (rendering.md, "One outline round a whole object"): run with
-  // VOXEL_SCRIPT=visual-examples/joint-outline.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/joint-outline/.
+  // VOXEL_SCRIPT=visual-examples/joint-outline.json VOXEL_TIME=147 from Voxelite/. Shots land in visual/joint-outline/.
   // On a flat test world, for a door, a waystone, a workbench, a sarcophagus and a water wheel: "held_*", the pale outline
   // of all the cells the item in hand would fill, as one shape; "refused_*", the whole of it red with a stone in one of
   // them (the bench beside a stone on its right goes to the left); "standing_*", the same shape round the placed one, aimed at one of its cells. Then a kiln aimed at in two

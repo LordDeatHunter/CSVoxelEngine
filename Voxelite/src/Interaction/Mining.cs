@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// GL-free mining rules shared by the break loop and the tests. A block's <c>tools</c> dict

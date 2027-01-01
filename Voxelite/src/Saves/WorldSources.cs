@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Chunks.Sources;
+using Voxelite.Chunks.Sources;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// The named <see cref="IWorldSource"/>s a dedicated server can build a world from, chosen by the

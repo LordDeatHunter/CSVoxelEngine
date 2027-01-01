@@ -1,6 +1,6 @@
 {
   // The mural by the doorway to the burial chamber: run with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/pyramid-mural.json
-  // (working directory OpenGLTest/). Shots land in visual/pyramid-mural/. The same pyramid as pyramid-rooms.json (center
+  // (working directory Voxelite/). Shots land in visual/pyramid-mural/. The same pyramid as pyramid-rooms.json (center
   // -964, -7860, base row 41, entrance on +Z), whose antechamber's far wall lies toward -Z.
   "steps": [
     { "op": "fly", "on": true },

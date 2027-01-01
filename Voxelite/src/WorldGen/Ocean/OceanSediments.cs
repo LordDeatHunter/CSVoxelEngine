@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>
 /// The rule of what covers the Dynamic sea floor, shared by the near stamp (<see cref="OceanSediment"/>),

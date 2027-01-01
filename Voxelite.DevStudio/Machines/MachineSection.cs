@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.DevStudio.Machines;
+namespace Voxelite.DevStudio.Machines;
 
 /// <summary>
 /// The MACHINES section, GL-free: its two tabs' models (<see cref="MachinePreviewState"/>), which one is shown, and the one

@@ -1,6 +1,6 @@
 {
   // Chain armor, the trip hammer, a found furnace part and the centipede set: run with
-  // VOXEL_SCRIPT=visual-examples/chain-armor.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/chain-armor/.
+  // VOXEL_SCRIPT=visual-examples/chain-armor.json VOXEL_TIME=147 from Voxelite/. Shots land in visual/chain-armor/.
   // On the grass of power.json (ground 13):
   //   tunic-stacked          an anvil stacked with 32 bronze chain, the tunic picked, two leather laid beside the stack
   //   tunic-recipes          the hammer's list for 32 chain: every piece, the lining priced beside the chain

@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Simulation;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Shape;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>Rules of <see cref="LeafDecayManager"/>.</summary>
 public sealed class LeafDecayTests

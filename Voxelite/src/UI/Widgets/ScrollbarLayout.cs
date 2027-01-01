@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>
 /// Where a scrolling list's scrollbar thumb sits in its track, GL-free: its length is the visible share of the

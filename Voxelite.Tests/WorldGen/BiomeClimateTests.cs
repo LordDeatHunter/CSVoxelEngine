@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>Covers the one climate sample.</summary>
 public sealed class BiomeClimateTests

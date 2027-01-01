@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the desert's oil pools (WorldGen/Desert/OilPools): small, irregular pools of oil standing in dips between

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// How a blade sits in the fist (an item's <c>blade</c>): <see cref="Grip"/>, the middle of its handle in the sprite's

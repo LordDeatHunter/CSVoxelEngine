@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Core;
+namespace Voxelite.Core;
 
 /// <summary>
 /// The GL-free, state-free velocity steps every loose body shares: item drops, primed blocks, falling

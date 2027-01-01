@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Interaction;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Tests.Interaction;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.Entities;
+using Voxelite.Interaction;
+using Voxelite.Networking;
+using Voxelite.Simulation.Garden;
+using Voxelite.Tests.Interaction;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Statues;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Garden;
+namespace Voxelite.Tests.Simulation.Garden;
 
 /// <summary>The statues of a Lost Garden the way the world keeps them.</summary>
 [Collection("Worldgen seed")]

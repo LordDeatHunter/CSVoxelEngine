@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// GL-free world light query for entity draws (drops, pops, debris, the player, ...), read

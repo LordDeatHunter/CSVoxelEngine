@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Rendering.Geometry;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// The chunks kept on the mesh they show (<see cref="ChunkMeshScheduler.HoldRemesh"/>), by packed key: how many

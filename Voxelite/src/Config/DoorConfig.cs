@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the side-hinged doors' swing (<c>DoorSwings</c>).</summary>
 public static class DoorConfig

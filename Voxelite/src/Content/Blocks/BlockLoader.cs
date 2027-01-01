@@ -3,16 +3,16 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Fossils;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Effects.Lighting;
+using Voxelite.Audio;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Fossils;
+using Voxelite.Content.Loot;
+using Voxelite.Content.Models;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.Effects.Lighting;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>Loads <c>data/blocks</c>: validates each block file, builds its <see cref="BlockType"/>, fills the per-id tables and the models and tint lists <see cref="ContentRegistry.BakeModels"/> bakes, then resolves the cross-block references (hardening, multiblock part and source, wall block, upper half).</summary>
 internal static class BlockLoader

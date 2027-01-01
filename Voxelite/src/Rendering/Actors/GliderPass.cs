@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// Draws every glider held open overhead, the local player's and the remote ones alike, as its item's model

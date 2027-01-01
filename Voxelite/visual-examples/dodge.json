@@ -1,6 +1,6 @@
 {
   // The dodge (a sprinting jump press with only a side key, or only back, held): run with
-  // VOXEL_SCRIPT=visual-examples/dodge.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/dodge/.
+  // VOXEL_SCRIPT=visual-examples/dodge.json VOXEL_TIME=147 from Voxelite/. Shots land in visual/dodge/.
   // The player stands on spell-forms.json's flat, dry forest clearing in creative (flight off; a dodge is free
   // there) and the `walk` op holds the real keys, so this is the physics' own dodge: the burst along the
   // ground and the model's slide (CombatConfig.DodgeSeconds, 0.55 s). Each dodge first holds sprint and

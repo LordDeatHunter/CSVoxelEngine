@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Milking;
+namespace Voxelite.Simulation.Milking;
 
 /// <summary>What a right-click on an animal with a container in hand came to (<see cref="MilkInteraction.TryUse"/>).</summary>
 internal enum MilkClick

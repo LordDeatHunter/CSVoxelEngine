@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// The pond candidate that reaches a column (<see cref="WaterBodies.LakeSample(float, float, out int, out int, out PondCandidate)"/>):

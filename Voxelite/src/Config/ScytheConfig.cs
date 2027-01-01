@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the scythe's swing (<c>SwordSwing.ScytheReap</c>, <c>ReapSwing</c>): one wide sweep from the right

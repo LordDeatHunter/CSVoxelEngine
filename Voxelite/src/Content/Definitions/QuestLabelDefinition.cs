@@ -1,10 +1,10 @@
 using System.Text.Json.Serialization;
 
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// JSON shape of <c>assets/data/quests/labels/&lt;name&gt;.json</c>: one free text in the quest book, placed anywhere,
-/// whose name is its file name. Compiled by <see cref="VoxelEngine.Content.Quests.QuestLoader"/>.
+/// whose name is its file name. Compiled by <see cref="Voxelite.Content.Quests.QuestLoader"/>.
 /// </summary>
 public sealed class QuestLabelDefinition : IFileNamedDefinition
 {

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Goblins;
+using Voxelite.Chunks;
+using Voxelite.Entities.Goblins;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// A cave mob that casts from a distance: it keeps <see cref="CasterTuning.MinRange"/>..<see cref="CasterTuning.MaxRange"/>

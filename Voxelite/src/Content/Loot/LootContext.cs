@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Loot;
+namespace Voxelite.Content.Loot;
 
 /// <summary>
 /// Where a loot roll happens, in world block coordinates. Count providers that depend on the

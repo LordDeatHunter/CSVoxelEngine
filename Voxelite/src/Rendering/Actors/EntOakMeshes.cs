@@ -1,10 +1,10 @@
 using System;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
-using VoxelEngine.Entities.Ents;
-using VoxelEngine.Graphics;
+using Voxelite.Entities.Ents;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>An <see cref="EntOakMesh"/> on the GPU; a part with nothing in it is null. Render thread only.</summary>
 internal sealed class EntOakMeshes(GL gl, EntOakMesh mesh) : IDisposable

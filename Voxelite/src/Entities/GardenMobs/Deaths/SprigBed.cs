@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Content;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.GardenMobs.Deaths;
+namespace Voxelite.Entities.GardenMobs.Deaths;
 
 /// <summary>
 /// Plants the fallen Antlered One: grass, ferns and flowers where the lying body looks up, flowers alone on its antlers,

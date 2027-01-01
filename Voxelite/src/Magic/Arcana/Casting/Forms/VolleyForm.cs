@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// Metal's form: a volley of shards thrown from the staff's tip in a tight flat fan (<see cref="ShardsOf"/> of them,

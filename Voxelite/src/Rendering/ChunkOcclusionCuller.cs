@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks.Meshing;
+using Voxelite.Chunks.Meshing;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// The GL side of the opaque chunk pass's occlusion cull (<see cref="TerrainPasses.RenderWorld"/>):

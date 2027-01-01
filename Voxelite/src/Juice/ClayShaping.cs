@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using static VoxelEngine.Config.StationDisplayConfig;
+using static Voxelite.Config.StationDisplayConfig;
 
-namespace VoxelEngine.Juice;
+namespace Voxelite.Juice;
 
 /// <summary>
 /// GL-free twin of a pool station's shaping (<see cref="Rendering.Actors.SmithingPasses"/>, a potter's table): one

@@ -1,20 +1,20 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Channels;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Climate;
-using VoxelEngine.Player.Look;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Fishing;
-using VoxelEngine.Simulation.Maps;
-using VoxelEngine.Simulation;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Magic.Channels;
+using Voxelite.Player;
+using Voxelite.Player.Climate;
+using Voxelite.Player.Look;
+using Voxelite.Saves;
+using Voxelite.Simulation.Fishing;
+using Voxelite.Simulation.Maps;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>The connected players' sessions: the join (hello), each PlayerState judged by the movement rules, the status ticks, the saves, unique names, the player list, leaving and the idle sweep, and the per-client status, correction and inventory senders the other components share. Main thread only.</summary>
 internal sealed class PlayerSessions
@@ -560,7 +560,7 @@ internal sealed class PlayerSessions
     {
         using var writer = new PacketWriter(NetMessage.PlayerList);
         writer.Write(_state.Players.Count);
-        Span<ushort> worn = stackalloc ushort[VoxelEngine.Player.ArmorLook.IdCount];
+        Span<ushort> worn = stackalloc ushort[Voxelite.Player.ArmorLook.IdCount];
         foreach (var (id, player) in _state.Players)
         {
             writer.Write(id);
@@ -571,12 +571,12 @@ internal sealed class PlayerSessions
             writer.Write(player.Flags);
             writer.Write((byte)player.LastAction);
             writer.Write(player.ActionSeq);
-            VoxelEngine.Player.ArmorLook.From(player.Inventory.Equipment).CopyTo(worn);
+            Voxelite.Player.ArmorLook.From(player.Inventory.Equipment).CopyTo(worn);
             foreach (var piece in worn) writer.WriteId(piece);
             writer.WriteId(player.Inventory.HeldItem?.Id ?? 0);
-            writer.Write(!player.IsDead && VoxelEngine.Simulation.Lanterns.LanternManager.EmitsFrom(player.Inventory, offhand: false));
+            writer.Write(!player.IsDead && Voxelite.Simulation.Lanterns.LanternManager.EmitsFrom(player.Inventory, offhand: false));
             writer.WriteId(player.Inventory.OffhandUsable ? player.Inventory.OffhandItem?.Id ?? 0 : (ushort)0);
-            writer.Write(!player.IsDead && VoxelEngine.Simulation.Lanterns.LanternManager.EmitsFrom(player.Inventory, offhand: true));
+            writer.Write(!player.IsDead && Voxelite.Simulation.Lanterns.LanternManager.EmitsFrom(player.Inventory, offhand: true));
             // The others lay a dead player's body down until the respawn
             writer.Write(player.IsDead);
             // Its active status effects, which the others tint it with and shed the particles of

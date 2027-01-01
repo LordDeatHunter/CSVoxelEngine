@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Simulation;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Simulation;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>The pure vessel rules (<see cref="AlloyRules"/>) over synthetic alloys, so they hold whatever the shipped
 /// recipes say.</summary>

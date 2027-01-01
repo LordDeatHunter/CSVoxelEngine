@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Simulation.Chests;
+using Voxelite.Entities.Taming;
+using Voxelite.Simulation.Chests;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// The server's side of chests: which chest each player has open, the three requests that work it, and the stacking into

@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Models;
+using Voxelite.Content.Shapes;
+using Voxelite.Simulation.Power;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content.Models;
+namespace Voxelite.Tests.Content.Models;
 
 /// <summary>
 /// The moving parts of a model (<see cref="ModelPart"/>, <see cref="PartPose"/>): a part stands exactly as authored at

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>What stands in each room of a shrine's way down: the traps, the bowls, the treasure and the beasts' nest, and
 /// what all of them share (pillars and fires in the corners, a band of spirals under the ceiling).</summary>

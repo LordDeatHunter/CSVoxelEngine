@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Chambers.Forms;
+namespace Voxelite.WorldGen.Chambers.Forms;
 
 /// <summary>
 /// A bedded rock stack standing on a chamber's floor: the surface's layered rock (<see cref="LayeredRock"/>, strata

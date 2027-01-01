@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>
 /// What the pharaoh's fight remembers of one fighter: the ground they last stood on, how long they have kept out of his reach

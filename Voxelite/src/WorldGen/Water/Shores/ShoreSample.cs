@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Water.Shores;
+namespace Voxelite.WorldGen.Water.Shores;
 
 /// <summary>
 /// Where a column lies against a lake's shore forms (<see cref="ShoreForms.Sample"/>). <see cref="Land"/> and

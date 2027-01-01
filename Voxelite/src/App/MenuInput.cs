@@ -1,16 +1,16 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Graphics.Vulkan;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.Settings;
-using VoxelEngine.UI;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Menus;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Graphics.Vulkan;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.Settings;
+using Voxelite.UI;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>The pause menu's and the shared settings page's input: opening and paging the pause menu, settings clicks and slider drags on either menu, and applying the window-level settings (VSync, mode, size, frame cap) and the leaf style when they change. Owned by Program; main thread only.</summary>
 internal sealed class MenuInput

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.WorldGen;
+using Voxelite.Effects.Sky;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Rendering.Atmosphere;
+namespace Voxelite.Rendering.Atmosphere;
 
 /// <summary>
 /// The view from inside the drawn cloud layer, GL-free: how deep the eye is inside the volume

@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles.Heave;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities.TowerMobs;
+using Voxelite.Juice;
+using Voxelite.Particles.Heave;
 
-namespace VoxelEngine.Particles.Collapse;
+namespace Voxelite.Particles.Collapse;
 
 /// <summary>
 /// The cosmetic show of the Skeleton King's fight, played from what a body itself reports, so the authoritative world and a

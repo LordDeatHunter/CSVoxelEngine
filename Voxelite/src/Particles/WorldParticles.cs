@@ -1,17 +1,17 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Particles.Crumble;
-using VoxelEngine.Particles.Footprints;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Whips;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Effects.Sky;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Particles.Crumble;
+using Voxelite.Particles.Footprints;
+using Voxelite.Player;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Whips;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The cosmetic particle and trail systems of a world and their frame, the singleplayer one and a client's alike: what

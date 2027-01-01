@@ -1,14 +1,14 @@
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Chest;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Items;
+using Voxelite.Simulation.Chests;
+using Voxelite.UI;
+using Voxelite.UI.Chest;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The chest card beside the [E] panel while a chest is open: its title and fill, a search field and the scrolled list

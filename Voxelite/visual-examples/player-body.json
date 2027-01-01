@@ -1,7 +1,7 @@
 {
   // The player's body (player.bbmodel, skin.png) and its joints: stand-ins from every side and close up, holding, eating and
   // in armor, then the local player idle, walking, running, crouching, mining, and looking down in first person.
-  // Run from OpenGLTest/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-body.json, again with VOXEL_RENDERER=vulkan.
+  // Run from Voxelite/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-body.json, again with VOXEL_RENDERER=vulkan.
   // For the bare body, run it from a copy of assets/ whose shirt, pants and shoes paints are blank.
   "output": "visual/player-body",
   "steps": [

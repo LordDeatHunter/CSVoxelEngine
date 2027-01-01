@@ -1,7 +1,7 @@
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.WorldGen.Trees;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Trees;
+namespace Voxelite.Tests.WorldGen.Trees;
 
 public sealed class WoodStateTests
 {

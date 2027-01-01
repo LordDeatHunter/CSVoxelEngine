@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// What a player's own pickup shows on their HUD (<see cref="DropPickup.ShowOwn"/>): the item, how many came in, how many

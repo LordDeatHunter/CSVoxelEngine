@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Weather;
+using Voxelite.Effects.Sky;
+using Voxelite.Weather;
 
-namespace VoxelEngine.Audio.Ambient;
+namespace Voxelite.Audio.Ambient;
 
 /// <summary>
 /// The wind over open country: a quiet bed that grows with the height of the land, the clouds and most of all a storm of

@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using VoxelEngine.Lod;
-using VoxelEngine.Lod.Cells;
+using Voxelite.Lod;
+using Voxelite.Lod.Cells;
 using Xunit;
-using static VoxelEngine.Tests.Support.LodTestRegions;
+using static Voxelite.Tests.Support.LodTestRegions;
 
-namespace VoxelEngine.Tests.Lod;
+namespace Voxelite.Tests.Lod;
 
 /// <summary>The far LOD's region mesher (<see cref="LodVoxelMesher"/>, plans/LOD.md).</summary>
 public sealed class LodVoxelMesherTests

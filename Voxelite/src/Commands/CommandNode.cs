@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>
 /// One step of a command tree: a fixed word (<see cref="LiteralNode"/>) or an argument (<see cref="ArgumentNode"/>).

@@ -1,12 +1,12 @@
 using System.Collections.Generic;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Explosives;
+using Voxelite.Entities;
+using Voxelite.Entities.Goblins;
+using Voxelite.Entities.Slimes;
+using Voxelite.Player;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Explosives;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// The live entities <see cref="ReflectionPass.RenderReflection"/> may draw into the water mirror,

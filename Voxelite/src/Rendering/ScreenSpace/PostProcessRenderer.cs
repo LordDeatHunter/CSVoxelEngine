@@ -1,10 +1,10 @@
 using System;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
-using VoxelEngine.Effects.Post;
-using VoxelEngine.Rendering.Atmosphere;
+using Voxelite.Effects.Post;
+using Voxelite.Rendering.Atmosphere;
 
-namespace VoxelEngine.Rendering.ScreenSpace;
+namespace Voxelite.Rendering.ScreenSpace;
 
 /// <summary>
 /// The frame's final full-screen pass: one oversized triangle (the shape <see cref="SkyRenderer"/>

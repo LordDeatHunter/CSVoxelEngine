@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Effects.Sky;
+using Voxelite.Effects.Sky;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 public enum FireParticleKind : byte
 {

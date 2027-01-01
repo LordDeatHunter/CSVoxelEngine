@@ -1,5 +1,5 @@
 {
-  // Biome tint check (grass and leaves colored by climate): run from OpenGLTest/ with
+  // Biome tint check (grass and leaves colored by climate): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/grass-tint.json
   // Shots land in visual/grass-tint/. VOXEL_TIME=147 is noon, so the tint is read under a high,
   // neutral sun rather than the warm low light of a morning or a dusk.

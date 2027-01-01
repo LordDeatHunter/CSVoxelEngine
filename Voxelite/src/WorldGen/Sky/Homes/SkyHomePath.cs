@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky.Homes;
+namespace Voxelite.WorldGen.Sky.Homes;
 
 /// <summary>
 /// One column of a site's paving: <see cref="Y"/> is the block walked on, <see cref="Paving"/> its cell

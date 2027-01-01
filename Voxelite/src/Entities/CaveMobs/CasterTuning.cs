@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// The numbers of one <see cref="CaveCaster"/> kind, from its <c>MobConfig</c> block: its body, gait and shove, the

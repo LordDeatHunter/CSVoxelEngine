@@ -1,7 +1,7 @@
 {
   // Platforms the sky people hung under the islands of a Dynamic world: a tea pavilion, a brick terrace, two decks with a stair, a
   // round dais with its fire and a broken deck, each from beside it with its strands and from close over its floor; two from below
-  // and two from over the rim, with the gallows their rope hangs on. Run from OpenGLTest/ with
+  // and two from over the rim, with the gallows their rope hangs on. Run from Voxelite/ with
   //   VOXEL_TIME=294 VOXEL_SCRIPT=visual-examples/hanging-platforms.json      (VOXEL_RENDERER=vulkan too)
   // Shots land in visual/hanging-platforms/. The places are the default seed's (1337); /locate hanging_platform finds others.
   "steps": [

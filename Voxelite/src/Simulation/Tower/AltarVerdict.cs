@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>What a right-click on a battle tower's altar came to (<see cref="TowerRules.AltarVerdictOf"/>).</summary>
 public enum AltarVerdict

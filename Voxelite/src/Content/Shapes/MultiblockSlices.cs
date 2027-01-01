@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Models;
+using Voxelite.Content.Models;
 
-namespace VoxelEngine.Content.Shapes;
+namespace Voxelite.Content.Shapes;
 
 /// <summary>
 /// The model of a long multiblock (<see cref="MultiblockPattern.IsLong"/>) cut up per cell and turned to every facing, so

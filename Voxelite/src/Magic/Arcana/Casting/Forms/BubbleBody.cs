@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Magic.Arcana.Casting.Forces;
-using VoxelEngine.Status;
+using Voxelite.Entities;
+using Voxelite.Magic.Arcana.Casting.Forces;
+using Voxelite.Status;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// A time bubble: a dome of the reading's size on the ground at the aimed spot. Every mob inside crawls under

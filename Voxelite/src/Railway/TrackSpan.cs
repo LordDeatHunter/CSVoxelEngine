@@ -1,4 +1,4 @@
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// One edge of the track graph: from node <see cref="NodeA"/> (leaving it on side <see cref="SignA"/>) to node

@@ -1,6 +1,6 @@
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms;
 
 /// <summary>What the hanging platforms are built of: the sky people's building set, and the goods they left.</summary>
 internal static class PlatformBlocks

@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Stations;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>One electric block of a network as the solver sees it: what it could give and what it asks for now, and what
 /// became of that (<see cref="ElectricNetwork.Balance"/>). Power in kilowatts, charge in kilojoules.</summary>

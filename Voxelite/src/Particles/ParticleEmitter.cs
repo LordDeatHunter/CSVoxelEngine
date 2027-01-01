@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Particles.Sprites;
+using Voxelite.Particles.Sprites;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>Puffs a <see cref="ParticleLook"/> into the system that draws it. Main thread only.</summary>
 internal sealed class ParticleEmitter(FireParticleSystem fire, SpriteParticleSystem sprites)

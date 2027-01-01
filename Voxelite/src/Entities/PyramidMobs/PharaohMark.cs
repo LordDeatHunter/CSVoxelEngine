@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.BossMarks;
+using Voxelite.Entities.BossMarks;
 
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>
 /// One thing of the pharaoh's fight that lies, stands or runs in the hall, as plain data. Its time has two parts: the lead,

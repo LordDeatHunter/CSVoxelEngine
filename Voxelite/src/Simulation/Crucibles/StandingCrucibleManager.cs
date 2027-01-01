@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Crucibles;
+namespace Voxelite.Simulation.Crucibles;
 
 /// <summary>
 /// Block-entity registry of the vessels standing on the ground, crucibles and buckets: each cell of a <see cref="BlockType.CrucibleStand"/>

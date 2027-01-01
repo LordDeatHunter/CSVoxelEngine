@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Simulation.Dungeons.Readouts;
+using Voxelite.Simulation.Dungeons.Readouts;
 
-namespace VoxelEngine.UI.Dungeons;
+namespace Voxelite.UI.Dungeons;
 
 /// <summary>
 /// The HUD strip of a player inside a dungeon, GL-free: it slides in with a <see cref="DungeonReadout"/> and out without

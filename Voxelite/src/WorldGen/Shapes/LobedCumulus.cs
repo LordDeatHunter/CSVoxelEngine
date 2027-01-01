@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>
 /// Grows a chunky cumulus: a main lobe and a few smaller overlapping ones, each a flattened ellipsoid that curves in

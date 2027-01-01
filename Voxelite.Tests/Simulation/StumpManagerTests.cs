@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Stumps;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Stumps;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>Rules of the log standing on a stump (<see cref="StumpManager"/>).</summary>
 public sealed class StumpManagerTests

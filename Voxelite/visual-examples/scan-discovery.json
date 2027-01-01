@@ -1,6 +1,6 @@
 {
   // What the Codex Arcana scans opens its page in the guide: run with
-  // VOXEL_SCRIPT=visual-examples/scan-discovery.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/scan-discovery/.
+  // VOXEL_SCRIPT=visual-examples/scan-discovery.json VOXEL_TIME=147 from Voxelite/. Shots land in visual/scan-discovery/.
   // On a flat test world: "blocks_empty", the guide before any scan; "notice_block", the line a scanned grass block's page
   // is told by, and "page_block", that page with its aspects; "notice_torch" and "page_torch", a torch on a wall, which
   // opens the torch's page; "notice_kiln" and "page_kiln", a kiln that was never built by this player, whose plan is open;

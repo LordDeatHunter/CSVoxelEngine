@@ -1,13 +1,13 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Interaction;
+using Voxelite.Simulation.Arcana;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// An alembic a boiler does not touch, with a gas pipe between them: it smelts on the boiler's steam, stops on the very

@@ -1,5 +1,5 @@
 {
-  // Mega arch variety (WorldGen/Arches, docs/agents/biomes.md "Mega arches"): run from OpenGLTest/ with
+  // Mega arch variety (WorldGen/Arches, docs/agents/biomes.md "Mega arches"): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/mega-arch-variety.json
   // Default seed, Dynamic. Shots land in visual/mega-arch-variety/. The sites come from a headless scan of
   // MegaArchSites; each is filmed side on (across its axis, from the water or the ground) and from above on a diagonal.

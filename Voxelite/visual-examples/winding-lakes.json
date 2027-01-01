@@ -1,6 +1,6 @@
 {
   // Winding lakes and irregular rivers (Dynamic, default seed; WorldGen/Water/WindingLakes, RiverShape). Run from
-  // OpenGLTest/ with
+  // Voxelite/ with
   //   VOXEL_TIME=294 VOXEL_SCRIPT=visual-examples/winding-lakes.json
   // Shots land in visual/winding-lakes/. Vantage points from a headless probe over WindingLakes.SiteAt and
   // BigRivers.BedDepth:

@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
-using VoxelEngine.Interaction.Outlines;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction;
+using Voxelite.Interaction.Outlines;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction.Outlines;
+namespace Voxelite.Tests.Interaction.Outlines;
 
 /// <summary>
 /// One outline round a whole object: no line where two of its cells or boxes meet, every outer edge kept, and the same

@@ -1,6 +1,6 @@
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Mires;
+namespace Voxelite.WorldGen.Mires;
 
 /// <summary>
 /// One pit of quicksand or deep mud (<see cref="MirePits"/>): a ragged patch of one chunk column whose surface lies level

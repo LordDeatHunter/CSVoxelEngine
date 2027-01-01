@@ -1,5 +1,5 @@
 {
-  // Gear: run with VOXEL_SCRIPT=visual-examples/gear.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // Gear: run with VOXEL_SCRIPT=visual-examples/gear.json VOXEL_TIME=147 from Voxelite/. Shots land in
   // visual/gear/. Gives a few pieces (a `give` of gear puts it on), then films the [E] panel's Gear tab: the
   // list with worn pieces marked, the equipment card with its summed stats, a picked piece's fitting slots, and
   // the hearts and hotbar with the bigger health pool.

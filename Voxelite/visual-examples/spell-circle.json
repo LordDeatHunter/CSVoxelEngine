@@ -1,5 +1,5 @@
 {
-  // The circle screen: run with VOXEL_SCRIPT=visual-examples/spell-circle.json VOXEL_TIME=147 from OpenGLTest/.
+  // The circle screen: run with VOXEL_SCRIPT=visual-examples/spell-circle.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/spell-circle/.
   // `circle` opens the screen (a staff must be in hand; "slot" shows that slot), `learn` writes an aspect into the
   // study, `orb` lays an orb into a place ("heart", a ring place 1 to 4, or the first free one) the way a drop does

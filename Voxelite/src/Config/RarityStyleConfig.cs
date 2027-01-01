@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the rarity chrome over list rows and the hover tooltip (<c>RarityStyle</c>, <c>RarityChrome</c>, the

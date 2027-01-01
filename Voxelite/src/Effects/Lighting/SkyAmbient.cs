@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Lighting;
+namespace Voxelite.Effects.Lighting;
 
 /// <summary>
 /// GL-free twin of the shader's <c>SkyGate</c> and the hemispheric ambient term of

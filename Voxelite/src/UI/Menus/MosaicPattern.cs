@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>
 /// Which tile of a grid goes when in the loading screen's reveal, GL-free. The batches take their shares of the

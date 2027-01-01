@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Simulation.Fishing;
+namespace Voxelite.Simulation.Fishing;
 
 /// <summary>
 /// The cast's rules, GL-free, shared by singleplayer, the server and a client's wind-up: holding right-click with a rod

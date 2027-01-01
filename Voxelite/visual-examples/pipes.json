@@ -1,6 +1,6 @@
 {
   // Item pipes and the wrench (plans/TODO.md P-20): run with VOXEL_SCRIPT=visual-examples/pipes.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/pipes/. On the grass of machines.json (ground 13): a water wheel drives a sawmill;
+  // Voxelite/. Shots land in visual/pipes/. On the grass of machines.json (ground 13): a water wheel drives a sawmill;
   // two item pipes run south from it into a chest, a pipe branches east off the second one (a T), and one more pipe east
   // of that switched its west side off (state 4), so it stands alone with no arm toward the branch. The flier feeds the
   // sawmill oak logs ("pipes": the run, the T and the cut pipe), waits while the planks ride the pipes, opens

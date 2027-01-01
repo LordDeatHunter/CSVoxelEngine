@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.RiverCountry;
+namespace Voxelite.WorldGen.RiverCountry;
 
 /// <summary>What a column by a river of the jungle's river country wears (<see cref="JungleRivers.GroundAt"/>).</summary>
 public enum RiverGround : byte

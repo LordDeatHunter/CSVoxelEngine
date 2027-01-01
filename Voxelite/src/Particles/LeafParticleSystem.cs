@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.Effects.Sky;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// Owns the live falling leaves: ambient fall sampled off canopy around the camera plus

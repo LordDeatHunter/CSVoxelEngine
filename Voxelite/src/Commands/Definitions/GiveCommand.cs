@@ -1,6 +1,6 @@
-using VoxelEngine.Commands.Arguments;
+using Voxelite.Commands.Arguments;
 
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/give &lt;item&gt; [count] [target]</c>: puts blocks or items into the source's inventory, or a named
 /// player's; one unless a count is given.</summary>

@@ -1,7 +1,7 @@
-using VoxelEngine.Player;
-using VoxelEngine.Whips;
+using Voxelite.Player;
+using Voxelite.Whips;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// How the previewed whip is held for one <see cref="PlayerPreviewState"/> step: its <paramref name="whip"/> numbers and the

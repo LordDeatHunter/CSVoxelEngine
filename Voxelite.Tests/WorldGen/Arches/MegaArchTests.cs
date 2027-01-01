@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Arches;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Arches;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Arches;
+namespace Voxelite.Tests.WorldGen.Arches;
 
 /// <summary>The mega arches (<see cref="MegaArchSites"/>, <see cref="MegaArchColumns"/>).</summary>
 [Collection("Worldgen seed")]

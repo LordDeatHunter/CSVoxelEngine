@@ -1,4 +1,4 @@
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// One change of the authoritative <see cref="TrackGraph"/> its clients have to hear of

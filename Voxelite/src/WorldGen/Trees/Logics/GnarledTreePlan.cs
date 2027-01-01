@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Trees.Logics;
+namespace Voxelite.WorldGen.Trees.Logics;
 
 /// <summary>
 /// The whole skeleton of one gnarled tree (<see cref="GnarledGrowthLogic"/>), worked out from its root cell and its

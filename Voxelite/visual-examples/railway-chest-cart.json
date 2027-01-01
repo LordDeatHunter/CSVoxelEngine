@@ -1,6 +1,6 @@
 {
   // A chest cart opened in the chest screen: run with VOXEL_SCRIPT=visual-examples/railway-chest-cart.json VOXEL_TIME=147
-  // from OpenGLTest/. Lays a straight line, sets a chest cart on it, opens its chest (as a right-click on the cart does)
+  // from Voxelite/. Lays a straight line, sets a chest cart on it, opens its chest (as a right-click on the cart does)
   // and puts two stacks in from the [E] list.
   "testWorld": {
     "floor": { }

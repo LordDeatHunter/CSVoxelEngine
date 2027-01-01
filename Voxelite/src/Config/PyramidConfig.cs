@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the desert pyramids (<c>WorldGen/Pyramids</c>, <c>Simulation/Pyramids</c>): where they stand, their stepped

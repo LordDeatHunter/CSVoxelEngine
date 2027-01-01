@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Particles.Heave;
+namespace Voxelite.Particles.Heave;
 
 /// <summary>One ground block of a <see cref="GroundHeave"/>: the center of its cell, its block, the biome tint its copy
 /// wears (white for an untinted block), when it starts to move on the heave's clock (a slam's later the farther it stands

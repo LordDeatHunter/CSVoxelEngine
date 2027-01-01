@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Simulation;
+using Voxelite.Entities;
+using Voxelite.Entities.Taming;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Simulation;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Taming;
+namespace Voxelite.Tests.Entities.Taming;
 
 /// <summary>The pet mouse and what it stands for (<see cref="TameSpec.Companion"/>).</summary>
 public sealed class CompanionTests

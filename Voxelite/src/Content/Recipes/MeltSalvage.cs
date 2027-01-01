@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content.Recipes;
+namespace Voxelite.Content.Recipes;
 
 /// <summary>
 /// The melt recipes nobody writes: every item crafted or worked from a molten metal's forms (a tool from its cast head,

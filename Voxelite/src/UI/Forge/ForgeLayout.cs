@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Forge;
+namespace Voxelite.UI.Forge;
 
 /// <summary>
 /// GL-free geometry of the anvil's recipe list (and a smeltery's metal list, the same cards) in canvas units (see <see cref="UiCanvas"/>), centered on the canvas: a

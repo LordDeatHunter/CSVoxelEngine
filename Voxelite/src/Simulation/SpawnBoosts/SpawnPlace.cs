@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Simulation.SpawnBoosts;
+namespace Voxelite.Simulation.SpawnBoosts;
 
 /// <summary>The kinds of place a player can stand in that boost some kinds' spawning around them
 /// (<see cref="SpawnPlaces.Judge"/>); one player can be in several at once (a sandy shore is a shore too).</summary>

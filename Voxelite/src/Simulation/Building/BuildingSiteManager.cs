@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Content;
+using Voxelite.Content.Recipes;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Building;
+namespace Voxelite.Simulation.Building;
 
 /// <summary>
 /// Block-entity registry of the building sites (<see cref="BlockRenderer.BuildingSite"/>): what each builds and which

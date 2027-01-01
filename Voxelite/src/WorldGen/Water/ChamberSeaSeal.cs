@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Chambers;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Chambers;
 
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// Keeps the sea fill out of the chamber caves. The fill floods every cave cell of a sea column under the sea level, so a

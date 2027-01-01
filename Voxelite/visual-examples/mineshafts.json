@@ -1,5 +1,5 @@
 {
-  // Collapsed mineshafts: run with VOXEL_SCRIPT=visual-examples/mineshafts.json VOXEL_TIME=147 from OpenGLTest/ (default
+  // Collapsed mineshafts: run with VOXEL_SCRIPT=visual-examples/mineshafts.json VOXEL_TIME=147 from Voxelite/ (default
   // seed, Dynamic). Films the standalone mineshaft at (197, -85): its headframe and the drift at the foot of its shaft;
   // then the headframe at (67, 145) whose shaft drops into an abandoned outpost, and the rope hanging into the outpost's
   // hall. Shots land in visual/mineshafts/.

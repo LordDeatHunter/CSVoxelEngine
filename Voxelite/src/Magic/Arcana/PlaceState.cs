@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>What became of one ring place in a compiled circle, for a screen to draw.</summary>
 public enum PlaceState : byte

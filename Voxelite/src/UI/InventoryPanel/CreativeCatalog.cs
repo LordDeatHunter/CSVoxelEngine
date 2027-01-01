@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Items;
+using Voxelite.Content;
+using Voxelite.Items;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// GL-free browsable catalog behind creative mode: every item that exists, grouped into the

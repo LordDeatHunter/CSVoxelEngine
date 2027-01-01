@@ -1,5 +1,5 @@
 {
-  // The chest upgrade ladder: run with VOXEL_SCRIPT=visual-examples/chest-upgrades.json VOXEL_TIME=147 from OpenGLTest/.
+  // The chest upgrade ladder: run with VOXEL_SCRIPT=visual-examples/chest-upgrades.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/chest-upgrades/. Every chest with a model of its own, from the front, the back and open
   // (near-row, far-row, backs, open-<metal>), then one wooden chest holding flint taken up the ladder kit by kit: the
   // iron kit is refused first (skip-refused), and the last chest still holds the flint (contents-kept).

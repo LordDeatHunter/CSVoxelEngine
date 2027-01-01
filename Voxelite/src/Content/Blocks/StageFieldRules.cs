@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// The load-time rules of a block's growth stages (<c>stages</c>: one model per state byte value), of their names

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>How a rider sits on a mount (<see cref="MountSpec.Pose"/>, drawn by <see cref="Player.Posing.RidePose"/>).</summary>
 public enum RiderPose : byte

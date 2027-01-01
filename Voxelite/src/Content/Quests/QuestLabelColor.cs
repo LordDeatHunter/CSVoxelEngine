@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Quests;
+namespace Voxelite.Content.Quests;
 
 /// <summary>A <see cref="QuestLabel"/>'s text color (<c>UI/Quests/QuestLabelStyle</c> gives the shade). The JSON names
 /// are the lowercase member names.</summary>

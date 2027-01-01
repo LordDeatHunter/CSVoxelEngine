@@ -5,7 +5,7 @@
   // pixel scale and its cut face wears the inner wood. Each log takes one held `mine` that ends just before the swing
   // after its last wanted blow would start (StumpConfig.SplitSwingSeconds apart): a swing left in flight lands on the
   // next `mine`, and a finishing blow latches the button until a release no scenario step makes. `give` fills the
-  // selected slot, so each item is given with its slot selected, and every log gets a fresh axe. Run from OpenGLTest/ with
+  // selected slot, so each item is given with its slot selected, and every log gets a fresh axe. Run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/split-log.json
   "steps": [
     {"op": "fly"},

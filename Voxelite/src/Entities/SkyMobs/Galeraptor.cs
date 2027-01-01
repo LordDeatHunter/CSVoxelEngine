@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.SkyMobs;
+namespace Voxelite.Entities.SkyMobs;
 
 /// <summary>
 /// The galeraptor: the sky islands' dueling flyer (a <see cref="RiggedMob.Fly"/> kind, <see cref="Tuning"/>). Between

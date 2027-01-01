@@ -1,6 +1,6 @@
 # Developer docs
 
-CSVoxelEngine is a Minecraft-style voxel engine in C# on .NET 10, using Silk.NET (windowing, input, OpenGL bindings) and StbImageSharp. It renders an infinite procedural world with chunk streaming, binary greedy meshing, far-terrain LOD, a hell below and sky islands above.
+Voxelite is a Minecraft-style voxel engine in C# on .NET 10, using Silk.NET (windowing, input, OpenGL bindings) and StbImageSharp. It renders an infinite procedural world with chunk streaming, binary greedy meshing, far-terrain LOD, a hell below and sky islands above.
 
 Content (blocks, items, recipes, entities, trees, arcana, quests) is **data**: add JSON, not C#. See [Adding content](/dev/adding-content).
 
@@ -9,8 +9,8 @@ Content (blocks, items, recipes, entities, trees, arcana, quests) is **data**: a
 Always build and run **Release**; Debug is several times slower in the voxel loops.
 
 ```powershell
-dotnet build VoxelEngine.sln -c Release
-dotnet run --project OpenGLTest/VoxelEngine.csproj -c Release
+dotnet build Voxelite.sln -c Release
+dotnet run --project Voxelite/Voxelite.csproj -c Release
 ```
 
 The code uses C# 14 features, so you need the **.NET 10 SDK**. The default renderer needs an **OpenGL 4.6 core** context (it uses `gl_DrawID`, persistent buffer mapping, multi-draw indirect and compute shaders), so macOS is not supported. A **Vulkan 1.3** renderer can be picked in the settings.

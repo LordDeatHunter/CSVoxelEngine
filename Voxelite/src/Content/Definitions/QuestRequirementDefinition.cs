@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>JSON shape of one requirement in a <see cref="QuestDefinition"/>'s <c>requirements</c>.</summary>
 public sealed class QuestRequirementDefinition

@@ -1,5 +1,5 @@
 {
-  // The view from inside the drawn cloud layer and its padded faces: run from OpenGLTest/ with
+  // The view from inside the drawn cloud layer and its padded faces: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cloud-mist.json
   // Shots land in visual/cloud-mist/. With the default cloud field a two-layer core stays over
   // (-384, -60) for the whole run at that clock (the layer drifts ~1.5 blocks/s), so the camera hovers

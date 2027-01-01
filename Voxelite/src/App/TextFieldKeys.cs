@@ -1,9 +1,9 @@
 using Silk.NET.Input;
-using VoxelEngine.Platform;
-using VoxelEngine.UI.AmountMenu;
-using VoxelEngine.UI.Menus;
+using Voxelite.Platform;
+using Voxelite.UI.AmountMenu;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>Maps the window's key events onto <see cref="TextFieldEditing"/> for whichever field has the focus: the one place that reads the Ctrl and Shift state and the clipboard. Main thread only.</summary>
 internal sealed class TextFieldKeys(InputManager inputManager)

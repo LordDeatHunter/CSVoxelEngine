@@ -1,6 +1,6 @@
 # Layout, part 2: Graphics through Rendering
 
-File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juice, Lod, Magic, Networking, Particles, Platform, Player, Rendering.
+File tree of `Voxelite/src/` (part 2 of 4): Graphics, Interaction, Items, Juice, Lod, Magic, Networking, Particles, Platform, Player, Rendering.
 
 ```
     Graphics/                  # GL resource wrappers: Mesh, Shader, textures and the atlases,
@@ -298,7 +298,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   level-0 surface skirts on the chunk grid; null until every column is recorded
       LodWorkerPool.cs         # the LodGen threads: Start (refused while a straggler lives), the worker loop, the joining Stop
     Magic/                     # casting: what spells share and show; the spells themselves are in Arcana/ (see the Cast intent)
-      Book/                    # the Codex Arcana, GL-free (see "The Codex Arcana" in arcana.md), namespace VoxelEngine.Magic.Book
+      Book/                    # the Codex Arcana, GL-free (see "The Codex Arcana" in arcana.md), namespace Voxelite.Magic.Book
         BookHold.cs            # the local player's per-frame hold: candidate, fill and undo, short click to the menu,
                                #   the scan intents a client sends, what the page shows
         BookPage.cs            # what a book's left page shows (thing, note, fill) and the ink and rise shares of a fill
@@ -440,10 +440,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       MapTile.cs               # one chunk column of one layer: 16x16 packed sRGB texels (alpha 0 unexplored) and heights
       MapTracker.cs            # the tiles of a client world: rescans a column on its chunks' remesh or when it comes in
                                #   range, nearest first a few a frame; the roof probe
-      Markers/                 # what the HUD compass points at, GL-free, namespace VoxelEngine.Map.Markers
+      Markers/                 # what the HUD compass points at, GL-free, namespace Voxelite.Map.Markers
         CompassKind.cs, CompassKinds.cs # one kind of icon (key, label, sample pin); a pin's kind, and every kind for the panel
         CompassMarker.cs, CompassMarkers.cs # one icon of the bar; the pick: the nearest of each kind shown, every player
-      Waypoints/               # the player's waypoints, GL-free, namespace VoxelEngine.Map.Waypoints
+      Waypoints/               # the player's waypoints, GL-free, namespace Voxelite.Map.Waypoints
         Waypoint.cs, WaypointAdd.cs # one waypoint; what came of adding one (added, known, full)
         WaypointBook.cs        # a world's waypoints: create, take a shared one once, edit, delete, the one death waypoint, restore
         WaypointPalette.cs     # the eight colors
@@ -546,7 +546,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         UpnpMapping.cs         # the opt-in router port mapping (Mono.Nat, UPnP or NAT-PMP) in the background: 5 s discovery,
                                #   TCP on the server port under a per-session description, lease renewal, deletes only its own
       ServerSide/              # the server's side of a session: GameServer and its components, the connected player
-                               #   and the rules its intents and moves are judged by (the dedicated CLI is OpenGLTest.Server)
+                               #   and the rules its intents and moves are judged by (the dedicated CLI is Voxelite.Server)
         BookScanReplay.cs      # a client's scan intents judged on the server: start, complete, cancel, and the
                                #   gesture the others are shown
         BladeCharge.cs         # GL-free: the server's clock of a raised blade, which caps a heavy blow's claimed charge
@@ -811,19 +811,19 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PlayerStamina.cs         # the player's stamina: activity-rated refill, sprint drain, whole-or-refused spends, over a StaminaPool
       StaminaPool.cs           # GL-free stamina pool the player and mounts share: regen pause after a spend, exhaustion until a recover share
       StaminaActivity.cs       # what the body does this frame (idle, walking, airborne, sprinting, boost-swimming, clinging), which sets the refill
-      Guard/                   # the guard (held right-click with a shield or a sword), namespace VoxelEngine.Player.Guard
+      Guard/                   # the guard (held right-click with a shield or a sword), namespace Voxelite.Player.Guard
         PlayerGuard.cs         # GL-free guard state: raise (paid), up after the raise time, block, spent until re-pressed
         GuardState.cs          # lowered, raising, up, spent
         GuardRules.cs          # what guards (shield first, else the main hand), which hit kinds it turns, the front cone
         LocalGuard.cs          # the local player's guard: begin/end from the input, each block's sound, sparks and wear
-      Dodge/                   # the dodge (a sprinting jump to a side or back), namespace VoxelEngine.Player.Dodge
+      Dodge/                   # the dodge (a sprinting jump to a side or back), namespace Voxelite.Player.Dodge
         PlayerDodge.cs         # GL-free dodge clock: start (paid), active (no blow lands), rest before the next
         DodgeDirection.cs      # left, right, back, back-left, back-right
         DodgeRules.cs          # which held keys make a jump a dodge, its heading and speed curve, the view's lean and dip
-      Glide/                   # the glider, namespace VoxelEngine.Player.Glide
+      Glide/                   # the glider, namespace Voxelite.Player.Glide
         GlideWing.cs           # GL-free glide state: open, fold, speed, sink, heading and bank, a parachute's drift, the counters sounds read
         GlideRules.cs          # the speeds a look settles at, the turn, the bank, a parachute's lean and the speed's share
-      Grapple/                 # the grappling hook, namespace VoxelEngine.Player.Grapple
+      Grapple/                 # the grappling hook, namespace Voxelite.Player.Grapple
         HookStrikes.cs         # the blow of a hook that strikes a mob: dealt in singleplayer and on the server, asked for by a client
         GrappleHook.cs         # GL-free hook state: throw, flight, bite, call back, reel and extend, let go, the counters sounds read
         GrappleSounds.cs       # the bite, the reel's loop and the taut rope's creak, for the local hook and the others'
@@ -835,11 +835,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   frame, the tether, the coast after letting go
         GrappleLook.cs         # what is drawn of a hook (state, point, rope length), for the local and remote players
         GrappleRope.cs         # the drawn rope: its sag, points along the curve, the segment and hook matrices, and how it narrows near the eye
-      Scenes/                  # the temporary camera of a scene, namespace VoxelEngine.Player.Scenes
+      Scenes/                  # the temporary camera of a scene, namespace Voxelite.Player.Scenes
         SceneCamera.cs         # GL-free: cuts through black to a row of shots, cuts back by its own clock; Camera answers with it
         SceneShot.cs           # one shot: from, to, look-at (and where to), field of view, seconds
         CameraSight.cs         # how far a camera may stand off before a block is in the way (the F5 rig and the scenes), and whether it sees a point (Sees)
-      Ledge/                   # the grippy gloves' ledge climb, namespace VoxelEngine.Player.Ledge
+      Ledge/                   # the grippy gloves' ledge climb, namespace Voxelite.Player.Ledge
         LedgeClimb.cs          # GL-free hold state: grab, hang, climb, slide back, let go, stamina drain, the wire byte
         LedgeGrip.cs           # a caught edge: wall normal and yaw, top, hang eye, and the one climb path (EyeAt(progress))
         LedgeHands.cs          # GL-free: whether a mouse button may act on or just after a ledge (no click on the ledge)
@@ -856,7 +856,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   for the look only), RideSession (the local ride on Camera.Ride: keys, seat, carry), Rides (World's
                                #   rides: mounting into a seat, dismounting, ending, the server's riders, the front rider's stamina
                                #   report, client mirror and remote pinning)
-      Posing/                  # the posing components PlayerModel owns (see PlayerModel.cs), namespace VoxelEngine.Player.Posing
+      Posing/                  # the posing components PlayerModel owns (see PlayerModel.cs), namespace Voxelite.Player.Posing
         ArmOverlays.cs         # lays the pose-specific arm frames (jump, swim stroke and float, the guard, punch chamber, cocked throw) over the base frames
         ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, the joints that reach an offset,
                                #   and the arm frames that put the fist on a point with the elbow toward a pole (Reach)
@@ -902,7 +902,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         RidePose.cs            # the rider's astride pose on a ground mount, leaning one on a flyer and flat one on a broad back, eased in and out
         SwimPose.cs            # the swim stroke shape and the swim and surface-float leg pose
         ThrowPose.cs           # the right arm's throw and timed-use overrides
-      Swimming/                # the swim rules, namespace VoxelEngine.Player.Swimming
+      Swimming/                # the swim rules, namespace Voxelite.Player.Swimming
         SwimStroke.cs          # GL-free: the swim heading (the look in 3D under water, level at the surface), the paddle,
                                #   the stroke clock and the stamina-paid boost kick that keeps momentum
         LilyPads.cs            # GL-free lily pad rules: the swim-through test BodyCollision reads, the pads a swimmer breaks
@@ -1184,7 +1184,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         AspectIconTextures.cs  # the aspect icons as UI textures with their half-size pictures, and the one Draw every page uses
         BookHudRenderer.cs     # the Codex Arcana's HUD: prompt and fill bar, moment hint, learned card, the look label's
                                #   aspects line
-        Book/                  # the books' pages (namespace VoxelEngine.Rendering.Overlays.Book)
+        Book/                  # the books' pages (namespace Voxelite.Rendering.Overlays.Book)
           BookCovers.cs        # a book's cover colors and the tabs cut from them
           BookPageKit.cs       # ink, headings, wrapped text and buttons, shared by every page
           GuidePageRenderer.cs # the guide's section tabs, list and counts, and which right page to draw
@@ -1237,7 +1237,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the crafting list, or the equipment card and the picked item's preview
         RarityChromeRenderer.cs # the rarity chrome over a list row or the tooltip box: one uChrome quad of the ui
                                 #   program (RarityChrome.For's uniforms), reset to 0 right after; Ui.Chrome
-        Widgets/               # the shared widget renderers UIRenderer builds (namespace VoxelEngine.Rendering.Overlays.Widgets)
+        Widgets/               # the shared widget renderers UIRenderer builds (namespace Voxelite.Rendering.Overlays.Widgets)
           BevelRenderer.cs     # the pixel-bevel boxes (one uBevel quad, Bevel.For's uniforms, reset to 0 right after) and
                                #   the shared widgets, from those and the look's sprite pieces: panels, dialogs, plates, slots,
                                #   buttons, tabs and chips with an eased hover and a held press, fields, wells and tiles, a list's
@@ -1255,18 +1255,18 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           SearchListRenderer.cs # a searched, scrolled list (search field, well, clipped rows drawn by the page); Ui.SearchLists
           TextBlockRenderer.cs # wrapped text fitted to a box by TextBlock's rule (wrap, shrink, cut last), cached; Ui.TextBlocks
           FontScope.cs         # what UIRenderer.UseFont returns: disposing it puts the previous font back
-        Climate/               # the climate's overlays (namespace VoxelEngine.Rendering.Overlays.Climate)
+        Climate/               # the climate's overlays (namespace Voxelite.Rendering.Overlays.Climate)
           ClimateGaugeRenderer.cs # the heat and cold bars with their icons beside the hearts, a notch at the hurt threshold
           FrostLayout.cs       # GL-free: the frost crystals as geometry, faceted ice blades and frost ferns laid out once
                                #   per aspect, each with its growth window (Growth/WidthShare twin the vertex shader)
           FrostVignetteRenderer.cs # uploads FrostLayout and draws it grown to FrostVignette's strength, one draw in the UI pass
-        Riding/                # riding's overlays (namespace VoxelEngine.Rendering.Overlays.Riding)
+        Riding/                # riding's overlays (namespace Voxelite.Rendering.Overlays.Riding)
           MountCardRenderer.cs # the ridden mount's card left of the offhand slot: icon, name, health and stamina liquid bars
-        Fishing/               # fishing's overlays (namespace VoxelEngine.Rendering.Overlays.Fishing)
+        Fishing/               # fishing's overlays (namespace Voxelite.Rendering.Overlays.Fishing)
           BaitMenuRenderer.cs  # draws the bait menu (BaitMenuView at BaitMenuLayout): bait cards with their counts
           FishingBarRenderer.cs # draws the reel minigame bar (FishingBarState): label by outcome, zone, pull side,
                                #   marker, the catch's progress and the outside timer
-        Menus/                 # the menu renderers (namespace VoxelEngine.Rendering.Overlays.Menus)
+        Menus/                 # the menu renderers (namespace Voxelite.Rendering.Overlays.Menus)
           CharacterPageRenderer.cs # the main menu's character page: preview, tabs, tiles, picker, buttons, the discard popup
           CharacterFigureRenderer.cs # a character in a frame of the UI pass: lit (uLight), depth-tested, cut off at the frame
           CharacterTiles.cs    # the figures on the page's tiles, a few rebuilt a frame
@@ -1297,12 +1297,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GroupRenderer.cs       # the GROUP button and the group card over the quest book and the map screen
         MapRenderer.cs         # the top-right minimap (square scissored or round via uClipCircle, pins held to the rim) and
                                #   the [M] map screen (regions, pins, the waystone and pointer readouts, the buttons)
-        Stations/              # the crafting stations' windows (namespace VoxelEngine.Rendering.Overlays.Stations)
+        Stations/              # the crafting stations' windows (namespace Voxelite.Rendering.Overlays.Stations)
           MachineScreenRenderer.cs # a machine's screen: state line, stage, side, role and recipe cards, recipe grid
           SupplyPipeRenderer.cs # the glass between a machine and its chests with the items in it (SupplyFlow), and its collar
           SiteSignRenderer.cs  # the sign beside a building site (SiteSign at SiteSignLayout)
           StationToolsRenderer.cs # a station's tools: a slot per upgrade, durability bars, tooltips, faint icons in empty slots
-        Navigation/            # finding the way (namespace VoxelEngine.Rendering.Overlays.Navigation)
+        Navigation/            # finding the way (namespace Voxelite.Rendering.Overlays.Navigation)
           MapIconTextures.cs   # the map's icons (ui/map/<sprite>.png, loaded on first use) and how a pin draws with them
           CompassPanelRenderer.cs # the compass's panel of icon switches (CompassPanelView at CompassPanelLayout)
           WaypointRenderer.cs  # the waypoint popup and list over the map screen (WaypointView at WaypointLayout)

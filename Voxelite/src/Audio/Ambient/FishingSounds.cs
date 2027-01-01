@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Simulation.Fishing;
+using Voxelite.Simulation.Fishing;
 
-namespace VoxelEngine.Audio.Ambient;
+namespace Voxelite.Audio.Ambient;
 
 /// <summary>
 /// The sounds of every line out near this side: the cast as a lure appears, its plop as it meets the water, the strike of a

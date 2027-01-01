@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>How a moving part of a model moves (a model's <c>parts</c>).</summary>
 public enum PartMotion : byte

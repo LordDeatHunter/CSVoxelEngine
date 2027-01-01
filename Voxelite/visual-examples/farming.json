@@ -1,6 +1,6 @@
 {
   // Farming (src/Farming, see "Farming" in docs/agents/content-blocks-items.md): a showcase field on a stone platform in
-  // the air at y 40 near spawn. Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/farming.json.
+  // the air at y 40 near spawn. Run from Voxelite/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/farming.json.
   // Rows north to south: wet farmland under wheat stages 0-3 and barley stages 0-3, a water channel, dry farmland (lighter),
   // grass with ripe and picked cotton, wild wheat, wild barley and tall grass, then wet farmland under ripe wheat and
   // barley. Look for crops growing visibly taller stage by stage, the wet farmland darker than the dry, the picked cotton

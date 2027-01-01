@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.Simulation.LeafDecay;
+namespace Voxelite.Simulation.LeafDecay;
 
 /// <summary>The leaf hydration rule on world cells: per leaf block the best-first offsets a tip hydrates, the live-tip test and the support a tip's tree gives its cluster, memoized for the frame. Owned by <see cref="LeafDecayManager"/>; main thread only.</summary>
 internal sealed class TipHydration

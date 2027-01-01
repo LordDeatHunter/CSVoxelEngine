@@ -1,6 +1,6 @@
 {
   // S1b Release capture. Fly before elevated poses; daylight clock 147.
-  // From OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/dynamic-relief-s1b.json
+  // From Voxelite/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/dynamic-relief-s1b.json
   // Storeless seed 1337 selects Dynamic. Sites come from DynamicReliefTests' bounded
   // 35x35 x 3 grid and its local 5x5 follow-up, not a claim over all coordinates.
   "steps": [

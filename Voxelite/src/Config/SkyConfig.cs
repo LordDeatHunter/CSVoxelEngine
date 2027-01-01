@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Sky tuning: the day length, the sun and its glare, the sky dome and sunset glow, stars, the moon
@@ -323,7 +323,7 @@ public static class SkyConfig
     public const float CaveFogStrengthUnderJungle = 0.92f;
 
     /// <summary>sRGB light every surface receives in the brightest section of the underground jungle
-    /// (<see cref="VoxelEngine.Effects.Sky.CaveClimate.Glow"/>), and the share of it (linear) its other halls have; its
+    /// (<see cref="Voxelite.Effects.Sky.CaveClimate.Glow"/>), and the share of it (linear) its other halls have; its
     /// side pockets and the caves round it fall to none.</summary>
     public static readonly System.Numerics.Vector3 UnderJungleGlowColor = new(0.40f, 0.60f, 0.56f);
 
@@ -331,7 +331,7 @@ public static class SkyConfig
     public const float UnderJungleHallGlow = 0.4f;
 
     /// <summary>sRGB light the water of the underground jungle gives off at its brightest
-    /// (<see cref="VoxelEngine.Effects.Sky.CaveClimate.WaterGlow"/>): a soft blue-cyan, strongest on the falls and the foam.</summary>
+    /// (<see cref="Voxelite.Effects.Sky.CaveClimate.WaterGlow"/>): a soft blue-cyan, strongest on the falls and the foam.</summary>
     public static readonly System.Numerics.Vector3 UnderJungleWaterGlowColor = new(0.20f, 0.56f, 0.66f);
 
     /// <summary>sRGB hue the grass, the leaves and the moss turn to in the underground jungle, their brightness there as a

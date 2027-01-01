@@ -3,12 +3,12 @@ using System.IO;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using StbImageSharp;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Magic.Arcana;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The gas drawn over a partly filled orb's icon in the hotbar and the inventory rows: the <c>orb_fill</c> frame for its

@@ -1,5 +1,5 @@
 {
-  // The Leaves setting (LeafStyle), fancy, balanced and fast from the same poses: run from OpenGLTest/ with
+  // The Leaves setting (LeafStyle), fancy, balanced and fast from the same poses: run from Voxelite/ with
   // VOXEL_TIME=147 (and VOXEL_DEBUG=1 for the framerate). Shots land in visual/fancy-leaves/. The `fancyleaves` op
   // sets the setting for this run only and remeshes the leaves. Balanced is a closed crown that keeps
   // the fins; the fast crown is the same closed block of leaves without them.

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Stations;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Simulation.Barrels;
+namespace Voxelite.Simulation.Barrels;
 
 /// <summary>
 /// The line a barrel's fuse lies along, GL-free, in the barrel's cell (0..1): its first piece of rope comes out of the powder,

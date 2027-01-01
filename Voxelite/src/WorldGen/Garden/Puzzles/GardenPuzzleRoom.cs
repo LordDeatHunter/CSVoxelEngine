@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// A puzzle laid out in a room: its kind, its pieces and its answer, a pure function of the garden like every cell of it.

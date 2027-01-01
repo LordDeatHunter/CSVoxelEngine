@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Milking;
+using Voxelite.Player;
+using Voxelite.Simulation.Milking;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The jets of milk under every animal being milked (<see cref="MilkStream.Jets"/>), each the station pass's liquid stream

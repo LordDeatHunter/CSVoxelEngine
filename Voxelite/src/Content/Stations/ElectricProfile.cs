@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// A block's <c>electric</c> object compiled (<see cref="BlockType.Electric"/>). Power is in kilowatts, charge in

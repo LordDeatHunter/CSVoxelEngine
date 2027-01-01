@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Simulation.Scenes;
+namespace Voxelite.Simulation.Scenes;
 
 /// <summary>One scene that plays (<see cref="SceneStage"/>): its clock, which whoever started it reads to time what happens
 /// in it, and who still watches.</summary>

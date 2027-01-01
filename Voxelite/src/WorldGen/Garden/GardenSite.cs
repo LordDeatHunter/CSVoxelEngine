@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Garden.Puzzles;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.WorldGen.Garden.Puzzles;
+using Voxelite.WorldGen.Garden.Statues;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// One Lost Garden (<see cref="GardenPlacement"/>): the landmass cell that holds it, its middle column, its ground row,

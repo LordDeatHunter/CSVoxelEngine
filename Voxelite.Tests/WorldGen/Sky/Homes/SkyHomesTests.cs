@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Sky.Homes;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Sky.Homes;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Sky.Homes;
+namespace Voxelite.Tests.WorldGen.Sky.Homes;
 
 /// <summary>Where the sky people's homes stand (<see cref="SkyHomes"/>).</summary>
 [Collection("Worldgen seed")]

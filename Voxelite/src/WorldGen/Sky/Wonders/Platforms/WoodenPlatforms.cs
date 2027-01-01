@@ -1,7 +1,7 @@
 using System;
-using static VoxelEngine.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
+using static Voxelite.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms;
 
 /// <summary>The platforms of boards and beams: the railed deck, the mooring stage, the decks at different heights and the small
 /// lookout. The broken one is <see cref="BrokenPlatform"/>.</summary>

@@ -1,6 +1,6 @@
 {
   // Baseline of the list-based inventory UIs: run with VOXEL_SCRIPT=visual-examples/inventory-ui.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/inventory-ui/. Film it before and after a UI
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/inventory-ui/. Film it before and after a UI
   // change and compare: the [E] panel on every tab, a search, a picked row, the crafting list, a hovered row's
   // tooltip and the circle screen.
   // Survival player in the open forest clearing (ground y 9..10): the panel rows only pick, and hover only

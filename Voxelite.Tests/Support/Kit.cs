@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// A player's kit as the stand-and-trade model sees it: the armor, pool and health regeneration its worn pieces give,

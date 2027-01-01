@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Particles.Collapse;
+namespace Voxelite.Particles.Collapse;
 
 /// <summary>
 /// One block thrown off a collapsing battle tower (<see cref="TowerCollapseEffects"/>): a cube textured as the block that

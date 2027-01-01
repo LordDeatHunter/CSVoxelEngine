@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Book;
+namespace Voxelite.UI.Book;
 
 /// <summary>How far a player's study of one aspect has come, as the Codex Arcana's aspect page shows it.</summary>
 public enum AspectStage

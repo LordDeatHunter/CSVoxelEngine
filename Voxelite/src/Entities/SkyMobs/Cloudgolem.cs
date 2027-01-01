@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities.SkyMobs;
+namespace Voxelite.Entities.SkyMobs;
 
 /// <summary>
 /// The cloud golem: a slow, very tough ground bruiser of the big sky zones, harder than a first-layer

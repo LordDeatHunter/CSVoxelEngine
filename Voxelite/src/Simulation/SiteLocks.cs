@@ -1,14 +1,14 @@
 using System;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Simulation.Pyramids;
-using VoxelEngine.Simulation.Shrines;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Pyramids;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation.Garden;
+using Voxelite.Simulation.Pyramids;
+using Voxelite.Simulation.Shrines;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Pyramids;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>The world's one site lock (<see cref="Chunks.ChunkManager.SiteLock"/>), asked of every kind of structure that is
 /// locked until it is conquered or opened (the desert pyramids, the Lost Gardens and the jungle shrines), and its one chest lock

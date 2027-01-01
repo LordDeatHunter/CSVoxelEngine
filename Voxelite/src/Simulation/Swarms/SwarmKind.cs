@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Swarms;
+namespace Voxelite.Simulation.Swarms;
 
 /// <summary>What a called swarm is made of. Sent as its byte.</summary>
 public enum SwarmKind : byte

@@ -1,5 +1,5 @@
 {
-  // Swamps and mangroves (Dynamic, storeless seed 1337): run from OpenGLTest/ with
+  // Swamps and mangroves (Dynamic, storeless seed 1337): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/swamps.json   (day)
   //   VOXEL_TIME=894 VOXEL_SCRIPT=visual-examples/swamps.json   (dusk)
   // A headless biome scan (TerrainGenerator.BiomeAt, ColumnCache.Get) found a swamp core all swamp within 32 blocks of

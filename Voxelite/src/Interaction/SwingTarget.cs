@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>One mob a left click reaches (<see cref="Combat.GatherTargets"/>).</summary>
 /// <param name="Distance">How far from the eye the point struck is, blocks.</param>

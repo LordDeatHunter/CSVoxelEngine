@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Networking.ServerSide;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The flags byte of a <see cref="NetMessage.PlayerState"/> (and of each player list entry): the

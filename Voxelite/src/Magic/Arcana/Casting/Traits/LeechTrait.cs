@@ -1,9 +1,9 @@
 using System.Runtime.CompilerServices;
 using System;
-using VoxelEngine.Magic.Arcana.Casting.Self;
-using VoxelEngine.Player;
+using Voxelite.Magic.Arcana.Casting.Self;
+using Voxelite.Player;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>
 /// Leech: a share of the damage a hit dealt (<see cref="TraitEffectConfig.LeechShare"/> per point of strength) heals

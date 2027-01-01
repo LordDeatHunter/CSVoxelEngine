@@ -1,8 +1,8 @@
 // Aurora check (Aurora, AuroraCurtains in sky-fragment.glsl): slow green and violet curtains in the
-// night dome, seen only from cold lands. Run from OpenGLTest/ at night, copying visual/aurora/ aside
+// night dome, seen only from cold lands. Run from Voxelite/ at night, copying visual/aurora/ aside
 // between runs:
 //   $env:VOXEL_SCRIPT='visual-examples/aurora.json'; $env:VOXEL_TIME='1494'
-//   bin/Release/net10.0/VoxelEngine.exe
+//   bin/Release/net10.0/Voxelite.exe
 // Times: 1494 night (the curtains), 147 high morning sun (none, whatever the climate).
 // The cold spot is snow-sparkle.json's barren frozen plain (-1112, 584), ground 18 (WorldSeed.Default).
 // The coldness at the eye is eased, so each arrival waits for it to settle; the last shot flies back

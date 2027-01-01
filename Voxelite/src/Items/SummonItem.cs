@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// Wakes the boss named by <see cref="Item.UseEntityName"/> at the aimed cell, or where the user stands when nothing is

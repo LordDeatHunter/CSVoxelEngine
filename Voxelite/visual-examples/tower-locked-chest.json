@@ -1,6 +1,6 @@
 {
   // A battle tower chest on a floor that is not open yet: it rattles and a toast says why, and no pick takes it. Run from
-  // OpenGLTest/ with
+  // Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tower-locked-chest.json
   // Shots land in visual/tower-locked-chest/. The tower of tower-living-limit.json: center (6687, 7039), floor slabs at
   // y 12/19/26/33. The player hovers on floor 1 in creative (noclip, how anyone gets there early) before a chest set down

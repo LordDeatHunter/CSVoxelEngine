@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Shape;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Trees;
+namespace Voxelite.Tests.WorldGen.Trees;
 
 /// <summary>Rules of <see cref="TreeGraph.FromWorld"/>.</summary>
 public sealed class TreeGraphFromWorldTests

@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Particles;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.Goblins;
+using Voxelite.Entities.TowerMobs;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// Owns the battle tower's <see cref="SkeletonKing"/>s and the bones they throw, on the shared realm frame

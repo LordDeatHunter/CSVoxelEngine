@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Saves;
+using Voxelite.Content.Arcana;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// One player's study of the new magic, kept on their <see cref="UI.InventoryPanel.Inventory"/> (<c>Arcana</c>) and saved

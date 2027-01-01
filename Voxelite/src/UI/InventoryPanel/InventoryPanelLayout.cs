@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.UI.Look;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Rendering.Overlays;
+using Voxelite.UI.Look;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>What part of the inventory list's scrollbar a point lands on.</summary>
 public enum ScrollbarHit

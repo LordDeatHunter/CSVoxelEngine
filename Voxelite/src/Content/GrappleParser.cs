@@ -1,9 +1,9 @@
 using System;
 using System.IO;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Items;
+using Voxelite.Content.Definitions;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Turns a piece of gear's <c>equip.grapple</c> object into a <see cref="GrappleProfile"/>, refusing the item
 /// (naming its file) when the object and the slot disagree or a field is out of range. Called by

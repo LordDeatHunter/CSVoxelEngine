@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Trees.Features;
+namespace Voxelite.WorldGen.Trees.Features;
 
 /// <summary>
 /// Name -> <see cref="ITreeFeature"/> table a species' feature <c>type</c> is resolved through.

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// The shape of one span: a cubic Bezier from <see cref="Start"/> to <see cref="End"/> that leaves the start along its

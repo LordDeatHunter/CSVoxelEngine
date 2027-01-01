@@ -2,10 +2,10 @@ using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
-using static VoxelEngine.Chunks.Chunk;
-using static VoxelEngine.Chunks.Meshing.ChunkFaceTables;
+using static Voxelite.Chunks.Chunk;
+using static Voxelite.Chunks.Meshing.ChunkFaceTables;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// The greedy pass's view of a padded snapshot, one per thread (<see cref="MeshScratch.Cells"/>): every cell's

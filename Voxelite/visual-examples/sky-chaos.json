@@ -1,5 +1,5 @@
 {
-  // The strange island forms and the shattered sky continents: run from OpenGLTest/ with
+  // The strange island forms and the shattered sky continents: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-chaos.json
   // Shots land in visual/sky-chaos/. Default seed: the landmass centered at (-600, 970), radius 587, from over its plates,
   // from its coast outward and from under its hulls; then an arch island (-46, 894, -198), a ledge island (240, 1046, -446),

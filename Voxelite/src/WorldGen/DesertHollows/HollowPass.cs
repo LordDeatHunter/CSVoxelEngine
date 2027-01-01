@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.DesertHollows;
+namespace Voxelite.WorldGen.DesertHollows;
 
 /// <summary>A gap through a desert hollow's raised rim: a ray from the middle, the half width of its level bottom and the share of
 /// the range's height left in it.</summary>

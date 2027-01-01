@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Whips;
+namespace Voxelite.Whips;
 
 /// <summary>What a whip does on one frame that is heard.</summary>
 public enum WhipCue : byte

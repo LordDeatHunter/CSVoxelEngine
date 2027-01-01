@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Self;
+namespace Voxelite.Magic.Arcana.Casting.Self;
 
 /// <summary>
 /// The heart effects of the self casts by form id: every <see cref="ISelfHeart"/> class in the game assembly

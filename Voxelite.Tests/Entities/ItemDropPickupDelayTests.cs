@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities;
+namespace Voxelite.Tests.Entities;
 
 /// <summary>A thrown drop waits its own grace period before it can be latched onto, a mined drop only the short one.</summary>
 public sealed class ItemDropPickupDelayTests

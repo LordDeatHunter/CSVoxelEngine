@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation.Lanterns;
+namespace Voxelite.Simulation.Lanterns;
 
 /// <summary>Name-based bounded lantern serialization. Unknown versions fail explicitly instead of erasing contents.</summary>
 public static class LanternCodec

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Chunks;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Chests;
+namespace Voxelite.Simulation.Chests;
 
 /// <summary>
 /// The [E] panel's STACK TO NEARBY CHESTS: a <see cref="ChestTransfer.QuickStack"/> into every chest around the player,

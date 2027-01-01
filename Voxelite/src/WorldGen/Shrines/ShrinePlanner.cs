@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.UnderJungle;
+using Voxelite.WorldGen.UnderJungle;
 
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>
 /// Plans the shrine of one placement cell from the bottom up: a place in the wall of a hall for the lower shrine

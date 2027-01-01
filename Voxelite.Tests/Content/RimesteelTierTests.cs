@@ -1,19 +1,19 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.Guarding;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Status;
+using Voxelite.Audio;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.Guarding;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Status;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>
 /// The rimesteel tools' core rules: they open no block steel's leave shut, a blow of one strikes a mob weak to frost harder

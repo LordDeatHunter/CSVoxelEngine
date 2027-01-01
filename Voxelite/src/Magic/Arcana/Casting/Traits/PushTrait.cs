@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting.Self;
+using Voxelite.Magic.Arcana.Casting.Self;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>Push: throws a mob away along the spell's path and a little upward, harder the stronger it is. A mob in
 /// the middle of an attack keeps its feet, as it does under any blow.</summary>

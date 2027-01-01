@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The moths, four species on one rig: the <b>moth</b> of the night, which gathers at torches, lamps and burning

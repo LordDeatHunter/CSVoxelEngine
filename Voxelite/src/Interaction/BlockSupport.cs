@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// GL-free support rule of the <see cref="BlockType.NeedsSupport"/> blocks, shared by placement,

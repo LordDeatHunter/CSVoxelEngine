@@ -1,4 +1,4 @@
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>What <see cref="MovementRules.Judge"/> made of one player state's position.</summary>
 public enum MoveVerdict

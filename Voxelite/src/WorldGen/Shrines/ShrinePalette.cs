@@ -1,6 +1,6 @@
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>The blocks a jungle shrine is built of, resolved once after content is loaded.</summary>
 internal static class ShrinePalette

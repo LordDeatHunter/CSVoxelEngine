@@ -1,9 +1,9 @@
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks.Meshing;
+namespace Voxelite.Tests.Chunks.Meshing;
 
 /// <summary>Which of two blocks side by side lies on the other: each side of a border works it out alone, in its own chunk.</summary>
 public sealed class TopSpreadTests

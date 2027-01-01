@@ -1,5 +1,5 @@
 {
-  // The desert's waystone and its shrine: run from OpenGLTest/ with
+  // The desert's waystone and its shrine: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/desert-waystone.json
   // Shots land in visual/desert-waystone/. With the default seed the nearest desert shrine (WaystonePlacement.TryFindSurface)
   // holds its waystone at (728, 14, 1474), beside the watch pillars at (734, 16, 1487).

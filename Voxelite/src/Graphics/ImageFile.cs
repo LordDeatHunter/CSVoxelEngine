@@ -1,8 +1,8 @@
 using System.IO;
 using StbImageSharp;
-using VoxelEngine.Startup;
+using Voxelite.Startup;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>Reads a picture file as top-first RGBA.</summary>
 internal static class ImageFile

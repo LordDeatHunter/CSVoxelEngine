@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.UI.Hud;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Rendering.Overlays.Widgets;
+namespace Voxelite.Rendering.Overlays.Widgets;
 
 /// <summary>
 /// Draws a HUD liquid bar (<see cref="LiquidBar"/>, mana and stamina), track and fill in one quad of the ui

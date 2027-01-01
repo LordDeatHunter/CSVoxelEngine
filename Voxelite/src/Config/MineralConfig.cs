@@ -1,9 +1,9 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the black-powder minerals' deposits: the saltpeter crust and the magnetite pebble piles of the caves
-/// (<see cref="VoxelEngine.WorldGen.Caves.CaveMinerals"/>) and the sulfur of the scorchlands and hell
-/// (<see cref="VoxelEngine.WorldGen.Features.SulfurDeposits"/>; a hot spring's sulfur floor is the spring's own,
+/// (<see cref="Voxelite.WorldGen.Caves.CaveMinerals"/>) and the sulfur of the scorchlands and hell
+/// (<see cref="Voxelite.WorldGen.Features.SulfurDeposits"/>; a hot spring's sulfur floor is the spring's own,
 /// <see cref="WorldFeatureConfig"/>). Lattice values are 0..1; a deposit starts at its "from" value and is full at its
 /// "full" one, so most of the ground lies under the first and holds none.
 /// </summary>

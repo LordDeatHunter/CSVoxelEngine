@@ -1,9 +1,9 @@
 using System.IO;
-using VoxelEngine.Networking;
-using VoxelEngine.UI.Hud;
+using Voxelite.Networking;
+using Voxelite.UI.Hud;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>
 /// A chat line on the wire (<see cref="ChatMessageCodec"/>): a plain line, a linked one and one sharing a waypoint round-trip every field, while a

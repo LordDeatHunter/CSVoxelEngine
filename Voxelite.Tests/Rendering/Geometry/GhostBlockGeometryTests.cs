@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Chunks.Sources;
+using Voxelite.Content.Shapes;
+using Voxelite.Rendering.Geometry;
+using Voxelite.WorldGen.Trees.Shape;
 using Xunit;
 
-namespace VoxelEngine.Tests.Rendering.Geometry;
+namespace Voxelite.Tests.Rendering.Geometry;
 
 /// <summary>
 /// The ghost blocks of a shown structure are one body: only its outside has faces, each once, also where it crosses

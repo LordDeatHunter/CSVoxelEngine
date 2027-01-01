@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms;
 
 /// <summary>The designs of the platforms hanging under the islands (<see cref="HangingPlatforms"/>). Each has its measure in
 /// <see cref="HangingMeasure"/> and its builder in <see cref="HangingPlatforms"/>.</summary>

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Simulation.Waystones;
+using Voxelite.Simulation.Waystones;
 
-namespace VoxelEngine.Networking.Client;
+namespace Voxelite.Networking.Client;
 
 /// <summary>
 /// A multiplayer client's copy of the waystone registry rows it is sent (<see cref="NetMessage.WaystoneRows"/>: only the

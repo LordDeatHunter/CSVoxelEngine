@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
-using VoxelEngine.Status;
+using Voxelite.Entities;
+using Voxelite.Player;
+using Voxelite.Status;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>A test <see cref="IMobTarget"/>: a body at a settable eye that may fly, sneak or be dead, counting the
 /// damage it takes.</summary>

@@ -1,8 +1,8 @@
 using System;
 using System.IO;
-using VoxelEngine.Networking;
+using Voxelite.Networking;
 
-namespace VoxelEngine.Simulation.Fishing;
+namespace Voxelite.Simulation.Fishing;
 
 /// <summary>
 /// What the reel minigame's bar shows (<see cref="FishingMinigame.State"/>), the one shape singleplayer's HUD reads off the

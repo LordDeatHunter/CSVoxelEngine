@@ -7,7 +7,7 @@
       "id": "chitter",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_3.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_3.wav",
         "pitch_semitones": 7.0,
         "start_ms": 190
       },
@@ -124,7 +124,7 @@
       "id": "nip",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_6.wav",
         "pitch_semitones": 2,
         "start_ms": 6
       },
@@ -172,7 +172,7 @@
       "id": "again",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_1.wav",
         "pitch_semitones": 1,
         "start_ms": 6
       },
@@ -255,7 +255,7 @@
       "id": "fur",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_4.wav",
+        "file": "../../Voxelite/assets/sfx/squish_4.wav",
         "pitch_semitones": 2,
         "start_ms": 0
       },

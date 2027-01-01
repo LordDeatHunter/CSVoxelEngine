@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.Client;
+namespace Voxelite.Tests.Networking.Client;
 
 /// <summary>
 /// A client's predictions against the server's answers, which arrive in order but late: a stale

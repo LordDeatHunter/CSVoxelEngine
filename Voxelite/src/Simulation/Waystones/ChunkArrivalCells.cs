@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>The live chunks as the waystone arrival search reads them: an unloaded cell is
 /// <see cref="ArrivalCell.Unloaded"/>, a fluid <see cref="ArrivalCell.Blocked"/>, a solid block

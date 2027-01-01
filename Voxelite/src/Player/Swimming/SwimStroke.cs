@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Swimming;
+namespace Voxelite.Player.Swimming;
 
 /// <summary>
 /// GL-free swim rules, ticked by <see cref="PlayerPhysics"/> while the body swims: where the held keys head the

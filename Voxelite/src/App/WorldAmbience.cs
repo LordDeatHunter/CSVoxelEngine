@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Audio;
-using VoxelEngine.Audio.Ambient;
-using VoxelEngine.Entities;
-using VoxelEngine.Rendering;
+using Voxelite.Audio;
+using Voxelite.Audio.Ambient;
+using Voxelite.Entities;
+using Voxelite.Rendering;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The surface ambience, the rain bed, the wind over open country, the thunder, the caves' own sounds, the wind past the player's glider and the bosses' music, driven once a frame: from the

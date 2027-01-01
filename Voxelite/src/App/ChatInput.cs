@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using Silk.NET.Input;
-using VoxelEngine.Commands;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.UI.Hud;
+using Voxelite.Commands;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>The chat's input: the keys an open chat reacts to, submitting a line (to the server, or a local echo or command in singleplayer), the command line's autocomplete (Tab, Shift+Tab) and the Tab player list's names. Owned by Program; main thread only.</summary>
 internal sealed class ChatInput

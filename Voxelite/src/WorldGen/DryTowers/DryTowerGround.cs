@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.DryTowers;
+namespace Voxelite.WorldGen.DryTowers;
 
 /// <summary>
 /// Which square tiles of a group's box (<see cref="DryTowerConfig.ClearTile"/>) belong to another landform: an oasis, a salt

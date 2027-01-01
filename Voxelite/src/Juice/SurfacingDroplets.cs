@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Overlays;
+using Voxelite.Player;
+using Voxelite.Rendering.Overlays;
 
-namespace VoxelEngine.Juice;
+namespace Voxelite.Juice;
 
 /// <summary>
 /// GL-free timing of the surfacing droplets: when the eye comes up out of water, droplets streak

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// The shared hashed-site rule behind every "one candidate per grid cell" terrain feature (lakes,

@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 public sealed class ContentTests
 {

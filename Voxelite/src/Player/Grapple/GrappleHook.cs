@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Items;
 
-namespace VoxelEngine.Player.Grapple;
+namespace Voxelite.Player.Grapple;
 
 /// <summary>
 /// The local player's grappling hook, GL-free: the hook key, the hook's flight, its bite and its rope. The hook is

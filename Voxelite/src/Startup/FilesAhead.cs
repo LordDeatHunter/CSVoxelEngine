@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 
-namespace VoxelEngine.Startup;
+namespace Voxelite.Startup;
 
 /// <summary>
 /// One kind of asset file, read and decoded on worker threads before its loader asks for it. The startup loaders walk

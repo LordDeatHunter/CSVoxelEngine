@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Entities.TowerMobs;
+using Voxelite.Entities.TowerMobs;
 
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// A bound skeleton that left its floor without being killed (despawned, leashed, crumbled, or lost to a restore

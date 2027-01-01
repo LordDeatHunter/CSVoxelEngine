@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>A raised elbow leads the pick head. The wrist rolls the shaft down toward the aim,
 /// then both joints ease directly from the impact into the current carrying pose.</summary>

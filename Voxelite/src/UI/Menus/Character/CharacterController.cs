@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Player.Look;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Data;
+using Voxelite.Player.Look;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>
 /// The rules of the main menu's character page, GL-free: the tabs, picking a style, a color or a build, the drags over the preview,

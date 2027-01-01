@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>A mirror pane: an upright grid of its strip's tiles across its facing (the view's velocity, scaled by one
 /// plus its cracks; anchored, so a mirror never moves it), its radius the half width. Each crack takes one piece out,

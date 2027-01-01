@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Data;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Particles;
-using VoxelEngine.Simulation.Maps;
-using VoxelEngine.Simulation.Swarms;
-using VoxelEngine.Whips;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Models;
+using Voxelite.Data;
+using Voxelite.Magic.Arcana;
+using Voxelite.Particles;
+using Voxelite.Simulation.Maps;
+using Voxelite.Simulation.Swarms;
+using Voxelite.Whips;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// Builds the <see cref="Item"/> singletons from parsed JSON. The <c>use.action</c> string picks

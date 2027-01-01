@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// One thread's island column shapes (<see cref="SkyIslandGenerator.TryGetColumn(in SkyIsland, int, int, out int, out int, out int)"/>)

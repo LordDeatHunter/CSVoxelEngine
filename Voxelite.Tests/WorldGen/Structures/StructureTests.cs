@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Structures;
+namespace Voxelite.Tests.WorldGen.Structures;
 
 /// <summary>The structure template system and the ruins built on it.</summary>
 [Collection("Worldgen seed")]

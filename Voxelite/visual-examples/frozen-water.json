@@ -1,6 +1,6 @@
 {
   // Which water freezes where and the snow on its ice (Dynamic, default seed; SnowGenerator.SurfaceFreezes).
-  // Run from OpenGLTest/ with
+  // Run from Voxelite/ with
   //   VOXEL_TIME=294 VOXEL_SCRIPT=visual-examples/frozen-water.json
   // Shots land in visual/frozen-water/. Spots from a headless probe:
   //   sea_edge      - the frozen sea's edge toward +Z near (-4704, -1130): open water, floes, bare ice, then snow on ice

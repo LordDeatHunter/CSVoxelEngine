@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Pyramids;
+namespace Voxelite.WorldGen.Pyramids;
 
 /// <summary>
 /// A pyramid's cells, GL-free and pure: one cell function (<see cref="CellAt"/>) that the chunk stamp

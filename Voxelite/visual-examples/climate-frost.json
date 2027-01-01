@@ -1,6 +1,6 @@
 {
   // The cold's frost crystals (FrostVignette, FrostLayout, frost-crystals-*.glsl) on the frozen wasteland, seed 1337 Dynamic
-  // (the storeless VOXEL_SCRIPT world): run from OpenGLTest/ with VOXEL_TIME=147 (snow by day) or VOXEL_TIME=1494 (night).
+  // (the storeless VOXEL_SCRIPT world): run from Voxelite/ with VOXEL_TIME=147 (snow by day) or VOXEL_TIME=1494 (night).
   // The `climate` op sets the cold gauge outright, so each shot shows an exact level: 40 % (the first needles and ferns),
   // 70 % (the hurt threshold: the warning line) and full, then the first hit's red flash (2 s after a full gauge
   // is set, the full gauge's hit interval), then a brazier placed beside the player, and the gauge emptied outright (a

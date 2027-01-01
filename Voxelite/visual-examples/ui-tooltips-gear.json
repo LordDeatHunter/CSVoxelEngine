@@ -1,6 +1,6 @@
 {
   // Chest tooltip and the equipment page: run with VOXEL_SCRIPT=visual-examples/ui-tooltips-gear.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/ui-tooltips-gear/. Hovers a row of an open chest (it shows the same tooltip as a
+  // Voxelite/. Shots land in visual/ui-tooltips-gear/. Hovers a row of an open chest (it shows the same tooltip as a
   // row of the inventory list) and turns the side panel to the equipment page, which also narrows the list to Gear.
   "steps": [
     { "op": "wait", "seconds": 12 },

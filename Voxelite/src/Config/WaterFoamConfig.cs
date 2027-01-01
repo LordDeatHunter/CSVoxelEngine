@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>The foam where falling or flowing water meets flat water (<c>Particles/Foam/WaterFoam</c>). The puffs' own look is
 /// <c>data/particles/foam_puff.json</c> and <c>foam_cluster.json</c>.</summary>

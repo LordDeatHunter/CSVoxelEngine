@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// One rule of <c>families.json</c>: a single match (a tag, a block sound group, a name prefix, suffix or part, or a

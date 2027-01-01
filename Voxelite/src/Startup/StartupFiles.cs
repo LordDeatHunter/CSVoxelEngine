@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
-using VoxelEngine.Audio;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Graphics;
+using Voxelite.Audio;
+using Voxelite.Content;
+using Voxelite.Content.Models;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Startup;
+namespace Voxelite.Startup;
 
 /// <summary>
 /// Reads and decodes the files the game loads at startup on worker threads, in about the order the loaders ask for them,

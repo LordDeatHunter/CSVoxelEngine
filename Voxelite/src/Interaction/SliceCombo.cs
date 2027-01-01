@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The blade's two-phase slice combo, GL-free so the punch loop and the tests share it. A press

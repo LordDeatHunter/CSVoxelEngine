@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>The <c>banner</c> of a dungeon file: how the HUD's dungeon strip shows it.</summary>
 public sealed class DungeonBannerDefinition

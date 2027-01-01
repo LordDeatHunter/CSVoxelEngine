@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky.Ground;
+namespace Voxelite.WorldGen.Sky.Ground;
 
 /// <summary>
 /// What one column of a Dynamic world's island is dressed in (<see cref="SkyCover.Of"/>), worked out once and read for

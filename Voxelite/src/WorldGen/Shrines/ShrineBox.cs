@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>An inclusive box of cells.</summary>
 public readonly record struct ShrineBox(int MinX, int MinY, int MinZ, int MaxX, int MaxY, int MaxZ)

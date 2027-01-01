@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Wetlands;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Wetlands;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// The biome climate split of the 2D terrain half: continentalness, temperature and humidity turned into the smooth ocean,

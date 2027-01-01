@@ -1,5 +1,5 @@
 {
-  // Deep-water darkness check: run from OpenGLTest/ with
+  // Deep-water darkness check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/deep-water.json
   // Shots land in visual/deep-water/. Flight holds every pose under water (it ignores the water's
   // physics, while the eye still counts as submerged), and each shot looks level into open water,

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Chambers;
+namespace Voxelite.WorldGen.Chambers;
 
 /// <summary>The landform family a chamber is furnished from; a big chamber mixes up to four.</summary>
 internal enum ChamberTheme : byte

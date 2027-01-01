@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Simulation.Garden.Puzzles;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.Simulation.Garden.Puzzles;
+using Voxelite.WorldGen.Garden.Statues;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// The holding statues (<see cref="HoldingStatues"/>) in a room of their own: three with their arms out under a moon, a sun

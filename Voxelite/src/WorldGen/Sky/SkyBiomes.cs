@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Content;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// Which <see cref="SkyBiome"/> the sky holds where (<c>L-13</c>), and what each biome

@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// Where the waystone structures stand: beside ruins and, on the surface, out from a battle tower's entrance (plans/WAYSTONES.md). Every ruin a <see cref="RuinPlacement"/> places

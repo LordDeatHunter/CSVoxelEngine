@@ -1,13 +1,13 @@
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Rendering;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI.AmountMenu;
-using VoxelEngine.UI.Chest;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Rendering;
+using Voxelite.Simulation.Chests;
+using Voxelite.UI.AmountMenu;
+using Voxelite.UI.Chest;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// Dragging an item in the [E] panel: a left press on an item row, on a hotbar slot showing something, or on a row of the open

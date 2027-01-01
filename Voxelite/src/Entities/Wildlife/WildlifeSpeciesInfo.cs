@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// One species' row in <see cref="WildlifeSpecies"/>: its entity file name, how to build its <see cref="Animal"/>

@@ -1,7 +1,7 @@
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Content.Dungeons;
+namespace Voxelite.Content.Dungeons;
 
 /// <summary>
 /// One compiled dungeon kind (<c>data/dungeons/&lt;name&gt;.json</c>): a room set laid out underground by

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the far LOD built from the world's real blocks (plans/LOD.md): how a group of blocks becomes one cell,

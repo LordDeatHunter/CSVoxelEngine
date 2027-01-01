@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Lighting;
+namespace Voxelite.Effects.Lighting;
 
 /// <summary>
 /// Which of the world's dynamic point lights the shader gets when there are more than it has slots for: the ones

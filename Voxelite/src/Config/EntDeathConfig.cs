@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// What becomes of the forest ent's body (<c>EntDecay</c>, shown by <c>GardenBossDeaths</c>), in seconds since the killing blow.

@@ -1,7 +1,7 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
+using Voxelite.Chunks;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// Geodes: a rare hollow sphere deep in solid rock, its shell lined with crystal and its heart

@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Content.Shapes;
+namespace Voxelite.Content.Shapes;
 
 /// <summary>
 /// The one resolver of a cell's boxes from the live world, shared by the raycast, the hover

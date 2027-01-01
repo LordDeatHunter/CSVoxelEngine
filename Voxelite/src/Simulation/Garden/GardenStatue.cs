@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Statues;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// One statue of a Lost Garden in the world: how it was carved (<see cref="Spot"/>) and what has changed since. Changed only

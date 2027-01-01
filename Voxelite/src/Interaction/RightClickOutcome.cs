@@ -1,6 +1,6 @@
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>What claimed a right-click (<see cref="RightClickAction.TryUseSelected(float, PlayerContext, out RightClickOutcome, bool, bool)"/>).</summary>
 public enum RightClickOutcome

@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Simulation.Fluids;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Water rendering tuning: the planar reflection and its reuse, waves, refraction, absorption and

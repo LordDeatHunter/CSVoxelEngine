@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.GardenMobs.Deaths;
+namespace Voxelite.Entities.GardenMobs.Deaths;
 
 /// <summary>
 /// How the fallen Antlered One's body goes, as a function of the seconds since the killing blow alone: it turns to gray

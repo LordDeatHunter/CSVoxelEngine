@@ -7,7 +7,7 @@
       "id": "tick0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_7.wav",
         "pitch_semitones": 5.548558947702629,
         "start_ms": 6
       },
@@ -47,7 +47,7 @@
       "id": "tick1",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_7.wav",
         "pitch_semitones": 6.354826935206617,
         "start_ms": 6
       },
@@ -88,7 +88,7 @@
       "id": "tick2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_7.wav",
         "pitch_semitones": 7.315465355830373,
         "start_ms": 6
       },
@@ -129,7 +129,7 @@
       "id": "tick3",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_1.wav",
         "pitch_semitones": 6.097670293081764,
         "start_ms": 6
       },
@@ -170,7 +170,7 @@
       "id": "tick4",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_7.wav",
         "pitch_semitones": 6.066287202296981,
         "start_ms": 6
       },
@@ -211,7 +211,7 @@
       "id": "tick5",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_7.wav",
         "pitch_semitones": 5.144359632604856,
         "start_ms": 6
       },
@@ -252,7 +252,7 @@
       "id": "tick6",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_1.wav",
         "pitch_semitones": 5.518766352089392,
         "start_ms": 6
       },
@@ -293,7 +293,7 @@
       "id": "tick7",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_1.wav",
         "pitch_semitones": 5.799305877369416,
         "start_ms": 6
       },

@@ -1,8 +1,8 @@
-using VoxelEngine.Player;
-using VoxelEngine.UI;
+using Voxelite.Player;
+using Voxelite.UI;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>First-cut survival: fall damage curve, lava burns, pool/flash behavior.</summary>
 public sealed class HealthTests

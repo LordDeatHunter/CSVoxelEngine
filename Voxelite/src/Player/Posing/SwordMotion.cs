@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Interaction;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// The sword's three swings as pure functions of their clock (<see cref="SwordSwing"/>): each is a

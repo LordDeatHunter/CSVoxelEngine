@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Config;
+using Voxelite.Audio;
+using Voxelite.Config;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>The ambient calls the wildlife makes: the crows' caw, the ducks' quacks, the boars' and dire boars' grunts,
 /// the camels' groans, the cows' moos, the buffaloes' grumbling and the triceratops' rumble.</summary>

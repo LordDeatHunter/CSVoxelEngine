@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>What a client asks of its group (<see cref="NetMessage.GroupAction"/>).</summary>
 public enum NetGroupAction : byte

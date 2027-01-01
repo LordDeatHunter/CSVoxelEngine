@@ -1,6 +1,6 @@
 {
   // The boiler and the steam engine (plans/TODO.md P-19): run with VOXEL_SCRIPT=visual-examples/steam.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/steam/. On the grass of power.json (ground 13): a boiler built, fuelled with
+  // from Voxelite/. Shots land in visual/steam/. On the grass of power.json (ground 13): a boiler built, fuelled with
   // coal and lit, a water source against its west side, and a steam engine on its east side driving two shafts
   // ("steam_a", "steam_b": the boiler's fire and the engine's flywheel turned between them; "steam_label": the shaft's
   // speed and its network's load, the engine's large capacity).

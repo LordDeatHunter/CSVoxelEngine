@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Volcanoes;
+namespace Voxelite.WorldGen.Volcanoes;
 
 /// <summary>Owns the crater funnel, the dungeon (its shaft and rooms) and the chamber it leads into on both fills.
 /// The ordinary fill/edit hooks do not apply to fresh chunk generation.</summary>

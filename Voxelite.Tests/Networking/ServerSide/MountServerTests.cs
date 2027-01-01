@@ -4,19 +4,19 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Entities.Dinosaurs;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Riding;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.WorldGen;
+using Voxelite.Content.Quests;
+using Voxelite.Entities.Dinosaurs;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Player.Riding;
+using Voxelite.Simulation.Chests;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>Mounts over a loopback server.</summary>
 [Collection("Worldgen seed")]
@@ -289,7 +289,7 @@ public sealed class MountServerTests : IDisposable
         Assert.False(anaPlayer.Riding);
         var body = new Vector3(PlayerPhysics.PlayerRadius, PlayerPhysics.PlayerHeight * 0.5f, PlayerPhysics.PlayerRadius);
         var center = anaPlayer.Position - new Vector3(0f, Camera.EyeHeight - body.Y, 0f);
-        Assert.False(VoxelEngine.Chunks.BoxSweep.IsColliding(center, body, chunks));
+        Assert.False(Voxelite.Chunks.BoxSweep.IsColliding(center, body, chunks));
         Assert.True(MathF.Abs(anaPlayer.Position.X - camel.Position.X) + MathF.Abs(anaPlayer.Position.Z - camel.Position.Z)
                     > camel.BodyHalfExtent);
     }

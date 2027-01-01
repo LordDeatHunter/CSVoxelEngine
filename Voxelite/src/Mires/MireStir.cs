@@ -1,4 +1,4 @@
-namespace VoxelEngine.Mires;
+namespace Voxelite.Mires;
 
 /// <summary>What a body did in a mire this frame that is worth a sound (<see cref="MireTracker"/>).</summary>
 public enum MireStir : byte

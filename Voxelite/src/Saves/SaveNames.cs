@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.Items;
+using Voxelite.Content;
+using Voxelite.Items;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// Namespaced content names for save files. Ids are handed out at startup in file-name

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Chambers.Forms;
+namespace Voxelite.WorldGen.Chambers.Forms;
 
 /// <summary>
 /// The room a chamber's landforms are placed in: its main dome's floor and roof, its random stream, and the floor still

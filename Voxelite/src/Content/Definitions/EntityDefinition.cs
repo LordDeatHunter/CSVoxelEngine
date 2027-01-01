@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text.Json;
 
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>JSON shape of <c>assets/data/entities/&lt;name&gt;.json</c>.</summary>
 public sealed class EntityDefinition

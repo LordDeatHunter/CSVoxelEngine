@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Particles;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Audio;
+using Voxelite.Particles;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Player.Guard;
+namespace Voxelite.Player.Guard;
 
 /// <summary>
 /// The local player's side of the guard: a held right-click raises it (<see cref="Begin"/>, from the input when

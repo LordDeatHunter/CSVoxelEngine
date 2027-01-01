@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>
 /// A hollow hill: a dome of <see cref="Radius"/> rising <see cref="Height"/> over its floor at <see cref="FloorY"/>, its

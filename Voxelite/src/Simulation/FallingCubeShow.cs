@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
+using Voxelite.Chunks;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Which falling cubes are drawn, so a collapse can leave its chunk meshes to the mesh workers without a block showing

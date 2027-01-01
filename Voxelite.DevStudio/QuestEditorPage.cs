@@ -3,19 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.App;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.DevStudio.Widgets;
-using VoxelEngine.Entities;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Quests;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.App;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Quests;
+using Voxelite.DevStudio.Widgets;
+using Voxelite.Entities;
+using Voxelite.Rendering.Overlays;
+using Voxelite.UI;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Quests;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// DevStudio's QUESTS tab over a <see cref="QuestEditorState"/>: the open page of the book on the canvas between the side

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// One recipe of any station, flattened for <see cref="RecipeAspects"/>: what it consumes and what it gives, over nodes

@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using StbImageSharp;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>
 /// The 3D shape an item is drawn as in the world (in a hand, thrown, dropped) while its sprite stays the

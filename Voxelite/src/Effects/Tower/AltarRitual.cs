@@ -1,4 +1,4 @@
-namespace VoxelEngine.Effects.Tower;
+namespace Voxelite.Effects.Tower;
 
 /// <summary>
 /// The order of the altar ritual's show, GL-free: how far each of its parts is at a share <c>progress</c> (0..1) of the

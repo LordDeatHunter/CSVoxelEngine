@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// Breaks the track that loses what it needs, on the authoritative side: every raw cell write (any edit path, a blast, a

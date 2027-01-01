@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.DevStudio.Machines;
-using VoxelEngine.DevStudio.Widgets;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.DevStudio.Machines;
+using Voxelite.DevStudio.Widgets;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// What DevStudio's sections show, GL-free: which section is open, each one's model and its timeline, and the searched list

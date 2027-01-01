@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Effects.Climate;
+namespace Voxelite.Effects.Climate;
 
 /// <summary>
 /// Which palette a biome-tinted block wears (<see cref="BiomeTint"/>). The grass and foliage palettes are

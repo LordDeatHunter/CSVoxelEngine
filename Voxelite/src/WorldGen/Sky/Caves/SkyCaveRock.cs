@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Sky.Islands;
 
-namespace VoxelEngine.WorldGen.Sky.Caves;
+namespace Voxelite.WorldGen.Sky.Caves;
 
 /// <summary>
 /// The rock of a finished island as its caves see it: a coarse lattice of the places a passage's floor may lie at, with rock

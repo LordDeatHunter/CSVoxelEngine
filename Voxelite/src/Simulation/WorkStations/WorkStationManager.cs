@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Networking;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation.WorkStations;
+namespace Voxelite.Simulation.WorkStations;
 
 /// <summary>What one tool hit on a work station did.</summary>
 public enum WorkHitKind

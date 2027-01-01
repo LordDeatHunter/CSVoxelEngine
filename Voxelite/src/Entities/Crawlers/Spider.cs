@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.CaveMobs;
+using Voxelite.Chunks;
+using Voxelite.Entities.CaveMobs;
 
-namespace VoxelEngine.Entities.Crawlers;
+namespace Voxelite.Entities.Crawlers;
 
 /// <summary>
 /// The giant spider, its oversized broodmother (a miniboss) and the spiderling an egg sac hatches (small, quick and

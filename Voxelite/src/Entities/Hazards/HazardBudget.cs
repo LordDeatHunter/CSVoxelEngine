@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Hazards;
+namespace Voxelite.Entities.Hazards;
 
 /// <summary>
 /// The searches for a way round harm all mobs of a world share in one tick (<see cref="HazardConfig.SearchesPerTick"/>):

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Simulation;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Simulation;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// Plants a sapling of the item's <see cref="Item.UseTreeName"/> species on the aimed ground (an

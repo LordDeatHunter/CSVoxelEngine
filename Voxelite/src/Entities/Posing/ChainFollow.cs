@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Posing;
+namespace Voxelite.Entities.Posing;
 
 /// <summary>
 /// The follow-the-leader step of a body chain (the sandworm's segments): every point is

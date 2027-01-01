@@ -1,5 +1,5 @@
 {
-  // The wide beaches' blocks, items and crabs in a flat test world of sand: run from OpenGLTest/ with
+  // The wide beaches' blocks, items and crabs in a flat test world of sand: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/beach-props.json
   // and once more with VOXEL_RENDERER=vulkan. The beaches themselves are filmed by beaches.json.
   // Expect: rows of scallop, spiral and conch shells, starfish, driftwood, dried seaweed, palm fronds and stones, each turned

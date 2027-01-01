@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.Crawlers;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.WorldGen.Dens;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.Crawlers;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation.Caves;
+using Voxelite.WorldGen.Dens;
 
-namespace VoxelEngine.Simulation.Dens;
+namespace Voxelite.Simulation.Dens;
 
 /// <summary>
 /// The living side of the spider dens (<see cref="SpiderDenSites"/>), authoritative worlds only (singleplayer and a

@@ -5,16 +5,16 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Chunks.Streaming;
-using VoxelEngine.Data;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks.Sources;
+using Voxelite.Chunks.Streaming;
+using Voxelite.Data;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.WorldGen;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>An S4a-only real server/player fixture whose constructor race can fill only flat chunks.</summary>
 internal sealed class GroundCoverPlayerWorld : IDisposable

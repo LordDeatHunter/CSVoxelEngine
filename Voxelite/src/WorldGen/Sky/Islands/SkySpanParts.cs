@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Sky.Islands;
+namespace Voxelite.WorldGen.Sky.Islands;
 
 /// <summary>
 /// The connected parts of an island given as columns of spans: two spans touch where neighboring columns share a row. The

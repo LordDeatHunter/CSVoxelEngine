@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
-using VoxelEngine.Config;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Chests;
+using Voxelite.Config;
+using Voxelite.Saves;
+using Voxelite.Simulation.Chests;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire forms of the chest messages (GL-free). A <see cref="NetMessage.ChestOpen"/> carries a <see cref="ChestTarget"/>

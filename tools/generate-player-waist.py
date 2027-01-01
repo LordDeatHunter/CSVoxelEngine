@@ -29,7 +29,7 @@ from_kit = ("around", "block", "box", "bump", "cloth", "crease", "mirrored", "pl
 (around, block, box, bump, cloth, crease, mirrored, plate, ribs, trim, turned, Face,
  ACCENT, BRASS, DENSITY, TINT) = (getattr(kit, name) for name in from_kit)
 
-ASSETS = HERE.parent / "OpenGLTest" / "assets"
+ASSETS = HERE.parent / "Voxelite" / "assets"
 
 
 # ---- shapes ----------------------------------------------------------------------------------------

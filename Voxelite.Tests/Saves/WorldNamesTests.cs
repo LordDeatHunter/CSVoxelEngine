@@ -1,9 +1,9 @@
 using System;
 using System.IO;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Saves;
+namespace Voxelite.Tests.Saves;
 
 public sealed class WorldNamesTests
 {

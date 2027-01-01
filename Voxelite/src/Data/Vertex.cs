@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Chunks;
+using Voxelite.Effects.Climate;
+using Voxelite.Simulation.Fluids;
 
-namespace VoxelEngine.Data;
+namespace Voxelite.Data;
 
 /// <summary>
 /// The one vertex layout every textured mesh shares (chunks, LOD, drops, icons, UI, sun).
@@ -71,7 +71,7 @@ public struct Vertex
     }
 
     /// <summary>High byte of the attribute-5 ushort: bits 2-9 of the 10-bit block-light tint code
-    /// (<see cref="BlockTint"/>, <see cref="VoxelEngine.Effects.Lighting.LightTint"/> layout: slot A, slot B and
+    /// (<see cref="BlockTint"/>, <see cref="Voxelite.Effects.Lighting.LightTint"/> layout: slot A, slot B and
     /// B's weight), which the world vertex shader decodes against the light palette.</summary>
     public byte LightTint;
 
@@ -276,7 +276,7 @@ public struct Vertex
     /// <summary>The alpha byte that flags opaque foliage: a cutout leaf face whose texture holes the
     /// world fragment fills with the leaf color instead of discarding them (<c>lodLeaves</c> in
     /// test-fragment.glsl). Far LOD crowns carry it, and so do chunk leaves in the fast and
-    /// balanced leaf styles (<see cref="VoxelEngine.Chunks.Meshing.LeafStyle"/>).</summary>
+    /// balanced leaf styles (<see cref="Voxelite.Chunks.Meshing.LeafStyle"/>).</summary>
     public const byte OpaqueFoliageAlpha = 253;
 
     /// <summary>The alpha byte that flags a fluid.</summary>
@@ -299,7 +299,7 @@ public struct Vertex
         return a >= OneSidedAlpha ? (byte)255 : (byte)a;
     }
 
-    /// <summary>The 10-bit block-light tint code (<see cref="VoxelEngine.Effects.Lighting.LightTint"/>), split
+    /// <summary>The 10-bit block-light tint code (<see cref="Voxelite.Effects.Lighting.LightTint"/>), split
     /// across <see cref="Normal"/> bits 6-7 and <see cref="LightTint"/>.</summary>
     public readonly int BlockTint => (Normal >> 6) | (LightTint << 2);
 

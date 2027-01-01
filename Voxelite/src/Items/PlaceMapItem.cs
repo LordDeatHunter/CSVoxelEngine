@@ -1,7 +1,7 @@
-using VoxelEngine.Simulation.Maps;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Simulation.Maps;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// A map (<c>use.action</c> <c>mark_place</c>): marks on the player's map the nearest place of its <see cref="Place"/> kind

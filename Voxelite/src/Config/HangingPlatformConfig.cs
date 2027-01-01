@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the platforms the sky people hung under their islands (<c>WorldGen/Sky/Wonders/Platforms</c>), a feature of an

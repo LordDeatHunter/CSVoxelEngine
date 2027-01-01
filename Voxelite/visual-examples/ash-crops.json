@@ -1,6 +1,6 @@
 {
   // Ash on a crop (use.action "grow", WorldItemUse.Grow): wheat stage 0 on wet farmland on a stone pad at y 39-40 near spawn. Run from
-  // OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ash-crops.json. Look for the crop growing taller after each ash
+  // Voxelite/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ash-crops.json. Look for the crop growing taller after each ash
   // use (ash_before, ash_use1, ash_use2) and the third use refused on the ripe crop (ash left unspent, the aim rests on the soil).
   "steps": [
     {"op": "fly", "on": true},

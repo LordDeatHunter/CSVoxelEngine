@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Stumps;
+namespace Voxelite.Simulation.Stumps;
 
 /// <summary>The log standing on one stump: which log, where on the stump's top it stands (offsets from the cell
 /// center, in blocks), how it is turned and how long its wobble still rings.</summary>

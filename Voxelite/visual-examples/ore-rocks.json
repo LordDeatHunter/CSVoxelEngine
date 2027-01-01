@@ -1,5 +1,5 @@
 {
-  // The rocks in the faces of every ore (FaceCluster, ClusterShape.Rocks). Run from OpenGLTest/ with VOXEL_TIME=147
+  // The rocks in the faces of every ore (FaceCluster, ClusterShape.Rocks). Run from Voxelite/ with VOXEL_TIME=147
   // VOXEL_SCRIPT=visual-examples/ore-rocks.json, again with VOXEL_TIME=1494 for the light of the torch in hand, and with
   // VOXEL_RENDERER=vulkan. ore-rocks-cave.json films them in the world's own caves. Shots land in visual/ore-rocks/.
   // In the wall, left to right: argentite, cassiterite, cinnabar, coal, frostburn; above them galena, gold, hematite,

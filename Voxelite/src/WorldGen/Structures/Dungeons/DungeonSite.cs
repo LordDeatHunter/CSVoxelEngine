@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content.Dungeons;
-using VoxelEngine.WorldGen.Structures.Rooms;
+using Voxelite.Content.Dungeons;
+using Voxelite.WorldGen.Structures.Rooms;
 
-namespace VoxelEngine.WorldGen.Structures.Dungeons;
+namespace Voxelite.WorldGen.Structures.Dungeons;
 
 /// <summary>
 /// One accepted dungeon of kind <see cref="Spec"/>: its room <see cref="Layout"/> centered on column

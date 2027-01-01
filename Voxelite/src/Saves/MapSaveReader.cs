@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Map;
+using Voxelite.Map;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>Reads the explored map and marks parser-rejected bytes for preservation on a later replacement.</summary>
 internal static class MapSaveReader

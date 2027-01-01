@@ -1,5 +1,5 @@
 {
-  // Basalt ruins in hell's halls: run from OpenGLTest/ with
+  // Basalt ruins in hell's halls: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/basalt-ruins.json
   // Shots land in visual/basalt-ruins/. On the default seed (found with BasaltRuinPlacement.SiteOf around the origin, or
   // /locate basalt_ruin) layer 0 holds a two-floor ruin centered on (301, 317), its ground floor's floor at y -652 and its

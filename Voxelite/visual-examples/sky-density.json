@@ -1,5 +1,5 @@
 {
-  // Sky island density: a flying player should always have several islands in view. Run from OpenGLTest/ with
+  // Sky island density: a flying player should always have several islands in view. Run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-density.json
   // Shots land in visual/sky-density/. With the default seed (found with SkyIslands.ZoneAt): over the origin, open sky outside every zone; at (-640, 640), open sky at least 600 blocks
   // from every zone; the center of the archipelago zone at (156, -441) and the point (588, -441) on its rim; and

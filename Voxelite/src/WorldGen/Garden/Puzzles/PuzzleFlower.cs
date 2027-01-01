@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// One of the tall flowers that open at a touch: its two halves, its icon on a mural, the note it sings and the color it

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Sky.Wonders;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Sky.Wonders;
 
-namespace VoxelEngine.WorldGen.Sky.Homes;
+namespace Voxelite.WorldGen.Sky.Homes;
 
 /// <summary>
 /// The land one site is built on: the open tops of its island or landmass, asked column by column and remembered, and

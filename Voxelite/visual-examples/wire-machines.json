@@ -1,5 +1,5 @@
 {
-  // Wire and springs: run with VOXEL_SCRIPT=visual-examples/wire-machines.json VOXEL_TIME=147 from OpenGLTest/. Shots land
+  // Wire and springs: run with VOXEL_SCRIPT=visual-examples/wire-machines.json VOXEL_TIME=147 from Voxelite/. Shots land
   // in visual/wire-machines/. On a flat test world (ground 13) two water wheels each drive a machine through two
   // shafts: a cutter fed copper plates from the chest on top of it, and south of it a spring coiler. The wire leaves the
   // cutter by item pipe, climbs and drops into the coiler's top, and the springs leave by pipe into a chest. "line": the whole line at work;

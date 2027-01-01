@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Magic;
+namespace Voxelite.Magic;
 
 /// <summary>
 /// One thing a spell shows, as plain data: what the authoritative side's forms and traits emit for every line, ring,

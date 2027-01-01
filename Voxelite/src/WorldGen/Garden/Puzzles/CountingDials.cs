@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Simulation.Garden.Puzzles;
+using Voxelite.Simulation.Garden.Puzzles;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// Two or three dials in a row, each under a stone that shows a thing, and a stone to pull: the answer is how many of each

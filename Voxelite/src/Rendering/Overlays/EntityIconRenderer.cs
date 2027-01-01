@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Actors;
-using VoxelEngine.UI.Quests;
+using Voxelite.Data;
+using Voxelite.Entities;
+using Voxelite.Player;
+using Voxelite.Rendering.Actors;
+using Voxelite.UI.Quests;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// An entity drawn as a UI icon (a quest whose icon is an entity, DevStudio's icon grid): its model in its rest pose, laid

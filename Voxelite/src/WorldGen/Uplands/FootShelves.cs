@@ -1,9 +1,9 @@
 using System;
 using System.Threading;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Uplands;
+namespace Voxelite.WorldGen.Uplands;
 
 /// <summary>
 /// Foot shelves (Dynamic only): small flat grass shelves standing 4 to 8 blocks over the land, held up by a rough boulder

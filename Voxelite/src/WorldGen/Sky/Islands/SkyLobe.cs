@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Sky.Islands;
+namespace Voxelite.WorldGen.Sky.Islands;
 
 /// <summary>
 /// One lobe of an island's body, in blocks from the island's center and ground level: an ellipse in plan whose land

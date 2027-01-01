@@ -1,6 +1,6 @@
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>Whether what a character wears hides one of its scars, told from the paints as <see cref="LookSkin"/> lays them. The
 /// underwear, which is always worn, does not count. GL-free.</summary>

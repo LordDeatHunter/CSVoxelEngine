@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Silk.NET.Vulkan;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>
 /// The GL query objects: elapsed GPU time from a pair of timestamps, and whether any sample passed. Every begin takes

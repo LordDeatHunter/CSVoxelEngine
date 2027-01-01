@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms;
+namespace Voxelite.Entities.Sandworms;
 
 /// <summary>What a sandworm left lying on the sand. The number is what a client is sent, so a new kind goes last.</summary>
 public enum SandwormPoolKind : byte

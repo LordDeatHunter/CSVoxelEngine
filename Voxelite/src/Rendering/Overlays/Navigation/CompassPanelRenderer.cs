@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.UI;
-using VoxelEngine.UI.CompassPanel;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.UI;
+using Voxelite.UI.CompassPanel;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Navigation;
+namespace Voxelite.Rendering.Overlays.Navigation;
 
 /// <summary>The compass's panel (<see cref="CompassPanelView"/>, laid out by <see cref="CompassPanelLayout"/>): a row per
 /// kind of icon, its name and its switch. Render thread only.</summary>

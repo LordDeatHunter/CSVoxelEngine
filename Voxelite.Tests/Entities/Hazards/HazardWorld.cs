@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Simulation;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Tests.Entities.Hazards;
+namespace Voxelite.Tests.Entities.Hazards;
 
 /// <summary>A stone floor four blocks thick (a body stands with its feet at <see cref="FeetY"/>), three chunks on a side,
 /// that the tests cut pools into and stand hedges and fires on.</summary>

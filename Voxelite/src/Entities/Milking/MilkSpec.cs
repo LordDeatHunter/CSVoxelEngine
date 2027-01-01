@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Milking;
+namespace Voxelite.Entities.Milking;
 
 /// <summary>
 /// What a kind gives when it is milked (the entity file's <c>milk</c>): the cold liquid <see cref="MaterialId"/>, how much

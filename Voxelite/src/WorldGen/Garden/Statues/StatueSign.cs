@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden.Statues;
+namespace Voxelite.WorldGen.Garden.Statues;
 
 /// <summary>The sign carved into a statue's plinth, by which a hint elsewhere names the statue.</summary>
 public enum StatueSign : byte

@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using Silk.NET.Vulkan;
-using VoxelEngine.Graphics.Vulkan.Objects;
-using VoxelEngine.Graphics.Vulkan.Shaders;
+using Voxelite.Graphics.Vulkan.Objects;
+using Voxelite.Graphics.Vulkan.Shaders;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>The vertex inputs in use, each kept once, so that equal ones share their pipelines. Main thread only.</summary>
 internal sealed class VertexLayouts

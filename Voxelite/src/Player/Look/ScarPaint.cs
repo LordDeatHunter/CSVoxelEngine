@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>The scars of one look as a single paint, and how they cross the features of the face: over the brow, the lids and the
 /// lips, never over an open eye, and on over the nose, which stands before the skin they are painted on. GL-free.</summary>

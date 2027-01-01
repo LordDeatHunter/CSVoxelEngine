@@ -1,18 +1,18 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Networking;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.Content.Structures;
+using Voxelite.Networking;
+using Voxelite.Player;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Garden;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
+using Voxelite.WorldGen.Sky;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>
 /// A Lost Garden's waterfall over a loopback server: a client's right-click takes the petrified key off its pedestal, the

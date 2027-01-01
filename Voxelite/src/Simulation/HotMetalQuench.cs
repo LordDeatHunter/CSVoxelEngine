@@ -1,13 +1,13 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Quests;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Quests;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Cools dropped hot metal (<see cref="HotMetals"/>) that touches water into its cold item, a pile whole and where it lies,

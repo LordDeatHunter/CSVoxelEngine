@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>A patch on the ground: a flat ragged disc in the spell's color with a few low tongues of the spell's own
 /// strip standing on it (flames on burning ground, frost on ice), each at a place of its own.</summary>

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Funky;
+namespace Voxelite.WorldGen.Funky;
 
 /// <summary>
 /// The funky terrain's solid cells of one chunk column (<see cref="FunkyTerrain.Build"/>), every array indexed

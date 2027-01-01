@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Effects.Post;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Audio;
+using Voxelite.Effects.Post;
+using Voxelite.Player;
+using Voxelite.Simulation.Tower;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The cosmetic show of a battle tower's floor being conquered (<see cref="TowerManager.FloorConquered"/>): the clear

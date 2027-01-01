@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// The outcome of one tree growth call: its status, the root cell it grew from (the target

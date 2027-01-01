@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>The great-lake site verdicts (<see cref="GreatLakes.BuildSite"/>) and the per-column sample (<see
 /// cref="GreatLakes.Sample"/>).</summary>

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Content.Definitions;
 
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>
 /// Compiles a model's <c>parts</c> object (<see cref="ModelDefinition.PartDefinition"/>) into <see cref="ModelPart"/>s

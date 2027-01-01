@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>How the boss of the place the player stands in fares; none while there is none to be seen.</summary>
 public enum DungeonBoss : byte

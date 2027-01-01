@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Items;
+using Voxelite.Audio;
+using Voxelite.Items;
 
-namespace VoxelEngine.Player.Glide;
+namespace Voxelite.Player.Glide;
 
 /// <summary>
 /// How a glide answers to the look, GL-free: the speeds it settles at for a pitch, how it turns and how far it banks.

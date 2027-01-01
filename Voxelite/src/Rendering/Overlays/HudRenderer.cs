@@ -2,21 +2,21 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Overlays.Widgets;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.Rendering.Overlays.UIRenderer;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Rendering.Overlays.Widgets;
+using Voxelite.UI;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
+using static Voxelite.Rendering.Overlays.UIRenderer;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The HUD over the world: the crosshair, the hearts, the air, the mana bar, the status-effect icons, the hotbar and the selected item's name, the

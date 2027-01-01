@@ -1,6 +1,6 @@
 {
   // Fire salamander and fire wisp: run with VOXEL_SCRIPT=visual-examples/fire-mobs.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/fire-mobs/.
+  // Voxelite/. Shots land in visual/fire-mobs/.
   // The camera hovers over goblins.json's open forest clearing (ground at y 9..10 over x -56..-32,
   // z 32..68) facing -Z, with two salamanders and two wisps ahead of it ("calm": the hovering camera is
   // nobody to them). A blow makes the salamanders rear and hiss ("hiss"); the flight then ends, the player

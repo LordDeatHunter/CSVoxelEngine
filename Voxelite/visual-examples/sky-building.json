@@ -2,7 +2,7 @@
   // The sky people's building set in one yard: a house with a framed wall corner, a tiled roof and its eaves, a
   // pavilion with a bell (rung, shot mid-swing) under a hipped roof, floors and faces beside stone bricks and oak
   // planks, lanterns hung and stood, and a grown windcedar. Run by day (VOXEL_TIME=147) and by night (1494), from
-  // OpenGLTest/.
+  // Voxelite/.
   "testWorld": {
     "floor": { "block": "sky_grass", "fill": "skysoil" },
     "farLod": false,

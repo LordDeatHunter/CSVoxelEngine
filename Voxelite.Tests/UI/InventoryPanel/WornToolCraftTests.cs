@@ -1,13 +1,13 @@
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.UI.Crafting;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
+using Voxelite.Simulation.Power;
+using Voxelite.UI.Crafting;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.InventoryPanel;
+namespace Voxelite.Tests.UI.InventoryPanel;
 
 /// <summary>
 /// A recipe that wears a tool instead of using it up (<see cref="CraftingRecipe.Ingredient.IsTool"/>): a craft spends its uses and leaves the tool in the pack, a batch spends them all at once over as many tools as

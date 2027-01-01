@@ -1,11 +1,11 @@
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Networking.ServerSide;
+using Voxelite.WorldGen.Features;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>An untouched pebble pile travels as the explicit pile the server counts, so a client that cannot compute
 /// the seed-keyed count (it never applies the server's seed) draws and predicts the same stones.</summary>

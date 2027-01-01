@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Recipes;
+using Voxelite.Content.Recipes;
 
-namespace VoxelEngine.UI.Crafting;
+namespace Voxelite.UI.Crafting;
 
 /// <summary>One way to make an item: the recipe and, in its ingredients' order, the item each of them is made with.</summary>
 public sealed record CraftChoice(CraftingRecipe Recipe, ushort[] Members)

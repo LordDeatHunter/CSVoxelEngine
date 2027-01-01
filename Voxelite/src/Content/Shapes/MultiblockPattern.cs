@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Interaction;
+using Voxelite.Content.Blocks;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Content.Shapes;
+namespace Voxelite.Content.Shapes;
 
 /// <summary>
 /// How a multiblock is built, the one thing every structure rule asks: which block goes into every cell of its volume,

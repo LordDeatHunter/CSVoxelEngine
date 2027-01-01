@@ -2,22 +2,22 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Data;
-using VoxelEngine.Entities;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
-using VoxelEngine.Particles;
-using VoxelEngine.Particles.Collapse;
-using VoxelEngine.Particles.Heave;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Dens;
-using VoxelEngine.Simulation.Explosives;
-using VoxelEngine.WorldGen.Dens;
+using Voxelite.Chunks;
+using Voxelite.Data;
+using Voxelite.Entities;
+using Voxelite.Graphics;
+using Voxelite.Items;
+using Voxelite.Particles;
+using Voxelite.Particles.Collapse;
+using Voxelite.Particles.Heave;
+using Voxelite.Player;
+using Voxelite.Rendering.Geometry;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Dens;
+using Voxelite.Simulation.Explosives;
+using Voxelite.WorldGen.Dens;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The loose-object draws of the entity pass: the floating item drops, the thrown items in

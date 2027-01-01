@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures.Rooms;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Structures.Rooms;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Structures;
+namespace Voxelite.Tests.WorldGen.Structures;
 
 /// <summary>Room templates and the room layout (<see cref="RoomLayoutBuilder"/>), over the shipped basalt ruin set and
 /// many hashes.</summary>

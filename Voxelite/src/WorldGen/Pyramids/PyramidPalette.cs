@@ -1,6 +1,6 @@
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Pyramids;
+namespace Voxelite.WorldGen.Pyramids;
 
 /// <summary>
 /// The blocks a pyramid is built of, resolved once after content is loaded. Every pyramid part is recognized by its id here

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>What a room of the garden's upper floors is for.</summary>
 public enum GardenRoomPurpose : byte

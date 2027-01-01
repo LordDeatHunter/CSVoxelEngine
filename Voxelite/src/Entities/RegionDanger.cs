@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.WorldGen;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// The regional danger ladder (PR-12), GL-free and pure: how dangerous the surface's goblins, slimes

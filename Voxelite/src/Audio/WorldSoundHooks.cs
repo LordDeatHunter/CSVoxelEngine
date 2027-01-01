@@ -1,12 +1,12 @@
 using System.Numerics;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Bells;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Doors;
-using VoxelEngine.Simulation.Explosives;
-using VoxelEngine.Simulation.Smithing;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Bells;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Doors;
+using Voxelite.Simulation.Explosives;
+using Voxelite.Simulation.Smithing;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// Wires the simulation's events to the world's sounds, once, when a <see cref="World"/> is built. Two kinds of event:

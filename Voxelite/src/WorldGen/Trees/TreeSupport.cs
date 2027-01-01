@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Simulation;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.WorldGen.Trees;
+namespace Voxelite.WorldGen.Trees;
 
 /// <summary>
 /// The one rule that decides which tree wood stands: <b>cells that lose every path to an anchor

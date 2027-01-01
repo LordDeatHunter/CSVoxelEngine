@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
+using Voxelite.Data;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// A batch of dynamic world-space quads drawn with the bubble program: an array sprite, a per-vertex layer and tint,

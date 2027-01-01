@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Mires;
-using VoxelEngine.Particles.Sprites;
+using Voxelite.Content.Definitions;
+using Voxelite.Mires;
+using Voxelite.Particles.Sprites;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>Parses and checks a block's <c>mire</c> object into its <see cref="MireProfile"/>.</summary>
 internal static class MireParser

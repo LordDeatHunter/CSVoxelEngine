@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>
 /// The hashed sites along a cliff coast (<see cref="SeaCliffSite"/>): at most one per

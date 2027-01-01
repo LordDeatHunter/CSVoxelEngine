@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Audio.Ambient;
+using Voxelite.Audio.Ambient;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// The wind past an open glider: a seamless loop of its own (<see cref="AudioConfig.WindLoopPath"/>), louder and, by its

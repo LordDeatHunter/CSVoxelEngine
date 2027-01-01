@@ -1,4 +1,4 @@
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// The blocks on fire, as anything that only reads cells may ask about them (a mob choosing its step, another

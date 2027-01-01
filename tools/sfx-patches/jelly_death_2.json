@@ -7,7 +7,7 @@
       "id": "sag",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_2.wav",
+        "file": "../../Voxelite/assets/sfx/squish_2.wav",
         "pitch_semitones": -9,
         "start_ms": 25
       },
@@ -47,7 +47,7 @@
       "id": "fold",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_5.wav",
+        "file": "../../Voxelite/assets/sfx/squish_5.wav",
         "pitch_semitones": -7,
         "start_ms": 25
       },
@@ -88,7 +88,7 @@
       "id": "out",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_7.wav",
+        "file": "../../Voxelite/assets/sfx/squish_7.wav",
         "pitch_semitones": -5,
         "start_ms": 30
       },

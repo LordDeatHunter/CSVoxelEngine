@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// One mob kind's live population as the global caps see it (<see cref="MobCaps"/>): every mob

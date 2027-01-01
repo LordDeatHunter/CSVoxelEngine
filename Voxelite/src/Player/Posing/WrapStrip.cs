@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// The shape of the bandage a <see cref="WrapPose"/> leaves on the forearm, GL-free: thin plates on the forearm's four

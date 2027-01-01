@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky.Homes;
+namespace Voxelite.WorldGen.Sky.Homes;
 
 /// <summary>What a <see cref="SkyHomeSite"/> is.</summary>
 public enum SkyHomeSiteKind

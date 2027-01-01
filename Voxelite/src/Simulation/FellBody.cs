@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using VoxelEngine.Core;
-using VoxelEngine.WorldGen;
+using Voxelite.Core;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// GL-free rigid body for a felled tree: the tree's blocks are point masses (their centers) held in

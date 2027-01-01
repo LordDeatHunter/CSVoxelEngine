@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Shapes;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Sky.Wonders;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Sky.Homes;
-using VoxelEngine.WorldGen.Structures.Citadels;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Shapes;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Sky.Wonders;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Sky.Homes;
+using Voxelite.WorldGen.Structures.Citadels;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The chunky cloud batches between the sky islands (Dynamic only): bounded <see cref="PuffCloud"/>s of the

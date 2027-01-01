@@ -1,7 +1,7 @@
 {
   // The wide terraces the sky people hung under two large islands of a Dynamic world, each with a waystone in its own shrine: the slim
   // shrine with a lantern room (slim_*) and the broad one under a single roof (broad_*). Each from beside it, on the deck, close to the
-  // shrine, from below, along the rope down to it and from the rim the rope starts at. Run from OpenGLTest/ with
+  // shrine, from below, along the rope down to it and from the rim the rope starts at. Run from Voxelite/ with
   //   VOXEL_TIME=294 VOXEL_SCRIPT=visual-examples/sky-waystone-terrace.json      (VOXEL_RENDERER=vulkan too; 1494 for the lanterns)
   // Shots land in visual/sky-waystone-terrace/. The places are the default seed's (1337); /locate waystone_terrace finds others.
   "steps": [

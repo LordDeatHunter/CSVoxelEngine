@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// GL-free placement rules shared by the block-editing paths and the tests: which cell a

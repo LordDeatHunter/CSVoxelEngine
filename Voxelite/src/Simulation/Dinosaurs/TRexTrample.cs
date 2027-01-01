@@ -1,15 +1,15 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Core;
-using VoxelEngine.Entities.Dinosaurs;
-using VoxelEngine.Interaction;
-using VoxelEngine.Player;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Core;
+using Voxelite.Entities.Dinosaurs;
+using Voxelite.Interaction;
+using Voxelite.Player;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Simulation.Dinosaurs;
+namespace Voxelite.Simulation.Dinosaurs;
 
 /// <summary>
 /// The way a <see cref="TRex"/> on its feet breaks for itself: the leaves and thin tree wood its body walks into go down

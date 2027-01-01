@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>Which kind of tower a <see cref="RockTowerSite"/> is.</summary>
 internal enum RockTowerKind : byte

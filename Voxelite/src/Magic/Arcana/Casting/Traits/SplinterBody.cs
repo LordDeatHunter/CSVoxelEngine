@@ -1,6 +1,6 @@
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>A smaller copy of a spell that split: a short bolt of its sprite that passes the mob it split off and
 /// lands as any bolt does (<see cref="FormWorld.Land"/>, so a pull, a glow or a blind acts where it ends), with the

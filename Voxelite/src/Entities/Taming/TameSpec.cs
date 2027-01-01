@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Items;
+using Voxelite.Content;
+using Voxelite.Items;
 
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>
 /// What tames a kind (the entity file's <c>tame</c>): the foods it takes, as item ids and an optional item tag (a

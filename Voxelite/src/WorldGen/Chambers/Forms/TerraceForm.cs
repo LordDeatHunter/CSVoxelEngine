@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Chambers.Forms;
+namespace Voxelite.WorldGen.Chambers.Forms;
 
 /// <summary>
 /// Rimstone terraces on a chamber's floor at <paramref name="floorY"/>: shelves climbing in <paramref name="steps"/>

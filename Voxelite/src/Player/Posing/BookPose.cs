@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Magic.Book;
+using Voxelite.Content.Models;
+using Voxelite.Magic.Book;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// The Codex Arcana held open, as the body shows it, GL-free: the book lies open in front of the chest, its pages turned

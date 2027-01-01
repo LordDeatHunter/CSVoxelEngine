@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>A mob as the model sees it: its pool, one typical blow and how often it lands.</summary>
 public readonly record struct Foe(string Name, int Health, int Hit, float Pace)

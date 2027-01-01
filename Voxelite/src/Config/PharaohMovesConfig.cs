@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the pharaoh's moves (<c>Entities/PyramidMobs/PharaohCombat</c>), apart from its body's, in

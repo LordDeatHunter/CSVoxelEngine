@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Networking;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>A garden boss's ground mark survives its entity entry, whatever its kind: a client draws and poses what the
 /// server strikes with.</summary>

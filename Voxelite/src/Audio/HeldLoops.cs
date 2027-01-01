@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// The sounds that go on for as long as something does (a fire, a machine's hum, a rope reeled in). Whatever makes one says

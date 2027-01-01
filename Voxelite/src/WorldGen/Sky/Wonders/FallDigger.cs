@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders;
+namespace Voxelite.WorldGen.Sky.Wonders;
 
 /// <summary>
 /// Digs a pond near an island's rim and a short stream from it to the edge (<see cref="SkyIslandFeature.Falls"/>). The pond's

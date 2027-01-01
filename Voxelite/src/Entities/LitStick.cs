@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Explosives;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Simulation.Explosives;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// A thrown explosive item burning its fuse (dynamite): it flies end over end, bounces lightly off blocks and bodies,

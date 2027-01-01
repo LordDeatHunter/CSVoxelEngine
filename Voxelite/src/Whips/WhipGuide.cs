@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Whips;
+namespace Voxelite.Whips;
 
 /// <summary>Where a whip is held and which way its holder faces, in the world: the fist, the end of the handle the lash
 /// leaves from and the unit way the handle points, the body's unit horizontal facing, the eye, and how

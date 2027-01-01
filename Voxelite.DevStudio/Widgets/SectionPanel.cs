@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.App;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.DevStudio.Machines;
-using VoxelEngine.Entities;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.App;
+using Voxelite.Content;
+using Voxelite.Content.Quests;
+using Voxelite.DevStudio.Machines;
+using Voxelite.Entities;
+using Voxelite.Rendering.Overlays;
+using Voxelite.UI;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.DevStudio.Widgets;
+namespace Voxelite.DevStudio.Widgets;
 
 /// <summary>
 /// DevStudio's left panel: the section picker (a drop-down over the panel's whole width, so every section's full name is

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The funky terrain's knobs (<c>WorldGen/Funky/FunkyTerrain</c>): rare regions where the surface stops being a

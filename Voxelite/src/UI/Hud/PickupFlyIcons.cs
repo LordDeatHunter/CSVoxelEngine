@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// The icons of just-collected drops arcing into their hotbar slots. GL-free: <see cref="DropPickup"/>

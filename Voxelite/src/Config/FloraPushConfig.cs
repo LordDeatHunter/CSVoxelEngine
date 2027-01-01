@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the plants that lean away from whoever walks through them (<c>Effects/Flora/</c>, uFloraPush* in

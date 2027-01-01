@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>A glow mote: one small sprite of its strip, breathing in size; its light is added to the point lights
 /// where frames are drawn (<see cref="Particles.AmbientEffects"/>).</summary>

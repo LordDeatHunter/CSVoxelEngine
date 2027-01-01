@@ -1,13 +1,13 @@
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Interaction;
-using VoxelEngine.Interaction.Ghosts;
-using VoxelEngine.Interaction.Planning;
-using VoxelEngine.Networking;
-using VoxelEngine.Player;
+using Voxelite.Audio;
+using Voxelite.Content.Recipes;
+using Voxelite.Interaction;
+using Voxelite.Interaction.Ghosts;
+using Voxelite.Interaction.Planning;
+using Voxelite.Networking;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Building;
+namespace Voxelite.Simulation.Building;
 
 /// <summary>
 /// What players do with building sites: setting one down for free where the finished machine would stand

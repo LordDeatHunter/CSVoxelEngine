@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>One cell a form touched, as a trait sees it.</summary>
 /// <param name="Cast">The cast that touched it.</param>

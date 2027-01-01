@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the traps the desert pyramids and the jungle shrines share (<c>Simulation/Traps</c>): the dart rows and the

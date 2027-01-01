@@ -1,5 +1,5 @@
 {
-  // The grippy gloves' ledge climb. Run from OpenGLTest/ with VOXEL_TIME=147
+  // The grippy gloves' ledge climb. Run from Voxelite/ with VOXEL_TIME=147
   // VOXEL_SCRIPT=visual-examples/ledge-climb.json. A stone yard is set in the air over the spawn with a wall three high
   // at x = 2 and a shelf behind its top; the gloved player jumps at it holding Space, hangs, climbs halfway (Space+W),
   // slides back to the hang (Space alone), then climbs over and stands on top, filmed from the shoulder camera (also looking

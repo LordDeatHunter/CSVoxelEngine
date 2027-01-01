@@ -1,6 +1,6 @@
 """Deterministic generator of the king crab, a miniboss about three blocks across and 1.6 high. Writes one file:
 
-    OpenGLTest/assets/models/entity/king_crab.bbmodel    the model with its embedded skin and clips
+    Voxelite/assets/models/entity/king_crab.bbmodel      the model with its embedded skin and clips
 
 The rig is the small crab's (Crab.cs): Body > EyeL/R and ArmL/R > ClawL/R > PincerL/R (the upper, moving finger), and the
 top-level legs LegR1..4 (+X) and LegL1..4 with their Lower halves, which lie along X at rest and which the clips fold.
@@ -19,7 +19,7 @@ kit = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(kit)
 ramp, hash2, wave = kit.ramp, kit.hash2, kit.wave
 
-TARGET = HERE.parent / "OpenGLTest" / "assets" / "models" / "entity" / "king_crab.bbmodel"
+TARGET = HERE.parent / "Voxelite" / "assets" / "models" / "entity" / "king_crab.bbmodel"
 DENSITY = 2  # the small crab's: two texels to a model unit, 32 to a block
 
 SHELL = ramp("4e1c28 67232a 8a2d2b ac3e2b cb542e e47941")

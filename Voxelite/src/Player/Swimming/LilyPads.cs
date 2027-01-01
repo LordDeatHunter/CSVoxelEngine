@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Player.Swimming;
+namespace Voxelite.Player.Swimming;
 
 /// <summary>
 /// The GL-free lily pad rules, shared by singleplayer, the server and the physics (a block that sets

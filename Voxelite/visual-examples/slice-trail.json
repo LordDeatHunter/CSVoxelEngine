@@ -1,7 +1,7 @@
 {
   // The slice trail behind the obsidian dagger's slice and return and the iron sword's cut, back cut
   // and chop, from the shoulder camera and then in first person: run with
-  // VOXEL_SCRIPT=visual-examples/slice-trail.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // VOXEL_SCRIPT=visual-examples/slice-trail.json VOXEL_TIME=147 from Voxelite/. Shots land in
   // visual/slice-trail/. The player drops (creative, so for free) onto the meadow of the sword
   // scenario. A slice lasts 0.7 s (wind-up to ~0.18 s, impact at ~0.26 s, strike over at ~0.34 s);
   // the cut 0.85 s (~0.27 / ~0.36 / ~0.44 s), the back cut 0.75 s (~0.21 / ~0.29 / ~0.36 s) and the

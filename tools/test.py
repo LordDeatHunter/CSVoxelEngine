@@ -25,9 +25,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-TEST_PROJECT = REPO / "OpenGLTest.Tests" / "VoxelEngine.Tests.csproj"
-TEST_ROOT = REPO / "OpenGLTest.Tests"
-NS = "VoxelEngine.Tests."
+TEST_PROJECT = REPO / "Voxelite.Tests" / "Voxelite.Tests.csproj"
+TEST_ROOT = REPO / "Voxelite.Tests"
+NS = "Voxelite.Tests."
 SEED = "Isolation=Seed"
 NOT_SEED = "Isolation!=Seed"
 NOT_SLOW = "Category!=Slow"
@@ -39,7 +39,7 @@ SEED_SHARDS = [["Networking.ServerSide.GameServerTests"], ["Networking."], ["Wor
 
 EVERYTHING = None  # a changed file that can affect any test: run the whole tier
 
-# Changed path (repo-relative, forward slashes) -> test namespaces (relative to VoxelEngine.Tests.).
+# Changed path (repo-relative, forward slashes) -> test namespaces (relative to Voxelite.Tests.).
 DATA_AREAS = {
     "blocks": ["Content.", "Interaction.", "Chunks."],
     "items": ["Content.", "Items."],
@@ -60,28 +60,28 @@ DATA_AREAS = {
 def areas_for(path: str):
     """The test namespaces one changed file maps to; EVERYTHING, or [] for no tests."""
     parts = path.split("/")
-    if path.startswith("OpenGLTest/src/"):
+    if path.startswith("Voxelite/src/"):
         rest = parts[2:]
         if len(rest) == 1 or rest[0] in ("Config", "Core"):
             return EVERYTHING  # World/Program/WorldSeed and the shared constants and helpers
         return [rest[0] + "."] if (TEST_ROOT / rest[0]).is_dir() else []
-    if path.startswith("OpenGLTest/assets/data/"):
+    if path.startswith("Voxelite/assets/data/"):
         return DATA_AREAS.get(parts[3], ["Content."]) if len(parts) > 4 else ["Content."]
-    if path.startswith("OpenGLTest/assets/shaders/"):
+    if path.startswith("Voxelite/assets/shaders/"):
         return ["Rendering.", "Graphics."]
-    if path.startswith("OpenGLTest/assets/models/"):
+    if path.startswith("Voxelite/assets/models/"):
         return ["Content.", "Entities.", "DevStudio."]
-    if path.startswith("OpenGLTest/assets/sfx/"):
+    if path.startswith("Voxelite/assets/sfx/"):
         return ["Audio."]
-    if path.startswith("OpenGLTest/visual-examples/"):
+    if path.startswith("Voxelite/visual-examples/"):
         return ["VisualTest."]
-    if path.startswith("OpenGLTest.Tests/Support/") or path.endswith(".csproj") or path.endswith(".props"):
+    if path.startswith("Voxelite.Tests/Support/") or path.endswith(".csproj") or path.endswith(".props"):
         return EVERYTHING
-    if path.startswith("OpenGLTest.Tests/") and path.endswith(".cs"):
+    if path.startswith("Voxelite.Tests/") and path.endswith(".cs"):
         return test_classes_in(REPO / path)
-    if path.startswith("OpenGLTest.Server/"):
+    if path.startswith("Voxelite.Server/"):
         return ["Networking."]
-    if path.startswith("OpenGLTest.DevStudio/"):
+    if path.startswith("Voxelite.DevStudio/"):
         return ["DevStudio."]
     return []  # docs, plans, tools, art: nothing to test
 

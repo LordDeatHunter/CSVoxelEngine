@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Desert;
-using VoxelEngine.WorldGen.DryTowers;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen.Desert;
+using Voxelite.WorldGen.DryTowers;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.DesertHollows;
+namespace Voxelite.WorldGen.DesertHollows;
 
 /// <summary>
 /// Where a Dynamic world's desert hollows (<see cref="DesertHollow"/>) lie: at most one per

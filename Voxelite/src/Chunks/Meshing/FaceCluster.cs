@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Data;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.WorldGen;
+using Voxelite.Content.Models;
+using Voxelite.Data;
+using Voxelite.Rendering.Geometry;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// What grows out of a block's open faces (<see cref="BlockType.Cluster"/>): the spikes of a crystal block or the rocks of

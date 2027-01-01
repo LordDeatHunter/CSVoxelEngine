@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>A simulation's cell access for one frame: reads and writes through a direct-mapped chunk cache and collects the chunks the writes touch for one MarkDirty batch. Each simulation owns its own instance (the fluid tick through <c>FluidCells</c>, the leaf decay directly), cleared by its own <see cref="BeginFrame"/> and flushed by its own <see cref="FlushDirty"/>, so neither ever sees the other's cache or dirty set. Main thread only.</summary>
 internal sealed class ChunkCellCache

@@ -1,5 +1,5 @@
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>Where a resource's memory should live.</summary>
 internal enum MemoryUse

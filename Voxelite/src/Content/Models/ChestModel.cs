@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Posing;
-using VoxelEngine.Player;
+using Voxelite.Content.Shapes;
+using Voxelite.Entities;
+using Voxelite.Entities.Posing;
+using Voxelite.Player;
 
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>
 /// The Blockbench models chest blocks are drawn with in the world: a hollow <see cref="BasePart"/>, a

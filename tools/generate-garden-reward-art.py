@@ -1,6 +1,6 @@
 """Placeholder art of the Lost Garden's four unique rewards (USER_TODO.md "Lost Garden rewards").
 
-Writes, under OpenGLTest/assets:
+Writes, under Voxelite/assets:
   textures/items/{antler_bow,vine_whip,leaf_glider,living_staff}.png   the 32x32 icons
   textures/items_emissive/living_staff.png                            what glows of the staff's flat copy
   models/item/living_staff.bbmodel + .png + .glow.png                 the held staff; its petal_* groups open (HeldModel)
@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import texture_folders  # a flat texture path finds the file in its group folder
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-ASSETS = os.path.join(ROOT, "OpenGLTest", "assets")
+ASSETS = os.path.join(ROOT, "Voxelite", "assets")
 ICONS = os.path.join(ASSETS, "textures", "items")
 MASKS = os.path.join(ASSETS, "textures", "items_emissive")
 MODELS = os.path.join(ASSETS, "models", "item")

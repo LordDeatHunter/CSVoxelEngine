@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting.Forces;
+using Voxelite.Magic.Arcana.Casting.Forces;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// A bolt in flight: straight from where the cast left, by the flight and stop rules every spell bolt has

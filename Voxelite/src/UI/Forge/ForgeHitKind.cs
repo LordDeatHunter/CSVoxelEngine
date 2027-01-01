@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Forge;
+namespace Voxelite.UI.Forge;
 
 /// <summary>What a point on the anvil's recipe list lands on (<see cref="ForgeLayout.HitAt"/>).</summary>
 public enum ForgeHitKind

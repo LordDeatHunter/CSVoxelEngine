@@ -4,17 +4,17 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Electricity;
-using VoxelEngine.Electricity.Net;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen;
+using Voxelite.Content.Shapes;
+using Voxelite.Electricity;
+using Voxelite.Electricity.Net;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>Electric wires over a loopback server: one client hangs a wire and pays for it, every client is sent it as the
 /// server has it, a client without wire hangs none, and once cut it is gone everywhere.</summary>

@@ -1,7 +1,7 @@
 using System;
-using static VoxelEngine.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
+using static Voxelite.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms;
 
 /// <summary>
 /// A deck whose far corner has lost its rope: the floor sinks toward it half a block at a time, boards have fallen, what was

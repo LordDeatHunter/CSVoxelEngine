@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Player.Climate;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Player.Climate;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// Sums the stats of worn gear (GL-free): each piece's fixed modifiers, the modifiers it rolled, and the bonuses of

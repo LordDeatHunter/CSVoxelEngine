@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the worldgen anomalies (<c>WorldGen/Anomalies/</c>, Dynamic worlds only): the old-alpha oddities scattered

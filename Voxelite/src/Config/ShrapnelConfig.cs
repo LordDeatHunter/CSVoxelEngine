@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The bone-shrapnel effect (a blade's own <c>shrapnel</c> object and the bone charm's

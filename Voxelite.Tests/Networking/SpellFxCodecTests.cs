@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Magic;
-using VoxelEngine.Networking;
+using Voxelite.Magic;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>The spell effect frame (<see cref="SpellFxCodec"/>).</summary>
 public sealed class SpellFxCodecTests

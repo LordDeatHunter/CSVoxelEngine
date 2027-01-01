@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Structures;
+namespace Voxelite.Content.Structures;
 
 /// <summary>
 /// What makes a <see cref="StructureKind.Room"/> template a room: the set it belongs to, its door cells on the wall line, the

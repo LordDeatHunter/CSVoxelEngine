@@ -1,5 +1,5 @@
 {
-  // The Lost Garden's room mobs: run with VOXEL_SCRIPT=visual-examples/garden-mobs.json VOXEL_TIME=147 from OpenGLTest/.
+  // The Lost Garden's room mobs: run with VOXEL_SCRIPT=visual-examples/garden-mobs.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/garden-mobs/. On a flat test floor under a hovering (creative, immune) camera, whom no hidden mob
   // comes out for:
   //   hidden    the statue and three thornlings hiding, the boar, two blooms (floor and wall) and the spore awake

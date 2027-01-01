@@ -1,22 +1,22 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Anomalies;
-using VoxelEngine.WorldGen.Arches;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.DesertHollows;
-using VoxelEngine.WorldGen.DesertRocks;
-using VoxelEngine.WorldGen.DryTowers;
-using VoxelEngine.WorldGen.Karst;
-using VoxelEngine.WorldGen.LeaningRocks;
-using VoxelEngine.WorldGen.Monoliths;
-using VoxelEngine.WorldGen.Passages;
-using VoxelEngine.WorldGen.Prows;
-using VoxelEngine.WorldGen.Scorch;
-using VoxelEngine.WorldGen.Spires;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Anomalies;
+using Voxelite.WorldGen.Arches;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.DesertHollows;
+using Voxelite.WorldGen.DesertRocks;
+using Voxelite.WorldGen.DryTowers;
+using Voxelite.WorldGen.Karst;
+using Voxelite.WorldGen.LeaningRocks;
+using Voxelite.WorldGen.Monoliths;
+using Voxelite.WorldGen.Passages;
+using Voxelite.WorldGen.Prows;
+using Voxelite.WorldGen.Scorch;
+using Voxelite.WorldGen.Spires;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// The generated ground height of single, scattered columns: exactly <see cref="ColumnCache.GetHeights"/>'s value, but

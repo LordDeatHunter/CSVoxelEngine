@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.UI.Hud;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>A parsed line handed to a node's handler: who ran it and the argument values by name.</summary>
 public sealed class CommandContext(CommandSource source)

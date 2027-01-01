@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>What a sea cliff site (<see cref="SeaCliffSite"/>) cuts into the face; each site rolls one.</summary>
 internal enum SeaCliffSiteKind : byte

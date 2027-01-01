@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.WorldGen.Garden.Statues;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// Everything the puzzles put into a garden (<see cref="GardenFurnisher"/>): the cells that win over the dressing and the

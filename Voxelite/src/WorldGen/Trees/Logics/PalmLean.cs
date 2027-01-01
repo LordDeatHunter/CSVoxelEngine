@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Trees.Logics;
+namespace Voxelite.WorldGen.Trees.Logics;
 
 /// <summary>
 /// How a palm's trunk leans (<see cref="PalmGrowthLogic"/>): the cumulative shares of the trees that take fewer than one,

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player.Scenes;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Player.Scenes;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// The camera's three shots of a tower's end (<see cref="TowerDomeFalls"/>), all from outside: from the ground up at the roof

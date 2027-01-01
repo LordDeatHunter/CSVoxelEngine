@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Whips;
+namespace Voxelite.Whips;
 
 /// <summary>One drawn piece of a lash: the Blockbench project it is and where it lies.</summary>
 public readonly record struct WhipPiece(string Model, Matrix4x4 Frame);

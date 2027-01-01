@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.LeaningRocks;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.LeaningRocks;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Wild wheat fields (Dynamic only): broad, near-solid golden fields on the flat steppe and the forest's open grassland,

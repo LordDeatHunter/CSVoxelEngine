@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Coast.Wrecks;
+namespace Voxelite.WorldGen.Coast.Wrecks;
 
 /// <summary>
 /// The shape of half a wooden ship lying on a beach, asked point by point (<see cref="At"/>): a round-bilged hull that

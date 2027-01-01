@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Water;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Water;
+namespace Voxelite.Tests.WorldGen.Water;
 
 /// <summary>The Dynamic world's generated waterfalls (<see cref="WaterfallSites"/>, <see cref="WaterfallStamp"/>).</summary>
 [Collection("Worldgen seed")]

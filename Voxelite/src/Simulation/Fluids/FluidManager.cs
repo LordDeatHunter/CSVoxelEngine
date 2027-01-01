@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation.LeafDecay;
+using Voxelite.Chunks;
+using Voxelite.Simulation.LeafDecay;
 
-namespace VoxelEngine.Simulation.Fluids;
+namespace Voxelite.Simulation.Fluids;
 
 /// <summary>
 /// The fluid simulation: a fixed tick (<see cref="SimulationConfig.FluidTickSeconds"/>)

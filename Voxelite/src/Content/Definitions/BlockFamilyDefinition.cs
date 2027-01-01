@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text.Json.Nodes;
 
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// JSON shape of <c>assets/data/block_families/&lt;family&gt;.json</c>: one template that makes a set of parts for

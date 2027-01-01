@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// Who resists being held in place or thrown about by a spell, read from what a mob is and never from its name: a

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Effects.Water.Shores;
+using Voxelite.Effects.Water.Shores;
 
-namespace VoxelEngine.Rendering.Shores;
+namespace Voxelite.Rendering.Shores;
 
 /// <summary>
 /// Hands the shore field to the world programs: its two textures (<c>uShoreMap</c>, <c>uShoreLevel</c>), bound once for good, and

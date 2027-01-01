@@ -1,6 +1,6 @@
-using VoxelEngine.Networking;
+using Voxelite.Networking;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// One saved multiplayer server as <see cref="ServerStore"/> lists it: the display name the player

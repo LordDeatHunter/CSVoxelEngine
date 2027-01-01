@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Simulation.Fire;
-using VoxelEngine.Simulation.Weathering;
+using Voxelite.Simulation.Fire;
+using Voxelite.Simulation.Weathering;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Fire;
+namespace Voxelite.Tests.Simulation.Fire;
 
 /// <summary>The set of burning cells (<see cref="BlockFireManager"/>) on one bare chunk with a stone floor.</summary>
 public sealed class BlockFireTests

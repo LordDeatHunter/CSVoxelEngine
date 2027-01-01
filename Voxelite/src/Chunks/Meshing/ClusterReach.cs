@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks.Streaming;
+using Voxelite.Chunks.Streaming;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// Which chunks mesh the crystals and ore rocks on their faces (<see cref="FaceCluster"/>): only those within

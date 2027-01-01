@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Data;
-using VoxelEngine.Lod.Cells;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Chunks.Sources;
+using Voxelite.Data;
+using Voxelite.Lod.Cells;
+using Voxelite.Rendering.Geometry;
 
-namespace VoxelEngine.Lod;
+namespace Voxelite.Lod;
 
 /// <summary>
 /// One square of far terrain at one level, meshed from the world's real blocks (<see cref="LodVoxelMesher"/>,

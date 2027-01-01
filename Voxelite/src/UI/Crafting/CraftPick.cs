@@ -1,8 +1,8 @@
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Crafting;
+namespace Voxelite.UI.Crafting;
 
 /// <summary>What a click on a crafting row does.</summary>
 public enum CraftPickState

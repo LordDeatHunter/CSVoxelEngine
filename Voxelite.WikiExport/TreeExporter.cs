@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.WikiExport;
+namespace Voxelite.WikiExport;
 
 /// <summary>
 /// Grows each tree species step by step over flat ground, exactly like DevStudio's TREES tab

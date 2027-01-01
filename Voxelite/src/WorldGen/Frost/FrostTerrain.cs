@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Frost;
+namespace Voxelite.WorldGen.Frost;
 
 /// <summary>
 /// The frozen wasteland's own land shape (Dynamic only), added to the forest profile of a Frozen column by

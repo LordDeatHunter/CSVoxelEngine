@@ -5,23 +5,23 @@ using System.Linq;
 using System.Numerics;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Content;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
-using VoxelEngine.Rendering.Overlays.Climate;
-using VoxelEngine.Rendering.Overlays.Fishing;
-using VoxelEngine.Rendering.Overlays.Menus;
-using VoxelEngine.Rendering.Overlays.Navigation;
-using VoxelEngine.Rendering.Overlays.Stations;
-using VoxelEngine.Rendering.Overlays.Widgets;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
-using VoxelEngine.UI.Menus;
+using Voxelite.Content.Quests;
+using Voxelite.Content;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Items;
+using Voxelite.Rendering.Overlays.Climate;
+using Voxelite.Rendering.Overlays.Fishing;
+using Voxelite.Rendering.Overlays.Menus;
+using Voxelite.Rendering.Overlays.Navigation;
+using Voxelite.Rendering.Overlays.Stations;
+using Voxelite.Rendering.Overlays.Widgets;
+using Voxelite.UI;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// Draws screen-space UI through an orthographic projection measured in canvas units, with the

@@ -1,18 +1,18 @@
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Pyramids;
-using VoxelEngine.Simulation.Shrines;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.Garden;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.Pyramids;
+using Voxelite.Simulation.Shrines;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Garden;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Garden;
+namespace Voxelite.Tests.Simulation.Garden;
 
 /// <summary>A Lost Garden's rules the way the world keeps them.</summary>
 [Collection("Worldgen seed")]

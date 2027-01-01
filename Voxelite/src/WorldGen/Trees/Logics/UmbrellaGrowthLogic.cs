@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Trees.Logics;
+namespace Voxelite.WorldGen.Trees.Logics;
 
 /// <summary>
 /// Umbrella (stone pine) growth: a tall bare trunk that stops climbing

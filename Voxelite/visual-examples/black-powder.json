@@ -1,4 +1,4 @@
-// Black powder and its uses: run with VOXEL_SCRIPT=visual-examples/black-powder.json VOXEL_TIME=147 from OpenGLTest/.
+// Black powder and its uses: run with VOXEL_SCRIPT=visual-examples/black-powder.json VOXEL_TIME=147 from Voxelite/.
 // Shots land in visual/black-powder/. A stamp mill on a water wheel fed the powder mix part by part (its label naming
 // the missing charcoal, then stamping), its black powder; then the dynamite and compass recipes in the survival craft list
 // beside a workbench. dynamite.json films the sticks themselves.

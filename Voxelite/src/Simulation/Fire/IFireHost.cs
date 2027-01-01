@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Blocks;
+using Voxelite.Content.Blocks;
 
-namespace VoxelEngine.Simulation.Fire;
+namespace Voxelite.Simulation.Fire;
 
 /// <summary>
 /// What a fire does to the world beyond its own set of burning cells, supplied by the authoritative

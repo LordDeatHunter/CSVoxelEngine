@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Sky;
+namespace Voxelite.Effects.Sky;
 
 /// <summary>
 /// The cave biome atmosphere around the eye (<see cref="CaveClimate"/>, CB-3):

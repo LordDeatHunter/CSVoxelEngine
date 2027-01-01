@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Simulation.Power;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Power;
+namespace Voxelite.Tests.Simulation.Power;
 
 /// <summary>The power networks (plans/TODO.md P-19).</summary>
 public sealed class PowerTests

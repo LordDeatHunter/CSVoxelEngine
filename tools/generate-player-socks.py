@@ -1,9 +1,9 @@
 """The socks and tights a player's character can wear: a data file, a paint and, where the knit stands off the leg, a model.
 
 Writes, for every style in STYLES:
-  OpenGLTest/assets/data/look/socks/<id>.json          its name, its place in the list and the colors it comes in
-  OpenGLTest/assets/models/player/socks/<id>.png       the knit laid on the skin, in the body's UV layout
-  OpenGLTest/assets/models/player/socks/<id>.bbmodel   a cuff or folds, with their texture <id>_model.png beside it
+  Voxelite/assets/data/look/socks/<id>.json            its name, its place in the list and the colors it comes in
+  Voxelite/assets/models/player/socks/<id>.png         the knit laid on the skin, in the body's UV layout
+  Voxelite/assets/models/player/socks/<id>.bbmodel     a cuff or folds, with their texture <id>_model.png beside it
 
 Grays take the player's sock color (LookTint: 160 is the color itself), pure blues the accent. A paint is laid on the skin, under
 the pants and the shoes, and the skin shows through by its alpha (sheer tights). Only what a shoe leaves free is drawn of
@@ -23,7 +23,7 @@ from player_pants_kit import FACE, LEG_H, RAMP, body_sheet, bump, noise, paint_h
 from player_shoe_kit import Ramp, Shoe, bbmodel, body_faces, flicker, texture
 from player_shoe_kit import noise as patches
 
-ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets"
 ART = ASSETS / "models" / "player" / "socks"
 DATA = ASSETS / "data" / "look" / "socks"
 

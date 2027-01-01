@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Quests;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Quests;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>Hand-built quest graphs for the quest tests, compiled through the real loader against the shipped blocks,
 /// items and entities (so <see cref="TestContent"/> must be loaded).</summary>

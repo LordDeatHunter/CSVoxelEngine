@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary>
 /// <c>/tp &lt;x y z&gt;</c> moves the source, <c>/tp &lt;target&gt;</c> moves the source to a player, and

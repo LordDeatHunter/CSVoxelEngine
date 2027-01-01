@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.SkyMobs;
+namespace Voxelite.Entities.SkyMobs;
 
 /// <summary>
 /// What a <see cref="Galeraptor"/> is doing: the one value its clips and its attacks follow. The

@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Desert;
+namespace Voxelite.WorldGen.Desert;
 
 /// <summary>
 /// One salt flat (<see cref="SaltFlats"/>): a dead-level pan inside a lobed, ragged outline round (<see cref="X"/>,

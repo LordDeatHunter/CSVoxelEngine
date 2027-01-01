@@ -5,12 +5,12 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Items;
+using Voxelite.Content;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Quests;
+using Voxelite.Items;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// The QUESTS tab's rules, GL-free: one document per quest file (<see cref="QuestDocument"/>) and per book label file

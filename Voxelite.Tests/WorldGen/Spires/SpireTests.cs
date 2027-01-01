@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Spires;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Spires;
+using Voxelite.WorldGen.Water;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Spires;
+namespace Voxelite.Tests.WorldGen.Spires;
 
 /// <summary>The funky spires (<see cref="SpireSites"/>, <see cref="SpireColumns"/>) and the falls a cluster by water
 /// pours off its horn (<see cref="SpireFalls"/>).</summary>

@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// The mobs' fall-damage rule, GL-free: the mob counterpart of <see cref="PlayerHealth.FallDamage"/>,

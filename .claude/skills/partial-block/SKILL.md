@@ -1,6 +1,6 @@
 ---
 name: partial-block
-description: Checklist and traps for adding a block that is not a full cube in CSVoxelEngine (a stump, slab, hollow log, mold, anvil): model, hitbox, the place and break pop and crack overlay, selection, AO and light, drops, and block-entity state riding on it. Use when adding any low, thin or multi-box block, or when such a block looks wrong while being hit, targeted or lit.
+description: Checklist and traps for adding a block that is not a full cube in Voxelite (a stump, slab, hollow log, mold, anvil): model, hitbox, the place and break pop and crack overlay, selection, AO and light, drops, and block-entity state riding on it. Use when adding any low, thin or multi-box block, or when such a block looks wrong while being hit, targeted or lit.
 ---
 
 # Partial blocks (anything that is not a full cube)

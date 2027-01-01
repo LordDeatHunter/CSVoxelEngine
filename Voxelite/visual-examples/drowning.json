@@ -1,5 +1,5 @@
 {
-  // Drowning check: run from OpenGLTest/ with
+  // Drowning check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/drowning.json
   // Shots land in visual/drowning/. The walking (not flying, not creative) player is held under
   // the warm sea (x~432, see deep-water.json) by repeated teleports, so the eye stays submerged and

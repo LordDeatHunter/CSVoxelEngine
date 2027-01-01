@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.WorldGen.Garden.Statues;
+namespace Voxelite.WorldGen.Garden.Statues;
 
 /// <summary>
 /// A statue's measures and where it looks, GL-free: the plinth of <c>models/block/garden_statue_plinth.json</c> and the neck

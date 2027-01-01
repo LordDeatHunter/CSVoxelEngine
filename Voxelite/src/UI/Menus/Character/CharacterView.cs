@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.Data;
-using VoxelEngine.Player.Look;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Data;
+using Voxelite.Player.Look;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>What the character page shows: the open tab and its tiles, the look being edited and the saved one, the color
 /// picker, the preview's turn and the list's scroll. Written by <see cref="CharacterController"/>; the renderer only reads

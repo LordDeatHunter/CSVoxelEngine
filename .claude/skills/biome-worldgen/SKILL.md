@@ -1,6 +1,6 @@
 ---
 name: biome-worldgen
-description: Rules and checklist for changing CSVoxelEngine biome, climate, terrain-shape or water-shape generation - adding a biome, a noise, a hashed site (peak, lake, island), or retuning ramps. Principles every worldgen change must keep, the new-biome checklist, seed-offset and tuning traps. Read BIOMEGEN.md for the current state first.
+description: Rules and checklist for changing Voxelite biome, climate, terrain-shape or water-shape generation - adding a biome, a noise, a hashed site (peak, lake, island), or retuning ramps. Principles every worldgen change must keep, the new-biome checklist, seed-offset and tuning traps. Read BIOMEGEN.md for the current state first.
 ---
 
 # Biome and terrain-shape worldgen

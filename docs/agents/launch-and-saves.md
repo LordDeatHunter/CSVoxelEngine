@@ -214,7 +214,7 @@ window closing stops it the same way. The dev overrides `VOXEL_SCRIPT`,
 **storeless** Dynamic-profile World with the default seed — no persistence or loading phase — which
 is why a dev override can never reach a saved world; `VOXEL_TIME` alone does not bypass.
 
-Saves live in `%APPDATA%/CSVoxelEngine/saves/<slug>/` (`WorldStore.DefaultRoot`; the slug is
+Saves live in `%APPDATA%/Voxelite/saves/<slug>/` (`WorldStore.DefaultRoot`; the slug is
 fixed at creation and never follows a rename): `world.json` (name, seed, created and last-played
 timestamps, format version, optional `terrain` profile, and an optional `source` only the dedicated server reads — see "World
 sources"), `backdrop.png` (the menu backdrop, see "Launch flow"), `chunks/<cx>_<cy>_<cz>.bin` (one Deflate-compressed,
@@ -370,7 +370,7 @@ store-failure notice without escaping the input handler, while DELETE remains av
   persistence imports records for pending restore. The JSON remains a successful parse; non-null
   records keep their existing per-entry restore behavior.
 - **A connected client's explored map** has no save store to live in, so `ClientMapCache` keeps the same
-  `MapSaveCodec` bytes in `%APPDATA%/CSVoxelEngine/server-maps/<hash>.map`, the hash over the server's address (host
+  `MapSaveCodec` bytes in `%APPDATA%/Voxelite/server-maps/<hash>.map`, the hash over the server's address (host
   case-folded) and the world's name and seed from the `ServerHello` (`ClientSession` sets
   `WorldPersistence.ClientMapPath` when it builds the client world). `WorldRenderer.EnsureMap` imports it, and
   `WorldPersistence.UpdateClientMapCache` (from `World.UpdateClient`, on the autosave interval) and the closing

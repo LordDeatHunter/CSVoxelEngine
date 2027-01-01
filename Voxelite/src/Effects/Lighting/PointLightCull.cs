@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Effects.Lighting;
+namespace Voxelite.Effects.Lighting;
 
 /// <summary>
 /// Drops the fire point lights a view cannot see the light of, before they reach the world shader, whose every

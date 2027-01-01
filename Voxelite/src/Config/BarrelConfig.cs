@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the barrels (<c>Simulation.Barrels</c>); what one holds is its block's data and what it does its
 /// recipes'.</summary>

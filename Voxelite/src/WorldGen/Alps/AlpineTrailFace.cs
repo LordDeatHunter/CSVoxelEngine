@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Alps;
+namespace Voxelite.WorldGen.Alps;
 
 /// <summary>The grass side of one ridge of an alpine region as a trail walks it, from the valley to the saddle beside the
 /// region's horn.</summary>

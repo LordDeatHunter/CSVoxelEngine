@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Posing;
-using VoxelEngine.Networking;
+using Voxelite.Entities;
+using Voxelite.Entities.Posing;
+using Voxelite.Networking;
 
-namespace VoxelEngine.Simulation.Chests;
+namespace Voxelite.Simulation.Chests;
 
 /// <summary>
 /// Which chests stand open and what their lids are doing. A chest is open while it has at least one viewer: the

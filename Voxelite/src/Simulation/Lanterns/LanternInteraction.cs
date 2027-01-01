@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Player;
+using Voxelite.Interaction;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Lanterns;
+namespace Voxelite.Simulation.Lanterns;
 
 /// <summary>The shared right-click precedence for lanterns; all mutations run on the authoritative world.</summary>
 internal sealed class LanternInteraction(World world, bool clientMode)

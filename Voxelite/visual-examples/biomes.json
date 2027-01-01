@@ -1,5 +1,5 @@
 {
-  // Biome check (the 3x3 climate grid of BIOMEGEN.md): run from OpenGLTest/ with
+  // Biome check (the 3x3 climate grid of BIOMEGEN.md): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/biomes.json
   // Shots land in visual/biomes/. VOXEL_TIME=147 is noon, so the grass tint is read under a high,
   // neutral sun: steppe and savanna grass should read drier and yellower than the forest's, no

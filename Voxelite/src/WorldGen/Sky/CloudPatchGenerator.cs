@@ -1,8 +1,8 @@
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The solid cloud patches (<c>L-11</c>): patchy slabs of the translucent, soft

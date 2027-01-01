@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Book;
+namespace Voxelite.UI.Book;
 
 /// <summary>What the Codex Arcana menu lists, GL-free: every aspect in page order, the inventory's distinct items for the
 /// study page and the discovered spells by their shown names.</summary>

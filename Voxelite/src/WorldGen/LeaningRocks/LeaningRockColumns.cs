@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Funky;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Funky;
 
-namespace VoxelEngine.WorldGen.LeaningRocks;
+namespace Voxelite.WorldGen.LeaningRocks;
 
 /// <summary>
 /// Folds the giant leaning rocks (<see cref="LeaningRockSites"/>) into one chunk column inside

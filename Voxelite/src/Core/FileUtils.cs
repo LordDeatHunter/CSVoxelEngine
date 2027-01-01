@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace VoxelEngine.Core;
+namespace Voxelite.Core;
 
 public static class FileUtils
 {

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Crossed-stick branch piles: up to 4 long thin logs sharing one air cell above the

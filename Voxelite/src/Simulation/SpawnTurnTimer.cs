@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// One ring spawner's clock: it comes round every so many seconds (sooner under a haste above 1) while its cap

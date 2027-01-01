@@ -1,7 +1,7 @@
 {
   // Every common mob's attack sound in one run, a family at a time around the player: first the biters, last a galeraptor, a shark, the wings of a
   // wasp and a dragonfly, and two slimes. Nothing to see: the point is a log with no sfx warning, and something to listen to. Run from
-  // OpenGLTest/ with VOXEL_SCRIPT=visual-examples/mob-attack-sounds.json VOXEL_TIME=147.
+  // Voxelite/ with VOXEL_SCRIPT=visual-examples/mob-attack-sounds.json VOXEL_TIME=147.
   "testWorld": {"floor": {"thickness": 32, "block": "grass", "fill": "stone", "top": 0}, "shapes": [{"shape": "box", "block": "water", "min": [30, -9, -14], "max": [46, 0, 2]}]},
   "steps": [
     {"op": "creative"},

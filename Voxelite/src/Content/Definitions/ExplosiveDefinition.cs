@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>The <c>explosive</c> object of a block or an item (<see cref="ExplosiveProfile"/>): <c>radius</c> in blocks,
 /// <c>damage</c> at the center and <c>fuse</c> in seconds, all required; an item also names the sprite it flies as,

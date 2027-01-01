@@ -1,6 +1,6 @@
 {
   // Camera feel: run with VOXEL_SCRIPT=visual-examples/camera-feel.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/camera-feel/.
+  // Voxelite/. Shots land in visual/camera-feel/.
   // First person over the open forest clearing the goblins scenario uses (ground y 9..10, x -56..-32,
   // z 32..68), facing -Z. Teleport and screenshot steps do not tick the world, so "move, teleport back
   // to P, screenshot" films the view effect the move left behind from exactly the reference eye P:

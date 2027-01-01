@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Hazards;
+using Voxelite.Chunks;
+using Voxelite.Entities.Hazards;
 
-namespace VoxelEngine.Entities.Slimes;
+namespace Voxelite.Entities.Slimes;
 
 /// <summary>
 /// A slime: a gel cube that hops toward the player and only hurts on contact while it is off the

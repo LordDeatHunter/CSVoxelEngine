@@ -1,6 +1,6 @@
 {
   // The marks on the orb table's gases, round as their wells: run with VOXEL_SCRIPT=visual-examples/orb-table-gases.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/orb-table-gases/. The boiler, alembic and orb table of
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/orb-table-gases/. The boiler, alembic and orb table of
   // arcana-works.json; one coal smelts into earth and fire gas, which reach the table. "delivered": the screen, nothing marked;
   // "hover_delivered" and "hover_other": the thin ring on a delivered gas and on one of the rest; "corner": the pointer
   // between four wells, on none; "selected": fire picked, the thick ring, with earth hovered beside it. The hover

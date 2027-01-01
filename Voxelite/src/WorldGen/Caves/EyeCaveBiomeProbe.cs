@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.WorldGen.UnderJungle;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Sources;
+using Voxelite.WorldGen.UnderJungle;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// The cave biome at one player's eye (CB-3), memoized per cell: <see cref="Update"/>

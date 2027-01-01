@@ -1,6 +1,6 @@
 """Deterministic generator of the hell mobs' models, skins and the ember shard sprite.
 
-Writes, under OpenGLTest/assets:
+Writes, under Voxelite/assets:
   models/entity/hellbrute.bbmodel + hellbrute.png      the melee brute (L-10)
   models/entity/cinderwitch.bbmodel + cinderwitch.png  the fire caster
   textures/items/ember_shard.png                       the shard both drop, and the caster's bolt sprite
@@ -39,8 +39,8 @@ import eyelids
 import texture_folders  # a flat texture path finds the file in its group folder
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENTITY_DIR = os.path.join(ROOT, "OpenGLTest", "assets", "models", "entity")
-ITEM_DIR = os.path.join(ROOT, "OpenGLTest", "assets", "textures", "items")
+ENTITY_DIR = os.path.join(ROOT, "Voxelite", "assets", "models", "entity")
+ITEM_DIR = os.path.join(ROOT, "Voxelite", "assets", "textures", "items")
 FACES = ("north", "south", "west", "east", "up", "down")
 BONES = ("Torso", "Head", "ArmR", "ArmL", "LegR", "LegL")
 NESTED = {"Head": "Torso", "ArmR": "Torso", "ArmL": "Torso"}

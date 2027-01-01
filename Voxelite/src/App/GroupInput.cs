@@ -1,13 +1,13 @@
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI.Groups;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Rendering;
+using Voxelite.UI.Groups;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The group button and card's input, the same over the quest book and the map screen (<see cref="GroupLayout"/>): the

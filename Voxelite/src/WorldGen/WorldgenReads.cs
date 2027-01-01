@@ -1,7 +1,7 @@
 using System.Threading;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// A test hook counting the engine's entries into worldgen, so a test can prove a path (a

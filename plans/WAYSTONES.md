@@ -99,7 +99,7 @@ The nearest of each realm (rechecked after the 5x5 pavilion and the two-cell sto
 
 ### Verify
 
-`dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release` (names, mana rule, registry round trip, stamp gates,
+`dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release` (names, mana rule, registry round trip, stamp gates,
 site rules, intent rules, loopback), `visual-examples/waystones.json` and `waystones-ui.json` at `VOXEL_TIME=147`; then a
 Release run: teleport across realms above and below 50% mana, mine a waystone, repeat on the dedicated server with two
 clients.

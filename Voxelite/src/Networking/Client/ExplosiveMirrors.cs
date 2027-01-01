@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Explosives;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Simulation.Explosives;
 
-namespace VoxelEngine.Networking.Client;
+namespace Voxelite.Networking.Client;
 
 /// <summary>
 /// A client's copies of everything the server has a fuse burning on: the primed blocks and the lit sticks, each kept by

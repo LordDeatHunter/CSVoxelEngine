@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Rendering.ScreenSpace;
+using Voxelite.Rendering.ScreenSpace;
 
-namespace VoxelEngine.Effects.Post;
+namespace Voxelite.Effects.Post;
 
 /// <summary>
 /// GL-free twin of the lens flare: the row of tinted circles ("ghosts", warm gold and orange with a

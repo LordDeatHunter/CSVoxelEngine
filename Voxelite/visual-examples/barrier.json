@@ -1,5 +1,5 @@
 {
-  // Barrier band check: run from OpenGLTest/ with
+  // Barrier band check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/barrier.json
   // Shots land in visual/barrier/. The default seed carves a deep cavern at (-8, -316, 56) in the
   // upper ramp and another at (104, -380, 104) in the lower one (found by a chunk scan around the

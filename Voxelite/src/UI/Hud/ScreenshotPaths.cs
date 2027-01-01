@@ -1,12 +1,12 @@
 using System;
 using System.IO;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// Where F2's screenshots land, GL-free so the naming is testable: a PNG named for the moment it
-/// was taken, under <c>%APPDATA%/CSVoxelEngine/screenshots/</c> — the saves root's own parent, so a
+/// was taken, under <c>%APPDATA%/Voxelite/screenshots/</c> — the saves root's own parent, so a
 /// shot lives beside the worlds it was taken in.
 /// </summary>
 public static class ScreenshotPaths

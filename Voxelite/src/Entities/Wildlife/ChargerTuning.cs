@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// One species' numbers among the animals that charge (<see cref="Boar"/>: the boar, the dire boar, the buffalo, the moose): its

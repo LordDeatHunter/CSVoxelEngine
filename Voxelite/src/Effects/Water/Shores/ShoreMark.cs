@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Water.Shores;
+namespace Voxelite.Effects.Water.Shores;
 
 /// <summary>
 /// What a wave leaves on the ground it ran over (<c>flow.waves.mark</c>; <c>ShoreDamp</c> in test-fragment.glsl). It is gone after

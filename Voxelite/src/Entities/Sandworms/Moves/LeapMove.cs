@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms.Moves;
+namespace Voxelite.Entities.Sandworms.Moves;
 
 /// <summary>The leap: the worm draws its head up out of the sand, then throws its whole body in one high arc at the spot
 /// its target is running to, which is marked, and goes back under there with the shockwave of a dive. Under the arc one is

@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player.Climate;
-using VoxelEngine.UI.Hud;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Player.Climate;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Rendering.Overlays.Climate;
+namespace Voxelite.Rendering.Overlays.Climate;
 
 /// <summary>
 /// The climate gauge on the HUD: while the heat or cold gauge (<see cref="ClimateExposure"/>, stepped in singleplayer,

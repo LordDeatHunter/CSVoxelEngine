@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Guide;
+namespace Voxelite.UI.Guide;
 
 /// <summary>
 /// The short line that tells a player something new entered their Field Guide, however it came: picked up, mined, crafted,

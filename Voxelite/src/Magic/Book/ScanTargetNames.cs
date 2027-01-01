@@ -1,8 +1,8 @@
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Entities;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Arcana;
+using Voxelite.Entities;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>What a scanned thing is called on screen: a block's or item's display name, a mob kind's, a moment's.</summary>
 public static class ScanTargetNames

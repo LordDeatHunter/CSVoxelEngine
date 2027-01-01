@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Quests;
+namespace Voxelite.Content.Quests;
 
 /// <summary>
 /// When a quest unlocks: shows its details and makes progress, so it can be earned. A quest may show earlier as a locked

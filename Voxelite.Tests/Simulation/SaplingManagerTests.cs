@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.WorldGen.Trees;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>The sapling clock (<see cref="SaplingManager"/>).</summary>
 public sealed class SaplingManagerTests

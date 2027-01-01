@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Data;
-using VoxelEngine.Player.Look;
+using Voxelite.Data;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>A dressed character thrown together at random, GL-free: either body, any face, half of the men and few of the women
 /// with a beard, which is in the hair's color, eyewear and something round the waist on some, two eye colors or a

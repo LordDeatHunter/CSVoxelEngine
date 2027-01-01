@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the Dynamic world's dense ground cover: the meadow grass fill (<c>MeadowGrass</c>), the

@@ -1,13 +1,13 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Doors;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction;
+using Voxelite.Player;
+using Voxelite.Simulation.Doors;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// Two-cell blocks (the door, <see cref="TallBlock"/>): the lower half is the item and the drop,

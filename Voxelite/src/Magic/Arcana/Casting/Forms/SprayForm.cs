@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting.Forces;
-using VoxelEngine.Magic.Channels;
+using Voxelite.Magic.Arcana.Casting.Forces;
+using Voxelite.Magic.Channels;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// Fire's form, held: a cone of the spell's element from the staff's tip, as long as the reading's reach and as wide

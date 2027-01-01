@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the dry towers (<c>WorldGen/DryTowers/</c>, Dynamic worlds only): rare landmark rows of two to four colossal,

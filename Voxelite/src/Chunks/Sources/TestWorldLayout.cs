@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Chunks.Sources;
+namespace Voxelite.Chunks.Sources;
 
 /// <summary>
 /// What a <see cref="TestWorldSource"/> builds: a void, optionally an endless flat floor, a one-block pad to stand

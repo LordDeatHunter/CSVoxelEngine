@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the glide every glider shares (<c>Player.Glide</c>); its speeds are the item's own
 /// (<see cref="Items.GlideProfile"/>).</summary>

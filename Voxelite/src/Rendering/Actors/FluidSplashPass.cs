@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Particles.Splashes;
-using VoxelEngine.Player;
-using VoxelEngine.UI;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Particles.Splashes;
+using Voxelite.Player;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// Draws the splashes bodies throw up out of a fluid (<see cref="FluidSplashMesh"/>) after the world's translucent surfaces,

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.UI.Hud;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Simulation.Charcoal;
+namespace Voxelite.Simulation.Charcoal;
 
 /// <summary>
 /// What the look-at label says over a lit log pile's logs or cover (<see cref="CharcoalPileManager.PileTouching"/>): a

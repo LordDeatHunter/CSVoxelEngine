@@ -1,11 +1,11 @@
 using System;
 using System.IO;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Shape;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Trees;
+namespace Voxelite.Tests.WorldGen.Trees;
 
 /// <summary>Opt-in batch observation of two previously admitted natural Jungle roots.</summary>
 [Collection("Worldgen seed")]

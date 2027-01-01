@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// The progression rework's deposits, each a <see cref="BandedOre"/> in a world-Y band of its

@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// Authoring contract of the coke oven's model (<c>assets/models/block/coke_oven.json</c>, written by

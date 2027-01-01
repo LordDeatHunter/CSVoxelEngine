@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Guarding;
+namespace Voxelite.Entities.Guarding;
 
 /// <summary>
 /// One guarding kind's timing (<see cref="MobGuard"/>): how close a target must be, how often and how quickly it raises

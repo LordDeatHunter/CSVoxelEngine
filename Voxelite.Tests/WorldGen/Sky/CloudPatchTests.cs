@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Sky;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Sky;
+namespace Voxelite.Tests.WorldGen.Sky;
 
 /// <summary>The solid cloud patches (L-11).</summary>
 [Collection("Worldgen seed")]

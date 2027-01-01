@@ -1,7 +1,7 @@
 using Silk.NET.OpenGL;
-using VoxelEngine.Graphics;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// The one texture-unit binder every render pass binds through (PERF_TODO R5): the single

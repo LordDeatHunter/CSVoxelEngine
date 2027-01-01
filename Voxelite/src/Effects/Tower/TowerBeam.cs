@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Data;
+using Voxelite.Simulation.Tower;
 
-namespace VoxelEngine.Effects.Tower;
+namespace Voxelite.Effects.Tower;
 
 /// <summary>
 /// The light of a tower's end as quads facing the camera (GL-free), a pure function of the show's clock, so every client

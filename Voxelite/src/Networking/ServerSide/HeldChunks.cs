@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// The chunks one client was sent, so it is only told of cell changes it can apply: a chunk it still waits for arrives with

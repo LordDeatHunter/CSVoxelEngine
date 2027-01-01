@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Loot;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Simulation.Chests;
+namespace Voxelite.Simulation.Chests;
 
 /// <summary>
 /// Fills a ruin or tower chest from its loot table the first time it is used, deterministically: everything is a pure

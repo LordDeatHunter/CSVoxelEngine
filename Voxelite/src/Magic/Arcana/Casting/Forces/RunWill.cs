@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting.Forms;
+using Voxelite.Magic.Arcana.Casting.Forms;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forces;
+namespace Voxelite.Magic.Arcana.Casting.Forces;
 
 /// <summary>
 /// What the traits that steer a spell do to a run over the ground (frost's spikes, growth's vines,

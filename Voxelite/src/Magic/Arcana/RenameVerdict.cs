@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>What renaming a discovered spell did (<see cref="ArcanaStudy.Rename"/>).</summary>
 public enum RenameVerdict : byte

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>A moment of a <see cref="MagmaElemental"/>'s clips the show answers (<see cref="MagmaElemental.TryTakeCue"/>),
 /// raised from the clip's own events, so the authoritative world and a client's mirror play it alike.</summary>

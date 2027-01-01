@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Logistics;
+namespace Voxelite.Simulation.Logistics;
 
 /// <summary>What one side of a machine does with the container against it (plans/TODO.md P-20).</summary>
 public enum SideRole : byte

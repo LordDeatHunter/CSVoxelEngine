@@ -1,19 +1,19 @@
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Tower;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Dummies;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Graphics;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Magic.Beams;
-using VoxelEngine.Particles;
-using VoxelEngine.Particles.Footprints;
-using VoxelEngine.Particles.LavaBubbles;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Signs;
+using Voxelite.Chunks;
+using Voxelite.Effects.Tower;
+using Voxelite.Entities;
+using Voxelite.Entities.Dummies;
+using Voxelite.Entities.Goblins;
+using Voxelite.Graphics;
+using Voxelite.Networking.Client;
+using Voxelite.Magic.Beams;
+using Voxelite.Particles;
+using Voxelite.Particles.Footprints;
+using Voxelite.Particles.LavaBubbles;
+using Voxelite.Player;
+using Voxelite.Simulation.Signs;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The billboard draws of the entity pass: the five-heart healthbars over the mobs, the floating

@@ -1,8 +1,8 @@
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Mires;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Mires;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Mires;
+namespace Voxelite.Tests.WorldGen.Mires;
 
 /// <summary>A natural pit of quicksand or deep mud (<see cref="MirePits"/>) as the world lays it: closed all round and under
 /// it, with nothing standing on it. In the "Worldgen seed" collection because it swaps the seed.</summary>

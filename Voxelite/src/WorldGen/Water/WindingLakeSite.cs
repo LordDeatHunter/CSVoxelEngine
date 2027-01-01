@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// The verdict of one winding-lake cell (<see cref="WindingLakes.SiteAt"/>): <c>default</c> (<see cref="Exists"/> false)

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Interaction;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.Interaction;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features.Underground;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Features.Underground;
+namespace Voxelite.Tests.WorldGen.Features.Underground;
 
 /// <summary>A Dynamic world's tall cave formations on hand-built rooms.</summary>
 public sealed class CaveFormationChainTests

@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Items;
-using VoxelEngine.Juice;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Items;
+using Voxelite.Juice;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// The per-frame drop pickup: who may collect drops this tick (the local player, or every connected

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Entities.Voices;
+namespace Voxelite.Entities.Voices;
 
 /// <summary>
 /// Keeps a pack from becoming a wall of sound: mobs that make the same sound (a <see cref="ClipSound"/>'s group) within a

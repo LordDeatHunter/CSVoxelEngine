@@ -2,18 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Map;
-using VoxelEngine.Rendering.Overlays.Navigation;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Groups;
-using VoxelEngine.UI.Look;
-using VoxelEngine.UI.Map;
-using VoxelEngine.UI.Waypoints;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Map;
+using Voxelite.Rendering.Overlays.Navigation;
+using Voxelite.UI;
+using Voxelite.UI.Groups;
+using Voxelite.UI.Look;
+using Voxelite.UI.Map;
+using Voxelite.UI.Waypoints;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// Draws the maps from the <see cref="MapTracker"/>'s tiles (uploaded per region by <see cref="MapRegionTextures"/>):

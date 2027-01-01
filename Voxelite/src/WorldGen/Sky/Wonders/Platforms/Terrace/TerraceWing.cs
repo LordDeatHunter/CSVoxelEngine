@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms.Terrace;
 
 /// <summary>
 /// One smaller deck beside a waystone terrace and the stair or bridge to it, found by <see cref="TerraceRoom"/>. It is laid out in cells

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/fly [on|off] [target]</c>: toggles (or sets) flight for the source or a named player. Flight comes
 /// with creative, as it does everywhere else; turning it off keeps the player's mode.</summary>

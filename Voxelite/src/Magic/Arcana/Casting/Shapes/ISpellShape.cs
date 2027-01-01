@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>
 /// How one <see cref="SpellBodyShape"/> is drawn, GL-free: a class with a parameterless constructor anywhere in the

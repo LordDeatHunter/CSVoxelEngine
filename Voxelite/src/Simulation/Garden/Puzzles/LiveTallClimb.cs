@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.Simulation.Garden.Puzzles;
+namespace Voxelite.Simulation.Garden.Puzzles;
 
 /// <summary>The climb at play: standing on the last ledge opens its flower and solves the room.</summary>
 internal sealed class LiveTallClimb(GardenPuzzleRoom room) : LivePuzzle(room)

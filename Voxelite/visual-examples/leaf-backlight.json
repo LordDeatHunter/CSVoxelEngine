@@ -1,5 +1,5 @@
 {
-  // Leaf backlight check: run from OpenGLTest/ with
+  // Leaf backlight check: run from Voxelite/ with
   //   VOXEL_TIME=1100 VOXEL_SCRIPT=visual-examples/leaf-backlight.json
   // Shots land in visual/leaf-backlight/. VOXEL_TIME=1100 is the next morning: by the shots (about
   // 1115) the sun stands roughly 20 degrees up toward yaw ~25 (+X, a little +Z). The camera hovers

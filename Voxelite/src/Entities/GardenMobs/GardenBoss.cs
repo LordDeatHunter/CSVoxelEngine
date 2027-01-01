@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.BossMarks;
-using VoxelEngine.Entities.HellMobs;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Chunks;
+using Voxelite.Entities.BossMarks;
+using Voxelite.Entities.HellMobs;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// What the Lost Garden's two bosses share: the body, the same on the authoritative side and on a client's mirror. Its

@@ -1,15 +1,15 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The wrench's side configuration (plans/TODO.md P-20): a right-click with a wrench (<see cref="ItemUseAction.ConfigureSides"/>)

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the HUD's liquid bars (mana, stamina): the look <c>LiquidBar</c> packs into the <c>uLiquid*</c>

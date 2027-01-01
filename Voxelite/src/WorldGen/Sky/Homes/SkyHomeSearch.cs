@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Structures.Citadels;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Structures.Citadels;
 
-namespace VoxelEngine.WorldGen.Sky.Homes;
+namespace Voxelite.WorldGen.Sky.Homes;
 
 /// <summary>What the searches for a lone home and for a hamlet share: the islands of a cell, which of them may be built on,
 /// what a finished site keeps clear of, and the gate before a bell pavilion.</summary>

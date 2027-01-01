@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Player;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Graphics;
+using Voxelite.Player;
+using Voxelite.Content.Models;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// A runtime entity model: the elements parsed from a Blockbench project, baked into one

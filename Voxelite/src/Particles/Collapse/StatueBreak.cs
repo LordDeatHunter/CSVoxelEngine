@@ -1,7 +1,7 @@
-using VoxelEngine.Rendering.Actors;
-using VoxelEngine.Simulation.Garden;
+using Voxelite.Rendering.Actors;
+using Voxelite.Simulation.Garden;
 
-namespace VoxelEngine.Particles.Collapse;
+namespace Voxelite.Particles.Collapse;
 
 /// <summary>A garden statue's figure falling to pieces (<see cref="StatueCrumbleEffects"/>).</summary>
 /// <param name="look">How it stood as it broke.</param>

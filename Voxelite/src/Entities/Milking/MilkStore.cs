@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Entities.Milking;
+namespace Voxelite.Entities.Milking;
 
 /// <summary>
 /// The milk one animal has left (<see cref="Animal.Milk"/>). It starts full and fills again by itself at its kind's rate.

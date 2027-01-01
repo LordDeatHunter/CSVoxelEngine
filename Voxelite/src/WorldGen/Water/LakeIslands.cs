@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// Islands in the larger ponds of a Dynamic world. A pond whose size roll reaches

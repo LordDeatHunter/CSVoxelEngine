@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
+using Voxelite.Entities;
+using Voxelite.Entities.Slimes;
+using Voxelite.Player;
+using Voxelite.Simulation;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities;
+namespace Voxelite.Tests.Entities;
 
 /// <summary>The mob managers' target rules.</summary>
 public sealed class MobTargetTests

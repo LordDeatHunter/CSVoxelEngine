@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Barrels;
+using Voxelite.Saves;
+using Voxelite.Simulation.Barrels;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>A barrel in a live world: what clicks put in and take out, and its contents carried along when it moves.</summary>
 [Collection("Worldgen seed")]

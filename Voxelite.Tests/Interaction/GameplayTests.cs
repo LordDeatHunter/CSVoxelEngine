@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Player;
+using Voxelite.Simulation.Fluids;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 public sealed class GameplayTests
 {

@@ -1,7 +1,7 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 
-namespace VoxelEngine.Effects.Fire;
+namespace Voxelite.Effects.Fire;
 
 /// <summary>
 /// One vertex of the burning blocks' batch (<see cref="BlockFireGeometry"/>, drawn by <c>BlockFireRenderer</c> with

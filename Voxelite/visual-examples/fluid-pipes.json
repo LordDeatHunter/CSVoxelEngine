@@ -1,6 +1,6 @@
 {
   // Fluid pipes (plans/TODO.md P-20): run with VOXEL_SCRIPT=visual-examples/fluid-pipes.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/fluid-pipes/. On the grass of machines.json (ground 13): a water source sunk in the
+  // Voxelite/. Shots land in visual/fluid-pipes/. On the grass of machines.json (ground 13): a water source sunk in the
   // ground, a fluid pipe beside it that climbs two cells and turns east into a fluid outlet over the grass. The flier holds
   // a wrench, opens the bottom pipe's side configuration and sets its west side (into the water) to pull ("wrench": the
   // panel), then looks at the run ("before": the arm into the water, the outlet dry) and again once a few transfers ran

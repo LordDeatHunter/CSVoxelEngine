@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Items;
+using Voxelite.Content;
+using Voxelite.Content.Recipes;
+using Voxelite.Items;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// One row the inventory's search field offers: an id the player's pools or hotbar hold (or, in creative, any), equippable

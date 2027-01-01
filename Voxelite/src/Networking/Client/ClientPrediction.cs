@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Networking.Client;
+namespace Voxelite.Networking.Client;
 
 /// <summary>
 /// A multiplayer client's bookkeeping of what it predicted and the server has not answered yet, so

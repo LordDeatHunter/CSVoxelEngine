@@ -1,11 +1,11 @@
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Entities;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Audio;
+using Voxelite.Entities;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>
 /// Dropped hot metal in water (<see cref="HotMetalQuench"/>): the whole pile turns into its cold item where it lies, once,

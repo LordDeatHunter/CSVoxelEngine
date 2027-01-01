@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>Turns a share into one of a few levels that hold still: the level changes only once the share is
 /// <see cref="ElectricConfig.LevelSlack"/> past the edge between two, so a supply near an edge never makes a lamp flicker

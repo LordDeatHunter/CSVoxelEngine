@@ -1,6 +1,6 @@
-using VoxelEngine.Simulation.Lanterns;
+using Voxelite.Simulation.Lanterns;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>Server-owned lantern sessions: validate selection/reach on every move; snapshots are answers only.</summary>
 internal sealed class LanternSessions(ServerState state)

@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Stations;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Content.Recipes;
+namespace Voxelite.Content.Recipes;
 
 /// <summary>
 /// One recipe of the barrel (<c>recipes/barrel</c>): a unit of the input soaks in a liquid, uses that much of it up and makes

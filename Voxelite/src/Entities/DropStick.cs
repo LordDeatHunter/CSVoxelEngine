@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>What a thrown item that stays where it landed (<c>Item.ThrowSticks</c>) is stuck in. The values ride the
 /// wire in a drop entry and are compared as numbers there, so they never change.</summary>

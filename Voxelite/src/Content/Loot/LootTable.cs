@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Items;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Pyramids;
+using Voxelite.Items;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Pyramids;
 
-namespace VoxelEngine.Content.Loot;
+namespace Voxelite.Content.Loot;
 
 /// <summary>
 /// A compiled loot table: pools of weighted entries whose item names are already resolved to

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Surfaces;
+namespace Voxelite.Effects.Surfaces;
 
 /// <summary>
 /// GL-free twin of the lava patches in test-fragment.glsl's <c>LavaLookup</c>: the lava pattern repeats every few

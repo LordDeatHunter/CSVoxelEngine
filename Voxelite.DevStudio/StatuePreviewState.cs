@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.Saves;
+using Voxelite.Simulation.Garden;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Statues;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// The STATUES tab's model: a Lost Garden statue on its plinth, one entry a carved sign, whose head, arms and last tremor

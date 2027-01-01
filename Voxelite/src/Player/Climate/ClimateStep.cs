@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Climate;
+namespace Voxelite.Player.Climate;
 
 /// <summary>What one <see cref="ClimateExposure.Step"/> asks of its caller: the heat's drain and the cold's hit to bill,
 /// in whole points (0 for none).</summary>

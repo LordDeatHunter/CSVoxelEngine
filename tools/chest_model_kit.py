@@ -307,7 +307,7 @@ class Built:
         self.chest, self.skin, self.tiles, self.spots, self.inner = chest, skin, tiles, spots, inner
 
     def _id(self, *what):
-        return str(uuid.uuid5(uuid.NAMESPACE_URL, "/".join(["csvoxel-chest", self.chest.name, *map(str, what)])))
+        return str(uuid.uuid5(uuid.NAMESPACE_URL, "/".join(["voxelite-chest", self.chest.name, *map(str, what)])))
 
     def bbmodel(self, shared):
         """The Blockbench project. ``shared`` is the parsed shared chest model, whose three clips it plays."""

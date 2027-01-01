@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The canopy a chop shakes loose: the leaf cells above and around the wood cell an axe hit, a bounded

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// Which textures glow: an item sprite or an entity skin (a texture a plain world-program draw binds on

@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Electricity;
-using VoxelEngine.Entities.Wildlife.Perching;
+using Voxelite.Chunks;
+using Voxelite.Electricity;
+using Voxelite.Entities.Wildlife.Perching;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// An animal that flies but also comes down to rest (<see cref="Crow"/>, <see cref="Dragonfly"/>). In the air

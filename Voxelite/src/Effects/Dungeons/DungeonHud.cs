@@ -1,8 +1,8 @@
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Dungeons.Readouts;
-using VoxelEngine.UI.Dungeons;
+using Voxelite.Player;
+using Voxelite.Simulation.Dungeons.Readouts;
+using Voxelite.UI.Dungeons;
 
-namespace VoxelEngine.Effects.Dungeons;
+namespace Voxelite.Effects.Dungeons;
 
 /// <summary>The dungeon strip of the local player and what feeds it: the world's own <see cref="DungeonReadouts"/> where it
 /// is authoritative, the server's messages (<see cref="Mirror"/>) on a client. Never built on a headless server. Main

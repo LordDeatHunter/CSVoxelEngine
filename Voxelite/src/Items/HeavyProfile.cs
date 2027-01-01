@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// A blade's charged heavy attack (item JSON <c>heavy</c>): holding the attack past a tap raises the blade overhead, and

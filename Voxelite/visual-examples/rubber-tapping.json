@@ -1,6 +1,6 @@
 {
   // Rubber trees and tapping: run with VOXEL_SEED=42 VOXEL_SCRIPT=visual-examples/rubber-tapping.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/rubber-tapping/. Seed 42's nearest jungle holds a rubber tree at
+  // from Voxelite/. Shots land in visual/rubber-tapping/. Seed 42's nearest jungle holds a rubber tree at
   // (-392, 16, 528) a few blocks from mahoganies; its trunk carries tap holes on the west side at y 21 (thickness 11)
   // and y 29 (thickness 8) and none at y 20.
   //   pair            the rubber tree beside the mahoganies, from the east

@@ -1,19 +1,19 @@
 using System;
 using System.Globalization;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Simulation.Ents;
-using VoxelEngine.Simulation.Maps;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.WorldGen.Hell;
-using VoxelEngine.WorldGen.Mires;
-using VoxelEngine.WorldGen.Sky.Homes;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Sources;
+using Voxelite.Simulation.Ents;
+using Voxelite.Simulation.Maps;
+using Voxelite.Simulation.Tower;
+using Voxelite.UI.Hud;
+using Voxelite.WorldGen.Hell;
+using Voxelite.WorldGen.Mires;
+using Voxelite.WorldGen.Sky.Homes;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary>
 /// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate pyramid</c>, <c>/locate den</c> (or <c>spider_den</c>), <c>/locate igloo</c>,

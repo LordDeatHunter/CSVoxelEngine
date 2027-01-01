@@ -1,5 +1,5 @@
 {
-  // The jungle's caves: run with VOXEL_SCRIPT=visual-examples/jungle-caves.json VOXEL_TIME=147 from OpenGLTest/. Shots land
+  // The jungle's caves: run with VOXEL_SCRIPT=visual-examples/jungle-caves.json VOXEL_TIME=147 from Voxelite/. Shots land
   // in visual/jungle-caves/. Seed 1337 (Dynamic) has a leaf-covered shaft at (4051, 747), its mouth at y 68 and its foot at
   // y 20 (JungleShaftTests), and an overgrown tube at (1731.5, 89.0, -1724.5) (CaveBiomeSpotTests): the mouth from above,
   // the view down the shaft from under its cap, its bell from the foot looking up, and the tube.

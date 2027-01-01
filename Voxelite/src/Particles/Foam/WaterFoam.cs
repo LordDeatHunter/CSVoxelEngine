@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Particles.Sprites;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Particles.Sprites;
 
-namespace VoxelEngine.Particles.Foam;
+namespace Voxelite.Particles.Foam;
 
 /// <summary>
 /// The white water where a fall or a stream comes down onto flat water (<see cref="Chunk.FoamFeet"/>): round puffs that churn

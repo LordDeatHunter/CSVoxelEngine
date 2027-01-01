@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>What <see cref="TextBlock.Fit"/> decided for a block of text.</summary>
 /// <param name="Lines">The lines to draw, top to bottom.</param>

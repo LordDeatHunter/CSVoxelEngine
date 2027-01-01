@@ -1,16 +1,16 @@
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Data;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Crafting;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Content.Recipes;
+using Voxelite.Data;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.UI;
+using Voxelite.UI.Crafting;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The crafting page's list (<see cref="CraftList"/>): a row per item with what it takes at its right, the open row's ways

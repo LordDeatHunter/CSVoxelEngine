@@ -1,6 +1,6 @@
 {
   // Hit-stop on a landed punch: run with VOXEL_SCRIPT=visual-examples/hit-stop.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/hit-stop/.
+  // from Voxelite/. Shots land in visual/hit-stop/.
   // The player stands (survival, NOT flying: creative would instamine the ground every frame the
   // goblin leaves the cone) on the flat stretch of the forest clearing the goblins scenario uses
   // (ground y 9..10), facing -Z, and punches a goblin spawned two blocks ahead with a bare hand.

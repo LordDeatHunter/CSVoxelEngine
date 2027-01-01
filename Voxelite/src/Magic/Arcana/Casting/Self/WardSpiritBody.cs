@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Magic.Arcana.Casting.Forces;
-using VoxelEngine.Magic.Arcana.Casting.Forms;
+using Voxelite.Entities;
+using Voxelite.Magic.Arcana.Casting.Forces;
+using Voxelite.Magic.Arcana.Casting.Forms;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Self;
+namespace Voxelite.Magic.Arcana.Casting.Self;
 
 /// <summary>
 /// Soul or seek cast on yourself: a small helper spirit that hovers beside the target's head while the

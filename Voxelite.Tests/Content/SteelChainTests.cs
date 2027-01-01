@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
+using Voxelite.Saves;
+using Voxelite.Simulation;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>
 /// The steel chain (PR-6) as relations over the shipped content and the carburizer's rules: a

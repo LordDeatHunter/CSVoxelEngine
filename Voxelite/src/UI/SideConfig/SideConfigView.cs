@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Machines;
+using Voxelite.Simulation.Logistics;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Machines;
 
-namespace VoxelEngine.UI.SideConfig;
+namespace Voxelite.UI.SideConfig;
 
 /// <summary>
 /// The side configuration (plans/TODO.md P-20), GL-free: whether it is up and the cell it was opened on; for a machine what its

@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Simulation;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// A falling cube that just settled back into the world as a block (<see cref="FallingBlockManager.Landings"/>):

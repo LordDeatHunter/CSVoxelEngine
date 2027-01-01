@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.Player.Look;
-using VoxelEngine.Rendering.Actors;
-using VoxelEngine.UI.Menus.Character;
+using Voxelite.Player.Look;
+using Voxelite.Rendering.Actors;
+using Voxelite.UI.Menus.Character;
 
-namespace VoxelEngine.Rendering.Overlays.Menus;
+namespace Voxelite.Rendering.Overlays.Menus;
 
 /// <summary>
 /// The figures on the character page's tiles, each what that tile shows (<see cref="CharacterView.OnTile"/>). A figure's textures are

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Models;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Models;
 
-namespace VoxelEngine.Content.Shapes;
+namespace Voxelite.Content.Shapes;
 
 /// <summary>
 /// How far the chain of a hanging block (the lantern) reaches up into the cell it hangs from. The model's chain ends at

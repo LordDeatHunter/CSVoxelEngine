@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Swarms;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
+using Voxelite.Items;
+using Voxelite.Simulation.Swarms;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Turns a <c>hitSwarm</c> or <c>bow.swarm</c> object into a <see cref="SwarmCall"/>, refusing the item (naming its
 /// file) when a field is missing or out of range. Called by <see cref="ItemLoader"/> and <see cref="BowParser"/>.</summary>

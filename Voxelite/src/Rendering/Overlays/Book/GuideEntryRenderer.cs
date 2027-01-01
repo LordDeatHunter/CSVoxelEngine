@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Guide;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.Rendering.Overlays.Book.BookPageKit;
+using Voxelite.Content.Arcana;
+using Voxelite.UI;
+using Voxelite.UI.Guide;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
+using static Voxelite.Rendering.Overlays.Book.BookPageKit;
 
-namespace VoxelEngine.Rendering.Overlays.Book;
+namespace Voxelite.Rendering.Overlays.Book;
 
 /// <summary>
 /// The page of one block, item or creature (or a structure's notes): its name, its picture beside what it is, then what

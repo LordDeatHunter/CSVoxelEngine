@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Simulation.Milking;
+namespace Voxelite.Simulation.Milking;
 
 /// <summary>
 /// One pull's jet of milk (<see cref="MilkStream"/>) from a teat at <paramref name="From"/> to the ground at

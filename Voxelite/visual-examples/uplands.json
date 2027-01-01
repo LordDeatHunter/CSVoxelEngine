@@ -1,5 +1,5 @@
 {
-  // Earth pillars and double hills (WorldGen/Uplands, Dynamic, default seed): run from OpenGLTest/ with
+  // Earth pillars and double hills (WorldGen/Uplands, Dynamic, default seed): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/uplands.json
   //   pillar_valley_* - the pillar meadows south-west and south of spawn, from the ground
   //   pillar_alcove   - the cobwebbed chest dug into the foot of the pillar at (113, 28, -132)

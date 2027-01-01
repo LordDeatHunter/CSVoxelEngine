@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// One disc of a great lake's outline (<see cref="GreatLakeSite"/>), or its island: the center in world

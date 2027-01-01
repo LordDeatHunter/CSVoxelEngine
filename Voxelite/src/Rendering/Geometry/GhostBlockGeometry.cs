@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Data;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Data;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.Rendering.Geometry;
+namespace Voxelite.Rendering.Geometry;
 
 /// <summary>
 /// The blocks a shown structure still wants as one piece of geometry, made by the chunk mesher itself

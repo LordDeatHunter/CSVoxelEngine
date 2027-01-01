@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Graphics;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Graphics;
+using Voxelite.Networking;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>The server's name tables in its hello and the client's translation through them.</summary>
 public sealed class WireIdsTests

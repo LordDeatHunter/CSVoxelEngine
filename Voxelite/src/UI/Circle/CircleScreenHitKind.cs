@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Circle;
+namespace Voxelite.UI.Circle;
 
 /// <summary>What a point on the circle screen is over.</summary>
 public enum CircleScreenHitKind : byte

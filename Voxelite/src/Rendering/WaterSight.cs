@@ -1,4 +1,4 @@
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// Whether any water pixel survived the depth test lately, which decides whether the water mirror

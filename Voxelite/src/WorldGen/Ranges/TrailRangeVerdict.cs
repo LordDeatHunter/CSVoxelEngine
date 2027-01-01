@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Alps;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Alps;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// The verdicts of one cell of a class of trailed ranges (<see cref="TrailRangeLattice"/>), in two steps so that two

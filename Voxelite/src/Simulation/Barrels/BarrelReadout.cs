@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Stations;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Barrels;
+namespace Voxelite.Simulation.Barrels;
 
 /// <summary>What a barrel says about itself, GL-free: the bars and the line under its look-at label, and the lines of a
 /// carried one's tooltip.</summary>

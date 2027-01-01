@@ -1,6 +1,6 @@
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>
 /// How one pixel-bevel box looks (<see cref="Bevel"/>): a vertical fill gradient, a dark outline, a light band along

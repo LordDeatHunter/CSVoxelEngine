@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Magic;
+namespace Voxelite.Magic;
 
 /// <summary>
 /// Where a world's spell visuals go, the spell twin of <see cref="Audio.WorldSounds"/>: a world that draws

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>A trailed range's flanks as a trail walks them (<see cref="CraggyRanges.SmoothRise"/>).</summary>
 internal sealed class CraggyTrailFace(CraggyRangeSite body) : ITrailFace

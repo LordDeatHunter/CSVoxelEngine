@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks;
+namespace Voxelite.Tests.Chunks;
 
 /// <summary>
 /// <c>ChunkKey</c> is the pure, GL-free arithmetic the chunk dictionaries are rekeyed on, so

@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Sky;
-using VoxelEngine.WorldGen.Sky.Caves;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Sky.Wonders;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Sky;
+using Voxelite.WorldGen.Sky.Caves;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Sky.Wonders;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Sky.Caves;
+namespace Voxelite.Tests.WorldGen.Sky.Caves;
 
 /// <summary>
 /// The caves in a Dynamic world's large sky islands: nobody who walks into one is stuck, and the chunks hold what the built

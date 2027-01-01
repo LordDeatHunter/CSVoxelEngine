@@ -1,4 +1,4 @@
-namespace VoxelEngine.Settings;
+namespace Voxelite.Settings;
 
 /// <summary>
 /// Every graphics option at once: the values a <see cref="GraphicsPreset"/> fixes and the Graphics tab of the
@@ -7,8 +7,8 @@ namespace VoxelEngine.Settings;
 /// </summary>
 /// <param name="Shadows">The shadow map pass.</param>
 /// <param name="ShadowQuality">How the far shadow cascade is kept (<see cref="ShadowQualities"/>).</param>
-/// <param name="Leaves">How canopy leaves look, a style of <see cref="VoxelEngine.Chunks.Meshing.LeafStyle"/>.</param>
-/// <param name="FringeDistance">How far the fancy and balanced leaves' fringe fins draw (<see cref="VoxelEngine.Chunks.Meshing.FringeDistance"/>).</param>
+/// <param name="Leaves">How canopy leaves look, a style of <see cref="Voxelite.Chunks.Meshing.LeafStyle"/>.</param>
+/// <param name="FringeDistance">How far the fancy and balanced leaves' fringe fins draw (<see cref="Voxelite.Chunks.Meshing.FringeDistance"/>).</param>
 /// <param name="Godrays">The light shafts through the canopy and clouds.</param>
 /// <param name="ContactAo">The screen-space contact AO pass.</param>
 /// <param name="LeafSway">The canopy wind's strength, 0 still.</param>

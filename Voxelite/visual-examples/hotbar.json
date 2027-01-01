@@ -1,6 +1,6 @@
 {
   // Hotbar feedback: run with VOXEL_SCRIPT=visual-examples/hotbar.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/hotbar/.
+  // Voxelite/. Shots land in visual/hotbar/.
   // Survival player standing in the open forest clearing the goblins scenario uses (ground y 9..10),
   // facing -Z with the HUD on.
   // - The item name over the hearts: shown right after a switch (of slot, or of the item in the

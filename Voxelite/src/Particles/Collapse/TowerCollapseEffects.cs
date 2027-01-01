@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Juice;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Chunks;
+using Voxelite.Juice;
+using Voxelite.Player;
+using Voxelite.Simulation.Tower;
 
-namespace VoxelEngine.Particles.Collapse;
+namespace Voxelite.Particles.Collapse;
 
 /// <summary>
 /// The cosmetic show of a defeated battle tower falling into its ruin (BT-8's <see cref="TowerCollapse"/>): every unbreakable

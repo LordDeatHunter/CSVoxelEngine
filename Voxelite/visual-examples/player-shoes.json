@@ -1,6 +1,6 @@
 {
   // Every shoe style in its own colors on a stone floor: each three close from the front and the back, one hidden in worn boots, the row from the side and
-  // from afar, once more in other colors and accents, then walking past the camera. Run from OpenGLTest/ with VOXEL_TIME=260
+  // from afar, once more in other colors and accents, then walking past the camera. Run from Voxelite/ with VOXEL_TIME=260
   // VOXEL_SCRIPT=visual-examples/player-shoes.json.
   "output": "visual/player-shoes",
   "steps": [

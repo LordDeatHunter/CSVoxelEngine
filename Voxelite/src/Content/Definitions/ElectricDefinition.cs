@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// The <c>electric</c> object of a block (docs/agents/electricity.md): <c>{"kind": "connector" | "dynamo" | "motor" |

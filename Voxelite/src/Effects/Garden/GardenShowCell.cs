@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Garden;
+namespace Voxelite.Effects.Garden;
 
 /// <summary>One cell of a <see cref="GardenGateShow"/>: its world cell, the block drawn there and its ring round the
 /// heart (<see cref="GardenWither.RingOf"/>).</summary>

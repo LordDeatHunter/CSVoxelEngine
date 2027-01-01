@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>Which mobs a command picks: those of <see cref="Kind"/> (any kind when null) within <see cref="Radius"/>
 /// blocks of <see cref="Center"/> (anywhere when infinite).</summary>

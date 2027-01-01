@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Items;
+using Voxelite.Content.Definitions;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content.Loot;
+namespace Voxelite.Content.Loot;
 
 /// <summary>Compiles <c>data/loot</c> into the <see cref="LootTable"/>s every destruction path rolls: pools, weighted entries, roll counts or a roll provider, and count ranges.</summary>
 internal static class LootTableCompiler

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// Per-thread scratch buffers for the binary greedy pass of <c>Chunk.GenerateMeshData</c>

@@ -1,5 +1,5 @@
 {
-  // Fruit on trees: run with VOXEL_SCRIPT=visual-examples/fruit-trees.json VOXEL_TIME=147 from OpenGLTest/ (default
+  // Fruit on trees: run with VOXEL_SCRIPT=visual-examples/fruit-trees.json VOXEL_TIME=147 from Voxelite/ (default
   // seed). Films the floating orchard at (-10, -140) from above and its apple trees close up (plain crowns with a few
   // fruiting leaves and apples hanging under those), then the oasis at (262, 400) from above and a palm at (293, 374)
   // that rolled its dates, among palms that did not, from a distance and from under its crown. Shots land in visual/fruit-trees/.

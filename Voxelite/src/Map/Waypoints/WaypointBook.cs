@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Map.Waypoints;
+namespace Voxelite.Map.Waypoints;
 
 /// <summary>
 /// The local player's waypoints in one world, in the order they were made: their own, those taken from the chat and the

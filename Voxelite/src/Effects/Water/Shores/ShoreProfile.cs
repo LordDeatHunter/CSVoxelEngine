@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Water.Shores;
+namespace Voxelite.Effects.Water.Shores;
 
 /// <summary>
 /// How the waves of a fluid run up its shores (<c>flow.waves</c>): one comes every <paramref name="Every"/> seconds, rises

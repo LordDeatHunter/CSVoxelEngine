@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>JSON shape of one door of a room template (<see cref="StructureDefinition.Doors"/>).</summary>
 public sealed class RoomDoorDefinition

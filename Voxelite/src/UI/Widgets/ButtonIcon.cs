@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>The flat glyph on a small icon button (<c>assets/textures/ui/icons/</c>), tinted by whoever draws it.</summary>
 public enum ButtonIcon

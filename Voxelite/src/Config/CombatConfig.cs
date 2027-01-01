@@ -1,15 +1,15 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Combat tuning. Stamina (<see cref="VoxelEngine.Player.PlayerStamina"/>): a generous pool that refills faster the
+/// Combat tuning. Stamina (<see cref="Voxelite.Player.PlayerStamina"/>): a generous pool that refills faster the
 /// less the player does; sprinting drains it, and jumps, guard raises, blocks and heavy attacks spend from it. The guard
-/// (<see cref="VoxelEngine.Player.Guard.PlayerGuard"/>): what raising it costs and what it turns; each guarding item's
+/// (<see cref="Voxelite.Player.Guard.PlayerGuard"/>): what raising it costs and what it turns; each guarding item's
 /// own block cost and raise time are data (item JSON <c>guard</c>).
 /// </summary>
 public static class CombatConfig
 {
     /// <summary>How close to a mob's body the crosshair may come down on the floor before it and still strike it, in
-    /// blocks (<see cref="VoxelEngine.Interaction.SwingAim"/>): enough for a small one at the player's feet, too little
+    /// blocks (<see cref="Voxelite.Interaction.SwingAim"/>): enough for a small one at the player's feet, too little
     /// to take the click from a block looked at for itself.</summary>
     public const float AimFloorMargin = 0.35f;
 
@@ -39,10 +39,10 @@ public static class CombatConfig
     public const float JumpCost = 5f;
 
     /// <summary>What a boost swim stroke costs (sprint held in water). Refused, leaving a plain paddle stroke, when the
-    /// pool is short or exhausted; boost-swimming refills nothing in between (<see cref="VoxelEngine.Player.StaminaActivity.SwimBoosting"/>).</summary>
+    /// pool is short or exhausted; boost-swimming refills nothing in between (<see cref="Voxelite.Player.StaminaActivity.SwimBoosting"/>).</summary>
     public const float SwimBoostCost = 8f;
 
-    /// <summary>Seconds a dodge lasts (<see cref="VoxelEngine.Player.Dodge.PlayerDodge"/>): the slide, the burst
+    /// <summary>Seconds a dodge lasts (<see cref="Voxelite.Player.Dodge.PlayerDodge"/>): the slide, the burst
     /// that carries the body and the time no blow lands.</summary>
     public const float DodgeSeconds = 0.55f;
 
@@ -99,7 +99,7 @@ public static class CombatConfig
     /// <summary>The walk speed factor while a heavy blow is charging (no sprint).</summary>
     public const float HeavyChargeMoveFactor = 0.5f;
 
-    /// <summary>How hard a block jolts the view (<see cref="VoxelEngine.Player.Camera.AddShake"/>).</summary>
+    /// <summary>How hard a block jolts the view (<see cref="Voxelite.Player.Camera.AddShake"/>).</summary>
     public const float GuardBlockShake = 0.3f;
 
     /// <summary>The jolt of the view when a guard breaks (the pool ran out under it).</summary>

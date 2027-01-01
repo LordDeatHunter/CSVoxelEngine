@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Juice;
-using VoxelEngine.Player;
+using Voxelite.Entities;
+using Voxelite.Juice;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Explosives;
+namespace Voxelite.Simulation.Explosives;
 
 /// <summary>
 /// What a <see cref="Blast"/> does to the bodies in its reach, on the authoritative side: damage by how near the closest

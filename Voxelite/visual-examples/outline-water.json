@@ -1,5 +1,5 @@
 {
-  // The selection outline and the translucent surfaces: run from OpenGLTest/ with
+  // The selection outline and the translucent surfaces: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/outline-water.json
   // on both renderers (VOXEL_RENDERER=vulkan). Shots land in visual/outline-water/. A pool five deep in a flat test world,
   // a submerged stone pillar in it, a stone on its far bank and a pane wall of glass beside it. The outline has to read

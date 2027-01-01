@@ -1,8 +1,8 @@
 using System;
 using NAudio.Wave;
-using VoxelEngine.UI;
+using Voxelite.UI;
 
-namespace VoxelEngine.Audio.Ambient;
+namespace Voxelite.Audio.Ambient;
 
 /// <summary>
 /// One seamless bed of its own (<see cref="MuffledLoop"/> on an <see cref="AudioOutput"/>) that eases toward a loudness and a

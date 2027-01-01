@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Garden.Puzzles;
+namespace Voxelite.Simulation.Garden.Puzzles;
 
 /// <summary>The water in one tile of the root channels at a moment (<see cref="ChannelFlow"/>), and how the tile lies.</summary>
 /// <param name="Fill">How far through its groove the water has run: 0 dry, 1 out of every opening.</param>

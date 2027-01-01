@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// One size class of the trailed ranges (<see cref="TrailRanges"/>): how far apart its candidates lie, how large and how

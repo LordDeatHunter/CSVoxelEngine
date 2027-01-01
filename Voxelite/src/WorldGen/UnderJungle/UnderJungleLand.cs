@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.UnderJungle;
+namespace Voxelite.WorldGen.UnderJungle;
 
 /// <summary>
 /// The underground jungle: one big connected cavern land under most of every surface jungle, between the regular caves

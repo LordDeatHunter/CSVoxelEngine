@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Trees.Logics;
+namespace Voxelite.WorldGen.Trees.Logics;
 
 /// <summary>
 /// The growth of a tree that races for the light out of a deep cleft (the ironbark): one tall bare trunk, straight but for

@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Config;
+using Voxelite.Config;
 
-namespace VoxelEngine.Player.Climate;
+namespace Voxelite.Player.Climate;
 
 /// <summary>
 /// The climate's two gauges on one player, GL-free: <see cref="Heat"/> and <see cref="Cold"/>, each 0..1.

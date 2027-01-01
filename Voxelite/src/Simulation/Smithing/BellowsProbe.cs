@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Simulation.Smithing;
+namespace Voxelite.Simulation.Smithing;
 
 /// <summary>
 /// Which bellows block a landing body came down on: the cell a hair under its feet, at the body's middle first and

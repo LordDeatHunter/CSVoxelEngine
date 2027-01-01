@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content;
+using Voxelite.Content.Arcana;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Steps;
+namespace Voxelite.UI.Steps;
 
 /// <summary>
 /// Every way the loaded content makes or yields a thing, GL-free, by what it gives: all the recipe kinds, filling a bucket,

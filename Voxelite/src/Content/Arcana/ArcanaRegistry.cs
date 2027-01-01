@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// The published <see cref="ArcanaCatalog"/>, set once by <see cref="ContentRegistry.Load"/> (through

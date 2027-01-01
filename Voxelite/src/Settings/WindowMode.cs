@@ -1,4 +1,4 @@
-namespace VoxelEngine.Settings;
+namespace Voxelite.Settings;
 
 /// <summary>How the game sits on its monitor; the order is the settings row's.</summary>
 public enum WindowMode

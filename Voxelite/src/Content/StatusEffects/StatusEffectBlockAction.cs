@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Content.StatusEffects;
+namespace Voxelite.Content.StatusEffects;
 
 /// <summary>What a status effect's tick does to the cells around its target, as data flags.</summary>
 [Flags]

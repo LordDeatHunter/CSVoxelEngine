@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Chambers.Forms;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Chambers.Forms;
+using Voxelite.WorldGen.Features.Underground;
 
-namespace VoxelEngine.WorldGen.Chambers;
+namespace Voxelite.WorldGen.Chambers;
 
 /// <summary>
 /// The chamber caves (tuning <see cref="ChamberConfig"/>, Dynamic only): the larger caves, carved from signed distances

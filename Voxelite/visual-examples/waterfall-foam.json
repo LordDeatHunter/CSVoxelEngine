@@ -1,5 +1,5 @@
 {
-  // Foam where moving water meets flat water: run from OpenGLTest/ with
+  // Foam where moving water meets flat water: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/waterfall-foam.json   (add VOXEL_RENDERER=vulkan for the other renderer)
   // Shots land in visual/waterfall-foam/. Over one lake, west to east: a fall three wide and 18 high and one of a single
   // column, whose feet wear a thick, wide skirt of puffs (and a skyfall at the west end); a one-block spill with a little foam; a stream that runs out on

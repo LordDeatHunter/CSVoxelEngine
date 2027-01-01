@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.Vulkan;
-using VoxelEngine.Graphics.Vulkan.Objects;
+using Voxelite.Graphics.Vulkan.Objects;
 using Semaphore = Silk.NET.Vulkan.Semaphore;
 using VkBuffer = Silk.NET.Vulkan.Buffer;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>
 /// The GL buffer objects: allocation, updates in call order and sparse page commitment. An update of a buffer this

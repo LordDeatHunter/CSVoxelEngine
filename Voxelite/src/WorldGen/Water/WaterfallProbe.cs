@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// The real columns a waterfall verdict measures (<see cref="WaterfallSites"/>): each chunk column it touches computed

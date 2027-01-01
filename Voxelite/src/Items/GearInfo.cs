@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Player.Climate;
+using Voxelite.Player.Climate;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// What a piece of gear is, compiled from its item JSON's <c>equip</c> object: the slot it fits, its fixed stat

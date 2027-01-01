@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Desert;
+namespace Voxelite.WorldGen.Desert;
 
 /// <summary>
 /// What an oil pool (<see cref="OilPools"/>) leaves on the sand round it: the bed under the oil (two cells where it stands

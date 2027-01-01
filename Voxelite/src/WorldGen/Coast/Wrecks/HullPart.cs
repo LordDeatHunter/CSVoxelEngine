@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Coast.Wrecks;
+namespace Voxelite.WorldGen.Coast.Wrecks;
 
 /// <summary>What a point of a wrecked ship is (<see cref="ShipHull.At"/>).</summary>
 internal enum HullPart : byte

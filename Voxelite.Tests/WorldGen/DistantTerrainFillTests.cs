@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Lod.Cells;
-using VoxelEngine.WorldGen;
+using Voxelite.Lod.Cells;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>The fill the outermost far-LOD ring reads (<see cref="DistantTerrainFill"/>) stands for the real one: seen a
 /// chunk a block, the land it makes is the land that generates there.</summary>

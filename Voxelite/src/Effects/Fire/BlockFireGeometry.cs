@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Data;
+using Voxelite.Chunks;
+using Voxelite.Data;
 
-namespace VoxelEngine.Effects.Fire;
+namespace Voxelite.Effects.Fire;
 
 /// <summary>
 /// Turns one burning cell's own mesh (<c>CellMesher</c>: the quads its chunk draws, so a stair's steps, a fence's

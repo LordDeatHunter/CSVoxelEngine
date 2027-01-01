@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// A block's JSON <c>harvest</c>: a right-click (or a scythe's sweep) on a cell in its <see cref="Ripe"/> stage rolls

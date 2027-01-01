@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for playing a Lost Garden (<c>Simulation/Garden</c>, <c>Rendering/Actors/GardenPass</c>): how its gates open, how a

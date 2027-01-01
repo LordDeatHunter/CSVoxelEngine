@@ -3,18 +3,18 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Arcana;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Stations;
+using Voxelite.Magic.Arcana;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Arcana;
+namespace Voxelite.Simulation.Arcana;
 
 /// <summary>
 /// The orb tables, GL-free: an <see cref="ArcanaWorkKind.OrbTable"/> block holds a stack of one kind of empty orb (by

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Entities.Milking;
+using Voxelite.Content.Definitions;
+using Voxelite.Entities.Milking;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>
 /// Parses an entity file's <c>milk</c> block (<see cref="MilkSpec"/>), refusing the entity, by its path, over a liquid that

@@ -1,13 +1,13 @@
 using System.IO;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Recipes;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Saves;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>The inventory intents a client sends the server.</summary>
 public sealed class InventoryIntentTests
@@ -165,7 +165,7 @@ public sealed class InventoryIntentTests
         // One member short, or a batch outside 1..MaxBatch: refused before anything is spent
         Assert.False(InventoryIntentRules.Apply(inventory, InventoryIntent.Craft(recipe.Name, 1, members[..^1]), creative: false));
         Assert.False(InventoryIntentRules.Apply(inventory, InventoryIntent.Craft(recipe.Name, 0, members), creative: false));
-        Assert.False(InventoryIntentRules.Apply(inventory, InventoryIntent.Craft(recipe.Name, VoxelEngine.UI.Crafting.CraftOptions.MaxBatch + 1, members), creative: false));
+        Assert.False(InventoryIntentRules.Apply(inventory, InventoryIntent.Craft(recipe.Name, Voxelite.UI.Crafting.CraftOptions.MaxBatch + 1, members), creative: false));
         Assert.Equal(before, PlayerSaveCodec.ToBytes(new PlayerSaveData { Inventory = inventory.Export() }));
 
         // Fed exactly, it crafts

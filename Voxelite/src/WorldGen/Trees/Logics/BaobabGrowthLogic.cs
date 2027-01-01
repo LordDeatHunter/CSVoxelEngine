@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Trees.Logics;
+namespace Voxelite.WorldGen.Trees.Logics;
 
 /// <summary>
 /// Baobab growth: a tall, massive, unbranched trunk topped by a small flat crown of stubby limbs.

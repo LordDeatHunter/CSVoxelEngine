@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// What a fight room sends, a pure function of the site's hash, the room and how many players stand in it: two or three

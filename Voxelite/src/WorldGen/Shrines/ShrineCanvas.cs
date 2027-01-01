@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>
 /// The cells of one shrine while it is built, kept by the chunk they lie in. A later write takes a cell over from an

@@ -490,7 +490,7 @@ version.txt
 .omo
 
 # Tests
-OpenGLTest/visual
+Voxelite/visual
 
 # Irrelevant
 reference

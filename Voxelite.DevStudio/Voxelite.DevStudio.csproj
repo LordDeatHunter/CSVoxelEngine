@@ -6,8 +6,8 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <LangVersion>default</LangVersion>
         <Nullable>annotations</Nullable>
-        <AssemblyName>VoxelEngine.DevStudio</AssemblyName>
-        <RootNamespace>VoxelEngine.DevStudio</RootNamespace>
+        <AssemblyName>Voxelite.DevStudio</AssemblyName>
+        <RootNamespace>Voxelite.DevStudio</RootNamespace>
         <!-- Match the game's runtime behavior so the preview is the shipping renderer. -->
         <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
         <TieredPGO>true</TieredPGO>
@@ -16,7 +16,7 @@
     <ItemGroup>
         <!-- Reuses the engine: content registry, shaders, player rig and item/block mesh caches.
              Referencing the Exe project is deliberate - one source of truth for the renderer. -->
-        <ProjectReference Include="..\OpenGLTest\VoxelEngine.csproj" />
+        <ProjectReference Include="..\Voxelite\Voxelite.csproj" />
     </ItemGroup>
 
 </Project>

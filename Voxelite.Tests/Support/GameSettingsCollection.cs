@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// <c>GameSettings</c> is process-wide static state: the tests that write it (load and save round trips, presets,

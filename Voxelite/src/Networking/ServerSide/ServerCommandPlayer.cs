@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Commands;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
+using Voxelite.Commands;
+using Voxelite.Player;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>A connected player as commands see it: each effect lands on the server's <see cref="ServerPlayer"/> and is
 /// sent to its client (a teleport as a correction, a mode change as a status, a grant through the inventory sync).

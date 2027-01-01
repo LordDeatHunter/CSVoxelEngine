@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting.Forces;
+using Voxelite.Magic.Arcana.Casting.Forces;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>
 /// The swirl a pulling spell leaves where it lands: for its seconds it draws every mob (<see cref="SpellGrip.Draw"/>),

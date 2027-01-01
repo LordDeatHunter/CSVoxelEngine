@@ -1,6 +1,6 @@
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Juice;
+namespace Voxelite.Juice;
 
 /// <summary>
 /// GL-free rule of the throw charge zoom: the view narrows a few degrees as a throw winds up and

@@ -1,7 +1,7 @@
-using VoxelEngine.Magic.Arcana.Casting.Self;
-using VoxelEngine.Status;
+using Voxelite.Magic.Arcana.Casting.Self;
+using Voxelite.Status;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>
 /// Wither: a mob it hits withers, losing health over time for longer the stronger the trait, and the wild plants

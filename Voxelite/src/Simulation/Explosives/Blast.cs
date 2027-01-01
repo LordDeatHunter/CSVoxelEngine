@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Explosives;
+namespace Voxelite.Simulation.Explosives;
 
 /// <summary>
 /// One explosion: what it clears (<see cref="BlastCrater"/>), whom it hurts (<see cref="BlastHarm"/>) and how it looks and

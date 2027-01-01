@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
-using VoxelEngine.Whips;
+using Voxelite.Content.Models;
+using Voxelite.Graphics;
+using Voxelite.Player;
+using Voxelite.Whips;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>Draws the previewed whip's lash as the game's <c>WhipPass</c> does: the models its item names, laid along the
 /// chain by <see cref="WhipShape"/>. Built and owned by <see cref="DebugSceneRenderer"/>.</summary>

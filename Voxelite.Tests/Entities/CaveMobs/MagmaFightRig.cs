@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Caves;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Caves;
 
-namespace VoxelEngine.Tests.Entities.CaveMobs;
+namespace Voxelite.Tests.Entities.CaveMobs;
 
 /// <summary>
 /// A Magma Elemental fought headless, the way the world runs it: a cave manager ticks the body and its fight against

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
 
-namespace VoxelEngine.Commands.Arguments;
+namespace Voxelite.Commands.Arguments;
 
 /// <summary>
 /// A position written as three tokens <c>x y z</c> (a <see cref="Vector3"/>): each a number, or <c>~</c> /

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// One accepted hashed terrain site (a massif or a lone peak): where its center lies, its nominal

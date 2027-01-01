@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Chambers.Forms;
+using Voxelite.WorldGen.Chambers.Forms;
 
-namespace VoxelEngine.WorldGen.Chambers;
+namespace Voxelite.WorldGen.Chambers;
 
 /// <summary>
 /// One chamber as carved: its domes (the main one first, then satellites and a sinkhole's lower room), its sinkhole

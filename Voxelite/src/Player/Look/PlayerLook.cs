@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>
 /// What a player's character looks like: its build, a style per <see cref="LookSlot"/> and the colors picked for it. Chosen on

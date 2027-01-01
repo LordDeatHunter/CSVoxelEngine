@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>What the open page says about the thing it shows.</summary>
 public enum BookPageNote

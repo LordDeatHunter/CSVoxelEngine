@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Water;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Water;
+namespace Voxelite.Tests.WorldGen.Water;
 
 /// <summary>Inland water above the sea level (<see cref="HighRivers"/>, <see cref="WaterSeal"/>, <see
 /// cref="ElevatedWaterSeal"/>).</summary>

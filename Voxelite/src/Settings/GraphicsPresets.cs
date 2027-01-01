@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.Chunks.Meshing;
+using Voxelite.Chunks.Meshing;
 
-namespace VoxelEngine.Settings;
+namespace Voxelite.Settings;
 
 /// <summary>
 /// The preset table: one full <see cref="GraphicsOptions"/> per <see cref="GraphicsPreset"/>, as data. High is the
-/// factory look (every option at its <c>VoxelEngine.Config</c> default, the mirror at medium resolution, the leaf fringe
+/// factory look (every option at its <c>Voxelite.Config</c> default, the mirror at medium resolution, the leaf fringe
 /// fins to 64 blocks); Ultra raises the mirror to full resolution, filters the leaf shadows with anisotropy, draws every fin and sees farther; Medium takes the fast leaves, lets only the player push plants aside, ends the view with the shortest far distance and drops the godrays, the mirror's resolution and the shadow
 /// quality to Medium; Low also drops the shadows (and their quality), the mirror, the bloom, the clouds, the contact
 /// AO, the caustics, the underwater shafts, the leaf sway and the pushed plants. The look options that cost nothing (sun size and glow, waves, refraction) stay at their defaults

@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Hell.BasaltRuins;
+namespace Voxelite.WorldGen.Hell.BasaltRuins;
 
 /// <summary>
 /// What the ages left of a basalt ruin's room cells: the pure collapse rule of one layout cell, GL-free.

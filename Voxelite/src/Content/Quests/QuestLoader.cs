@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
+using Voxelite.Content.Arcana;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
+using Voxelite.Entities;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content.Quests;
+namespace Voxelite.Content.Quests;
 
 /// <summary>
 /// Loads <c>data/quests/&lt;id&gt;.json</c>, one quest per file named by its id, into <see cref="QuestRegistry"/>. A

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.Interaction;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content;
+using Voxelite.Interaction;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Coast.Wrecks;
+namespace Voxelite.WorldGen.Coast.Wrecks;
 
 /// <summary>
 /// Every cell one shipwreck writes, x and z from its middle column and y from its sand, built once from a

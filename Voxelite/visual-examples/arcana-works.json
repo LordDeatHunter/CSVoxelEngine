@@ -1,5 +1,5 @@
 {
-  // The arcana works: run with VOXEL_SCRIPT=visual-examples/arcana-works.json VOXEL_TIME=147 from OpenGLTest/. Shots land
+  // The arcana works: run with VOXEL_SCRIPT=visual-examples/arcana-works.json VOXEL_TIME=147 from Voxelite/. Shots land
   // in visual/arcana-works/. On steam.json's grass (ground 13): a lit, watered boiler with an alembic on its east side, a
   // gas pipe from its glass down to an orb table. A coal smelts into fire and earth gas; a stir fuses them into magma
   // ("stir_0".."stir_4": before, three frames of the swirl and the colors easing, after); then a feather's air and growth

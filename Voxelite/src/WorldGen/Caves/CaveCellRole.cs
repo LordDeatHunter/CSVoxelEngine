@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// Where a rock cell sits against the open cave around it (<see cref="CaveBiomes.RoleAt"/>), which picks

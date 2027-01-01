@@ -2,9 +2,9 @@ using System;
 using System.Diagnostics;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks.Meshing;
+using Voxelite.Chunks.Meshing;
 
-namespace VoxelEngine.Rendering.Geometry;
+namespace Voxelite.Rendering.Geometry;
 
 /// <summary>
 /// The per-frame command stream behind the pooled chunk draws: each pass (shadow, reflection,

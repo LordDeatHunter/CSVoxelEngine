@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// Where a battle tower's roof altar stands in its one fight (<see cref="TowerRecord.AltarState"/>): saved in

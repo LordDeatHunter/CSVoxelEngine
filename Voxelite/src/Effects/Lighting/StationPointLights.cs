@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Smithing;
+using Voxelite.Chunks;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Smithing;
 
-namespace VoxelEngine.Effects.Lighting;
+namespace Voxelite.Effects.Lighting;
 
 /// <summary>
 /// An authoritative world's man-made point lights (<see cref="IManMadePointLights"/>): its lit campfires, kilns,

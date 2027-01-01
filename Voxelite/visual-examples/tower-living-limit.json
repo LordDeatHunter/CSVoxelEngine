@@ -1,5 +1,5 @@
 {
-  // The battle tower's living limit (TowerRules.LivingLimit): run from OpenGLTest/ with
+  // The battle tower's living limit (TowerRules.LivingLimit): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tower-living-limit.json
   // Shots land in visual/tower-living-limit/. A scenario world is Dynamic: the tower nearest the origin on the default
   // seed is then at center (6687, 7039), ground y 12, radius 21, four floors (slabs at y 12/19/26/33), found with

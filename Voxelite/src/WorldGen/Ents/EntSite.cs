@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.WorldGen.Ents;
+namespace Voxelite.WorldGen.Ents;
 
 /// <summary>Where one forest ent stands asleep, as its cell's hash and its ground decided it (<see cref="EntSites"/>).</summary>
 /// <param name="CellX">Its ent cell, which it is remembered by once it is slain.</param>

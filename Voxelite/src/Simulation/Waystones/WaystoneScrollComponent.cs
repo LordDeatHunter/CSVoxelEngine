@@ -1,6 +1,6 @@
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>
 /// Stack component of a bound waystone scroll (<see cref="Items.WaystoneScrollItem"/>): the cell of the waystone it leads

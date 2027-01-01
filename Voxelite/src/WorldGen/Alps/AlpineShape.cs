@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Alps;
+namespace Voxelite.WorldGen.Alps;
 
 /// <summary>One column of a region: its rise over the valley floors, what it wears and whether snow lies on it all
 /// year.</summary>

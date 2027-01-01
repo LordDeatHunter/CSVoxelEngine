@@ -1,9 +1,9 @@
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 public sealed class CraftingTests
 {

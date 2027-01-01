@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Config;
+using Voxelite.Config;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>The summed stats of everything a player wears (GL-free). Flat values are whole points; the
 /// factors are the bonus fractions, so the multiplier is <c>1 + factor</c>.</summary>

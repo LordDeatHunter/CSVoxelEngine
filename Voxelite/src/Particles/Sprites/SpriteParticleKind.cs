@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Particles.Sprites;
+namespace Voxelite.Particles.Sprites;
 
 /// <summary>
 /// One kind of sprite particle as its JSON (<see cref="SpriteParticleDefinition"/>) and its strip describe it: equal

@@ -1,5 +1,5 @@
 {
-  // The tools on a workbench: run with VOXEL_SCRIPT=visual-examples/workbench-tools.json VOXEL_TIME=147 from OpenGLTest/.
+  // The tools on a workbench: run with VOXEL_SCRIPT=visual-examples/workbench-tools.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/workbench-tools/. On a flat test world (ground 13) a flier lays the handsaw, the wirecutter
   // and the King's Jaw on a bench with right-clicks and films it with the wirecutter alone added to the saw, then with all
   // three (front, side and from above), then opens the bench's window: "window" as it opens, "hover" the pointer on the

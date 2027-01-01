@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>A move of the <see cref="AntleredOne"/>: the variant its attack count names, each one clip.</summary>
 public enum AntlerMove : byte

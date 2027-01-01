@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Entities;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// The fights of the gardens' fight rooms (<see cref="GardenRoomPurpose.Fight"/>), on the authoritative side. One starts

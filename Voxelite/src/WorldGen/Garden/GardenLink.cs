@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// A doorway between two spaces of a garden: <see cref="A"/> on the way in, <see cref="B"/> behind it. It cuts the two

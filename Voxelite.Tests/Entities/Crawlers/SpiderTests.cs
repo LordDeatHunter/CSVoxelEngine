@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.Crawlers;
-using VoxelEngine.Status;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.Crawlers;
+using Voxelite.Status;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Crawlers;
+namespace Voxelite.Tests.Entities.Crawlers;
 
 /// <summary>The spiders' rules, driven headless.</summary>
 public sealed class SpiderTests

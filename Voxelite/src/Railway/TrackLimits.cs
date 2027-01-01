@@ -1,4 +1,4 @@
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// The rules a span has to keep to be laid, read from <c>assets/data/railway/track.json</c> (<see cref="TrackLimitsLoader"/>):

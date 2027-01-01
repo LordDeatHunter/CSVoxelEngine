@@ -1,14 +1,14 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.DryTowers;
-using VoxelEngine.WorldGen.LeaningRocks;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.DryTowers;
+using Voxelite.WorldGen.LeaningRocks;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Uplands;
+namespace Voxelite.WorldGen.Uplands;
 
 /// <summary>
 /// Hill outcrops (Dynamic only): tilted, half-buried ribs of stone and a few low rounded stones poking out of the

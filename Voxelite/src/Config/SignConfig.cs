@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>What a sign holds and how its writing is drawn (<see cref="Simulation.Signs.SignManager"/>).</summary>
 public static class SignConfig

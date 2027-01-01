@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// The burning-fluid cell test both lava rules share, GL-free: whether a box touches a fluid with a

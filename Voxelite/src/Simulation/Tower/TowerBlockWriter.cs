@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
 
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// Writes over the battle tower's worldgen cells that no gameplay path may remove: it clears a floor's door once the

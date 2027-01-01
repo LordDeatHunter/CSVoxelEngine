@@ -1,5 +1,5 @@
 // Two riders, stamina and the mount's HUD card: run with VOXEL_SCRIPT=visual-examples/mounts-two-seats.json VOXEL_TIME=147
-// from OpenGLTest/. Shots land in visual/mounts-two-seats/. In the open desert at (384, 0) (see mounts.json) a camel with
+// from Voxelite/. Shots land in visual/mounts-two-seats/. In the open desert at (384, 0) (see mounts.json) a camel with
 // its saddle on is ridden from the front seat and a stand-in passenger sits behind (the `passenger` op): the HUD while
 // riding ("hud-riding"), the pair from the side ("two-riders-side") and the front ("two-riders-front") in the shoulder
 // view, the camel run flat out until it is spent ("stamina-empty", the card's bar empty and dimmed), then the HUD at

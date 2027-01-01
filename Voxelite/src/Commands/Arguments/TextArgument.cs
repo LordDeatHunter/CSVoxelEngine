@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Commands.Arguments;
+namespace Voxelite.Commands.Arguments;
 
 /// <summary>Free text: the rest of the line, its words joined by single spaces. It completes nothing.</summary>
 public sealed class TextArgument : IArgumentType

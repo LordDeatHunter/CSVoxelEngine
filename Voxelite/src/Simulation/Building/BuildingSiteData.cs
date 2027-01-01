@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation.Building;
+namespace Voxelite.Simulation.Building;
 
 /// <summary>One building site in <c>stations.json</c>, keyed by its cell (see <see cref="BuildingSiteManager"/>).</summary>
 public sealed class BuildingSiteData

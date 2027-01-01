@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.UI.Hud;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>GL-free pick of the boss a viewer's boss bar shows and whose music they hear: the nearest living one.</summary>
 public static class BossSelection

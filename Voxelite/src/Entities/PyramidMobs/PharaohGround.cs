@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Particles.Telegraphs;
+using Voxelite.Particles.Telegraphs;
 
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>
 /// The floor the pharaoh's marks strike, the one definition the fight bills by (<see cref="Covers"/>) and the decals are drawn

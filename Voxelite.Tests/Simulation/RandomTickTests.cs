@@ -1,14 +1,14 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.RandomTicks;
-using VoxelEngine.Simulation.Weathering;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.RandomTicks;
+using Voxelite.Simulation.Weathering;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>Rules of the random tick (<see cref="RandomTickManager"/>) and its grass and vine behaviors.</summary>
 public sealed class RandomTickTests

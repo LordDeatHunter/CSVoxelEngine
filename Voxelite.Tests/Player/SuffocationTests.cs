@@ -1,7 +1,7 @@
-using VoxelEngine.Player;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>
 /// A head stuck in a block smothers a player and a mob alike, tick by tick; what a body passes through (leaves, a cobweb,

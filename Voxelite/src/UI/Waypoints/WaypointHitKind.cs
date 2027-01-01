@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Waypoints;
+namespace Voxelite.UI.Waypoints;
 
 /// <summary>The controls of the waypoint UI.</summary>
 public enum WaypointHitKind : byte

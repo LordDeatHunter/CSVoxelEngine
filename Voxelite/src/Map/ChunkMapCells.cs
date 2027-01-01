@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Climate;
+using Voxelite.Chunks;
+using Voxelite.Effects.Climate;
 
-namespace VoxelEngine.Map;
+namespace Voxelite.Map;
 
 /// <summary>The map's view of the live chunks of a <see cref="ChunkManager"/>. Main thread only.</summary>
 public sealed class ChunkMapCells(ChunkManager chunks) : IMapCells

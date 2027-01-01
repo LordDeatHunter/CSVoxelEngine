@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// An animal of the sea (<see cref="Fish"/>, <see cref="Shark"/>, <see cref="Jellyfish"/>): a flyer whose medium is

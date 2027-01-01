@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using StbImageSharp;
-using VoxelEngine.Data;
-using VoxelEngine.Items;
+using Voxelite.Data;
+using Voxelite.Items;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>
 /// The pixels of a filled bucket (<see cref="FluidLayer"/>): the base sprite with one of the three drawn fluid sprites over

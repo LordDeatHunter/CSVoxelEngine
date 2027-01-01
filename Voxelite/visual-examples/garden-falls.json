@@ -1,6 +1,6 @@
 {
   // The Lost Garden's waterfall room and what its water restores: run with VOXEL_SCRIPT=visual-examples/garden-falls.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/garden-falls/. The garden steps find the nearest
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/garden-falls/. The garden steps find the nearest
   // garden on the run's seed (Dynamic) that hides its ground floor's key in a waterfall. The pedestal and the key off it, the room (stone but round the water), then each petrified thing thrown into the
   // pool: three items, a pile of three (one at a time), the bird (soaking, breaking open, climbing in its lights, hanging there,
   // off), the key frame by frame until the small key is up and stays there;

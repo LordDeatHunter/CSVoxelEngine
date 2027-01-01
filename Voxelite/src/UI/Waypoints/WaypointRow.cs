@@ -1,7 +1,7 @@
-using VoxelEngine.Map.Waypoints;
-using VoxelEngine.Simulation.Waystones;
+using Voxelite.Map.Waypoints;
+using Voxelite.Simulation.Waystones;
 
-namespace VoxelEngine.UI.Waypoints;
+namespace Voxelite.UI.Waypoints;
 
 /// <summary>One row of the waypoint list: the waypoint, its realm and how many whole blocks away it is.</summary>
 public readonly record struct WaypointRow(Waypoint Waypoint, WaystoneRealm Realm, int Distance);

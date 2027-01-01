@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Scorch;
+namespace Voxelite.WorldGen.Scorch;
 
 /// <summary>The anomaly a district of the scorchlands is dominated by (<see cref="ScorchDistricts"/>).</summary>
 internal enum ScorchDistrict

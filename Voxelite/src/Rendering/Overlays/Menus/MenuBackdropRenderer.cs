@@ -3,14 +3,14 @@ using System.IO;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using StbImageSharp;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Look;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.UI;
+using Voxelite.UI.Look;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.Rendering.Overlays.Menus;
+namespace Voxelite.Rendering.Overlays.Menus;
 
 /// <summary>
 /// The snapshot behind the menus (<see cref="MenuBackdrop"/>), drifting slowly under a dim gradient, or, with none,

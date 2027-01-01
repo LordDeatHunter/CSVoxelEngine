@@ -2,10 +2,10 @@ using System;
 using System.Numerics;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
-using VoxelEngine.Juice;
-using VoxelEngine.Player.Climate;
+using Voxelite.Juice;
+using Voxelite.Player.Climate;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// Full-screen damage vignette: one oversized triangle with a radial fragment gradient,

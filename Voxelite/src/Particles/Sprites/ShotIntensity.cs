@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Particles.Sprites;
+namespace Voxelite.Particles.Sprites;
 
 /// <summary>
 /// How much of a full draw's look a bow's shot has, by the draw it was let go at (<see cref="ThrownProjectile.Draw"/>):

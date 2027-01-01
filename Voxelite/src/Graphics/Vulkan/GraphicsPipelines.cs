@@ -5,12 +5,12 @@ using System.Linq;
 using System.Threading.Tasks;
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
-using VoxelEngine.Graphics.Vulkan.Objects;
+using Voxelite.Graphics.Vulkan.Objects;
 using BlendFactor = Silk.NET.Vulkan.BlendFactor;
 using DynamicState = Silk.NET.Vulkan.DynamicState;
 using PolygonMode = Silk.NET.Vulkan.PolygonMode;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>
 /// The graphics pipelines, made the first time a combination of program, vertex layout, blending and target formats is

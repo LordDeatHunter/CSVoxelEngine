@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Pyramids;
+namespace Voxelite.WorldGen.Pyramids;
 
 /// <summary>
 /// A pyramid's dungeon, built once per site by <see cref="PyramidLayoutBuilder"/>: its rooms, the links joining them and the

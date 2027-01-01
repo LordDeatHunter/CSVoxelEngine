@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the temporary scene camera (<see cref="Player.Scenes.SceneCamera"/>), whatever scene it shows.</summary>
 public static class SceneConfig

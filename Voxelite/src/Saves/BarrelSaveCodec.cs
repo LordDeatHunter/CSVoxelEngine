@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Simulation.Barrels;
+using Voxelite.Content;
+using Voxelite.Content.Stations;
+using Voxelite.Simulation.Barrels;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>The one save mapping of what is in a barrel, by content name: a placed one in <c>stations.json</c>, a carried one
 /// on its item wherever items are saved, and the inventory snapshot of the wire.</summary>

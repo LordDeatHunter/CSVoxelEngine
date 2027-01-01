@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Content.Quests;
+using Voxelite.Rendering.Overlays;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>The right panel's list of several selected quests: one row each with its icon and title, scrolled by the wheel
 /// when it is longer than its box. Placed each frame it shows (<see cref="Place"/>), hidden otherwise.</summary>

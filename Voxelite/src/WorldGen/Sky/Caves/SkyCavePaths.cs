@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Sky.Caves;
+namespace Voxelite.WorldGen.Sky.Caves;
 
 /// <summary>
 /// Finds the ways of an island's caves through its rock (<see cref="SkyCaveRock"/>): the cheapest walk over the lattice,

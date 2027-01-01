@@ -2,7 +2,7 @@
   // The igloos outside and inside (seed 1337, Dynamic). First the lived-in hall at (-1654, 9, -314): radius 7, its
   // tunnel leaving south, a side dome on either hand, on level ground. The player lands on its doorstep in survival
   // for a moment, which wakes the yeti that lives there, then turns creative (the yeti calms) and flies in. Then the
-  // lived-in hall at (-1155, 23, 852) for its cellar. Run from OpenGLTest/ with VOXEL_TIME=147 (day) and
+  // lived-in hall at (-1155, 23, 852) for its cellar. Run from Voxelite/ with VOXEL_TIME=147 (day) and
   // VOXEL_TIME=1494 (night, the lamps and the fire lit).
   "steps": [
     { "op": "creative" },

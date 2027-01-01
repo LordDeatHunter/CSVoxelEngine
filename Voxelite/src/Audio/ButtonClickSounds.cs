@@ -1,4 +1,4 @@
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// The two halves of a click on a UI button: <see cref="SfxLibrary.UiPressGroup"/> when the mouse button goes down

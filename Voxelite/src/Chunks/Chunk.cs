@@ -4,20 +4,20 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
-using VoxelEngine.Chunks.Culling;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Interaction;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks.Culling;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Chunks.Sources;
+using Voxelite.Content.Blocks;
+using Voxelite.Data;
+using Voxelite.Effects.Climate;
+using Voxelite.Effects.Lighting;
+using Voxelite.Interaction;
+using Voxelite.Rendering.Geometry;
+using Voxelite.Saves;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// Represents a 16x16x16 chunk of blocks in the world.

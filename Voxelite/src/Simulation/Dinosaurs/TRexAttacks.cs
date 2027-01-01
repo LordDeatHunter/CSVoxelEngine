@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Dinosaurs;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Player;
-using VoxelEngine.Status;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.Dinosaurs;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Player;
+using Voxelite.Status;
 
-namespace VoxelEngine.Simulation.Dinosaurs;
+namespace Voxelite.Simulation.Dinosaurs;
 
 /// <summary>
 /// What a <see cref="TRex"/> does to players, billed for the <see cref="WildlifeManager"/> as each blow lands: the bite, the

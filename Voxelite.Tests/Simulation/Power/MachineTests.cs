@@ -1,13 +1,13 @@
 using System;
 using System.Linq;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Content.Stations;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Power;
+namespace Voxelite.Tests.Simulation.Power;
 
 /// <summary>The powered machines (plans/TODO.md P-21).</summary>
 public sealed class MachineTests

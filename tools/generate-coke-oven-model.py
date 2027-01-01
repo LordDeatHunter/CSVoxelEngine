@@ -15,7 +15,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TARGET = os.path.join(ROOT, "OpenGLTest", "assets", "models", "block", "coke_oven.json")
+TARGET = os.path.join(ROOT, "Voxelite", "assets", "models", "block", "coke_oven.json")
 
 TEXTURES = {
     "particle": "fire_bricks",

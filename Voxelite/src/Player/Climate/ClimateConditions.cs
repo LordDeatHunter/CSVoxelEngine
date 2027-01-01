@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Climate;
+namespace Voxelite.Player.Climate;
 
 /// <summary>
 /// What the climate is doing to one body right now, the input of <see cref="ClimateExposure.Step"/>: where it stands

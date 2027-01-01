@@ -4,12 +4,12 @@ using System.IO;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using StbImageSharp;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Content.Arcana;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>The aspects' icons (<c>assets/textures/arcana/aspects/&lt;id&gt;.png</c>) as UI textures, each loaded on
 /// first use with its half-size picture and kept until <see cref="Dispose"/>. <see cref="Draw"/> is how every page

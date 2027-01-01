@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Content.Definitions;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// Makes the flooded twin (<see cref="FloodedBlocks"/>) of every block file with a <c>floods</c>: the same definition

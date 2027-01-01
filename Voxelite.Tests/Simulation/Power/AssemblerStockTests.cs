@@ -1,12 +1,12 @@
 using System.Linq;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Power;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Power;
+namespace Voxelite.Tests.Simulation.Power;
 
 /// <summary>
 /// An assembler's craft out of its chests loses and doubles nothing (<see cref="AssemblerStock"/>): short of any ingredient

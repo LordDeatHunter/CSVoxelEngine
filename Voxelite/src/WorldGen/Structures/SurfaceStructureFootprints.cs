@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Structures.Dungeons;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Structures.Dungeons;
 
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// The footprints of the surface structures stamped after the trees, whose cells overwrite whatever stands there: the

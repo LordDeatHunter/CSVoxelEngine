@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.WorldGen.RiverCountry;
+using Voxelite.WorldGen.RiverCountry;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// The relief regime layer of the land height, orthogonal to the climate: a continent-scale

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Self.Hearts;
+namespace Voxelite.Magic.Arcana.Casting.Self.Hearts;
 
 /// <summary>Growth on yourself: the body heals slowly while it stands still (<c>verdant</c>, <see cref="SelfWards"/>).</summary>
 internal sealed class VerdantHeart : ISelfHeart

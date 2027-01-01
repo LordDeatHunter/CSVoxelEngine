@@ -1,7 +1,7 @@
 {
   // The rock monoliths (docs/agents/biomes.md "Rock monoliths"): six groups on seed 304621033 (a forest trio, a jungle
   // pair, a savanna tower, a steppe pair, a forest dome and the group nearest (-6221, -2915)), each from ~130 blocks off,
-  // from the ground and over its crown. Dynamic. Run from OpenGLTest/ with
+  // from the ground and over its crown. Dynamic. Run from Voxelite/ with
   //   VOXEL_SEED=304621033 VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/rock-monoliths.json
   "steps": [
   {

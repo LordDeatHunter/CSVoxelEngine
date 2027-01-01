@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Trees.Features;
-using VoxelEngine.WorldGen.Trees.Logics;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.WorldGen.Trees.Features;
+using Voxelite.WorldGen.Trees.Logics;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.WorldGen.Trees;
+namespace Voxelite.WorldGen.Trees;
 
 /// <summary>
 /// One compiled, immutable tree species (<c>assets/data/trees/&lt;name&gt;.json</c> through

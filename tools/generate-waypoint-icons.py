@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image
 
-UI = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "textures" / "ui"
+UI = Path(__file__).resolve().parent.parent / "Voxelite" / "assets" / "textures" / "ui"
 SIZE = 32
 # Outline first, then dark to light
 PIN = ((74, 74, 74), (140, 140, 140), (186, 186, 186), (226, 226, 226), (255, 255, 255))

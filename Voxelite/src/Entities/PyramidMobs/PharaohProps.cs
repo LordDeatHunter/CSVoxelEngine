@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>
 /// The things of the pharaoh's fight that stand and move about the hall, as parts of his own rig: obelisks, scarabs, the sun

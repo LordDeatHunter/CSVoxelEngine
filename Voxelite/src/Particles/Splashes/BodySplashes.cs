@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Explosives;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Networking.Client;
+using Voxelite.Player;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Explosives;
 
-namespace VoxelEngine.Particles.Splashes;
+namespace Voxelite.Particles.Splashes;
 
 /// <summary>
 /// Follows every body one side sees across the surface of a fluid (<see cref="WaterSplash.Track"/>): the local player by its

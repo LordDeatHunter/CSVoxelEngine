@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// How one flying mob kind flies (<see cref="RiggedMob.Fly"/>, <see cref="FlightSteering"/>): a mob

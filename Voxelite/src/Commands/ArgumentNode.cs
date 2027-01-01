@@ -1,6 +1,6 @@
-using VoxelEngine.Commands.Arguments;
+using Voxelite.Commands.Arguments;
 
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>An argument in a command tree: its <see cref="Type"/> reads the tokens and the value lands in the
 /// <see cref="CommandContext"/> under the node's name.</summary>

@@ -1,7 +1,7 @@
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Magic.Arcana;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// What a staff slot holds, in words: a spell circle by its name once the player has cast it (their own name for it

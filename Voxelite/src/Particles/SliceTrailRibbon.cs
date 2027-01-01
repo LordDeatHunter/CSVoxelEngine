@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// Turns a <see cref="SliceTrail"/> into the slice-trail ribbon: quads in the shared <see cref="Vertex"/>

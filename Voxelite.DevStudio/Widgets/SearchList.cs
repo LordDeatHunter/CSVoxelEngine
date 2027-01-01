@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.DevStudio.Widgets;
+namespace Voxelite.DevStudio.Widgets;
 
 /// <summary>
 /// A section's list behind its search field, GL-free: every entry's display name and content key, and the indices of the

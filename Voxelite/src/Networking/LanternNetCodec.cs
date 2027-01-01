@@ -1,8 +1,8 @@
 using System.IO;
 using System.Text.Json;
-using VoxelEngine.Simulation.Lanterns;
+using Voxelite.Simulation.Lanterns;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>Lantern requests name targets and moves, never client-authored fuel or contents.</summary>
 public static class LanternNetCodec

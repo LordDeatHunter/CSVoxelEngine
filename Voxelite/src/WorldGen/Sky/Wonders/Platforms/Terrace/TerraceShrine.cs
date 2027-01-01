@@ -1,7 +1,7 @@
 using System;
-using static VoxelEngine.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
+using static Voxelite.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms.Terrace;
 
 /// <summary>
 /// The shrine of a waystone terrace: an open timber frame on a stone base with a stair on every side, slate roofs with

@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>Parses a block's <c>drying</c> object into a <see cref="DryingProfile"/>, refusing a bad field naming the
 /// file: a rack is a plain model block with a horizontal facing, it bears 1..<see cref="MaxPegs"/>, and no two of its

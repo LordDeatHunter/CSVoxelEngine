@@ -1,7 +1,7 @@
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.InventoryPanel;
+namespace Voxelite.Tests.UI.InventoryPanel;
 
 public sealed class InventoryTests
 {

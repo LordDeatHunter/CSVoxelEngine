@@ -1,13 +1,13 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Entities.Wildlife.Sky;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Entities.Wildlife.Sky;
+using Voxelite.Saves;
+using Voxelite.Simulation;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Wildlife.Sky;
+namespace Voxelite.Tests.Entities.Wildlife.Sky;
 
 /// <summary>The cloud sheep, driven headless.</summary>
 public sealed class CloudSheepTests

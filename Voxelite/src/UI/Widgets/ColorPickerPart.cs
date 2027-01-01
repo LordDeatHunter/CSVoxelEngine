@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>What of a color picker a point is on.</summary>
 public enum ColorPickerPart

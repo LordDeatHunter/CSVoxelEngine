@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The hardware thresholds the recommended graphics preset is picked by (<c>PresetRecommender</c>). Each

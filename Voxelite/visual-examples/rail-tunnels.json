@@ -1,7 +1,7 @@
 {
   // The old underground railways (WorldGen/RailTunnels): a lone through station, an outpost's station seen from its
   // platform and from the gallery that leads to it, an outpost's waystone, a terminus at its ore face, and a cart ride
-  // down a line. Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/rail-tunnels.json (seed 1337);
+  // down a line. Run from Voxelite/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/rail-tunnels.json (seed 1337);
   // the spots are the ones RailNetworkTests' cells near the origin build.
   "steps": [
     { "op": "creative", "on": true },

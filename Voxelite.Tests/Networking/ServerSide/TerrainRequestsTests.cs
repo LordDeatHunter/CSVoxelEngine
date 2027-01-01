@@ -1,7 +1,7 @@
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>What a client's waiting chunk and column requests promise: one answer each, in the order asked.</summary>
 public sealed class TerrainRequestsTests

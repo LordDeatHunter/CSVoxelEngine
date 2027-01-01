@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Effects.Sky;
+using Voxelite.Effects.Sky;
 
-namespace VoxelEngine.Rendering.ScreenSpace;
+namespace Voxelite.Rendering.ScreenSpace;
 
 /// <summary>
 /// The near-player mist pass (mist-fragment.glsl, twin <see cref="Mist"/>): one oversized full-screen triangle, the

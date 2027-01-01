@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Power;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 public sealed class QuernTests
 {

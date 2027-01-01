@@ -4,9 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using Silk.NET.Vulkan;
-using VoxelEngine.Graphics.Vulkan.Objects;
+using Voxelite.Graphics.Vulkan.Objects;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>
 /// The list, on disk, of the pipelines earlier runs drew with, by the hash of their program's source. The driver's own

@@ -13,10 +13,10 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\OpenGLTest\VoxelEngine.csproj" />
-        <ProjectReference Include="..\OpenGLTest.DevStudio\VoxelEngine.DevStudio.csproj" />
-        <ProjectReference Include="..\OpenGLTest.Server\VoxelEngine.Server.csproj" />
-        <ProjectReference Include="..\OpenGLTest.WikiExport\VoxelEngine.WikiExport.csproj" />
+        <ProjectReference Include="..\Voxelite\Voxelite.csproj" />
+        <ProjectReference Include="..\Voxelite.DevStudio\Voxelite.DevStudio.csproj" />
+        <ProjectReference Include="..\Voxelite.Server\Voxelite.Server.csproj" />
+        <ProjectReference Include="..\Voxelite.WikiExport\Voxelite.WikiExport.csproj" />
     </ItemGroup>
 
     <ItemGroup>

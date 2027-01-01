@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks.Meshing;
+namespace Voxelite.Tests.Chunks.Meshing;
 
 /// <summary>A server world builds no geometry, and its chunks are lit exactly as a drawn world's are.</summary>
 public sealed class HeadlessLightTests

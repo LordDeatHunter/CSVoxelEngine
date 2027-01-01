@@ -1,4 +1,4 @@
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>What grows out of a block's open faces (<see cref="FaceCluster"/>).</summary>
 public enum ClusterShape : byte

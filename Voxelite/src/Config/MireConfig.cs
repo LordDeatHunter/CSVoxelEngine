@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the ground a body sinks into (<c>src/Mires/</c>: quicksand, deep mud). What differs from block to block (how

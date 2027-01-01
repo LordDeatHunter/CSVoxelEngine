@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Chunks.Sources;
+namespace Voxelite.Chunks.Sources;
 
 /// <summary>
 /// One structure template stood in a <see cref="TestWorldLayout"/>, so a building can be filmed on open ground without

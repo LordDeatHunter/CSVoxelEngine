@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.DevStudio.Widgets;
-using VoxelEngine.Entities;
+using Voxelite.DevStudio.Widgets;
+using Voxelite.Entities;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// The QUESTS tab's icon grid, GL-free: every item, block and entity a quest may name, and the ones the search and the

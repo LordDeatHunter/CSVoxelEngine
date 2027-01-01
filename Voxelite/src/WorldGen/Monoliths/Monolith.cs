@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Monoliths;
+namespace Voxelite.WorldGen.Monoliths;
 
 /// <summary>
 /// One massive freestanding rock monolith (a tower, a fin or a dome, <see cref="MonolithSites"/>): a sheer body over an

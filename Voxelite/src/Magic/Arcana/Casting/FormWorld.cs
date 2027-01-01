@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Entities;
-using VoxelEngine.Magic.Arcana.Casting.Forces;
-using VoxelEngine.Player;
-using VoxelEngine.Status;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Entities;
+using Voxelite.Magic.Arcana.Casting.Forces;
+using Voxelite.Player;
+using Voxelite.Status;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// The world as a form or a trait acts on it, authoritative and main thread only: the mobs and cells to test, the one

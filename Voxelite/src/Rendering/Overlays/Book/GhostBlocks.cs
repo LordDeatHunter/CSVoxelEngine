@@ -4,16 +4,16 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Data;
-using VoxelEngine.Entities.Ents;
-using VoxelEngine.Graphics;
-using VoxelEngine.Interaction.Ghosts;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks;
+using Voxelite.Data;
+using Voxelite.Entities.Ents;
+using Voxelite.Graphics;
+using Voxelite.Interaction.Ghosts;
+using Voxelite.Player;
+using Voxelite.Rendering.Geometry;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.Rendering.Overlays.Book;
+namespace Voxelite.Rendering.Overlays.Book;
 
 /// <summary>
 /// The blocks a fixed structure still wants (<see cref="GhostLook.Block"/>) as one translucent body, drawn with the world

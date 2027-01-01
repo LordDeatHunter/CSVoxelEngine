@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Alps;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Alps;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// Wavy rock bands on the exposed rock of the non-arid land: a mountain's bare crest, a ravine wall and any

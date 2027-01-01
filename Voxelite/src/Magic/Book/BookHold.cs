@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Networking;
-using VoxelEngine.Player;
+using Voxelite.Magic.Arcana;
+using Voxelite.Networking;
+using Voxelite.Player;
 
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>
 /// The local player's use of the held book, GL-free: one right button, read every frame. Held on a thing the study

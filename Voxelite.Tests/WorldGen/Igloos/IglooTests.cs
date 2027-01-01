@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Igloos;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Igloos;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Igloos;
+namespace Voxelite.Tests.WorldGen.Igloos;
 
 /// <summary>The igloos (<see cref="IglooSites"/>, <see cref="IglooBlueprint"/>).</summary>
 [Collection("Worldgen seed")]

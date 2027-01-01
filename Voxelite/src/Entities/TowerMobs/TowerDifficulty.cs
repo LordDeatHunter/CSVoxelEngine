@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Entities.TowerMobs;
+namespace Voxelite.Entities.TowerMobs;
 
 /// <summary>
 /// How much more a battle tower's bone piles raise on a higher floor: the floor's tier (the floor index,

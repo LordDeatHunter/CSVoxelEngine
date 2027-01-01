@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Kiln tuning (a kiln's own numbers are its block's <c>kiln</c> object).</summary>
 public static class KilnConfig

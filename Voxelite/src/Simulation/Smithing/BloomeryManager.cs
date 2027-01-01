@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Particles;
-using VoxelEngine.Saves;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Stations;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Particles;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation.Smithing;
+namespace Voxelite.Simulation.Smithing;
 
 /// <summary>
 /// Block-entity registry for bloomeries, keyed by the structure's anchor cell (the volume's minimum corner): a

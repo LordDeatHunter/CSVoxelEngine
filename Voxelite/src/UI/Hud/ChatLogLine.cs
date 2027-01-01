@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>One wrapped line of the chat log as <see cref="ChatLogLayout"/> laid it out, in canvas units.</summary>
 /// <param name="Message">The index into <see cref="ChatView.Messages"/> of the message the line belongs to.</param>

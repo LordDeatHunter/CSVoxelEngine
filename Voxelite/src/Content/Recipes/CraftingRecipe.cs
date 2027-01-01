@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content.Stations;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Content.Recipes;
+namespace Voxelite.Content.Recipes;
 
 /// <summary>One compiled crafting recipe: what it makes and what one craft consumes.</summary>
 public sealed class CraftingRecipe

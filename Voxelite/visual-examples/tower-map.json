@@ -1,5 +1,5 @@
 {
-  // Tower maps: run with VOXEL_SCRIPT=visual-examples/tower-map.json VOXEL_TIME=147 from OpenGLTest/.
+  // Tower maps: run with VOXEL_SCRIPT=visual-examples/tower-map.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/tower-map/. From goblins.json's forest clearing near the origin, one tower map marks the nearest
   // battle tower (the toast, and its pin held to the minimap's rim, pointing east-north-east), two more mark the next two
   // out (the zoomed-out map screen shows all three). Then the camera goes to the nearest tower (center (2920, -1411), see

@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Nests;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Nests;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Nests;
+namespace Voxelite.Tests.Simulation.Nests;
 
 /// <summary>A paper nest and its wasps (<see cref="WaspNests"/>): they come for whoever hurt it, and no save, blow or
 /// break ever makes more of them than live in it.</summary>

@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Hell;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Hell;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// The black-powder minerals of the overworld's caves (tuning <see cref="MineralConfig"/>), one pass over a chunk after

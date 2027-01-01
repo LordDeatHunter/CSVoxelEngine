@@ -1,8 +1,8 @@
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Networking;
+using Voxelite.Networking;
 
-namespace VoxelEngine.Electricity.Net;
+namespace Voxelite.Electricity.Net;
 
 /// <summary>
 /// The wire form of the wires (<see cref="NetMessage.Wires"/>): a count, then for each change whether it was hung or taken

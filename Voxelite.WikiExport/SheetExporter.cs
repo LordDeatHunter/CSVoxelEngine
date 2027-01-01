@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using StbImageSharp;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Effects.Surfaces;
-using VoxelEngine.Graphics;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Effects.Surfaces;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.WikiExport;
+namespace Voxelite.WikiExport;
 
 /// <summary>
 /// Writes every fluid block's spritesheet as the wiki plays it. Their alpha is never opacity (lava's is a key,

@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// Which mobs have metal stuck in them (the <c>stick</c> trait's mark), on the authoritative side: what a storm or a

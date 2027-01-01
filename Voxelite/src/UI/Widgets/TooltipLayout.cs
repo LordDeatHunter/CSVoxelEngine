@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.UI.Look;
+using Voxelite.UI.Look;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>A laid-out tooltip: its box on the canvas, the lines to draw (already wrapped) and whether
 /// lines were dropped to fit the line cap.</summary>

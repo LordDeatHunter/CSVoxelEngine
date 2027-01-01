@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>
 /// The CPU work on a world's snapshot, GL-free. A captured frame is shrunk by whole steps with a box average and kept

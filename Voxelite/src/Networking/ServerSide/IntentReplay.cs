@@ -1,25 +1,25 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Magic.Arcana.Casting.Charging;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Dodge;
-using VoxelEngine.Player.Grapple;
-using VoxelEngine.Railway;
-using VoxelEngine.Railway.Carts;
-using VoxelEngine.Simulation.Fishing;
-using VoxelEngine.Simulation.Smithing;
-using VoxelEngine.Simulation.WorkStations;
+using Voxelite.Audio;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Magic.Arcana.Casting.Charging;
+using Voxelite.Player;
+using Voxelite.Player.Dodge;
+using Voxelite.Player.Grapple;
+using Voxelite.Railway;
+using Voxelite.Railway.Carts;
+using Voxelite.Simulation.Fishing;
+using Voxelite.Simulation.Smithing;
+using Voxelite.Simulation.WorkStations;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>Replays a player's intents (breaks, placements, uses, throws, attacks, casts, work station hits and picks, waystone trips, respawns and inventory actions) through the singleplayer rules and answers each one in order: the authoritative cells around a world intent's target, the inventory when it could change or was refused, then the result. Also refuses the retired raw block edit. Main thread only.</summary>
 internal sealed class IntentReplay

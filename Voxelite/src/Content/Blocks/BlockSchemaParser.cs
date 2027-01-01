@@ -4,16 +4,16 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Loot;
+using Voxelite.Content.Models;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.Graphics;
+using Voxelite.Player;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>Reads and validates the shape-related fields of a block's JSON (material, flame, facing and support, multiblock size, pane, facingFromLook, open, tree wood, collidesByHitbox and hitboxes), each error naming the block file.</summary>
 internal static class BlockSchemaParser

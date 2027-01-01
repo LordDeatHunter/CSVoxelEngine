@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// A mob of the overworld's cave sub-biomes (<see cref="Shardling"/>, <see cref="Sporeling"/>,

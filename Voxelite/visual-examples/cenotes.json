@@ -1,5 +1,5 @@
 {
-  // Cenotes: run with VOXEL_SCRIPT=visual-examples/cenotes.json VOXEL_TIME=147 from OpenGLTest/ (default seed, Dynamic).
+  // Cenotes: run with VOXEL_SCRIPT=visual-examples/cenotes.json VOXEL_TIME=147 from Voxelite/ (default seed, Dynamic).
   // Films the savanna cenote at (423, -272): the sinkhole from over its rim, and from just over its pool, looking up the
   // walls at the vines hanging from the lip. Shots land in visual/cenotes/.
   "steps": [

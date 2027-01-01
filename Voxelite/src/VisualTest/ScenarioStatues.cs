@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Statues;
 
-namespace VoxelEngine.VisualTest;
+namespace Voxelite.VisualTest;
 
 /// <summary>
 /// A scenario's <c>statue</c> step: a Lost Garden statue stood anywhere, posed and holding as the step says, so a stage can

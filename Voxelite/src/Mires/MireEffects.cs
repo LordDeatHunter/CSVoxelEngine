@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Networking.Client;
+using Voxelite.Particles;
+using Voxelite.Player;
 
-namespace VoxelEngine.Mires;
+namespace Voxelite.Mires;
 
 /// <summary>
 /// What a body sinking into quicksand or deep mud sounds and looks like: the mire's own sound (<see cref="MireProfile.Sound"/>)

@@ -1,8 +1,8 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// One ore laid the way tin, fireclay, lead, silver and gold are: <see cref="OreNoiseLattice"/> deposits on a noise of

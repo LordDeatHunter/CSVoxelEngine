@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using NAudio.Wave;
-using VoxelEngine.Content;
-using VoxelEngine.UI;
+using Voxelite.Content;
+using Voxelite.UI;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// The music of a boss fight: the track the nearest boss names (<see cref="Entities.BossSelection.MusicNear"/>), from its

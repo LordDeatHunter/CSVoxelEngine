@@ -1,5 +1,5 @@
 {
-  // Giant scorpion check: run from OpenGLTest/ with
+  // Giant scorpion check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/scorpions.json
   // Shots land in visual/scorpions/. The camera hovers (creative flight, so it is immune and the scorpion still
   // chases it) over the deep desert of biome-grade.json at (256, 0), ground 9. A scorpion spawned six blocks

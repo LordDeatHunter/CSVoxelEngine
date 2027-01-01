@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Simulation.Caves;
+using Voxelite.Simulation.Caves;
 
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>Every dungeon's reader: what the strip tells a player standing at a point, or null outside them all. No two
 /// dungeons share a cell, so the first that knows the point answers. Authoritative side only; main thread only.</summary>

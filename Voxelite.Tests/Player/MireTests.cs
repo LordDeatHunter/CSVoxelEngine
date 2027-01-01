@@ -1,11 +1,11 @@
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Mires;
-using VoxelEngine.Player;
-using VoxelEngine.VisualTest;
+using Voxelite.Mires;
+using Voxelite.Player;
+using Voxelite.VisualTest;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The one rule of ground that swallows a body (<see cref="MireRules"/>), for every block that has it: who
 /// struggles goes under, and slow walking gets out again from any depth.</summary>

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Look;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Look;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>
 /// The main page's geometry in canvas units, GL-free: the title's frame at the top left, a stem running down from it and
@@ -15,7 +15,7 @@ public static class MainPageLayout
     // The page at the reference size; a larger canvas moves it in from the corner a little, by whole art pixels
     private static readonly Vector2 Margin = new(72f, 56f);
     private static readonly Vector2 SpareShare = new(0.1f, 0.3f);
-    private static readonly Vector2 TitleFrameSize = new(1336f, 176f);
+    private static readonly Vector2 TitleFrameSize = new(944f, 176f);
 
     // Each entry's plate, top to bottom
     private static readonly Vector2[] PlateSizes =

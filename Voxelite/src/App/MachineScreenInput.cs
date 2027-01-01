@@ -1,16 +1,16 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Machines;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Stations;
+using Voxelite.Interaction;
+using Voxelite.Networking.Client;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Machines;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// Fills a machine's screen (<see cref="MachineView"/>) from the world every frame and answers its clicks for

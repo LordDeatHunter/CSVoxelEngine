@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Tuning of the chamber landforms (<see cref="VoxelEngine.WorldGen.Chambers.Forms"/>): how many themes and forms a
+/// Tuning of the chamber landforms (<see cref="Voxelite.WorldGen.Chambers.Forms"/>): how many themes and forms a
 /// room takes, the pillars' proportions and the room every form leaves free.
 /// </summary>
 public static class ChamberFormConfig

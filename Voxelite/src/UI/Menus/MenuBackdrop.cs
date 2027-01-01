@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>
 /// Where the main menu's snapshot backdrop sits at a moment, GL-free: scaled to cover the screen with a little to spare,

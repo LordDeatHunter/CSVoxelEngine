@@ -1,5 +1,5 @@
 {
-  // What a fallen battle tower leaves in the desert and in the cold (TowerRubble): run from OpenGLTest/ with
+  // What a fallen battle tower leaves in the desert and in the cold (TowerRubble): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tower-ruin-biomes.json
   // Shots land in visual/tower-ruin-biomes/. Default seed: a desert tower centered at (4051, -1216), ground slab y 8, roof
   // y 36, and a taiga one at (3727, 1877), ground slab y 31, roof y 59, four floors each. towerdefeat runs from above the

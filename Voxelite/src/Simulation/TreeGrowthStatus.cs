@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>What one <see cref="TreeGrowthWriter.Grow"/> call did.</summary>
 public enum TreeGrowthStatus

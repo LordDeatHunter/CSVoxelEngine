@@ -2,7 +2,7 @@ using System;
 using System.Numerics;
 using System.Runtime.Intrinsics;
 
-namespace VoxelEngine.Data;
+namespace Voxelite.Data;
 
 /// <summary>
 /// <see cref="Frustum.IntersectsAABB"/> for eight equal cubes at once, given by their low corners: each plane's offset

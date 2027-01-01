@@ -2,7 +2,7 @@
 that opens from a spell table draws its orbs, arcs and text over (Rendering/Overlays/CircleScreenRenderer.cs, laid out
 by UI/Circle/CircleScreenLayout.cs, whose texel numbers this file repeats).
 
-Writes, under OpenGLTest/assets/textures/arcana/circle:
+Writes, under Voxelite/assets/textures/arcana/circle:
   table.png    608x344  the table: the orb tray on the left, the inlaid circle with its heart and four ring wells in
                         the middle, the slot rail under it and the pinned note page on the right
   slot.png     58x60    one plaque of the slot rail (the screen draws one per spell slot of the staff), for up to four
@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import texture_folders  # a flat texture path finds the file in its group folder
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "OpenGLTest", "assets", "textures", "arcana", "circle")
+OUT = os.path.join(ROOT, "Voxelite", "assets", "textures", "arcana", "circle")
 
 # ---- palette ---------------------------------------------------------------------------------------------
 

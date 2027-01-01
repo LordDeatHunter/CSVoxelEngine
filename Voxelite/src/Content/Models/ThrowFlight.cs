@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>How a flying projectile's drawn copy turns (an item's <c>throwModel.flight</c>).</summary>
 public enum ThrowFlight

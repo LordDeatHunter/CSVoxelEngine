@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// Reads and writes a world's <see cref="FileName"/>: the permanent chop damage of its natural trunk cells

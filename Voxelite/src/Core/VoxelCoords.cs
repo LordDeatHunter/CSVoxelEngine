@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Core;
+namespace Voxelite.Core;
 
 /// <summary>
 /// Chunk/world coordinate math shared by generation, physics and scheduling code.

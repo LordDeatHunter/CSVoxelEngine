@@ -1,7 +1,7 @@
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Saves;
+namespace Voxelite.Tests.Saves;
 
 public sealed class WorldSeedParserTests
 {

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.WorldGen.Garden.Statues;
+namespace Voxelite.WorldGen.Garden.Statues;
 
 /// <summary>
 /// The puzzle of the three holding statues: they stand in a row with their arms out, each under a sign, and each wants one

@@ -1,14 +1,14 @@
 using System;
-using VoxelEngine.WorldGen.Anomalies;
-using VoxelEngine.WorldGen.Arches;
-using VoxelEngine.WorldGen.Monoliths;
-using VoxelEngine.WorldGen.Prows;
-using VoxelEngine.WorldGen.Shapes;
-using VoxelEngine.WorldGen.Spires;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Anomalies;
+using Voxelite.WorldGen.Arches;
+using Voxelite.WorldGen.Monoliths;
+using Voxelite.WorldGen.Prows;
+using Voxelite.WorldGen.Shapes;
+using Voxelite.WorldGen.Spires;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Where the bamboo groves lie: a small mini-biome inside the jungle and the warm wet forest at its edge, at most

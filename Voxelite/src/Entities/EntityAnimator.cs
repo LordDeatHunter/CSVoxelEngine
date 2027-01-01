@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.Posing;
-using VoxelEngine.Player;
+using Voxelite.Entities.Posing;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// Plays an entity's Blockbench keyframe clips (<see cref="AnimationClip"/>) on its rig, one

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Content.Definitions;
 
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>
 /// A model with its parent chain already flattened: every texture variable merged

@@ -1,6 +1,6 @@
 """Deterministic generator of the spell effect strips of the magic system.
 
-Writes OpenGLTest/assets/textures/arcana/fx/<name>.png and <name>.json:
+Writes Voxelite/assets/textures/arcana/fx/<name>.png and <name>.json:
   <aspect>_body.png    the flying or held body of the aspect's form, a 32 px loop (17; arcana_fx_bodies.py)
   <aspect>_impact.png  its hit, a 64 px one-shot whose last frame is empty (17; arcana_fx_impacts.py)
   gas.png              the alembic gas: a 64 px tile that repeats both ways and rolls slowly, in grays (the game tints it)

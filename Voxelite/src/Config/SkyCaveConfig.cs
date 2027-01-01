@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the caves in a Dynamic world's large sky islands (<c>WorldGen/Sky/Caves</c>). They are no feature of an island:

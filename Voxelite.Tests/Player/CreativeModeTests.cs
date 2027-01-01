@@ -1,11 +1,11 @@
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
-using VoxelEngine.VisualTest;
+using Voxelite.Player;
+using Voxelite.Simulation;
+using Voxelite.VisualTest;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 public sealed class CreativeModeTests
 {

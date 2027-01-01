@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// A found part a station needs fitted before it works (a multiblock's or a carburizer's <c>fitting</c> object): the

@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Mires;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Mires;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.UnderJungle;
+namespace Voxelite.WorldGen.UnderJungle;
 
 /// <summary>
 /// The pits in the underground jungle's floor: black tar in the open, deep mud in the wet and overgrown ground. At most one

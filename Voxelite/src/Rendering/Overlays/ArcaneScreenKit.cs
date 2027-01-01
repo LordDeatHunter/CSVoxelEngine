@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Data;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Content.Arcana;
+using Voxelite.Data;
+using Voxelite.Magic.Arcana;
+using Voxelite.UI;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// What the arcane tables' screens (<see cref="CircleScreenRenderer"/>, <see cref="OrbTableScreenRenderer"/>) draw with:

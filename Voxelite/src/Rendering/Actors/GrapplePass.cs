@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Grapple;
-using VoxelEngine.Player.Posing;
+using Voxelite.Chunks;
+using Voxelite.Graphics;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Player.Grapple;
+using Voxelite.Player.Posing;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// Draws every grappling hook that is out, the local player's and the remote ones alike: the rope from the thrower's

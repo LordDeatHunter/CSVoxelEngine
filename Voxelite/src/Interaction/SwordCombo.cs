@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The sword's three-swing chain, GL-free so the attack loop and the tests share it. A click

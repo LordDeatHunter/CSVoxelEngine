@@ -1,8 +1,8 @@
 using System;
 using Silk.NET.OpenGL;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Rendering.Geometry;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// The per-pass <c>TIME_ELAPSED</c> query ring and its once-a-frame <see cref="GpuTimingGate"/>

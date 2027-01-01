@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.TowerMobs;
+namespace Voxelite.Entities.TowerMobs;
 
 /// <summary>
 /// The battle tower (by its placement cell, <paramref name="CellX"/>, <paramref name="CellZ"/>) and the floor

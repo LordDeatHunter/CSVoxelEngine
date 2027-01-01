@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Crafting;
+namespace Voxelite.UI.Crafting;
 
 /// <summary>
 /// GL-free geometry of one crafting row in canvas units: the item's icon, two lines of text, the [?] button, the parts right-aligned and,

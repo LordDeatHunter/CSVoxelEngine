@@ -1,4 +1,4 @@
-// The desert's vulture and giant scarab: run with VOXEL_SCRIPT=visual-examples/desert-fauna.json from OpenGLTest/,
+// The desert's vulture and giant scarab: run with VOXEL_SCRIPT=visual-examples/desert-fauna.json from Voxelite/,
 // by day (VOXEL_TIME=147) and again by night (VOXEL_TIME=1494). Shots land in visual/desert-fauna/.
 // The open desert at (384, 0), ground 9-10 (the camel scenario's spot). The player is in creative (immune, so
 // neither creature minds them) except where a step says otherwise.

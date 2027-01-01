@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Effects.Water.Shores;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Loot;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Effects.Water.Shores;
+using Voxelite.Entities;
+using Voxelite.Player;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>The tuning of a fluid block's <c>flow</c>: its sideways flow (<c>tickDivisor</c>, <c>range</c>) and what a body
 /// in it meets (<c>swimSpeed</c>, <c>wets</c>, <c>eyeFog</c>, linear 0..1 sRGB).</summary>

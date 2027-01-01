@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>
 /// How large an aspect's icon (<see cref="Texels"/> square) is drawn in the room a page gives it, GL-free: a whole number

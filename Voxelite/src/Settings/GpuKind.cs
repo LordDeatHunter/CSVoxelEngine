@@ -1,4 +1,4 @@
-namespace VoxelEngine.Settings;
+namespace Voxelite.Settings;
 
 /// <summary>What kind of GPU a <see cref="HardwareInfo"/> names (<see cref="PresetRecommender.KindOf"/>).</summary>
 public enum GpuKind

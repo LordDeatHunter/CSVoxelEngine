@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Prows;
+namespace Voxelite.WorldGen.Prows;
 
 /// <summary>What a prow was rolled and measured to: its root at the wall's edge, its heading, its shape in blocks, and the land
 /// it grows from, whose ground and rock it wears out over whatever lies under it

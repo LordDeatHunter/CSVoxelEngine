@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Menus.Character;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Menus.Character;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>The mouse on the main menu's character page: presses, drags, releases and the wheel, carried from the window to
 /// the canvas and handed to its <see cref="CharacterController"/>. Its hex field is typed in like every menu field

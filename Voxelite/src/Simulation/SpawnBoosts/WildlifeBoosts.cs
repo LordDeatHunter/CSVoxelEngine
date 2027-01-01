@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Simulation.SpawnBoosts;
+namespace Voxelite.Simulation.SpawnBoosts;
 
 /// <summary>
 /// The spawn boosts of the wild animals (<see cref="SpawnBoostTable"/>'s rows of the species a

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Dens;
+namespace Voxelite.WorldGen.Dens;
 
 /// <summary>
 /// The dens a Dynamic world has over the first ones (<see cref="SpiderDenConfig.ExtraChance"/>), and which of them this

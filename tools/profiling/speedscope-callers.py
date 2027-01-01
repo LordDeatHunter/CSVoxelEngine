@@ -1,10 +1,10 @@
 """usage: parents.py speedscope.json group-signature target-substring [depth]
-Attributes time where target is on the stack to the nearest VoxelEngine ancestor chain (depth frames)."""
+Attributes time where target is on the stack to the nearest Voxelite ancestor chain (depth frames)."""
 import json, sys, re
 from collections import defaultdict
 d = json.load(open(sys.argv[1], encoding='utf-8')); sigk, target = sys.argv[2], sys.argv[3]; depth = int(sys.argv[4]) if len(sys.argv) > 4 else 2
 fr = [f['name'] for f in d['shared']['frames']]
-sh = lambda n: re.sub(r'\(.*', '', n).replace('VoxelEngine!VoxelEngine.', '')[:90]
+sh = lambda n: re.sub(r'\(.*', '', n).replace('Voxelite!Voxelite.', '')[:90]
 acc = defaultdict(float); tot = 0
 for p in d['profiles']:
     evs = p['events']
@@ -16,7 +16,7 @@ for p in d['profiles']:
             names = [fr[i] for i in st]
             idx = next((k for k, n in enumerate(names) if target in n), None)
             if idx is not None:
-                anc = [sh(n) for n in names[:idx] if n.startswith('VoxelEngine!')][-depth:]
+                anc = [sh(n) for n in names[:idx] if n.startswith('Voxelite!')][-depth:]
                 acc[' > '.join(anc)] += t - last; tot += t - last
         last = t
         if e['type'] == 'O': st.append(e['frame'])

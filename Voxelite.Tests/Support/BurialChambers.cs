@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Pyramids;
-using VoxelEngine.WorldGen.Pyramids;
+using Voxelite.Player;
+using Voxelite.Simulation.Pyramids;
+using Voxelite.WorldGen.Pyramids;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>A pyramid set down so that its burial chamber lies on a flat test floor. Nothing of it is built: the hall is
 /// open air, and only what the fight for it writes stands in the doorway.</summary>

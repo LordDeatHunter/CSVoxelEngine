@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>How a waystone arrival search ended (<see cref="WaystoneArrivalSpot.Status"/>).</summary>
 public enum WaystoneArrivalStatus

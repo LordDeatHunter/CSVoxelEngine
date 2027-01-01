@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>
 /// GL-free scroll of a one-line text that is wider than its box: the text rests at its start, travels to

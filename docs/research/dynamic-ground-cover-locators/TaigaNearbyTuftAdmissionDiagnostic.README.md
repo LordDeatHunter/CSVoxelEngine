@@ -90,13 +90,13 @@ air, occupancy or normal/planner-probe final stamping.
 ## Future procedure only
 
 Root must review this exact source and grant a bounded diagnostic window.
-Only then copy it by name to `OpenGLTest.Tests/WorldGen/Features/` in the
+Only then copy it by name to `Voxelite.Tests/WorldGen/Features/` in the
 assigned isolated checkout, verify byte identity, build the Release
 solution with installed SDK 10 and scoped
 `DOTNET_ROLL_FORWARD=LatestMajor`, discover exactly one method and run only:
 
 ```text
-FullyQualifiedName=VoxelEngine.Tests.WorldGen.Features.TaigaNearbyTuftAdmissionDiagnosticTests.FixedNearbyLatticeReportsTuftGatesAndDistinctColumns
+FullyQualifiedName=Voxelite.Tests.WorldGen.Features.TaigaNearbyTuftAdmissionDiagnosticTests.FixedNearbyLatticeReportsTuftGatesAndDistinctColumns
 ```
 
 Preserve source, both csprojs, owner APIs and exact inclusion, argv/cwd/

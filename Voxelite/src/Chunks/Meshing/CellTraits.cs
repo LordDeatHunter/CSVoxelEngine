@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>What the greedy pass asks of a cell and of the ones around it (<see cref="GreedyCells"/>).</summary>
 [Flags]

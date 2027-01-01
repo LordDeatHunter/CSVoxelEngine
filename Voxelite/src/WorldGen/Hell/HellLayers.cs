@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Hell;
+namespace Voxelite.WorldGen.Hell;
 
 /// <summary>
 /// Where hell's layers lie: layer 0 starts at <see cref="WorldGenerationConfig.HellTopY"/>

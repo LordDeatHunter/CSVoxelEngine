@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Tuning of a tamed companion (<see cref="VoxelEngine.Entities.Taming.TameSpec.Companion"/>, the pet mouse): how it roams
+/// Tuning of a tamed companion (<see cref="Voxelite.Entities.Taming.TameSpec.Companion"/>, the pet mouse): how it roams
 /// round its owner, which drops it fetches, and when it turns up beside an owner it lost.
 /// </summary>
 public static class CompanionConfig

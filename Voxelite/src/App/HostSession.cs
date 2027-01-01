@@ -1,9 +1,9 @@
-using VoxelEngine.Networking.Hosting;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.Menus;
+using Voxelite.Networking.Hosting;
+using Voxelite.UI;
+using Voxelite.UI.Hud;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The world this game is hosting, if any (<see cref="HostedServer"/>): started from the menu's HOST page, ticked

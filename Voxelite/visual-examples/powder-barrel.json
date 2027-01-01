@@ -1,5 +1,5 @@
 // The powder barrel (docs/agents/recipes-and-metalworks.md, "Barrel"): run with VOXEL_SCRIPT=visual-examples/powder-barrel.json
-// VOXEL_TIME=147 from OpenGLTest/, a minute and a half (and once more with VOXEL_RENDERER=vulkan). Shots land in
+// VOXEL_TIME=147 from Voxelite/, a minute and a half (and once more with VOXEL_RENDERER=vulkan). Shots land in
 // visual/powder-barrel/. row: a barrel for every length of its fuse, none to 8 rope, over little to all of the powder; fuse-*:
 // the longest from both sides; by-hand-*: rope put in, and refused where there is no powder; tooltip: a carried one; burn-*:
 // a fuse of 6 burning down over 1 powder, small-*: its blast; full-*: a full one's, which sets off the barrel beside it.

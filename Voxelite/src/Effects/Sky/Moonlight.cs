@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Sky;
+namespace Voxelite.Effects.Sky;
 
 /// <summary>
 /// GL-free key-light rule: what lights the world directly and casts its shadows. By day that is the

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Quests;
+namespace Voxelite.Content.Quests;
 
 /// <summary>
 /// The published <see cref="QuestBook"/>, set once by <see cref="ContentRegistry.Load"/> before the

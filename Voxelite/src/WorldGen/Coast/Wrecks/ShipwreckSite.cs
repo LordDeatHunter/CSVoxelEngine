@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Coast.Wrecks;
+namespace Voxelite.WorldGen.Coast.Wrecks;
 
 /// <summary>
 /// One shipwreck, as its cell's hash and its beach decided it (<see cref="ShipwreckSites"/>). <see cref="Blueprint"/>

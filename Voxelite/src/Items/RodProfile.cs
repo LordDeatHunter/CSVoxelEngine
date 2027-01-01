@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// A fishing rod (an item's <c>rod</c>): how fast a full wind-up throws the lure (<see cref="CastSpeed"/>, scaled by the

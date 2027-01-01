@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Sky.Islands;
 
-namespace VoxelEngine.WorldGen.Sky.Caves;
+namespace Voxelite.WorldGen.Sky.Caves;
 
 /// <summary>
 /// Carves the caves of a large island out of its finished land, whatever feature that carries: one to three chambers at

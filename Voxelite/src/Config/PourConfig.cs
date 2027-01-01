@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// How a crucible's pour into a mold reads on the body (<c>Player/Posing/PourPose</c>): the crucible is brought down

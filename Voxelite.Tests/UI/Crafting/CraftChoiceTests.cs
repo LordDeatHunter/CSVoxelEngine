@@ -1,12 +1,12 @@
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.UI.Crafting;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
+using Voxelite.UI.Crafting;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.Crafting;
+namespace Voxelite.Tests.UI.Crafting;
 
 /// <summary>
 /// The crafting list spends only what the player picked: a kept way is repeated and never swapped for another, the server

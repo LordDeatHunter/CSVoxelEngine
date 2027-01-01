@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Data;
-using VoxelEngine.Simulation.Museum;
-using VoxelEngine.UI;
+using Voxelite.Content.Shapes;
+using Voxelite.Data;
+using Voxelite.Simulation.Museum;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>Engraves the brass plates of the museum pedestals near the eye (<see cref="WorldTextBatch"/>): the dinosaur's name
 /// over how many of its bones are missing. Main thread only.</summary>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>The one rule that picks an interactive widget's <see cref="WidgetState"/>, GL-free.</summary>
 public static class WidgetStates

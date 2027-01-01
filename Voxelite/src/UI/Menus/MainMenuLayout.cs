@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Rendering.Overlays.Menus;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Rendering.Overlays.Menus;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>
 /// Pure screen layout of the main menu in canvas units (see <see cref="UiCanvas"/>; origin

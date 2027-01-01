@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Items;
+using Voxelite.Content.Recipes;
+using Voxelite.Items;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>
 /// The iron chain as relations, so retuning a recipe can never strand the player: ore from the quern is smelted by the

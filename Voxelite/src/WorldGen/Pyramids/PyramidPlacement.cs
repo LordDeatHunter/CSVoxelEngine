@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.WorldGen.Pyramids;
+namespace Voxelite.WorldGen.Pyramids;
 
 /// <summary>
 /// Where the desert pyramids stand: one hashed candidate per <see cref="PyramidConfig.CellBlocks"/> cell, a pure function of

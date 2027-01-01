@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.UI.Menus;
+using Voxelite.Data;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>
 /// The color a picker holds, GL-free: moved by a drag over its square or its hue strip, typed as hex or set outright (a

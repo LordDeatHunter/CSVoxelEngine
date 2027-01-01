@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Lod;
-using VoxelEngine.WorldGen;
+using Voxelite.Lod;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Chunks.Streaming;
+namespace Voxelite.Chunks.Streaming;
 
 /// <summary>
 /// Handles continuous chunk generation in background threads, around every focus of a

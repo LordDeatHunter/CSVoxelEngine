@@ -6,10 +6,10 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Silk.NET.Core.Native;
 using Silk.NET.OpenGL;
-using VoxelEngine.Graphics.Vulkan.EntryPoints;
+using Voxelite.Graphics.Vulkan.EntryPoints;
 using Xunit;
 
-namespace VoxelEngine.Tests.Graphics.Vulkan;
+namespace Voxelite.Tests.Graphics.Vulkan;
 
 /// <summary>The GL calls the Vulkan renderer stands in for.</summary>
 public sealed class EntryPointTests
@@ -17,7 +17,7 @@ public sealed class EntryPointTests
     private static string SourceRoot()
     {
         for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder != null; folder = folder.Parent)
-            if (Directory.Exists(Path.Combine(folder.FullName, "OpenGLTest", "src"))) return Path.Combine(folder.FullName, "OpenGLTest", "src");
+            if (Directory.Exists(Path.Combine(folder.FullName, "Voxelite", "src"))) return Path.Combine(folder.FullName, "Voxelite", "src");
         throw new DirectoryNotFoundException("the game's sources are not above the test output");
     }
 

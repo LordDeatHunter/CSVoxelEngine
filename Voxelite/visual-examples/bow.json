@@ -1,5 +1,5 @@
 {
-  // Bow check: run from OpenGLTest/ with
+  // Bow check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/bow.json
   // Shots land in visual/bow/. The camera hovers in the open sky over the spawn with a stone wall eight blocks ahead.
   // The bow is held at rest (a straight string between the limb tips), then drawn to full in third person (the

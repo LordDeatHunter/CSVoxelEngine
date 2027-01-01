@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Passages;
+namespace Voxelite.WorldGen.Passages;
 
 /// <summary>
 /// One mountain passage: a bowed axis through (<see cref="X"/>, <see cref="Z"/>) along the unit direction

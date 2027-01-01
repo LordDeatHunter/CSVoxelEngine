@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Arcana;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
+using Voxelite.Saves;
+using Voxelite.Simulation.Arcana;
 using Xunit;
-using static VoxelEngine.Tests.Simulation.Arcana.ArcanaWorksRig;
+using static Voxelite.Tests.Simulation.Arcana.ArcanaWorksRig;
 
-namespace VoxelEngine.Tests.Simulation.Arcana;
+namespace Voxelite.Tests.Simulation.Arcana;
 
 /// <summary>The arcana works in a live world.</summary>
 [Collection("Worldgen seed")]

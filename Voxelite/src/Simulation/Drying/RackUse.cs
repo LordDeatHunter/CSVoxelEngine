@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Simulation.Drying;
+namespace Voxelite.Simulation.Drying;
 
 /// <summary>What a right-click on a drying rack did to the hand.</summary>
 /// <param name="Consume">Whether one of the held item was hung up or rubbed in.</param>

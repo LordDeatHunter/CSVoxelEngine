@@ -2,11 +2,11 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Sources;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// Writes the folder an <see cref="ImportedMapSource"/> reads: <c>columns/&lt;cx&gt;_&lt;cz&gt;.col</c>

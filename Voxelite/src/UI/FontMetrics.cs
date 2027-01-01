@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using System.Numerics;
 using StbTrueTypeSharp;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>
 /// A TrueType font's printable ASCII range baked with <c>stbtt_BakeFontBitmap</c>, and everything that is pure CPU

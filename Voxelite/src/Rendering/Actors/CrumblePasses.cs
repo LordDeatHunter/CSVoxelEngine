@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Graphics;
-using VoxelEngine.Particles.Crumble;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Chunks;
+using Voxelite.Graphics;
+using Voxelite.Particles.Crumble;
+using Voxelite.Player;
+using Voxelite.Rendering.Geometry;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// Draws the pieces of the blocks that just broke (<see cref="CrumblePool"/>). A break's geometry is uploaded once, the

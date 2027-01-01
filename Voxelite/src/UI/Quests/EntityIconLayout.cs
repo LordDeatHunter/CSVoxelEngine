@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.UI.Quests;
+namespace Voxelite.UI.Quests;
 
 /// <summary>
 /// How an entity is laid out as an icon, GL-free: its rest pose (every cube of every part, through that part's matrix)

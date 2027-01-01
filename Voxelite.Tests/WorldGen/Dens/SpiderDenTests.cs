@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
-using VoxelEngine.WorldGen.Dens;
+using Voxelite.WorldGen.Dens;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Dens;
+namespace Voxelite.Tests.WorldGen.Dens;
 
 /// <summary>The spider dens (<see cref="SpiderDenSites"/>, <see cref="SpiderDenStamp"/>).</summary>
 [Collection("Worldgen seed")]
@@ -49,5 +49,5 @@ public sealed class SpiderDenTests : IDisposable
     }
 
     private static int RuinPlacementHeight(DenSite site) =>
-        VoxelEngine.WorldGen.Structures.RuinPlacement.HeightAt(site.CenterX, site.CenterZ);
+        Voxelite.WorldGen.Structures.RuinPlacement.HeightAt(site.CenterX, site.CenterZ);
 }

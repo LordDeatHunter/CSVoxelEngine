@@ -1,6 +1,6 @@
-using VoxelEngine.Magic.Arcana.Casting.Self;
+using Voxelite.Magic.Arcana.Casting.Self;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>Seek: the spell has a will of its own. Each form reads <see cref="FormTuning.Seek"/>: a bolt curves to the
 /// nearest mob, a boulder rolls after one once it lands, a pane walks forward, a bubble drifts after a mob, a slam and a

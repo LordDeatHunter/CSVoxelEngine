@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.WorldGen.Sky.Islands;
+namespace Voxelite.WorldGen.Sky.Islands;
 
 /// <summary>
 /// Builds an island's land from its plan. The density of its lobes and tubes, softly joined and bent by a broad and a

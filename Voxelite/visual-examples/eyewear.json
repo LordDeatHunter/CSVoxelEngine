@@ -1,6 +1,6 @@
 {
   // What is worn on the eyes, on a flat world: accessories shown in place of the vanity eyewear, the night vision visor close up and
-  // the view through it. Run from OpenGLTest/ with VOXEL_TIME=147 (day) and with VOXEL_TIME=1494 (night), VOXEL_SCRIPT=visual-examples/eyewear.json,
+  // the view through it. Run from Voxelite/ with VOXEL_TIME=147 (day) and with VOXEL_TIME=1494 (night), VOXEL_SCRIPT=visual-examples/eyewear.json,
   // copying the first run's shots away before the second, and with VOXEL_RENDERER=vulkan. night-vision.json has the generated world.
   "output": "visual/eyewear",
   "testWorld": {

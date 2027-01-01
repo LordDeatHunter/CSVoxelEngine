@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Interaction;
+using Voxelite.Items;
 
-namespace VoxelEngine.Whips;
+namespace Voxelite.Whips;
 
 /// <summary>Where a lash ends: on <paramref name="Mob"/>, its blow aimed at <paramref name="Point"/> of the body, or with no mob
 /// on the wall it met or at its full range. <paramref name="Tip"/> is where its tip is drawn at the crack: on the skin of the

@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>
 /// One screen-space draw of a single glyph: its atlas UV rect and where to place it. Produced by

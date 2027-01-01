@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Dodge;
-using VoxelEngine.Player.Look;
-using VoxelEngine.Player.Posing;
-using VoxelEngine.Rendering.Actors;
+using Voxelite.Content.Models;
+using Voxelite.Entities.Taming;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Player.Dodge;
+using Voxelite.Player.Look;
+using Voxelite.Player.Posing;
+using Voxelite.Rendering.Actors;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player.Look;
+namespace Voxelite.Tests.Player.Look;
 
 /// <summary>How a skirt's cloth hangs over the legs in every way a player moves.</summary>
 public sealed class SkirtTests

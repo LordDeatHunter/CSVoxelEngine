@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// The server's view of one player's glider: its client reports it open with each state, judged once the state's move is.

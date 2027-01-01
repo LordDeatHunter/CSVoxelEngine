@@ -1,5 +1,5 @@
 // Mist weather check (MistCycle, WeatherClock.ForceMist, EyeAtmosphere's mist fog, ground mist and veil): /mist holds
-// each strength over weather.json's forest spot, clear sky held. Run from OpenGLTest/:
+// each strength over weather.json's forest spot, clear sky held. Run from Voxelite/:
 //   $env:VOXEL_SCRIPT='visual-examples/mist.json'; $env:VOXEL_TIME='147'
 // Shots: 1 strength 0 (reference); 2 strength 0.5 (the distance softened, a pale layer in the hollows); 3 strength 1
 // (visibility down to a few dozen blocks); 4 strength 1 looking down from above the trees (ground-hugging, thinner

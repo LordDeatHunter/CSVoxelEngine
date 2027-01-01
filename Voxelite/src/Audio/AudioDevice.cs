@@ -1,7 +1,7 @@
 using System;
 using Silk.NET.OpenAL;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// The process's one OpenAL Soft device and context, shared by every <see cref="AudioOutput"/>:

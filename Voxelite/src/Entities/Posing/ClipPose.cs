@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Posing;
+namespace Voxelite.Entities.Posing;
 
 /// <summary>
 /// One clip sampled at one time, as a rig pose: what a thing shows that plays its clips one at a time with no

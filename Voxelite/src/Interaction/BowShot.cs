@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.Player.Posing;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.Player.Posing;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The rules of a bow's shot, GL-free and shared by the local player, a server replaying a client's release and the

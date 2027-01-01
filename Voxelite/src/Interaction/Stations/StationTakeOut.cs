@@ -1,17 +1,17 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.Simulation.Crucibles;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Arcana;
+using Voxelite.Simulation.Crucibles;
+using Voxelite.Simulation.Power;
 
-namespace VoxelEngine.Interaction.Stations;
+namespace Voxelite.Interaction.Stations;
 
 /// <summary>
 /// The crouched right-click that takes every input back out of a station: the material of a quern, a spinning wheel or a

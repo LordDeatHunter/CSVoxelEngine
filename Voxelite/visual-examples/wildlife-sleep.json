@@ -1,5 +1,5 @@
 {
-  // Wildlife asleep: run with VOXEL_SCRIPT=visual-examples/wildlife-sleep.json VOXEL_TIME=840 from OpenGLTest/.
+  // Wildlife asleep: run with VOXEL_SCRIPT=visual-examples/wildlife-sleep.json VOXEL_TIME=840 from Voxelite/.
   // Shots land in visual/wildlife-sleep/.
   // The lighting clock starts a minute before sunset (about 894), and each animal lies down at its own bedtime
   // between about 869 and 909 as the night deepens (WildlifeConfig.SleepNightFactorMin..Max). The camera hovers

@@ -1,17 +1,17 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Chests;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Chests;
+namespace Voxelite.Tests.Simulation.Chests;
 
 public sealed class ChestTests
 {

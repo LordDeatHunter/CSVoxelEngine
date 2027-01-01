@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.Entities.SkyMobs;
+namespace Voxelite.Entities.SkyMobs;
 
 /// <summary>
 /// A mob of the sky islands (<see cref="Galeraptor"/>, <see cref="Cloudgolem"/>): a <see cref="RealmMob"/>

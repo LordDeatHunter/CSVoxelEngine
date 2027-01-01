@@ -6,13 +6,13 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <LangVersion>default</LangVersion>
         <Nullable>annotations</Nullable>
-        <AssemblyName>VoxelEngine.WikiExport</AssemblyName>
-        <RootNamespace>VoxelEngine.WikiExport</RootNamespace>
+        <AssemblyName>Voxelite.WikiExport</AssemblyName>
+        <RootNamespace>Voxelite.WikiExport</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
         <!-- Runs the real tree growth engine headlessly and writes the wiki's per-step tree data. -->
-        <ProjectReference Include="..\OpenGLTest\VoxelEngine.csproj" />
+        <ProjectReference Include="..\Voxelite\Voxelite.csproj" />
     </ItemGroup>
 
 </Project>

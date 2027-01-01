@@ -6,25 +6,25 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 using System.Threading;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.HellMobs;
-using VoxelEngine.Entities.SkyMobs;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.Simulation.Lanterns;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.HellMobs;
+using Voxelite.Entities.SkyMobs;
+using Voxelite.Entities.Slimes;
+using Voxelite.Entities.TowerMobs;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Tower;
+using Voxelite.Simulation.Lanterns;
+using Voxelite.Simulation.Chests;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.Core;
+namespace Voxelite.Tests.Core;
 
 /// <summary>
 /// The World lifecycle on the headless path: a storeless world plays at once, a store-backed one

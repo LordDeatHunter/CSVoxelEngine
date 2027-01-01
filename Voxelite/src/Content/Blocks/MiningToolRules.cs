@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Interaction;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// Which tool kinds are a block's right tools (<see cref="BlockType.MiningTools"/>): a right tool mines it with its own

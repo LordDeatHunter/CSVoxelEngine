@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Config;
+using Voxelite.Config;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// The player's stamina, GL-free. It refills at a rate set by the <see cref="StaminaActivity"/> (pausing briefly after

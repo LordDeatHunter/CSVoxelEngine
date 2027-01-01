@@ -1,8 +1,8 @@
 using System;
 using System.Linq;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Sky.Homes;
+namespace Voxelite.WorldGen.Sky.Homes;
 
 /// <summary>The sky people's templates (<c>data/structures/sky_*.json</c>) by the part each plays in a site.</summary>
 internal static class SkyHomeTemplates

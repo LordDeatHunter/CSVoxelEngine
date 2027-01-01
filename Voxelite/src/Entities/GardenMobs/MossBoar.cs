@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Guarding;
-using VoxelEngine.Items;
+using Voxelite.Chunks;
+using Voxelite.Entities.Guarding;
+using Voxelite.Items;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// The moss boar: an overgrown boar that paws the ground (<c>paw</c>, the tell), fixes its line at the last stroke and

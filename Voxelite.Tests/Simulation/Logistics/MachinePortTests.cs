@@ -1,10 +1,10 @@
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Logistics;
+namespace Voxelite.Tests.Simulation.Logistics;
 
 /// <summary>Container-adjacent item movement (plans/TODO.md P-20).</summary>
 public sealed class MachinePortTests

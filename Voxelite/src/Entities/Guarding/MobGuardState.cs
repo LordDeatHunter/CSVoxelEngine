@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Guarding;
+namespace Voxelite.Entities.Guarding;
 
 /// <summary>Where a mob's guard is (<see cref="MobGuard"/>).</summary>
 public enum MobGuardState : byte

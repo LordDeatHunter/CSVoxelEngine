@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.RiverCountry;
+namespace Voxelite.WorldGen.RiverCountry;
 
 /// <summary>
 /// What grows in the jungle's river country (<see cref="JungleRivers.IsAt"/>), in place of the dense jungle's cover: lily

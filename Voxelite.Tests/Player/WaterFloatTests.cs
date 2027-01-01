@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.VisualTest;
+using Voxelite.Player;
+using Voxelite.Simulation.Fluids;
+using Voxelite.VisualTest;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The water depth states' movement (<see cref="PlayerPhysics"/> over <see cref="WaterImmersion"/>).</summary>
 public sealed class WaterFloatTests

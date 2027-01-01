@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Magic.Arcana;
+using Voxelite.Magic.Arcana;
 
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>
 /// The "aspect learned" cards the HUD shows one after another, GL-free: each learned aspect waits its turn, is shown

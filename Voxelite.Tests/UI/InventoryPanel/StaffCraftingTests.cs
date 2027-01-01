@@ -1,11 +1,11 @@
 using System.Linq;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Arcana;
+using Voxelite.Items;
+using Voxelite.Magic.Arcana;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.InventoryPanel;
+namespace Voxelite.Tests.UI.InventoryPanel;
 
 /// <summary>Crafting with a staff as an ingredient spends the least-bound instance, so bound spells are kept.</summary>
 public sealed class StaffCraftingTests

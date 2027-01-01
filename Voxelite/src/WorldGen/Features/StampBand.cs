@@ -1,6 +1,6 @@
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// The inclusive world-y range a feature stamp can write, empty when <see cref="Min"/> is above

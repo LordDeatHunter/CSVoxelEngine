@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.WorldGen.Hell;
+using Voxelite.WorldGen.Hell;
 
-namespace VoxelEngine.Effects.Sky;
+namespace Voxelite.Effects.Sky;
 
 /// <summary>
 /// How the realm layers color the sky and the fog around the eye, GL-free: under

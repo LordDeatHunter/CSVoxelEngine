@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>
 /// One petal of a held model's blossom (<see cref="HeldModel.Petals"/>): its elements, closed as authored, and the hinge

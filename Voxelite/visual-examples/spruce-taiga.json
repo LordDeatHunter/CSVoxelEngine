@@ -1,5 +1,5 @@
 {
-  // Irregular spruce check: run from OpenGLTest/ with
+  // Irregular spruce check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/spruce-taiga.json
   // Shots land in visual/spruce-taiga/. The interior taiga round (-354, -146) on the default seed (the Dynamic
   // profile a scripted run plays; probed headless: every column within 24 blocks is taiga, ground about 14): an

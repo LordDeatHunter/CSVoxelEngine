@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>A moment of a <see cref="GardenBoss"/> the show answers (<see cref="GardenBoss.TryTakeCue"/>), raised from its
 /// clips' own events and its mirrored state, so the authoritative world and a client's mirror play it alike.</summary>

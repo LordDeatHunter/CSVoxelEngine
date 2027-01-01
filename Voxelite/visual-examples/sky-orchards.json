@@ -1,6 +1,6 @@
 {
   // Floating orchards and lake islands: run with VOXEL_SCRIPT=visual-examples/sky-orchards.json VOXEL_TIME=147 from
-  // OpenGLTest/ (default seed, Dynamic). Films the orchard on the flat island (82, 783, 28) from above and by its pool (the
+  // Voxelite/ (default seed, Dynamic). Films the orchard on the flat island (82, 783, 28) from above and by its pool (the
   // sky's mobs cleared first), then the lake islands (-218, 706, -214) and (58, 605, 454). Shots land in visual/sky-orchards/.
   "steps": [
     { "op": "fly", "on": true },

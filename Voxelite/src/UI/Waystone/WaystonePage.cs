@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Waystone;
+namespace Voxelite.UI.Waystone;
 
 /// <summary>Which page of the waystone screen is up (<see cref="WaystoneView.Page"/>).</summary>
 public enum WaystonePage

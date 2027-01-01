@@ -1,8 +1,8 @@
-using VoxelEngine.Audio;
-using VoxelEngine.Player;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Audio;
+using Voxelite.Player;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// What a right-click on a Lost Garden statue does: lays one of the held item into empty hands that are held out, takes it

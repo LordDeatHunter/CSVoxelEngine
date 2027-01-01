@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Particles.LavaStirs;
+using Voxelite.Particles.LavaStirs;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// Uploads the lava disturbances to a world program (<c>uLavaStir*</c> in test-vertex.glsl and test-fragment.glsl): the

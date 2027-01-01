@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>
 /// The relief layer is a pure function of position and the world seed: a seed swap changes it,

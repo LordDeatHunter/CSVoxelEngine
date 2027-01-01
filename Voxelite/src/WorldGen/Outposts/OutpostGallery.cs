@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Outposts;
+namespace Voxelite.WorldGen.Outposts;
 
 /// <summary>
 /// One mine gallery of an outpost: a straight corridor three wide and <see cref="OutpostConfig.GalleryHeight"/> high leaving the hall's center along

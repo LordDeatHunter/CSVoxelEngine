@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Ocean;
+using Voxelite.WorldGen.Ocean;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Sea stacks: rock pillars rising out of the shallow ocean near a coast, decided per

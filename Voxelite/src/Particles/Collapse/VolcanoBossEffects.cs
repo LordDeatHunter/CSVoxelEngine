@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles.LavaStirs;
-using VoxelEngine.Simulation.Caves;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Juice;
+using Voxelite.Particles.LavaStirs;
+using Voxelite.Simulation.Caves;
 
-namespace VoxelEngine.Particles.Collapse;
+namespace Voxelite.Particles.Collapse;
 
 /// <summary>
 /// The cosmetic show of a Magma Elemental's fight, played from what the body itself reports, so the authoritative world

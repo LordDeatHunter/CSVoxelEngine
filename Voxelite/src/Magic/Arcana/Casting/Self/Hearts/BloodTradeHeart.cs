@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Self.Hearts;
+namespace Voxelite.Magic.Arcana.Casting.Self.Hearts;
 
 /// <summary>Blood on yourself: the health the cast was paid with comes back as mana.</summary>
 internal sealed class BloodTradeHeart : ISelfHeart

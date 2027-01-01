@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>What a point of the character page is on.</summary>
 public enum CharacterHitKind

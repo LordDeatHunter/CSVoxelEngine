@@ -1,13 +1,13 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Simulation;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>Casting: pouring a crucible of molten metal into a fired mold, letting it set and taking the result
 /// out.</summary>

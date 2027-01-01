@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Simulation;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Simulation;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Features;
+namespace Voxelite.Tests.WorldGen.Features;
 
 /// <summary>The bamboo groves (<see cref="BambooGroves"/>, <see cref="BambooStamp"/>).</summary>
 [Collection("Worldgen seed")]

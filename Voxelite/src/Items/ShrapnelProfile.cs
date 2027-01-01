@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Config;
+using Voxelite.Config;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// One hit's bone-shrapnel payload: how many fragments a landed melee hit sprays and the damage each

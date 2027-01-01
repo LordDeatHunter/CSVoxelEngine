@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Cenotes: a round sinkhole in the jungle or the savanna (Dynamic worlds only), its rim a lip that overhangs the pit

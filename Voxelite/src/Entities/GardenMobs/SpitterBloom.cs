@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Chunks;
+using Voxelite.Entities.Goblins;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// The spitter bloom: a big flower rooted on a floor, a wall or a ceiling (<see cref="Face"/>), which never leaves its spot.

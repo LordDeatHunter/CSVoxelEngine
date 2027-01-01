@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.WorldGen.Outposts;
+using Voxelite.WorldGen.Outposts;
 
-namespace VoxelEngine.WorldGen.RailTunnels;
+namespace Voxelite.WorldGen.RailTunnels;
 
 /// <summary>
 /// Where a railway cell's station would stand (<see cref="RailNodes"/>): its center column (<see cref="X"/>,

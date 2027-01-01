@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// What the right arm, the body and the held blade do on one frame of a blade swing (a slice or a

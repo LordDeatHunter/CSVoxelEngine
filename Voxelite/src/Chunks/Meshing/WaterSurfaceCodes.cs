@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Data;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.Data;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// GL-free water-surface codes a submerged face keys on: the two-regime 7-bit code the greedy

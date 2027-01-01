@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// How a cavern's cracks are drawn (<see cref="WallCracks.Build"/>): how many leave it, how long and wide they are, how

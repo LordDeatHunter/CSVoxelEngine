@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.DesertHollows;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.Content;
+using Voxelite.WorldGen.DesertHollows;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Desert;
+namespace Voxelite.WorldGen.Desert;
 
 /// <summary>
 /// The desert's oil pools: small, irregular <see cref="BowlPool"/>s of oil standing in dips between the dunes or on the

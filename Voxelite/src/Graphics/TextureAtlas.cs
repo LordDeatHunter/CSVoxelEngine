@@ -6,9 +6,9 @@ using System.Numerics;
 using System.Threading.Tasks;
 using Silk.NET.OpenGL;
 using StbImageSharp;
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>
 /// Loads the individual block textures in <c>assets/textures/blocks/&lt;group&gt;/*.png</c> into one

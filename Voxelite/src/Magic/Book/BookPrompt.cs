@@ -1,6 +1,6 @@
-using VoxelEngine.Magic.Arcana;
+using Voxelite.Magic.Arcana;
 
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>The line under the crosshair while the Codex Arcana is held, GL-free: what the book would do with the thing it
 /// is pointed at. A thing already studied, or carrying nothing, says so at once; a new one asks for the hold, and a

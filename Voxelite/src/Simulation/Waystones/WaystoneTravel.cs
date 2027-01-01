@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>
 /// The local player's waystone trip, after <see cref="WaystoneTeleport"/> allowed and billed it: <see cref="Begin"/>

@@ -1,18 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Sandworms;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Particles;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Player;
-using VoxelEngine.Status;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Loot;
+using Voxelite.Entities;
+using Voxelite.Entities.Sandworms;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Particles;
+using Voxelite.Entities.Goblins;
+using Voxelite.Player;
+using Voxelite.Status;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Owns the sandworm boss (plans/SANDWORM.md): at most one living at a time, never spawned by a ring (it is

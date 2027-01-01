@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Features.Underground;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Features.Underground;
+namespace Voxelite.Tests.WorldGen.Features.Underground;
 
 /// <summary>The progression deposits (<see cref="LayeredOres"/>).</summary>
 [Collection("Worldgen seed")]

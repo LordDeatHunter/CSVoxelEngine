@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>
 /// Colors the art of a character. A gray texel (R = G = B) is a shade of the chosen color: <see cref="NeutralGray"/> is the color

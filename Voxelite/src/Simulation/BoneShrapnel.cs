@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Config;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Config;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Particles;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// The bone-shrapnel effect, owned by <see cref="World"/> and built only where the world is

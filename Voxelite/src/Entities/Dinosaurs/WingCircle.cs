@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Dinosaurs;
+namespace Voxelite.Entities.Dinosaurs;
 
 /// <summary>A level circle in the air: its <paramref name="Center"/> and its <paramref name="Radius"/>.</summary>
 internal readonly record struct WingCircle(Vector3 Center, float Radius)

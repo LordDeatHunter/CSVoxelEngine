@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic;
+namespace Voxelite.Magic;
 
 /// <summary>What one <see cref="SpellFx"/> shows.</summary>
 public enum SpellFxKind : byte

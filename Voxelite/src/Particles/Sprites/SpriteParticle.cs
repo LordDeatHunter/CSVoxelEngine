@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Particles.Sprites;
+namespace Voxelite.Particles.Sprites;
 
 /// <summary>
 /// One live sprite particle: where it is, how it flies (its <see cref="SpriteParticleKind"/>'s forces, or a

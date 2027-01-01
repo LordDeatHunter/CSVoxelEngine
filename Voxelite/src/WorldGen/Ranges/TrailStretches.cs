@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// The kinds a trail runs through as it climbs: carved into the wall under hanging rock, standing out on a shoulder, and

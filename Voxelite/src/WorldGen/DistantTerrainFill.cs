@@ -1,23 +1,23 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Anomalies;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Desert;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.DryTowers;
-using VoxelEngine.WorldGen.LeaningRocks;
-using VoxelEngine.WorldGen.Mires;
-using VoxelEngine.WorldGen.Passages;
-using VoxelEngine.WorldGen.Pyramids;
-using VoxelEngine.WorldGen.Shrines;
-using VoxelEngine.WorldGen.Scorch;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Volcanoes;
-using VoxelEngine.WorldGen.Water;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Anomalies;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Desert;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.DryTowers;
+using Voxelite.WorldGen.LeaningRocks;
+using Voxelite.WorldGen.Mires;
+using Voxelite.WorldGen.Passages;
+using Voxelite.WorldGen.Pyramids;
+using Voxelite.WorldGen.Shrines;
+using Voxelite.WorldGen.Scorch;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Volcanoes;
+using Voxelite.WorldGen.Water;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// A generated chunk as it looks from kilometers away: the real terrain columns, water, rock bands, snow, falls, towers,

@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Interaction.Wheels;
+namespace Voxelite.Interaction.Wheels;
 
 /// <summary>
 /// GL-free: which of a big wheel's cells (<see cref="WheelShape"/>) stand in the loaded world, and the rule of what a

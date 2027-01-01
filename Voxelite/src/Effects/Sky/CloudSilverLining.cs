@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Rendering.Atmosphere;
+using Voxelite.Rendering.Atmosphere;
 
-namespace VoxelEngine.Effects.Sky;
+namespace Voxelite.Effects.Sky;
 
 /// <summary>
 /// GL-free twin of the cloud layer's silver lining (cloud-fragment.glsl): the thin edges of a cloud

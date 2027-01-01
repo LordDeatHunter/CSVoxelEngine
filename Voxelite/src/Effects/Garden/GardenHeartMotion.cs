@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Effects.Garden;
+namespace Voxelite.Effects.Garden;
 
 /// <summary>
 /// How the heart of a garden gate gives way, GL-free, by what opens it: a key turns in the bronze plate and the plate swings

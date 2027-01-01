@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Passages;
+namespace Voxelite.WorldGen.Passages;
 
 /// <summary>What a passage makes of one column.</summary>
 internal enum PassagePart : byte

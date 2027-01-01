@@ -1,6 +1,6 @@
 {
   // A frostburn vein (frostburn_ore, BiomeOres.Frostburn) in a cave under the frozen wasteland, seed 1337 Dynamic: run from
-  // OpenGLTest/ with VOXEL_TIME=147. The ore cell (-1129, -14, 655) faces open cave to its -x side (a headless probe);
+  // Voxelite/ with VOXEL_TIME=147. The ore cell (-1129, -14, 655) faces open cave to its -x side (a headless probe);
   // the camera hovers there with a torch in hand, looking +x at it, then from a step back.
   "steps": [
     { "op": "creative" },

@@ -1,7 +1,7 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
+using Voxelite.Chunks;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// The obsidian crust of a Charred lava lake or lava river (<see cref="ColumnData.LavaPool"/>): the top terrain cell under

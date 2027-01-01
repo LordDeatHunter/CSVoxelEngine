@@ -1,5 +1,5 @@
 // Block fires on built things: run with VOXEL_SCRIPT=visual-examples/block-fire.json VOXEL_TIME=147 (day) or
-// VOXEL_TIME=1494 (night) from OpenGLTest/. On a flat floor stand two logs, a plank wall with stairs and a slab in
+// VOXEL_TIME=1494 (night) from Voxelite/. On a flat floor stand two logs, a plank wall with stairs and a slab in
 // front, a fence, a stone block and a chest; each is struck once (prime). Look for flames following the real shapes
 // (steps, post and rails), the char creeping over the faces with a glowing front, the small flame on the stone that
 // dies by itself, the fire climbing the wall, and the ash drops left at the end. A tall grass tuft and a rose stand in

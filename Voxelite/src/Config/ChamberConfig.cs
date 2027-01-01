@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Tuning of the chamber caves (<see cref="VoxelEngine.WorldGen.Chambers.ChamberCaves"/>, Dynamic only): domed rooms
+/// Tuning of the chamber caves (<see cref="Voxelite.WorldGen.Chambers.ChamberCaves"/>, Dynamic only): domed rooms
 /// from signed distances on a jittered 3D grid, joined to their neighbors by passages and furnished with landforms.
 /// </summary>
 public static class ChamberConfig

@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// The six leaves that cover the Old Bloom, a sixth of a turn apart: the three over its hearts and the three between them.

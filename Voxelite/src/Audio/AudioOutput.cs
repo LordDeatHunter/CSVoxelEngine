@@ -2,7 +2,7 @@ using System;
 using NAudio.Wave;
 using Silk.NET.OpenAL;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// Plays an <see cref="IWaveProvider"/> (16-bit PCM, mono or stereo) through one OpenAL source of

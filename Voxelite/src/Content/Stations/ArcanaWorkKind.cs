@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>Which arcana work a block is (its <c>arcanaWork.kind</c>): what smelts things into aspect gas, or what fills
 /// orbs with it.</summary>

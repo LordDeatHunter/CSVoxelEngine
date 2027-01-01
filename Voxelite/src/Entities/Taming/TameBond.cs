@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation.Chests;
+using Voxelite.Networking;
+using Voxelite.Simulation.Chests;
 
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>
 /// What taming made of an animal: whose it is (<see cref="Owner"/>, the player's name; empty for a singleplayer

@@ -1,10 +1,10 @@
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Player;
-using VoxelEngine.VisualTest;
+using Voxelite.Player;
+using Voxelite.VisualTest;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The cloud boots' air jump (<see cref="PlayerPhysics"/> with <see cref="Camera.GearAirJump"/>).</summary>
 public sealed class AirJumpTests

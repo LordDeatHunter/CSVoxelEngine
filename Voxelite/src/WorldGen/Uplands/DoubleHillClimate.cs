@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Uplands;
+namespace Voxelite.WorldGen.Uplands;
 
 /// <summary>
 /// The 0..1 land weights a column's stacked hills (<see cref="DoubleHills"/>) fade out by: the sea, the

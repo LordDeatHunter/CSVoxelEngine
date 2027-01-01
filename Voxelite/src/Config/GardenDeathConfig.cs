@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Core;
+using Voxelite.Core;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// What becomes of the garden bosses' bodies after their death clips (<c>Entities/GardenMobs/Deaths/</c>, shown by

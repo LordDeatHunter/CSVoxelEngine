@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Models;
+using Voxelite.Content.Models;
 
-namespace VoxelEngine.Content.Recipes;
+namespace Voxelite.Content.Recipes;
 
 /// <summary>One compiled one-step conversion: a quern recipe (crushable input and the crushed result), or a water
 /// quench recipe (a hot forged part and the finished one, <c>recipes/quench</c>), or what a machine's own folder makes of

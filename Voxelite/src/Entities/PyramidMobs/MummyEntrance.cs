@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>How a <see cref="Mummy"/> comes into the world, which picks the clip it opens with: none (a restored or
 /// scripted mummy stands at once), up out of the sand (the <c>spawn</c> clip, a surface mummy at night) or up out of

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// One ledge path of a <see cref="CraggyRangeSite"/>: a slanting surface the flank is cut back to, <c>Level</c> blocks

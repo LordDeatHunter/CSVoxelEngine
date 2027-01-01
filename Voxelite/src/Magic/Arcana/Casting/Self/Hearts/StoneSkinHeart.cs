@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Self.Hearts;
+namespace Voxelite.Magic.Arcana.Casting.Self.Hearts;
 
 /// <summary>Earth on yourself: the skin turns to stone (<c>stone_skin</c>): blows hurt less and shove less, and the body is slow.</summary>
 internal sealed class StoneSkinHeart : ISelfHeart

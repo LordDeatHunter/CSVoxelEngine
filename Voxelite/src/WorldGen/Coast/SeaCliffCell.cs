@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>What the sea cliff carver does to one cell (<see cref="SeaCliffSiteShapes.Cell"/>).</summary>
 internal enum SeaCliffCell : byte

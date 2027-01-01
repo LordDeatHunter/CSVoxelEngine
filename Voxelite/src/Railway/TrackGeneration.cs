@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Railway.Carts;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Railway.Carts;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// Puts worldgen's track (<see cref="TrackGenerator.Layout"/>) into one world's graph, on the authoritative side: every

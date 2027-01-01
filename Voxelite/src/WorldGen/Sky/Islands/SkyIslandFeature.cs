@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky.Islands;
+namespace Voxelite.WorldGen.Sky.Islands;
 
 /// <summary>
 /// What an organic sky island carries beside its form: at most one feature an island, rolled by

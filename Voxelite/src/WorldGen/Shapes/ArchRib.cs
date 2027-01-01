@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>
 /// A freestanding rock arch: a rib swept along the upper half of an ellipse standing in the vertical plane of the unit

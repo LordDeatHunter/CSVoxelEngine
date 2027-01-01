@@ -1,7 +1,7 @@
 """Deterministic generator of the Pharaoh's Mask. Writes:
 
-    OpenGLTest/assets/models/armor/pharaohs_mask.bbmodel    as it is worn, with its embedded skin
-    OpenGLTest/assets/textures/items/armor/pharaohs_mask.png      its icon, 32x32, from the same ramps
+    Voxelite/assets/models/armor/pharaohs_mask.bbmodel      as it is worn, with its embedded skin
+    Voxelite/assets/textures/items/armor/pharaohs_mask.png        its icon, 32x32, from the same ramps
 
 The trophy of the pharaoh (generate-pharaoh-model.py) on the player's head: a gold face in relief with painted eyes, a
 nemes of gold and lapis pleats that flares over the shoulders, two lappets, a tied queue, a cobra on the brow and a

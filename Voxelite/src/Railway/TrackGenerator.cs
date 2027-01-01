@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// The entry point for track that worldgen lays (underground railways, old mine lines): <see cref="Layout"/> is a pure,

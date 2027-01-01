@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Volcanoes;
+namespace Voxelite.WorldGen.Volcanoes;
 
 /// <summary>
 /// Where a volcano's dungeon lies, a pure function of its site: the entrance side (a hashed cardinal, <see cref="Facing"/>)

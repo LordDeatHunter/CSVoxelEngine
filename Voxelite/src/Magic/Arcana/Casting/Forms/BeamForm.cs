@@ -1,7 +1,7 @@
-using VoxelEngine.Magic.Arcana.Casting.Forces;
-using VoxelEngine.Magic.Channels;
+using Voxelite.Magic.Arcana.Casting.Forces;
+using Voxelite.Magic.Channels;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// Light's form, held: one continuous beam from the staff's tip to where the caster aims. Every tick it is flown to

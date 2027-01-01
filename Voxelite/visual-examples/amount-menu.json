@@ -1,5 +1,5 @@
 {
-  // The "how many?" popup: run with VOXEL_SCRIPT=visual-examples/amount-menu.json VOXEL_TIME=147 from OpenGLTest/. Shots
+  // The "how many?" popup: run with VOXEL_SCRIPT=visual-examples/amount-menu.json VOXEL_TIME=147 from Voxelite/. Shots
   // land in visual/amount-menu/. On a flat test world, opens a wooden chest, deposits a typed count of flint (the
   // ctrl-click on an inventory row), takes half of it back (the ctrl-click on a chest row) and throws a wheeled count
   // with Ctrl+Q, filming each popup and what it moved.

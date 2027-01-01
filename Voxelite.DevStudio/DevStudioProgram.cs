@@ -6,20 +6,20 @@ using Silk.NET.Input;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
-using VoxelEngine.App;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.DevStudio.Machines;
-using VoxelEngine.DevStudio.Widgets;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Particles;
-using VoxelEngine.Platform;
-using VoxelEngine.Player;
-using VoxelEngine.UI;
-using VoxelEngine.VisualTest;
-using VoxelEngine.Whips;
+using Voxelite.App;
+using Voxelite.Content.Blocks;
+using Voxelite.DevStudio.Machines;
+using Voxelite.DevStudio.Widgets;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Particles;
+using Voxelite.Platform;
+using Voxelite.Player;
+using Voxelite.UI;
+using Voxelite.VisualTest;
+using Voxelite.Whips;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// Standalone dev-studio entrypoint: a window showing what the open section previews (<see cref="StudioSections"/>) under
@@ -245,7 +245,7 @@ public static class DevStudioProgram
         }
         player.PourTarget = View.ModelOffset + PourMoldOffset;
         player.TapTarget = View.ModelOffset + TapHoleOffset;
-        player.HoldsBook = VoxelEngine.Magic.Book.HeldBook.IsAny(equipped);
+        player.HoldsBook = Voxelite.Magic.Book.HeldBook.IsAny(equipped);
     }
 
     private static void OnRender(double deltaTime)

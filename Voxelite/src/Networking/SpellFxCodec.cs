@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Magic;
+using Voxelite.Magic;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// One <see cref="NetMessage.SpellFx"/> frame, the only writer and reader of its fields: <c>(int count)</c>,

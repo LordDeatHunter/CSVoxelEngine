@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>A shore column's kind and the land biome its coast belongs to (<see cref="CoastShores"/>), the
 /// two inputs the column fill needs, so it never samples the climate again.</summary>

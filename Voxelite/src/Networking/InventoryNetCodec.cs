@@ -1,7 +1,7 @@
 using System.Text.Json;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The inventory's wire form: the same JSON shape <see cref="PlayerSaveData.InventoryData"/> uses in

@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Pyramids;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Pyramids;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Pyramids;
+namespace Voxelite.Tests.WorldGen.Pyramids;
 
 /// <summary>The pyramid's dungeon rules over many seeded layouts.</summary>
 [Collection("Worldgen seed")]

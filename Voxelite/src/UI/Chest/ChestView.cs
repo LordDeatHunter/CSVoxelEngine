@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Simulation.Chests;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Chest;
+namespace Voxelite.UI.Chest;
 
 /// <summary>
 /// The state of the chest panel, GL-free: whether a chest is open, which one, what it holds (the live state in

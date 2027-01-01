@@ -2,10 +2,10 @@ using System;
 using System.Diagnostics;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Chunks.Streaming;
+using Voxelite.Chunks.Streaming;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks.Streaming;
+namespace Voxelite.Tests.Chunks.Streaming;
 
 /// <summary>
 /// End-to-end cover for the chunk-generation scan after PERF_TODO C3 replaced its per-call full

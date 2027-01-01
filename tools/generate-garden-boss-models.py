@@ -1,4 +1,4 @@
-"""Deterministic generator of the Lost Garden's two bosses. Writes, under OpenGLTest/assets:
+"""Deterministic generator of the Lost Garden's two bosses. Writes, under Voxelite/assets:
 
     models/entity/old_bloom.bbmodel         + textures/entities_emissive/old_bloom.png
     models/entity/antlered_one.bbmodel      + textures/entities_emissive/antlered_one.png

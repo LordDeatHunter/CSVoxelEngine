@@ -1,5 +1,5 @@
 {
-  // Coast warp check (BIOMEGEN coast warp, TerrainNoise.CoastWarp): run from OpenGLTest/ on a fresh
+  // Coast warp check (BIOMEGEN coast warp, TerrainNoise.CoastWarp): run from Voxelite/ on a fresh
   // storeless Dynamic world (default seed) with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/coast-warp.json
   // Four temperate coasts beyond the Dynamic spawn clearing (two forest, a jungle, a steppe), found by

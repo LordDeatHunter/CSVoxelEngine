@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Quests;
+namespace Voxelite.UI.Quests;
 
 /// <summary>
 /// The vertical list of the quest book's pages, one row per page from <paramref name="TopLeft"/> down, shared by the game's

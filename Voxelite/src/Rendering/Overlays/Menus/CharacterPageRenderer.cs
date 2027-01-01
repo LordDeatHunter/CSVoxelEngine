@@ -2,18 +2,18 @@ using System;
 using System.Linq;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Look;
-using VoxelEngine.Rendering.Actors;
-using VoxelEngine.Rendering.Overlays.Widgets;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Menus.Character;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Player;
+using Voxelite.Player.Look;
+using Voxelite.Rendering.Actors;
+using Voxelite.Rendering.Overlays.Widgets;
+using Voxelite.UI;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Menus.Character;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Menus;
+namespace Voxelite.Rendering.Overlays.Menus;
 
 /// <summary>
 /// The main menu's character page (<see cref="CharacterView"/>), laid out by <see cref="CharacterLayout"/>: the character on

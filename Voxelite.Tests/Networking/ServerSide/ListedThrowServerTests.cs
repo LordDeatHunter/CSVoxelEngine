@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>
 /// The Q key over the open [E] panel, over a loopback server: the hovered item leaves the player's own inventory for the

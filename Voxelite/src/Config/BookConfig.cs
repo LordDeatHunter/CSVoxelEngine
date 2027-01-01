@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the Codex Arcana, the held book of the new magic (<c>Magic/Book</c>): how long a scan is held and how far it

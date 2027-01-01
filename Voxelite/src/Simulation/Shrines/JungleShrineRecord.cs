@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Simulation.Traps;
-using VoxelEngine.WorldGen.Shrines;
+using Voxelite.Simulation.Traps;
+using Voxelite.WorldGen.Shrines;
 
-namespace VoxelEngine.Simulation.Shrines;
+namespace Voxelite.Simulation.Shrines;
 
 /// <summary>
 /// What a world remembers of one jungle shrine (<see cref="JungleShrineManager"/>): whether its doors were opened and which

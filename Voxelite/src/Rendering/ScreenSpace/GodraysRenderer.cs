@@ -2,10 +2,10 @@ using System;
 using System.Numerics;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
-using VoxelEngine.Effects.Post;
-using VoxelEngine.WorldGen;
+using Voxelite.Effects.Post;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Rendering.ScreenSpace;
+namespace Voxelite.Rendering.ScreenSpace;
 
 /// <summary>
 /// Godrays: light shafts through trees, clouds and gaps in dry air when the sun is in view. Two

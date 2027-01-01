@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Core;
+using Voxelite.Core;
 
-namespace VoxelEngine.WorldGen.UnderJungle;
+namespace Voxelite.WorldGen.UnderJungle;
 
 /// <summary>The underground jungle's noises: the warp of its outline, its terraced floor, its water, roof, thickets and
 /// bright sections. Pure functions of (x, z) and the seed.</summary>

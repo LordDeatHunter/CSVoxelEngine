@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>What kind of cloud a <see cref="PuffCloud"/> is.</summary>
 internal enum CloudForm : byte

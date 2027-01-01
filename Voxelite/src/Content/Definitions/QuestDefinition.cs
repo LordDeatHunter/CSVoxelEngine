@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// JSON shape of <c>assets/data/quests/&lt;id&gt;.json</c>: one quest, whose id is its file name. Compiled by
-/// <see cref="VoxelEngine.Content.Quests.QuestLoader"/>.
+/// <see cref="Voxelite.Content.Quests.QuestLoader"/>.
 /// </summary>
 public sealed class QuestDefinition : IFileNamedDefinition
 {
@@ -43,11 +43,11 @@ public sealed class QuestDefinition : IFileNamedDefinition
 
     /// <summary>When the quest shows as a locked preview before it unlocks: <c>unlocked</c> (not before; the default),
     /// <c>always</c>, <c>anyParentShown</c>, <c>allParentsShown</c>, <c>anyParentDone</c> or <c>anyParentDoneAllShown</c>
-    /// (see <see cref="VoxelEngine.Content.Quests.QuestReveal"/>).</summary>
+    /// (see <see cref="Voxelite.Content.Quests.QuestReveal"/>).</summary>
     public string? Reveal { get; set; }
 
     /// <summary>When the quest unlocks (shows its details and can be earned): <c>allParentsDone</c> (the default),
-    /// <c>anyParentDone</c> or <c>always</c> (see <see cref="VoxelEngine.Content.Quests.QuestUnlock"/>).</summary>
+    /// <c>anyParentDone</c> or <c>always</c> (see <see cref="Voxelite.Content.Quests.QuestUnlock"/>).</summary>
     public string? Unlock { get; set; }
 
     /// <summary>Whether the details panel lists the requirements before the quest is complete; default true.</summary>

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// An <see cref="IOrbLedger"/> over a player's <see cref="Inventory"/>: orbs are stackable items found by name

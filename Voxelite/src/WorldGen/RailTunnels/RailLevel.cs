@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.WorldGen.RailTunnels;
+namespace Voxelite.WorldGen.RailTunnels;
 
 /// <summary>
 /// The level the old railways run at: a smooth field round <see cref="RailTunnelConfig.LevelBaseY"/>, so neighboring

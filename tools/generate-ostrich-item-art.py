@@ -1,5 +1,5 @@
 """Deterministic generator of the ostrich's item icons (32x32, one-texel outline, light from the upper left). Writes, under
-OpenGLTest/assets/textures/items/food: raw_ostrich.png and cooked_ostrich.png (a thick cut of the thigh round its bone),
+Voxelite/assets/textures/items/food: raw_ostrich.png and cooked_ostrich.png (a thick cut of the thigh round its bone),
 ostrich_egg.png and baked_ostrich_egg.png (its top cut off over the set white and the yolk).
 
 Run from the repo root: python tools/generate-ostrich-item-art.py
@@ -11,7 +11,7 @@ from PIL import Image
 
 from lowpoly_kit import hash2, ramp
 
-OUT = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "textures" / "items" / "food"
+OUT = Path(__file__).resolve().parent.parent / "Voxelite" / "assets" / "textures" / "items" / "food"
 SIZE = 32
 
 RAW = ramp("3a0f1f 5e1629 84203a a83145 c74a54 dd7270")

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>A stretch of vine: one quad lying on the ground and one standing low along it, so it reads from above
 /// and from the side; it grows in from nothing and shrinks with the view's radius as it withers.</summary>

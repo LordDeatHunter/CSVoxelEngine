@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Networking;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Wildlife;
+namespace Voxelite.Tests.Entities.Wildlife;
 
 /// <summary>The sea's animals, driven headless in a flooded pool.</summary>
 public sealed class SeaLifeTests

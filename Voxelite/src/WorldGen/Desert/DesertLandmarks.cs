@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.WorldGen.Desert;
+namespace Voxelite.WorldGen.Desert;
 
 /// <summary>
 /// What the desert's hashed ground sites (<see cref="OilPools"/>, <see cref="SaltFlats"/>) keep off: the spawn, the big

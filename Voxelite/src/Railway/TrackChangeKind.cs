@@ -1,4 +1,4 @@
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>What a <see cref="TrackChange"/> did.</summary>
 public enum TrackChangeKind : byte

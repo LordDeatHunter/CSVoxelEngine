@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.Chunks;
+using Voxelite.Effects.Sky;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.Audio.Ambient;
+namespace Voxelite.Audio.Ambient;
 
 /// <summary>
 /// What a cave sounds like by itself: a faint wind through the deep passages, and now and then a drop falling from a real

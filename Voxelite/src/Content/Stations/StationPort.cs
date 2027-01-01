@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// One slot of a station a pipe can work (plans/TODO.md P-20): what goes in through it (fuel, a melt charge, an ore, a

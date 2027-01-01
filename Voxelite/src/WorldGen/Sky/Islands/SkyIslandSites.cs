@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Sky.Islands;
+namespace Voxelite.WorldGen.Sky.Islands;
 
 /// <summary>
 /// Where a Dynamic world's islands stand (<see cref="SkyIslandPlan"/>): the sky's whole volume, every storey at once, is

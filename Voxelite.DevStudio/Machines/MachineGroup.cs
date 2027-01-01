@@ -1,4 +1,4 @@
-namespace VoxelEngine.DevStudio.Machines;
+namespace Voxelite.DevStudio.Machines;
 
 /// <summary>The two lists of the MACHINES section, one tab each.</summary>
 public enum MachineGroup

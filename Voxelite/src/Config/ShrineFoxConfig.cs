@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the shrine fox (<see cref="Entities.Wildlife.Sky.ShrineFox"/>), the trail it leads along

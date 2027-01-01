@@ -1,16 +1,16 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Graphics;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Items;
+namespace Voxelite.Tests.Items;
 
 /// <summary>
 /// The iron bucket as a vessel of molten metal: it takes any of them by the ml and turns back once empty, pours into a mold

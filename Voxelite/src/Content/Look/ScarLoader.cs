@@ -1,9 +1,9 @@
 using System;
 using System.IO;
 using System.Linq;
-using VoxelEngine.Player.Look;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.Content.Look;
+namespace Voxelite.Content.Look;
 
 /// <summary>Loads the scars (<c>assets/data/look/scars/&lt;id&gt;.json</c>) with their paints under
 /// <c>assets/models/player/scars/</c>.</summary>

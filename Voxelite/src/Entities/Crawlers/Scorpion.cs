@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.CaveMobs;
+using Voxelite.Chunks;
+using Voxelite.Entities.CaveMobs;
 
-namespace VoxelEngine.Entities.Crawlers;
+namespace Voxelite.Entities.Crawlers;
 
 /// <summary>
 /// The giant scorpion of the desert and its caves: a <see cref="CrawlerMob"/> with three attacks. In reach of its

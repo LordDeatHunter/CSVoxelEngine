@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// A mural that helps with a puzzle somewhere else on the same floor.

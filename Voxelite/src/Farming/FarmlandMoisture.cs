@@ -1,6 +1,6 @@
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Farming;
+namespace Voxelite.Farming;
 
 /// <summary>
 /// Whether a farmland cell is wet: its fluid (water, the block's <c>randomTick.target</c>) stands, as any level or held

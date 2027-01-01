@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content.Blocks;
+namespace Voxelite.Tests.Content.Blocks;
 
 /// <summary>The registry, the mesher and the chunk codecs past the byte range.</summary>
 [Collection("Content registry swap")]

@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// Where a held fishing rod's line runs, GL-free: the renderer draws what this says and the tests hold it to its rules.

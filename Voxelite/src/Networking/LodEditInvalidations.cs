@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Lod;
+using Voxelite.Chunks;
+using Voxelite.Lod;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>Bounded main-thread coalescing of the far-LOD regions whose column records changed since the last
 /// drain: the server tells its clients to re-ask for them.</summary>

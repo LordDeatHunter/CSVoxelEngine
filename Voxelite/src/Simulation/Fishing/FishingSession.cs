@@ -1,7 +1,7 @@
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Player;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Fishing;
+namespace Voxelite.Simulation.Fishing;
 
 /// <summary>
 /// One player's fishing on the authoritative side (<see cref="FishingManager"/>): the angler, its lure while one is out,

@@ -1,7 +1,7 @@
-using VoxelEngine.Player.Climate;
+using Voxelite.Player.Climate;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player.Climate;
+namespace Voxelite.Tests.Player.Climate;
 
 /// <summary>The climate's gauges (<see cref="ClimateExposure"/>).</summary>
 public sealed class ClimateExposureTests

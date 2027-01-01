@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>A point of a <see cref="TrailWalk"/> on the smooth face: the direction and the steepness of the way up there, and
 /// the trail's height.</summary>

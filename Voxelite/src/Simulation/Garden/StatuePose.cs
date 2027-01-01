@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Entities;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// How a statue's figure is posed: its head turned and its arms anywhere between hanging (0) and held out with cupped hands

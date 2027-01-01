@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>The ways a channel tile leads the water (<see cref="ChannelGrid"/>), in the order of
 /// <see cref="GardenPuzzleBlocks.Channels"/>.</summary>

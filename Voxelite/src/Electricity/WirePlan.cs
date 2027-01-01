@@ -1,4 +1,4 @@
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>The wire a click would hang: its line, what it costs and whether it may be hung. The preview draws it and the
 /// click hangs it, so what is shown is what is built.</summary>

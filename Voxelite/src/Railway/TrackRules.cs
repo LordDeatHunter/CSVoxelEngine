@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// The rules a span keeps (<see cref="TrackLimits"/>), as one judgment shared by the ghost, the authoritative lay and the

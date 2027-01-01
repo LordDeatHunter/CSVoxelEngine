@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.Data;
+using Voxelite.Content;
+using Voxelite.Data;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>
 /// How reflective one atlas tile's surface is, from the owning block's <c>material</c> JSON.

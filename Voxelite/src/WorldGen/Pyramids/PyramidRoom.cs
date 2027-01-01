@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Pyramids;
+namespace Voxelite.WorldGen.Pyramids;
 
 /// <summary>
 /// One room of a pyramid's dungeon (<see cref="PyramidLayout"/>): its kind, level and grid cell, its open interior in the

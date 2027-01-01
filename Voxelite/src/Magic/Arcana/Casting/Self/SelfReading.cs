@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Arcana;
+using Voxelite.Content.Arcana;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Self;
+namespace Voxelite.Magic.Arcana.Casting.Self;
 
 /// <summary>
 /// What a circle does cast on yourself, read from its <see cref="SpellReading"/>: the heart gives the main effect, at

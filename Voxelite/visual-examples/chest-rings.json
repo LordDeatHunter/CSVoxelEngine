@@ -1,5 +1,5 @@
 {
-  // The chest rings: run with VOXEL_SCRIPT=visual-examples/chest-rings.json VOXEL_TIME=147 from OpenGLTest/. Shots land
+  // The chest rings: run with VOXEL_SCRIPT=visual-examples/chest-rings.json VOXEL_TIME=147 from Voxelite/. Shots land
   // in visual/chest-rings/. Gives every found and crafted ring (a give of gear wears it, four at most), shows the gear
   // list and the tooltips of its first rows (the unique line, the regeneration and healing stats), then opens a pyramid
   // treasury chest, which always holds a ring from the desert pool.

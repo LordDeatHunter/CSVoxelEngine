@@ -3,12 +3,12 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Streaming;
-using VoxelEngine.Lod.Cells;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Streaming;
+using Voxelite.Lod.Cells;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Lod.Distant;
+namespace Voxelite.Lod.Distant;
 
 /// <summary>
 /// Makes the outermost ring's tiles (<see cref="DistantTileStore"/>) on a few lowest-priority threads: only tiles a

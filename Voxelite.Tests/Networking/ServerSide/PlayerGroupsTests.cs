@@ -1,13 +1,13 @@
 using System.Linq;
-using VoxelEngine.Content.Dungeons;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Quests;
-using VoxelEngine.Simulation.Dungeons;
+using Voxelite.Content.Dungeons;
+using Voxelite.Content.Quests;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Quests;
+using Voxelite.Simulation.Dungeons;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>The player groups (<see cref="PlayerGroups"/>).</summary>
 public sealed class PlayerGroupsTests

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.UnderJungle;
+namespace Voxelite.WorldGen.UnderJungle;
 
 /// <summary>
 /// Works out the columns of one square of the underground jungle: gathers the halls, ways, pillars and roof teeth that

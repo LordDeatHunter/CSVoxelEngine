@@ -1,5 +1,5 @@
 {
-  // Accessories: run with VOXEL_SCRIPT=visual-examples/accessories.json VOXEL_TIME=147 from OpenGLTest/. Shots land
+  // Accessories: run with VOXEL_SCRIPT=visual-examples/accessories.json VOXEL_TIME=147 from Voxelite/. Shots land
   // in visual/accessories/. A `give` of gear puts it on (at most four accessories fit), so the cloud boots, the
   // feather charm and two rings of the metal ladder are worn. The double jump is two fresh Space presses with a
   // `wait` between them (a wait releases every key): the air jump's shot stands visibly higher than the ground

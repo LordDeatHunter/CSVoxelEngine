@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
+using Voxelite.Chunks;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// Raises a tower floor's skeletons from its bone piles. Every pile holds exactly one skeleton and lies at a free

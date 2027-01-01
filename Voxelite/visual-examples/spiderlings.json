@@ -1,5 +1,5 @@
 {
-  // Spiderling check: run from OpenGLTest/ with
+  // Spiderling check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/spiderlings.json
   // Shots land in visual/spiderlings/. The camera hovers over a stone floor laid in the open sky over the spawn
   // (creative flight, so it is immune and the spiders still chase it). The egg sac under the crosshair is broken and

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of burning blocks (<c>Simulation/Fire/BlockFireManager</c>) and of what burns by default
 /// (<c>Content/Blocks/BurnRules</c>).</summary>

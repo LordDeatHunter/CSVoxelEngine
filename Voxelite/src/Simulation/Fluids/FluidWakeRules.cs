@@ -1,10 +1,10 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Simulation.Fluids;
+namespace Voxelite.Simulation.Fluids;
 
-/// <summary>The pure rules of where a fluid may flow, and where loaded water wakes into: static and stateless, so the chunk-generation workers' frontier scan (<see cref="VoxelEngine.WorldGen.ChunkTerrainFill"/>) and the main-thread simulation share them.</summary>
+/// <summary>The pure rules of where a fluid may flow, and where loaded water wakes into: static and stateless, so the chunk-generation workers' frontier scan (<see cref="Voxelite.WorldGen.ChunkTerrainFill"/>) and the main-thread simulation share them.</summary>
 internal static class FluidWakeRules
 {
     /// <summary>

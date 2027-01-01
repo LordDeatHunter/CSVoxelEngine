@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>
 /// One accepted coastal feature (<see cref="CoastFeatures"/>): its center column, its kind, the land

@@ -1,7 +1,7 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Uplands;
+namespace Voxelite.WorldGen.Uplands;
 
 /// <summary>
 /// The block pass of the hill outcrops (<see cref="HillOutcrops"/>): every site that reaches the chunk writes its own

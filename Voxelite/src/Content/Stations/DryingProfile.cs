@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// How one kind of drying rack behaves, compiled from its block's <c>drying</c> object (<see cref="BlockType.Drying"/>):

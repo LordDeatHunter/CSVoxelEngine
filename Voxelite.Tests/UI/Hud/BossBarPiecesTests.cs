@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.UI.Hud;
+using Voxelite.UI.Hud;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.Hud;
+namespace Voxelite.Tests.UI.Hud;
 
 public class BossBarPiecesTests
 {

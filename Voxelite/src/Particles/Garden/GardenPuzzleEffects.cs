@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Simulation.Garden.Puzzles;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.Chunks;
+using Voxelite.Simulation.Garden;
+using Voxelite.Simulation.Garden.Puzzles;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.Particles.Garden;
+namespace Voxelite.Particles.Garden;
 
 /// <summary>
 /// The show of the Lost Gardens' puzzles near the camera: a flower that opens throws stars of its own color and one that

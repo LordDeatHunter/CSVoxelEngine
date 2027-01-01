@@ -1,4 +1,4 @@
-// Shooting star check (ShootingStar, sky-fragment.glsl). Run from OpenGLTest/ with
+// Shooting star check (ShootingStar, sky-fragment.glsl). Run from Voxelite/ with
 //   VOXEL_TIME=600 VOXEL_SCRIPT=visual-examples/shooting-stars.json
 // Streaks are deterministic in the star clock (window time + VOXEL_TIME, wrapped hourly) and
 // rare (SkyConfig.ShootingStarChance of the 9 s slots), so the camera, flying above the clouds

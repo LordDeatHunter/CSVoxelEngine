@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.WorldGen.Pyramids;
+using Voxelite.WorldGen.Pyramids;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>The sarcophagus.</summary>
 [Collection("Worldgen seed")]

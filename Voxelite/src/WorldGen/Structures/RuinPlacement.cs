@@ -1,25 +1,25 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.DryTowers;
-using VoxelEngine.WorldGen.LeaningRocks;
-using VoxelEngine.WorldGen.Scorch;
-using VoxelEngine.WorldGen.Anomalies;
-using VoxelEngine.WorldGen.Monoliths;
-using VoxelEngine.WorldGen.Prows;
-using VoxelEngine.WorldGen.Pyramids;
-using VoxelEngine.WorldGen.DesertRocks;
-using VoxelEngine.WorldGen.Arches;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Hell;
-using VoxelEngine.WorldGen.Sky;
-using VoxelEngine.WorldGen.Sky.Islands;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.DryTowers;
+using Voxelite.WorldGen.LeaningRocks;
+using Voxelite.WorldGen.Scorch;
+using Voxelite.WorldGen.Anomalies;
+using Voxelite.WorldGen.Monoliths;
+using Voxelite.WorldGen.Prows;
+using Voxelite.WorldGen.Pyramids;
+using Voxelite.WorldGen.DesertRocks;
+using Voxelite.WorldGen.Arches;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Hell;
+using Voxelite.WorldGen.Sky;
+using Voxelite.WorldGen.Sky.Islands;
 
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// Where the structure templates stand in the world: four placements (surface, underground, hell, sky), each a pure function
@@ -179,7 +179,7 @@ public static class RuinPlacement
             originY = lowest + (int)(share * (highest - lowest + 1)) - template.GroundLayer;
             int minX = x - template.Half, maxX = x + template.Half, minZ = z - template.Half, maxZ = z + template.Half;
             int top = originY + template.Height - 1;
-            if (VoxelEngine.WorldGen.Volcanoes.VolcanoSites.IntersectsOwnedBox(minX, originY, minZ, maxX, top, maxZ))
+            if (Voxelite.WorldGen.Volcanoes.VolcanoSites.IntersectsOwnedBox(minX, originY, minZ, maxX, top, maxZ))
                 return false;
             if (!ChamberClearance.Meets(minX - 1, originY - 1, minZ - 1, maxX + 1, top + 1, maxZ + 1)) return true;
         }

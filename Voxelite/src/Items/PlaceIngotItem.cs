@@ -1,7 +1,7 @@
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Blocks;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// Lays one ingot onto an ingot pile: right-clicking a pile with room adds this ingot to it (metals mix freely),

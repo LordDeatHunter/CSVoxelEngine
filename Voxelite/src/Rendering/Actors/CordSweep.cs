@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Models;
+using Voxelite.Content.Models;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>A square cord swept along a bent line, GL-free: each stretch is a box whose ends are cut to the bend, so no two
 /// of its faces overlap. It wears the middle strip of a tile, where a rope block's own strand is drawn.</summary>

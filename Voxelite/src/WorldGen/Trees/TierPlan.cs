@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Trees;
+namespace Voxelite.WorldGen.Trees;
 
 /// <summary>
 /// What a species' <see cref="TreeTiers"/> answer for one tree, kept while its thread grows it: every step of every pulse

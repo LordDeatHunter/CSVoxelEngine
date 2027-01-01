@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Fossils;
+using Voxelite.Content.Fossils;
 
-namespace VoxelEngine.Simulation.Museum;
+namespace Voxelite.Simulation.Museum;
 
 /// <summary>One museum pedestal as its cells had it when it was read: where it stands, the dinosaur it is locked to (null for
 /// an empty one) and a bit for each part that is on it.</summary>

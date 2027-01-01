@@ -1,5 +1,5 @@
 {
-  // The [P] quest book: run with VOXEL_SCRIPT=visual-examples/quests.json VOXEL_TIME=147 from OpenGLTest/.
+  // The [P] quest book: run with VOXEL_SCRIPT=visual-examples/quests.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/quests/. Films the book with only the roots showing, a completed root revealing its children
   // (and the quest-complete toast sliding in), a selected quest's details, a secret quest's hidden requirements, a zoomed
   // and panned view, the same view after closing and reopening, and the toast over the world with the book closed.

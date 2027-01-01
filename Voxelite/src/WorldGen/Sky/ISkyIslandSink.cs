@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>What a walk over the islands of a box hands each one to.</summary>
 internal interface ISkyIslandSink

@@ -1,11 +1,11 @@
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Groups;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.UI;
+using Voxelite.UI.Groups;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The GROUP button and, while open, the group card (<see cref="GroupView"/>, laid out by <see cref="GroupLayout"/>), drawn

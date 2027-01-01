@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Entities;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Arcana;
+using Voxelite.Entities;
+using Voxelite.Saves;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Tests.Content.Arcana;
+namespace Voxelite.Tests.Content.Arcana;
 
 /// <summary>
 /// The arcana coverage report over the loaded content: which blocks, items and mobs carry no aspect, where every

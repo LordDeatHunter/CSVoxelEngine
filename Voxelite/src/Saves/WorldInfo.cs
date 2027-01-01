@@ -1,8 +1,8 @@
 using System.IO;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks.Sources;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// One saved world as <see cref="WorldStore"/> lists it: the metadata in its <c>world.json</c>

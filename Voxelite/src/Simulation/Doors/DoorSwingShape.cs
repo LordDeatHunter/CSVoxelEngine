@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Simulation.Doors;
+namespace Voxelite.Simulation.Doors;
 
 /// <summary>
 /// GL-free geometry of a side-hinged door's swing. The shut panel (the block's closed boxes, authored facing north)

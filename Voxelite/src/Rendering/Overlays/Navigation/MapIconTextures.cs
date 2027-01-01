@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Map;
-using VoxelEngine.Map.Waypoints;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Map;
+using Voxelite.Map.Waypoints;
 
-namespace VoxelEngine.Rendering.Overlays.Navigation;
+namespace Voxelite.Rendering.Overlays.Navigation;
 
 /// <summary>The map's pin sprites (<c>assets/textures/ui/map/&lt;name&gt;.png</c>) as UI textures, shared by the maps, the
 /// compass bar and its panel, the waypoint list and a shared waypoint's card. Each is loaded the first time it draws and

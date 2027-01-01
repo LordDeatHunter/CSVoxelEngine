@@ -1,7 +1,7 @@
 {
   // Axe blows on the forest ent (its toolDamage): a copper axe's punches on the woken ent, shot just after each lands so
   // the wood chips are in the air (axe-*), then the same with a copper sword to compare (sword-*). The damage numbers over
-  // it should read 18 for the axe (5 at three and a half times) and the sword's own damage for the sword. Run with VOXEL_TIME=147 from OpenGLTest/; shots land in visual/forest-ent-axe/.
+  // it should read 18 for the axe (5 at three and a half times) and the sword's own damage for the sword. Run with VOXEL_TIME=147 from Voxelite/; shots land in visual/forest-ent-axe/.
   "output": "visual/forest-ent-axe",
   "testWorld": {
     "floor": { "top": 20 },

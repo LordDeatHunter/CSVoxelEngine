@@ -1,8 +1,8 @@
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Entities;
+using Voxelite.Player;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Discovery;
+namespace Voxelite.Simulation.Discovery;
 
 /// <summary>
 /// A creature enters a player's Field Guide the first time that player hits it, by hand, by a spell or by something they

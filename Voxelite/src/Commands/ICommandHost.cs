@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Simulation.Ents;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.Weather;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks.Sources;
+using Voxelite.Simulation.Ents;
+using Voxelite.Simulation.Tower;
+using Voxelite.Weather;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>
 /// The world a command runs in: singleplayer's <c>World</c>, a server's state, or a connected client that only

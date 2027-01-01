@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Chunks;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.Player.Climate;
+namespace Voxelite.Player.Climate;
 
 /// <summary>
 /// Reads one player's <see cref="ClimateConditions"/> off the world, where the world is authoritative (singleplayer

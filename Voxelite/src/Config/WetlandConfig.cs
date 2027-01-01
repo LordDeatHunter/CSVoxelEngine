@@ -1,9 +1,9 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Tuning of the Dynamic wetlands (<see cref="VoxelEngine.WorldGen.Wetlands.Wetland"/>): the swamp and the mangrove
+/// Tuning of the Dynamic wetlands (<see cref="Voxelite.WorldGen.Wetlands.Wetland"/>): the swamp and the mangrove
 /// swamp, their province, their sea-level hummock profile and their flora
-/// (<see cref="VoxelEngine.WorldGen.Wetlands.WetlandFlora"/>).
+/// (<see cref="Voxelite.WorldGen.Wetlands.WetlandFlora"/>).
 /// </summary>
 public static class WetlandConfig
 {

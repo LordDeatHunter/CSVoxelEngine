@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Guarding;
+namespace Voxelite.Entities.Guarding;
 
 /// <summary>What kind of blow a player (or anything else) dealt a mob: a guard turns <see cref="Melee"/>, breaks on
 /// <see cref="Heavy"/> and never stops <see cref="Ranged"/> (a thrown item, a spell, shrapnel, a falling tree).</summary>

@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Player;
+using Voxelite.Simulation.Caves;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>A volcano's dungeon on the strip: the hall, its garrison and its locked chests; in the magma chamber the
 /// elemental, once somebody summoned it.</summary>

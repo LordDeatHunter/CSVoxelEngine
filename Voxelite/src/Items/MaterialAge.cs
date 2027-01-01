@@ -1,8 +1,8 @@
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// The ages a player goes through, by the best metal they have made: everyone starts in wood. Each has a look of the whole
-/// interface (<see cref="VoxelEngine.UI.Look.UiLook"/>). In rising order; saved and sent by name.
+/// interface (<see cref="Voxelite.UI.Look.UiLook"/>). In rising order; saved and sent by name.
 /// </summary>
 public enum MaterialAge
 {

@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Interaction;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Simulation.Doors;
+namespace Voxelite.Simulation.Doors;
 
 /// <summary>
 /// One door mid-swing, as <see cref="DoorSwings"/> reports it each tick.

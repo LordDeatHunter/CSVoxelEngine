@@ -3,7 +3,7 @@ in the hand and the menu's spread. Every shape is the Codex Arcana's own (tools/
 that file; its sprite's pixels are the map BOOK_SPRITE below), so the upgrade reads as the same book in better covers:
 here they are bark, tied with two vine cords, with a leaf where the codex has its emblem. Placeholder art (USER_TODO.md).
 
-Writes, under OpenGLTest/assets:
+Writes, under Voxelite/assets:
   textures/items/field_guide.png                       the closed book (32x32)
   models/item/field_guide.bbmodel + field_guide.png    the open book in the hand (Item.HeldModel)
   textures/arcana/book/guide.png                       the menu's open book (240x156 in a 256x256 sheet)

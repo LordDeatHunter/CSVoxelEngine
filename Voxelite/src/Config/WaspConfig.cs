@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the giant wasp (<c>GiantWasp</c>), its paper nests (<c>WaspNests</c>) and the insects' share of the

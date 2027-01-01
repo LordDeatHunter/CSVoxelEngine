@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// How a smeltery carburizes (its <c>kiln.carburize</c> object, PR-6): each unit of

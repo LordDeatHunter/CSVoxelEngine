@@ -1,5 +1,5 @@
 {
-  // The Leaf Fringe Distance setting (FringeDistance): run from OpenGLTest/ with VOXEL_TIME=147 (and VOXEL_DEBUG=1 for
+  // The Leaf Fringe Distance setting (FringeDistance): run from Voxelite/ with VOXEL_TIME=147 (and VOXEL_DEBUG=1 for
   // the framerate). Shots land in visual/fringe-distance/. The `fringedistance` op sets the level (0 = 32 blocks,
   // 1 = 64, 2 = 128, 3 = All) for this run only; nothing remeshes, the chunk passes draw a shorter range.
   // 1-4: the forest canopy from above at (-80, 8) (tree-perf.json's forest leg) at All, 128, 64 and 32.

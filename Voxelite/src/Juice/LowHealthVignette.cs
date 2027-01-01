@@ -1,6 +1,6 @@
-using VoxelEngine.Rendering.Overlays;
+using Voxelite.Rendering.Overlays;
 
-namespace VoxelEngine.Juice;
+namespace Voxelite.Juice;
 
 /// <summary>
 /// The low-health warning: how strongly the screen edge pulses red, as a pure function of the

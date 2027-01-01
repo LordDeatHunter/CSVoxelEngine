@@ -1,6 +1,6 @@
 {
   // The swim stroke from the shoulder camera: run with VOXEL_SCRIPT=visual-examples/animations-swim.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/animations-swim/.
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/animations-swim/.
   // The sea at x~432, z~0 is 10+ blocks deep (found by scanning worldgen; the older water.json coordinates are dry now). Holding W in the sea starts a stroke at once (the arms thrust out from the front and the swimmer
   // is kicked forward); the shots catch the reach, the thrust, the hold and the slow recovery, a
   // strafing tilt, and a stroke straight up.

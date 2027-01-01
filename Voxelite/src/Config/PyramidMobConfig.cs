@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the desert pyramid's undead (<c>Entities/PyramidMobs</c>): the mummies, inside a pyramid and out on the

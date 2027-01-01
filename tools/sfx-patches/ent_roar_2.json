@@ -7,7 +7,7 @@
       "id": "throat0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_5.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_5.wav",
         "pitch_semitones": -18,
         "start_ms": 0
       },
@@ -69,7 +69,7 @@
       "id": "throat300",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_1.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_1.wav",
         "pitch_semitones": -18,
         "start_ms": 0
       },
@@ -132,7 +132,7 @@
       "id": "throat760",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_3.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_3.wav",
         "pitch_semitones": -21,
         "start_ms": 0
       },
@@ -434,7 +434,7 @@
       "id": "boughs620",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_2.wav",
         "pitch_semitones": -5,
         "start_ms": 0
       },
@@ -482,7 +482,7 @@
       "id": "boughs1020",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_5.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_5.wav",
         "pitch_semitones": -6,
         "start_ms": 0
       },

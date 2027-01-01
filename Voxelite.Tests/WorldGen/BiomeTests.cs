@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Trees;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>Covers the biome split.</summary>
 [Collection("Worldgen seed")]

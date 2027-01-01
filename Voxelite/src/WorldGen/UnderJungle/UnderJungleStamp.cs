@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Fossils;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Fossils;
 
-namespace VoxelEngine.WorldGen.UnderJungle;
+namespace Voxelite.WorldGen.UnderJungle;
 
 /// <summary>
 /// Digs and dresses a chunk's share of the underground jungle after every natural stamp: opens each column's run, lays

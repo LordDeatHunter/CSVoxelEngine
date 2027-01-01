@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the desert hollows (<c>WorldGen/DesertHollows/</c>, Dynamic worlds only): wide basins of bare bedded rock broken

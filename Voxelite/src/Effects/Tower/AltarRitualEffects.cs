@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles.Sprites;
-using VoxelEngine.Rendering;
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Effects.Lighting;
+using Voxelite.Juice;
+using Voxelite.Particles.Sprites;
+using Voxelite.Rendering;
+using Voxelite.Simulation.Tower;
 
-namespace VoxelEngine.Effects.Tower;
+namespace Voxelite.Effects.Tower;
 
 /// <summary>
 /// What a tower's roof altar shows, from its record alone (<see cref="TowerRecord.AltarState"/>, the simulation's own or a

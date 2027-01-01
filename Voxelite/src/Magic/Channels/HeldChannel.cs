@@ -1,6 +1,6 @@
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Magic.Channels;
+namespace Voxelite.Magic.Channels;
 
 /// <summary>
 /// The channel one caster holds, GL-free: it starts with the first accepted delivery of a channeled spell, is renewed

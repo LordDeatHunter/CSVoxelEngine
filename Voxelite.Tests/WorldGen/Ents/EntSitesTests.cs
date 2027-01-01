@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Ents;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Ents;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Ents;
+namespace Voxelite.Tests.WorldGen.Ents;
 
 /// <summary>Where the forest ents stand (<see cref="EntSites"/>).</summary>
 [Collection("Worldgen seed")]

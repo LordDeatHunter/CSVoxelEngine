@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.UI.Guide;
+namespace Voxelite.UI.Guide;
 
 /// <summary>
 /// How a structure's plan is turned toward the reader, and where its blocks lie then. The structure stands in its own

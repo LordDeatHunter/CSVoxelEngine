@@ -7,7 +7,7 @@
       "id": "ough0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_1.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_1.wav",
         "pitch_semitones": -5.0
       },
       "gain_db": 0,

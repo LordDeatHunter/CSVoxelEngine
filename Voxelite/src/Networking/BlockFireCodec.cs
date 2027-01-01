@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Simulation.Fire;
+using Voxelite.Simulation.Fire;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// One <see cref="NetMessage.BlockFire"/> frame, the only writer and reader of its fields: <c>(int count)</c>, then per

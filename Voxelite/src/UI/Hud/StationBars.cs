@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.Simulation.Smithing;
-using VoxelEngine.Simulation.WorkStations;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Content;
+using Voxelite.Content.Stations;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Power;
+using Voxelite.Simulation.Smithing;
+using Voxelite.Simulation.WorkStations;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// The progress bars of a station under the crosshair (a lit campfire's fuel and cooking slots, a kiln's fuel and

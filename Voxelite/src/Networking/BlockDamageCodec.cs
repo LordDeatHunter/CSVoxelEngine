@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// One <see cref="NetMessage.BlockDamage"/> frame, the only writer and reader of its fields: <c>(int count)</c>, then per

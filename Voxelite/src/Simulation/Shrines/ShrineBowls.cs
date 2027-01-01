@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Shrines;
+using Voxelite.Chunks;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Shrines;
 
-namespace VoxelEngine.Simulation.Shrines;
+namespace Voxelite.Simulation.Shrines;
 
 /// <summary>
 /// The riddle of a shrine's offering bowls at play: one stone at a time goes from a bowl to the next one round, and the

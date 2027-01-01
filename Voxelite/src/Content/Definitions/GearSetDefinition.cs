@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>JSON shape of <c>assets/data/sets/&lt;name&gt;.json</c>: an armor set's display name and the bonuses
 /// that switch on as more of its pieces are worn. Which items belong to it is the other direction: an item's

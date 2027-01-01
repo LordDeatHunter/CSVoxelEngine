@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>What kind of thing a scan names (the wire sends it as a byte).</summary>
 public enum ScanTargetKind : byte

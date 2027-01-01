@@ -1,10 +1,10 @@
 using System;
 using System.IO;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.Menus;
+using Voxelite.Saves;
+using Voxelite.UI.Menus;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.Menus;
+namespace Voxelite.Tests.UI.Menus;
 
 public sealed class MainMenuControllerTests : IDisposable
 {

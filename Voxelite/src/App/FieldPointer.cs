@@ -1,22 +1,22 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI.Book;
-using VoxelEngine.UI.Chest;
-using VoxelEngine.UI.ChestFilter;
-using VoxelEngine.UI.Guide;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Map;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Menus.Character;
-using VoxelEngine.UI.Sign;
-using VoxelEngine.UI.Waypoints;
-using VoxelEngine.UI.Waystone;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.UI.Book;
+using Voxelite.UI.Chest;
+using Voxelite.UI.ChestFilter;
+using Voxelite.UI.Guide;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Map;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Menus.Character;
+using Voxelite.UI.Sign;
+using Voxelite.UI.Waypoints;
+using Voxelite.UI.Waystone;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The mouse's side of text fields: a left press on a field focuses it and puts the caret under

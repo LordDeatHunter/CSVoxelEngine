@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Passages;
+namespace Voxelite.WorldGen.Passages;
 
 /// <summary>
 /// Dresses the mountain passages (<see cref="PassageCells"/>): turf on the way as far in as the daylight reaches, thinning

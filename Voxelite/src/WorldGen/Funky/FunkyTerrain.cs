@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Funky;
+namespace Voxelite.WorldGen.Funky;
 
 /// <summary>
 /// Occasional old-alpha terrain: inside a rare regional mask (<see cref="Weight"/>) the surface becomes a 3D density,

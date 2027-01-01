@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
+using Voxelite.WorldGen.Sky;
 using Xunit;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>Lost Gardens for the garden tests: the real ones of a Dynamic seed, found the way the world finds them, and
 /// made-up ones over many hashes, facings and ground rows.</summary>

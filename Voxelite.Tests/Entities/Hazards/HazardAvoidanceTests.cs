@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Entities.Hazards;
+using Voxelite.Entities;
+using Voxelite.Entities.Goblins;
+using Voxelite.Entities.Hazards;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Hazards;
+namespace Voxelite.Tests.Entities.Hazards;
 
 /// <summary>A mob that moves by itself keeps out of what would hurt it (<see cref="HazardSteering"/>).</summary>
 public sealed class HazardAvoidanceTests

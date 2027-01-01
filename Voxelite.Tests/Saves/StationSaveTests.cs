@@ -1,13 +1,13 @@
 using System.Linq;
 using System.Numerics;
 using System.Text;
-using VoxelEngine.Items;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Saves;
+namespace Voxelite.Tests.Saves;
 
 public sealed class StationSaveTests
 {

@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
+using Voxelite.Entities;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Doors;
+namespace Voxelite.Simulation.Doors;
 
 /// <summary>
 /// Whether a player or a mob still stands in the panel of a door that has arrived: one <see cref="DoorPush"/> found no free

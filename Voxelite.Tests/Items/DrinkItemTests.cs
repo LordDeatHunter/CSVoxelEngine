@@ -1,9 +1,9 @@
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
 using Xunit;
 
-namespace VoxelEngine.Tests.Items;
+namespace Voxelite.Tests.Items;
 
 /// <summary>The drinks (<see cref="ItemUseAction.Drink"/> / <see cref="DrinkItem"/>): one is spent when it does something,
 /// none when it is refused, and the <c>drink</c> object belongs to the action.</summary>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Arches;
+namespace Voxelite.WorldGen.Arches;
 
 /// <summary>Which vines a mega arch carries (<see cref="MegaArchVines"/>), decided by its site's climate.</summary>
 internal enum MegaArchVineKind : byte

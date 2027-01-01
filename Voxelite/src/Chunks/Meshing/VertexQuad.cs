@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
-using VoxelEngine.Data;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Data;
+using Voxelite.Rendering.Geometry;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>The four vertices of one quad, by value.</summary>
 [InlineArray(QuadIndices.VerticesPerQuad)]

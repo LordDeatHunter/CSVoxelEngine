@@ -1,11 +1,11 @@
 using System.Linq;
-using VoxelEngine.Items;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.Saves;
+using Voxelite.Simulation.Waystones;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Items;
+namespace Voxelite.Tests.Items;
 
 /// <summary>
 /// Waystone scrolls as items (<see cref="WaystoneScrollItem"/>): a bound one is spent only when it discovers something,

@@ -3,18 +3,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Particles;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.Chunks;
-using VoxelEngine.UI;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Models;
+using Voxelite.Data;
+using Voxelite.Effects.Climate;
+using Voxelite.Particles;
+using Voxelite.WorldGen.Features;
+using Voxelite.Chunks;
+using Voxelite.UI;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>
 /// Lazily built cube meshes, one per block type. Item drops, held items and inventory

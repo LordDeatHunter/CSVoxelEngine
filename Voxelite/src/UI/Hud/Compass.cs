@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Rendering.Overlays;
+using Voxelite.Rendering.Overlays;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// Pure heading math behind the HUD compass (see <see cref="TopStripRenderer.DrawCompass"/>):

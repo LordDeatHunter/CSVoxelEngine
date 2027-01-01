@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>
 /// A body of bedded rock: a stack of horizontal strata <see cref="LayerBlocks"/> thick, from its base at

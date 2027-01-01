@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Simulation;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// One <see cref="NetMessage.OwnPickups"/> frame, the only writer and reader of its fields: <c>(int count)</c>, then per

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Interaction.Outlines;
+namespace Voxelite.Interaction.Outlines;
 
 /// <summary>
 /// GL-free: what one object's outline is drawn round, local to the cell it is asked for: the boxes of all its cells,

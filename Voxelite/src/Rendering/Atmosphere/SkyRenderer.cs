@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Rendering.ScreenSpace;
-using VoxelEngine.UI;
-using VoxelEngine.WorldGen;
+using Voxelite.Effects.Sky;
+using Voxelite.Rendering.ScreenSpace;
+using Voxelite.UI;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Rendering.Atmosphere;
+namespace Voxelite.Rendering.Atmosphere;
 
 /// <summary>
 /// The sky dome: one oversized full-screen triangle (the same shape

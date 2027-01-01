@@ -1,4 +1,4 @@
-namespace VoxelEngine.Weather;
+namespace Voxelite.Weather;
 
 /// <summary>The kinds of weather a spell can be (<see cref="WeatherCycle"/>). What actually falls (rain, snow or blown
 /// dust) is the eye's climate's business (<see cref="LocalWeather"/>), not the kind's.</summary>

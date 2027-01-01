@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The wild massifs' knobs (<c>WorldGen/Ranges/WildMassifs</c>, Dynamic worlds only): rare landmark massifs of one to

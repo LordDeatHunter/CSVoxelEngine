@@ -1,9 +1,9 @@
 using System;
 using System.IO;
-using VoxelEngine.Lod;
-using VoxelEngine.Networking;
+using Voxelite.Lod;
+using Voxelite.Networking;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>Consumes a complete far-LOD region in loopback tests, including its credit ACK. A region the server
 /// cannot build yet (its columns are not all recorded) comes back refused: <see cref="Refused"/> counts those, and the

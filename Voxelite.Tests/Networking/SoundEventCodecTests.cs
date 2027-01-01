@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Networking;
+using Voxelite.Audio;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>The world sounds on the wire (<see cref="SoundEventCodec"/>).</summary>
 public sealed class SoundEventCodecTests

@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Lod;
+using Voxelite.Lod;
 
-namespace VoxelEngine.Settings;
+namespace Voxelite.Settings;
 
 /// <summary>
 /// The Far Distance option's levels (<see cref="GraphicsOptions.FarDistance"/>): how far the terrain past the real chunks

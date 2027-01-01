@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The forms an ordinary sky island takes (<see cref="SkyIslandShape"/>): which one an island rolls, how high

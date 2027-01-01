@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Trees;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Caves;
+namespace Voxelite.Tests.WorldGen.Caves;
 
 /// <summary>The jungle's leaf-covered shafts.</summary>
 [Collection("Worldgen seed")]

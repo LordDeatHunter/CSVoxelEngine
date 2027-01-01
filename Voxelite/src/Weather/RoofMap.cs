@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Weather;
+namespace Voxelite.Weather;
 
 /// <summary>
 /// Where falling weather stops around the eye, GL-free: for each column of a square of <see cref="Size"/> columns

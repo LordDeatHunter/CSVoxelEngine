@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Look;
+using Voxelite.UI.Look;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>
 /// The frame every panel and card shares: the part of the look's frame that lies inside the outer rectangle (the rest

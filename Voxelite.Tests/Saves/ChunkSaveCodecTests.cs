@@ -3,11 +3,11 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Saves;
+using Voxelite.Content.Blocks;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Saves;
+namespace Voxelite.Tests.Saves;
 
 /// <summary>The chunk save format (<see cref="ChunkSaveCodec"/>) and the chunk seams it feeds.</summary>
 public class ChunkSaveCodecTests

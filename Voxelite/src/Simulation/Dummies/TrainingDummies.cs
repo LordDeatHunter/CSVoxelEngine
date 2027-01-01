@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Dummies;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.Dummies;
 
-namespace VoxelEngine.Simulation.Dummies;
+namespace Voxelite.Simulation.Dummies;
 
 /// <summary>
 /// Owns the world's training dummies: setting one up (<see cref="TryPlace"/>), taking it down (<see cref="Remove"/>) and

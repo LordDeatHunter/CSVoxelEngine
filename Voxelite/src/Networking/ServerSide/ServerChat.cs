@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Commands;
-using VoxelEngine.UI.Hud;
+using Voxelite.Commands;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>Chat on the server: relays a player's line or shared waypoint to everyone, runs a command line for its sender on the shared command trees (<see cref="GameCommands"/>) and sends the server's system lines. Main thread only.</summary>
 internal sealed class ServerChat

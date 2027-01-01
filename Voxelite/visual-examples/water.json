@@ -1,6 +1,6 @@
 {
   // Water check: run with VOXEL_TIME=360 VOXEL_SCRIPT=visual-examples/water.json
-  // (working directory OpenGLTest/). Shots land in visual/water/.
+  // (working directory Voxelite/). Shots land in visual/water/.
   // VOXEL_TIME=360 puts the sun low behind the shore, which is what makes the underwater
   // shafts visible; nearer 140 the sun is almost overhead and the last four shots show barely
   // any shaft structure. The inline note further down says the same thing.

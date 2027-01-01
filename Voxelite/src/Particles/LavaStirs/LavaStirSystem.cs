@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Particles.LavaStirs;
+namespace Voxelite.Particles.LavaStirs;
 
 /// <summary>
 /// The live disturbances of the lava (GL-free): the ones a body makes this very frame (<see cref="Hold"/>, cleared by

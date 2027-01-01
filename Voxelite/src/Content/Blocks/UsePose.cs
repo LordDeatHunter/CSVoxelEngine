@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// The pose the player holds while a timed use charges (<c>use.seconds</c>), from the <c>use.pose</c>

@@ -2,11 +2,11 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using VoxelEngine.Networking.Hosting;
-using VoxelEngine.Saves;
+using Voxelite.Networking.Hosting;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Saves;
+namespace Voxelite.Tests.Saves;
 
 public sealed class WorldStoreTests : IDisposable
 {

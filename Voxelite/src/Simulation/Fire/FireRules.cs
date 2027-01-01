@@ -1,12 +1,12 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Simulation.Weathering;
-using VoxelEngine.Weather;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Effects.Climate;
+using Voxelite.Simulation.Weathering;
+using Voxelite.Weather;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Simulation.Fire;
+namespace Voxelite.Simulation.Fire;
 
 /// <summary>
 /// The rules of a burning block, pure and GL-free: where a fire reaches (<see cref="PickReach"/>), how likely a tick is

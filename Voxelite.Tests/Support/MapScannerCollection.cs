@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// The scanner's two passes use shared static scratch. Keep its scanner and tracker test callers

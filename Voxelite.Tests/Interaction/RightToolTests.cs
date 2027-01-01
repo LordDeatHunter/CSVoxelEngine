@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>A tool helps only on what it is made for (docs/agents/content-blocks-items.md, "Mining").</summary>
 public sealed class RightToolTests

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Content.Definitions;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// The quest editor at one point of its history: every quest and label as edited (deep copies, never touched again)

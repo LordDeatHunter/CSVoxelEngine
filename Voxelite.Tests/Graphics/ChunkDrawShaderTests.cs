@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using Xunit;
 
-namespace VoxelEngine.Tests.Graphics;
+namespace Voxelite.Tests.Graphics;
 
 /// <summary>
 /// The world and shadow vertex shaders each displace swaying vertices (canopy leaves, rooted

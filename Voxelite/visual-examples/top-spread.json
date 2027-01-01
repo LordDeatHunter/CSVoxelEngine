@@ -1,6 +1,6 @@
 {
   // Blocks spreading onto the tops of the blocks beside them (TopSpread), in a test world with a stone floor: run from
-  // OpenGLTest/ with VOXEL_TIME=147 and Leaves on Fancy or Balanced (Fast spreads none). Shots land in visual/top-spread/.
+  // Voxelite/ with VOXEL_TIME=147 and Leaves on Fancy or Balanced (Fast spreads none). Shots land in visual/top-spread/.
   //   1, 2 single    - sand, gravel, cobblestone and planks, one block and an L each: ragged edges, inner and outer corners
   //   3 weave        - those and grass against each other: planks lie on grass, grass on sand, sand on gravel, gravel on
   //                    cobblestone

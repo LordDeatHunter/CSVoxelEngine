@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Pyramids;
+namespace Voxelite.WorldGen.Pyramids;
 
 /// <summary>What a pyramid room is (<see cref="PyramidRoom"/>), which decides its size and everything inside it
 /// (<see cref="PyramidRoomCells"/>).</summary>

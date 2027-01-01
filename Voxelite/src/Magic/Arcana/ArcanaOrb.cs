@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content.Arcana;
+using Voxelite.Content.Arcana;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// An aspect at a tier: what one place of a <see cref="SpellCircle"/> holds (one filled orb), and what a player learns

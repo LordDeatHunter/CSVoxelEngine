@@ -7,7 +7,7 @@
       "id": "rumble0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_2.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_2.wav",
         "pitch_semitones": -17.0
       },
       "gain_db": 1,
@@ -23,7 +23,7 @@
       "id": "rumble520",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_4.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_4.wav",
         "pitch_semitones": -16.0
       },
       "gain_db": 0,
@@ -193,7 +193,7 @@
       "id": "rumble1260",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_5.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_5.wav",
         "pitch_semitones": -19.0
       },
       "gain_db": -3,

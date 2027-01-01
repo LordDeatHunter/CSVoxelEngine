@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Signs;
+using Voxelite.Saves;
+using Voxelite.Simulation.Signs;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>Signs: a crouched click sets one on a chest's top or side instead of opening the chest, its front facing
 /// the player or away from the side it hangs on.</summary>

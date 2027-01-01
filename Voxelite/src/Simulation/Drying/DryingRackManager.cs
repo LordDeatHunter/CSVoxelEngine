@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.Weather;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.Weather;
 
-namespace VoxelEngine.Simulation.Drying;
+namespace Voxelite.Simulation.Drying;
 
 /// <summary>
 /// Block-entity registry for drying racks (every block with a <see cref="BlockType.Drying"/> profile), keyed by the rack's

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Posing;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Entities.Posing;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The sky jellyfish: the sea jellyfish's rig grown to twice a player's height and turned to cloud, drifting among

@@ -1,7 +1,7 @@
 using System;
-using Pose = VoxelEngine.Player.PlayerModel.Pose;
+using Pose = Voxelite.Player.PlayerModel.Pose;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// The staff cast's gesture as pure functions of its progress t (0..1, <see cref="PlayerModel.CastProgress"/>):

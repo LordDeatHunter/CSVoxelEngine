@@ -1,7 +1,7 @@
 {
   // A multi-part, multi-tile block being mined must pop as the model the chunk draws (PopBoxEmitter.PopModel), not as
   // its hitboxes wearing one tile: a fleshing beam keeps its plank legs, a barrel its staves and open top. Run from
-  // OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/station-pop.json. The desert patch of chest-hit.json.
+  // Voxelite/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/station-pop.json. The desert patch of chest-hit.json.
   "steps": [
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [157.5, 32, 283.5], "yaw": -90, "pitch": -39 },

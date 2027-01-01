@@ -4,18 +4,18 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Player.Look;
-using VoxelEngine.Settings;
-using VoxelEngine.UI.Menus;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Player.Look;
+using Voxelite.Settings;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>
 /// Mutable player-facing settings with JSON persistence, shadowing the
-/// <c>VoxelEngine.Config</c> constants they override. Every value is read live
+/// <c>Voxelite.Config</c> constants they override. Every value is read live
 /// (per frame or per draw), so changing one applies instantly with no rebuild; the config
 /// constants stay the factory defaults <see cref="ResetToDefaults"/> restores. The graphics
 /// options also read and write as one <see cref="GraphicsOptions"/> (<see cref="Graphics"/>), the
@@ -47,7 +47,7 @@ public static class GameSettings
     /// <c>MenuInput.SyncWindowSettings</c>, which remeshes what it changes.</summary>
     public static int Leaves { get; set; }
     /// <summary>How far a chunk still draws the leaves' fringe fins, a level of
-    /// <see cref="VoxelEngine.Chunks.Meshing.FringeDistance"/>; the chunk passes read it every frame.</summary>
+    /// <see cref="Voxelite.Chunks.Meshing.FringeDistance"/>; the chunk passes read it every frame.</summary>
     public static int FringeDistance { get; set; }
     /// <summary>The light shafts through the canopy and clouds (<c>ScreenPasses.RenderGodrays</c>).</summary>
     public static bool Godrays { get; set; }
@@ -126,7 +126,7 @@ public static class GameSettings
 
     private static readonly HashSet<string> _hiddenCompassKinds = new(StringComparer.Ordinal);
 
-    /// <summary>The kinds of icon the player took off the HUD compass (<see cref="VoxelEngine.Map.Markers.CompassKinds"/>, by key); they
+    /// <summary>The kinds of icon the player took off the HUD compass (<see cref="Voxelite.Map.Markers.CompassKinds"/>, by key); they
     /// stay on the map.</summary>
     public static IReadOnlySet<string> HiddenCompassKinds => _hiddenCompassKinds;
 
@@ -237,7 +237,7 @@ public static class GameSettings
     private static int ClampFloraPush(int level) => Math.Clamp(level, 0, FloraPushLevels.Names.Length - 1);
 
     private static int ClampFringeDistance(int level) =>
-        Math.Clamp(level, 0, VoxelEngine.Chunks.Meshing.FringeDistance.Names.Length - 1);
+        Math.Clamp(level, 0, Voxelite.Chunks.Meshing.FringeDistance.Names.Length - 1);
 
     public static void ResetToDefaults()
     {
@@ -270,7 +270,7 @@ public static class GameSettings
     /// <summary>Where the JSON lives (outside the repo, so it never dirties the checkout).</summary>
     public static string FilePath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "CSVoxelEngine", "settings.json");
+            "Voxelite", "settings.json");
 
     /// <summary>Loads the JSON file, clamping every value into range; missing or broken files
     /// keep the current values (defaults at startup). Returns whether the file held any graphics

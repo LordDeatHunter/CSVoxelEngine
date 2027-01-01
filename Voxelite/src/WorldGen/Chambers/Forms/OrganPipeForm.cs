@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Chambers.Forms;
+namespace Voxelite.WorldGen.Chambers.Forms;
 
 /// <summary>
 /// A cluster of basalt columns: hexagonal columns of apothem <paramref name="apothem"/> packed on a hex grid turned by

@@ -7,7 +7,7 @@
       "id": "rasp10",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_4.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_4.wav",
         "pitch_semitones": 1.0,
         "start_ms": 210
       },
@@ -191,7 +191,7 @@
       "id": "chest",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_2.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_2.wav",
         "pitch_semitones": -3,
         "start_ms": 0
       },

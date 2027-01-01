@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// Something a form sends out that lives on after the cast: a boulder in flight, a bolt, later a spirit or a pane.

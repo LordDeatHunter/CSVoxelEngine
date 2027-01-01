@@ -1,5 +1,5 @@
 {
-  // The jungle: run with VOXEL_SCRIPT=visual-examples/jungle.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/jungle/.
+  // The jungle: run with VOXEL_SCRIPT=visual-examples/jungle.json VOXEL_TIME=147 from Voxelite/. Shots land in visual/jungle/.
   // Seed 1337 grows a natural emergent giant at (4004, 811) on ground y 32 (DynamicJungleGiantSoloTests): an aerial
   // shot of the mahogany canopy with the giant over it, a canopy-level view, the floor under the trees with mud,
   // ferns, bushes and hanging vines, a look up the trunks, then a corpse bloom and a giant centipede spawned ahead.

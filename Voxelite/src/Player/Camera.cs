@@ -5,19 +5,19 @@ using System.Numerics;
 using Silk.NET.Input;
 using Silk.NET.Maths;
 using Silk.NET.Windowing;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Water;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Juice;
-using VoxelEngine.Player.Scenes;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Status;
-using VoxelEngine.UI;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
+using Voxelite.Data;
+using Voxelite.Effects.Water;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Juice;
+using Voxelite.Player.Scenes;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Status;
+using Voxelite.UI;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 public class Camera : IMobTarget
 {

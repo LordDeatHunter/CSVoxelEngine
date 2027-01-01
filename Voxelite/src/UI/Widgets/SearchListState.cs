@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>What a searched list (<see cref="SearchListLayout"/>) remembers, GL-free: the typed query, whether its field
 /// has the keyboard and how far the rows are scrolled. Any change of the query scrolls back to the top.</summary>

@@ -1,5 +1,5 @@
 {
-  // Workbench upgrades: run with VOXEL_SCRIPT=visual-examples/workbench-upgrades.json VOXEL_TIME=147 from OpenGLTest/.
+  // Workbench upgrades: run with VOXEL_SCRIPT=visual-examples/workbench-upgrades.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/workbench-upgrades/. On a flat test world (ground 13) a flier sets a bench down, films it
   // plain, finds the Wooden Gear on the crafting page (it asks for a workbench with a saw), lays the handsaw on the bench with a
   // right-click (the main half shows it), films the row again (the saw line is gone), clamps the King's Jaw on (the side

@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.Content.Shapes;
+using Voxelite.Data;
+using Voxelite.Effects.Climate;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// The long blades hanging off a turf block (<see cref="BlockType.HasSkirt"/>): in front of each open side, one quad that

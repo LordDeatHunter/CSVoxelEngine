@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>One accepted wild wheat field (<see cref="WheatFields"/>): its center column and its nominal
 /// radius, which the outline never passes. <see cref="None"/> (radius 0) is a cell without one.</summary>

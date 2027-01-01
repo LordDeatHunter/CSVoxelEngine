@@ -3,15 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Data;
-using VoxelEngine.Electricity;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Chunks;
+using Voxelite.Data;
+using Voxelite.Electricity;
+using Voxelite.Graphics;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Rendering.Geometry;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The hanging wires' draws: every wire as a run of thin square pieces along its curve (<see cref="WireCurve"/>), wearing

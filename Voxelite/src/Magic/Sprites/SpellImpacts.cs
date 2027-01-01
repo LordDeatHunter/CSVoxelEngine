@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Sprites;
+namespace Voxelite.Magic.Sprites;
 
 /// <summary>
 /// The landing sprites playing right now (GL-free, main thread, cosmetic): each a one-shot impact strip where a

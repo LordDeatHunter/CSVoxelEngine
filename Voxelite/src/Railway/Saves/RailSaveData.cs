@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Railway.Saves;
+namespace Voxelite.Railway.Saves;
 
 /// <summary>
 /// The JSON shape of a world's railway inside <c>stations.json</c> (<see cref="StationSaveData.Railway"/>): the track's

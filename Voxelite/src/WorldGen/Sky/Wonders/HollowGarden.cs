@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Content;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders;
+namespace Voxelite.WorldGen.Sky.Wonders;
 
 /// <summary>
 /// What hangs and hides in the room of a hollow island: vines of three kinds in curtains from the ceiling, strings of glowing

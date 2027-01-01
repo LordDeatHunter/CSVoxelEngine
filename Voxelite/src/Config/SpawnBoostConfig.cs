@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the spawn boosts (<c>Simulation.SpawnBoosts</c>): where a player stands decides which kinds spawn around

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Simulation.Garden;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>A Lost Garden on the strip: the floor of all with its rooms, the keys on the shared ring and the gate over the
 /// way down; on the lowest floor its boss.</summary>

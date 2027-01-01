@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// The irregular course of a Dynamic world's rivers: a river is no longer one width and one depth from source to mouth.

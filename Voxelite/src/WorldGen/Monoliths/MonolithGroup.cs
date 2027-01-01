@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Monoliths;
+namespace Voxelite.WorldGen.Monoliths;
 
 /// <summary>
 /// One accepted group of rock monoliths (<see cref="MonolithSites"/>): its main monolith and up to two lesser ones

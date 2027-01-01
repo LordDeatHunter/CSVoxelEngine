@@ -1,10 +1,10 @@
 using System.Linq;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Entities;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Arcana;
+using Voxelite.Content.Shapes;
+using Voxelite.Entities;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Guide;
+namespace Voxelite.UI.Guide;
 
 /// <summary>
 /// One thing the Field Guide can list. <paramref name="Id"/> is the block or item it stands for (a multiblock's anchor),

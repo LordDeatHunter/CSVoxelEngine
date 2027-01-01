@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Posing;
+using Voxelite.Content.Blocks;
+using Voxelite.Entities.Taming;
+using Voxelite.Player;
+using Voxelite.Player.Posing;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>
 /// The first-person view never shows the open neck (<see cref="NeckClearance"/>): whatever the pose, the pitch, the field

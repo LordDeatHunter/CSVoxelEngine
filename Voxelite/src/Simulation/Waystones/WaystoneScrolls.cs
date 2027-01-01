@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Player;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Audio;
+using Voxelite.Player;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>
 /// Waystone scrolls: writing one (<see cref="TryBind"/>, a right-click with paper or an empty scroll in hand on a

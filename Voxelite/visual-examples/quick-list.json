@@ -1,5 +1,5 @@
 {
-  // The crafting list: run with VOXEL_SCRIPT=visual-examples/quick-list.json VOXEL_TIME=147 from OpenGLTest/. Shots land
+  // The crafting list: run with VOXEL_SCRIPT=visual-examples/quick-list.json VOXEL_TIME=147 from Voxelite/. Shots land
   // in visual/quick-list/. A survival player on a flat world opens the crafting page, makes a fixed recipe with one click,
   // opens the Torch row and makes it from charcoal, repeats that with one more click, opens the row again by its arrow,
   // asks for an exact batch with ctrl, and opens the Fishing Rod, whose thread and bones are both picked. Last, a Stamp Mill Frame, which is built in the world: its row before and after its

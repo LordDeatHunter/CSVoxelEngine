@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Mires;
+namespace Voxelite.Mires;
 
 /// <summary>
 /// One body's memory of the mire it is in, for what is heard and seen of it (<see cref="MireEffects"/>), GL-free: whether it

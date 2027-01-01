@@ -5,7 +5,7 @@
 // scenario frames all three, and ends with a submerged hold long enough to read a raysPass
 // GPU figure off the profiler.
 //
-// Run from OpenGLTest/: VOXEL_TIME=360 VOXEL_SCRIPT=visual-examples/rays-halfres.json
+// Run from Voxelite/: VOXEL_TIME=360 VOXEL_SCRIPT=visual-examples/rays-halfres.json
 // Add VOXEL_DEBUG=1 for the profiler lines the closing hold exists to produce.
 // NOTE: the day is now SkyConfig.DayLengthSeconds = 2400 s (noon ~294, sunset ~894, midnight ~1494).
 // The times and sun arithmetic in this header were measured on the former 1200 s day and are kept as

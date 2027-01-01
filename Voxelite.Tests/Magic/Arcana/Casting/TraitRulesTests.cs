@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Entities;
-using VoxelEngine.Magic;
+using Voxelite.Entities;
+using Voxelite.Magic;
 using Xunit;
 
-namespace VoxelEngine.Tests.Magic.Arcana.Casting;
+namespace Voxelite.Tests.Magic.Arcana.Casting;
 
 /// <summary>What each of the ten traits adds to a spell, on a server's flat world, carried by the ice spikes (a form
 /// that has none of them by itself).</summary>

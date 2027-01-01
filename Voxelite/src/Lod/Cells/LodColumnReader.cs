@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Sources;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.Lod.Cells;
+namespace Voxelite.Lod.Cells;
 
 /// <summary>
 /// Reads one chunk column of the world into far-LOD cells (<see cref="LodColumnRecord"/>). A chunk is read live when it is

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Particles.Sprites;
+namespace Voxelite.Particles.Sprites;
 
 /// <summary>
 /// The way a particle called to a point flies: from <see cref="FromRadius"/> out it winds <see cref="Turns"/> times round

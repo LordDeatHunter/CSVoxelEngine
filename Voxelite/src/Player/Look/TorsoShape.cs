@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Models;
+using Voxelite.Chunks;
+using Voxelite.Content.Models;
 
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>
 /// The figure of a torso: how a female body differs from the one that was modeled, a narrower waist and a bust of

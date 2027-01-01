@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the drying racks (<see cref="Simulation.Drying.DryingRackManager"/>).</summary>
 public static class DryingConfig

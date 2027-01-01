@@ -1,8 +1,8 @@
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Quests;
-using VoxelEngine.Saves;
+using Voxelite.Content.Quests;
+using Voxelite.Quests;
+using Voxelite.Saves;
 
-namespace VoxelEngine.UI.Quests;
+namespace Voxelite.UI.Quests;
 
 /// <summary>
 /// The equipped quest, the one whose requirements ride under the minimap while playing. One at a time

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
+using Voxelite.Chunks;
+using Voxelite.Player;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>
 /// The world's waystone registry, keyed by cell, main thread only like the station managers. A record is created the

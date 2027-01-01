@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Models;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Content.Models;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Effects.Garden;
+namespace Voxelite.Effects.Garden;
 
 /// <summary>
 /// The heart of a garden gate taken apart, GL-free: the pieces its block's own tile is cut into, so that together they look

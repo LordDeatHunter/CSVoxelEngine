@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
 
-namespace VoxelEngine.UI.Circle;
+namespace Voxelite.UI.Circle;
 
 /// <summary>
 /// What the circle screen's note says about the circle on the table, GL-free. Until the player has cast that spell

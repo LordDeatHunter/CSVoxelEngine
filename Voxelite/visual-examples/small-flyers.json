@@ -1,5 +1,5 @@
 // The small flyers (bat, cave bat, hummingbird, wind seed): run with VOXEL_SCRIPT=visual-examples/small-flyers.json
-// VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/small-flyers/. The camera hovers low over goblins.json's
+// VOXEL_TIME=147 from Voxelite/. Shots land in visual/small-flyers/. The camera hovers low over goblins.json's
 // forest clearing at noon, beside its flowers, with the four spawned in front of it (bat, cave bat, hummingbird, wind
 // seed, left to right): "aloft" is just after they spawned; "later" is the same view a few seconds on, the bats
 // jinking about (the surface bat, a night critter, fading out; with no ceiling over it the cave bat never roosts

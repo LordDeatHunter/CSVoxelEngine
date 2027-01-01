@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities.Taming;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Wildlife.Sky;
+namespace Voxelite.Entities.Wildlife.Sky;
 
 /// <summary>
 /// The sky manta: a glider ten blocks across that goes round and round in the open air between the islands, in twos and

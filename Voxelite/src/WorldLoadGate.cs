@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine;
+namespace Voxelite;
 
 /// <summary>
 /// Decides when a loading world may start playing: every chunk inside a sphere of

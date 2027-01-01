@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Player.Scenes;
-using F = VoxelEngine.Config.PharaohFightConfig;
+using Voxelite.Player.Scenes;
+using F = Voxelite.Config.PharaohFightConfig;
 
-namespace VoxelEngine.Simulation.Pyramids;
+namespace Voxelite.Simulation.Pyramids;
 
 /// <summary>The shots of the pharaoh's rise: from the hall back at the doorway as its slab comes down, a slow push along the
 /// hall toward the dark throne, and from low before the dais as it stands. The hall is the same in every pyramid and nothing

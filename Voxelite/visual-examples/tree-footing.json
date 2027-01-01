@@ -1,5 +1,5 @@
 {
-  // Tree footing (WorldGen/Trees/TreeFooting, docs/agents/trees.md "Footing"): run from OpenGLTest/ with
+  // Tree footing (WorldGen/Trees/TreeFooting, docs/agents/trees.md "Footing"): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tree-footing.json
   // Default seed, Dynamic. Shots land in visual/tree-footing/. The spots come from a headless scan for trees whose
   // ground the carvers open or a structure overwrites: before the footing an oak stood at (-58, 16, -57) on a chunk

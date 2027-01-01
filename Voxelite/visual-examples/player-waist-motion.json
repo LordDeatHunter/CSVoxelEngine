@@ -1,7 +1,7 @@
 {
   // What hangs from the waist on a moving body: the ends of the gi belt, the sash, the rope and the chain over trousers and
   // skirts, pouches and the obi's bow, running, walking and crouching to the side and to the camera, then riding a camel.
-  // Run from OpenGLTest/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-waist-motion.json.
+  // Run from Voxelite/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-waist-motion.json.
   "output": "visual/player-waist-motion",
   "steps": [
     {"op": "creative", "on": true},

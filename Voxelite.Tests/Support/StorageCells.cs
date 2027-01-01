@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// Dense chunk cells for the <see cref="ChunkBlocks"/> codec tests (save and network): a seeded

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>One compiled passive of a piece of gear: when it fires and the status effect it applies.</summary>
 /// <param name="Trigger">When it fires.</param>

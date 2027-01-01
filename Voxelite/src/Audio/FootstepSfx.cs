@@ -1,4 +1,4 @@
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// The footstep sound rules, GL-free: a body steps audibly when it walks on the ground (not flying,

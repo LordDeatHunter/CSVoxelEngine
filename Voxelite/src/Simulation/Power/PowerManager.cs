@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction;
-using VoxelEngine.Interaction.Wheels;
-using VoxelEngine.Networking;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.Interaction;
+using Voxelite.Interaction.Wheels;
+using Voxelite.Networking;
 
-namespace VoxelEngine.Simulation.Power;
+namespace Voxelite.Simulation.Power;
 
 /// <summary>
 /// The power networks of the loaded world (plans/TODO.md P-19): every <see cref="PowerConfig.SweepSeconds"/> it rescans the

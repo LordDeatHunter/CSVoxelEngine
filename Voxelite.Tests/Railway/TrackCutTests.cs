@@ -1,9 +1,9 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Railway;
+using Voxelite.Railway;
 using Xunit;
 
-namespace VoxelEngine.Tests.Railway;
+namespace Voxelite.Tests.Railway;
 
 /// <summary>Taking a section out of a span (<see cref="TrackSection"/>, <see cref="TrackCut"/>).</summary>
 public sealed class TrackCutTests

@@ -3,10 +3,10 @@ using System.IO;
 using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>Frozen behavioral samples from the EA master before profile code existed.</summary>
 [Collection("Worldgen seed")]
@@ -149,7 +149,7 @@ public sealed class WorldGenProfileIdentityTests
     public void IdentityFixtureReadsBothLineEndings()
     {
         using var resource = typeof(WorldGenProfileIdentityTests).Assembly.GetManifestResourceStream(
-            "VoxelEngine.Tests.WorldGen.LegacyEa201Identity.csv");
+            "Voxelite.Tests.WorldGen.LegacyEa201Identity.csv");
         Assert.NotNull(resource);
         using var reader = new StreamReader(resource);
         var rows = ReadRows(reader);
@@ -165,7 +165,7 @@ public sealed class WorldGenProfileIdentityTests
         try
         {
             using var resource = typeof(WorldGenProfileIdentityTests).Assembly.GetManifestResourceStream(
-                "VoxelEngine.Tests.WorldGen.LegacyEa201Identity.csv");
+                "Voxelite.Tests.WorldGen.LegacyEa201Identity.csv");
             Assert.NotNull(resource);
             using var reader = new StreamReader(resource);
             var expected = ReadRows(reader);

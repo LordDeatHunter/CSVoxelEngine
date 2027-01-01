@@ -1,6 +1,6 @@
 {
   // The sky people's places in the world: run with VOXEL_SCRIPT=visual-examples/sky-hamlet.json and VOXEL_TIME=230 (day)
-  // or 960 (dusk, the lanterns lit) from OpenGLTest/ (default seed, Dynamic).
+  // or 960 (dusk, the lanterns lit) from Voxelite/ (default seed, Dynamic).
   // Films two hamlets from the air and from their yards, a cliff house, a bell pavilion behind its gate and a miller's home.
   // Shots land in visual/sky-hamlet/.
   "steps": [

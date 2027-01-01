@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Railway.Carts;
+namespace Voxelite.Railway.Carts;
 
 /// <summary>
 /// One fixed step of a cart on the track graph (<see cref="RailConfig.StepsPerSecond"/>), the same on the server and

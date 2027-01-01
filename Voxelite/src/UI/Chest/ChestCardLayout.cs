@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Chest;
+namespace Voxelite.UI.Chest;
 
 /// <summary>
 /// GL-free geometry of the chest card beside the [E] panel: a title row, a search field and the scrolled list of

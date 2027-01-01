@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// How the loose end of a long beard hangs (a beard model's "Beard" group): from the chin, straight down before the chest

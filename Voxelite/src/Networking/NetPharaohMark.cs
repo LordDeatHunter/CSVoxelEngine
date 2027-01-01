@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Entities.PyramidMobs;
+using Voxelite.Entities.PyramidMobs;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire form of one of a pharaoh's marks (<see cref="PharaohMark"/>): a <see cref="NetEntityKind.PharaohMark"/> entry in

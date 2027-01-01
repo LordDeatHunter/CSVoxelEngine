@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Weather;
+using Voxelite.Weather;
 
-namespace VoxelEngine.Audio.Ambient;
+namespace Voxelite.Audio.Ambient;
 
 /// <summary>
 /// The thunder after each strike of <see cref="Lightning"/>: a strike's distance is a pure function of its slot, like the

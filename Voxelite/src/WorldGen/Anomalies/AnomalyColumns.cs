@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Funky;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Funky;
 
-namespace VoxelEngine.WorldGen.Anomalies;
+namespace Voxelite.WorldGen.Anomalies;
 
 /// <summary>
 /// Folds the anomalies (<see cref="AnomalySites"/>) into one chunk column inside <see cref="TerrainGenerator.Compute"/>.

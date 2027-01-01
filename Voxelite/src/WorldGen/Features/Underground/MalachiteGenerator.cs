@@ -1,8 +1,8 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// Malachite ore veins: sparse large blobs where a low-frequency 3D OpenSimplex2 field,

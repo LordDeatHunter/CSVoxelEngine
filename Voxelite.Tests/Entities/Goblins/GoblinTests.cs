@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Player;
+using Voxelite.Entities;
+using Voxelite.Entities.Goblins;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Goblins;
+namespace Voxelite.Tests.Entities.Goblins;
 
 /// <summary>The goblin's own AI and physics, driven headless.</summary>
 public sealed class GoblinTests

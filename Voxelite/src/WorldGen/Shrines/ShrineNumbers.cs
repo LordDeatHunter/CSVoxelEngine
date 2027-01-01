@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>
 /// The riddle of a shrine's three offering bowls: the number of stones each one wants, carved on the tablet over it, and the

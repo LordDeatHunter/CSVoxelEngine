@@ -1,5 +1,5 @@
 {
-  // The Field Guide: run with VOXEL_SCRIPT=visual-examples/field-guide.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // The Field Guide: run with VOXEL_SCRIPT=visual-examples/field-guide.json VOXEL_TIME=147 from Voxelite/. Shots land in
   // visual/field-guide/. On a flat test world: "held" and "behind", the bark book open in the hand; "blocks_empty" and
   // "creatures_empty", a section with nothing in it yet; "multiblocks_gray" and "multiblock_locked", the structures before
   // their blocks were obtained; "notice", the line that tells of a find; "block", "weapon", "tool" and "creature", a page of

@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Pyramids;
-using VoxelEngine.WorldGen.Shrines;
+using Voxelite.Effects.Sky;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Pyramids;
+using Voxelite.WorldGen.Shrines;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// The global mob caps every kind spawns under, judged against the living mobs of every

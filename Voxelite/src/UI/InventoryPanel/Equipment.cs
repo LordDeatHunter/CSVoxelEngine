@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Config;
-using VoxelEngine.Items;
-using VoxelEngine.Player.Climate;
+using Voxelite.Config;
+using Voxelite.Items;
+using Voxelite.Player.Climate;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// What a player wears: one gear instance (or none) per equipment slot, armor slots first, then accessories, the

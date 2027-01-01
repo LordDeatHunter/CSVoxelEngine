@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>
 /// The fluent surface command trees are declared with: at any point of a chain, <see cref="Then{T}"/> names a step

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Railway;
-using VoxelEngine.Railway.Carts;
+using Voxelite.Railway;
+using Voxelite.Railway.Carts;
 
-namespace VoxelEngine.WorldGen.RailTunnels;
+namespace Voxelite.WorldGen.RailTunnels;
 
 /// <summary>
 /// One dug line between two stations (<see cref="RailLinks.Of"/>), a pure function of its key and the seed: its course

@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Sky.Islands;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// One accepted floating island (<see cref="SkyIslands"/>): its center and bounding radius, no land lying farther out, the

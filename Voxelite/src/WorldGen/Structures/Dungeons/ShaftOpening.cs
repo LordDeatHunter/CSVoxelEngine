@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Dungeons;
+using Voxelite.Content.Dungeons;
 
-namespace VoxelEngine.WorldGen.Structures.Dungeons;
+namespace Voxelite.WorldGen.Structures.Dungeons;
 
 /// <summary>
 /// Where a shaft-reached dungeon (<see cref="ShaftAccess"/>) opens: its shaft column (<see cref="X"/>, <see cref="Z"/>) over

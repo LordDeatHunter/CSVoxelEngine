@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// A rectangle of columns read as somebody walks over it: its rows lie one behind the other along <paramref name="Side"/>

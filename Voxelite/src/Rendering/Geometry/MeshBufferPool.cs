@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Chunks;
-using VoxelEngine.Data;
-using VoxelEngine.Lod;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Chunks;
+using Voxelite.Data;
+using Voxelite.Lod;
 
-namespace VoxelEngine.Rendering.Geometry;
+namespace Voxelite.Rendering.Geometry;
 
 /// <summary>
 /// Recycles the vertex and index lists a mesh build fills. Each build otherwise

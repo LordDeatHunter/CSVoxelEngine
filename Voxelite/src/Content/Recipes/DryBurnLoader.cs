@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Stations;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Content.Recipes;
+namespace Voxelite.Content.Recipes;
 
 /// <summary>
 /// Loads the coke oven's recipes (<c>recipes/dry_burn</c>) and links each oven to the liquid it sweats out. A file that

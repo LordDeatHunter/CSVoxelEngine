@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Simulation.Garden.Puzzles;
+using Voxelite.Simulation.Garden.Puzzles;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// The safe path: the middle of the room is a floor of leaf tiles over a shallow pit of thorns (<see cref="GardenPit"/>). One

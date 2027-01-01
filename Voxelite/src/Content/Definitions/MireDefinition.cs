@@ -1,8 +1,8 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// The <c>mire</c> object of a block file: the block is ground that swallows what stands on it (quicksand, deep mud), see
-/// <see cref="VoxelEngine.Mires.MireProfile"/>. Only on a plain solid full cube with a <c>movementSpeed</c> above 0. Every
+/// <see cref="Voxelite.Mires.MireProfile"/>. Only on a plain solid full cube with a <c>movementSpeed</c> above 0. Every
 /// field but <see cref="Sfx"/> and <see cref="Bubble"/> is required.
 /// </summary>
 public sealed class MireDefinition

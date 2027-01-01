@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Power;
+namespace Voxelite.Simulation.Power;
 
 /// <summary>How near steam a machine is (<see cref="SteamSupply"/>), each step closer than the one before: what the look-at
 /// label names as missing. Written to the wire in two bits (<c>AlembicManager.WriteNet</c>).</summary>

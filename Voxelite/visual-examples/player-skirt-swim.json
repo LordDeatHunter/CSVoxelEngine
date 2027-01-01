@@ -1,6 +1,6 @@
 {
   // Every skirt of the character swimming, from the shoulder and from the side, in the deep ocean at (-3840, -760) (see
-  // swim-look.json; goggles clear the fog). Shots land in visual/player-skirt-swim/. Run from OpenGLTest/ with
+  // swim-look.json; goggles clear the fog). Shots land in visual/player-skirt-swim/. Run from Voxelite/ with
   // VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/player-skirt-swim.json.
   "steps": [
     {"op": "creative", "on": true},

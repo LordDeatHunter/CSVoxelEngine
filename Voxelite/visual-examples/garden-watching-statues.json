@@ -1,6 +1,6 @@
 {
   // The Lost Garden's watching statues: run with VOXEL_SCRIPT=visual-examples/garden-watching-statues.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/garden-watching-statues/. Goes to the nearest garden that has the puzzle, on any
+  // from Voxelite/. Shots land in visual/garden-watching-statues/. Goes to the nearest garden that has the puzzle, on any
   // seed (Dynamic): its mural, the room with its buttons, the look past two statues' heads to the one they both watch, a decoy
   // pressed (it goes in, something stirs in the ground beside it, thornlings jump out), the same one pressed again while they
   // live, which calls no more, and the right one, which stays in and solves the room.

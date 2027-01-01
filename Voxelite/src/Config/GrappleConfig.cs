@@ -1,9 +1,9 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Grappling hook tuning (<see cref="VoxelEngine.Player.Grapple.GrappleHook"/>, <see cref="VoxelEngine.Player.Grapple.GrappleSwing"/>):
+/// Grappling hook tuning (<see cref="Voxelite.Player.Grapple.GrappleHook"/>, <see cref="Voxelite.Player.Grapple.GrappleSwing"/>):
 /// the hook's flight, the rope's reel and let-out, the swing's integration and the server's
-/// checks. A hook's reach and top reel speed are its item's (<see cref="VoxelEngine.Items.GrappleProfile"/>).
+/// checks. A hook's reach and top reel speed are its item's (<see cref="Voxelite.Items.GrappleProfile"/>).
 /// </summary>
 public static class GrappleConfig
 {

@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Commands;
-using VoxelEngine.UI.Menus;
+using Voxelite.Commands;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// GL-free autocomplete state of the chat input while a command line is typed: the

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.WorldGen.DryTowers;
+namespace Voxelite.WorldGen.DryTowers;
 
 /// <summary>
 /// The scree slope's shape round its row's center: how far it runs toward each side (longest in front, a little longer past

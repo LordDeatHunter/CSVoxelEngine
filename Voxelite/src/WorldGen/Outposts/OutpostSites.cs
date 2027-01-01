@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Dens;
-using VoxelEngine.WorldGen.Pyramids;
-using VoxelEngine.WorldGen.RailTunnels;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.UnderJungle;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Dens;
+using Voxelite.WorldGen.Pyramids;
+using Voxelite.WorldGen.RailTunnels;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.UnderJungle;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.WorldGen.Outposts;
+namespace Voxelite.WorldGen.Outposts;
 
 /// <summary>
 /// Where the abandoned outposts are and what each holds, GL-free and a pure function of (cell, seed): a

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Silk.NET.OpenGL;
-using VoxelEngine.Map;
+using Voxelite.Map;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The map's GL textures: one per region of <see cref="RegionChunks"/> x <see cref="RegionChunks"/> chunk columns of

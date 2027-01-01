@@ -4,12 +4,12 @@ using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Fossils;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
+using Voxelite.Content.Fossils;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Player;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>One dinosaur's skeleton on the GPU: a mesh for each part, all in the skeleton's own space, and one of the whole of
 /// it, so a finished skeleton is a single draw. Render thread only.</summary>

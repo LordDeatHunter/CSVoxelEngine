@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Post;
+namespace Voxelite.Effects.Post;
 
 /// <summary>
 /// One circle of the lens flare (<see cref="LensFlare"/>): a reflection of the sun inside the lens,

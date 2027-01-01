@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Simulation.Swarms;
+namespace Voxelite.Simulation.Swarms;
 
 /// <summary>
 /// The swarms there are to show right now, GL-free: the authoritative side posts its own every update, a client takes its

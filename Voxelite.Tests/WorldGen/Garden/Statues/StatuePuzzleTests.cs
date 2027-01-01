@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
+using Voxelite.WorldGen.Garden.Statues;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Garden.Statues;
+namespace Voxelite.Tests.WorldGen.Garden.Statues;
 
 /// <summary>
 /// The two statue puzzles laid out in every room of made-up gardens: every statue stands clear of the doorways, the watching

@@ -1,6 +1,6 @@
 {
   // The Lost Garden's puzzles: run with VOXEL_SCRIPT=visual-examples/lost-garden-puzzles.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/lost-garden-puzzles/. The garden steps go to the garden nearest the camera that has a
+  // Voxelite/. Shots land in visual/lost-garden-puzzles/. The garden steps go to the garden nearest the camera that has a
   // puzzle of their kind, on any seed (Dynamic), so no coordinate is written here, and each kind may be in another garden:
   // hence the long waits before its first shot. First the flowers: their mural (the cut takes
   // one block of its curtain, if it has one), one right touch, a wrong one that closes them and brings a thornling out from under each (the camera is creative, so they

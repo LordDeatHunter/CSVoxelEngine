@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The mountain passages' knobs (<c>WorldGen/Passages/</c>, Dynamic worlds only): wide open ways straight through a

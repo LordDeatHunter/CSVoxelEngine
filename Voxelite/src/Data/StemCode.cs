@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Data;
+namespace Voxelite.Data;
 
 /// <summary>
 /// What a vertex of a rooted plant knows of its plant, packed into <see cref="Vertex.WaterSurface"/>: the way from the

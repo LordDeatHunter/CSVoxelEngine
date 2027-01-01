@@ -1,6 +1,6 @@
 {
   // Hell's ember glow and fog reach (LayerClimate.HellGlow, SkyConfig.Hell*): the first hell layer seen with no light
-  // in hand, so what shows is the glow, the lava and the glowing blocks. Run from OpenGLTest/ with VOXEL_TIME=147
+  // in hand, so what shows is the glow, the lava and the glowing blocks. Run from Voxelite/ with VOXEL_TIME=147
   // VOXEL_SCRIPT=visual-examples/hell-glow.json (seed 1337).
   "steps": [
     { "op": "creative", "on": true },

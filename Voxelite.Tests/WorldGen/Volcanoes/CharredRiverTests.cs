@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Volcanoes;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Volcanoes;
+namespace Voxelite.Tests.WorldGen.Volcanoes;
 
 /// <summary>The Charred province's rivers and its heat.</summary>
 [Collection("Worldgen seed")]

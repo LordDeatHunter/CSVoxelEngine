@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Graphics;
+using Voxelite.Chunks;
+using Voxelite.Effects.Climate;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// One chunk of mining debris: a small cube textured as the block it broke off from.

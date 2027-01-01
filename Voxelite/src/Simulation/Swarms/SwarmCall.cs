@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Simulation.Swarms;
+namespace Voxelite.Simulation.Swarms;
 
 /// <summary>The swarm a weapon calls (a bow's <c>bow.swarm</c>, a blade's <c>hitSwarm</c>): its kind and how many come,
 /// <paramref name="Min"/> to <paramref name="Max"/>.</summary>

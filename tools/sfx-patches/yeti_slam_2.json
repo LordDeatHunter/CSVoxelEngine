@@ -7,7 +7,7 @@
       "id": "snow",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_snow_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_snow_2.wav",
         "pitch_semitones": -9,
         "start_ms": 0
       },
@@ -45,7 +45,7 @@
       "id": "crust",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_snow_4.wav",
+        "file": "../../Voxelite/assets/sfx/hit_snow_4.wav",
         "pitch_semitones": -3,
         "start_ms": 0
       },
@@ -84,7 +84,7 @@
       "id": "rock",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_rock_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_rock_2.wav",
         "pitch_semitones": -12,
         "start_ms": 8
       },

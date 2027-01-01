@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Grapple;
-using VoxelEngine.Player.Ledge;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Player;
+using Voxelite.Player.Grapple;
+using Voxelite.Player.Ledge;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// The server's movement rubberband: judges the position one <see cref="NetMessage.PlayerState"/>

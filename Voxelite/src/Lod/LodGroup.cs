@@ -1,6 +1,6 @@
-using VoxelEngine.Chunks.Meshing;
+using Voxelite.Chunks.Meshing;
 
-namespace VoxelEngine.Lod;
+namespace Voxelite.Lod;
 
 /// <summary>
 /// The quads one chunk-sized volume of a far-LOD region (four chunks a side in the outermost ring, see

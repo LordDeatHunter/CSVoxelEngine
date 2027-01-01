@@ -1,4 +1,4 @@
-namespace VoxelEngine.Map.Markers;
+namespace Voxelite.Map.Markers;
 
 /// <summary>One kind of thing the HUD compass points at.</summary>
 /// <param name="Key">What it is known by, in the settings too (<see cref="CompassKinds.KeyOf"/>).</param>

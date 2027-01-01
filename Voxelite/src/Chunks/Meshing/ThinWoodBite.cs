@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Data;
-using VoxelEngine.WorldGen.Trees;
-using static VoxelEngine.Chunks.Meshing.ChunkLighting;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Data;
+using Voxelite.WorldGen.Trees;
+using static Voxelite.Chunks.Meshing.ChunkLighting;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// The chop progress of a thin (node-and-tubes) tree-wood cell: the same slit a full-cube trunk shows

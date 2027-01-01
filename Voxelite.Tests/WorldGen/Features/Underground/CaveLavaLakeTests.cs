@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen.Features.Underground;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Features.Underground;
+namespace Voxelite.Tests.WorldGen.Features.Underground;
 
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]

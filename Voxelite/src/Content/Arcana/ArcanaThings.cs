@@ -1,6 +1,6 @@
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// The key of a thing the book can study, the one a player's scanned set and the server's judgement use: a block or

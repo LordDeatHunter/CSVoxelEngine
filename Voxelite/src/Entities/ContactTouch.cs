@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Blocks;
+using Voxelite.Content.Blocks;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// The harmful blocks a body touches at one moment (<see cref="ContactDamage.Touching"/>): the worst one that pricks a mere

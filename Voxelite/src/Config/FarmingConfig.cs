@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Farming tuning: how far farmland reaches for water (<c>FarmlandMoisture</c>).</summary>
 public static class FarmingConfig

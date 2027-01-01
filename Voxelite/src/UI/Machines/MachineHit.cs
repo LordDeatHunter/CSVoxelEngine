@@ -1,6 +1,6 @@
-using VoxelEngine.Simulation.Logistics;
+using Voxelite.Simulation.Logistics;
 
-namespace VoxelEngine.UI.Machines;
+namespace Voxelite.UI.Machines;
 
 /// <summary>What a point on a machine's screen lands on.</summary>
 public enum MachineHitKind : byte

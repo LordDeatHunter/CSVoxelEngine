@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The organic sky islands of a Dynamic world (<c>WorldGen/Sky/Islands/</c>): how they are spread through the sky's

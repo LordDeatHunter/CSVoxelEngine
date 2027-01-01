@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Entities.Dinosaurs;
+namespace Voxelite.Entities.Dinosaurs;
 
 /// <summary>What there was to see and hear of a T-rex since the last look (<see cref="TRex.TakeShows"/>), raised by its own
 /// clips and speed on the side that decides and on a client's mirror alike.</summary>

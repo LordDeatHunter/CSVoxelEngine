@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Chambers;
+using Voxelite.WorldGen.Chambers;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// The chamber caves as a cave lava lake's search sees them (<see cref="Features.Underground.CaveLavaLakes"/>): the floor

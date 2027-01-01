@@ -1,11 +1,11 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
+using Voxelite.Chunks;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
 
-namespace VoxelEngine.Status;
+namespace Voxelite.Status;
 
 /// <summary>
 /// Writes the cells a status effect's block actions convert around an affected body

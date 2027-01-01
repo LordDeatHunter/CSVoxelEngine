@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Magic.Arcana.Casting.Shapes;
+using Voxelite.Magic.Arcana.Casting.Shapes;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// The spell bodies there are to draw right now, GL-free: the authoritative side posts its live bodies every update

@@ -1,14 +1,14 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.Tests.Interaction;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
+using Voxelite.Simulation.Arcana;
+using Voxelite.Simulation.Power;
+using Voxelite.Tests.Interaction;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Arcana;
+namespace Voxelite.Tests.Simulation.Arcana;
 
 /// <summary>
 /// Arcana works standing in a live world: an alembic placed for real (its glass written above it), and a gas pipe from its

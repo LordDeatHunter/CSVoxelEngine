@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// How a skirt hangs over the legs, GL-free: <see cref="Place"/> carries every point of the cloth from where it was modeled to

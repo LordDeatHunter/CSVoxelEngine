@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>
 /// The Dynamic sea's plants: kelp forests (stalks stacked from the floor, in noise patches, as tall

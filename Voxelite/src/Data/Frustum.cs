@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Data;
+namespace Voxelite.Data;
 
 public readonly struct Frustum
 {

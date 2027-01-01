@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Effects.Surfaces;
-using VoxelEngine.Graphics;
+using Voxelite.Content.Blocks;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Effects.Climate;
+using Voxelite.Effects.Surfaces;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Map;
+namespace Voxelite.Map;
 
 /// <summary>How the map treats a block: seen through, a solid top, a fluid it looks down into, or a thin cover lying on
 /// the ground (snow, a wheat field), painted like a top but never taken for rock.</summary>

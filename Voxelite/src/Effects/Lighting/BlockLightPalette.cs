@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.Effects.Lighting;
+namespace Voxelite.Effects.Lighting;
 
 /// <summary>
 /// The small palette of block-light colors (SH-26). A block's JSON may declare

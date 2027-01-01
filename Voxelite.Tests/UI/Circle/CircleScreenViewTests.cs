@@ -1,12 +1,12 @@
 using System.Linq;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.Circle;
+using Voxelite.Content.Arcana;
+using Voxelite.Items;
+using Voxelite.Magic.Arcana;
+using Voxelite.Saves;
+using Voxelite.UI.Circle;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.Circle;
+namespace Voxelite.Tests.UI.Circle;
 
 /// <summary>
 /// The circle screen's draft (<see cref="CircleScreenView"/>): orbs go only into the places the held staff opens and

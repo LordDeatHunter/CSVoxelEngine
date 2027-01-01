@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
+using Voxelite.Data;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Particles.Telegraphs;
+namespace Voxelite.Particles.Telegraphs;
 
 /// <summary>
 /// Draws <see cref="GroundMark"/>s as translucent decals over the ground (the geometry from

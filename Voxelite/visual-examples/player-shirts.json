@@ -1,7 +1,7 @@
 {
   // Every shirt a character can wear (tools/generate-player-shirts.py) from the front and the back, white and near black
   // among them, arms raised and armor on top, then a few of them in motion and in first person.
-  // Run from OpenGLTest/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-shirts.json, again with
+  // Run from Voxelite/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-shirts.json, again with
   // VOXEL_RENDERER=vulkan. About 60 s.
   "output": "visual/player-shirts",
   "steps": [

@@ -1,7 +1,7 @@
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Simulation.Waystones;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// A waystone scroll (<c>use.action</c> <c>discover_waystone</c>): bound to a waystone

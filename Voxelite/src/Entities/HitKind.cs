@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// What kind of blow a mob hit is, which decides what can stop it: a raised guard turns a <see cref="Melee"/>

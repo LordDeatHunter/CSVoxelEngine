@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Features.Underground;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Features.Underground;
+namespace Voxelite.Tests.WorldGen.Features.Underground;
 
 /// <summary>
 /// The ores of single lands (<see cref="BiomeOres"/>): each replaces only stone, only in its band and only under a column of

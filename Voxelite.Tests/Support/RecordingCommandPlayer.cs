@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Commands;
-using VoxelEngine.Player;
+using Voxelite.Commands;
+using Voxelite.Player;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>A command target that records what commands did to it, for the headless command tests. It may be
 /// creative unless <see cref="MayBeCreative"/> says otherwise.</summary>

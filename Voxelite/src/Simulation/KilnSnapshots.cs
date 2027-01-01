@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
+using Voxelite.Content.Blocks;
+using Voxelite.Networking;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// The kiln registry's save (<c>stations.json</c>) and wire (<see cref="NetMessage.StationState"/>) shape, over

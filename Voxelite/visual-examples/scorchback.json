@@ -1,5 +1,5 @@
 {
-  // Scorchback: run with VOXEL_SCRIPT=visual-examples/scorchback.json VOXEL_TIME=147 from OpenGLTest/.
+  // Scorchback: run with VOXEL_SCRIPT=visual-examples/scorchback.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/scorchback/.
   // The camera hovers over goblins.json's open forest clearing (ground at y 9..10 over x -56..-32,
   // z 32..68) facing -Z, with two scorchbacks ahead of it ("calm"). A blow curls them up ("curling")

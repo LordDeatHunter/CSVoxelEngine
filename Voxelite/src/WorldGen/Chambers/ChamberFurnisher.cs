@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Chambers.Forms;
+using Voxelite.WorldGen.Chambers.Forms;
 
-namespace VoxelEngine.WorldGen.Chambers;
+namespace Voxelite.WorldGen.Chambers;
 
 /// <summary>
 /// Furnishes one chamber, theme by theme, from the layout's random stream: each theme places its forms (one class per

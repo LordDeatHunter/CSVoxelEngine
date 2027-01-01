@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Water.Grand;
+using Voxelite.WorldGen.Water.Grand;
 
-namespace VoxelEngine.WorldGen.Water.Shores;
+namespace Voxelite.WorldGen.Water.Shores;
 
 /// <summary>
 /// The trees of a lake's land forms. Every knob, headland and island rolls an amount of its own, from bare to a dense wood

@@ -1,5 +1,5 @@
 {
-  // The tools tab: run with VOXEL_SCRIPT=visual-examples/tools-tab.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // The tools tab: run with VOXEL_SCRIPT=visual-examples/tools-tab.json VOXEL_TIME=147 from Voxelite/. Shots land in
   // visual/tools-tab/. Fills the tools' room to its 32 (31 kinds, the first held twice), so the tab reads 32/32, and gives
   // three lanterns more, which take a block's room. Films the Tools tab at
   // its top, scrolled to its middle and its last row (a `row` step scrolls to the row it picks), then the Blocks tab with

@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Interaction;
-using VoxelEngine.Player.Posing;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Interaction;
+using Voxelite.Player.Posing;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// The held item's sizing and the one definition of its model matrix, GL-free. The game's held item

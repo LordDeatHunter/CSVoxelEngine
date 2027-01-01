@@ -1,5 +1,5 @@
 {
-  // The galeraptor's four attacks, one after another: run from OpenGLTest/ with
+  // The galeraptor's four attacks, one after another: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/raptor-attacks.json
   // Shots land in visual/raptor-attacks/. The camera loads a flat meadow island of a big sky zone (top 429) from above,
   // drops onto it, kills the ring's own spawns, puts on magmasteel and turns survival. A galeraptor is spawned in the

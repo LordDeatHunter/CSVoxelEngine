@@ -1,5 +1,5 @@
 {
-  // The machine screen: run with VOXEL_SCRIPT=visual-examples/machine-screen.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // The machine screen: run with VOXEL_SCRIPT=visual-examples/machine-screen.json VOXEL_TIME=147 from Voxelite/. Shots land in
   // visual/machine-screen/. On a flat test world a stamp mill stands between a chest on its top and one at its east side, turned
   // by a water wheel: "starved" (both chests empty), "running" (galena in, crushed out), "jammed" (the output chest stuffed with
   // flint), "recipes" (the grid) and "wrong" (black powder picked over the galena it holds). Then an assembler with no shaft,

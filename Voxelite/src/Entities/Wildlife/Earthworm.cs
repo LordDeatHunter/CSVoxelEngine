@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The earthworm: mined earth now and then turns one up in the hole (<see cref="TurnsUp"/>, a block whose file says

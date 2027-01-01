@@ -1,13 +1,13 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Fire;
-using VoxelEngine.Simulation.Weathering;
-using VoxelEngine.Tests.Interaction;
-using VoxelEngine.WorldGen;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Fire;
+using Voxelite.Simulation.Weathering;
+using Voxelite.Tests.Interaction;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Fire;
+namespace Voxelite.Tests.Simulation.Fire;
 
 /// <summary>Block fires in a real world.</summary>
 [Collection("Worldgen seed")]

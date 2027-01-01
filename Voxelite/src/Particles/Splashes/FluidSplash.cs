@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Particles.Splashes;
+namespace Voxelite.Particles.Splashes;
 
 /// <summary>
 /// One splash standing on a fluid where a body fell in, GL-free: how big it is, how long it stands and how far its sheet,

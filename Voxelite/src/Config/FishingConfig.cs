@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for fishing (<c>Simulation/Fishing</c>): the rod's line, the cast, the lure, how a lure draws fish and how

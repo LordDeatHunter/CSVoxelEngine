@@ -1,6 +1,6 @@
-using VoxelEngine.UI;
+using Voxelite.UI;
 
-namespace VoxelEngine.Settings;
+namespace Voxelite.Settings;
 
 /// <summary>
 /// The hardware's recommended graphics preset: the machine detected at startup (<see cref="Hardware"/>), its

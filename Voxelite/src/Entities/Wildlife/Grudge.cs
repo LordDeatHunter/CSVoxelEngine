@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// Whom an animal has it in for (a boar, a bear): a wrong says only where it came from (<see cref="Animal.Resent"/>), so

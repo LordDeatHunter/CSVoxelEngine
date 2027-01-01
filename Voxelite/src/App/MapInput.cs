@@ -1,19 +1,19 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.App.Navigation;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Groups;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.Map;
-using VoxelEngine.UI.Widgets;
+using Voxelite.App.Navigation;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Player;
+using Voxelite.Rendering;
+using Voxelite.UI;
+using Voxelite.UI.Groups;
+using Voxelite.UI.Hud;
+using Voxelite.UI.Map;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The [M] map screen's input. M toggles it from a clean play state (no chat, pause menu, death screen or other

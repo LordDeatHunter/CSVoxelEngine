@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.Saves;
+using Voxelite.Items;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Electricity.Saves;
+namespace Voxelite.Electricity.Saves;
 
 /// <summary>Captures one world's wires and battery charges for its save (<see cref="ElectricSaveData"/>) and restores
 /// them. A damaged entry, or a wire of an item that is none anymore, is dropped and counted.</summary>

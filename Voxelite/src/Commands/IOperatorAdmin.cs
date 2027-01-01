@@ -1,4 +1,4 @@
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>
 /// A server's operator list as <c>/op</c> and <c>/deop</c> change it. Only a multiplayer host has one

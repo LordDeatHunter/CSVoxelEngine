@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Effects.Water;
+using Voxelite.Effects.Water;
 
-namespace VoxelEngine.Effects.Surfaces;
+namespace Voxelite.Effects.Surfaces;
 
 /// <summary>
 /// GL-free twin of the ice term in test-fragment.glsl, a separate tile term on the ice block's

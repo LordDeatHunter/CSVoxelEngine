@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Simulation;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Simulation;
+using Voxelite.WorldGen.Trees;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Wildlife;
+namespace Voxelite.Tests.Entities.Wildlife;
 
 /// <summary>The squirrel's rules: which column is a trunk to climb, a fright sends it up the nearest one and quiet
 /// brings it back down, a trunk that goes drops it, with no tree it bolts, and a fright now and then shakes an acorn

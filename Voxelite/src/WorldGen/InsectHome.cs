@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.UnderJungle;
+using Voxelite.WorldGen.UnderJungle;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// The one question everything about the insects' home asks: whether a cell lies in the underground jungle, where the

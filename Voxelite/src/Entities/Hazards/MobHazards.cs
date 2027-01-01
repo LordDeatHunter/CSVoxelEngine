@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Mires;
-using VoxelEngine.Player;
-using VoxelEngine.Status;
+using Voxelite.Chunks;
+using Voxelite.Mires;
+using Voxelite.Player;
+using Voxelite.Status;
 
-namespace VoxelEngine.Entities.Hazards;
+namespace Voxelite.Entities.Hazards;
 
 /// <summary>
 /// What the world does to one mob's body each frame, in the authoritative simulation only (<see cref="Mob.UpdateHazards"/>):

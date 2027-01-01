@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The plate of a landmass at one column (<see cref="SkyPlates.At"/>): whether it is missing (open sky), how

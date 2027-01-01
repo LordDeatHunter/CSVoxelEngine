@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Groups;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Waypoints;
+using Voxelite.UI.Groups;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Waypoints;
 
-namespace VoxelEngine.UI.Map;
+namespace Voxelite.UI.Map;
 
 /// <summary>
 /// The [M] map screen's state: whether it is open, its open/close fade, the world XZ at the canvas center and the zoom

@@ -1,11 +1,11 @@
 using System;
 using System.IO;
-using VoxelEngine.Map.Waypoints;
-using VoxelEngine.Saves;
-using VoxelEngine.Saves.Waypoints;
+using Voxelite.Map.Waypoints;
+using Voxelite.Saves;
+using Voxelite.Saves.Waypoints;
 using Xunit;
 
-namespace VoxelEngine.Tests.Saves;
+namespace Voxelite.Tests.Saves;
 
 /// <summary>Waypoints between sessions (<see cref="WaypointKeeper"/>): in a world's save folder, or for a client in a file
 /// that goes with the server's map cache; written only when they changed.</summary>

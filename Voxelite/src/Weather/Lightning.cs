@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Weather;
+namespace Voxelite.Weather;
 
 /// <summary>
 /// A storm's lightning as a pure function of the lighting clock, GL-free: the clock is cut into short slots, each

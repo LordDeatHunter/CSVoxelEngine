@@ -7,7 +7,7 @@
       "id": "sigh",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_death_1.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_death_1.wav",
         "pitch_semitones": -17,
         "start_ms": 230
       },
@@ -354,7 +354,7 @@
       "id": "down",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_2.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_2.wav",
         "pitch_semitones": -14,
         "start_ms": 0
       },
@@ -571,7 +571,7 @@
       "id": "crust760_0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_1.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_1.wav",
         "pitch_semitones": -7.6,
         "start_ms": 0
       },
@@ -624,7 +624,7 @@
       "id": "crust760_1",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_1.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_1.wav",
         "pitch_semitones": -9.3,
         "start_ms": 0
       },
@@ -677,7 +677,7 @@
       "id": "crust760_2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_2.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_2.wav",
         "pitch_semitones": -8.4,
         "start_ms": 0
       },
@@ -730,7 +730,7 @@
       "id": "crust760_3",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_2.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_2.wav",
         "pitch_semitones": -9.7,
         "start_ms": 0
       },
@@ -783,7 +783,7 @@
       "id": "crust760_4",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_1.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_1.wav",
         "pitch_semitones": -7.6,
         "start_ms": 0
       },

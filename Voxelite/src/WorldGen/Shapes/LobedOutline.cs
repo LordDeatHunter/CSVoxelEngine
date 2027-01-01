@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>
 /// A ragged closed outline round a center, for the hashed rock forms (<c>KarstIslets</c>, <c>LiftedLand</c>): its

@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Data;
-using VoxelEngine.Simulation.Signs;
-using VoxelEngine.UI;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
+using Voxelite.Data;
+using Voxelite.Simulation.Signs;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// Draws what is written on the signs near the eye as dark ink flat on each board's front (<see cref="WorldTextBatch"/>),

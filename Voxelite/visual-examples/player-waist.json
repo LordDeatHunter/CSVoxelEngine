@@ -1,7 +1,7 @@
 {
   // What is worn round the waist (tools/generate-player-waist.py) with a plain and a thick outfit each, a bare chest, a poncho, on
   // a female body with each bust, and under armor, which hides it: from the front, the side and the back.
-  // player-waist-motion.json has the hanging ends moving. Run from OpenGLTest/ with VOXEL_TIME=260
+  // player-waist-motion.json has the hanging ends moving. Run from Voxelite/ with VOXEL_TIME=260
   // VOXEL_SCRIPT=visual-examples/player-waist.json.
   "output": "visual/player-waist",
   "steps": [

@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
+using Voxelite.Data;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// Draws every live <see cref="BubbleParticle"/> as a camera-facing billboard in one dynamic

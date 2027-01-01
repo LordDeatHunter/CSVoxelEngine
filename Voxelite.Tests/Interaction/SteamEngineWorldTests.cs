@@ -1,14 +1,14 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Barrels;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.Barrels;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// The boiler and the steam engine (plans/TODO.md P-19) in a live world: an engine against a boiler turns its network

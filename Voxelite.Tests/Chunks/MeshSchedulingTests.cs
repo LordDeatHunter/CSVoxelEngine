@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Player;
+using Voxelite.Player;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.Chunks;
+namespace Voxelite.Tests.Chunks;
 
 /// <summary>
 /// The async mesh path end to end: until now only the synchronous ImmediateRemesh path had

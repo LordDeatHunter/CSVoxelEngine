@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// How the world sounds while the listener's head is under water, GL-free and device-free: every sound but the

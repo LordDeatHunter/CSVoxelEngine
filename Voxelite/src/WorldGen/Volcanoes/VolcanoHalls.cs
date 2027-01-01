@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Volcanoes;
+namespace Voxelite.WorldGen.Volcanoes;
 
 /// <summary>
 /// The volcano dungeon's built rooms, pure integer geometry in the local coordinates of <see cref="VolcanoLayout"/>:

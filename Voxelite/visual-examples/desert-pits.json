@@ -1,6 +1,6 @@
 {
   // The desert's anomaly sinkhole (docs/agents/biomes.md "Worldgen anomalies"): its sandstone rim and spiral ledge from
-  // beside the mouth, then its mounded sandstone floor from inside. Seed default, Dynamic. Run from OpenGLTest/ with
+  // beside the mouth, then its mounded sandstone floor from inside. Seed default, Dynamic. Run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/desert-pits.json
   // Shots land in visual/desert-pits/. The pit (center 447, 108, floor -38) comes from AnomalyTests.ReportCostAndPlaces.
 

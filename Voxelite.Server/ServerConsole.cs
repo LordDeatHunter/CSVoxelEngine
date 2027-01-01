@@ -3,7 +3,7 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Threading;
 
-namespace VoxelEngine.Server;
+namespace Voxelite.Server;
 
 /// <summary>
 /// The lines an admin types in the server's terminal while it runs: read on a background thread, so waiting for one

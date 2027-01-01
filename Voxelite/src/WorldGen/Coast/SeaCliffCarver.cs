@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Ocean;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Ocean;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>
 /// The sea cliff coast's block stage (after the cave carvers, before the ores): repaints the cliff's rock (the pale

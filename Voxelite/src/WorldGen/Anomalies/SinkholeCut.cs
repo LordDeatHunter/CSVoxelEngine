@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Anomalies;
+namespace Voxelite.WorldGen.Anomalies;
 
 /// <summary>
 /// A sinkhole's cut into the heightmap: a shaft of <see cref="Radius"/> (its wall wobbling by

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>An axis-aligned rectangle in canvas units (see <see cref="UiCanvas"/>), as the (center, size)
 /// pair every renderer primitive takes.</summary>

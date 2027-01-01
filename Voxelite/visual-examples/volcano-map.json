@@ -1,5 +1,5 @@
 {
-  // Volcano maps: run with VOXEL_SCRIPT=visual-examples/volcano-map.json VOXEL_TIME=147 from OpenGLTest/.
+  // Volcano maps: run with VOXEL_SCRIPT=visual-examples/volcano-map.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/volcano-map/. On seed 1337 (Dynamic), standing (survival, so each read spends a map) a
   // kilometer east of the volcano at SiteAt(-8,-4) (axis (-15057, -7805), see volcano-shaft.json): two volcano maps in
   // hand, a read starting (the toast), the volcano marked (the toast with its distance, one map left, its pin held to

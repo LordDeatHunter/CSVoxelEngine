@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Dinosaurs;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Simulation;
+using Voxelite.Entities;
+using Voxelite.Entities.Dinosaurs;
+using Voxelite.Entities.Taming;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Simulation;
 using Xunit;
-using TamingRules = VoxelEngine.Entities.Taming.Taming;
+using TamingRules = Voxelite.Entities.Taming.Taming;
 
-namespace VoxelEngine.Tests.Entities.Dinosaurs;
+namespace Voxelite.Tests.Entities.Dinosaurs;
 
 /// <summary>The one core rule of each dinosaur, played out in a walled hall: raptors leap in turns and the last one hunts on, a
 /// pterodactyl dives without ever meeting a wall, a triceratops eats from a hand only once its crashes wore it out, and a

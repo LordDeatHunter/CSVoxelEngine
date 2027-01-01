@@ -1,10 +1,10 @@
 using System;
 using System.Buffers;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Features.Underground;
 
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>
 /// The Dynamic deep ocean's 3D rock: overhanging shelves and arches standing on the sea floor, in

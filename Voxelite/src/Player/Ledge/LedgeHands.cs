@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Ledge;
+namespace Voxelite.Player.Ledge;
 
 /// <summary>
 /// Whether a mouse button may act while the hands are on a ledge (or an open glider, which takes them alike,

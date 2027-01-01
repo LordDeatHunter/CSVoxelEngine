@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Caves;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Caves;
+namespace Voxelite.Tests.WorldGen.Caves;
 
 /// <summary>The cave biome shape (CB-2).</summary>
 [Collection("Worldgen seed")]

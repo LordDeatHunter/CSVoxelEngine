@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace VoxelEngine.Content.Structures;
+namespace Voxelite.Content.Structures;
 
 /// <summary>
 /// The packed cell a structure template, the battle tower's shell and generator and the tower ruin hand around as an

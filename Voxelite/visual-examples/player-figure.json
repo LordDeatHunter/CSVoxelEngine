@@ -2,7 +2,7 @@
   // The figures a character can have (TorsoShape): the underwear on a male and on a female body with every bust, from the
   // front, the side and behind, shirts of every kind on them, long hair over them, chest armor, arms before the chest, skirts,
   // and a look down in first person.
-  // Run from OpenGLTest/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-figure.json. About 50 s.
+  // Run from Voxelite/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-figure.json. About 50 s.
   "output": "visual/player-figure",
   "steps": [
     {"op": "creative", "on": true},

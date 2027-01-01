@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// The sparkle trail behind an item dragged across the [E] panel (<see cref="RowDrag"/>). GL-free: each frame

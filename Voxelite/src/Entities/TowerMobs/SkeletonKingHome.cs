@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.TowerMobs;
+namespace Voxelite.Entities.TowerMobs;
 
 /// <summary>
 /// Where a Skeleton King belongs: the battle tower it rose from (its key, null for a scenario's, a debugger's or a

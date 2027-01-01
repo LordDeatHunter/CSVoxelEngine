@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
-using VoxelEngine.Entities.Crawlers;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities.Crawlers;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Simulation.SpawnBoosts;
+namespace Voxelite.Simulation.SpawnBoosts;
 
 /// <summary>
 /// The one table of spawn boosts (<see cref="SpawnBoostRule"/>): which kinds a place brings out around a player. A new

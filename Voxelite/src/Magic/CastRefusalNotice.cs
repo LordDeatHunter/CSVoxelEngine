@@ -1,6 +1,6 @@
-using VoxelEngine.UI.Hud;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Magic;
+namespace Voxelite.Magic;
 
 /// <summary>
 /// Why a cast the local player asked for did not start, told once per hold of the button on the HUD's toast line: no

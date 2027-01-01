@@ -3,9 +3,9 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
-using VoxelEngine.Graphics.Vulkan.Objects;
+using Voxelite.Graphics.Vulkan.Objects;
 
-namespace VoxelEngine.Graphics.Vulkan.EntryPoints;
+namespace Voxelite.Graphics.Vulkan.EntryPoints;
 
 /// <summary>Texture and sampler objects.</summary>
 internal static unsafe class TextureCalls

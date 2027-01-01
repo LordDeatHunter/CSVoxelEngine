@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Posing;
+namespace Voxelite.Entities.Posing;
 
 /// <summary>
 /// Composes a pose (<see cref="IBonePose"/>) down a Blockbench rig's parent chain into the world matrix of one

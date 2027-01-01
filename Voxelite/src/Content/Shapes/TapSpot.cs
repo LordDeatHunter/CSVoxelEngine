@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Shapes;
+namespace Voxelite.Content.Shapes;
 
 /// <summary>What a tap aimed at a cell finds (<see cref="TapHoles.Classify"/>).</summary>
 public enum TapSpot

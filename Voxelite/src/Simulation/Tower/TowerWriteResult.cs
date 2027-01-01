@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>What one <see cref="TowerBlockWriter.TryClear"/> call came to.</summary>
 public enum TowerWriteResult

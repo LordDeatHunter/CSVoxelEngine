@@ -1,4 +1,4 @@
-"""Deterministic generator of the panda's model. Writes OpenGLTest/assets/models/entity/panda.bbmodel with its embedded
+"""Deterministic generator of the panda's model. Writes Voxelite/assets/models/entity/panda.bbmodel with its embedded
 skin and clips.
 
 It has the humanoid groups of a four-legged animal (ArmR > ArmLowerR and so on), Torso > Head > EarR, EarL, Torso > Tail,

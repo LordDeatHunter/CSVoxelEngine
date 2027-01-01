@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Items;
+using Voxelite.Content.Definitions;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Reads and validates an item's <c>wire</c> object into its <see cref="WireProfile"/>, each error naming the item
 /// file.</summary>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// A thing a counting puzzle can ask the number of. Only blocks nobody can cut, move or add before the garden is conquered

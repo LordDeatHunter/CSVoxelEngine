@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.UI.Fishing;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.UI.Fishing;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Fishing;
+namespace Voxelite.Rendering.Overlays.Fishing;
 
 /// <summary>
 /// The fishing rod's bait menu in the work-station list's dress: the panel frame, the title, a line naming the bait on

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the yeti (<c>Yeti</c>), the frost lands' three-meter brute and zone 5's common hostile mob: made for

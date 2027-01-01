@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// A moment the book can scan (<c>assets/data/arcana/moments.json</c>): an event or a place rather than a block, item or

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.StationTools;
+namespace Voxelite.UI.StationTools;
 
 /// <summary>
 /// A crafting station's window of tools, GL-free: whether it is up, the half of the station it was opened on, and a slot

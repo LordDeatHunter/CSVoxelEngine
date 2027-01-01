@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Recipes;
+using Voxelite.Content.Recipes;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// Every loaded recipe of every station as an <see cref="AspectMaking"/>, in load order: crafting, assembling, cooking, baking,

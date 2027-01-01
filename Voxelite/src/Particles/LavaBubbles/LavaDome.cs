@@ -1,4 +1,4 @@
-namespace VoxelEngine.Particles.LavaBubbles;
+namespace Voxelite.Particles.LavaBubbles;
 
 /// <summary>A bubble's dome at one moment: its half width and height in blocks, how hard its skin strains and how far it
 /// has torn open (both 0..1).</summary>

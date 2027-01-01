@@ -1,5 +1,5 @@
 {
-  // Bow pitch check: run from OpenGLTest/ with
+  // Bow pitch check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/bow-pitch.json
   // Shots land in visual/bow-pitch/. Hovering over the spawn, a bow is held nocked, half drawn and fully drawn in first
   // person from straight down to straight up: the hands and the bow must keep the same place, low and to the right, in

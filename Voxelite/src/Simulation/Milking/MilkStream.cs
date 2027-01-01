@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Items;
+using Voxelite.Audio;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Items;
 
-namespace VoxelEngine.Simulation.Milking;
+namespace Voxelite.Simulation.Milking;
 
 /// <summary>
 /// The milk running from an animal, as every screen shows it: a thin jet (<see cref="Jets"/>, drawn by

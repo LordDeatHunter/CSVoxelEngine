@@ -1,6 +1,6 @@
-using VoxelEngine.Entities.GardenMobs;
+using Voxelite.Entities.GardenMobs;
 
-namespace VoxelEngine.Entities.Ents;
+namespace Voxelite.Entities.Ents;
 
 /// <summary>What each kind of ground mark a <see cref="ForestEnt"/> lays does to somebody it catches: its damage, how it can
 /// be blocked (only the swung arm stops at a shield) and how it throws them. Its hardest stays under the Skeleton King's slam.</summary>

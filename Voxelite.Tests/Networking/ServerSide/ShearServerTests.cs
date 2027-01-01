@@ -1,13 +1,13 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities.Wildlife.Sky;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Entities.Wildlife.Sky;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>
 /// Shearing a cloud sheep over a loopback server: a click with a knife takes the fleece and drops the wool, on every

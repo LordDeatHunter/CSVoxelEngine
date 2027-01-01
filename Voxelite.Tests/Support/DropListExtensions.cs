@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>Reads a list of drops as the items lying there: one <see cref="ItemDrop"/> is a pile of
 /// <see cref="ItemDrop.Count"/>, so a test about a yield counts items, never drops.</summary>

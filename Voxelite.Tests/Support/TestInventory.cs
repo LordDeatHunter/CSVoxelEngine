@@ -1,8 +1,8 @@
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// A pre-stocked <see cref="Inventory"/> for tests that need blocks and tools to hand. A real
@@ -20,7 +20,7 @@ internal static class TestInventory
     /// <see cref="StartingStock"/>: every tree species adds two such blocks and every lockable structure a handful, and
     /// the shared block pool must keep room as they grow.</summary>
     private static bool IsStockedOnce(ushort id) =>
-        BlockType.IsTreeWood(id) || VoxelEngine.WorldGen.TreeGenerator.LeafById[id] || BlockType.IsSiteLocked(id);
+        BlockType.IsTreeWood(id) || Voxelite.WorldGen.TreeGenerator.LeafById[id] || BlockType.IsSiteLocked(id);
 
     internal static Inventory Stocked()
     {

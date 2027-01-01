@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Interaction.Ghosts;
+namespace Voxelite.Interaction.Ghosts;
 
 /// <summary>
 /// The multiblock a player asked their book to show in the world, GL-free. It follows the block they look at

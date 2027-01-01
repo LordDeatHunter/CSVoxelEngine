@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Alps;
+using Voxelite.WorldGen.Alps;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// Trailed ranges (Dynamic worlds only): the <see cref="Great"/> ranges, about twice as high as a craggy range, which stand

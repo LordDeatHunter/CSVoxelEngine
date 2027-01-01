@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Water.Shores;
+namespace Voxelite.Effects.Water.Shores;
 
 /// <summary>
 /// Works out one tile of the shore field from the still surfaces in and round it (<see cref="Level"/>, <see cref="Fluid"/>):

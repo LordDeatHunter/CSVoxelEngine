@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Funky;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Funky;
 
-namespace VoxelEngine.WorldGen.DesertRocks;
+namespace Voxelite.WorldGen.DesertRocks;
 
 /// <summary>
 /// Folds the desert rock formations (<see cref="DesertRockSites"/>) into one chunk column at the end of

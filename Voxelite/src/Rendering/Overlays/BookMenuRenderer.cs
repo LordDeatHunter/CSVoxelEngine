@@ -2,20 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Interaction.Ghosts;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Book;
-using VoxelEngine.Rendering.Overlays.Book;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Book;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.Rendering.Overlays.Book.BookPageKit;
+using Voxelite.Content.Arcana;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Interaction.Ghosts;
+using Voxelite.Magic.Arcana;
+using Voxelite.Magic.Book;
+using Voxelite.Rendering.Overlays.Book;
+using Voxelite.UI;
+using Voxelite.UI.Book;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
+using static Voxelite.Rendering.Overlays.Book.BookPageKit;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The Codex Arcana's menu: the held book's open spread over the screen (<c>arcana/book/menu.png</c>, at whole canvas

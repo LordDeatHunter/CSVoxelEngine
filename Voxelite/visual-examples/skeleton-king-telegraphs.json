@@ -1,5 +1,5 @@
 {
-  // The Skeleton King's wind-up telegraphs and block rise: run from OpenGLTest/ with
+  // The Skeleton King's wind-up telegraphs and block rise: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/skeleton-king-telegraphs.json
   // Shots land in visual/skeleton-king-telegraphs/ (p1_, p2_, p3_ by phase). The tower, altar and ritual are
   // skeleton-king.json's; the flying camera hovers high over the roof looking down and the king fights under it, so its wind-up poses, the

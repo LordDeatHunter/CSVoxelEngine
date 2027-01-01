@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Sky.Islands;
+namespace Voxelite.WorldGen.Sky.Islands;
 
 /// <summary>
 /// One organic sky island before it is built: where it stands, its <see cref="Form"/>, the lobes and tubes its body is

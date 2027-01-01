@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>Pure habitat-to-floor rule of the near generation.</summary>
 internal static class OceanFloorMaterials

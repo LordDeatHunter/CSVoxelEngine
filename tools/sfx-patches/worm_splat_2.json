@@ -7,7 +7,7 @@
       "id": "splat",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_7.wav",
+        "file": "../../Voxelite/assets/sfx/squish_7.wav",
         "pitch_semitones": -9,
         "start_ms": 0
       },
@@ -59,7 +59,7 @@
       "id": "sand",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_sand_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_sand_2.wav",
         "pitch_semitones": -7,
         "start_ms": 0
       },

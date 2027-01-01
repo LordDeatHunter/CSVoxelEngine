@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
+using Voxelite.Content.Models;
+using Voxelite.Graphics;
+using Voxelite.Player;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The meshes and skins of the Blockbench projects that items name for what they put into the world (a hook, its rope, a

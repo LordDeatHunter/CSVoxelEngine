@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// A mob of the Lost Garden's rooms (<see cref="Simulation.Garden.GardenMobManager"/>). Owns what the kinds share: hiding as

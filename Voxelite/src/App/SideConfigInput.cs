@@ -1,19 +1,19 @@
 using System.Numerics;
 using Silk.NET.Input;
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.UI.Machines;
-using VoxelEngine.UI.SideConfig;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.Interaction;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.Simulation.Logistics;
+using Voxelite.UI.Machines;
+using Voxelite.UI.SideConfig;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The side configuration input (plans/TODO.md P-20): a right-click on a pipe or a machine with what may configure it

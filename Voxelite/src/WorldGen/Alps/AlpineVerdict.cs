@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Alps;
+namespace Voxelite.WorldGen.Alps;
 
 /// <summary>
 /// The verdict of one cell of the alpine regions (<see cref="AlpineRegions"/>): of a few spots whose whole ground is

@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.DevStudio;
+using Voxelite.DevStudio;
 using Xunit;
 
-namespace VoxelEngine.Tests.DevStudio;
+namespace Voxelite.Tests.DevStudio;
 
 public sealed class ItemJsonDisplayWriterTests : IDisposable
 {

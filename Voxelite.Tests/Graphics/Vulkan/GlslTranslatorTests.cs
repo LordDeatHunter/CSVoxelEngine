@@ -1,11 +1,11 @@
 using System.IO;
 using System.Linq;
 using Silk.NET.Shaderc;
-using VoxelEngine.Graphics;
-using VoxelEngine.Graphics.Vulkan.Shaders;
+using Voxelite.Graphics;
+using Voxelite.Graphics.Vulkan.Shaders;
 using Xunit;
 
-namespace VoxelEngine.Tests.Graphics.Vulkan;
+namespace Voxelite.Tests.Graphics.Vulkan;
 
 /// <summary>The rewrite that lets the Vulkan renderer build from the OpenGL shader files.</summary>
 public sealed class GlslTranslatorTests

@@ -1,5 +1,5 @@
 {
-  // The centipede's crawl: run with VOXEL_SCRIPT=visual-examples/centipede-climb.json VOXEL_TIME=147 from OpenGLTest/.
+  // The centipede's crawl: run with VOXEL_SCRIPT=visual-examples/centipede-climb.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/centipede-climb/. The camera lays a three-block stone pillar under itself (the spot of
   // spiders.json), then stands on it as a survival player, so it is prey. A centipede spawned eight blocks ahead
   // runs up to the pillar and climbs its side instead of jumping at it: the head goes up the face while the body

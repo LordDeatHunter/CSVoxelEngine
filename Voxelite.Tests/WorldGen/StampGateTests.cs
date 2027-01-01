@@ -2,34 +2,34 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Coast.Wrecks;
-using VoxelEngine.WorldGen.Dens;
-using VoxelEngine.WorldGen.Desert;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Hell;
-using VoxelEngine.WorldGen.Hell.BasaltRuins;
-using VoxelEngine.WorldGen.Igloos;
-using VoxelEngine.WorldGen.Ocean;
-using VoxelEngine.WorldGen.Outposts;
-using VoxelEngine.WorldGen.RiverCountry;
-using VoxelEngine.WorldGen.Sky;
-using VoxelEngine.WorldGen.Uplands;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Volcanoes;
-using VoxelEngine.Tests.WorldGen.Features;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Coast.Wrecks;
+using Voxelite.WorldGen.Dens;
+using Voxelite.WorldGen.Desert;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Hell;
+using Voxelite.WorldGen.Hell.BasaltRuins;
+using Voxelite.WorldGen.Igloos;
+using Voxelite.WorldGen.Ocean;
+using Voxelite.WorldGen.Outposts;
+using Voxelite.WorldGen.RiverCountry;
+using Voxelite.WorldGen.Sky;
+using Voxelite.WorldGen.Uplands;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Volcanoes;
+using Voxelite.Tests.WorldGen.Features;
 using Xunit;
-using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
-using VoxelEngine.WorldGen.Structures.Dungeons;
-using VoxelEngine.WorldGen.Sky.Homes;
-using VoxelEngine.WorldGen.Structures.Citadels;
-using VoxelEngine.WorldGen.UnderJungle;
+using Stage = Voxelite.WorldGen.WorldgenStageTimer.Stage;
+using Voxelite.WorldGen.Structures.Dungeons;
+using Voxelite.WorldGen.Sky.Homes;
+using Voxelite.WorldGen.Structures.Citadels;
+using Voxelite.WorldGen.UnderJungle;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>
 /// The chunk-level feature stamp gates (PERF_TODO G6): <see cref="ChunkTerrainFill.GenerateBlockData"/>
@@ -43,7 +43,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// chunks, and the identity comparison repeated under a second seed) runs with the sample's
 /// environment variable set:
 /// <c>VOXEL_STAMP_GATES_EXHAUSTIVE=1 dotnet test
-/// OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --filter FullyQualifiedName~StampGateTests</c>.
+/// Voxelite.Tests/Voxelite.Tests.csproj -c Release --filter FullyQualifiedName~StampGateTests</c>.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]

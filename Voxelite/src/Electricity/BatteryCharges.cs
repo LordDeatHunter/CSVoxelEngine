@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Simulation;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Stations;
+using Voxelite.Simulation;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>
 /// What each battery standing in one world holds, in kilojoules, by its cell. The charge moves onto the item when the

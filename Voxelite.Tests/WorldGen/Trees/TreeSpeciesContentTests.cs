@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Features;
-using VoxelEngine.WorldGen.Trees.Logics;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Features;
+using Voxelite.WorldGen.Trees.Logics;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Trees;
+namespace Voxelite.Tests.WorldGen.Trees;
 
 /// <summary>The shipped tree species under <c>assets/data/trees</c>.</summary>
 public sealed class TreeSpeciesContentTests

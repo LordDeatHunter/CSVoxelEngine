@@ -1,6 +1,6 @@
 {
   // The pop of a stump being mined: it must wear the stump's own model (side bark, ring top), not one slab of the
-  // first tile. Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/stump-hit.json after the
+  // first tile. Run from Voxelite/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/stump-hit.json after the
   // tree of stump.json is cut at its third cell (same coordinates).
   "steps": [
     { "op": "fly" },

@@ -1,6 +1,6 @@
 {
   // The assembler (plans/TODO.md P-21): run with VOXEL_SCRIPT=visual-examples/assembler.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/assembler/. On the grass of power.json (ground 13): a water wheel drives an assembler
+  // Voxelite/. Shots land in visual/assembler/. On the grass of power.json (ground 13): a water wheel drives an assembler
   // with a chest on top. With a wrench the flier opens its side configuration and its recipe grid ("recipes": auto and
   // every workbench recipe, all in the panel), picks the hand crank's recipe ("picked"), closes it and looks at
   // its label ("label": what it makes and its speed).

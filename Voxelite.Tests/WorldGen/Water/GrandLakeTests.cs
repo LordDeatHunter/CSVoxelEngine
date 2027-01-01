@@ -4,12 +4,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Water.Grand;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Water.Grand;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Water;
+namespace Voxelite.Tests.WorldGen.Water;
 
 /// <summary>The grand lakes (<see cref="GrandLakes"/>): their water is held in, and their verdicts are pure.</summary>
 [Collection("Worldgen seed")]

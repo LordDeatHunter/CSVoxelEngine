@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.Juice;
-using VoxelEngine.Networking;
+using Voxelite.Items;
+using Voxelite.Juice;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>
 /// The pickup frame (<see cref="PickupFxCodec"/>): a pickup round-trips what a client sparkles, a hostile frame is

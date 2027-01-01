@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Dungeons;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures.Dungeons;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Dungeons;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Structures.Dungeons;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Structures.Dungeons;
+namespace Voxelite.Tests.WorldGen.Structures.Dungeons;
 
 /// <summary>The buried dungeons (<see cref="DungeonLoader"/>, <see cref="DungeonPlacement"/>, <see
 /// cref="DungeonGenerator"/>).</summary>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>What a <see cref="GardenShow"/> shows. Its numbers are on the wire.</summary>
 public enum GardenShowKind : byte

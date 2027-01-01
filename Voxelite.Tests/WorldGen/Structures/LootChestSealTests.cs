@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content.Blocks;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Structures;
+namespace Voxelite.Tests.WorldGen.Structures;
 
 /// <summary>
 /// Generation seals the loot chests it makes (<see cref="LootChestSeal"/>): every chest of a real generated tower floor

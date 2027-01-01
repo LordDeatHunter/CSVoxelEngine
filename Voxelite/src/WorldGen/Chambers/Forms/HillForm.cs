@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Chambers.Forms;
+namespace Voxelite.WorldGen.Chambers.Forms;
 
 /// <summary>
 /// A hill on a chamber's floor at <paramref name="floorY"/>: a bell <paramref name="radius"/> across and

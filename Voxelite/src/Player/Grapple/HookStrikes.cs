@@ -1,11 +1,11 @@
 using System.Numerics;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Status;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Status;
 
-namespace VoxelEngine.Player.Grapple;
+namespace Voxelite.Player.Grapple;
 
 /// <summary>
 /// The blow of a grappling hook whose tip strikes mobs (<see cref="GrappleProfile.Strike"/>): a little damage and a

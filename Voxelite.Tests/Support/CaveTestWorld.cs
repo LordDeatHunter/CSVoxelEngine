@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// A hand-built cave for the cave spawn searches: solid stone chunks over x and z -48..47 and the chunk layer

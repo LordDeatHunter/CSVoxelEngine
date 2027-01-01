@@ -1,6 +1,6 @@
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Lod;
+namespace Voxelite.Lod;
 
 /// <summary>
 /// One far-LOD ring: its cell size in blocks, its region side in blocks (a power-of-two multiple of a group, twice the

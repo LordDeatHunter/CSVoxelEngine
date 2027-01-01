@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Simulation.Chests;
+namespace Voxelite.Simulation.Chests;
 
 /// <summary>
 /// What one chest block holds: a number of <see cref="ChestSlot"/>s that only an upgrade raises. <see cref="Version"/> moves on every change,

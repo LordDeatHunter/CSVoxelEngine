@@ -1,12 +1,12 @@
 using System;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Magic.Arcana.Casting.Self;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Magic.Arcana.Casting.Self;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Magic.Arcana.Casting.Self;
+namespace Voxelite.Tests.Magic.Arcana.Casting.Self;
 
 /// <summary>What each heart does cast on yourself (sneak + right-click), on a server's flat world.</summary>
 [Collection("Worldgen seed")]

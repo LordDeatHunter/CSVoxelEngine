@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// One metal in a crucible (<see cref="CrucibleComponent"/>): <paramref name="MoltenMl"/> of it

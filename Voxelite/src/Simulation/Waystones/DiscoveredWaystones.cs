@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>
 /// The waystones one player has discovered (<see cref="UI.InventoryPanel.Inventory.Waystones"/>), GL-free: a set of

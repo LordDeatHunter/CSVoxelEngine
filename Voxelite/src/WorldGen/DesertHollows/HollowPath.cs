@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.DesertHollows;
+namespace Voxelite.WorldGen.DesertHollows;
 
 /// <summary>
 /// A winding line through a desert hollow (a cleft, a gully or the way out over the rim): a polyline whose points carry the

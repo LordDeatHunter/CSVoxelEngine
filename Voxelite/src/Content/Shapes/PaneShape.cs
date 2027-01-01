@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Content.Blocks;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Content.Shapes;
+namespace Voxelite.Content.Shapes;
 
 /// <summary>
 /// The one shape rule of a <see cref="BlockRenderer.Pane"/> block (the glass pane, the fence, the

@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Alps;
+namespace Voxelite.WorldGen.Alps;
 
 /// <summary>
 /// The open trail up an alpine meadow (<see cref="AlpineSite.Trails"/>) at one column: a level floor worn into the turf, a

@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Arcana;
+using Voxelite.Content.Arcana;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// What a circle's spell looks like, as plain data every side can derive from the circle: its color (the heart's) and

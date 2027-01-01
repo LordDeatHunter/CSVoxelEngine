@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// Stack component: the spell circles bound to one staff instance, one per slot, beside the

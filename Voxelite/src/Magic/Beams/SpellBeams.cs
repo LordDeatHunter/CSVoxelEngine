@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Beams;
+namespace Voxelite.Magic.Beams;
 
 /// <summary>
 /// The flashed beams on screen (GL-free, main thread): every <see cref="SpellFxKind.Beam"/> a world draws, a beam that

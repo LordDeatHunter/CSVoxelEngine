@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
 using System;
-using VoxelEngine.Entities;
-using VoxelEngine.Magic.Arcana.Casting.Forms;
-using VoxelEngine.Magic.Arcana.Casting.Self;
-using VoxelEngine.Player;
+using Voxelite.Entities;
+using Voxelite.Magic.Arcana.Casting.Forms;
+using Voxelite.Magic.Arcana.Casting.Self;
+using Voxelite.Player;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>
 /// Split: where the spell hits it throws out smaller copies of itself, one more than the trait's strength, in an

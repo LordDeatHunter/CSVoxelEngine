@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using VoxelEngine.Data;
-using VoxelEngine.Player.Look;
+using Voxelite.Data;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// A <see cref="PlayerLook"/> on the wire, its only writer and reader: per <see cref="LookSlot"/> the style id (an int length

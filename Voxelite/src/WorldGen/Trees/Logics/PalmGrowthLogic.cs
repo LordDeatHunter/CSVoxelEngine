@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Trees.Logics;
+namespace Voxelite.WorldGen.Trees.Logics;
 
 /// <summary>
 /// Palm growth: one unbranched trunk that leans, as much as its <see cref="PalmLean"/> says (the upright oasis palm, the

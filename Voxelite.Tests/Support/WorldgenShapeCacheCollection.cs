@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// Serializes the tests that depend on <c>TreeBatches.ShapeCache</c> instance identity or reset

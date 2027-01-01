@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 public class Shader : IDisposable
 {
@@ -111,7 +111,7 @@ public class Shader : IDisposable
     // PERF_TODO R5. worldShader.Use() alone ran 20x a frame, most of them back-to-back in
     // EntityPass, and ApplyFrameUniforms/SetWorldUniform flip programs twice per call. Every
     // glUseProgram in this codebase goes through this method - verified with
-    //   grep -rn "\.UseProgram[(]" OpenGLTest/src --include=*.cs
+    //   grep -rn "\.UseProgram[(]" Voxelite/src --include=*.cs
     // which must return exactly one line, the _gl.UseProgram below - so one static handle
     // covers every shader-owning class with no invalidation list: there is no path that can
     // change the bound program behind this cache's back. If anyone ever adds a raw

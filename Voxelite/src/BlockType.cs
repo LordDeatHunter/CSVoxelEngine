@@ -4,27 +4,27 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Fossils;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Graphics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Mires;
-using VoxelEngine.Particles;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Fossils;
+using Voxelite.Content.Loot;
+using Voxelite.Content.Models;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.Effects.Climate;
+using Voxelite.Effects.Lighting;
+using Voxelite.Graphics;
+using Voxelite.Interaction;
+using Voxelite.Mires;
+using Voxelite.Particles;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine;
+namespace Voxelite;
 
 /// <summary>
 /// Everything the engine knows about one block, loaded from
@@ -395,7 +395,7 @@ public sealed record BlockType
     public bool SoftLanding { get; init; }
 
     /// <summary>The top share of the cell a player body sinks into slowly (0 for a plain collider);
-    /// see <see cref="VoxelEngine.Player.SinkLayer"/>. Read through <see cref="SinkOf"/>.</summary>
+    /// see <see cref="Voxelite.Player.SinkLayer"/>. Read through <see cref="SinkOf"/>.</summary>
     public float Sink { get; init; }
 
     /// <summary>Whether the block stops a line of sight (a punch, a throw check); a plant never
@@ -1220,11 +1220,11 @@ public sealed record BlockType
     public bool CollidesByHitbox { get; internal set; }
 
     /// <summary>A floating pad (<c>swimBreaks</c> in JSON): a swimmer under it goes through it and breaks it, see
-    /// <see cref="VoxelEngine.Player.Swimming.LilyPads"/>.</summary>
+    /// <see cref="Voxelite.Player.Swimming.LilyPads"/>.</summary>
     public bool SwimBreaks { get; init; }
 
     /// <summary>Loot rolled on break. Null means "drop yourself";
-    /// <see cref="VoxelEngine.Content.Loot.LootTable.None"/> means "drop nothing".</summary>
+    /// <see cref="Voxelite.Content.Loot.LootTable.None"/> means "drop nothing".</summary>
     public LootTable? LootTable { get; init; }
 
     /// <summary>The block's model, baked to atlas-ready quads at startup.</summary>

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Whips;
+namespace Voxelite.Whips;
 
 /// <summary>What one frame of the attack button did with a whip (<see cref="WhipCharge.Update"/>).</summary>
 public enum WhipStep : byte

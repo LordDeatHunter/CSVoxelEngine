@@ -1,4 +1,4 @@
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// An item that is strung between connectors (its <c>wire</c> object, docs/agents/electricity.md): the most power it

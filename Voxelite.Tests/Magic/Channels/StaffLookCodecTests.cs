@@ -1,10 +1,10 @@
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Magic.Channels;
-using VoxelEngine.Networking;
+using Voxelite.Magic.Channels;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Magic.Channels;
+namespace Voxelite.Tests.Magic.Channels;
 
 /// <summary>The wire form of what a staff shows: every look comes back as it was sent, to a byte's color precision,
 /// several in a row, and a hostile frame is refused.</summary>

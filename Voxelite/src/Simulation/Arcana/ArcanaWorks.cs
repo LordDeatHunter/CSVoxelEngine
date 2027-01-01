@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Magic.Arcana;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
 
-namespace VoxelEngine.Simulation.Arcana;
+namespace Voxelite.Simulation.Arcana;
 
 /// <summary>
 /// The arcana works as one world component: the alembics (<see cref="Alembics"/>), the orb tables

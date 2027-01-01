@@ -1,6 +1,6 @@
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// Which frame of <c>textures/arcana/orb_fill.png</c> shows an orb's gas (5 gray fill levels of 32x32, multiplied by the

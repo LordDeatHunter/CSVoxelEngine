@@ -2,18 +2,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Dinosaurs;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Chests;
+using Voxelite.Entities;
+using Voxelite.Entities.Dinosaurs;
+using Voxelite.Entities.Taming;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Chests;
 using Xunit;
-using TamingRules = VoxelEngine.Entities.Taming.Taming;
+using TamingRules = Voxelite.Entities.Taming.Taming;
 
-namespace VoxelEngine.Tests.Entities.Taming;
+namespace Voxelite.Tests.Entities.Taming;
 
 /// <summary>Taming, headless.</summary>
 public sealed class TamingTests

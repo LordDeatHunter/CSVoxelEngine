@@ -1,5 +1,5 @@
 {
-  // The insects weapons call, and thrown drift seeds: run from OpenGLTest/ with
+  // The insects weapons call, and thrown drift seeds: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/swarm-weapons.json
   // Shots land in visual/swarm-weapons/. A flat sand floor with a sandstone wall 24 blocks ahead.
   //   bow-*:      the Bow of the Eighth Plague at rest, half and fully drawn

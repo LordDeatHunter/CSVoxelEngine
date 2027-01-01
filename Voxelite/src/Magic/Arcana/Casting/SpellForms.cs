@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Magic.Arcana.Casting.Forms;
+using Voxelite.Magic.Arcana.Casting.Forms;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// The spell forms by id: every <see cref="ISpellForm"/> class in the game assembly (<see cref="CastDiscovery{T}"/>).

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>What the player is doing this frame, which sets how fast stamina refills (<see cref="PlayerStamina"/>):
 /// the less, the faster.</summary>

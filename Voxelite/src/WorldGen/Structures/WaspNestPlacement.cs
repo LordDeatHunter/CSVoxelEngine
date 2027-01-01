@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// The paper nests of the insects' home (<see cref="InsectHome"/>): some chunks hang one of the

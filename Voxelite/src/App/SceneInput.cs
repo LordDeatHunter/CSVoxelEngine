@@ -1,7 +1,7 @@
 using Silk.NET.Input;
-using VoxelEngine.Platform;
+using Voxelite.Platform;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The input of a player whose view a scene has taken (<see cref="Player.Scenes.SceneCamera"/>): nothing reaches the body or

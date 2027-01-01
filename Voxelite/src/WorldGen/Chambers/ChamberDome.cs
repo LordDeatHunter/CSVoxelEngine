@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Chambers;
+namespace Voxelite.WorldGen.Chambers;
 
 /// <summary>
 /// One dome of a chamber: a half-ellipsoid standing on a floor, radius <see cref="Rx"/> along its heading

@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Lod.Cells;
+using Voxelite.Lod.Cells;
 using Xunit;
 
-namespace VoxelEngine.Tests.Lod.Cells;
+namespace Voxelite.Tests.Lod.Cells;
 
 /// <summary>The far LOD's data layer (plans/LOD.md).</summary>
 public sealed class LodCellTests

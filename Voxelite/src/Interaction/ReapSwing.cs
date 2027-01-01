@@ -1,6 +1,6 @@
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// A scythe's one swing (<see cref="SwordSwing.ScytheReap"/>), as the left click drives it: a press (or a held

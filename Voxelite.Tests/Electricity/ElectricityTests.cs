@@ -2,14 +2,14 @@ using System;
 using System.Linq;
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Electricity;
-using VoxelEngine.Electricity.Saves;
-using VoxelEngine.Tests.Interaction;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Shapes;
+using Voxelite.Electricity;
+using Voxelite.Electricity.Saves;
+using Voxelite.Tests.Interaction;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Electricity;
+namespace Voxelite.Tests.Electricity;
 
 /// <summary>
 /// The electric networks where a mistake would hurt (docs/agents/electricity.md): a wire is paid once and comes back once;
@@ -103,7 +103,7 @@ public sealed class ElectricityTests : IDisposable
         Assert.DoesNotContain(_test.World.Drops, d => d.BlockId == battery);
 
         // Through the pack's own save, too
-        Inventory.Import(JsonSerializer.Deserialize<VoxelEngine.Saves.PlayerSaveData.InventoryData>(JsonSerializer.Serialize(Inventory.Export()))!);
+        Inventory.Import(JsonSerializer.Deserialize<Voxelite.Saves.PlayerSaveData.InventoryData>(JsonSerializer.Serialize(Inventory.Export()))!);
         Assert.True(Inventory.PickBlock(battery));
         Assert.True(_test.World.Actions.TryPlaceSelectedBlockAt(_test.Player.Context, new Vector3(6, _test.Top, 4), Vector3.UnitY));
         Assert.Equal(charge, Electricity.Batteries.At((6, _y, 4)), 2);

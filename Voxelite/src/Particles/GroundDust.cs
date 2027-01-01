@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Slimes;
+using Voxelite.Player;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The cosmetic ground dust: a landing from a real fall kicks up a puff of chips of the block

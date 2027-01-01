@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Magic.Arcana.Casting.Forces;
+using Voxelite.Entities;
+using Voxelite.Magic.Arcana.Casting.Forces;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// A slam field: a ring of the reading's size on the ground. For <see cref="FieldFormsConfig.SlamRiseSeconds"/> every

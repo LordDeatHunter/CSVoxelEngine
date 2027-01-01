@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Volcanoes;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Volcanoes;
+namespace Voxelite.Tests.WorldGen.Volcanoes;
 
 /// <summary>The volcano dungeon against real generated cones over several seeds: every room lies under the mountain's
 /// own surface, the deep box other underground features yield to covers it, and the arena's breakable deck restores

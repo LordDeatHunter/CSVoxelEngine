@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// One directional shadow cascade: an orthographic box of half-extent <see cref="RadiusBlocks"/>

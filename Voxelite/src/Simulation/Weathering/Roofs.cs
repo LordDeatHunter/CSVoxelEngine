@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Simulation.Weathering;
+namespace Voxelite.Simulation.Weathering;
 
 /// <summary>Whether something stands over a cell that would keep the weather off it. Main thread only.</summary>
 public static class Roofs

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the natural pits of quicksand and deep mud (WorldGen/Mires/MirePits): one at most in a chunk column, wholly

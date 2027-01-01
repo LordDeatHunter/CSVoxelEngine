@@ -2,24 +2,24 @@ using System;
 using System.IO;
 using Silk.NET.Maths;
 using Silk.NET.Input;
-using VoxelEngine.App.Navigation;
-using VoxelEngine.Interaction;
-using VoxelEngine.Magic;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Player.Ledge;
-using VoxelEngine.Rendering;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.UI;
-using VoxelEngine.UI.AmountMenu;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.VisualTest;
+using Voxelite.App.Navigation;
+using Voxelite.Interaction;
+using Voxelite.Magic;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Player.Ledge;
+using Voxelite.Rendering;
+using Voxelite.Simulation.Garden;
+using Voxelite.Simulation.Tower;
+using Voxelite.UI;
+using Voxelite.UI.AmountMenu;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Menus;
+using Voxelite.VisualTest;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>A playing world's per-frame polled input, in frame order: the chat, debug, HUD, screenshot, player-list, ESC and [E] keys, the hotbar keys and throws, the right-click use/place/charge chain (a spell table's claim opens the spell builder, a waystone's the waystone screen, a hammer on a stacked anvil its recipe list), then (unless paused) the world update, the chat clock, mining and the middle-click pick. An open [E] panel, spell builder, waystone screen or anvil recipe list owns the mouse (<see cref="PanelOpen"/>), and an open chat frees the cursor so its links and input can be clicked (<see cref="SyncChatCursor"/>). Owns the input edges and the right-click repeat timer. Owned by Program; main thread only.</summary>
 internal sealed class GameplayInput

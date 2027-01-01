@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Graphics;
+using Voxelite.Chunks;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Shapes;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>
 /// Turns a flattened <see cref="BlockModel"/> into a <see cref="BakedModel"/>: model-space

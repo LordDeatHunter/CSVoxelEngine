@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.Config;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Simulation.WorkStations;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Config;
+using Voxelite.Content;
+using Voxelite.Content.Recipes;
+using Voxelite.Simulation.WorkStations;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Smithing;
+namespace Voxelite.Simulation.Smithing;
 
 /// <summary>
 /// The one-line status of an iron works block, shown under the look-at label while the crosshair rests on it: how hot

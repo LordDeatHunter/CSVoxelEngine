@@ -1,26 +1,26 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Effects.Post;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Effects.Water;
-using VoxelEngine.Entities;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Atmosphere;
-using VoxelEngine.Settings;
-using VoxelEngine.Simulation.Explosives;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.Weather;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.Chunks;
+using Voxelite.Data;
+using Voxelite.Effects.Climate;
+using Voxelite.Effects.Lighting;
+using Voxelite.Effects.Post;
+using Voxelite.Effects.Sky;
+using Voxelite.Effects.Water;
+using Voxelite.Entities;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Rendering.Atmosphere;
+using Voxelite.Settings;
+using Voxelite.Simulation.Explosives;
+using Voxelite.UI;
+using Voxelite.UI.Hud;
+using Voxelite.Weather;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// The frame's light, sky, fog and eye state: the key light and the sky's sun, the ambient,

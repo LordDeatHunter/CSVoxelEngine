@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// The <c>DEV_STUDIO_*</c> environment variables that set the studio up for a scripted capture. <c>SELECT</c> opens the

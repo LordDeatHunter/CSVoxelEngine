@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>
 /// A list's scroll offset that eases toward where the wheel, a track click or a reveal sent it, GL-free. The

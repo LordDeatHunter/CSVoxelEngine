@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>The profile family of one <see cref="OceanSeamount"/>.</summary>
 internal enum OceanSeamountKind : byte

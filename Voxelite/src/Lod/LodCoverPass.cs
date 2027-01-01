@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Culling;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Culling;
+using Voxelite.Rendering.Geometry;
 
-namespace VoxelEngine.Lod;
+namespace Voxelite.Lod;
 
 /// <summary>
 /// Decides which chunk-sized groups of every far-LOD region draw (plans/LOD.md): a group draws only when (a) it

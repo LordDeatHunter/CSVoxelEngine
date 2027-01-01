@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Dinosaurs;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.WorldGen.UnderJungle;
+using Voxelite.Entities;
+using Voxelite.Entities.Dinosaurs;
+using Voxelite.Entities.Wildlife;
+using Voxelite.WorldGen.UnderJungle;
 
-namespace VoxelEngine.Simulation.Dinosaurs;
+namespace Voxelite.Simulation.Dinosaurs;
 
 /// <summary>
 /// The wild dinosaurs on foot roam the underground jungle: every <see cref="DinosaurSpawnConfig.RoamSeconds"/> each group moves

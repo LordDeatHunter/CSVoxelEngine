@@ -7,7 +7,7 @@
       "id": "purr",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_5.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_5.wav",
         "pitch_semitones": -6,
         "start_ms": 0
       },
@@ -57,7 +57,7 @@
       "id": "on",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_4.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_4.wav",
         "pitch_semitones": -7,
         "start_ms": 0
       },

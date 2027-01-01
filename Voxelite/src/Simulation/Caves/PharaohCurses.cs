@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.PyramidMobs;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.PyramidMobs;
 
-namespace VoxelEngine.Simulation.Caves;
+namespace Voxelite.Simulation.Caves;
 
 /// <summary>
 /// The pharaohs' cursed orbs in flight, on the authoritative side: plain <see cref="MobMissiles"/> that fly straight, but for

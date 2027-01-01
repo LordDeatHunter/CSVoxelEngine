@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// Smooth 3D value noise over a hashed lattice: a pure function of the point, the salt and the world seed, with no

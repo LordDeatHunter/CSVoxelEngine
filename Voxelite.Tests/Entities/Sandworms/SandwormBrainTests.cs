@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.Sandworms;
+using Voxelite.Entities.Sandworms;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Sandworms;
+namespace Voxelite.Tests.Entities.Sandworms;
 
 public class SandwormBrainTests
 {

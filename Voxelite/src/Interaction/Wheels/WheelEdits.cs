@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction.Planning;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction.Planning;
+using Voxelite.Player;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
 
-namespace VoxelEngine.Interaction.Wheels;
+namespace Voxelite.Interaction.Wheels;
 
 /// <summary>
 /// The edit paths of the big wheels (<see cref="WheelShape"/>): a placement fills the hub's cell and the eight round it or

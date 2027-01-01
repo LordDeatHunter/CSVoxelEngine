@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace VoxelEngine.Simulation.Signs;
+namespace Voxelite.Simulation.Signs;
 
 /// <summary>The rules of a sign's writing (GL-free): always <see cref="SignConfig.Lines"/> lines of printable ASCII, which
 /// is all the font draws, none longer than <see cref="SignConfig.MaxLineLength"/>.</summary>

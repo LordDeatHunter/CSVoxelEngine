@@ -1,5 +1,5 @@
 {
-  // Fish at a lake shore: run with VOXEL_SCRIPT=visual-examples/fish-shallows.json VOXEL_TIME=147 from OpenGLTest/.
+  // Fish at a lake shore: run with VOXEL_SCRIPT=visual-examples/fish-shallows.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/fish-shallows/. The lake at x~214, z~-283 on the default seed (water top cell y = 13) runs
   // from its sand shore (z >= -282) over a one-deep shelf (z -283..-284) to water two and three deep (z <= -285).
   // The camera hovers creative over the shore facing -Z; cod and a salmon are dropped on the shelf, a cod in the

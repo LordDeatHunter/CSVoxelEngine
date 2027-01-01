@@ -67,7 +67,7 @@
       "id": "gob",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_3.wav",
+        "file": "../../Voxelite/assets/sfx/squish_3.wav",
         "pitch_semitones": -5.0,
         "start_ms": 0
       },

@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.Linq;
-using VoxelEngine.VisualTest;
+using Voxelite.VisualTest;
 using Xunit;
 
-namespace VoxelEngine.Tests.VisualTest;
+namespace Voxelite.Tests.VisualTest;
 
 public sealed class VisualScenarioTests
 {
@@ -28,10 +28,10 @@ public sealed class VisualScenarioTests
     {
         // visual-examples/ is not copied to the build output: it sits in the game project
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "OpenGLTest", "visual-examples")))
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "Voxelite", "visual-examples")))
             dir = dir.Parent;
         Assert.NotNull(dir);
-        var files = Directory.GetFiles(Path.Combine(dir.FullName, "OpenGLTest", "visual-examples"), "*.json",
+        var files = Directory.GetFiles(Path.Combine(dir.FullName, "Voxelite", "visual-examples"), "*.json",
             SearchOption.AllDirectories);
         Assert.NotEmpty(files);
         foreach (var file in files)

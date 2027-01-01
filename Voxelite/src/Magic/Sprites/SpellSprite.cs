@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Sprites;
+namespace Voxelite.Magic.Sprites;
 
 /// <summary>
 /// One spell sprite to draw this frame: a quad of an effect strip. By default it faces the camera; with an

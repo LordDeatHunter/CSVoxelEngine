@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Tuning of the loading screen's picture and of the reveal that ends it (<see cref="VoxelEngine.UI.Menus.LoadingMosaic"/>):
+/// Tuning of the loading screen's picture and of the reveal that ends it (<see cref="Voxelite.UI.Menus.LoadingMosaic"/>):
 /// the picture is a mosaic of small even tiles that vanish in place, batch after batch, scattered over the whole
 /// screen. Shares are parts of the whole reveal, 0..1.
 /// </summary>

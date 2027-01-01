@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Entities;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content.Structures;
+using Voxelite.Entities;
+using Voxelite.Networking;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>The end of a battle tower on a loopback server.</summary>
 [Collection("Worldgen seed")]

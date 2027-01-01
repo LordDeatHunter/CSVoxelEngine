@@ -1,14 +1,14 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.WorkStations;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Simulation.WorkStations;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Interaction.Upgrades;
+namespace Voxelite.Interaction.Upgrades;
 
 /// <summary>
 /// A crafting station's upgrades (<see cref="StationUpgrade"/>: a saw or a wirecutter on a workbench, the King's Jaw): set

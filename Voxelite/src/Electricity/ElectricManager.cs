@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Power;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>
 /// The electric networks of the loaded world. The authoritative side (singleplayer, the server) rescans the loaded chunks

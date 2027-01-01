@@ -1,6 +1,6 @@
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Networking.ServerSide;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// One inventory intent a client sends (<see cref="NetMessage.InventoryRequest"/>): what the player

@@ -1,6 +1,6 @@
-using VoxelEngine.Player.Look;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>The colors a tab of the character page edits with the style worn: its main color, its accent, both or, for a nose or a
 /// piece without cloth, neither. Eyes of two colors have the left iris for the first and the right one for the second. GL-free.</summary>

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>
 /// GL-free word rule of a text field (Ctrl+arrows, Ctrl+Backspace/Delete): whitespace is skipped,

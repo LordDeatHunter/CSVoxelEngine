@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// The look-at label's rule for a mob, GL-free: the mob under the crosshair (<see cref="Pick"/>, a narrow ray pick,

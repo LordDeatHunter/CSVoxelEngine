@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Particles;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// Uploads the splash ripples to a world program (test-fragment.glsl's <c>uRipple*</c>): the wave

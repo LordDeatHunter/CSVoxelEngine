@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Steps;
+namespace Voxelite.UI.Steps;
 
 /// <summary>
 /// GL-free geometry of the steps popup in canvas units. It covers the inventory list, frame on frame, so the crafting

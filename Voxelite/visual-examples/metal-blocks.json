@@ -1,5 +1,5 @@
 {
-  // Metal blocks: run with VOXEL_SCRIPT=visual-examples/metal-blocks.json VOXEL_TIME=147 from OpenGLTest/, about a minute.
+  // Metal blocks: run with VOXEL_SCRIPT=visual-examples/metal-blocks.json VOXEL_TIME=147 from Voxelite/, about a minute.
   // Shots land in visual/metal-blocks/.
   //   wall        every metal's block: copper, tin, lead, silver, gold, bronze, nickel and pewter below, then
   //               sterling, electrum, iron, steel, vulcanite, magmasteel, rimesteel

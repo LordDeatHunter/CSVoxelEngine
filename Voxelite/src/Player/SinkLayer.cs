@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// The sink-block rule, GL-free: a block with a <c>sink</c> share (a cloud block) collides with the

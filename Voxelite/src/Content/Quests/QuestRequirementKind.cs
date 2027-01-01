@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Quests;
+namespace Voxelite.Content.Quests;
 
 /// <summary>What a <see cref="QuestRequirement"/> counts.</summary>
 public enum QuestRequirementKind

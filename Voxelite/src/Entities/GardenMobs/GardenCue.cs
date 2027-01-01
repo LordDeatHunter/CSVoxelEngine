@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// What a garden mob's body just did that is worth a sound, a few chips or a jolt (<see cref="GardenMob.TakeCues"/>). The

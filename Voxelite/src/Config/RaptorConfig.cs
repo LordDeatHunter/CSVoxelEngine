@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the raptor (<c>Raptor</c>, <c>Simulation.Dinosaurs.RaptorPacks</c>), the pack hunter of the underground jungle:

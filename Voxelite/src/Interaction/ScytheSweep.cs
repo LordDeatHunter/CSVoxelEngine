@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The scythe's area harvest: when a scythe's swing lands (<see cref="ReapSwing"/>), every block of the held

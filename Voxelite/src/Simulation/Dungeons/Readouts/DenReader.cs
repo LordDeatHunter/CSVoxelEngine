@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Simulation.Dens;
-using VoxelEngine.WorldGen.Dens;
+using Voxelite.Simulation.Dens;
+using Voxelite.WorldGen.Dens;
 
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>A spider den on the strip: its egg sacs, the chest at its heart and the broodmother, once she stands.</summary>
 internal sealed class DenReader(SpiderDenManager dens, DungeonCells cells, Func<double> now) : IDungeonReader

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the Dynamic world's inland water above the sea level: the stepped river levels (<c>WorldGen/Water/HighRivers</c>),

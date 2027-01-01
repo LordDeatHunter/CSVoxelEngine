@@ -1,19 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Pyramids;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Entities;
+using Voxelite.Entities.TowerMobs;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.Garden;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.Pyramids;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Tower;
+namespace Voxelite.Tests.Simulation.Tower;
 
 /// <summary>The battle tower's floor locks (<see cref="TowerManager"/>).</summary>
 public sealed class TowerManagerTests

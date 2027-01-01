@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Simulation.Explosives;
+using Voxelite.Simulation.Explosives;
 
-namespace VoxelEngine.Juice;
+namespace Voxelite.Juice;
 
 /// <summary>
 /// The shove a blast gives a loose thing in range, GL-free: a velocity change in blocks per

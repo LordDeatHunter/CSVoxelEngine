@@ -1,21 +1,21 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Dens;
-using VoxelEngine.Simulation.Ents;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Simulation.Garden.Puzzles;
-using VoxelEngine.Simulation.Igloos;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Pyramids;
-using VoxelEngine.Simulation.Shrines;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Dens;
+using Voxelite.Chunks;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Player;
+using Voxelite.Simulation.Dens;
+using Voxelite.Simulation.Ents;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.Garden;
+using Voxelite.Simulation.Garden.Puzzles;
+using Voxelite.Simulation.Igloos;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.Pyramids;
+using Voxelite.Simulation.Shrines;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Dens;
 
-namespace VoxelEngine.Simulation.Landmarks;
+namespace Voxelite.Simulation.Landmarks;
 
 /// <summary>
 /// What lives in the structures worldgen placed: the battle towers, the desert pyramids, the jungle shrines, the Lost Gardens

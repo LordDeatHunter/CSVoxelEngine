@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Beams;
-using VoxelEngine.Magic.Channels;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Posing;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Magic.Arcana;
+using Voxelite.Magic.Beams;
+using Voxelite.Magic.Channels;
+using Voxelite.Player;
+using Voxelite.Player.Posing;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Magic.Tip;
+namespace Voxelite.Magic.Tip;
 
 /// <summary>
 /// The small glow at the tip of a staff with a spell ready, in that spell's color, a <see cref="World"/> component

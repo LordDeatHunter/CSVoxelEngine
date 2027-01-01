@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.Juice;
+using Voxelite.Items;
+using Voxelite.Juice;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// One <see cref="NetMessage.PickupFx"/> frame, the only writer and reader of its fields: <c>(int count)</c>, then per

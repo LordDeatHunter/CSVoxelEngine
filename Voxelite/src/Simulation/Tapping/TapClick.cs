@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Tapping;
+namespace Voxelite.Simulation.Tapping;
 
 /// <summary>What a sap extractor's right-click did (<see cref="TapInteraction.TryUse"/>).</summary>
 internal enum TapClick

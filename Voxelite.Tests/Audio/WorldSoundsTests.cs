@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Audio;
+using Voxelite.Audio;
 using Xunit;
 
-namespace VoxelEngine.Tests.Audio;
+namespace Voxelite.Tests.Audio;
 
 /// <summary>Where a world's sounds go (<see cref="WorldSounds"/>).</summary>
 public sealed class WorldSoundsTests

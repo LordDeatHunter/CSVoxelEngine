@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Data;
-using static VoxelEngine.Chunks.Chunk;
-using static VoxelEngine.Chunks.Meshing.ChunkLighting;
+using Voxelite.Data;
+using static Voxelite.Chunks.Chunk;
+using static Voxelite.Chunks.Meshing.ChunkLighting;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// One cell's geometry exactly as the chunk mesh draws it: the same neighborhood resolve and padded snapshot as a

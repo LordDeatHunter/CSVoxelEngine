@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Fossils;
-using VoxelEngine.Interaction;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Museum;
-using VoxelEngine.Tests.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Content.Fossils;
+using Voxelite.Interaction;
+using Voxelite.Networking;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.Museum;
+using Voxelite.Tests.Interaction;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Museum;
+namespace Voxelite.Tests.Simulation.Museum;
 
 /// <summary>A museum pedestal in a live world: a fossil part is never lost nor doubled, whatever happens to the pedestal, and
 /// nothing gets into the space over it.</summary>

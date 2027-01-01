@@ -1,7 +1,7 @@
 {
   // The giant islands with their deep bellies, and the pockets in the undersides: a hull of 100 blocks reach at (-293, 805, -41)
   // and one of 133 with a lake at (-304, 1007, 50), each from its side and from below, then five pockets from a few blocks off.
-  // Run from OpenGLTest/ with
+  // Run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-giants.json
   // Shots land in visual/sky-giants/. The places are the default seed's (1337).
   "steps": [

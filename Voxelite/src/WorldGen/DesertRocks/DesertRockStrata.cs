@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Funky;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Funky;
 
-namespace VoxelEngine.WorldGen.DesertRocks;
+namespace Voxelite.WorldGen.DesertRocks;
 
 /// <summary>
 /// The paint of the desert rock formations (<see cref="DesertRockColumns"/>): after the fill lays a formation's band as

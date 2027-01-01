@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Sky.Islands;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders;
+namespace Voxelite.WorldGen.Sky.Wonders;
 
 /// <summary>
 /// Finds the strange islands (<c>/locate</c>): the nearest one to a point that carries a feature, and the spot on it a visitor

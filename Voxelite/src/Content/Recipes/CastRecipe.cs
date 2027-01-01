@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Stations;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Content.Recipes;
+namespace Voxelite.Content.Recipes;
 
 /// <summary>
 /// One compiled metalworks recipe: pouring <see cref="AmountMl"/> of <see cref="MaterialId"/>

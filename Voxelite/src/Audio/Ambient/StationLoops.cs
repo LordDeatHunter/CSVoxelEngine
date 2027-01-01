@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Audio.Ambient;
+namespace Voxelite.Audio.Ambient;
 
 /// <summary>
 /// The quiet loops of the stations at work near the listener that no machine drives: a lit campfire's crackle and an alembic

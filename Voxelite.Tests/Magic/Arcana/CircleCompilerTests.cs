@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
 using Xunit;
 
-namespace VoxelEngine.Tests.Magic.Arcana;
+namespace Voxelite.Tests.Magic.Arcana;
 
 /// <summary>The spell circle's rules over the shipped aspects (<see cref="CircleCompiler"/>, <see
 /// cref="RingReactions"/>, <see cref="CircleKey"/>, <see cref="SpellText"/>).</summary>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the pterodactyl (<c>Pterodactyl</c>): the wide circles it glides under the ceiling, the ledges it rests on, and

@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// An item every spawn of a kind carries in one hand (the entity file's <c>held</c> or <c>offhand</c>: a skeleton

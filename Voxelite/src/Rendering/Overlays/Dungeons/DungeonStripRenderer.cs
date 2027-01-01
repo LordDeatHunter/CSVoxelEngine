@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Simulation.Dungeons.Readouts;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Dungeons;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Simulation.Dungeons.Readouts;
+using Voxelite.UI;
+using Voxelite.UI.Dungeons;
+using Voxelite.UI.Hud;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Dungeons;
+namespace Voxelite.Rendering.Overlays.Dungeons;
 
 /// <summary>
 /// Draws the <see cref="DungeonStrip"/> where <see cref="DungeonStripLayout"/> puts it: a beveled panel with a bar in the

@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.TowerMobs;
+using Voxelite.Entities;
+using Voxelite.Entities.TowerMobs;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.TowerMobs;
+namespace Voxelite.Tests.Entities.TowerMobs;
 
 /// <summary>The Skeleton King's own rules, driven headless.</summary>
 public sealed class SkeletonKingTests

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the igloos of the frost lands (<c>WorldGen/Igloos</c>): big domed halls of igloo bricks with a crawl

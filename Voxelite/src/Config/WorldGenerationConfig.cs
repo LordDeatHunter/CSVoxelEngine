@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// World generation tuning: the seed, terrain shape, dirt depth, sea and water levels, lakes and
@@ -1054,8 +1054,8 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
 
     /// <summary>
     /// Lattice spacing, in blocks, of the ore vein and gravel/sand pocket noise
-    /// (<see cref="VoxelEngine.WorldGen.Features.Underground.OreNoiseLattice"/>). Must be a power of
-    /// two dividing <see cref="VoxelEngine.Chunks.Chunk.Size"/>, so the lattice is world-aligned and
+    /// (<see cref="Voxelite.WorldGen.Features.Underground.OreNoiseLattice"/>). Must be a power of
+    /// two dividing <see cref="Voxelite.Chunks.Chunk.Size"/>, so the lattice is world-aligned and
     /// neighboring chunks share their boundary samples.
     /// </summary>
     public const int OreNoiseStride = 2;

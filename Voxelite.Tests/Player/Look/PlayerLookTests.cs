@@ -1,8 +1,8 @@
-using VoxelEngine.Data;
-using VoxelEngine.Player.Look;
+using Voxelite.Data;
+using Voxelite.Player.Look;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player.Look;
+namespace Voxelite.Tests.Player.Look;
 
 /// <summary>What a player's character is made of: how a look is saved, which style it shows and how its art is colored.</summary>
 public sealed class PlayerLookTests

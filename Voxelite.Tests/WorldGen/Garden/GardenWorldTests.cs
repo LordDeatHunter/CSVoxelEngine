@@ -1,11 +1,11 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Garden;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Garden;
+namespace Voxelite.Tests.WorldGen.Garden;
 
 /// <summary>The gardens as the world generates them.</summary>
 [Collection("Worldgen seed")]

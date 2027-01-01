@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
+using Voxelite.Content;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Simulation.Smithing;
+namespace Voxelite.Simulation.Smithing;
 
 /// <summary>
 /// Live state of one coke oven and the rules of its batch, GL-free. The chamber holds whole charges of one recipe

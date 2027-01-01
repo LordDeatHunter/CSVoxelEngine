@@ -1,7 +1,7 @@
 {
   // The lids and the irises of every pair of eyes (tools/generate-player-faces.py): the wearer's left eye closed, then the right one, on
   // stand-ins side by side with a brown left and a green right iris, eyewear over them, then a row filmed until some of them blink, and the
-  // character page. Run from OpenGLTest/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-eyes.json, again with
+  // character page. Run from Voxelite/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-eyes.json, again with
   // VOXEL_RENDERER=vulkan. The blink itself, step by step: DevStudio's "blink" mode.
   "output": "visual/player-eyes",
   "steps": [

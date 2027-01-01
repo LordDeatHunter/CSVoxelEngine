@@ -1,19 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Networking;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.Simulation.Traps;
-using VoxelEngine.WorldGen.Pyramids;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Networking;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation.Caves;
+using Voxelite.Simulation.Tower;
+using Voxelite.Simulation.Traps;
+using Voxelite.WorldGen.Pyramids;
 
-namespace VoxelEngine.Simulation.Pyramids;
+namespace Voxelite.Simulation.Pyramids;
 
 /// <summary>
 /// The desert pyramids' living side. Keeps one <see cref="PyramidRecord"/> per pyramid a player came near (scanned every

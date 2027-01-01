@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// How an item guards when its holder raises it (item JSON <c>guard</c>): the stamina a blocked blow costs, how long the

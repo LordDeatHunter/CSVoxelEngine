@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Railway;
+using Voxelite.Railway;
 using Xunit;
 
-namespace VoxelEngine.Tests.Railway;
+namespace Voxelite.Tests.Railway;
 
 /// <summary>The rules of laying track (<see cref="TrackPlanner"/>, <see cref="TrackRules"/>, <see
 /// cref="TrackCurve"/>).</summary>

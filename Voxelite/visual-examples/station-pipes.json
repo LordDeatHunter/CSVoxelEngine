@@ -1,6 +1,6 @@
 {
   // Item pipes into stations (plans/TODO.md P-20): run with VOXEL_SCRIPT=visual-examples/station-pipes.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/station-pipes/. On the grass of power.json (ground 13): a water wheel standing
+  // from Voxelite/. Shots land in visual/station-pipes/. On the grass of power.json (ground 13): a water wheel standing
   // in water drives a sawmill, and an item pipe south of the sawmill leads into a branch pile. The flier feeds the
   // sawmill oak logs and waits ("arms": the pipe's arms reach into the sawmill and the pile; "furnace": the pile's
   // look-at label, its hearth holding the sawn fuel the pipe delivered on its auto port). With a wrench it opens the pipe's

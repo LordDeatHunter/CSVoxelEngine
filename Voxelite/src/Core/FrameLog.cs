@@ -5,7 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
-namespace VoxelEngine.Core;
+namespace Voxelite.Core;
 
 /// <summary>
 /// Opt-in per-frame record: with <c>VOXEL_FRAMELOG=&lt;path.csv&gt;</c> set, every frame keeps its wall time, the time

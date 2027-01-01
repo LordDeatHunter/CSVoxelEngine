@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Structures.Rooms;
+namespace Voxelite.WorldGen.Structures.Rooms;
 
 /// <summary>
 /// Rooms of one set joined through their doors (<see cref="RoomLayoutBuilder"/>), on one or more floors, in layout

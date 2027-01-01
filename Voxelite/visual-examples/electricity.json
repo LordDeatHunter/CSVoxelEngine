@@ -1,6 +1,6 @@
 {
   // Low-voltage electricity (docs/agents/electricity.md): run with VOXEL_SCRIPT=visual-examples/electricity.json from
-  // OpenGLTest/, once more with VOXEL_RENDERER=vulkan, and at night (VOXEL_TIME) for the lamps. Shots land in
+  // Voxelite/, once more with VOXEL_RENDERER=vulkan, and at night (VOXEL_TIME) for the lamps. Shots land in
   // visual/electricity/. A lit boiler and steam engine turn two dynamos; bare copper runs over two poles into a workshop
   // whose ceiling connector feeds, in rubber, a battery, a motor turning a sawmill, a furnace baking bricks and three
   // lamps. "overview" to "furnace": everything running ("_a", "_b": the rotors turned); "battery_label": supply, demand

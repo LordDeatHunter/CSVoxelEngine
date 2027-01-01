@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Player.Scenes;
-using VoxelEngine.Simulation.Scenes;
+using Voxelite.Entities;
+using Voxelite.Player.Scenes;
+using Voxelite.Simulation.Scenes;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Scenes;
+namespace Voxelite.Tests.Simulation.Scenes;
 
 /// <summary>Whoever is taken to a scene is given back exactly once, whatever happens to them, and its clock runs on for the
 /// one who started it even when nobody watches any more.</summary>

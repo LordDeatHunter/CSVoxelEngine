@@ -2,11 +2,11 @@ using System;
 using System.IO;
 using System.Text;
 using System.Text.Json;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
+using Voxelite.Saves;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Core;
+namespace Voxelite.Tests.Core;
 
 public sealed partial class WorldLifecycleTests
 {

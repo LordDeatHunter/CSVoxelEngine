@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Interaction;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Audio;
+using Voxelite.Content.Shapes;
+using Voxelite.Effects.Climate;
+using Voxelite.Effects.Lighting;
+using Voxelite.Interaction;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// JSON shape of <c>assets/data/blocks/&lt;group&gt;/&lt;name&gt;.json</c>. Every field is optional except
@@ -237,14 +237,14 @@ public sealed class BlockDefinition
     /// <summary>
     /// A translucent block drawn as a tinted solid volume (ice): only the faces turned toward the eye
     /// draw, so the far side of the cube never blends in a second time behind the near one. Only on a
-    /// translucent, non-fluid block (<see cref="VoxelEngine.Content.Blocks.BlockFieldRules.ValidateOneSided"/>).
+    /// translucent, non-fluid block (<see cref="Voxelite.Content.Blocks.BlockFieldRules.ValidateOneSided"/>).
     /// </summary>
     public bool? OneSided { get; set; }
     public bool? Sway { get; set; }
 
     /// <summary>
     /// Climate-colored faces (grass, leaves): which faces wear a gray tile tinted by the
-    /// <see cref="VoxelEngine.Effects.Climate.BiomeTint"/> field, and from which palette. Omitted, every face is
+    /// <see cref="Voxelite.Effects.Climate.BiomeTint"/> field, and from which palette. Omitted, every face is
     /// drawn exactly as the model says. Only legal on a block whose model bakes to a plain full
     /// cube; the model's own tiles stay the block's icon, drop and held look.
     /// </summary>
@@ -255,7 +255,7 @@ public sealed class BlockDefinition
     /// (the default) or <c>"foliage"</c>. This is the sub-cell sibling of
     /// <see cref="BiomeTint"/>: a cross-shaped plant has no cube faces to map per face, so it
     /// names the one palette and the mesher multiplies each of its model quads by the
-    /// <see cref="VoxelEngine.Effects.Climate.BiomeTint"/> field. Only legal on a non-full-cube
+    /// <see cref="Voxelite.Effects.Climate.BiomeTint"/> field. Only legal on a non-full-cube
     /// <c>model</c>-renderer block, and the model must wear a gray textureless tile, since the tint
     /// multiplies the texel.
     /// </summary>
@@ -962,7 +962,7 @@ public sealed class BlockDefinition
     /// <summary>
     /// Marks <c>texture</c> as a spritesheet of animation frames (the fluids, the mires). Each frame is sliced into
     /// layers of its own (one per block of its <c>span</c>) and the world shader cycles through them at <c>fps</c>; see
-    /// <see cref="VoxelEngine.Content.TextureSheet"/>.
+    /// <see cref="Voxelite.Content.TextureSheet"/>.
     /// </summary>
     public SpritesheetDefinition? Spritesheet { get; set; }
 

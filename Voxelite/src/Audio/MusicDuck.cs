@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// How much of the ambience beds (the day and night clips, the rain) is heard under music: all of it with none, fading

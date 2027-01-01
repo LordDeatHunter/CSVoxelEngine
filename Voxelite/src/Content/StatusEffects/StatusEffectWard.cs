@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Content.StatusEffects;
+namespace Voxelite.Content.StatusEffects;
 
 /// <summary>
 /// What an effect does to the body that carries it beyond damage and slowing: the lasting half of a self cast (a stone

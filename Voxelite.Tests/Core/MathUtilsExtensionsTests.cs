@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace VoxelEngine.Tests.Core;
+namespace Voxelite.Tests.Core;
 
 public sealed class MathUtilsExtensionsTests
 {

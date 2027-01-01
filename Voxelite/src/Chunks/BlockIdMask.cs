@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// A fixed set of block ids as one flag per id, for the tests a sweep over every loaded chunk repeats per palette entry

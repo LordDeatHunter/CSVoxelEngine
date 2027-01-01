@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Railway;
-using VoxelEngine.Railway.Carts;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Railway;
+using Voxelite.Railway.Carts;
 
-namespace VoxelEngine.VisualTest;
+namespace Voxelite.VisualTest;
 
 /// <summary>
 /// The railway's scenario ops, so a track scene is built exactly rather than by aiming clicks: <c>track</c> lays a span by

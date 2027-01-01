@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Shapes;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Shapes;
+using Voxelite.WorldGen.Sky;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Sky;
+namespace Voxelite.Tests.WorldGen.Sky;
 
 /// <summary>The chunky cloud batches between the sky islands (<see cref="SkyCloudBatches"/>).</summary>
 [Collection("Worldgen seed")]

@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Juice;
+using Voxelite.Particles;
+using Voxelite.Player;
 
-namespace VoxelEngine.Effects.Pyramid;
+namespace Voxelite.Effects.Pyramid;
 
 /// <summary>
 /// What a burial chamber's slab looks like as it shuts and opens (<see cref="ChamberSealShow"/>): the slab sliding, sand

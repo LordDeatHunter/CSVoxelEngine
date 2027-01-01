@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.WorldGen;
+using Voxelite.Effects.Climate;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Effects.Post;
+namespace Voxelite.Effects.Post;
 
 /// <summary>
 /// GL-free biome color grade: a faint warm tint over the desert and a cool one over the snow,

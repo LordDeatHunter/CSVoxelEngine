@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Simulation.Maps;
-using VoxelEngine.Simulation.Waystones;
+using Voxelite.Simulation.Maps;
+using Voxelite.Simulation.Waystones;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// What an <see cref="Item"/> override may query and change during <see cref="Item.OnUse"/>.

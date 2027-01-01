@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>The editing keys a text field reacts to, without any windowing-library type.</summary>
 public enum EditKey { Left, Right, Up, Down, Home, End, Backspace, Delete, A, C, X, V }

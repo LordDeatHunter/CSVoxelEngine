@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.Simulation.Smithing;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Models;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Power;
+using Voxelite.Simulation.Smithing;
 
-namespace VoxelEngine.DevStudio.Machines;
+namespace Voxelite.DevStudio.Machines;
 
 /// <summary>
 /// The model of one tab of the MACHINES section (<see cref="MachineGroup"/>): every block whose model has moving parts

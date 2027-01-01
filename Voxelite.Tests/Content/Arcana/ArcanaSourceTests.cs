@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Arcana;
+using Voxelite.Content.Arcana;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content.Arcana;
+namespace Voxelite.Tests.Content.Arcana;
 
 /// <summary>What carries which aspects (<see cref="ArcanaSources"/>) over the shipped content.</summary>
 public sealed class ArcanaSourceTests
@@ -52,7 +52,7 @@ public sealed class ArcanaSourceTests
                 foreach (var (from, to, log, _) in edges)
                     if (best[from] > double.NegativeInfinity && best[from] + log > best[to] + 1e-9)
                         best[to] = best[from] + log;
-            if (best[start] > 1e-9) gaining.Add(VoxelEngine.Saves.SaveNames.NameOf((ushort)start) ?? start.ToString());
+            if (best[start] > 1e-9) gaining.Add(Voxelite.Saves.SaveNames.NameOf((ushort)start) ?? start.ToString());
         }
         Assert.Empty(gaining);
     }

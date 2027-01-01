@@ -1,12 +1,12 @@
 using System;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Player;
+using Voxelite.Audio;
+using Voxelite.Content.Blocks;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Player;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The left click with a blade in hand, for the local player: the short blade's slice combo (<see cref="SliceCombo"/>),

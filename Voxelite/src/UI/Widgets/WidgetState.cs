@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>How an interactive widget is drawn: its look follows from exactly one of these.</summary>
 public enum WidgetState

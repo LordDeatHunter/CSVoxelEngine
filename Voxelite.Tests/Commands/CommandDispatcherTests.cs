@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Commands;
+using Voxelite.Commands;
 using Xunit;
 
-namespace VoxelEngine.Tests.Commands;
+namespace Voxelite.Tests.Commands;
 
 /// <summary>Running a line on the command trees (<see cref="CommandDispatcher.Execute"/>) and the game's commands
 /// (<see cref="GameCommands"/>).</summary>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the Magma Elemental, the volcano dungeon's boss (<c>MagmaElemental</c>, its fight <c>MagmaFight</c>, its

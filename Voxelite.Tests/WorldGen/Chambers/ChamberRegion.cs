@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Chambers;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Chambers;
 
-namespace VoxelEngine.Tests.WorldGen.Chambers;
+namespace Voxelite.Tests.WorldGen.Chambers;
 
 /// <summary>
 /// The finished terrain of a box of chunks round a chamber, generated the way the game does (lakes and cave life

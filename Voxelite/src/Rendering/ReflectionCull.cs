@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// The GL-free rule behind the water mirror's opaque cull: the reflection pass draws the world with

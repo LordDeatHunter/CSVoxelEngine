@@ -1,5 +1,5 @@
 {
-  // Idle skeletons crumbling back into their piles, and the Skeleton King's slam shrapnel: run from OpenGLTest/ with
+  // Idle skeletons crumbling back into their piles, and the Skeleton King's slam shrapnel: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tower-idle-shrapnel.json
   // Shots land in visual/tower-idle-shrapnel/. The tower is battle-tower.json's (center (2920, -1411), floor 0's slab at
   // y 10, roof at y 45, altar cell (2920, 46, -1411)). Beside floor 0's pile at (2916, -1411) (the only pile within

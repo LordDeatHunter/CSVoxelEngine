@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// The ores a player has to travel to a land for, each a <see cref="BiomeOre"/>: frostburn, the cooling metal, and nickel,

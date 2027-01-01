@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.GardenMobs.Deaths;
+namespace Voxelite.Entities.GardenMobs.Deaths;
 
 /// <summary>One plant that comes up on the fallen Antlered One.</summary>
 /// <param name="BlockId">The plant block it looks like.</param>

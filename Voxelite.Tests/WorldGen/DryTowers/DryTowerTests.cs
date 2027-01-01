@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.DryTowers;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.DryTowers;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.DryTowers;
+namespace Voxelite.Tests.WorldGen.DryTowers;
 
 /// <summary>The dry lands' rows of rock towers (<see cref="DryTowerSites"/>, <see cref="DryTowerGroup"/>,
 /// <see cref="DryTowerColumns"/>).</summary>

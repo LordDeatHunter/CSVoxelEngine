@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.Entities.Ents;
+namespace Voxelite.Entities.Ents;
 
 /// <summary>
 /// The forest ent: a surface boss that passes for one of the forest's oaks until somebody strikes it. Asleep it is a tree

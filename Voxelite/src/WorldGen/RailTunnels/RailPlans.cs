@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Features.Underground;
 
-namespace VoxelEngine.WorldGen.RailTunnels;
+namespace Voxelite.WorldGen.RailTunnels;
 
 /// <summary>
 /// The trestle plan of each dug line (<see cref="RailPlan"/>), read once from the finished terrain through a

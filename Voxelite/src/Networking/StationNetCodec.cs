@@ -1,26 +1,26 @@
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Electricity;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.Simulation.Building;
-using VoxelEngine.Simulation.Charcoal;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Ingots;
-using VoxelEngine.Simulation.Smithing;
-using VoxelEngine.Simulation.Crucibles;
-using VoxelEngine.Simulation.Stumps;
-using VoxelEngine.Simulation.Tapping;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Simulation.Pyramids;
-using VoxelEngine.Simulation.Shrines;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.Simulation.WorkStations;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Electricity;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Arcana;
+using Voxelite.Simulation.Building;
+using Voxelite.Simulation.Charcoal;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Ingots;
+using Voxelite.Simulation.Smithing;
+using Voxelite.Simulation.Crucibles;
+using Voxelite.Simulation.Stumps;
+using Voxelite.Simulation.Tapping;
+using Voxelite.Simulation.Garden;
+using Voxelite.Simulation.Pyramids;
+using Voxelite.Simulation.Shrines;
+using Voxelite.Simulation.Tower;
+using Voxelite.Simulation.WorkStations;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire form of a <see cref="NetMessage.StationState"/>: every campfire, quern, kiln and cast

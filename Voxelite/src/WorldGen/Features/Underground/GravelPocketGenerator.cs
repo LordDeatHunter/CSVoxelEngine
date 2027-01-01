@@ -1,8 +1,8 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Simulation;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// Gravel and sand pockets: blobs of loose rock buried inside stone, so mining into one can bring

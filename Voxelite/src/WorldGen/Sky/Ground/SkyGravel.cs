@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Sky.Ground;
+namespace Voxelite.WorldGen.Sky.Ground;
 
 /// <summary>
 /// The ground of the biome of balancing stones: pale gravel raked in straight lines, one direction an island, and in rings

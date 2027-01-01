@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Loot;
+using Voxelite.Content.Models;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>
 /// The kilns are multiblocks made entirely of content: the 2x2x2 mud brick kiln and the 3x3x3

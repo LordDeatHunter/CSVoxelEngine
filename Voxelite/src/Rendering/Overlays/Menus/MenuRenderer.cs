@@ -1,15 +1,15 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.UI;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Menus;
+namespace Voxelite.Rendering.Overlays.Menus;
 
 /// <summary>
 /// The menus of <see cref="UIRenderer"/>: the pause menu, the death screen and every main-menu page, with their

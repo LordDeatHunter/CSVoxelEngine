@@ -16,7 +16,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import texture_folders  # a flat texture path finds the file in its group folder
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "OpenGLTest", "assets", "textures")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Voxelite", "assets", "textures")
 MODELS = os.path.join(ROOT, "..", "models", "entity")
 
 # Dark to light. The yeti's coat (tools/generate-yeti-model.py), with a darker first step for outlines

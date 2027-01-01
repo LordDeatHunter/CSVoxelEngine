@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the rock monoliths (<c>WorldGen/Monoliths/</c>, Dynamic worlds only), after the Wuyi mountains: rare

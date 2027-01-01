@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Interaction.Outlines;
+namespace Voxelite.Interaction.Outlines;
 
 /// <summary>GL-free: the segments of the last outline asked for, built again only when its shape or growth changes, since
 /// the crosshair rests on one object for many frames.</summary>

@@ -1,14 +1,14 @@
 using System;
 using System.Diagnostics;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Entities;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>The spell forms of forms-a over a loopback server with two clients.</summary>
 [Collection("Worldgen seed")]

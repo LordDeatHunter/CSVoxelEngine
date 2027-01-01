@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Quests;
+namespace Voxelite.Content.Quests;
 
 /// <summary>
 /// One compiled quest requirement: its kind, the block or item id it names (<see cref="Id"/>, for every

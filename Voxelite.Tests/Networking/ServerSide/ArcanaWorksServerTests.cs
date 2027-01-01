@@ -4,19 +4,19 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Interaction;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.WorldGen;
+using Voxelite.Content.Arcana;
+using Voxelite.Interaction;
+using Voxelite.Magic.Arcana;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation.Arcana;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>The arcana works over a loopback server.</summary>
 [Collection("Worldgen seed")]

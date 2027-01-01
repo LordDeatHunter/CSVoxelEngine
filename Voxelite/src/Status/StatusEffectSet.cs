@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.StatusEffects;
+using Voxelite.Content.StatusEffects;
 
-namespace VoxelEngine.Status;
+namespace Voxelite.Status;
 
 /// <summary>
 /// The status effects active on one target (a mob, the player's pool), GL-free and main thread only. An

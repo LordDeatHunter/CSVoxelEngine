@@ -1,26 +1,26 @@
 ---
 name: dev-studio
-description: Preview and debug CSVoxelEngine's player animations, held items, entity (goblin, slime) models and clips, and tree species, and edit the quest graphs, with the DevStudio tool - run recipe, every env var for scripted screenshots, the timeline (progress, speed, loop), how to tune a pose from its sliders, and how to add a mode for a new animation. Use for any animation, held-item or model work before a world scenario.
+description: Preview and debug Voxelite's player animations, held items, entity (goblin, slime) models and clips, and tree species, and edit the quest graphs, with the DevStudio tool - run recipe, every env var for scripted screenshots, the timeline (progress, speed, loop), how to tune a pose from its sliders, and how to add a mode for a new animation. Use for any animation, held-item or model work before a world scenario.
 ---
 
 # DevStudio
 
-`OpenGLTest.DevStudio` draws the real `PlayerModel`, `EntityAnimator`/`Goblin`/`Slime` and
+`Voxelite.DevStudio` draws the real `PlayerModel`, `EntityAnimator`/`Goblin`/`Slime` and
 `CellBatchMesher` meshes with the game's shader, without a world: orbit camera, a mode button per
 animation, a timeline to scrub. **For any animation, held-item or model change look here first**; use a
 `VOXEL_SCRIPT` scenario (`visual-verify` skill) only to see it in the real world with terrain, camera and
 lighting around it. Full tab, mode and `DEV_STUDIO_*` reference: `docs/agents/dev-tools.md`.
 
-## Run recipe (working directory `OpenGLTest/`, Release)
+## Run recipe (working directory `Voxelite/`, Release)
 ```
-dotnet build OpenGLTest.DevStudio/VoxelEngine.DevStudio.csproj -c Release   # from the repo root, once
-cd OpenGLTest
+dotnet build Voxelite.DevStudio/Voxelite.DevStudio.csproj -c Release        # from the repo root, once
+cd Voxelite
 DEV_STUDIO_SELECT=obsidian_dagger DEV_STUDIO_PLAYER_ANIM=slice \
 DEV_STUDIO_SHOT_AT=0.28 DEV_STUDIO_ORBIT=160,10 \
 DEV_STUDIO_SHOT=visual/debugger/slice.png \
-dotnet run --project ../OpenGLTest.DevStudio -c Release --no-build
+dotnet run --project ../Voxelite.DevStudio -c Release --no-build
 ```
-- The working directory must hold `assets/` (`OpenGLTest/`); `AssetRoot.UseAssetsDirectory` (`OpenGLTest/src/Core/AssetRoot.cs`, in the game project) searches the working directory and then the base directory, preferring the engine source tree, and leaves the working directory unchanged when it finds nothing.
+- The working directory must hold `assets/` (`Voxelite/`); `AssetRoot.UseAssetsDirectory` (`Voxelite/src/Core/AssetRoot.cs`, in the game project) searches the working directory and then the base directory, preferring the engine source tree, and leaves the working directory unchanged when it finds nothing.
 - `DEV_STUDIO_SHOT` saves one PNG (path relative to the cwd; `visual/` is gitignored) and closes;
   the process exits on its own. Without it a window opens and grabs the mouse like the game.
 - Do not `dotnet build` while an instance is running (locked exe). Several captures in a row:
@@ -86,7 +86,7 @@ Mirror only the yaw for a mirrored swing (exact for a display yaw of +-90). The 
 (`SliceBladeDisplayYawDegrees`/`RollDegrees`) is the worked example.
 
 ## Adding an animation
-- Player: a mode in `OpenGLTest.DevStudio/PlayerPreviewState.cs` (`AllModes`, `LabelOf`, `Duration`,
+- Player: a mode in `Voxelite.DevStudio/PlayerPreviewState.cs` (`AllModes`, `LabelOf`, `Duration`,
   `Update`, `Busy`/`Fire` for a one-shot) that only feeds the real `PlayerModel` the inputs and triggers the
   game does; every mode must seek reproducibly.
 - Mob: a clip in the `.bbmodel` shows up as a button by itself (goblin clips come from

@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Grapple;
+using Voxelite.Chunks;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Player.Grapple;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// The server's view of one player's grappling hook: what its client reports (<see cref="GrappleLook"/>), judged before

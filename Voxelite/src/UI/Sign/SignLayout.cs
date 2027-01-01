@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Simulation.Signs;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Simulation.Signs;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Sign;
+namespace Voxelite.UI.Sign;
 
 /// <summary>GL-free geometry of the sign's edit screen in canvas units, centered on the canvas: a title with the alignment
 /// buttons at its right, one field a line,

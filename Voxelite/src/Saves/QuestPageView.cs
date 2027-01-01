@@ -1,4 +1,4 @@
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>Where one page of the quest book was looking: its pan (the grid point at the canvas center) and its zoom
 /// factor.</summary>

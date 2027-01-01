@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Wetlands;
+namespace Voxelite.WorldGen.Wetlands;
 
 /// <summary>
 /// The wetlands' own flora, stamped after the trees over every swamp and mangrove column (the stored, dithered

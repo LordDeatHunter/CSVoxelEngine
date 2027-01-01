@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Silk.NET.OpenGL;
 
-namespace VoxelEngine.Graphics.Vulkan.EntryPoints;
+namespace Voxelite.Graphics.Vulkan.EntryPoints;
 
 /// <summary>Shader and program objects, and uniforms.</summary>
 internal static unsafe class ProgramCalls

@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>Which part of a pixel-bevel box a point falls in (<see cref="Bevel.Classify"/>).</summary>
 public enum BevelBand

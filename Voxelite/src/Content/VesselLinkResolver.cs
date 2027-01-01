@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Items;
+using Voxelite.Content.Definitions;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>
 /// Links the liquid vessels' item data once every item and molten material exists: a crucible's <c>heatproof</c> and

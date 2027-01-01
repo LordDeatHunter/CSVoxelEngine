@@ -1,7 +1,7 @@
-using VoxelEngine.Interaction;
-using VoxelEngine.Whips;
+using Voxelite.Interaction;
+using Voxelite.Whips;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// How a left-click attack behaves, from the optional <c>attack</c> field of

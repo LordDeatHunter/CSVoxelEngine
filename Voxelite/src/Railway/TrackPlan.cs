@@ -1,6 +1,6 @@
-using VoxelEngine.Simulation.Garden;
+using Voxelite.Simulation.Garden;
 
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// One span as a player would lay it (<see cref="TrackPlanner.Plan"/>): its ends (an existing node and its side, or a

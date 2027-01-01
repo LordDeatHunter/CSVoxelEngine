@@ -1,6 +1,6 @@
 {
   // Cave formations (CaveFormationChains, CaveFormationRocks, block_families/cave_formations.json). Run from
-  // OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cave-formations.json (seed 1337, a Dynamic world).
+  // Voxelite/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cave-formations.json (seed 1337, a Dynamic world).
   // First a sheet in the open sky over the origin: every rock of the family, left to right in the family's order, a
   // three-part stalagmite on a block of it and a three-part stalactite under another. Then formations grown by the
   // world: a desert echo cave's sandstone, a magma deep cave and the Ashlands cavern of hell-mobs.json. A held torch

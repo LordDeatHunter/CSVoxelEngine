@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Smithing;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Smithing;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Smithing;
+namespace Voxelite.Tests.Simulation.Smithing;
 
 /// <summary>
 /// The bloomery's rules: what it takes and in what order, how a run turns ore into blooms at any heat from the band up

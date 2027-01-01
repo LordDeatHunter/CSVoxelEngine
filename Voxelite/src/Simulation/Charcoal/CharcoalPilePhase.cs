@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Charcoal;
+namespace Voxelite.Simulation.Charcoal;
 
 /// <summary>Where a lit log pile is: smoldering under its cover, or burning after the cover stood open too long.</summary>
 public enum CharcoalPilePhase : byte

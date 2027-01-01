@@ -1,7 +1,7 @@
 using System;
 using Xunit;
 
-namespace VoxelEngine.Tests.Core;
+namespace Voxelite.Tests.Core;
 
 /// <summary>
 /// Pins the one rule <see cref="OpenSimplex2Batch"/> exists under: a batched sample is bit for bit the scalar

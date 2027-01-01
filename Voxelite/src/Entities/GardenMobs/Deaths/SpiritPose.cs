@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.GardenMobs.Deaths;
+namespace Voxelite.Entities.GardenMobs.Deaths;
 
 /// <summary>
 /// The pose of the Antlered One's spirit: one clip at one time crossfaded into another, the neck and the head turned

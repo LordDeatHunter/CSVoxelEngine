@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Water.Shores;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
-using VoxelEngine.UI;
+using Voxelite.Chunks;
+using Voxelite.Data;
+using Voxelite.Effects.Water.Shores;
+using Voxelite.Graphics;
+using Voxelite.Player;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Shores;
+namespace Voxelite.Rendering.Shores;
 
 /// <summary>
 /// Draws the thin sheet a wave spills over the level land of a shore and throws up its walls: a quad on every block one can reach

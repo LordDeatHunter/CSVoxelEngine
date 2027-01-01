@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Player;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
+using Voxelite.Networking.Client;
+using Voxelite.Player;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The slice trails of every swinging blade in view: the local player's and one per remote player.

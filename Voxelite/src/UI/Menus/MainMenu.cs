@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using VoxelEngine.Networking;
-using VoxelEngine.Rendering.Overlays.Menus;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.Menus.Character;
+using Voxelite.Networking;
+using Voxelite.Rendering.Overlays.Menus;
+using Voxelite.Saves;
+using Voxelite.UI.Menus.Character;
 
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>Which main-menu page is showing (the menu the game boots to, with no world loaded).</summary>
 public enum MainMenuPage

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Trees.Shape;
-using static VoxelEngine.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Trees.Shape;
+using static Voxelite.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms;
 
 /// <summary>
 /// The builder's hands of one platform: writes cells at (u, row, v), rows counted from its floor (0 the floor itself, 1 the

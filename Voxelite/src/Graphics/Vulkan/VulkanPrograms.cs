@@ -4,10 +4,10 @@ using System.Linq;
 using Silk.NET.OpenGL;
 using Silk.NET.Shaderc;
 using Silk.NET.Vulkan;
-using VoxelEngine.Graphics.Vulkan.Objects;
-using VoxelEngine.Graphics.Vulkan.Shaders;
+using Voxelite.Graphics.Vulkan.Objects;
+using Voxelite.Graphics.Vulkan.Shaders;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>The GL shader and program objects: links a program by translating its GLSL (<see cref="GlslTranslator"/>),
 /// compiling it to SPIR-V and laying out its descriptors. Main thread only.</summary>

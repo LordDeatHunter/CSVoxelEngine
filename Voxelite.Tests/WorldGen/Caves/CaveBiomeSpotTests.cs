@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.UnderJungle;
+using Voxelite.Player;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.UnderJungle;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen.Caves;
+namespace Voxelite.Tests.WorldGen.Caves;
 
 /// <summary>Every cave biome is reachable in generated terrain.</summary>
 [Collection("Worldgen seed")]

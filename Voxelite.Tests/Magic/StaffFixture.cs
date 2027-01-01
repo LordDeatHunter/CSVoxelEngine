@@ -1,13 +1,13 @@
 using System.Linq;
-using VoxelEngine.Items;
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Player;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Player;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Magic;
+namespace Voxelite.Tests.Magic;
 
 /// <summary>Builds a player holding a real staff, optionally with a circle bound in one slot.</summary>
 internal static class StaffFixture

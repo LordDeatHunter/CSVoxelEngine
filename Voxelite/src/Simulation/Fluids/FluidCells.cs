@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
 
-namespace VoxelEngine.Simulation.Fluids;
+namespace Voxelite.Simulation.Fluids;
 
 /// <summary>The fluid tick's cell access for one frame: reads and writes through a direct-mapped chunk cache and collects the chunks the writes touch for one MarkDirty batch. Owned by <see cref="FluidManager"/>; main thread only.</summary>
 internal sealed class FluidCells

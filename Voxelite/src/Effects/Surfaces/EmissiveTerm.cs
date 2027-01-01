@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Surfaces;
+namespace Voxelite.Effects.Surfaces;
 
 /// <summary>
 /// The C# twin of test-fragment.glsl's emissive term: a glowing texel adds its own color times its mask

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Wildlife.Perching;
+using Voxelite.Chunks;
+using Voxelite.Entities.Wildlife.Perching;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The shy birds, four species of one habit, each a proper animal (a few hit points, feathers for loot) that never

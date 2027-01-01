@@ -1,6 +1,6 @@
 {
   // A thrown javelin stays where it lands: run with VOXEL_SCRIPT=visual-examples/javelin-stuck.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/javelin-stuck/. On the meadow of the javelin scenario (ground at y 9) a
+  // from Voxelite/. Shots land in visual/javelin-stuck/. On the meadow of the javelin scenario (ground at y 9) a
   // creative flier at standing eye height throws one down into the grass ahead, puts the rest away and looks from the
   // side (seen from the thrower a stuck javelin is end-on, a dot): it stands in the ground, tip first, as a 3D model.
   // It then steps within reach and waits out a landed throw's pickup delay (the javelin is taken back), and throws one

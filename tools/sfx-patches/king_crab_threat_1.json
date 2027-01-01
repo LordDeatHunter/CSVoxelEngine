@@ -7,7 +7,7 @@
       "id": "claw0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_1.wav",
         "pitch_semitones": -5,
         "start_ms": 0
       },
@@ -60,7 +60,7 @@
       "id": "edge0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_1.wav",
         "pitch_semitones": -9,
         "start_ms": 0
       },
@@ -182,7 +182,7 @@
       "id": "claw1",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_2.wav",
         "pitch_semitones": -4,
         "start_ms": 0
       },
@@ -235,7 +235,7 @@
       "id": "edge1",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_2.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_2.wav",
         "pitch_semitones": -9,
         "start_ms": 0
       },
@@ -357,7 +357,7 @@
       "id": "claw2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_3.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_3.wav",
         "pitch_semitones": -5,
         "start_ms": 0
       },
@@ -410,7 +410,7 @@
       "id": "edge2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_3.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_3.wav",
         "pitch_semitones": -9,
         "start_ms": 0
       },

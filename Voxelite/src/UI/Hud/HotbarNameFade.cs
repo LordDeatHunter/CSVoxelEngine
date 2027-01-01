@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// The selected item's name shown above the hotbar for a moment after a switch, then faded out.

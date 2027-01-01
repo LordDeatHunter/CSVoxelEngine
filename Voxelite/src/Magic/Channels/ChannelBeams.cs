@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Magic.Beams;
-using VoxelEngine.Magic.Tip;
-using VoxelEngine.Particles;
+using Voxelite.Chunks;
+using Voxelite.Magic.Beams;
+using Voxelite.Magic.Tip;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Magic.Channels;
+namespace Voxelite.Magic.Channels;
 
 /// <summary>
 /// The held channels drawn as lasers, a <see cref="World"/> component built only where frames are drawn; main thread

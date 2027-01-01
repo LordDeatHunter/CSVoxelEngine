@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Player.Ledge;
-using Pose = VoxelEngine.Player.PlayerModel.Pose;
+using Voxelite.Player.Ledge;
+using Pose = Voxelite.Player.PlayerModel.Pose;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// The body on a ledge, driven by the hold's climb progress (<see cref="LedgeClimb.Progress"/>, forward and back alike):

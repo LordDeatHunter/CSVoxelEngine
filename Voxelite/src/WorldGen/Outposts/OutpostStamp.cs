@@ -1,15 +1,15 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Interaction;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Hell;
-using VoxelEngine.WorldGen.RailTunnels;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Interaction;
+using Voxelite.WorldGen.Features;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Hell;
+using Voxelite.WorldGen.RailTunnels;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Outposts;
+namespace Voxelite.WorldGen.Outposts;
 
 /// <summary>
 /// Stamps the abandoned outposts (<see cref="OutpostSites"/>) into a chunk, a pure function of the chunk position and

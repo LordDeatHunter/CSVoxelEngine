@@ -1,15 +1,15 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player.Posing;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Taming;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player.Posing;
 
-namespace VoxelEngine.Player.Riding;
+namespace Voxelite.Player.Riding;
 
 /// <summary>
 /// Who rides what, for one world. A mount has a seat per saddle (<see cref="MountSpec.Seats"/>), one rider each, and only

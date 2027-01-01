@@ -1,5 +1,5 @@
 {
-  // The grappling hook. Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/grappling-hook.json.
+  // The grappling hook. Run from Voxelite/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/grappling-hook.json.
   // A stone yard in the air over the spawn, an overhang to its +X and a cliff to its -X. The player gets a hook (worn in
   // the grapple slot: the Equipment page), throws it at the overhang in first person (filmed side-on from the orbit
   // camera: in flight, bitten), reels off the yard and swings (a strip), then the pose the others see and the first

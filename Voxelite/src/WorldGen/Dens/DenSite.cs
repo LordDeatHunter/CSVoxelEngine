@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.WorldGen.Dens;
+namespace Voxelite.WorldGen.Dens;
 
 /// <summary>
 /// One spider den (<see cref="SpiderDenSites"/>): the cell it was rolled in, its center, the oval cavern's radii, the

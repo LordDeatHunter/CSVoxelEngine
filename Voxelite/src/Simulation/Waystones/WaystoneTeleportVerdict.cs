@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>What a waystone teleport request came to (<see cref="WaystoneTeleport.Judge"/>): allowed, or the first
 /// rule it broke.</summary>

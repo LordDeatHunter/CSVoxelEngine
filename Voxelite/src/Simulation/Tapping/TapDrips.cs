@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Particles;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Shapes;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Simulation.Tapping;
+namespace Voxelite.Simulation.Tapping;
 
 /// <summary>
 /// The latex a running tap drips, as every screen shows it: a milky drop falls from the extractor's spout under the

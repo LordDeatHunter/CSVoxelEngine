@@ -1,6 +1,6 @@
 {
   // The view through the night vision visor (NightVision, NightView) where worldgen matters: a cave, the surface with far land, the sea.
-  // Run from OpenGLTest/ with VOXEL_TIME=147 (day) and with VOXEL_TIME=1494 (night), VOXEL_SCRIPT=visual-examples/night-vision.json (seed 1337),
+  // Run from Voxelite/ with VOXEL_TIME=147 (day) and with VOXEL_TIME=1494 (night), VOXEL_SCRIPT=visual-examples/night-vision.json (seed 1337),
   // copying the first run's shots away before the second, and with VOXEL_RENDERER=vulkan. eyewear.json has the visor itself.
   "output": "visual/night-vision",
   "steps": [

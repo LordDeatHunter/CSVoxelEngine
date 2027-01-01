@@ -1,7 +1,7 @@
 {
   // The caves in a Dynamic world's large sky islands, each from afar, before its mouth, just inside it and from the middle of every
   // chamber: a cavern system on two levels, a fissure in the frost highland and the crystal pockets of a hollow island. Run from
-  // OpenGLTest/ with
+  // Voxelite/ with
   //   VOXEL_TIME=294 VOXEL_SCRIPT=visual-examples/sky-caves.json      (VOXEL_RENDERER=vulkan too)
   // Shots land in visual/sky-caves/. The places are the default seed's (1337); /locate sky_cave finds others.
   "steps": [

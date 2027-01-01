@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Config;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Config;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Status;
+namespace Voxelite.Status;
 
 /// <summary>
 /// The passive triggers of worn gear (an item's <c>equip.passives</c>), applied through <see cref="StatusEffects"/>

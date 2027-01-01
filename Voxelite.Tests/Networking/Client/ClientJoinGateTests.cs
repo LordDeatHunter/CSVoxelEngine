@@ -1,12 +1,12 @@
 using System;
 using System.Diagnostics;
 using System.Threading;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.Client;
+namespace Voxelite.Tests.Networking.Client;
 
 /// <summary>
 /// A client joining a real <see cref="GameServer"/> over loopback stays behind its loading screen

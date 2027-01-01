@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>A picture a puzzle wants on a mural: one row of icons, or with <paramref name="Columns"/> a grid of that many,
 /// its rows from the top down.</summary>

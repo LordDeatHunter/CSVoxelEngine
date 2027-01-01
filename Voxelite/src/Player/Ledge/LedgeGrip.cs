@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Ledge;
+namespace Voxelite.Player.Ledge;
 
 /// <summary>
 /// One caught ledge, GL-free: the wall's inward <see cref="Normal"/> (a horizontal axis, from the body into the wall),

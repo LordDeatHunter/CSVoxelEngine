@@ -1,9 +1,9 @@
-namespace VoxelEngine.Settings;
+namespace Voxelite.Settings;
 
 /// <summary>
 /// What the recommended preset is picked from (<see cref="PresetRecommender"/>): the GPU's GL renderer and vendor
 /// strings, its dedicated memory where a vendor extension reports it, the logical CPU count and the system RAM.
-/// Read once at startup by <c>VoxelEngine.Graphics.HardwareProbe</c>; plain data, so the classification is testable.
+/// Read once at startup by <c>Voxelite.Graphics.HardwareProbe</c>; plain data, so the classification is testable.
 /// </summary>
 /// <param name="Renderer">GL_RENDERER, e.g. "NVIDIA GeForce RTX 3060/PCIe/SSE2".</param>
 /// <param name="Vendor">GL_VENDOR, e.g. "NVIDIA Corporation".</param>

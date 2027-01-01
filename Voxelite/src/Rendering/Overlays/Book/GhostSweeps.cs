@@ -1,9 +1,9 @@
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Graphics;
+using Voxelite.Chunks;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Rendering.Overlays.Book;
+namespace Voxelite.Rendering.Overlays.Book;
 
 /// <summary>How a ghost reads: how opaque it is, and the color mixed into it that no light touches, with its share.</summary>
 internal readonly record struct GhostSweepStyle(float Opacity, Vector3 Color, float OwnLight)

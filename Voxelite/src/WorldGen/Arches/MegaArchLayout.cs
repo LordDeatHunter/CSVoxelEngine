@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Spires;
+using Voxelite.WorldGen.Spires;
 
-namespace VoxelEngine.WorldGen.Arches;
+namespace Voxelite.WorldGen.Arches;
 
 /// <summary>
 /// A mega arch candidate's rolled layout before its ground is known (<see cref="MegaArchSites"/> measures the floors

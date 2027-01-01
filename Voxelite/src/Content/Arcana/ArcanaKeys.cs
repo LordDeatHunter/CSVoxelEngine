@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// The one text form of an aspect at a tier, shared by the data files, saves and circle keys: the aspect id for tier 1,

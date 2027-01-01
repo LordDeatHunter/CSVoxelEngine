@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Particles.Crumble;
+namespace Voxelite.Particles.Crumble;
 
 /// <summary>The pieces of one break (or one blast) still alive and the geometry they all draw from, which never changes:
 /// the renderer uploads it once (<c>CrumblePasses</c>). A piece's vertices are relative to its center.</summary>

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Chambers;
+namespace Voxelite.WorldGen.Chambers;
 
 /// <summary>
 /// A passage between two chambers: a flat-floored, round-roofed bore from its start floor point

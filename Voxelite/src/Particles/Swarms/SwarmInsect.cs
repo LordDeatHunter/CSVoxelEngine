@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Particles.Swarms;
+namespace Voxelite.Particles.Swarms;
 
 /// <summary>One insect of a swarm as it is shown (<see cref="SwarmFlock"/>): where it is and how it is turned, and the
 /// numbers of its own that keep it from flying like its neighbors.</summary>

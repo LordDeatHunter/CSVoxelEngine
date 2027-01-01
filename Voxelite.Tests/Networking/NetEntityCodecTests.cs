@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Networking;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>The <see cref="NetMessage.EntityList"/> entry codec the server writes and the client reads.</summary>
 public sealed class NetEntityCodecTests

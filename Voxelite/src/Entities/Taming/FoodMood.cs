@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>How a wild animal stands toward a player who holds out its food (<see cref="FoodTrust"/>).</summary>
 public enum FoodMood : byte

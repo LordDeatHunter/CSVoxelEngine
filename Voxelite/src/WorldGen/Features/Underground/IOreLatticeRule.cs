@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// What one <see cref="OreNoiseLattice.Stamp{TRule}"/> caller replaces: which cells may host the

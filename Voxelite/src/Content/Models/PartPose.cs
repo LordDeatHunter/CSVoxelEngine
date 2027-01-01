@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>
 /// Where a model's moving parts (<see cref="ModelPart"/>) stand: the matrix that moves a part from its authored pose

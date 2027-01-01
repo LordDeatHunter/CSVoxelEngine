@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>The slice swing's phase shapes: the arm and body sweeps, the stroke, the hand's diagonal and the main-cut weight, as pure functions of the slice clock, and the <see cref="BladeSwingFrame"/> they make.</summary>
 internal static class SliceMotion

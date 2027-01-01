@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>
 /// The eased hover of every button drawn in immediate mode, GL-free: a button is keyed by its rectangle (rounded to

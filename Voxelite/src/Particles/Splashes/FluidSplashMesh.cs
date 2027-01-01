@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Particles.Splashes;
+namespace Voxelite.Particles.Splashes;
 
 /// <summary>
 /// The shape of the fluid splashes for one frame, GL-free, as quads of thrown fluid (<see cref="Vertex.Thrown"/>) that the

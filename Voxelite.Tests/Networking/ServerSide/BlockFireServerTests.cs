@@ -4,16 +4,16 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Fire;
-using VoxelEngine.WorldGen;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Fire;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>Block fires over the wire, on a loopback server.</summary>
 [Collection("Worldgen seed")]
@@ -38,7 +38,7 @@ public sealed class BlockFireServerTests : IDisposable
         _world = new World(null!, null!, null!, null!, null!, null!, null, null, serverMode: true, worldSource: source);
         // A dry sky for as long as the test runs, held since before it began so that no fade in from the cycle's
         // weather is left: rain would put the fires out by its own chance
-        _world.Weather.Force(VoxelEngine.Weather.WeatherKind.Clear, 1f, _world.Clock.LightingTime - WeatherConfig.TransitionSeconds, 1e6);
+        _world.Weather.Force(Voxelite.Weather.WeatherKind.Clear, 1f, _world.Clock.LightingTime - WeatherConfig.TransitionSeconds, 1e6);
         _server = new GameServer(_world, "Test World", WorldSeed.Default, 0);
         _server.Start();
     }

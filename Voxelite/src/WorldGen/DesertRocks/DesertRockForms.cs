@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Shapes;
-using VoxelEngine.WorldGen.Spires;
+using Voxelite.WorldGen.Shapes;
+using Voxelite.WorldGen.Spires;
 
-namespace VoxelEngine.WorldGen.DesertRocks;
+namespace Voxelite.WorldGen.DesertRocks;
 
 /// <summary>
 /// Builds one desert rock formation of each kind round a site's center (<see cref="DesertRockSites"/>) from the shared

@@ -1,6 +1,6 @@
 {
   // Ground dust (GroundDust / LandingDust, drawn as BlockDebris chips): run with
-  // VOXEL_SCRIPT=visual-examples/ground-dust.json VOXEL_TIME=147 from OpenGLTest/.
+  // VOXEL_SCRIPT=visual-examples/ground-dust.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/ground-dust/.
   // Particles are RNG- and frame-rate-driven, so this is a presence check judged by eye, never a
   // pixel instrument: each landing is caught in a short burst of shots, since the chips only live

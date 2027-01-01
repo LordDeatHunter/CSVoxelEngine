@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// What draws the scavengers (<see cref="Vulture"/>), kept on the authoritative side: the carrion a kill leaves

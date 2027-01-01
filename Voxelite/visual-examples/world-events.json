@@ -1,6 +1,6 @@
 {
   // World-event effects: run with VOXEL_TIME=147 and VOXEL_SCRIPT=visual-examples/world-events.json
-  // from OpenGLTest/. Shots land in visual/world-events/.
+  // from Voxelite/. Shots land in visual/world-events/.
   // Particles and blasts are RNG- and frame-rate-driven, so this is a presence check judged by eye,
   // never a pixel instrument.
   //

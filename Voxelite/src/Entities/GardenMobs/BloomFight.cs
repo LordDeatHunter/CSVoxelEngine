@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// The Old Bloom's fight: covered by its petals it plays every attack its phase knows, the hall-shaking quake last, then

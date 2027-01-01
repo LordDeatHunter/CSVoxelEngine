@@ -1,6 +1,6 @@
-using VoxelEngine.Magic.Arcana.Casting.Self;
+using Voxelite.Magic.Arcana.Casting.Self;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>Heavy: a falling form drops harder and every hit knocks back more (the extra damage is the trait's power
 /// share, already in the reading).</summary>

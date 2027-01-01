@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.WorldGen.Trees.Features;
+namespace Voxelite.WorldGen.Trees.Features;
 
 /// <summary>
 /// Sprawling roots: thick roots that leave a wide trunk on every side, wander out over the ground up to <c>depth</c>

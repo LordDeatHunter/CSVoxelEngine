@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Simulation.Bells;
+namespace Voxelite.Simulation.Bells;
 
 /// <summary>
 /// What a bell's state byte says about its last stroke: the way it was pushed (the low two bits, a horizontal facing)

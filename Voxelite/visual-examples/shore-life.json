@@ -1,4 +1,4 @@
-// Livelier shores: run with VOXEL_SCRIPT=visual-examples/shore-life.json VOXEL_SEED=1337 VOXEL_TIME=147 from OpenGLTest/.
+// Livelier shores: run with VOXEL_SCRIPT=visual-examples/shore-life.json VOXEL_SEED=1337 VOXEL_TIME=147 from Voxelite/.
 // Shots land in visual/shore-life/. The sandy lake shore at x~-35, z~62 on the default seed (sand top y = 2, the lake
 // east of it) is the one the spawn boost census (SpawnBoostCensus) finds. The player stands on it in survival (a flying
 // or creative player is immune, and the boosts pass an immune player by) for a minute while the boosts fill it

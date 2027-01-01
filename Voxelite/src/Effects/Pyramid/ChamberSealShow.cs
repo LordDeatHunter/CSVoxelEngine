@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Effects.Pyramid;
+namespace Voxelite.Effects.Pyramid;
 
 /// <summary>
 /// The slab of a burial chamber while it slides: down out of the lintel over the doorway, or back up into it. Its cells are

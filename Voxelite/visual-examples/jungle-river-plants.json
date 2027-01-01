@@ -1,5 +1,5 @@
 {
-  // The river country's plants and items in a flat test world: run from OpenGLTest/ with
+  // The river country's plants and items in a flat test world: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/jungle-river-plants.json
   // and once more with VOXEL_RENDERER=vulkan. The country itself is filmed by jungle-rivers.json.
   // Expect: patches of fire lily, river orchid and blue ginger; taro on mud; three two-block fan palms whose stems meet between

@@ -1,6 +1,6 @@
 {
   // The sun mirrored in still fluids (SunOnFluid): run with VOXEL_SCRIPT=visual-examples/fluid-sun.json VOXEL_TIME=147 (high sun)
-  // from OpenGLTest/. Shots land in visual/fluid-sun/. Small pools of oil, water and restoring water with the camera on the sun's
+  // from Voxelite/. Shots land in visual/fluid-sun/. Small pools of oil, water and restoring water with the camera on the sun's
   // mirror image, the oil twice a moment apart and from the side, then a lake from its shore with a low sun.
   "output": "visual/fluid-sun",
   "testWorld": {

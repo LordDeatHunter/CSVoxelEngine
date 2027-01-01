@@ -1,10 +1,10 @@
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Magic.Arcana.Casting.Charging;
-using VoxelEngine.Networking;
-using VoxelEngine.Player;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Magic.Arcana.Casting.Charging;
+using Voxelite.Networking;
+using Voxelite.Player;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The local player's side of charging a spell, a <see cref="RightClickAction"/> component; main thread only. The

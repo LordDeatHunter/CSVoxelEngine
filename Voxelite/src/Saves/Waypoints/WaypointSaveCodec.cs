@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using VoxelEngine.Map.Waypoints;
+using Voxelite.Map.Waypoints;
 
-namespace VoxelEngine.Saves.Waypoints;
+namespace Voxelite.Saves.Waypoints;
 
 /// <summary>The JSON of a world's waypoints: a list of name, color index, block and whether it is the death waypoint. Reading
 /// takes what is there; <see cref="WaypointBook.Restore"/> drops what no waypoint can be. GL-free.</summary>

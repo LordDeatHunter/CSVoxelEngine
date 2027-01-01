@@ -1,16 +1,16 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Tests.Interaction;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Chests;
+using Voxelite.Tests.Interaction;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Logistics;
+namespace Voxelite.Tests.Simulation.Logistics;
 
 /// <summary>Stations that throw their product out as they finish (plans/TODO.md P-20).</summary>
 [Collection("Worldgen seed")]

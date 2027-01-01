@@ -4,16 +4,16 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Maps;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Saves;
+using Voxelite.Simulation.Maps;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>
 /// Map items over a loopback server: a client's Use of a volcano or pyramid map is read on the server for that player, in

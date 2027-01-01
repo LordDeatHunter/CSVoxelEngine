@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Structures.Citadels;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Structures.Citadels;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.WorldGen.Sky.Ground;
+namespace Voxelite.WorldGen.Sky.Ground;
 
 /// <summary>
 /// The stones of the biome of balancing stones (<see cref="SkyBiome.BalancingStones"/>): the sky is cut into square cells of

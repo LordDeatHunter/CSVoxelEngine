@@ -1,7 +1,7 @@
-using VoxelEngine.Magic.Arcana.Casting.Forces;
-using VoxelEngine.Magic.Arcana.Casting.Self;
+using Voxelite.Magic.Arcana.Casting.Forces;
+using Voxelite.Magic.Arcana.Casting.Self;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>Lift: a mob the spell hits floats up and then drops; a falling form (a boulder) flips upward as it leaves
 /// the staff before it falls, and a slam lifts higher (both read <see cref="FormTuning.Lift"/>). Bosses and big mobs

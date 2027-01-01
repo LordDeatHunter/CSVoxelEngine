@@ -1,11 +1,11 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Particles;
-using VoxelEngine.Particles.Collapse;
-using VoxelEngine.Particles.Garden;
-using VoxelEngine.Particles.Sandworms;
+using Voxelite.Chunks;
+using Voxelite.Particles;
+using Voxelite.Particles.Collapse;
+using Voxelite.Particles.Garden;
+using Voxelite.Particles.Sandworms;
 
 
-namespace VoxelEngine.Effects.Shows;
+namespace Voxelite.Effects.Shows;
 
 /// <summary>
 /// The staged effects a player sees round the bosses, dungeons and gardens (the sandworm's sand, a tower's collapse, its dome, a

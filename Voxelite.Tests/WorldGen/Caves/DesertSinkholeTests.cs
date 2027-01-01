@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Caves;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Caves;
+namespace Voxelite.Tests.WorldGen.Caves;
 
 /// <summary>Desert sinkholes (<see cref="DesertSinkholes"/>).</summary>
 [Collection("Worldgen seed")]

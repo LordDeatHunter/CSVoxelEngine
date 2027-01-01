@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Map.Waypoints;
+using Voxelite.Map.Waypoints;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
-/// GL-free layout of the chat log, shared by the draw (<see cref="VoxelEngine.Rendering.Overlays.ChatRenderer"/>) and the
+/// GL-free layout of the chat log, shared by the draw (<see cref="Voxelite.Rendering.Overlays.ChatRenderer"/>) and the
 /// click hit-test so they cannot drift: which messages show, how each wraps into lines (newest at the bottom, the last
 /// <see cref="ChatLayout.VisibleMessages"/> lines), each line's place and fade, and where a message's link lies on each
 /// line it spans. Measured through an injected <see cref="TextMeasure"/>. Main thread only; reuses its lists.

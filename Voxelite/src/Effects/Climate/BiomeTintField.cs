@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Effects.Climate;
+namespace Voxelite.Effects.Climate;
 
 /// <summary>
 /// One palette's vertex tint over a 16-block square: the tints at its four corners, interpolated

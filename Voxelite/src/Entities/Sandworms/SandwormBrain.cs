@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Config;
-using VoxelEngine.Entities.Sandworms.Moves;
+using Voxelite.Config;
+using Voxelite.Entities.Sandworms.Moves;
 
-namespace VoxelEngine.Entities.Sandworms;
+namespace Voxelite.Entities.Sandworms;
 
 /// <summary>What the head's contact does to a target it overlaps.</summary>
 public enum SandwormContact

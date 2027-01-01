@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 using StbImageSharp;
-using VoxelEngine.Graphics;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// Five hearts floating above every live mob, always facing the camera. Uses the same

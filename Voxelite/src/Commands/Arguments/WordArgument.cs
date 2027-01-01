@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Commands.Arguments;
+namespace Voxelite.Commands.Arguments;
 
 /// <summary>One word from a fixed list (<c>survival|creative</c>, <c>on|off</c>), matched case-insensitively; its
 /// value is the option as listed.</summary>

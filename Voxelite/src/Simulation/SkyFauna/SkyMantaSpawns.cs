@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Entities.Wildlife.Sky;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Entities.Wildlife.Sky;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.SkyFauna;
+namespace Voxelite.Simulation.SkyFauna;
 
 /// <summary>
 /// Puts a group of sky mantas in the open air round a player who has too few in view: a circle between the islands whose

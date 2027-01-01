@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>The little geometry the body shapes share: two unit vectors across a direction, and a hash that gives each
 /// body its own phase so two of a kind never move in step.</summary>

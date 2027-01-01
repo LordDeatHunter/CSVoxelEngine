@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Simulation.Waystones;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Waystone;
+namespace Voxelite.UI.Waystone;
 
 /// <summary>
 /// The state of the waystone screen, GL-free: which page is up (<see cref="WaystonePage"/>), the waystone it was opened

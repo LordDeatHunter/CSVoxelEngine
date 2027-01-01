@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.UI;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Overlays.Widgets;
+namespace Voxelite.Rendering.Overlays.Widgets;
 
 /// <summary>
 /// What <see cref="UIRenderer.UseFont"/> returns: disposing it puts back the font that was active before, so a

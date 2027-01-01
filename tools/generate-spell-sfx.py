@@ -1,4 +1,4 @@
-"""Deterministic generator of the spell sound effects (OpenGLTest/assets/sfx/spell_*.wav).
+"""Deterministic generator of the spell sound effects (Voxelite/assets/sfx/spell_*.wav).
 
 Three short placeholder clips, each 16-bit PCM, stereo (identical channels), 44100 Hz, the only
 format SfxManager loads; peaks sit near half of full scale like the other clips:
@@ -25,7 +25,7 @@ import sys
 import wave
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SFX = os.path.join(ROOT, "OpenGLTest", "assets", "sfx")
+SFX = os.path.join(ROOT, "Voxelite", "assets", "sfx")
 
 RATE = 44100
 PEAK = 0.5

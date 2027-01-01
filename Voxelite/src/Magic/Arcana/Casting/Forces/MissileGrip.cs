@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forces;
+namespace Voxelite.Magic.Arcana.Casting.Forces;
 
 /// <summary>
 /// The arrows and enemy spells in flight as the field forms act on them, authoritative and main thread only: which

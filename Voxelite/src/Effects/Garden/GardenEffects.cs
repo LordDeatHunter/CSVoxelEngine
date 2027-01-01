@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Effects.Lighting;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Rendering;
+using Voxelite.Simulation.Garden;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Effects.Garden;
+namespace Voxelite.Effects.Garden;
 
 /// <summary>
 /// What a side with a screen shows and sounds of the Lost Gardens: the gates and vines that move

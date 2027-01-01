@@ -1,12 +1,12 @@
 using System.Collections.Generic;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Entities.Sandworms;
-using VoxelEngine.Entities.TowerMobs;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Entities.Sandworms;
+using Voxelite.Entities.TowerMobs;
 
-namespace VoxelEngine.Particles.Telegraphs;
+namespace Voxelite.Particles.Telegraphs;
 
 /// <summary>
 /// Whose attacks are marked on the ground before they land (GL-free): a boss's (<see cref="Mob.IsBoss"/>, a mob with a boss

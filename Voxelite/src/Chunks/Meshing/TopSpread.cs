@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Graphics;
-using VoxelEngine.Rendering.Geometry;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.Data;
+using Voxelite.Effects.Climate;
+using Voxelite.Effects.Lighting;
+using Voxelite.Graphics;
+using Voxelite.Rendering.Geometry;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// Blocks spreading onto the tops of the blocks beside them (<see cref="BlockType.Spreads"/>: turf, sand, planks): the top

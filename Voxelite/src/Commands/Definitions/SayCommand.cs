@@ -1,4 +1,4 @@
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/say &lt;text&gt;</c>: writes the rest of the line into everyone's chat as the server, whoever ran it
 /// (an operator, or the server's terminal). Multiplayer only.</summary>

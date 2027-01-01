@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Guard;
+namespace Voxelite.Player.Guard;
 
 /// <summary>Where a player's guard is (<see cref="PlayerGuard"/>).</summary>
 public enum GuardState : byte

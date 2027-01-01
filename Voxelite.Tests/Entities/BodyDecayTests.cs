@@ -1,9 +1,9 @@
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities;
+namespace Voxelite.Tests.Entities;
 
 /// <summary>A body coming apart, in the C# twin and in the two shaders that must punch the same holes.</summary>
 public sealed class BodyDecayTests

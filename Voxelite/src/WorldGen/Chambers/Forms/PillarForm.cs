@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Chambers.Forms;
+namespace Voxelite.WorldGen.Chambers.Forms;
 
 /// <summary>
 /// A stone pillar grown through a chamber from floor to roof (<see cref="PillarSpec"/>): waisted, its foot and head

@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Structures;
+namespace Voxelite.Tests.WorldGen.Structures;
 
 /// <summary>The waystone satellites (<see cref="WaystonePlacement"/>).</summary>
 [Collection("Worldgen seed")]

@@ -1,5 +1,5 @@
 {
-  // Connected face highlight: run with VOXEL_TIME=147 and VOXEL_SCRIPT=visual-examples/face-highlight.json from OpenGLTest/.
+  // Connected face highlight: run with VOXEL_TIME=147 and VOXEL_SCRIPT=visual-examples/face-highlight.json from Voxelite/.
   // A mold on the sand patch of ingot-piles.json, looked at from above: the whole rim top lights, not one strip.
   "steps": [
     { "op": "fly", "on": true },

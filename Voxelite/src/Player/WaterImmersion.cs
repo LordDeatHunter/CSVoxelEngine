@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// GL-free rule of how deep the player's body stands in a fluid: the share of its height

@@ -2,20 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Electricity;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Simulation.Barrels;
-using VoxelEngine.Simulation.Fishing;
-using VoxelEngine.Simulation.Lanterns;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.Simulation.Dungeons;
-using VoxelEngine.UI.Crafting;
+using Voxelite.Content;
+using Voxelite.Electricity;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Magic.Arcana;
+using Voxelite.Simulation.Barrels;
+using Voxelite.Simulation.Fishing;
+using Voxelite.Simulation.Lanterns;
+using Voxelite.Saves;
+using Voxelite.Simulation.Waystones;
+using Voxelite.Simulation.Dungeons;
+using Voxelite.UI.Crafting;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// The save mapping of an <see cref="Inventory"/>: its pools, tool instances, hotbar and

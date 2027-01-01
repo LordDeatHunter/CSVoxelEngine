@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Particles.Crumble;
+namespace Voxelite.Particles.Crumble;
 
 /// <summary>
 /// One solid box of the terrain a tumbling piece can hit: a whole solid cell, or a drawn box of a cell that collides by its

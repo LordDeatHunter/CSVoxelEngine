@@ -1,5 +1,5 @@
 {
-  // Pond check: run with VOXEL_SCRIPT=visual-examples/ponds.json (working directory OpenGLTest/).
+  // Pond check: run with VOXEL_SCRIPT=visual-examples/ponds.json (working directory Voxelite/).
   // Shots land in visual/ponds/. Coordinates are ponds the lake scan in LakeTests found: a broad
   // cold one near (-320, 460) whose surface holds at y=4 with its shore ground at y=4-8, so the
   // water is flush with the land instead of sitting at the bottom of a pit dug to sea level, as

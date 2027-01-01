@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting.Forms;
+using Voxelite.Magic.Arcana.Casting.Forms;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>
 /// A place a spell left its element in for a while: a patch on the ground (<c>linger</c>) or a hanging cloud

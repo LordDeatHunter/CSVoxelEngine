@@ -5,16 +5,16 @@ using System.Linq;
 using System.Numerics;
 using System.Text.Json;
 using Silk.NET.Input;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Items;
-using VoxelEngine.Map.Waypoints;
-using VoxelEngine.Player.Look;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Menus.Character;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.Chunks.Sources;
+using Voxelite.Items;
+using Voxelite.Map.Waypoints;
+using Voxelite.Player.Look;
+using Voxelite.Saves;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Menus.Character;
+using Voxelite.WorldGen.Garden.Statues;
 
-namespace VoxelEngine.VisualTest;
+namespace Voxelite.VisualTest;
 
 /// <summary>
 /// One parsed visual-scenario step. Parsing and validation are GL-free so the xUnit suite

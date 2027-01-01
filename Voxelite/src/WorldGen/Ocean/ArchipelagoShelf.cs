@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>
 /// The Dynamic archipelago shelf (BIOMEGEN §6): under the hashed island-chain ellipses of

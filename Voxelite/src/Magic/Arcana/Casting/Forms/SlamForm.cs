@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// Gravity's form: a ring laid on the ground at the aimed spot; the mobs in it float up, hang for a beat and are thrown

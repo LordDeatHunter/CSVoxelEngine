@@ -1,9 +1,9 @@
-using VoxelEngine.WorldGen.Pyramids;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Shrines;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.WorldGen.Pyramids;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Shrines;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>Whole-footprint exclusion shared by existing surface writers. The erg rule is
 /// unchanged; Dynamic volcanoes additionally reserve only their owned caldera guard, a desert

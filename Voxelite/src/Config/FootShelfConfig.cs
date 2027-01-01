@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The foot shelves' knobs (<c>WorldGen/Uplands/FootShelves</c>, Dynamic worlds only): small flat grass shelves standing a

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>Pure per-client bounded request and one-active-transfer ownership.</summary>
 internal sealed class LodTransferCredit

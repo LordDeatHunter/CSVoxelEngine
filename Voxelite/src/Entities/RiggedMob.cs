@@ -1,13 +1,13 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.Guarding;
-using VoxelEngine.Entities.Hazards;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Posing;
-using VoxelEngine.Mires;
-using VoxelEngine.Player;
+using Voxelite.Entities.Guarding;
+using Voxelite.Entities.Hazards;
+using Voxelite.Chunks;
+using Voxelite.Entities.Posing;
+using Voxelite.Mires;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// A walking or flying mob animated from the Blockbench clips in its model through an

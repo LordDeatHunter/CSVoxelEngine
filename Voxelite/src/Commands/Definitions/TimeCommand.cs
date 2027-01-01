@@ -1,9 +1,9 @@
 using System;
 using System.Globalization;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.UI.Hud;
+using Voxelite.Effects.Sky;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/time dawn|sunrise|morning|noon|day|dusk|sunset|night|midnight</c>, <c>/time set &lt;seconds&gt;</c> and
 /// <c>/time add &lt;seconds&gt;</c>: set the lighting clock for everyone (seconds in the units <c>VOXEL_TIME</c> uses,

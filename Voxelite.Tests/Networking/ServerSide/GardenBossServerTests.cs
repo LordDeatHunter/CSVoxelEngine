@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Networking;
+using Voxelite.Simulation.Garden;
+using Voxelite.WorldGen.Garden;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>A Lost Garden's end on a loopback server: whoever comes down to the hall is shown the boss waiting in it, and
 /// once it is dead the garden is conquered and stays without one.</summary>

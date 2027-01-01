@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>One crescent of a gust, only seen (the blast itself lands at once): it flies out along its direction,
 /// widening from the staff to <paramref name="endRadius"/>, and is over at the gust's reach or on a solid cell.</summary>

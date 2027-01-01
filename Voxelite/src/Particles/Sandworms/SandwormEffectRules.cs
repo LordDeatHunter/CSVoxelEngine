@@ -1,7 +1,7 @@
-using VoxelEngine.Entities.Sandworms;
-using VoxelEngine.Juice;
+using Voxelite.Entities.Sandworms;
+using Voxelite.Juice;
 
-namespace VoxelEngine.Particles.Sandworms;
+namespace Voxelite.Particles.Sandworms;
 
 /// <summary>
 /// The numbers behind the sandworm's cosmetic effects, GL-free: how many sand chips a second, how fast and how

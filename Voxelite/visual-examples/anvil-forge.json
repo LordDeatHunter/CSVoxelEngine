@@ -1,5 +1,5 @@
 {
-  // The anvil forge: run with VOXEL_SCRIPT=visual-examples/anvil-forge.json VOXEL_TIME=147 from OpenGLTest/.
+  // The anvil forge: run with VOXEL_SCRIPT=visual-examples/anvil-forge.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/anvil-forge/. Two anvils in bloomery.json's forest clearing, one with three blooms stacked on
   // it (left) and one with eight (right), then the smithing hammer's recipe list on each: every iron recipe for the
   // eight, only the three that three blooms cover for the other. Picking the first card there picks the axe head (the

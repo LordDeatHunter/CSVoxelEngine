@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Simulation.Fishing;
+using Voxelite.Simulation.Fishing;
 
-namespace VoxelEngine.Networking.Client;
+namespace Voxelite.Networking.Client;
 
 /// <summary>
 /// A multiplayer client's copies of the server's fishing lures (<see cref="NetEntityKind.Lure"/> entries), its own

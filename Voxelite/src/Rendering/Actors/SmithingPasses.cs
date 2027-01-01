@@ -1,19 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Data;
-using VoxelEngine.Entities;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
-using VoxelEngine.Juice;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Smithing;
-using VoxelEngine.Simulation.WorkStations;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Stations;
+using Voxelite.Data;
+using Voxelite.Entities;
+using Voxelite.Graphics;
+using Voxelite.Items;
+using Voxelite.Juice;
+using Voxelite.Player;
+using Voxelite.Simulation.Smithing;
+using Voxelite.Simulation.WorkStations;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The iron works' draws of the entity pass: what a bloomery holds (the ore charge in its throat, the fuel bed and

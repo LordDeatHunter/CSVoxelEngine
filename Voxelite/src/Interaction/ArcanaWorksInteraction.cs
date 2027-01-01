@@ -1,15 +1,15 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content.Arcana;
+using Voxelite.Content.Stations;
+using Voxelite.Magic.Arcana;
+using Voxelite.Player;
+using Voxelite.Simulation.Arcana;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The right-clicks of the arcana works (<see cref="ArcanaWorks"/>), owned by <see cref="BlockInteractions"/>. On an

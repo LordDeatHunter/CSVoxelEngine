@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Silk.NET.Vulkan;
-using VoxelEngine.Graphics.Vulkan.Shaders;
+using Voxelite.Graphics.Vulkan.Shaders;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>One <c>vkAllocateMemory</c>, cut into ranges; <see cref="Free"/> holds the unused ones in offset order.</summary>
 internal sealed unsafe class MemoryBlock(DeviceMemory memory, ulong size, byte* mapped, bool dedicated)

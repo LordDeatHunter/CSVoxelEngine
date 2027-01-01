@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>The block of ice around an encased mob, only seen: it stays on the mob for as long as the hold lasts and
 /// breaks with the cast's landing when it ends or the mob dies.</summary>

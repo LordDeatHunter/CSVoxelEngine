@@ -1,4 +1,4 @@
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The look and motion of one family of <see cref="BubbleParticle"/>: the bubble a swimmer

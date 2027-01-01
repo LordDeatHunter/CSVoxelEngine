@@ -3,10 +3,10 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using StbImageSharp;
-using VoxelEngine.Data;
-using VoxelEngine.Items;
+using Voxelite.Data;
+using Voxelite.Items;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// The colors a wound strip (<see cref="WrapStrip"/>) is drawn in: the lightest <see cref="WrapStrip.Shades"/> colors

@@ -1,5 +1,5 @@
 {
-  // Sunken catacombs: run with VOXEL_SCRIPT=visual-examples/catacombs.json VOXEL_TIME=147 from OpenGLTest/ (default seed,
+  // Sunken catacombs: run with VOXEL_SCRIPT=visual-examples/catacombs.json VOXEL_TIME=147 from Voxelite/ (default seed,
   // Dynamic). Films the four-floor catacombs at (-654, 13, 398): the crypt-house entrance from the south and the east, the
   // top room the shaft drops into (with the rope) and the reliquary at the bottom floor's center.
   // Shots land in visual/catacombs/.

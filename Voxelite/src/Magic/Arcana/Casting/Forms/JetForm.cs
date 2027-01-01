@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting.Forces;
-using VoxelEngine.Magic.Channels;
+using Voxelite.Magic.Arcana.Casting.Forces;
+using Voxelite.Magic.Channels;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// Water's form, held: a narrow hard stream from the staff's tip that bends a little under its own weight

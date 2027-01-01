@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image
 
-OUT = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "textures" / "blocks" / "storage"
+OUT = Path(__file__).resolve().parent.parent / "Voxelite" / "assets" / "textures" / "blocks" / "storage"
 SIZE = 32
 
 

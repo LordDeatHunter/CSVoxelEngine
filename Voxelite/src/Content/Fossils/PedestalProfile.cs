@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Content.Fossils;
+namespace Voxelite.Content.Fossils;
 
 /// <summary>
 /// What makes a multiblock a museum pedestal (<c>pedestal</c>): the space over and around its plinth that nothing may be

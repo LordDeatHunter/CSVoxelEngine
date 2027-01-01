@@ -58,7 +58,7 @@ def close(project, lo, hi, colors, margin=0.1, density=2, bone="Head", clip="sle
 
 
 def _id(project, *key):
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, "voxelengine/%s/%s" % (project["name"], "/".join(map(str, key)))))
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "voxelite/%s/%s" % (project["name"], "/".join(map(str, key)))))
 
 
 def _texels(half, density):

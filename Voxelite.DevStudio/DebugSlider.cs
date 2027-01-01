@@ -1,9 +1,9 @@
 using System;
 using System.Globalization;
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>One editable number: a labeled track the studio draws and hit-tests (<see cref="StudioWidgets.Slider"/>).</summary>
 public sealed class DebugSlider

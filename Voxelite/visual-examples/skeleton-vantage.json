@@ -1,5 +1,5 @@
 {
-  // Archer vantage check (VantageSeeker): run from OpenGLTest/ with
+  // Archer vantage check (VantageSeeker): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/skeleton-vantage.json
   // Shots land in visual/skeleton-vantage/. The camera hovers (creative flight, so it is immune and the archer still
   // aims at it) at standing height over the open, flat forest clearing skeletons.json uses (ground at y 9..10 over

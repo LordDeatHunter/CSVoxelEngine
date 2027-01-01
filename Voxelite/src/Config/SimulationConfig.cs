@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Main-thread simulation tuning: the fluid tick, tree felling, reactive tree growth, leaf decay,

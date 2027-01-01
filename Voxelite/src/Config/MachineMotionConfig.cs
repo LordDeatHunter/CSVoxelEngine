@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of how the moving parts of the power blocks move (<c>Content/Models/PartPose</c>, the cycle curves
 /// a model's <c>parts</c> name) and of how a machine's shown work cycle keeps up with the real one

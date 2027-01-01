@@ -1,6 +1,6 @@
 using VkBuffer = Silk.NET.Vulkan.Buffer;
 
-namespace VoxelEngine.Graphics.Vulkan.Objects;
+namespace Voxelite.Graphics.Vulkan.Objects;
 
 /// <summary>One GL buffer object and the Vulkan buffer behind it now.</summary>
 internal sealed class GlBuffer

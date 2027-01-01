@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
+using Voxelite.Content.Shapes;
+using Voxelite.Entities;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// Builds the <see cref="ArcanaSourceTable"/> from <c>assets/data/arcana/sources/*.json</c> (things listed by name),

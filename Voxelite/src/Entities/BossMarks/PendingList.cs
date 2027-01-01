@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Entities.BossMarks;
+namespace Voxelite.Entities.BossMarks;
 
 /// <summary>Things that happened to a boss and wait for the show to answer them, each taken once. What nobody takes (a
 /// headless server has no show) is dropped past <see cref="MaxPending"/>.</summary>

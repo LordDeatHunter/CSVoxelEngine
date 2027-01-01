@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Player.Dodge;
+namespace Voxelite.Player.Dodge;
 
 /// <summary>
 /// One player's dodge clock, GL-free: a slide to a side or back along the ground that lasts <see cref="CombatConfig.DodgeSeconds"/>,

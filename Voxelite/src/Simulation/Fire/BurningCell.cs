@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Fire;
+namespace Voxelite.Simulation.Fire;
 
 /// <summary>
 /// One cell on fire (<see cref="BlockFireManager"/>): a burning block, or the small flame a strike leaves on the face

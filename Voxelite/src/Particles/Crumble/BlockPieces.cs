@@ -1,18 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Interaction;
+using Voxelite.Rendering.Geometry;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Particles.Crumble;
+namespace Voxelite.Particles.Crumble;
 
 /// <summary>
 /// The geometry a breaking cell is cut from. It is the chunk's own (<see cref="CellMesher"/>): a block that joins its

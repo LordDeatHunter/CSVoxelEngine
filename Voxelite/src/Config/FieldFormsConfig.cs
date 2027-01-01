@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the field forms of the spell circles (<c>Magic/Arcana/Casting/Forms</c>): the void singularity, the time

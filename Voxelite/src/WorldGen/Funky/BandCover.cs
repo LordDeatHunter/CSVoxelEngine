@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Funky;
+namespace Voxelite.WorldGen.Funky;
 
 /// <summary>
 /// What a sealed funky column's band wears (<see cref="FunkyColumns.Cover"/>), read by the fill in place of the column's

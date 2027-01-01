@@ -1,5 +1,5 @@
 {
-  // Goblins: run with VOXEL_SCRIPT=visual-examples/goblins.json VOXEL_TIME=147 from OpenGLTest/.
+  // Goblins: run with VOXEL_SCRIPT=visual-examples/goblins.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/goblins/.
   // `spawn` takes an entity name and either [x, z] (feet snapped onto the terrain column) or
   // [x, y, z] (an exact feet position).

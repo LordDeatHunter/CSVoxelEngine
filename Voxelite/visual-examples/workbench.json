@@ -1,6 +1,6 @@
 {
   // The workbench (plans/TODO.md P-2), a table two cells wide: run with VOXEL_SCRIPT=visual-examples/workbench.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/workbench/. On the grass of stone-furnace.json (ground 13) a
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/workbench/. On the grass of stone-furnace.json (ground 13) a
   // flier looking north sets one down on the floor ahead: its side half goes to the right (east), "placed" from where it
   // stood and "side" from the south-east, the two halves meeting under one plank top.
   "steps": [

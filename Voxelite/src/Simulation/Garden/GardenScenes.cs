@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Entities;
-using VoxelEngine.Player.Scenes;
-using VoxelEngine.Simulation.Scenes;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Entities;
+using Voxelite.Player.Scenes;
+using Voxelite.Simulation.Scenes;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// The scene of a finished floor, on the authoritative side: a beat after its last room is finished every living player

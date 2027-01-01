@@ -1,6 +1,6 @@
 """Deterministic generator of the Skeleton King's model and skin.
 
-Writes, under OpenGLTest/assets:
+Writes, under Voxelite/assets:
   models/entity/skeleton_king.bbmodel + skeleton_king.png   the battle tower's roof boss (BT-6)
 
 The hell mob generator supplies the rig, UV, skin and clip helpers. Run from the repo root:

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>What a piece of a shrine's way down is.</summary>
 public enum ShrinePart : byte

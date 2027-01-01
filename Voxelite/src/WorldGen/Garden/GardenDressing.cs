@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Garden.Puzzles;
-using VoxelEngine.WorldGen.Pyramids;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Garden.Puzzles;
+using Voxelite.WorldGen.Pyramids;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// What fills the open inside of a garden's spaces, GL-free and pure: the lights (<see cref="GardenLights"/>), the uneven

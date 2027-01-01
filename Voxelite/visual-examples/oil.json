@@ -1,6 +1,6 @@
 {
   // Desert oil pools and the first plastic: run with VOXEL_SCRIPT=visual-examples/oil.json VOXEL_TIME=270 (seed 1337)
-  // from OpenGLTest/. Shots land in visual/oil/. Frames the pool at (3023, 13, -2424) (OilPools) from afar at noon,
+  // from Voxelite/. Shots land in visual/oil/. Frames the pool at (3023, 13, -2424) (OilPools) from afar at noon,
   // close at dusk, by a held torch at night and from inside the oil; then pours an oil bucket beside a water bucket in
   // a sandstone basin built in the air east of it, and opens the plastic bar's recipe and tooltip at a workbench.
   "steps": [

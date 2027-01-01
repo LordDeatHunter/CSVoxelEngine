@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting.Self;
+using Voxelite.Magic.Arcana.Casting.Self;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>
 /// Cloud: where the spell lands it leaves a hanging cloud of its element for a while (steam scalds, frost chills:

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// How far a shot or a throw strays from the crosshair when the body launching it is moving, GL-free: standing still it

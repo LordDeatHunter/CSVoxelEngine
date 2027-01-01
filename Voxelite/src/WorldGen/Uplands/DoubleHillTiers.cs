@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Uplands;
+namespace Voxelite.WorldGen.Uplands;
 
 /// <summary>
 /// The 0..1 shares of a column's three stacked-hill tiers (<see cref="DoubleHills.Tiers"/>): the broad base

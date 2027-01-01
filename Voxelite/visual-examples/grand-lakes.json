@@ -1,6 +1,6 @@
 {
   // Grand lakes, their shore forms and the trees on them (Dynamic, default seed; WorldGen/Water/Grand,
-  // WorldGen/Water/Shores). Run from OpenGLTest/ with
+  // WorldGen/Water/Shores). Run from Voxelite/ with
   //   VOXEL_TIME=60 VOXEL_SCRIPT=visual-examples/grand-lakes.json
   // Shots land in visual/grand-lakes/; the run takes some twelve minutes, most of it loading the far land. Vantage points
   // from a headless probe over GrandLakes.SiteAt and TreeGenerator.TryGetTree:

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the shipwrecks on the wide beaches (<c>WorldGen/Coast/Wrecks</c>): half a wooden ship run aground, tilted

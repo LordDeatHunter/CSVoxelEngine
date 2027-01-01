@@ -1,5 +1,5 @@
 // The deer's kin (mountain goat, snow hare, penguin): run with VOXEL_SCRIPT=visual-examples/deer-kin.json
-// VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/deer-kin/. The camera hovers over goblins.json's forest
+// VOXEL_TIME=147 from Voxelite/. Shots land in visual/deer-kin/. The camera hovers over goblins.json's forest
 // clearing at noon (a flying player is no threat, so they stay) with the three spawned in a row in front of it:
 // "kin" shows the goat, the hare and the penguin, left to right.
 {

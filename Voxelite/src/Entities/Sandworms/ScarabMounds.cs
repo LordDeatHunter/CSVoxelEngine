@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms;
+namespace Voxelite.Entities.Sandworms;
 
 /// <summary>
 /// Where the giant scarabs a worm calls dig themselves out: a ring of mounds round a point, laid out from the point and a

@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Weather;
+namespace Voxelite.Weather;
 
 /// <summary>
 /// The weather as a pure function of the world seed and the lighting clock, GL-free: time is cut into spells of

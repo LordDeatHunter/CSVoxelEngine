@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Simulation.Swarms;
+using Voxelite.Data;
+using Voxelite.Simulation.Swarms;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// A bow's shot and string (an item's <c>bow</c>): the item it shoots and spends (<see cref="AmmoId"/>), the arrow's

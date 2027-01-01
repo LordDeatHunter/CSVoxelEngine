@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Numerics;
 
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>
 /// The UI's virtual canvas, modeled on Godot's "canvas_items / keep aspect / expand" stretch mode:

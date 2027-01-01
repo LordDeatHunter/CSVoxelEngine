@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Smithing;
+namespace Voxelite.Simulation.Smithing;
 
 /// <summary>
 /// How far each bellows is pressed down right now, for the draw. A bellows is a sink block (its <c>sink</c> share,

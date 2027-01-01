@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting.Forces;
+using Voxelite.Magic.Arcana.Casting.Forces;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// One shard of a volley: it flies fast and nearly flat, deals its share of the cast's damage and the spell's traits

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Data;
+namespace Voxelite.Data;
 
 /// <summary>
 /// Straight (non-premultiplied) 8-bit RGBA color, matching the packing <see cref="Vertex"/>

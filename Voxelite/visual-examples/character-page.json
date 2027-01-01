@@ -1,7 +1,7 @@
 {
   // The main menu's character page: every tab, both bodies, a scrolled list, a piece with an accent and its own colors back, a typed
   // color that is none, the unsaved-changes popup, a close-up, random characters and the page at half and double GUI scale. Run
-  // from OpenGLTest/ with VOXEL_SCRIPT=visual-examples/character-page.json, again with VOXEL_RENDERER=vulkan. Nothing is saved.
+  // from Voxelite/ with VOXEL_SCRIPT=visual-examples/character-page.json, again with VOXEL_RENDERER=vulkan. Nothing is saved.
   "output": "visual/character-page",
   "steps": [
     { "op": "wait", "seconds": 1 },

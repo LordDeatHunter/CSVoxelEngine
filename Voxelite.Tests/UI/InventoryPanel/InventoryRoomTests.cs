@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Saves;
+using Voxelite.Simulation.Chests;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.InventoryPanel;
+namespace Voxelite.Tests.UI.InventoryPanel;
 
 /// <summary>Whose room a thing takes.</summary>
 public sealed class InventoryRoomTests

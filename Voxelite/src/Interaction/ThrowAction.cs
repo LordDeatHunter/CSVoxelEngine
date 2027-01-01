@@ -1,25 +1,25 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Networking;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Posing;
-using VoxelEngine.Simulation.Populations;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.Simulation.Discovery;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.Status;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Networking;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Player.Posing;
+using Voxelite.Simulation.Populations;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Caves;
+using Voxelite.Simulation.Discovery;
+using Voxelite.Simulation.Tower;
+using Voxelite.Status;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// Throwing: the Q-drop of the selected slot onto the ground, the local player's throw charge and

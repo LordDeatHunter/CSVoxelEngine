@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Garden;
+namespace Voxelite.Effects.Garden;
 
 /// <summary>A small key floating in a room as it is drawn this frame: its middle, its turn about the upright axis and its
 /// size against the model's own.</summary>

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Particles.LavaStirs;
+namespace Voxelite.Particles.LavaStirs;
 
 /// <summary>
 /// This frame's lava disturbances as the world shaders take them, GL-free: three vec4 each (<c>uLavaStirShape</c> =

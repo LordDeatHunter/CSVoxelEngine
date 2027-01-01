@@ -2,11 +2,11 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Lanterns;
+using Voxelite.Saves;
+using Voxelite.Simulation.Lanterns;
 using Xunit;
 
-namespace VoxelEngine.Tests.Core;
+namespace Voxelite.Tests.Core;
 
 /// <summary>A real save-backed world keeps valid station siblings around null records.</summary>
 [Collection("Worldgen seed")]

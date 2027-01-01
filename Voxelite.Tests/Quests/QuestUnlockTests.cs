@@ -1,9 +1,9 @@
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Quests;
+using Voxelite.Content.Quests;
+using Voxelite.Quests;
 using Xunit;
-using static VoxelEngine.Tests.Support.QuestFixtures;
+using static Voxelite.Tests.Support.QuestFixtures;
 
-namespace VoxelEngine.Tests.Quests;
+namespace Voxelite.Tests.Quests;
 
 /// <summary>When a quest unlocks (shows its details and makes progress) by its unlock mode. The fixture: two roots,
 /// left and right, and a probe that depends on both.</summary>

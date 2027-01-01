@@ -1,10 +1,10 @@
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Features;
-using VoxelEngine.WorldGen.Trees.Logics;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Features;
+using Voxelite.WorldGen.Trees.Logics;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// JSON shape of <c>assets/data/trees/&lt;species&gt;.json</c>: one tree species, the wood and
@@ -150,7 +150,7 @@ public sealed class TreeSpeciesDefinition
         /// </summary>
         public float[][]? GirthProfile { get; set; }
 
-        /// <summary><c>circle</c> (default) or <c>square</c>; see <see cref="VoxelEngine.WorldGen.Trees.Shape.TrunkShape"/>.</summary>
+        /// <summary><c>circle</c> (default) or <c>square</c>; see <see cref="Voxelite.WorldGen.Trees.Shape.TrunkShape"/>.</summary>
         public string? TrunkShape { get; set; }
 
         /// <summary><c>block</c> (default) or <c>pixel</c>; see <see cref="TrunkRim"/>.</summary>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Climate;
+namespace Voxelite.Player.Climate;
 
 /// <summary>The sky's part in the climate (<see cref="ClimateProbe.Sample"/>): whether it is night, how hard snow or
 /// rain falls and how hard it storms (each 0..1), from the world's clock and weather

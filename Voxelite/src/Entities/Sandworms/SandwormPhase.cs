@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Sandworms;
+namespace Voxelite.Entities.Sandworms;
 
 /// <summary>What the worm is doing; the brain moves between these.</summary>
 public enum SandwormPhase

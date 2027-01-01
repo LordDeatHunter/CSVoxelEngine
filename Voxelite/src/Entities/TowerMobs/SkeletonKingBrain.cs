@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Entities.TowerMobs;
+namespace Voxelite.Entities.TowerMobs;
 
 /// <summary>
 /// The Skeleton King's decisions, GL-free (CB-8): its phase by health share (phase 1 bludgeons,

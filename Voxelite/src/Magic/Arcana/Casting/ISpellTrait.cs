@@ -1,6 +1,6 @@
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// What one trait of <c>arcana/traits.json</c> does when a form applies it: a class with a parameterless constructor

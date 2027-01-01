@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Silk.NET.OpenGL;
-using VoxelEngine.Player;
-using VoxelEngine.Whips;
+using Voxelite.Player;
+using Voxelite.Whips;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// Draws the lash of every whip in hand (<see cref="WhipLashes"/>), the local player's and the remote ones' alike, as the

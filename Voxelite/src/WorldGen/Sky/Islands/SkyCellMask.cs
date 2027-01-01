@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.WorldGen.Sky.Islands;
+namespace Voxelite.WorldGen.Sky.Islands;
 
 /// <summary>
 /// The cells of an island while it is built, one bit each, column after column: column (x, z) is the

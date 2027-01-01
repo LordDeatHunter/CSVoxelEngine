@@ -1,7 +1,7 @@
 {
   // Rock-sided land (seed 1337, Dynamic): karst islet clusters standing in the sea off a forest and a jungle coast and
   // in a lake (KarstIslets), and blocks of grass land lifted whole with sheer rock walls (LiftedLand), each from eye
-  // height and from above. Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/rock-islands.json.
+  // height and from above. Run from Voxelite/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/rock-islands.json.
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },

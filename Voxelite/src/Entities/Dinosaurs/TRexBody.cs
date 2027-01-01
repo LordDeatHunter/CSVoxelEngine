@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Dinosaurs;
+namespace Voxelite.Entities.Dinosaurs;
 
 /// <summary>Where the parts of a T-rex are as it stands, bites and lies, and what each of its blows reaches from there.
 /// GL-free.</summary>

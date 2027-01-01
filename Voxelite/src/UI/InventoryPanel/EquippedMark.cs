@@ -1,6 +1,6 @@
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// How a listed row of the [E] panel shows that its item is equipped, the same in every list (a tab's own rows, the

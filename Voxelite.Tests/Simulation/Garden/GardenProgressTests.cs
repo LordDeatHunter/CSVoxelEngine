@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Simulation.Garden;
+using Voxelite.WorldGen.Garden;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Garden;
+namespace Voxelite.Tests.Simulation.Garden;
 
 /// <summary>How far a garden got, as pure rules: whatever order the rooms are done and the keys spent in, a floor can be
 /// finished; its symbol gate opens for all of its rooms and no fewer; and a gate opens for what its kind asks alone.</summary>

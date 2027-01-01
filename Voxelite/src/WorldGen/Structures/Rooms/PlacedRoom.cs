@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Structures.Rooms;
+namespace Voxelite.WorldGen.Structures.Rooms;
 
 /// <summary>One room of a <see cref="RoomLayout"/>: its template turned <see cref="Turn"/> clockwise quarter turns, its
 /// footprint's west-north corner at layout column (<see cref="X"/>, <see cref="Z"/>), on <see cref="Floor"/> (0 the

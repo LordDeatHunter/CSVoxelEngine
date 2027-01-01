@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>What each kind of ground mark does to somebody it catches: its damage, how it can be blocked (what comes out
 /// of the floor or off the ceiling goes past a shield, the stag's own antlers and hooves do not) and how it throws them.

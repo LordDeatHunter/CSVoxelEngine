@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lowpoly_kit import Rig, center, cross, dot, hash2, rotate, sub, unit  # noqa: E402
 
-ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets"
 
 # LookTint: 160 is the chosen color itself, darker its shadows, lighter its highlights
 SHADES = (66, 86, 108, 133, 160, 184, 208)

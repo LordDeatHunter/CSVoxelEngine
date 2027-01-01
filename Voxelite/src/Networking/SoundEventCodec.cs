@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Audio;
+using Voxelite.Audio;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// One <see cref="NetMessage.SoundEvents"/> frame, the only writer and reader of its fields:

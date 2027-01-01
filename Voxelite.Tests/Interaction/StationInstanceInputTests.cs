@@ -1,13 +1,13 @@
 using System.Linq;
 using System.Numerics;
 using System.Text;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.WorkStations;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Saves;
+using Voxelite.Simulation.WorkStations;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]

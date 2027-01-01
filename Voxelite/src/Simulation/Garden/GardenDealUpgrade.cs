@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Chunks;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Chunks;
+using Voxelite.Saves;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// Brings the Lost Gardens of a save up to the present deal of rooms, gates and keys. A layout is never saved, so when its

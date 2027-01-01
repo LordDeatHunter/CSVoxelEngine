@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>
 /// The waystones and what players do at them: discover one, rename it, travel to another. Owned by <see cref="World"/>; main

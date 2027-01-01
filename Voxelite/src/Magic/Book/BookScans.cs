@@ -1,8 +1,8 @@
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Discovery;
+using Voxelite.Magic.Arcana;
+using Voxelite.Player;
+using Voxelite.Simulation.Discovery;
 
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>
 /// The world's book scans: one way in for a begun hold, its completion and an item studied from the menu, for the

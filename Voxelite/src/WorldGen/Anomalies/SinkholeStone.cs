@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Anomalies;
+namespace Voxelite.WorldGen.Anomalies;
 
 /// <summary>
 /// A desert sinkhole's sandstone (<see cref="SinkholeCut.Desert"/>): every plain stone cell of a column inside the shaft or

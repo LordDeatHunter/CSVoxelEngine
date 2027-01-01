@@ -1,6 +1,6 @@
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Hell;
+namespace Voxelite.WorldGen.Hell;
 
 /// <summary>
 /// The hell pockets' small flora (L-9), decided per air cell from the open field

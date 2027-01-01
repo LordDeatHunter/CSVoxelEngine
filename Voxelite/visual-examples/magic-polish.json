@@ -4,7 +4,7 @@
   // the grass (its torn grass and dust), the soul spirit and its hit, the maw, then the mirror pane cast right before
   // the eye (the maw and the pane outlive a step, so they come last); then the blood, metal and gravity self casts in
   // survival at x 80 (their wraps in first person, looking a little down, and on the body from the side). Run with
-  // VOXEL_SCRIPT=visual-examples/magic-polish.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/magic-polish/.
+  // VOXEL_SCRIPT=visual-examples/magic-polish.json VOXEL_TIME=147 from Voxelite/. Shots land in visual/magic-polish/.
   "testWorld": {"floor": {"top": 20}, "shapes": [{"shape": "box", "block": "tall_grass", "min": [-3, 21, -12], "max": [3, 21, -2]}, {"shape": "box", "block": "stone", "min": [-6, 21, -18], "max": [6, 24, -18]}, {"shape": "box", "block": "tall_grass", "min": [37, 21, -12], "max": [43, 21, -2]}, {"shape": "box", "block": "stone", "min": [34, 21, -18], "max": [46, 24, -18]}]},
   "steps": [
     {"op": "creative"},

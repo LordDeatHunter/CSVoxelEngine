@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>
 /// How a shrine's carved stones are turned. A carved stone has masks on two sides and serpents on the other two, its stage

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Lod.Cells;
+namespace Voxelite.Lod.Cells;
 
 /// <summary>The blocks a far-LOD file names: ids are not stable across runs, so a file holds indexes into its own list of
 /// block names, air as the empty one. A block that is gone reads back as air.</summary>

@@ -1,6 +1,6 @@
-using VoxelEngine.Magic.Arcana.Casting.Self;
+using Voxelite.Magic.Arcana.Casting.Self;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>Bounce: a traveling form bounces off blocks instead of stopping, once per strength; a form that stays at a
 /// point (a bubble, a slam, a singularity, a spirit) returns the arrows and enemy spells that reach it (both read

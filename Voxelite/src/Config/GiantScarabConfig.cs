@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the giant scarab (<c>GiantScarab</c>), the armored beetle of the desert's caves that also walks the

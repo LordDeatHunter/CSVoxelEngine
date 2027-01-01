@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Guide;
+namespace Voxelite.UI.Guide;
 
 /// <summary>What a line of an entry's page is, which is how it is drawn.</summary>
 public enum GuideLineKind

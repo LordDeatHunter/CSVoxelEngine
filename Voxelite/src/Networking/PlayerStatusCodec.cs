@@ -1,11 +1,11 @@
 using System;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen;
+using Voxelite.Player;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// One <see cref="NetMessage.PlayerStatus"/>: the creative and flight modes the server granted, the

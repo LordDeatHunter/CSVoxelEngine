@@ -1,20 +1,20 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Anomalies;
-using VoxelEngine.WorldGen.Arches;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.DesertRocks;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Funky;
-using VoxelEngine.WorldGen.Karst;
-using VoxelEngine.WorldGen.Monoliths;
-using VoxelEngine.WorldGen.Prows;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Spires;
-using VoxelEngine.WorldGen.Uplands;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Anomalies;
+using Voxelite.WorldGen.Arches;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.DesertRocks;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Funky;
+using Voxelite.WorldGen.Karst;
+using Voxelite.WorldGen.Monoliths;
+using Voxelite.WorldGen.Prows;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Spires;
+using Voxelite.WorldGen.Uplands;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.LeaningRocks;
+namespace Voxelite.WorldGen.LeaningRocks;
 
 /// <summary>
 /// Where a Dynamic world's giant leaning rocks (<see cref="LeaningRock"/>) stand: flat, dry, open grassland (the steppe, the

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Simulation.Fishing;
+using Voxelite.Simulation.Fishing;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// Sends each angler its reel minigame's bar (<see cref="NetMessage.FishingState"/>) every pump while one is up (the

@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Funky;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Spires;
-using VoxelEngine.WorldGen.Volcanoes;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Funky;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Spires;
+using Voxelite.WorldGen.Volcanoes;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Arches;
+namespace Voxelite.WorldGen.Arches;
 
 /// <summary>
 /// Where a Dynamic world's mega arches (<see cref="MegaArch"/>) stand. One candidate per

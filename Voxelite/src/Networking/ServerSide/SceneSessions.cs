@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Entities;
-using VoxelEngine.Player.Scenes;
+using Voxelite.Entities;
+using Voxelite.Player.Scenes;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>Tells each player who is taken to a scene, and nobody else, which shots to show and when it is over
 /// (<see cref="NetMessage.Scene"/>), and one who was carried somewhere (<see cref="Simulation.PlayerCarrier"/>) where they

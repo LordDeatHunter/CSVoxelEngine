@@ -5,9 +5,9 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using Xunit;
-using static VoxelEngine.Chunks.ChunkBlocks;
+using static Voxelite.Chunks.ChunkBlocks;
 
-namespace VoxelEngine.Tests.Chunks;
+namespace Voxelite.Tests.Chunks;
 
 /// <summary>
 /// Pins <see cref="ChunkBlocks"/>, the palette-compressed id storage of a chunk. The type is GL-free

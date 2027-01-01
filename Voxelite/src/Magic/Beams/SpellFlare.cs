@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Magic.Beams;
+namespace Voxelite.Magic.Beams;
 
 /// <summary>
 /// One additive flare a spell shows at a point, as plain data: the glow at a staff's tip (a spell ready, a cast

@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
+using Voxelite.Data;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Magic.Sprites;
+namespace Voxelite.Magic.Sprites;
 
 /// <summary>
 /// Draws sprites (<see cref="SpellSprite"/>: a spell's flying body, a stream's puffs, a landing, a shape's quads, a

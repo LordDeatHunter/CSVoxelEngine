@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.UI.Menus;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.Rendering.Overlays.Menus;
+namespace Voxelite.Rendering.Overlays.Menus;
 
 /// <summary>
 /// Draws the reveal that ends the loading screen (<see cref="LoadingMosaic"/>): the loading picture, copied off the

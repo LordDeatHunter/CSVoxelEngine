@@ -1,14 +1,14 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.Juice;
-using VoxelEngine.Networking;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Railway;
-using VoxelEngine.UI.Hud;
+using Voxelite.Items;
+using Voxelite.Juice;
+using Voxelite.Networking;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Railway;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The local player's left click on laid track: while the button is held a pickaxe lands a blow on the rails aimed at

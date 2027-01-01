@@ -1,5 +1,5 @@
 {
-  "name": "csvoxelengine-wiki",
+  "name": "voxelite-wiki",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "build": "npm run data && vitepress build",
     "preview": "vitepress preview",
     "test": "node --test scripts/*.test.mjs",
-    "trees": "dotnet run --project ../OpenGLTest.WikiExport -c Release -- public/data/trees public/data/sheets",
+    "trees": "dotnet run --project ../Voxelite.WikiExport -c Release -- public/data/trees public/data/sheets",
     "shots": "node scripts/optimize-screenshots.mjs"
   },
   "devDependencies": {

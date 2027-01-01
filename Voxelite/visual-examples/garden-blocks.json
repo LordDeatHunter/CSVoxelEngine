@@ -1,5 +1,5 @@
 {
-  // The Lost Garden's blocks: run from OpenGLTest/ with
+  // The Lost Garden's blocks: run from Voxelite/ with
   //   VOXEL_TIME=1494 VOXEL_SCRIPT=visual-examples/garden-blocks.json
   // Shots land in visual/garden-blocks/. A hall is built in the open sky over the spawn: turf floor, mixed earth and stone
   // walls, a leaf wall, standing roots, the key, puzzle and fight gates under the two emblems, the hanging lights, the

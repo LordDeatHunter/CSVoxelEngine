@@ -1,12 +1,12 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.DesertRocks;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Mires;
-using VoxelEngine.WorldGen.Shrines;
-using VoxelEngine.WorldGen.UnderJungle;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.DesertRocks;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Mires;
+using Voxelite.WorldGen.Shrines;
+using Voxelite.WorldGen.UnderJungle;
 
-namespace VoxelEngine.WorldGen.Fossils;
+namespace Voxelite.WorldGen.Fossils;
 
 /// <summary>
 /// Where the dinosaurs' bones lie (<see cref="FossilFind"/>), half buried each: in the floor and the walls of the underground

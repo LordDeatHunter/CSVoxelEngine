@@ -2,15 +2,15 @@ using System;
 using System.Linq;
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Electricity;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.Tests.Interaction;
+using Voxelite.Content.Shapes;
+using Voxelite.Electricity;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.Tests.Interaction;
 using Xunit;
 
-namespace VoxelEngine.Tests.Electricity;
+namespace Voxelite.Tests.Electricity;
 
 /// <summary>
 /// Birds on wires (docs/agents/entities.md "Footholds and wires"): a rubber wire never hurts one, a live bare one does once,

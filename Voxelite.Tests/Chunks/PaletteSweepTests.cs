@@ -2,7 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks;
+namespace Voxelite.Tests.Chunks;
 
 /// <summary>The palette sweeps walk only the chunks indexed as holding a swept block (<see cref="ChunkMap.Swept"/>),
 /// so the index must never miss one.</summary>

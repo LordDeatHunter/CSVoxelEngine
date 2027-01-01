@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>Which <see cref="LookColor"/> colors what: every slot's art has a main color (its gray texels) and may have an accent
 /// (its pure blue ones), see <see cref="LookTint"/>.</summary>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the railway's carts (<c>Railway/Carts/</c>): their fixed step, the pull of a slope, friction and drag, the

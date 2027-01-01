@@ -1,22 +1,22 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Data;
-using VoxelEngine.Entities.Hazards;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Hell;
-using VoxelEngine.WorldGen.Sky;
-using VoxelEngine.WorldGen.Sky.Caves;
-using VoxelEngine.WorldGen.Sky.Wonders.Platforms;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Data;
+using Voxelite.Entities.Hazards;
+using Voxelite.Entities.Slimes;
+using Voxelite.Player;
+using Voxelite.Simulation.Caves;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Hell;
+using Voxelite.WorldGen.Sky;
+using Voxelite.WorldGen.Sky.Caves;
+using Voxelite.WorldGen.Sky.Wonders.Platforms;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// The surface spawn search shared by every mob manager: samples a ring around the player (leaning toward

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Grapple;
+namespace Voxelite.Player.Grapple;
 
 /// <summary>Where a grappling hook is (<see cref="GrappleHook"/>), as the wire carries it too.</summary>
 public enum GrappleState : byte

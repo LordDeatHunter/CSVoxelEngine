@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.TowerMobs;
+namespace Voxelite.Entities.TowerMobs;
 
 /// <summary>
 /// The Skeleton King attack winding up, as it was aimed when it started (<see cref="SkeletonKing.Windup"/>): what its

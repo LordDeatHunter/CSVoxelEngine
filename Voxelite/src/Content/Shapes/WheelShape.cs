@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Interaction;
+using Voxelite.Content.Blocks;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Content.Shapes;
+namespace Voxelite.Content.Shapes;
 
 /// <summary>
 /// A big wheel (a water wheel): a disc one cell thick and three across, its hub (<see cref="BlockType.WheelRimId"/>) in the

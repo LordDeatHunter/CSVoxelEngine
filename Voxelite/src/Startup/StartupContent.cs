@@ -1,10 +1,10 @@
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using VoxelEngine.Content;
-using VoxelEngine.Graphics;
+using Voxelite.Content;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Startup;
+namespace Voxelite.Startup;
 
 /// <summary>
 /// Loads what the renderer builds on and needs no GL (the content tables, the block tiles, the baked models) on a thread

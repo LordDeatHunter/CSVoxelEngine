@@ -1,13 +1,13 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Desert;
-using VoxelEngine.WorldGen.DesertHollows;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Desert;
+using Voxelite.WorldGen.DesertHollows;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// Desert sinkholes (Dynamic only): a near-round shaft in flat desert, its crumbly rim flaring and sloping in, its walls

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Simulation.Igloos;
-using VoxelEngine.WorldGen.Igloos;
+using Voxelite.Simulation.Igloos;
+using Voxelite.WorldGen.Igloos;
 
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>A lived-in igloo on the strip: the yeti that guards its hoard.</summary>
 internal sealed class IglooReader(IglooDwellers dwellers, Func<double> now) : IDungeonReader

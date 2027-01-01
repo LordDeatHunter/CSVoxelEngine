@@ -1,4 +1,4 @@
-namespace VoxelEngine.Particles.LavaBubbles;
+namespace Voxelite.Particles.LavaBubbles;
 
 /// <summary>What one instance of the bubble mesh is; the numbers are <c>lava-bubble-vertex.glsl</c>'s <c>fKind</c>.</summary>
 internal enum LavaBubblePart

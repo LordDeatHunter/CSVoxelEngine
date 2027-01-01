@@ -1,13 +1,13 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Items;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.VisualTest;
+using Voxelite.Items;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.VisualTest;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The spring boots (<see cref="GearAbility.SpringJump"/>).</summary>
 public sealed class SpringBootsTests

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Chat command tuning: how far <c>/spawn</c> looks for the block under the crosshair and where it puts a
 /// creature when the look hits nothing, and the widest radius <c>/killmobs</c> takes.</summary>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// One kind of stalking cat's numbers (<see cref="JungleStalker"/>): its body, gaits, how far it notices prey, the

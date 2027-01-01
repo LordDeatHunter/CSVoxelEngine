@@ -1,9 +1,9 @@
 using System;
 using System.Runtime.Intrinsics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
+using Voxelite.Chunks;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// One host scan of a chunk shared by the ore deposits stamped back to back over its stone (<see cref="OreVeins"/>,

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Worldgen feature tuning: pebbles, flowers, foliage, cotton and the scenery generators (fallen

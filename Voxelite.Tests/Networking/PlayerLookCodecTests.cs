@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Data;
-using VoxelEngine.Networking;
-using VoxelEngine.Player.Look;
+using Voxelite.Data;
+using Voxelite.Networking;
+using Voxelite.Player.Look;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>Looks on the wire: every style id and color survives, one this build does not have included, and a frame that is
 /// cut short, too long or holds something that is no id is refused without being taken in.</summary>

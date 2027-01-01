@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Outposts;
-using VoxelEngine.WorldGen.Pyramids;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Outposts;
+using Voxelite.WorldGen.Pyramids;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.WorldGen.Dens;
+namespace Voxelite.WorldGen.Dens;
 
 /// <summary>
 /// Where the spider dens are and what shape each takes, GL-free and a pure function of (cell, seed): a

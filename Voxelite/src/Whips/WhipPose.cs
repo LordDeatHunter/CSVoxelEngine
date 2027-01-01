@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Player.Posing;
+using Voxelite.Player.Posing;
 
-namespace VoxelEngine.Whips;
+namespace Voxelite.Whips;
 
 /// <summary>What a body does with the whip in its hand (<see cref="WhipPose"/>).</summary>
 public enum WhipPhase : byte

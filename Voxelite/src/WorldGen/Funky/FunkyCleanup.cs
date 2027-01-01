@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Funky;
+namespace Voxelite.WorldGen.Funky;
 
 /// <summary>
 /// The funky terrain's 3D cleanup over one chunk column (<see cref="FunkyTerrain.Build"/>): drops every solid mass

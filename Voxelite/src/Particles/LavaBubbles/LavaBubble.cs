@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Particles.LavaBubbles;
+namespace Voxelite.Particles.LavaBubbles;
 
 /// <summary>
 /// One bubble in the lava, GL-free: it swells out of the surface for <see cref="SwellSeconds"/>, strains taller for

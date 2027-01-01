@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>
 /// A mount's stamina (the entity file's <c>mount.stamina</c>): the pool, what a sprint, a jump and a flyer's climb cost,

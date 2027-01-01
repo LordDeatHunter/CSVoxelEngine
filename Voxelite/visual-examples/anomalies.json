@@ -1,7 +1,7 @@
 {
   // The worldgen anomalies (docs/agents/biomes.md "Worldgen anomalies"): floating islands, a hollow hill from
   // outside, inside and up through its oculus, mushroom rocks, skinny pillars, sky needles, sinkholes from above,
-  // slot canyons from inside and giant overhangs. Seed default, Dynamic. Run from OpenGLTest/ with
+  // slot canyons from inside and giant overhangs. Seed default, Dynamic. Run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/anomalies.json
   // Shots land in visual/anomalies/. Spots come from AnomalyTests.ReportCostAndPlaces.
 

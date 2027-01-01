@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Entities.Slimes;
+using Voxelite.Content.Models;
+using Voxelite.Entities.Slimes;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The landing-dust rule, GL-free: how many chips a landing kicks up and how fast they fly, as a

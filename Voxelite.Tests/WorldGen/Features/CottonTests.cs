@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Simulation;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Content.Loot;
+using Voxelite.Simulation;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Features;
+namespace Voxelite.Tests.WorldGen.Features;
 
 /// <summary>
 /// Wild cotton: the plant breaks into cotton and sometimes its seeds, the generator places it only on dry grass inside its

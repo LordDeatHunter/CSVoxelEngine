@@ -4,18 +4,18 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Railway;
-using VoxelEngine.Railway.Carts;
-using VoxelEngine.Railway.Net;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.WorldGen;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Railway;
+using Voxelite.Railway.Carts;
+using Voxelite.Railway.Net;
+using Voxelite.Simulation.Chests;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>The railway over a loopback server.</summary>
 [Collection("Worldgen seed")]

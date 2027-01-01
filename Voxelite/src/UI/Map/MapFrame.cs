@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Map;
+using Voxelite.Map;
 
-namespace VoxelEngine.UI.Map;
+namespace Voxelite.UI.Map;
 
 /// <summary>What the UI pass draws the maps from in one frame: the world's tiles, the frame's pins, the player's world
 /// XZ the minimap centers on, and the [M] screen's state.</summary>

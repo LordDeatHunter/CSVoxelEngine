@@ -3,19 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Data;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.UI;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Machines;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Data;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
+using Voxelite.UI;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Machines;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Stations;
+namespace Voxelite.Rendering.Overlays.Stations;
 
 /// <summary>
 /// A machine's screen (<see cref="MachineView"/>, laid out by <see cref="MachineScreenLayout"/>): the state line, the machine

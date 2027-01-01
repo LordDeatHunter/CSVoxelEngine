@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>
 /// Lays the Dynamic sea floor's cover: the top <see cref="WorldFeatureConfig.OceanSedimentDepth"/>

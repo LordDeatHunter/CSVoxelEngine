@@ -1,6 +1,6 @@
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.UI.Dungeons;
+namespace Voxelite.UI.Dungeons;
 
 /// <summary>How the strip is dressed for one dungeon: its name, its emblem
 /// (<c>assets/textures/ui/dungeons/&lt;Icon&gt;.png</c>), the color of the name and the panel's bar, and its boss's face.</summary>

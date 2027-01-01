@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// Every tree of one 64x64 XZ cell (<see cref="WorldGenerationConfig.TreeCellBlocks"/>), grown

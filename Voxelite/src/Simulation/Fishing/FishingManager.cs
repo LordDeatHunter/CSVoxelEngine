@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Content.Loot;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Fishing;
+namespace Voxelite.Simulation.Fishing;
 
 /// <summary>
 /// Fishing on the authoritative side (singleplayer and the server; a client only mirrors its lures and is sent its own

@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction.Upgrades;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Interaction.Upgrades;
+using Voxelite.Saves;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>
 /// Sawing (a recipe naming the workbench's <c>saw</c> upgrade): it crafts only beside a workbench that carries a saw,
@@ -80,7 +80,7 @@ public sealed class SawingTests
         // The saw is a convenience, not a better yield: a log cut at the bench gives the planks its stump split gives
         var split = BlockType.ById[Log]!.SplitLoot!;
         var rolled = new List<ushort>();
-        split.Roll(new VoxelEngine.Content.Loot.LootContext(0, 0, 0), rolled);
+        split.Roll(new Voxelite.Content.Loot.LootContext(0, 0, 0), rolled);
         Assert.Equal(rolled.Count(id => id == Plank), Sawing.ResultCount);
     }
 }

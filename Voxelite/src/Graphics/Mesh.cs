@@ -2,10 +2,10 @@ using Silk.NET.OpenGL;
 using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using VoxelEngine.Data;
-using VoxelEngine.UI;
+using Voxelite.Data;
+using Voxelite.UI;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>
 /// An indexed triangle mesh in the shared <see cref="Vertex"/> layout. See

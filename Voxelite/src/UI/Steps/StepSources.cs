@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Entities;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Loot;
+using Voxelite.Entities;
+using Voxelite.Interaction;
+using Voxelite.Items;
 
-namespace VoxelEngine.UI.Steps;
+namespace Voxelite.UI.Steps;
 
 /// <summary>
 /// Where a thing comes from in the world, read from the loot tables, GL-free: the blocks that give it and the tool they

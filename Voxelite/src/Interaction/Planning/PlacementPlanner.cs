@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Garden;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Interaction.Planning;
+namespace Voxelite.Interaction.Planning;
 
 /// <summary>
 /// The rules of one placement: which cells a block set against a face fills, as what, and whether it may

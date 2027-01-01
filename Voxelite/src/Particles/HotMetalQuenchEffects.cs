@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The show of hot metal cooling in water: a burst of steam, hissing droplets and a few sparks that die out, then steam that

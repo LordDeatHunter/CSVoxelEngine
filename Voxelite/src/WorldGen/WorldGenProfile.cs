@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// The terrain recipe selected for a saved world. Legacy is the generator shipped at the EA

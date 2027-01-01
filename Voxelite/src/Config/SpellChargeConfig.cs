@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Charging a spell that is not held (<c>Magic/Arcana/Casting/Charging</c>): how long the button is held for a tap and

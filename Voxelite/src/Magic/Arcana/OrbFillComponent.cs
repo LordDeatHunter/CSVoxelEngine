@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Arcana;
+using Voxelite.Content.Arcana;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// Stack component of a partly filled orb (<see cref="OrbItem.PartialItemName"/>): the aspect of the gas in it and how

@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Particles.Heave;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Particles.Heave;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Ents;
+namespace Voxelite.Entities.Ents;
 
 /// <summary>
 /// The <see cref="ForestEnt"/>'s fight, on the authoritative side only (singleplayer and the server), out in the open: it

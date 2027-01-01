@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Map tuning: which slice the map shows (the cave slice's probe, step and depth, the layer switch delay), how much

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Coast.Wrecks;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Coast.Wrecks;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Coast;
+namespace Voxelite.Tests.WorldGen.Coast;
 
 /// <summary>The shipwrecks (<see cref="ShipwreckSites"/>, <see cref="ShipwreckBlueprint"/>).</summary>
 [Collection("Worldgen seed")]

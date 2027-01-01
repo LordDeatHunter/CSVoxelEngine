@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Player.Ledge;
+namespace Voxelite.Player.Ledge;
 
 /// <summary>
 /// The ledge-climb rules, GL-free and state-free, read from the live chunk map through the player-body collision rule

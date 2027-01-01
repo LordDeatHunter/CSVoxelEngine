@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Dens;
+using Voxelite.Saves;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Dens;
 
-namespace VoxelEngine.Simulation.Dens;
+namespace Voxelite.Simulation.Dens;
 
 /// <summary>
 /// Keeps which extra spider dens a saved world goes without (<see cref="ExtraDens"/>). The list is worked out once, the first

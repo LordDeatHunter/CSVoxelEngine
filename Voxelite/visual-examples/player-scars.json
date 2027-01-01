@@ -1,7 +1,7 @@
 {
   // The healed scars (tools/generate-player-scars.py) on stand-ins side by side: on faces of a light and a dark skin, over open and closed
   // eyes, across the noses, on both bodies from all sides, and the character page's SCARS tab with several on and one in another's way. Run
-  // from OpenGLTest/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-scars.json, again with VOXEL_RENDERER=vulkan.
+  // from Voxelite/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-scars.json, again with VOXEL_RENDERER=vulkan.
   "output": "visual/player-scars",
   "steps": [
     {"op": "creative", "on": true},

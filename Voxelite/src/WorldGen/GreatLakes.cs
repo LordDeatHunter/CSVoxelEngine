@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.WorldGen.Volcanoes;
-using VoxelEngine.WorldGen.Water;
-using VoxelEngine.WorldGen.Water.Grand;
-using VoxelEngine.WorldGen.Water.Shores;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen.Volcanoes;
+using Voxelite.WorldGen.Water;
+using Voxelite.WorldGen.Water.Grand;
+using Voxelite.WorldGen.Water.Shores;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// The great lakes (BIOMEGEN §6, phase D): a second, much rarer lake tier beside the ponds of

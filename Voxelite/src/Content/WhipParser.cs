@@ -1,11 +1,11 @@
 using System;
 using System.IO;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Whips;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Models;
+using Voxelite.Whips;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Turns an item's <c>whip</c> object into a <see cref="WhipProfile"/>, refusing the item (naming its file) when a
 /// field is missing or out of range. Called by <see cref="ItemLoader"/>.</summary>

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.UnderJungle;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.UnderJungle;
 
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>
 /// Where the jungle shrines stand: at most one to a square of <see cref="JungleShrineConfig.CellHalls"/> halls of the

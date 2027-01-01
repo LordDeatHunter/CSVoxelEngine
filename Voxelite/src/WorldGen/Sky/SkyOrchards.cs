@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Sky.Islands;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The floating orchards. In a Dynamic world an island rolls one as its feature (<see cref="SkyIslandFeature.Orchard"/>),

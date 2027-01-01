@@ -1,5 +1,5 @@
 {
-  // Plants leaning away from bodies (FloraPush, the Plants Move Away setting): run from OpenGLTest/ with VOXEL_TIME=147,
+  // Plants leaning away from bodies (FloraPush, the Plants Move Away setting): run from Voxelite/ with VOXEL_TIME=147,
   // on OpenGL and with VOXEL_RENDERER=vulkan. Shots land in visual/flora-push/. A lawn in the air at y 40 with a lane at
   // x 0 between sunflowers, tall ferns, bushes, flowers and tall grass; a stand-in for another player stands in the
   // plants left of the lane and a training dummy, a mob, in those right of it.

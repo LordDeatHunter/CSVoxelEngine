@@ -1,5 +1,5 @@
 {
-  // The rocks on ore in natural cave walls (FaceCluster, ClusterShape.Rocks), on the default seed. Run from OpenGLTest/
+  // The rocks on ore in natural cave walls (FaceCluster, ClusterShape.Rocks), on the default seed. Run from Voxelite/
   // with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ore-rocks-cave.json. First the frostburn vein of
   // frostburn-vein.json by the light of the torch in hand, then the crystal cave of cave-biomes.json, whose walls are the
   // richest in ore, by a lamp. Shots land in visual/ore-rocks-cave/.

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.RandomTicks;
+namespace Voxelite.Simulation.RandomTicks;
 
 /// <summary>
 /// <c>randomTick.behavior: "ripen"</c>, a harvestable plant that grows back by itself (a picked cotton plant): a cell

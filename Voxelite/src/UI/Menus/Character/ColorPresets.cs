@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Data;
-using VoxelEngine.Player.Look;
+using Voxelite.Data;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>The ready-made colors of each part of a character: skin tones from very light to very deep, eye colors, hair
 /// from black over the browns and blonds to white and a few dyes, lips, and cloth. The default look is made of them.</summary>

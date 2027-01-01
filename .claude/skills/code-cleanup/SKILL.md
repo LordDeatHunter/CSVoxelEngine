@@ -1,17 +1,17 @@
 ---
 name: code-cleanup
-description: Procedure for cleaning up CSVoxelEngine safely - splitting god files, dissolving god directories, renames and namespace moves, dead-code and duplication removal, early-return rewrites. Use for any refactoring, file move/split/rename, or structural cleanup in this repo, and any commit series that tidies code.
+description: Procedure for cleaning up Voxelite safely - splitting god files, dissolving god directories, renames and namespace moves, dead-code and duplication removal, early-return rewrites. Use for any refactoring, file move/split/rename, or structural cleanup in this repo, and any commit series that tidies code.
 ---
 
-# Code cleanup in CSVoxelEngine
+# Code cleanup in Voxelite
 
 The standing rules live in `AGENTS.md` ("Code organization (standing rules)") - read them first.
 This skill is the procedure for applying them without breaking the world.
 
 ## Non-negotiables
 
-- **Release only.** `dotnet build VoxelEngine.sln -c Release` and
-  `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release` (~50 s, 2400+ tests).
+- **Release only.** `dotnet build Voxelite.sln -c Release` and
+  `dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release` (~50 s, 2400+ tests).
   Never verify in Debug; the game's behavior claims are Release measurements.
 - **The build and tests stay green between commits.** A cleanup commit that leaves the tree
   red is worse than no cleanup. Run the full test suite before every commit that touches code.
@@ -27,7 +27,7 @@ This skill is the procedure for applying them without breaking the world.
 
 Prefer `rg`/Grep over guesswork. Useful recon commands (PowerShell):
 
-- Largest files: `Get-ChildItem OpenGLTest/src -Recurse -Filter *.cs | Sort-Object Length -Descending`
+- Largest files: `Get-ChildItem Voxelite/src -Recurse -Filter *.cs | Sort-Object Length -Descending`
 - Files per folder: group the .cs files by `DirectoryName`, flag anything past ~30.
 - British spellings: grep `colour|behaviour|initialis|centre|fibre|grey|normalis|serialis|
   catalogu|analys|defence|licence|travell|cancell|favour|honour|neighbour|bevell|spirall|
@@ -36,7 +36,7 @@ Prefer `rg`/Grep over guesswork. Useful recon commands (PowerShell):
   convert this list. Substring false positives to skip: `TranslucentRenderable`,
   `ModelLoader`/`BbmodelLoader`, `FuelLocal`, `Silk.NET.Maths`, `optimistic`.
 - Dead code: the plain build reports none of it. Measure with `dotnet
-  build VoxelEngine.sln -c Release -p:GenerateDocumentationFile=true
+  build Voxelite.sln -c Release -p:GenerateDocumentationFile=true
   -p:EnforceCodeStyleInBuild=true -p:AnalysisModeStyle=All -p:NoWarn=CS1591 --no-incremental
   -clp:NoSummary > <scratchpad>/stylebuild.log 2>&1`, on the command line only (never in a
   csproj, Directory.Build.props, .editorconfig or .globalconfig). Grep only IDE0005 (unused
@@ -68,18 +68,18 @@ Prefer `rg`/Grep over guesswork. Useful recon commands (PowerShell):
 
 ## Namespace scheme
 
-Root `VoxelEngine`; one namespace per folder below `OpenGLTest/src`, mirroring the tree
-(`src/Chunks/` -> `VoxelEngine.Chunks`, `src/WorldGen/Trees/` -> `VoxelEngine.WorldGen.Trees`);
-only the six files directly in `src/` are in `VoxelEngine` itself. The tests mirror their own
-tree: `OpenGLTest.Tests/Chunks/` -> `VoxelEngine.Tests.Chunks`, the shared fixtures in
-`Support/` -> `VoxelEngine.Tests.Support` (nothing sits at the test project root). The server
-and DevStudio are flat (`VoxelEngine.Server`, `VoxelEngine.DevStudio`; assembly names
+Root `Voxelite`; one namespace per folder below `Voxelite/src`, mirroring the tree
+(`src/Chunks/` -> `Voxelite.Chunks`, `src/WorldGen/Trees/` -> `Voxelite.WorldGen.Trees`);
+only the six files directly in `src/` are in `Voxelite` itself. The tests mirror their own
+tree: `Voxelite.Tests/Chunks/` -> `Voxelite.Tests.Chunks`, the shared fixtures in
+`Support/` -> `Voxelite.Tests.Support` (nothing sits at the test project root). The server
+and DevStudio are flat (`Voxelite.Server`, `Voxelite.DevStudio`; assembly names
 follow the csproj). Moving a file means changing its namespace line and letting the compiler
 name the usings to add; a using that only a `cref` needs stays (a doc build counts it as used).
 Each project keeps a `GlobalUsings.cs` at its root beside the csproj listing only the namespaces
-most of its files need (`VoxelEngine.Core` everywhere; the tests add `VoxelEngine.Chunks`,
-`VoxelEngine.Content` and `VoxelEngine.Tests.Support`; the game and DevStudio add
-`global using Shader = VoxelEngine.Graphics.Shader;` because Silk.NET.OpenGL has a `Shader`
+most of its files need (`Voxelite.Core` everywhere; the tests add `Voxelite.Chunks`,
+`Voxelite.Content` and `Voxelite.Tests.Support`; the game and DevStudio add
+`global using Shader = Voxelite.Graphics.Shader;` because Silk.NET.OpenGL has a `Shader`
 struct); keep that list short and only grow it when a namespace is genuinely used across most
 of its project. A new folder is a new namespace; never add a type to a namespace its folder
 does not map to.

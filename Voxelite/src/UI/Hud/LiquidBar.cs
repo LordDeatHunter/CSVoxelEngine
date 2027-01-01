@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
-using static VoxelEngine.Config.LiquidBarConfig;
+using Voxelite.Data;
+using static Voxelite.Config.LiquidBarConfig;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// The GL-free side of <c>ui-fragment.glsl</c>'s liquid bar (<c>uLiquid</c> 1), the look of the HUD's mana and

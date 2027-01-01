@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Simulation.Garden.Puzzles;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Simulation.Garden.Puzzles;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.Effects.Garden;
+namespace Voxelite.Effects.Garden;
 
 /// <summary>
 /// The water in the grooves of the root channels as geometry: for each tile its surface from the side the water comes in by

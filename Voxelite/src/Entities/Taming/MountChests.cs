@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Simulation.Chests;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Simulation.Chests;
 
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>
 /// The chests a tamed mount carries (<see cref="MountSpec.Chests"/>, <see cref="TameBond.Chests"/>): which animal a chest

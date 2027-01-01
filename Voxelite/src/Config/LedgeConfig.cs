@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Ledge climbing tuning (worn gear with the <c>ledge_climb</c> ability, <see cref="VoxelEngine.Player.Ledge.LedgeClimb"/>):
+/// Ledge climbing tuning (worn gear with the <c>ledge_climb</c> ability, <see cref="Voxelite.Player.Ledge.LedgeClimb"/>):
 /// where a ledge can be caught, how the body hangs from it, how fast it pulls up and slides back, and what the grip costs
 /// from stamina.
 /// </summary>

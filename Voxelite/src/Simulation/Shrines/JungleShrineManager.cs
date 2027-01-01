@@ -1,21 +1,21 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.Crawlers;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Networking;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.Simulation.Traps;
-using VoxelEngine.WorldGen.Shrines;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.Crawlers;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Networking;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation.Caves;
+using Voxelite.Simulation.Tower;
+using Voxelite.Simulation.Traps;
+using Voxelite.WorldGen.Shrines;
 
-namespace VoxelEngine.Simulation.Shrines;
+namespace Voxelite.Simulation.Shrines;
 
 /// <summary>
 /// The jungle shrines' living side. Keeps one <see cref="JungleShrineRecord"/> per shrine a player came near (scanned every

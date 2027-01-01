@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Structures.Citadels;
+namespace Voxelite.WorldGen.Structures.Citadels;
 
 /// <summary>
 /// One accepted sky citadel (<see cref="SkyCitadels"/>): its keep, its towers on neighboring islands and the bridges from

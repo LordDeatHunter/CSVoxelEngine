@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Streaming;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Streaming;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Lod.Cells;
+namespace Voxelite.Lod.Cells;
 
 /// <summary>
 /// Passively scans the world out to the last ring built from its real blocks (plans/LOD.md): one lowest-priority thread

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Surfaces;
+namespace Voxelite.Effects.Surfaces;
 
 /// <summary>
 /// GL-free twin of the forcefield term in test-fragment.glsl (<c>ForcefieldHexEdge</c>, <c>ForcefieldAlpha</c>): the battle

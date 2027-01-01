@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Core;
+using Voxelite.Core;
 
-namespace VoxelEngine.Entities.Dinosaurs;
+namespace Voxelite.Entities.Dinosaurs;
 
 /// <summary>
 /// How deep a T-rex sleeps: a gauge of unrest that somebody near fills by how loudly they move (<see cref="Feel"/>) and a noise

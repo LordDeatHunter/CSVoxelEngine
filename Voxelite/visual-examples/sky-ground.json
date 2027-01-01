@@ -1,7 +1,7 @@
 {
   // What stands on a Dynamic world's sky islands: a wood, a plain with its flowers, a pond, the frost, the balancing
   // stones from the ground and from above, one boulder on its point, the open sky between the islands, a look down, and a
-  // hull from close by, whose rock must read as dark blue-gray and never black. Run from OpenGLTest/ with
+  // hull from close by, whose rock must read as dark blue-gray and never black. Run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-ground.json      (860 for the evening; VOXEL_RENDERER=vulkan too)
   // Shots land in visual/sky-ground/. The places are the default seed's (1337).
   "steps": [

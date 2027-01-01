@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic;
+namespace Voxelite.Magic;
 
 /// <summary>
 /// What became of one cast: <see cref="Cast"/> when it went through, otherwise the first rule it broke

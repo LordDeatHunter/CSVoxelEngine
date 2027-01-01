@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Sandworms;
+using Voxelite.Entities;
+using Voxelite.Entities.Sandworms;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Sandworms;
+namespace Voxelite.Tests.Entities.Sandworms;
 
 /// <summary>
 /// The stand, a player's time to hurt the worm: it always comes, in both phases, out of the sand beside its target and not

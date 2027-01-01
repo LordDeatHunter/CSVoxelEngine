@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Arcana;
+using Voxelite.Content;
+using Voxelite.Content.Recipes;
+using Voxelite.Items;
+using Voxelite.Magic.Arcana;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// The crafting rules of an <see cref="Inventory"/>: whether a recipe or a batch of it is

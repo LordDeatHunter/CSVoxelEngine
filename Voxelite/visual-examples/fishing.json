@@ -1,5 +1,5 @@
 {
-  // Fishing: run with VOXEL_SCRIPT=visual-examples/fishing.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // Fishing: run with VOXEL_SCRIPT=visual-examples/fishing.json VOXEL_TIME=147 from Voxelite/. Shots land in
   // visual/fishing/. The player hovers over the open sea at (620, 600) (default seed, see mob-water-mirror.json) facing +X with a rod and
   // worms: the bait menu, the worm on the dangling hook, a cast and the bobber floating with its line, a cod forced onto
   // the lure (the reel minigame's bar on the HUD), the right button held, and the catch.

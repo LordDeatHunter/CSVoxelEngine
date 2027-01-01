@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace VoxelEngine.Core;
+namespace Voxelite.Core;
 
 /// <summary>
 /// Finds the engine's <c>assets</c> directory for the programs that do not run from the game
@@ -18,7 +18,7 @@ public static class AssetRoot
     /// Locates the game's <c>assets/</c> directory for the dedicated server and the test fixture.
     /// Both are separate projects run from their own folder or build output, so the assets live a
     /// few levels up beside the game project. Walks up from <see cref="AppContext.BaseDirectory"/>
-    /// and at each level returns <c>OpenGLTest/assets</c>, or an <c>assets</c> folder holding
+    /// and at each level returns <c>Voxelite/assets</c>, or an <c>assets</c> folder holding
     /// <c>data</c> or <c>models</c>. Throws <see cref="DirectoryNotFoundException"/> when no level
     /// matches.
     /// </summary>
@@ -27,7 +27,7 @@ public static class AssetRoot
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null)
         {
-            var nextToGame = Path.Combine(dir.FullName, "OpenGLTest", "assets");
+            var nextToGame = Path.Combine(dir.FullName, "Voxelite", "assets");
             if (Directory.Exists(nextToGame))
                 return nextToGame;
             if (Directory.Exists(Path.Combine(dir.FullName, "assets", "data")))
@@ -62,11 +62,11 @@ public static class AssetRoot
 
     private static IEnumerable<string> DirectoriesWithAssets()
     {
-        // Source tree first (it owns VoxelEngine.csproj), so saves persist across builds.
+        // Source tree first (it owns Voxelite.csproj), so saves persist across builds.
         foreach (var candidate in Candidates())
         {
             if (IsEngineSource(candidate)) yield return candidate;
-            var engine = Path.Combine(candidate, "OpenGLTest");
+            var engine = Path.Combine(candidate, "Voxelite");
             if (IsEngineSource(engine)) yield return engine;
         }
 
@@ -74,13 +74,13 @@ public static class AssetRoot
         foreach (var candidate in Candidates())
         {
             if (HasAssets(candidate)) yield return candidate;
-            var engine = Path.Combine(candidate, "OpenGLTest");
+            var engine = Path.Combine(candidate, "Voxelite");
             if (HasAssets(engine)) yield return engine;
         }
     }
 
     private static bool IsEngineSource(string directory) =>
-        File.Exists(Path.Combine(directory, "VoxelEngine.csproj")) && HasAssets(directory);
+        File.Exists(Path.Combine(directory, "Voxelite.csproj")) && HasAssets(directory);
 
     private static bool HasAssets(string directory) =>
         File.Exists(Path.Combine(directory, "assets", "data", "items", "buckets", "iron_bucket.json"));

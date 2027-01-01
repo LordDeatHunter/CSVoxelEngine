@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>Which concentric ring of a battle tower a column belongs to, from outside in (<see cref="TowerShell.RingOf"/>).</summary>
 internal enum TowerRing

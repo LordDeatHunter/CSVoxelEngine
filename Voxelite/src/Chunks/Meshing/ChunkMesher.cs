@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Rendering.Geometry;
-using static VoxelEngine.Chunks.Chunk;
-using static VoxelEngine.Chunks.Meshing.ChunkLighting;
+using Voxelite.Content.Blocks;
+using Voxelite.Data;
+using Voxelite.Effects.Climate;
+using Voxelite.Rendering.Geometry;
+using static Voxelite.Chunks.Chunk;
+using static Voxelite.Chunks.Meshing.ChunkLighting;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// GL-free chunk mesh emission shared by both mesh paths: the binary greedy pass, the

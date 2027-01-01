@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Anomalies;
+namespace Voxelite.WorldGen.Anomalies;
 
 /// <summary>
 /// A slot canyon's cut into the heightmap: a narrow slot of <see cref="HalfWidth"/> each side (its width breathing along

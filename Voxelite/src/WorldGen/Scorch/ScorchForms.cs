@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Shapes;
-using VoxelEngine.WorldGen.Spires;
+using Voxelite.WorldGen.Shapes;
+using Voxelite.WorldGen.Spires;
 
-namespace VoxelEngine.WorldGen.Scorch;
+namespace Voxelite.WorldGen.Scorch;
 
 /// <summary>
 /// Where the scorchlands' sculpted forms stand. One candidate per <see cref="ScorchConfig.FormCellBlocks"/> cell; the

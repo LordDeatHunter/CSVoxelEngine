@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Trees.Logics;
+using Voxelite.WorldGen.Trees.Logics;
 
-namespace VoxelEngine.WorldGen.Trees;
+namespace Voxelite.WorldGen.Trees;
 
 /// <summary>
 /// One step of a growth pulse as an <see cref="IGrowthLogic"/> sees it: the node the signal

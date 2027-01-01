@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 
-namespace VoxelEngine.Graphics.Vulkan.EntryPoints;
+namespace Voxelite.Graphics.Vulkan.EntryPoints;
 
 /// <summary>
 /// The GL functions the backend implements, by name: every <see cref="UnmanagedCallersOnlyAttribute"/> method of the

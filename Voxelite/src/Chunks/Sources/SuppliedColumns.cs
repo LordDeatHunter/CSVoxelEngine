@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Chunks.Sources;
+namespace Voxelite.Chunks.Sources;
 
 /// <summary>
 /// The chunk columns a world source supplies itself (an imported map), seen by the tree stamp while that source has

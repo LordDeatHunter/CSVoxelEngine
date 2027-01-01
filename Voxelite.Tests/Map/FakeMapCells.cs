@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Map;
+using Voxelite.Effects.Climate;
+using Voxelite.Map;
 
-namespace VoxelEngine.Tests.Map;
+namespace Voxelite.Tests.Map;
 
 /// <summary>A hand-built world for the map tests: cells set by hand, and only the chunks marked loaded readable.</summary>
 internal sealed class FakeMapCells : IMapCells

@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Effects.Water.Shores;
+using Voxelite.Effects.Water.Shores;
 using Xunit;
 
-namespace VoxelEngine.Tests.Rendering;
+namespace Voxelite.Tests.Rendering;
 
 /// <summary>What the shore field says of a body of water, whichever tile it is asked from.</summary>
 public class ShoreSolverTests

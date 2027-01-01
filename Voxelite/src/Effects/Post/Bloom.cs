@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Post;
+namespace Voxelite.Effects.Post;
 
 /// <summary>
 /// The C# twin of the bloom chain (<c>BloomRenderer</c>, <c>bloom-down-fragment.glsl</c>,

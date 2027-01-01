@@ -1,13 +1,13 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Sandworms;
-using VoxelEngine.Simulation;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks.Sources;
+using Voxelite.Entities;
+using Voxelite.Entities.Sandworms;
+using Voxelite.Simulation;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>The sandworm manager over a flat desert.</summary>
 public sealed class SandwormManagerTests

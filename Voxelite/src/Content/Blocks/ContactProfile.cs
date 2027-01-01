@@ -1,6 +1,6 @@
-using VoxelEngine.Content.StatusEffects;
+using Voxelite.Content.StatusEffects;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// What a block does to a body that touches it, from its JSON <c>contactDamage</c>: <see cref="Damage"/> every

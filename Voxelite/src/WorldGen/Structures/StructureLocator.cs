@@ -1,19 +1,19 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Hell.BasaltRuins;
-using VoxelEngine.WorldGen.Pyramids;
-using VoxelEngine.WorldGen.Shrines;
-using VoxelEngine.WorldGen.Sky.Caves;
-using VoxelEngine.WorldGen.Sky.Homes;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Sky.Wonders;
-using VoxelEngine.WorldGen.UnderJungle;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Sources;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Hell.BasaltRuins;
+using Voxelite.WorldGen.Pyramids;
+using Voxelite.WorldGen.Shrines;
+using Voxelite.WorldGen.Sky.Caves;
+using Voxelite.WorldGen.Sky.Homes;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Sky.Wonders;
+using Voxelite.WorldGen.UnderJungle;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// Finds structures from worldgen alone (<c>/locate</c>): a site is a pure function of its cell and the seed, so no chunk has

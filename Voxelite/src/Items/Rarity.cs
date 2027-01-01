@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Data;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Data;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>Item rarity, common to legendary: tooltip color and loot weight come from it, and it sets the chrome
 /// its list rows and tooltip wear.</summary>

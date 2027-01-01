@@ -1,8 +1,8 @@
-using VoxelEngine.WorldGen.Chambers;
-using VoxelEngine.WorldGen.Shrines;
-using VoxelEngine.WorldGen.UnderJungle;
+using Voxelite.WorldGen.Chambers;
+using Voxelite.WorldGen.Shrines;
+using Voxelite.WorldGen.UnderJungle;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// What the structures that dig or wall their own rooms underground (sealed ruins and waystone crypts, buried dungeons,

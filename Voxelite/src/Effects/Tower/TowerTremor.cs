@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Tower;
+namespace Voxelite.Effects.Tower;
 
 /// <summary>
 /// How hard a defeated tower trembles by the clock of its end (<see cref="Simulation.Tower.TowerRecord.DomeSeconds"/>): it

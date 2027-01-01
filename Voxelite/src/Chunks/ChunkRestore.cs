@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.Chunks.Sources;
+using Voxelite.Saves;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Structures;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>Rebuilds a chunk from a <see cref="ChunkSnapshot"/> instead of generating it (a save, a world source's map, a streamed chunk), behind <see cref="Chunk.RestoreFrom(ChunkSnapshot)"/>.</summary>
 internal static class ChunkRestore

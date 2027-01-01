@@ -1,6 +1,6 @@
 {
   // Only a generated loot chest rolls its loot: run with VOXEL_SCRIPT=visual-examples/placed-loot-chest.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/placed-loot-chest/. On the grass of power.json (ground 13): two
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/placed-loot-chest/. On the grass of power.json (ground 13): two
   // Webbed Chests side by side, one written as a placement leaves it (facing only, state 2) and one with the generation
   // seal (state 130, the bit LootChestSeal sets). The placed one opens empty ("placed"), the sealed one on its
   // spider_den loot ("generated").

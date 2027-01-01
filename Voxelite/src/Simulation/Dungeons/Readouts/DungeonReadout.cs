@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>
 /// What the dungeon strip tells one player about the dungeon they are in, and all it needs: which one

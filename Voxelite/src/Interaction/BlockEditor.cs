@@ -1,26 +1,26 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Audio.Ambient;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Entities;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.WorkStations;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Audio;
+using Voxelite.Audio.Ambient;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Effects.Climate;
+using Voxelite.Entities;
+using Voxelite.Juice;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Simulation.WorkStations;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.Waystones;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The block edit paths that take blocks away or rewrite them in place: a break with everything it

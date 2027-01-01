@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Mires;
-using VoxelEngine.Player.Dodge;
-using VoxelEngine.Player.Grapple;
-using VoxelEngine.Player.Ledge;
-using VoxelEngine.Player.Swimming;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Mires;
+using Voxelite.Player.Dodge;
+using Voxelite.Player.Grapple;
+using Voxelite.Player.Ledge;
+using Voxelite.Player.Swimming;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// The player's movement simulation, extracted from <see cref="Camera"/>: walk/fly/swim input

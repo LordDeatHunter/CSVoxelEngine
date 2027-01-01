@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Dungeons;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen.Structures.Dungeons;
+using Voxelite.Content.Dungeons;
+using Voxelite.Content.Structures;
+using Voxelite.Player;
+using Voxelite.WorldGen.Structures.Dungeons;
 
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>A buried room-set dungeon (<c>data/dungeons</c>) on the strip, for every kind with a <c>banner</c>: the floor,
 /// counted from the top as a body comes down, its sleepers or egg sacs and its chests. Its shaft or tunnel is still

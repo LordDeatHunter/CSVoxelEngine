@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.UnderJungle;
+namespace Voxelite.WorldGen.UnderJungle;
 
 /// <summary>One hall of the underground jungle: a disc of <paramref name="Radius"/> round its center under a roof
 /// <paramref name="Height"/> over its floor, with the side pockets off its wall and the hash its ways draw from. A

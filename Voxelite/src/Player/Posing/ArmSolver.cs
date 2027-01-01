@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using static VoxelEngine.Player.PlayerRig;
+using static Voxelite.Player.PlayerRig;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>The two-bone arm math: where a shoulder pitch and elbow put the hand, and the joints that reach a given hand offset.</summary>
 internal static class ArmSolver

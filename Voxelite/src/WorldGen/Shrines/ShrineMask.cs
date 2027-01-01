@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>A dart mask in a wall at (X, Y, Z), one row over the floor's first open cell, spitting along (DX, DZ).</summary>
 public readonly record struct ShrineMask(int X, int Y, int Z, int DX, int DZ)

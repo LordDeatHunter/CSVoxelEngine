@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Data;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Content.Shapes;
+using Voxelite.Data;
 
-namespace VoxelEngine.Particles.Crumble;
+namespace Voxelite.Particles.Crumble;
 
 /// <summary>
 /// One drawn face (a quad, or a lone triangle) of the geometry <see cref="BlockCutter"/> cuts: its corners, and for one

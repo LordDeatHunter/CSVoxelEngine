@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Items;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles;
+using Voxelite.Chunks;
+using Voxelite.Items;
+using Voxelite.Juice;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
     /// A collectable left behind by mining: usually a block, sometimes a pure item (see

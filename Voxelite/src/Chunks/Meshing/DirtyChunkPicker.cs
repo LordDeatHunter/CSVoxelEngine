@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks.Streaming;
-using VoxelEngine.Data;
+using Voxelite.Chunks.Streaming;
+using Voxelite.Data;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// Chooses which dirty chunks <see cref="ChunkMeshScheduler.ProcessDirtyChunks"/> starts building this frame: the

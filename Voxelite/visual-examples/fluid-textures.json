@@ -1,6 +1,6 @@
 {
   // Every animated fluid tile (tools/generate-fluid-textures.py) side by side: run with VOXEL_SCRIPT=visual-examples/fluid-textures.json
-  // VOXEL_TIME=147 from OpenGLTest/, and once more with VOXEL_RENDERER=vulkan. Shots land in visual/fluid-textures/.
+  // VOXEL_TIME=147 from Voxelite/, and once more with VOXEL_RENDERER=vulkan. Shots land in visual/fluid-textures/.
   // Pools, west to east: water, restoring water, oil, lava, then the mires tar, quicksand and deep mud (stone under all); each
   // looked down on, some twice a moment apart; a big lake from near, from high above and from below; the net of sunlight on
   // its bed from under water, on a bed half under a roof (no net in the shade) and in deep water; last, water and oil poured

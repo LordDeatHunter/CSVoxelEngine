@@ -2,12 +2,12 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>The chunk/column wire codec the multiplayer client restores streamed chunks from.</summary>
 public sealed class ChunkNetCodecTests

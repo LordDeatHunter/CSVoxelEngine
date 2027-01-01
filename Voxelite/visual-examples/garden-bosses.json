@@ -8,7 +8,7 @@
   // another turn (its quake's wave runs through the floor's own blocks) instead of opening; the "damage" then kills them
   // with the hearts. bloom-hearts shows the rocks after each dead heart while it cowers, then its sweep with two and three
   // arms, each longer. The stag bellows for boars and spores soon after it wakes and again through stag-calm. Generated
-  // by a throwaway loop; run with VOXEL_TIME=147 from OpenGLTest/.
+  // by a throwaway loop; run with VOXEL_TIME=147 from Voxelite/.
   "output": "visual/garden-bosses",
   "testWorld": {
     "floor": { "top": 20 },

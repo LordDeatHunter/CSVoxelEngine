@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Climate;
+using Voxelite.Chunks;
+using Voxelite.Effects.Climate;
 
-namespace VoxelEngine.Map;
+namespace Voxelite.Map;
 
 /// <summary>Whether a chunk can be read by the map: not loaded, loaded but all air, or holding blocks.</summary>
 public enum MapChunkState : byte

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Building;
+namespace Voxelite.Simulation.Building;
 
 /// <summary>
 /// One big machine being built in the world (<see cref="CraftingRecipe.BuiltAtSite"/>): the recipe it follows and the

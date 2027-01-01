@@ -1,10 +1,10 @@
 using System.Linq;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.InventoryPanel;
+namespace Voxelite.Tests.UI.InventoryPanel;
 
 /// <summary>
 /// A hotbar slot dragged onto another moves what it shows there and swaps the destination's contents back into its own

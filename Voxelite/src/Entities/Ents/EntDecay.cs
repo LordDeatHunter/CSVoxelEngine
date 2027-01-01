@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Ents;
+namespace Voxelite.Entities.Ents;
 
 /// <summary>How a dead <see cref="ForestEnt"/> goes, as a function of the seconds since the killing blow alone, so a client's
 /// mirror shows the same: its crown turns and sheds, its eyes go out, and the forest takes the fallen trunk back

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting.Shapes;
-using VoxelEngine.Magic.Sprites;
-using VoxelEngine.Magic.Tip;
+using Voxelite.Magic.Arcana.Casting.Shapes;
+using Voxelite.Magic.Sprites;
+using Voxelite.Magic.Tip;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Charging;
+namespace Voxelite.Magic.Arcana.Casting.Charging;
 
 /// <summary>
 /// The orbs of a spell being charged, a <see cref="World"/> component built only where frames are drawn; main thread

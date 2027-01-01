@@ -1,7 +1,7 @@
 {
   // Every piece of eyewear (tools/generate-player-eyewear.py) on stand-ins side by side from three sides: on cropped heads, on the
   // left eye, with hair, other noses, ears and beards, under every head armor, and the hair ties in other colors. Run from
-  // OpenGLTest/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-eyewear.json, again with VOXEL_RENDERER=vulkan.
+  // Voxelite/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-eyewear.json, again with VOXEL_RENDERER=vulkan.
   "output": "visual/player-eyewear",
   "steps": [
     {"op": "creative", "on": true},

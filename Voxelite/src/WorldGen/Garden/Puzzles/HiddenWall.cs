@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Simulation.Garden.Puzzles;
+using Voxelite.Simulation.Garden.Puzzles;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// A room that looks empty: finding any of its floor's hidden nooks (<see cref="GardenNook"/>) finishes it, whichever room's

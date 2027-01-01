@@ -1,7 +1,7 @@
 using System;
 using System.Text;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The one rule for a player's name, which keys their save file on a server (<see cref="Saves.ServerPlayerSaves"/>): between

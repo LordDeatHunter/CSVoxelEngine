@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// The player's air while the eye is under water, GL-free: it drains over

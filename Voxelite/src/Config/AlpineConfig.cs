@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The alpine land's knobs (<c>WorldGen/Alps</c>, Dynamic worlds only): the alpine regions, whole mountain countries of

@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Rendering.Geometry;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.Content.Blocks;
+using Voxelite.Data;
+using Voxelite.Effects.Climate;
+using Voxelite.Rendering.Geometry;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// One face of a plain cube, ready but for its place: the vertices every quad the greedy pass merges from faces of one key

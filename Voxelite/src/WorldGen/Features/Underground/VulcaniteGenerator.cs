@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Hell;
+using Voxelite.Content;
+using Voxelite.WorldGen.Hell;
 
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// Vulcanite ore veins, the tier above iron: the same <see cref="OreNoiseLattice"/> deposits on a noise of their own,

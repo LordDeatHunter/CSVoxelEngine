@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Chunks;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation.Chests;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Lanterns;
+namespace Voxelite.Simulation.Lanterns;
 
 /// <summary>Authoritative placed lantern ownership, access, ticking and persistence. Unloaded lanterns pause. A lantern
 /// cell with no entry was generated (a structure's lantern, never touched): it is stocked with one fragile everfuel

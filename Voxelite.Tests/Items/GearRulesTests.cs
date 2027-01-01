@@ -1,11 +1,11 @@
 using System.Linq;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Items;
+namespace Voxelite.Tests.Items;
 
 /// <summary>
 /// The rules gear adds on top of the pools: armor against each kind of blow, effect immunity, passives, rolled

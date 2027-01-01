@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Simulation.Garden.Puzzles;
+using Voxelite.Content.Structures;
+using Voxelite.Simulation.Garden.Puzzles;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// The climb of the tall room (<see cref="GardenSpace.IsTall"/>): once round its walls and up, by a vine, over ledges of moss

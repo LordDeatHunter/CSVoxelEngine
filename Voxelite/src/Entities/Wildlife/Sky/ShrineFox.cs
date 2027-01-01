@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities.Wildlife.Sky;
+namespace Voxelite.Entities.Wildlife.Sky;
 
 /// <summary>
 /// The shrine fox: a pale, three-tailed fox that watches a player from a distance. Somebody who comes near sends it off,

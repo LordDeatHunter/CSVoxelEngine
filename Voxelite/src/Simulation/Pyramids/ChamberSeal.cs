@@ -1,6 +1,6 @@
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Simulation.Tower;
 
-namespace VoxelEngine.Simulation.Pyramids;
+namespace Voxelite.Simulation.Pyramids;
 
 /// <summary>
 /// The slab in a burial chamber's doorway while its pharaoh is fought, on the authoritative side. Shut, all nine cells

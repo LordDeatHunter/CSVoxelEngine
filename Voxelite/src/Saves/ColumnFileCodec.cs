@@ -2,11 +2,11 @@ using System;
 using System.Buffers.Binary;
 using System.IO;
 using System.IO.Compression;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Sources;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// The on-disk format of one imported chunk column's <see cref="ColumnData"/>

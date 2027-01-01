@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>What a dungeon counts for the players in it (<see cref="DungeonRow"/>). The order is the row of its icons in
 /// the strip's sheet (<c>ui/dungeons/pieces.png</c>) and its byte on the wire.</summary>

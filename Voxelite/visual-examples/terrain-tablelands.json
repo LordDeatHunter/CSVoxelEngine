@@ -1,5 +1,5 @@
 {
-  // Tablelands (BIOMEGEN Open: plateaus and terraces): run from OpenGLTest/ with
+  // Tablelands (BIOMEGEN Open: plateaus and terraces): run from Voxelite/ with
   //   VOXEL_TIME=200 VOXEL_SCRIPT=visual-examples/terrain-tablelands.json
   // Storeless seed 1337 selects Dynamic. The vantage points come from a headless probe over
   // TerrainShelves.TablelandMask and TerrainGenerator.LandHeight (default seed):

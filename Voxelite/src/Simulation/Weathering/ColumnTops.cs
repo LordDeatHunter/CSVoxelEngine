@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.Simulation.Weathering;
+namespace Voxelite.Simulation.Weathering;
 
 /// <summary>
 /// Finds the exposed top of a world column, the cell falling weather lands on, without a heightmap and without

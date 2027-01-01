@@ -1,22 +1,22 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Interaction;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
-using static VoxelEngine.Chunks.Chunk;
-using static VoxelEngine.Chunks.Meshing.ChunkLighting;
-using static VoxelEngine.Chunks.Meshing.ChunkFaceTables;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.Data;
+using Voxelite.Effects.Climate;
+using Voxelite.Effects.Lighting;
+using Voxelite.Interaction;
+using Voxelite.Rendering.Geometry;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
+using static Voxelite.Chunks.Chunk;
+using static Voxelite.Chunks.Meshing.ChunkLighting;
+using static Voxelite.Chunks.Meshing.ChunkFaceTables;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// The one definition of how a cell looks: for one cell of a padded snapshot, picks the emitter its

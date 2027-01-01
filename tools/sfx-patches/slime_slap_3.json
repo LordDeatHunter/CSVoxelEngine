@@ -7,7 +7,7 @@
       "id": "slap",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/slime_hit_3.wav",
+        "file": "../../Voxelite/assets/sfx/slime_hit_3.wav",
         "pitch_semitones": -4.0,
         "start_ms": 0
       },
@@ -54,7 +54,7 @@
       "id": "body",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_8.wav",
+        "file": "../../Voxelite/assets/sfx/squish_8.wav",
         "pitch_semitones": -6,
         "start_ms": 0
       },
@@ -165,7 +165,7 @@
       "id": "peel",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_2.wav",
+        "file": "../../Voxelite/assets/sfx/squish_2.wav",
         "pitch_semitones": -4,
         "start_ms": 0
       },

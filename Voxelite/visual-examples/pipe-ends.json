@@ -1,5 +1,5 @@
 {
-  // Pipe arm end caps: run with VOXEL_SCRIPT=visual-examples/pipe-ends.json VOXEL_TIME=147 from OpenGLTest/. Shots land
+  // Pipe arm end caps: run with VOXEL_SCRIPT=visual-examples/pipe-ends.json VOXEL_TIME=147 from Voxelite/. Shots land
   // in visual/pipe-ends/. On the grass of machines.json (ground 13): a wooden chest, an item pipe and a quern in a row
   // with a second pipe east of the quern; an anvil with an item pipe east of it; a water source with fluid pipes east of
   // and above it; and a quern hanging in the air with an item pipe on each of its six sides. Every arm into a container

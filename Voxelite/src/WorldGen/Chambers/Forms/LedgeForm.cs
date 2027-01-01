@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Chambers.Forms;
+namespace Voxelite.WorldGen.Chambers.Forms;
 
 /// <summary>
 /// A shelf on a chamber's wall: a level walk at <paramref name="ledgeY"/> growing out of the wall into the room over the

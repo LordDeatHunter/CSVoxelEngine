@@ -1,5 +1,5 @@
 {
-  // The crystals that grow out of the gem blocks (FaceCluster). Run from OpenGLTest/ with VOXEL_TIME=147
+  // The crystals that grow out of the gem blocks (FaceCluster). Run from Voxelite/ with VOXEL_TIME=147
   // VOXEL_SCRIPT=visual-examples/crystal-clusters.json, again with VOXEL_TIME=1494 for the glow at night, and with
   // VOXEL_RENDERER=vulkan. Everything but the cave is set in the air over the origin, so no terrain change moves it.
   // Shots land in visual/crystal-clusters/.

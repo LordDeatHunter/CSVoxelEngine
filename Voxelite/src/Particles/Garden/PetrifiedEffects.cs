@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Garden.Restoration;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Items;
+using Voxelite.Simulation.Garden.Restoration;
 
-namespace VoxelEngine.Particles.Garden;
+namespace Voxelite.Particles.Garden;
 
 /// <summary>
 /// What a petrified thing in restoring water looks like while it turns back: it shakes harder and harder, chips of stone fly

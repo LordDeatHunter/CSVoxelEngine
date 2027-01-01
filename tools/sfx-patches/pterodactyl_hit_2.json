@@ -7,7 +7,7 @@
       "id": "cry0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/crow_death_2.wav",
+        "file": "../../Voxelite/assets/sfx/crow_death_2.wav",
         "pitch_semitones": 6.0,
         "start_ms": 30
       },

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>What stops a craggy range at a column, each 0..1 weight as <c>TerrainGenerator.LandHeightCore</c> read it.</summary>
 internal readonly record struct CraggyClimate(float Ocean, float Desert, float Wetland, Biome Biome)

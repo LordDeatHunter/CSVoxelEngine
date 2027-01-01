@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// The look and capacity of an ingot pile (<see cref="VoxelEngine.Simulation.Ingots.IngotPileManager"/>): layers of
+/// The look and capacity of an ingot pile (<see cref="Voxelite.Simulation.Ingots.IngotPileManager"/>): layers of
 /// <see cref="PerLayer"/> ingots side by side with a small gap, each layer turned 90 degrees from the one below.
 /// </summary>
 public static class IngotPileConfig

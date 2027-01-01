@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Spires;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Spires;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// Writes a chunk's share of the waterfalls of <see cref="WaterfallSites"/> (and of the spire falls, <see cref="SpireFalls"/>),

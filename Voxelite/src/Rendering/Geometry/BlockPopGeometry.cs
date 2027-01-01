@@ -1,18 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Interaction.Wheels;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Models;
+using Voxelite.Content.Shapes;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Interaction;
+using Voxelite.Interaction.Wheels;
+using Voxelite.Simulation.Power;
 
-namespace VoxelEngine.Rendering.Geometry;
+namespace Voxelite.Rendering.Geometry;
 
 /// <summary>
 /// The mining and placement pop: the cell's own chunk geometry (<see cref="CellMesher"/>, the same emitters that draw

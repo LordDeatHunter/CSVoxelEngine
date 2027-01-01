@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms.Moves;
+namespace Voxelite.Entities.Sandworms.Moves;
 
 /// <summary>The encircle (CB-13), enraged only: the worm circles its target under the sand, the circle following it, then
 /// a ring of eruptions with one gap closes in on where it stood (<see cref="SandRing"/>) while the worm goes on

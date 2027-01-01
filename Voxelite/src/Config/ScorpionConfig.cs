@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the giant scorpion (<c>Scorpion</c>) of the desert and its caves: its body and three attacks, and

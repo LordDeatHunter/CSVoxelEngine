@@ -7,7 +7,7 @@
       "id": "rumble",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_3.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_3.wav",
         "pitch_semitones": -14,
         "start_ms": 0
       },
@@ -62,7 +62,7 @@
       "id": "on",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_1.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_1.wav",
         "pitch_semitones": -15,
         "start_ms": 0
       },

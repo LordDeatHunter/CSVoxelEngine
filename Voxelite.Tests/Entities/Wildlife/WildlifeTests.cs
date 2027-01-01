@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Networking;
+using Voxelite.Simulation;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.Entities.Wildlife;
+namespace Voxelite.Tests.Entities.Wildlife;
 
 /// <summary>The animals of the wild, driven headless.</summary>
 public sealed class WildlifeTests

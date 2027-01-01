@@ -1,6 +1,6 @@
 {
   // The circle screen's slot rail under each staff the game ships (two, four and five slots), at two GUI scales: run with
-  // VOXEL_SCRIPT=visual-examples/staff-slots.json from OpenGLTest/. Shots land in visual/staff-slots/.
+  // VOXEL_SCRIPT=visual-examples/staff-slots.json from Voxelite/. Shots land in visual/staff-slots/.
   "steps": [
     { "op": "wait", "seconds": 8 },
     { "op": "creative" },

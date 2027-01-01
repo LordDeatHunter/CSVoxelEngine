@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.CaveMobs;
+namespace Voxelite.Tests.Entities.CaveMobs;
 
 /// <summary>The rules of the Magma Elemental's fight, simulated headless (<see cref="MagmaFightRig"/>).</summary>
 public sealed class MagmaFightTests

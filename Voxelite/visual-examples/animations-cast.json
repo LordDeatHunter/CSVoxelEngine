@@ -1,6 +1,6 @@
 {
   // The staff cast's gesture and its bolts: run with VOXEL_SCRIPT=visual-examples/animations-cast.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/animations-cast/. The player hovers over
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/animations-cast/. The player hovers over
   // spell-forms.json's flat, dry forest clearing (ground at y 9..10) while the chunks load, then stands on it in
   // creative (no flight, so the pose is the standing one and nothing can hurt it) with the wooden staff in
   // hand. The `player` op's `cast` action plays the gesture only (the staff raised, then thrust forward and

@@ -1,16 +1,16 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Data;
-using VoxelEngine.Items;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Forge;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Content;
+using Voxelite.Content.Recipes;
+using Voxelite.Data;
+using Voxelite.Items;
+using Voxelite.UI;
+using Voxelite.UI.Forge;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// A work station's recipe list, in the [E] panel's dress: the panel frame with its seam, the station's name,

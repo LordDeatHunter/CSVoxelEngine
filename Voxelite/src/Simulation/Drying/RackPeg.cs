@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Drying;
+namespace Voxelite.Simulation.Drying;
 
 /// <summary>What hangs on one peg of a drying rack.</summary>
 /// <param name="InputId">The item that was hung up, 0 for a bare peg. It stays the input once dry: the seconds say which.</param>

@@ -1,6 +1,6 @@
 {
   // The sky islands' own ground (sky-look): skystone, skysoil and the one sky grass whose tint fades from the
-  // meadow's sea green to the frost highland's ice blue. Run from OpenGLTest/ with
+  // meadow's sea green to the frost highland's ice blue. Run from Voxelite/ with
   //   VOXEL_TIME=294 VOXEL_SCRIPT=visual-examples/sky-look.json
   // Shots land in visual/sky-look/. On the default seed (Dynamic) one landmass plate carries the whole blend: along
   // the line from (466, 2991) (frost weight 0, top 364) to (366, 3115) (0.92, top 367), direction (-0.62, 0.78); the

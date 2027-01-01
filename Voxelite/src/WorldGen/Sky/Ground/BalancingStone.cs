@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky.Ground;
+namespace Voxelite.WorldGen.Sky.Ground;
 
 /// <summary>
 /// One standing stone of the biome of balancing stones (<see cref="BalancingStones"/>): the column in its middle, the top

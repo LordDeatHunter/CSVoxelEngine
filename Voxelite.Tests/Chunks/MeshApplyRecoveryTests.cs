@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks.Meshing;
+using Voxelite.Chunks.Meshing;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks;
+namespace Voxelite.Tests.Chunks;
 
 /// <summary>Completed results keep one owner across an interrupted main-thread drain.</summary>
 public sealed class MeshApplyRecoveryTests

@@ -1,6 +1,6 @@
 {
   // A held beam swept across the view: run with VOXEL_SCRIPT=visual-examples/staff-beam-sweep.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/staff-beam-sweep/. The player stands in spell-forms.json's clearing with
+  // from Voxelite/. Shots land in visual/staff-beam-sweep/. The player stands in spell-forms.json's clearing with
   // the crystal staff, a beam circle bound to it, and holds the cast button while the view turns 60 degrees in 1.2 s
   // (`channel`); eight consecutive frames are saved from the middle of each sweep, first person and then from the
   // shoulder camera. One beam must run from the staff's tip to the crosshair in every frame and move with the view.

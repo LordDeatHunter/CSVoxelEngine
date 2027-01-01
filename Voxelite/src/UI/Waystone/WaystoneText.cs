@@ -1,7 +1,7 @@
 using System.Globalization;
-using VoxelEngine.Simulation.Waystones;
+using Voxelite.Simulation.Waystones;
 
-namespace VoxelEngine.UI.Waystone;
+namespace Voxelite.UI.Waystone;
 
 /// <summary>The waystone screen's strings, GL-free: the fixed labels, the mana footer rule and a toast per refusal.</summary>
 public static class WaystoneText

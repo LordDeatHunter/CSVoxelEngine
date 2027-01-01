@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Effects.Water.Shores;
+namespace Voxelite.Effects.Water.Shores;
 
 /// <summary>The fluids that have waves (<see cref="BlockType.Waves"/>), each with the number the shore field and the world
 /// shader know it by: its place in <see cref="Profiles"/>.</summary>

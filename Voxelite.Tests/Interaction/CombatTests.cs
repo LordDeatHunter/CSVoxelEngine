@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Interaction;
+using Voxelite.Interaction;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 public sealed class CombatTests
 {

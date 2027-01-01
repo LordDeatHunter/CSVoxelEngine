@@ -1,11 +1,11 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.Rendering.Overlays.Widgets;
-using VoxelEngine.UI.Quests;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Rendering.Overlays;
+using Voxelite.Rendering.Overlays.Widgets;
+using Voxelite.UI.Quests;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// The quest editor's page list, the same rows as the in-game book's (<see cref="QuestPageListRenderer"/>): a click opens

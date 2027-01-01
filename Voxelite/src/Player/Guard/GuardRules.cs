@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Player.Guard;
+namespace Voxelite.Player.Guard;
 
 /// <summary>
 /// The guard's rules, GL-free and shared by singleplayer, a client and the server: what in hand guards, which blows a

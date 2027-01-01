@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-PLAYER = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "models" / "player"
+PLAYER = Path(__file__).resolve().parent.parent / "Voxelite" / "assets" / "models" / "player"
 WIDTH, HEIGHT = 224, 176
 
 # ---- the contract the clothes, the hair, the armor and the poses are made to ----
@@ -235,7 +235,7 @@ def model():
 def project(body):
     """The Blockbench 5 project of the body, its skin beside it."""
     def key(*name):
-        return str(uuid.uuid5(uuid.NAMESPACE_URL, "voxelengine/player/" + "/".join(map(str, name))))
+        return str(uuid.uuid5(uuid.NAMESPACE_URL, "voxelite/player/" + "/".join(map(str, name))))
 
     elements, members = [], {part: [] for part in PARTS}
     for index, (part, name, faces) in enumerate(body.elements):

@@ -3,19 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Quests;
-using VoxelEngine.Rendering.Overlays.Widgets;
-using VoxelEngine.Saves;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Map;
-using VoxelEngine.UI.Quests;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Content.Quests;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Quests;
+using Voxelite.Rendering.Overlays.Widgets;
+using Voxelite.Saves;
+using Voxelite.UI;
+using Voxelite.UI.Map;
+using Voxelite.UI.Quests;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The [P] quest book: the open page on a dark grid backdrop, the edges between its visible quests (green into a complete

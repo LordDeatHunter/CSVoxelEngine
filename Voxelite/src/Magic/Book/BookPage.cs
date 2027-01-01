@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Arcana;
+using Voxelite.Content.Arcana;
 
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>
 /// What the held book's left page shows its holder, GL-free: the thing under study, how far the hold has come and

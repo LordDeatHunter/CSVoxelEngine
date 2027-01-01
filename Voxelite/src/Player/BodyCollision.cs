@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Player.Swimming;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
+using Voxelite.Player.Swimming;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// The player-body collision rule and the stepped moves through it, split out of

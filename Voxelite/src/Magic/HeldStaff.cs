@@ -1,9 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.Magic.Arcana;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Magic;
+namespace Voxelite.Magic;
 
 /// <summary>
 /// The staff in an inventory's hand and its selected spell slot: the lookup every cast, the slot cycle

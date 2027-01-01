@@ -1,8 +1,8 @@
 using System;
 using Silk.NET.OpenGL;
-using VoxelEngine.Settings;
+using Voxelite.Settings;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>
 /// Reads the <see cref="HardwareInfo"/> the recommended preset is picked from: the GL renderer and vendor strings,

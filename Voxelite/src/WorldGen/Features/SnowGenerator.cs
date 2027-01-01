@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Cold weather: freezes a cold column's surface water into a walkable ice lid (<see cref="SurfaceFreezes"/>)

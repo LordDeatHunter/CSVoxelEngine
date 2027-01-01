@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Entities;
+using Voxelite.Entities.TowerMobs;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Tower;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Tower;
+namespace Voxelite.Tests.Simulation.Tower;
 
 /// <summary>The bone piles (<see cref="SkeletonPileManager"/>).</summary>
 public sealed class SkeletonPileManagerTests

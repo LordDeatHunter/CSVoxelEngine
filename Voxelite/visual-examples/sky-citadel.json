@@ -1,5 +1,5 @@
 {
-  // Sky citadel: run with VOXEL_SCRIPT=visual-examples/sky-citadel.json VOXEL_TIME=147 from OpenGLTest/ (default seed,
+  // Sky citadel: run with VOXEL_SCRIPT=visual-examples/sky-citadel.json VOXEL_TIME=147 from Voxelite/ (default seed,
   // Dynamic). Films the citadel whose keep stands at (264, -2698): keep, towers and bridges from the east (the sky's mobs
   // cleared), the keep, along the bridge north to a tower, and the vault chest on the keep's dais. Shots land in
   // visual/sky-citadel/.

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>Where on the body a <see cref="Scar"/> lies, in the order the customization page lists them. In snake case it is the
 /// <c>place</c> of a scar's file.</summary>

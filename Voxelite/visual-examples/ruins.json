@@ -1,5 +1,5 @@
 {
-  // Ruins: run with VOXEL_SCRIPT=visual-examples/ruins.json VOXEL_TIME=147 from OpenGLTest/ (default seed). Frames the surface
+  // Ruins: run with VOXEL_SCRIPT=visual-examples/ruins.json VOXEL_TIME=147 from Voxelite/ (default seed). Frames the surface
   // ruined hall at (-1264, 1318) from above its taiga canopy. Shots land in visual/ruins/.
   "steps": [
     { "op": "fly", "on": true },

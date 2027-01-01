@@ -1,4 +1,4 @@
-// The far shadow cascade (FarShadowMaps): its shadows must glide, never step or pop. Run from OpenGLTest/:
+// The far shadow cascade (FarShadowMaps): its shadows must glide, never step or pop. Run from Voxelite/:
 //   VOXEL_TIME=940 VOXEL_DEBUG=1 VOXEL_SCRIPT=visual-examples/far-shadow.json
 // VOXEL_TIME 940 puts the shots at a sun about 5 degrees up, whose long shadows reach the far
 // cascade. The eye hovers 30 blocks over

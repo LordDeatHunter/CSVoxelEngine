@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Magic.Arcana.Casting.Self;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
+using Voxelite.Content.Arcana;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Magic.Arcana.Casting.Self;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Magic.Arcana.Casting.Self;
+namespace Voxelite.Tests.Magic.Arcana.Casting.Self;
 
 /// <summary>What the ring's traits add to a spell cast on yourself, each by the trait table's self text, on a server's
 /// flat world.</summary>

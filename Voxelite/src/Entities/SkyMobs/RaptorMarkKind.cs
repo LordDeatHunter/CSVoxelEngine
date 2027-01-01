@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.SkyMobs;
+namespace Voxelite.Entities.SkyMobs;
 
 /// <summary>Which attack a <see cref="RaptorMark"/> belongs to, which fixes its outline.</summary>
 public enum RaptorMarkKind : byte

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms;
+namespace Voxelite.Entities.Sandworms;
 
 /// <summary>One mouthful of venom due now: the manager lobs it from the worm's lips.</summary>
 /// <param name="Spot">The point it is meant for.</param>

@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Player;
-using VoxelEngine.VisualTest;
+using Voxelite.Player;
+using Voxelite.VisualTest;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>The rope and the block flags behind it.</summary>
 [Collection("Worldgen seed")]

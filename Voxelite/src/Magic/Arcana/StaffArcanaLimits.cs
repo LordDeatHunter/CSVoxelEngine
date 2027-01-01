@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Arcana;
+using Voxelite.Content.Arcana;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// What a staff holds (its <c>staff.arcana</c>): how many spell circles, how many ring orbs each may

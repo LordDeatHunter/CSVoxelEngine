@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>
 /// The 3D shape an item is drawn as while it flies as a projectile, and nowhere else (its JSON <c>throwModel</c>): the

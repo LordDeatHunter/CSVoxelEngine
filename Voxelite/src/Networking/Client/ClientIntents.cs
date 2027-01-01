@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Networking.Client;
+namespace Voxelite.Networking.Client;
 
 /// <summary>
 /// What a multiplayer client's world reports to whoever sends it on: the cells its own actions predicted and the actions the

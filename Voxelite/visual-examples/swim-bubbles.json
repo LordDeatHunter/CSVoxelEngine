@@ -1,6 +1,6 @@
 {
   // Swim stroke bubbles: run with VOXEL_SCRIPT=visual-examples/swim-bubbles.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/swim-bubbles/.
+  // from Voxelite/. Shots land in visual/swim-bubbles/.
   // Fully submerged in the deep sea at x~432, z~0 (10+ blocks deep, sea level 0; see
   // animations-swim.json). Each stroke lets out a burst of bubbles just in front of the head, which
   // then stay in the water where they were let out while the swimmer glides on.

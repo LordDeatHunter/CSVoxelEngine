@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation.Garden.Puzzles;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Networking;
+using Voxelite.Simulation.Garden.Puzzles;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// How far the world got in one Lost Garden, shared by everyone in it: the rooms that are finished, the small keys taken

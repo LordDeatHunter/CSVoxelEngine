@@ -1,5 +1,5 @@
 {
-  // Creative players and chests: run with VOXEL_SCRIPT=visual-examples/creative-chest.json VOXEL_TIME=147 from OpenGLTest/.
+  // Creative players and chests: run with VOXEL_SCRIPT=visual-examples/creative-chest.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/creative-chest/. On a flat test world a creative player who owns nothing presses a number key over
   // a catalog row (one is granted and shown in that slot), then fills an open chest from the catalog with a shift-click,
   // a ctrl-click (the amount popup) and a drag, and takes a stack out again by a drag.

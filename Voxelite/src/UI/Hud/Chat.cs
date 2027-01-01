@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Map.Waypoints;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Map.Waypoints;
+using Voxelite.Rendering.Overlays;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>Who a chat line came from: a player (shown "Name: text") or the game itself.</summary>
 public enum ChatKind
@@ -27,7 +27,7 @@ public readonly record struct ChatMessage(ChatKind Kind, string Sender, string T
 /// <summary>
 /// GL-free state of the universal chat, shared by singleplayer and multiplayer: a bounded log of
 /// the most recent lines, a single-line input field, a sent-message history walked with the arrow
-/// keys, and the open/closed flag the HUD reads. <see cref="VoxelEngine.App.InputEvents"/> and <see cref="VoxelEngine.App.ChatInput"/> feed it typed characters
+/// keys, and the open/closed flag the HUD reads. <see cref="Voxelite.App.InputEvents"/> and <see cref="Voxelite.App.ChatInput"/> feed it typed characters
 /// and keys; <see cref="ChatRenderer"/> only reads it. A line may carry a link (<see cref="ChatLink"/>), kept only when
 /// it fits its text; a click on it puts its command into the input through <see cref="Suggest"/>.
 /// <para>

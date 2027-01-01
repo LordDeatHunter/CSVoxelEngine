@@ -1,8 +1,8 @@
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Arcana;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Guide;
+namespace Voxelite.UI.Guide;
 
 /// <summary>
 /// The Codex Arcana's deeper texts (the <c>lore</c> field of a block's, an item's or an entity's JSON), GL-free: a thing's

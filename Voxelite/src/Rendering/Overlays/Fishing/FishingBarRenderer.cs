@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Simulation.Fishing;
-using VoxelEngine.UI.Fishing;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Simulation.Fishing;
+using Voxelite.UI.Fishing;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Fishing;
+namespace Voxelite.Rendering.Overlays.Fishing;
 
 /// <summary>
 /// The reel minigame's HUD bar (<see cref="FishingBarState"/>): a frame, a label saying what to do or how it ended, the

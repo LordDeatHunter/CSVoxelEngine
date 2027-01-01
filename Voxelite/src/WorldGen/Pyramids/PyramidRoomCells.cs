@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Pyramids;
+namespace Voxelite.WorldGen.Pyramids;
 
 /// <summary>
 /// What each kind of pyramid room holds, authored in the room's own frame (<see cref="PyramidRoom.ToRoom"/>: <c>a</c> along

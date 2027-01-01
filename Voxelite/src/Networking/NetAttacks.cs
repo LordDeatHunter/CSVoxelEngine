@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Interaction;
+using Voxelite.Content.Blocks;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// What each <see cref="NetAttackKind"/> stands for, in one place: the attack pattern the held item

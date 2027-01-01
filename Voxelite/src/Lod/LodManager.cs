@@ -2,15 +2,15 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Chunks.Streaming;
-using VoxelEngine.Lod.Cells;
-using VoxelEngine.Lod.Distant;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Sources;
+using Voxelite.Chunks.Streaming;
+using Voxelite.Lod.Cells;
+using Voxelite.Lod.Distant;
+using Voxelite.Player;
+using Voxelite.Rendering.Geometry;
 
-namespace VoxelEngine.Lod;
+namespace Voxelite.Lod;
 
 /// <summary>
 /// Manages far-LOD regions across all LOD levels: a pool of

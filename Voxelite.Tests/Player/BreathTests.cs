@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>Drowning: the air drains only with the head under water, refills once it is out, and an
 /// empty lung bills blows to the pool; creative and flight never drain, and a server bills the

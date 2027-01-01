@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities.Dinosaurs;
+namespace Voxelite.Entities.Dinosaurs;
 
 /// <summary>
 /// Whether there is room for a pair of wide wings, GL-free: what a <see cref="Pterodactyl"/> asks before it flies a circle or

@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.ChestFilter;
+namespace Voxelite.UI.ChestFilter;
 
 /// <summary>GL-free geometry of the magnifying glass's search screen in canvas units, centered on the canvas: a title, the
 /// field, a hint, and CLEAR and CONFIRM side by side. The draw (<c>ChestFilterRenderer</c>) and the clicks

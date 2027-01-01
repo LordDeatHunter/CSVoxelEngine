@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// Which threads share their <see cref="GenerationalCache{TKey,TValue}"/> misses (PERF G17). A thread that has called

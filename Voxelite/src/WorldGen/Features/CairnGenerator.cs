@@ -1,7 +1,7 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
+using Voxelite.Chunks;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Cairns: a small cobblestone stack — three cells and a one-stone pebble hat — on a local height

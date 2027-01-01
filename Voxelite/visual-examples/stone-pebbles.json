@@ -1,6 +1,6 @@
 {
   // Stone pebbles and cobbled stones: run with VOXEL_SCRIPT=visual-examples/stone-pebbles.json, VOXEL_TIME=147
-  // (working directory OpenGLTest/). Lands on the ground near spawn, looks down at the stone scatter (gray stone
+  // (working directory Voxelite/). Lands on the ground near spawn, looks down at the stone scatter (gray stone
   // pebbles; the rarer flint piles are a darker brown-gray), then places the cobbled stones in a row and films them.
   "steps": [
     { "op": "creative" },

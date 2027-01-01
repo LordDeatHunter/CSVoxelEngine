@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities.Hazards;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities.Hazards;
 
-namespace VoxelEngine.Entities.Wildlife.Sky;
+namespace Voxelite.Entities.Wildlife.Sky;
 
 /// <summary>
 /// The way a <see cref="ShrineFox"/> leads: the cells its feet pass, from beside it to the last one before the cache,

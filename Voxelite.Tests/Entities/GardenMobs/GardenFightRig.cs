@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Garden;
+using Voxelite.Entities;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Garden;
 
-namespace VoxelEngine.Tests.Entities.GardenMobs;
+namespace Voxelite.Tests.Entities.GardenMobs;
 
 /// <summary>
 /// A garden boss fought headless, the way the world runs it: its manager raises it in a hall given as plain data and ticks

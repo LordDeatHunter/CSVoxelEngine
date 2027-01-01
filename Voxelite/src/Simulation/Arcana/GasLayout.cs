@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Simulation.Arcana;
+namespace Voxelite.Simulation.Arcana;
 
 /// <summary>
 /// Where an alembic's gas layers stand in its glass, GL-free (the arcana works pass draws them): the chamber inside the

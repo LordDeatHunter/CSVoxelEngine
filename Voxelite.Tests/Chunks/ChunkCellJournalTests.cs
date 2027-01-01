@@ -1,12 +1,12 @@
 using System.Collections.Concurrent;
 using System.Numerics;
 using System.Collections.Generic;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Networking;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks;
+namespace Voxelite.Tests.Chunks;
 
 /// <summary>
 /// The raw-write journal a server hooks to broadcast every cell change, including simulation steps

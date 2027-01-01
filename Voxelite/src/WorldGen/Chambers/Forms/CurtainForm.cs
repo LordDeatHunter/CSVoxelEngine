@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Chambers.Forms;
+namespace Voxelite.WorldGen.Chambers.Forms;
 
 /// <summary>
 /// A hanging rock curtain: a folded sheet <paramref name="thickness"/> each side of its middle (more than a cell

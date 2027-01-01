@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Core;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Core;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Sky.Homes;
+namespace Voxelite.WorldGen.Sky.Homes;
 
 /// <summary>
 /// The homes of the vanished sky people: at most one lone home or bell pavilion in every cell of

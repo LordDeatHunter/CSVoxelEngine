@@ -1,6 +1,6 @@
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>A shared waypoint's card in the chat log as <see cref="ChatLogLayout"/> laid it out.</summary>
 /// <param name="Message">The index into <see cref="ChatView.Messages"/> of the message it belongs to.</param>

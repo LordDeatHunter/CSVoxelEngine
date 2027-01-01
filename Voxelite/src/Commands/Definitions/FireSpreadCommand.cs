@@ -1,4 +1,4 @@
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/firespread [on|off]</c>: whether a burning block hands its fire on to the blocks around it, for the
 /// whole world; on by default and saved with it. Off, a lit block still burns away, alone. Without a word it says which

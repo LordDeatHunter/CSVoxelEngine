@@ -1,4 +1,4 @@
-"""Deterministic generator of the sky islands' peaceful animals. Writes, under OpenGLTest/assets:
+"""Deterministic generator of the sky islands' peaceful animals. Writes, under Voxelite/assets:
 
     models/entity/sky_manta.bbmodel      the manta with its embedded skin and clips
     models/entity/cloud_sheep.bbmodel    the same for the cloud sheep

@@ -1,6 +1,6 @@
-using VoxelEngine.Player.Look;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>What the character page calls the place a scar is on, with the wearer's side as everywhere on it. GL-free.</summary>
 public static class ScarPlaces

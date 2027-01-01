@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Simulation.Charcoal;
+namespace Voxelite.Simulation.Charcoal;
 
 /// <summary>
 /// The shape rules of a log pile, GL-free and read from cells alone, so a client's mirror answers the same: which blocks

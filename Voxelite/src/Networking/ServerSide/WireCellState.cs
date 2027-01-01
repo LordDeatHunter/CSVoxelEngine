@@ -1,9 +1,9 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Saves;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// The state byte a cell travels with. An untouched pebble pile (state 0) takes its stone count and its obsidian from

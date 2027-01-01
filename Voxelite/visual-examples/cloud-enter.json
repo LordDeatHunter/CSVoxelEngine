@@ -1,5 +1,5 @@
 {
-  // Entering and leaving a drawn cloud: run from OpenGLTest/ with
+  // Entering and leaving a drawn cloud: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cloud-enter.json
   // Shots land in visual/cloud-enter/. The two-layer core over (-384, -60) at that clock: filmed approaching from
   // below, just inside its floor (the layer fading out, no blocks filling the view), deep inside (only the mist),

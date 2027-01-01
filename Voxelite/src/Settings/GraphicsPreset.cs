@@ -1,4 +1,4 @@
-namespace VoxelEngine.Settings;
+namespace Voxelite.Settings;
 
 /// <summary>A named full set of graphics options (<see cref="GraphicsPresets"/>), cheapest first: the order is the
 /// strength order the hardware classification (<see cref="PresetRecommender"/>) compares by.</summary>

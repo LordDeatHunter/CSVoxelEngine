@@ -1,13 +1,13 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Igloos;
-using VoxelEngine.WorldGen.Igloos;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Igloos;
+using Voxelite.WorldGen.Igloos;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Igloos;
+namespace Voxelite.Tests.Simulation.Igloos;
 
 /// <summary>The igloos' yetis (<see cref="IglooDwellers"/>).</summary>
 public sealed class IglooDwellersTests

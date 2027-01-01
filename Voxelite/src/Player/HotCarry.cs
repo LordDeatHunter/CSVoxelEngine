@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Config;
-using VoxelEngine.Content;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Config;
+using Voxelite.Content;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// What carrying hot things costs (GL-free): every different hot thing in the hotbar or the offhand burns, a hot metal

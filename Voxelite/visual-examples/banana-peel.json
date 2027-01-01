@@ -1,5 +1,5 @@
 {
-  // The giant banana peel and the glider slot. Run from OpenGLTest/ with
+  // The giant banana peel and the glider slot. Run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/banana-peel.json
   // Shots land in visual/banana-peel/. A flat lawn with a stone tower 60 blocks high at the origin (its top at y 74).
   // The Gear tab with the glider slot empty, then with the peel in it. A jump off the tower into the peel: springing open

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Entities.TowerMobs;
+using Voxelite.Entities;
+using Voxelite.Entities.Goblins;
+using Voxelite.Entities.Slimes;
+using Voxelite.Entities.TowerMobs;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// The JSON shape of a world's <c>entities.json</c> (<see cref="EntitySaveCodec"/>): the live

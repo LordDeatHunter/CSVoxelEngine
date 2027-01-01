@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.RandomTicks;
+namespace Voxelite.Simulation.RandomTicks;
 
 /// <summary>
 /// What a random tick does to one cell of a block whose <see cref="BlockType.RandomTick"/> names this

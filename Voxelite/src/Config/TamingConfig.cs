@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of tamed animals and mounts (<c>Entities/Taming</c>, <c>Player/Riding</c>). Which food tames a kind, its

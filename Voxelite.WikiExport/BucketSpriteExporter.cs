@@ -1,8 +1,8 @@
 using System.IO;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
+using Voxelite.Graphics;
+using Voxelite.Items;
 
-namespace VoxelEngine.WikiExport;
+namespace Voxelite.WikiExport;
 
 /// <summary>Writes the sprite of every filled bucket as the game shows it: its file holds only the empty bucket, and the
 /// liquid is laid over it at load (<see cref="FluidLayer"/>).</summary>

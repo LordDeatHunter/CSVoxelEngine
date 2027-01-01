@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Entities.Wildlife.Sky;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Entities.Wildlife.Sky;
 
-namespace VoxelEngine.Simulation.SkyFauna;
+namespace Voxelite.Simulation.SkyFauna;
 
 /// <summary>
 /// The peaceful life of the sky islands: takes the wildlife's spawn turns whose player stands in the sky band

@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Saves;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Tower;
+namespace Voxelite.Tests.Simulation.Tower;
 
 /// <summary>
 /// The battle tower locks persist in <c>stations.json</c> (<see cref="TowerManager.Capture"/>,

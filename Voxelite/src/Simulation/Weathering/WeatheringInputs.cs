@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Player.Climate;
-using VoxelEngine.Weather;
+using Voxelite.Player.Climate;
+using Voxelite.Weather;
 
-namespace VoxelEngine.Simulation.Weathering;
+namespace Voxelite.Simulation.Weathering;
 
 /// <summary>
 /// What the sky and the fires are doing this frame, handed by the authoritative <see cref="World"/> to the random tick

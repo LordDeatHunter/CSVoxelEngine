@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
 using Xunit;
 
-namespace VoxelEngine.Tests.Items;
+namespace Voxelite.Tests.Items;
 
 /// <summary>The summon item (<see cref="ItemUseAction.Summon"/> / <see cref="SummonItem"/>), here the dragonfly
 /// wing.</summary>

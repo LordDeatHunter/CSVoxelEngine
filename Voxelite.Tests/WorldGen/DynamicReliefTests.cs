@@ -1,9 +1,9 @@
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>Bounded behavioral checks of the Dynamic range, valley and knoll stage.</summary>
 [Collection("Worldgen seed")]

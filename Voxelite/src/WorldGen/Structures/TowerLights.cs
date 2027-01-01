@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// Where a battle tower's own lights (<see cref="TowerPalette.Light"/>) are set into its walls, GL-free and pure:

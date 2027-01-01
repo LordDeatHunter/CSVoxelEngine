@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>
 /// What <see cref="CommandDispatcher.Suggest"/> offers for a line being typed: the completions for the word at the

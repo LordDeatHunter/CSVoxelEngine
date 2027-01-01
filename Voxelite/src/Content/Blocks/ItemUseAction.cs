@@ -1,7 +1,7 @@
-using VoxelEngine.Items;
-using VoxelEngine.Simulation;
+using Voxelite.Items;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// What right-clicking while holding a pure item does, from the <c>use.action</c> field of
@@ -63,14 +63,14 @@ public enum ItemUseAction
 
     /// <summary>
     /// The Codex Arcana, the open book of the new magic: held, its right-click scans what the holder looks at or opens the
-    /// book's menu (<see cref="VoxelEngine.Magic.Book.HeldBook"/>). The local player's input owns the button; the click
+    /// book's menu (<see cref="Voxelite.Magic.Book.HeldBook"/>). The local player's input owns the button; the click
     /// itself changes nothing, so a server's Use replay claims nothing.
     /// </summary>
     Codex,
 
     /// <summary>
     /// The Field Guide, the early book the Codex Arcana is made from: held open like it, its right-click opens the same
-    /// pages without the arcane ones (<see cref="VoxelEngine.Magic.Book.HeldBook.IsAny(Items.Item)"/>). The click itself
+    /// pages without the arcane ones (<see cref="Voxelite.Magic.Book.HeldBook.IsAny(Items.Item)"/>). The click itself
     /// changes nothing.
     /// </summary>
     FieldGuide,

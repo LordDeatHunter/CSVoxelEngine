@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Structures.Rooms;
+namespace Voxelite.WorldGen.Structures.Rooms;
 
 /// <summary>
 /// What a <see cref="RoomLayout"/> may grow to: <see cref="Floors"/> floors (fewer when a floor finds no room over the

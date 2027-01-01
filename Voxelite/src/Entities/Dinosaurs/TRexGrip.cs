@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Dinosaurs;
+namespace Voxelite.Entities.Dinosaurs;
 
 /// <summary>
 /// A player in a T-rex's jaws: pulled after them by short shoves of its own body, so it is dragged through the air but never

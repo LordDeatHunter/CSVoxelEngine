@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// Tests that load a different content set into the process-global registry

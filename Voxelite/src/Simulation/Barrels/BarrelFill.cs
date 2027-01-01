@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Stations;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Simulation.Barrels;
+namespace Voxelite.Simulation.Barrels;
 
 /// <summary>One liquid in a barrel (<see cref="BarrelContents.Liquids"/>).</summary>
 /// <param name="Liquid">Which liquid.</param>

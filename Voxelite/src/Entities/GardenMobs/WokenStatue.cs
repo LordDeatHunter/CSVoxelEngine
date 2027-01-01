@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Guarding;
+using Voxelite.Chunks;
+using Voxelite.Entities.Guarding;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// The woken statue: an ordinary mossy statue of the Lost Garden until a player comes near, strikes it or its room calls it

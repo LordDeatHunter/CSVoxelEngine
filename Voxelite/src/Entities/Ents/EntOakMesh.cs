@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Data;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Data;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.Entities.Ents;
+namespace Voxelite.Entities.Ents;
 
 /// <summary>
 /// The mesh of an <see cref="EntOak"/>, made by the chunk mesher itself (<see cref="CellBatchMesher"/>), so its bark and its

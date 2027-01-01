@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Garden.Puzzles;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Items;
+using Voxelite.Simulation.Garden.Puzzles;
 
-namespace VoxelEngine.Simulation.Garden.Restoration;
+namespace Voxelite.Simulation.Garden.Restoration;
 
 /// <summary>
 /// Turns petrified things back into what they were (<see cref="Item.Petrified"/>) where they lie in restoring water

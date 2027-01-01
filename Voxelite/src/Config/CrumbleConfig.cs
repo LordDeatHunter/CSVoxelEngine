@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the pieces a broken block falls apart into (<c>Particles/Crumble</c>).</summary>
 public static class CrumbleConfig

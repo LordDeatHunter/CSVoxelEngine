@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Hell;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.Entities.Wildlife;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Hell;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Where one species of critter lives off the surface: the biomes of its realm (a cave, a hell or a sky biome) it

@@ -1,6 +1,6 @@
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// What a battle tower crumbles into when it collapses (<see cref="TowerRuin"/>), by the biome it stands in, so its ruin is

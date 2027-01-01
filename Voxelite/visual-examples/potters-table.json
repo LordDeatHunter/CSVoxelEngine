@@ -1,5 +1,5 @@
 {
-  // The potter's table: run with VOXEL_SCRIPT=visual-examples/potters-table.json VOXEL_TIME=147 from OpenGLTest/.
+  // The potter's table: run with VOXEL_SCRIPT=visual-examples/potters-table.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/potters-table/. A bare table on kiln-bake.json's desert patch, loaded with six mudballs by
   // real right-clicks (the pool's heap), the empty hand's pattern list over every raw piece it makes, the raw pickaxe
   // mold picked, then the empty hand's held left button shaping it (the piece growing on the table, the bar filling)

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>One change of the authoritative <see cref="WireGraph"/> its clients have to hear of: the wire
 /// <paramref name="Id"/> was hung or taken down.</summary>

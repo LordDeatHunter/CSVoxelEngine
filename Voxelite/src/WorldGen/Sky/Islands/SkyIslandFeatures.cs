@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Sky.Ground;
-using VoxelEngine.WorldGen.Sky.Wonders;
-using VoxelEngine.WorldGen.Sky.Wonders.Platforms;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.WorldGen.Sky.Ground;
+using Voxelite.WorldGen.Sky.Wonders;
+using Voxelite.WorldGen.Sky.Wonders.Platforms;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Sky.Islands;
+namespace Voxelite.WorldGen.Sky.Islands;
 
 /// <summary>
 /// The feature an organic island carries (<see cref="SkyIslandFeature"/>): rolled with its plan, and built into its

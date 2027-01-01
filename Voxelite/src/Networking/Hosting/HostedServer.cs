@@ -1,9 +1,9 @@
 using System;
 using System.Net;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Saves;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Networking.Hosting;
+namespace Voxelite.Networking.Hosting;
 
 /// <summary>
 /// A world hosted from the game: the same <see cref="GameServer"/> over the same headless server-mode

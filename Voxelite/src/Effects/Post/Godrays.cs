@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Rendering.ScreenSpace;
+using Voxelite.Effects.Sky;
+using Voxelite.Rendering.ScreenSpace;
 
-namespace VoxelEngine.Effects.Post;
+namespace Voxelite.Effects.Post;
 
 /// <summary>
 /// GL-free twin of the godrays' strength: visible light shafts through trees, clouds and gaps when the

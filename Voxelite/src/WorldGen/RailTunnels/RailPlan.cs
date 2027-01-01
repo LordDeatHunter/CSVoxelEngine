@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.RailTunnels;
+namespace Voxelite.WorldGen.RailTunnels;
 
 /// <summary>
 /// What the terrain asks of one line (<see cref="RailPlans"/>): for each of its samples whether the cell under the bed

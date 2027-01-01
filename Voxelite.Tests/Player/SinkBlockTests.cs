@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Player;
-using VoxelEngine.VisualTest;
+using Voxelite.Player;
+using Voxelite.VisualTest;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The sink and soft-landing block flags.</summary>
 public sealed class SinkBlockTests

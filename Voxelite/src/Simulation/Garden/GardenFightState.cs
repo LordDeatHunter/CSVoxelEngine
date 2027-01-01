@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>Where a <see cref="GardenFight"/> stands after an update.</summary>
 internal enum GardenFightState

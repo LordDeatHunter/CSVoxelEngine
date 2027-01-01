@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Uplands;
+namespace Voxelite.WorldGen.Uplands;
 
 /// <summary>
 /// One accepted earth pillar (<see cref="EarthPillars"/>): its center column, the ground it stands on

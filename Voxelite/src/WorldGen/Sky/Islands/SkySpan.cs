@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky.Islands;
+namespace Voxelite.WorldGen.Sky.Islands;
 
 /// <summary>
 /// One run of an island's cells in a column, inclusive world rows: its lowest cell, its highest, and the highest water

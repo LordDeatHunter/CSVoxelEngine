@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>
 /// A row of equal-width tabs with a gap between them, GL-free (the [E] panel's filter chips and its side panel's page

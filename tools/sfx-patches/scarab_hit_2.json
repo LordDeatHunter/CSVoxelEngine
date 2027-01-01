@@ -7,7 +7,7 @@
       "id": "shell",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_2.wav",
         "pitch_semitones": 4.0,
         "start_ms": 45
       },
@@ -47,7 +47,7 @@
       "id": "plates",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_6.wav",
         "pitch_semitones": 3.0,
         "start_ms": 5
       },
@@ -88,7 +88,7 @@
       "id": "stone",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_rock_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_rock_2.wav",
         "pitch_semitones": 3,
         "start_ms": 9
       },

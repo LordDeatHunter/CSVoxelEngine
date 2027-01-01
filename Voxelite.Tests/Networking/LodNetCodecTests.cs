@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Lod;
-using VoxelEngine.Networking;
+using Voxelite.Data;
+using Voxelite.Lod;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>The far-LOD wire codec.</summary>
 public sealed class LodNetCodecTests

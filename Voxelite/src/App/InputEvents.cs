@@ -1,17 +1,17 @@
 using System;
 using Silk.NET.Input;
-using VoxelEngine.Audio;
-using VoxelEngine.Items;
-using VoxelEngine.Magic;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Audio;
+using Voxelite.Items;
+using Voxelite.Magic;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.UI;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>The window's mouse and keyboard events, routed to whatever owns them on the current screen: the main menu, the pause and settings menus, the [E] panel, the spell builder, the waystone screen, the chat, or the right-click repeat timer. Program registers them once in OnLoad; Silk.NET raises them on the main thread.</summary>
 internal sealed class InputEvents

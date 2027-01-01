@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Alps;
+namespace Voxelite.WorldGen.Alps;
 
 /// <summary>One ridge of an <see cref="AlpineSite"/>: how far across the region its crest line lies, and the crest's rise
 /// over the valley floors.</summary>

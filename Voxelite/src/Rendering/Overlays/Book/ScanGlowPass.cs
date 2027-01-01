@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
+using Voxelite.Content.Shapes;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Player;
 
-namespace VoxelEngine.Rendering.Overlays.Book;
+namespace Voxelite.Rendering.Overlays.Book;
 
 /// <summary>
 /// The shimmer over a block the open Codex Arcana has not studied yet while the reader looks at it: every box of the whole

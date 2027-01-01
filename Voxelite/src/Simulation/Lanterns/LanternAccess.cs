@@ -1,7 +1,7 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Lanterns;
+namespace Voxelite.Simulation.Lanterns;
 
 /// <summary>One click-target rule used by local input and server session admission.</summary>
 public static class LanternAccess

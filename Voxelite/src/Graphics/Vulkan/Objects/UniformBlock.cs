@@ -1,6 +1,6 @@
 using VkBuffer = Silk.NET.Vulkan.Buffer;
 
-namespace VoxelEngine.Graphics.Vulkan.Objects;
+namespace Voxelite.Graphics.Vulkan.Objects;
 
 /// <summary>The values of one of a program's two uniform blocks, and where they were last copied to for the GPU.</summary>
 internal sealed class UniformBlock(int binding, int bytes)

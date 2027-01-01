@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Railway.Carts;
+using Voxelite.Entities;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Railway.Carts;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Moves a player somewhere else in one step because the game says so (a fight gathers those it takes in), on the

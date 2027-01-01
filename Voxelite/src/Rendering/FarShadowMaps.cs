@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Lod;
-using VoxelEngine.Settings;
+using Voxelite.Effects.Sky;
+using Voxelite.Lod;
+using Voxelite.Settings;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// The far shadow cascade's three maps and the schedule that makes its shadows glide. Drawing the whole far box costs far

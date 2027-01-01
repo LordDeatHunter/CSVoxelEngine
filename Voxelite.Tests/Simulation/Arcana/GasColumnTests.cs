@@ -1,10 +1,10 @@
 using System.Linq;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Simulation.Arcana;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
+using Voxelite.Simulation.Arcana;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Arcana;
+namespace Voxelite.Tests.Simulation.Arcana;
 
 /// <summary>An alembic's glass (<see cref="GasColumn"/>).</summary>
 public sealed class GasColumnTests

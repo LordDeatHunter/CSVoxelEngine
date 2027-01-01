@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>Tells a double click from two clicks: the second must come soon after the first and close to it
 /// (<see cref="WaypointConfig.DoubleClickSeconds"/>, <see cref="WaypointConfig.DoubleClickDistance"/>). A third click starts

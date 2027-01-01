@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.UI.AmountMenu;
-using VoxelEngine.UI.Crafting;
-using VoxelEngine.UI.Steps;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Rendering.Overlays;
+using Voxelite.UI.AmountMenu;
+using Voxelite.UI.Crafting;
+using Voxelite.UI.Steps;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>Which inventory text field has keyboard focus, if any.</summary>
 public enum InventoryFocus

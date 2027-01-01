@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.BossMarks;
-using VoxelEngine.Player;
+using Voxelite.Entities.BossMarks;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>
 /// Whom the pharaoh's marks strike, on the authoritative side: the ones that strike at their end over their whole ground, the

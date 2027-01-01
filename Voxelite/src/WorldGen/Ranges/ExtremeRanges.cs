@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.RiverCountry;
+using Voxelite.WorldGen.RiverCountry;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// Rare extreme mountain ranges (Dynamic worlds only): elongated chains of sheer, jagged summits that rise out of

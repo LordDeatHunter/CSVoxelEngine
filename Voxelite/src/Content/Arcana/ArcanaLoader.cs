@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// Reads <c>assets/data/arcana</c>: <c>traits.json</c>, <c>aspects/</c>, <c>fusions/</c> and <c>moments.json</c> into an

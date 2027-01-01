@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Fire;
+namespace Voxelite.Simulation.Fire;
 
 /// <summary>
 /// One change of the burning set, as the server journals it for its clients and a mirror applies it: the cell, and

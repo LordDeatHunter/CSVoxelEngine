@@ -3,17 +3,17 @@ using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Particles.Swarms;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.Simulation.Swarms;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Models;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Particles.Swarms;
+using Voxelite.Player;
+using Voxelite.Rendering.Geometry;
+using Voxelite.Simulation.Swarms;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// Draws the insects of the called swarms (<see cref="SwarmFlock"/>) into the entity pass, from the two models under

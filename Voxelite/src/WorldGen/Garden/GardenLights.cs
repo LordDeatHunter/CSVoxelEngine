@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// Where a garden's lights hang, so that no floor cell is dark: lamps (amber bellflowers, some on glowfruit vines) on a lattice

@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// The packed per-face key the greedy mesher groups faces by: block id in bits 0-15, the four

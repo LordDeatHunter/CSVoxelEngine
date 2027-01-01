@@ -1,9 +1,9 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation.Fire;
-using VoxelEngine.Simulation.Weathering;
-using VoxelEngine.Weather;
+using Voxelite.Chunks;
+using Voxelite.Simulation.Fire;
+using Voxelite.Simulation.Weathering;
+using Voxelite.Weather;
 
-namespace VoxelEngine.Simulation.Drying;
+namespace Voxelite.Simulation.Drying;
 
 /// <summary>
 /// The drying rack's rules, GL-free: a thing that has its catalyst dries while the rack stands in the open and nothing falls

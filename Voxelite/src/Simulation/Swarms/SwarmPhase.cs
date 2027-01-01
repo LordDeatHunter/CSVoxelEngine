@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Swarms;
+namespace Voxelite.Simulation.Swarms;
 
 /// <summary>What a swarm is about. Sent as its byte.</summary>
 public enum SwarmPhase : byte

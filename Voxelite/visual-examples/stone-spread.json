@@ -1,5 +1,5 @@
 {
-  // The stones spreading (TopSpread), in a dirt test world: run from OpenGLTest/ with VOXEL_TIME=147 and Leaves on Fancy or
+  // The stones spreading (TopSpread), in a dirt test world: run from Voxelite/ with VOXEL_TIME=147 and Leaves on Fancy or
   // Balanced. Shots land in visual/stone-spread/.
   //   1 cobbles     - every cobble as an island in dirt: whole stones lie on the dirt
   //   2 weave       - cobbles of one rank side by side: which lies on which changes from block to block

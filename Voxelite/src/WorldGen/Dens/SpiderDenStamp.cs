@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Dens;
+namespace Voxelite.WorldGen.Dens;
 
 /// <summary>
 /// Digs and dresses the spider dens (<see cref="SpiderDenSites"/>) one chunk at a time, writing only that chunk's cells

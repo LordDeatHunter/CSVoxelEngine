@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Items;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Steps;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Data;
+using Voxelite.Items;
+using Voxelite.Rendering;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Steps;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The input of the steps popup (<see cref="RecipeStepsView"/>), which a [?] on a crafting row opens: its flip buttons, its

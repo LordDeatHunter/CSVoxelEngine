@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Entities.CaveMobs;
+using Voxelite.Entities.CaveMobs;
 
-namespace VoxelEngine.Particles.Telegraphs;
+namespace Voxelite.Particles.Telegraphs;
 
 /// <summary>
 /// The ground marks of a Magma Elemental (GL-free): one decal per live <see cref="MagmaMark"/>, the exact ground its

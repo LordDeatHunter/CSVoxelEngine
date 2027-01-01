@@ -2,7 +2,7 @@
   // The abandoned farmstead (structures/abandoned_farmstead.json, a surface ruin): its watered farmland field, wheat and
   // barley at mixed stages, the feral edge of wild crops and cotton, the roofless cottage and the well. Default seed,
   // Dynamic: the nearest one stands centered on (16, 65), ground 12, turned three times (found with
-  // RuinPlacement.TryRollRuin + TryFindSurfaceSite). Run from OpenGLTest/ with
+  // RuinPlacement.TryRollRuin + TryFindSurfaceSite). Run from Voxelite/ with
   // VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/farmstead.json; shots land in visual/farmstead/.
   "steps": [
     {"op": "fly", "on": true},

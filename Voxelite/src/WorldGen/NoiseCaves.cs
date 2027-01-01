@@ -3,11 +3,11 @@ using System.Buffers;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Chambers;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Chambers;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// 3D-noise caves: "cheese" rooms where a low-frequency field is high, "spaghetti" tunnels along

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// The shardling: a crystal caster of the crystal caves, a <see cref="CaveCaster"/> whose shard the manager launches as

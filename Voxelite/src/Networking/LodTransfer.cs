@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Security.Cryptography;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>Checked 64 KiB pages for one at-most-12 MiB logical LOD region.</summary>
 internal static class LodTransfer

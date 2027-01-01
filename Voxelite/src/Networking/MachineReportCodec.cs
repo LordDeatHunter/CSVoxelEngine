@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>The wire forms of the machine screen's messages (GL-free): a client's <see cref="NetMessage.MachineWatch"/>
 /// (whether a screen is open, and the machine's cell) and the server's <see cref="NetMessage.MachineReport"/>.</summary>

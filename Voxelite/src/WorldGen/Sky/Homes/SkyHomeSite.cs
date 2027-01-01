@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Sky.Homes;
+namespace Voxelite.WorldGen.Sky.Homes;
 
 /// <summary>
 /// One site of the sky people, finished: its buildings, its paths, and the land under them, so any cell of it is answered

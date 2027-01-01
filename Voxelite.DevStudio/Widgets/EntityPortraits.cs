@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Graphics;
-using VoxelEngine.Magic.Book;
-using VoxelEngine.Rendering.Overlays;
+using Voxelite.Content.Arcana;
+using Voxelite.Graphics;
+using Voxelite.Magic.Book;
+using Voxelite.Rendering.Overlays;
 
-namespace VoxelEngine.DevStudio.Widgets;
+namespace Voxelite.DevStudio.Widgets;
 
 /// <summary>
 /// The entities' portraits: the quest book's entity icon (<see cref="EntityIconRenderer"/>), rendered once a size through

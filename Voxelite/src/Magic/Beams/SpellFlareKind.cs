@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Beams;
+namespace Voxelite.Magic.Beams;
 
 /// <summary>What a <see cref="SpellFlare"/> is drawn as (<c>spell-flare-fragment.glsl</c> reads it as <c>uKind</c>).</summary>
 public enum SpellFlareKind

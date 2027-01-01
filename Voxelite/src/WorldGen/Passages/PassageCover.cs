@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Passages;
+namespace Voxelite.WorldGen.Passages;
 
 /// <summary>What the rock and the ground of a passage's column wear (<see cref="PassageDressing"/>).</summary>
 internal enum PassageCover : byte

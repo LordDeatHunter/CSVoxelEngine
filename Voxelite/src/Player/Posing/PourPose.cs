@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Stations;
-using Pose = VoxelEngine.Player.PlayerModel.Pose;
+using Voxelite.Content.Stations;
+using Pose = Voxelite.Player.PlayerModel.Pose;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// A crucible poured into a mold, as the body shows it: the pourer bows a little and reaches the crucible down toward

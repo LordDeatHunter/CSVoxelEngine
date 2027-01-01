@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Farming;
+namespace Voxelite.Farming;
 
 /// <summary>
 /// A hoe (<c>use.action: "till"</c>): a right-click on a block that tills (dirt, grass; <see cref="Tilling"/>) turns it

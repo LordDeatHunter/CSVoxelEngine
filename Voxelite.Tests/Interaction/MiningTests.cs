@@ -1,8 +1,8 @@
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
+using Voxelite.Interaction;
+using Voxelite.Items;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 public sealed class MiningTests
 {

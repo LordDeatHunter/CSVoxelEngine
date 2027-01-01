@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-ASSETS = Path(__file__).resolve().parents[1] / "OpenGLTest/assets"
+ASSETS = Path(__file__).resolve().parents[1] / "Voxelite/assets"
 FRAME_ROOM = 6  # what sticks out of a big frame at its corners
 
 
@@ -125,12 +125,18 @@ def slot(edge_ramp, well, lit_well, cut_by, lit):
     return out, near, cut
 
 
-def title(word, ramp, scale=6, drop=4):
+def title(word, ramp, scale=8, drop=4):
     """The game's name in letters of the ramp, thick enough to throw a shadow, with glints across their faces."""
     font = ImageFont.truetype(str(ASSETS / "fonts/kongtext.ttf"), 8)
-    small = Image.new("1", (8 * len(word), 8))
-    ImageDraw.Draw(small).text((0, 0), word, 1, font)
-    small = np.array(small)
+    # The font's cells are all 8 wide: each letter keeps only the columns it fills and one after it
+    letters = []
+    for letter in word:
+        cell = Image.new("1", (8, 8))
+        ImageDraw.Draw(cell).text((0, 0), letter, 1, font)
+        cell = np.array(cell)
+        filled = np.flatnonzero(cell.any(0))
+        letters.append(np.pad(cell[:, filled[0]:filled[-1] + 1], ((0, 0), (0, 1))))
+    small = np.hstack(letters)
     rows, cols = np.flatnonzero(small.any(1)), np.flatnonzero(small.any(0))
     big = np.kron(small[rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1], np.ones((scale, scale), bool))
     mask = np.pad(big, ((0, drop), (0, drop)))

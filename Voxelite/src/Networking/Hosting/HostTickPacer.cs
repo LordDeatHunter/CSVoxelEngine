@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Networking.Hosting;
+namespace Voxelite.Networking.Hosting;
 
 /// <summary>
 /// Decides which frames of a hosting game also update the hosted world, so it simulates about once per

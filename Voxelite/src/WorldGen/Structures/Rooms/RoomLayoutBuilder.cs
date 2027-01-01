@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Structures.Rooms;
+namespace Voxelite.WorldGen.Structures.Rooms;
 
 /// <summary>
 /// Grows a <see cref="RoomLayout"/> from a room set (<see cref="StructureRegistry.RoomsOf"/>), a pure function of the set's

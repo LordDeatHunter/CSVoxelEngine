@@ -1,22 +1,22 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Channels;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Dodge;
-using VoxelEngine.Player.Glide;
-using VoxelEngine.Player.Grapple;
-using VoxelEngine.Player.Ledge;
-using VoxelEngine.Player.Look;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.Status;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Magic.Channels;
+using Voxelite.Player;
+using Voxelite.Player.Dodge;
+using Voxelite.Player.Glide;
+using Voxelite.Player.Grapple;
+using Voxelite.Player.Ledge;
+using Voxelite.Player.Look;
+using Voxelite.UI.Menus;
+using Voxelite.Status;
 
-namespace VoxelEngine.Networking.Client;
+namespace Voxelite.Networking.Client;
 
 /// <summary>One player position from a server <c>PlayerList</c> broadcast, with the cosmetic state
 /// that poses their model: the movement <paramref name="Flags"/> and the last swing

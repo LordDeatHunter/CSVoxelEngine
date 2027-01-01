@@ -1,4 +1,4 @@
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>What a drink does to whoever drinks it, compiled from the item's <c>drink</c> object.</summary>
 /// <param name="Effect">The status effect it gives, by file name.</param>

@@ -1,9 +1,9 @@
 using System;
 using System.Globalization;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// The dev launch overrides of the camera's start pose (VOXEL_SPAWN, VOXEL_LOOK) and the surface spawn

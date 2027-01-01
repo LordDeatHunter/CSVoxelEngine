@@ -1,6 +1,6 @@
 {
   // S2a candidate Release capture; run only after root's visual grant.
-  // From OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/dynamic-canyons-s2a.json
+  // From Voxelite/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/dynamic-canyons-s2a.json
   // Storeless seed 1337 selects Dynamic. S2aTerrainTests' bounded finder found
   // canyon (-4000,5000): bed 155, dry floor 85, X rims about 153-158.
   // Actual floor camera cell (-4001,5000) is Y86 under eye88.5. The radius-16

@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Interaction;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Interaction;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Wildlife.Sky;
+namespace Voxelite.Entities.Wildlife.Sky;
 
 /// <summary>
 /// Where a <see cref="SkyManta"/> hovers beside somebody: low over the ground or past an island's edge, its horns and wings

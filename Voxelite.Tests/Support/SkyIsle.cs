@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>Small headless islands for the sky's animals: sheets of sky grass two cells thick in otherwise open, loaded
 /// air. The feet of whoever stands on one are at <see cref="FeetY"/>.</summary>

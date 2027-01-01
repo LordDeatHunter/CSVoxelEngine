@@ -5,12 +5,12 @@ using System.Diagnostics;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Chunks.Streaming;
-using VoxelEngine.Lod;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Chunks.Sources;
+using Voxelite.Chunks.Streaming;
+using Voxelite.Lod;
+using Voxelite.Rendering.Geometry;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// The chunk mesh pipeline: the dirty set, the per-frame dirty scan that starts builds, the

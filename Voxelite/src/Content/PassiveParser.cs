@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Items;
+using Voxelite.Content.Definitions;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Turns the passive objects of an item (gear's <c>equip.passives</c>, a blade's <c>onHit</c>, gloves'
 /// <c>equip.fists.onHit</c>) into <see cref="GearPassive"/>s, refusing the item (naming its file) when a field is out of

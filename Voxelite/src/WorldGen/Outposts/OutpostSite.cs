@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.WorldGen.Outposts;
+namespace Voxelite.WorldGen.Outposts;
 
 /// <summary>
 /// One abandoned outpost: the cell that rolled it, the center cell and radii of its carved hall (a warped oval cut

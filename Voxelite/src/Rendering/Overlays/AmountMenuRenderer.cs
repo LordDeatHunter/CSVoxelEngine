@@ -1,11 +1,11 @@
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.UI;
-using VoxelEngine.UI.AmountMenu;
-using VoxelEngine.UI.InventoryPanel;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.UI;
+using Voxelite.UI.AmountMenu;
+using Voxelite.UI.InventoryPanel;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>The "how many?" popup (<see cref="AmountMenuView"/>, laid out by <see cref="AmountMenuLayout"/>): the item's
 /// icon and name with the total, the slider, the count field, 1 / HALF / ALL, CANCEL and the confirm button named for

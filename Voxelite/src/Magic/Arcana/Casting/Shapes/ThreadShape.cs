@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>A thread of life: a thin wavering streak flying toward the caster, a bead at its head.</summary>
 internal sealed class ThreadShape : ISpellShape

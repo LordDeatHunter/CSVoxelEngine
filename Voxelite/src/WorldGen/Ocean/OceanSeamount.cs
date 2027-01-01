@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>
 /// One hashed seamount of <see cref="OceanRelief"/>: an ellipse of its own size, heading and

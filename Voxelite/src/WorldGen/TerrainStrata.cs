@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Funky;
-using VoxelEngine.WorldGen.Uplands;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Funky;
+using Voxelite.WorldGen.Uplands;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>Seeded horizontal rock bands on exposed Dynamic arid walls. The selector reads only
 /// position, biome and the current quiescent world seed; column and feature ownership stay with

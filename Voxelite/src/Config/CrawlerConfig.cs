@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning shared by the mobs that walk on every surface on solved legs (<c>CrawlerMob</c>: the spiders, the

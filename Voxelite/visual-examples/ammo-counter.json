@@ -1,5 +1,5 @@
 {
-  // Ammo counter: run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ammo-counter.json
+  // Ammo counter: run from Voxelite/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ammo-counter.json
   // Shots land in visual/ammo-counter/. A bow with arrows, a slingshot with none (red 0) and a
   // slingshot with pebbles in the hotbar; then the inventory panel rows.
   "steps": [

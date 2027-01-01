@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Railway;
+using Voxelite.Chunks;
+using Voxelite.Railway;
 
-namespace VoxelEngine.WorldGen.RailTunnels;
+namespace Voxelite.WorldGen.RailTunnels;
 
 /// <summary>
 /// The chunk a railway stamp writes (world cells in, clipped to the chunk), and its keep-clear mask: the cells round

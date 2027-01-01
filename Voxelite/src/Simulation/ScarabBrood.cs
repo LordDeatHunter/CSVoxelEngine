@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Sandworms;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Chunks;
+using Voxelite.Entities.Sandworms;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// The giant scarabs a sandworm called out of the sand (<see cref="GiantScarab.IsSummoned"/>): they come out of the mounds

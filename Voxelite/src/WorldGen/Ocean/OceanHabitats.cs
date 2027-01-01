@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>Generated Dynamic sea-floor materials and finite, water-closed coral mounds.</summary>
 internal static class OceanHabitats

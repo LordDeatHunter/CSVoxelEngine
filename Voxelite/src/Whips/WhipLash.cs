@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Whips;
+namespace Voxelite.Whips;
 
 /// <summary>One player's whip as it is seen: the item, its lash and where the lash last let go ends.</summary>
 internal sealed class WhipLash

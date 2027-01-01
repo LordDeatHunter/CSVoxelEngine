@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Electricity.Saves;
+namespace Voxelite.Electricity.Saves;
 
 /// <summary>
-/// The JSON shape of a world's electricity inside <c>stations.json</c> (<see cref="VoxelEngine.Saves.StationSaveData.Electricity"/>):
+/// The JSON shape of a world's electricity inside <c>stations.json</c> (<see cref="Voxelite.Saves.StationSaveData.Electricity"/>):
 /// the wires and what the batteries hold. Every field is optional, so a damaged entry is dropped alone
 /// (<see cref="ElectricSaves"/>).
 /// </summary>

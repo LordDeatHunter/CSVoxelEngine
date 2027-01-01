@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Sky.Caves;
+namespace Voxelite.WorldGen.Sky.Caves;
 
 /// <summary>
 /// One chamber of an island's caves: its middle on its floor's level, its kind and the lobes its plan is made of, each an

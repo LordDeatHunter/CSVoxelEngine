@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.Content.Dungeons;
+namespace Voxelite.Content.Dungeons;
 
 /// <summary>Every dungeon kind (<see cref="DungeonSpec"/>) in file-name order, published once by
 /// <c>ContentRegistry.Load</c> after the structures, then read-only.</summary>

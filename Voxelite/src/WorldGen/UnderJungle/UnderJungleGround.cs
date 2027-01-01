@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Hell;
+using Voxelite.Content;
+using Voxelite.WorldGen.Hell;
 
-namespace VoxelEngine.WorldGen.UnderJungle;
+namespace Voxelite.WorldGen.UnderJungle;
 
 /// <summary>
 /// What the underground jungle is made of and what grows on it: the ground (moss, grass, mud, overgrown stone), the skin

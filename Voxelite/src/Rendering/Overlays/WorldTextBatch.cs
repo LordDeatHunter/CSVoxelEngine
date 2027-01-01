@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.UI;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// Short texts standing in the world, always facing the camera (the damage numbers and the players' name tags) or lying

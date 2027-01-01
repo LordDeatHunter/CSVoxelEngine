@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Items;
+using Voxelite.Content.Definitions;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Turns a pair of gloves' <c>equip.fists</c> object into a <see cref="FistProfile"/>, refusing the item (naming
 /// its file) when the piece is not worn in the gloves slot, a field is out of range or the object adds nothing. Called by

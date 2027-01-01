@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Features.Underground;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>Roofless Dynamic heightmap canyons, cut only after surface-water planning.</summary>
 internal static class TerrainCanyons

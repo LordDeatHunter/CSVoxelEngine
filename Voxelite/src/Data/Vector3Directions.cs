@@ -1,7 +1,7 @@
 ﻿using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Data;
+namespace Voxelite.Data;
 
 public static class Vector3Directions
 {

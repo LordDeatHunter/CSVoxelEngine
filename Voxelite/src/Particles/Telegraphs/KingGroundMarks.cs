@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.TowerMobs;
+using Voxelite.Entities.TowerMobs;
 
-namespace VoxelEngine.Particles.Telegraphs;
+namespace Voxelite.Particles.Telegraphs;
 
 /// <summary>
 /// The ground marks of a Skeleton King (GL-free): where each attack winding up will land, filling in as its blow nears

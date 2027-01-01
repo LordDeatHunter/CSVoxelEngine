@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>What the authoritative side makes of a scan (<see cref="BookScans"/>).</summary>
 public enum BookScanVerdict

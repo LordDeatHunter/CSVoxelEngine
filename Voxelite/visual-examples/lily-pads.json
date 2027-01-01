@@ -1,5 +1,5 @@
 {
-  // Lily pads as a floor and as something to swim through: run from OpenGLTest/ with
+  // Lily pads as a floor and as something to swim through: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_DEBUG=1 VOXEL_SCRIPT=visual-examples/lily-pads.json
   // Shots land in visual/lily-pads/. A small pond (dirt bank, water cells, a 6x6 patch of pads on its surface) is
   // built high in the air by setblock, seen from above; then the survival player walks off the bank onto the pads

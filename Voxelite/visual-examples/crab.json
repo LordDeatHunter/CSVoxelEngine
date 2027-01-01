@@ -1,5 +1,5 @@
 {
-  // Crab: run with VOXEL_SCRIPT=visual-examples/crab.json VOXEL_TIME=147 from OpenGLTest/.
+  // Crab: run with VOXEL_SCRIPT=visual-examples/crab.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/crab/.
   // The camera hovers low over goblins.json's open forest clearing (ground at y 9..10) facing -Z, with two crabs a few
   // blocks ahead ("calm", then "calm_close" looking down on them). A blow provokes them: they raise their claws

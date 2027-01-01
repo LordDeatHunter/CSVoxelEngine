@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.SkyMobs;
-using VoxelEngine.Simulation;
+using Voxelite.Audio;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.SkyMobs;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The tell of a galeraptor's boulder: from the moment it has aimed until the talons open, the rock hanging overhead sheds

@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.WorldGen.Trees;
+namespace Voxelite.WorldGen.Trees;
 
 /// <summary>
 /// The obstacle view a tree grows against: whether a tree may write wood or leaves into a cell.

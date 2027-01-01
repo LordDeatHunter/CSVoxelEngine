@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of how stations show what they hold (<c>Rendering/Actors/StationPasses</c>, <c>SmithingPasses</c>): the input

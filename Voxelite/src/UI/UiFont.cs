@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>
 /// The UI's two faces: the chunky display font (kongtext) for titles, headers, buttons, tabs and counts, and the

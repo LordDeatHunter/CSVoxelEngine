@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>
 /// Builds the mip chain of an alpha-tested (cutout) tile so its coverage survives minification.

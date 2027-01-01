@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
+using Voxelite.Saves;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// The staged collapse of one defeated battle tower into its ruin (BT-8): every cell of the tower's box is checked against a

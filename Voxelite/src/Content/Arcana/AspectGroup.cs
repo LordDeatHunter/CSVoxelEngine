@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// The family an aspect belongs to (an aspect file's <c>group</c>), which a staff's limits allow or refuse. A fused

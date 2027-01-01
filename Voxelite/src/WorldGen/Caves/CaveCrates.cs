@@ -1,13 +1,13 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Interaction;
-using VoxelEngine.WorldGen.Hell;
-using VoxelEngine.WorldGen.Outposts;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Interaction;
+using Voxelite.WorldGen.Hell;
+using Voxelite.WorldGen.Outposts;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// The crates left on cave floors (tuning <see cref="CrateConfig"/>): a pass over a chunk right after

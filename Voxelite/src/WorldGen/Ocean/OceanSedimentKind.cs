@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>What covers one column of the Dynamic sea floor (<see cref="OceanSediments"/>).</summary>
 internal enum OceanSedimentKind : byte

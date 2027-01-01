@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Data;
-using VoxelEngine.Map;
-using VoxelEngine.Map.Markers;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.Rendering.Overlays.UIRenderer;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Chunks;
+using Voxelite.Data;
+using Voxelite.Map;
+using Voxelite.Map.Markers;
+using Voxelite.UI;
+using Voxelite.UI.Hud;
+using Voxelite.UI.Widgets;
+using static Voxelite.Rendering.Overlays.UIRenderer;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The top-center HUD strip: the compass bar, the clock's card (under the bar when both are carried), and

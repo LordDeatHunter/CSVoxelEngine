@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Player.Glide;
+namespace Voxelite.Player.Glide;
 
 /// <summary>
 /// The local player's glider, held open overhead or folded away, and how it flies: <see cref="PlayerPhysics"/> opens and

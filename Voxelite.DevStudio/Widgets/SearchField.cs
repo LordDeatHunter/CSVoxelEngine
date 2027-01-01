@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.App;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Widgets;
+using Voxelite.App;
+using Voxelite.Rendering.Overlays;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.DevStudio.Widgets;
+namespace Voxelite.DevStudio.Widgets;
 
 /// <summary>
 /// The search field over every section's list: one text field that has the keyboard while it is focused and reports each

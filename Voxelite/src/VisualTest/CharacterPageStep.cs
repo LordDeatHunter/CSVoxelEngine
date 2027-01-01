@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace VoxelEngine.VisualTest;
+namespace Voxelite.VisualTest;
 
 /// <summary>What a scenario's <c>menu</c> step does to the character page it opened.</summary>
 /// <param name="Style">The style whose tile on the open tab is clicked, first of all.</param>

@@ -1,11 +1,11 @@
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Tapping;
+namespace Voxelite.Simulation.Tapping;
 
 /// <summary>
 /// A right-click with a sap extractor in the main hand (<see cref="ItemUseAction.TapSap"/>): judges the aimed cell

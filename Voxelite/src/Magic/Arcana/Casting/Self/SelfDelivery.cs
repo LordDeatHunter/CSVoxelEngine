@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Self;
+namespace Voxelite.Magic.Arcana.Casting.Self;
 
 /// <summary>
 /// Delivers one self cast: the heart's effect (<see cref="SelfHearts"/>), then every ring trait's

@@ -1,15 +1,15 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Drying;
-using VoxelEngine.Weather;
+using Voxelite.Content.Stations;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Drying;
+using Voxelite.Weather;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Drying;
+namespace Voxelite.Tests.Simulation.Drying;
 
 /// <summary>The drying rack's rules.</summary>
 public sealed class DryingRackTests

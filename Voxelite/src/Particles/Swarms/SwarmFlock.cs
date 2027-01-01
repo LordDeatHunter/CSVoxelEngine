@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Particles.Sprites;
-using VoxelEngine.Simulation.Swarms;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Particles.Sprites;
+using Voxelite.Simulation.Swarms;
 
-namespace VoxelEngine.Particles.Swarms;
+namespace Voxelite.Particles.Swarms;
 
 /// <summary>
 /// The insects of every swarm there is, made up from the little that is known of each (<see cref="SwarmView"/>), so

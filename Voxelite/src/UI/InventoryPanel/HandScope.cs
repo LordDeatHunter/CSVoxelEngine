@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// Scope that points an <see cref="Inventory"/>'s <c>Selected*</c> readers at one hand: the offhand while it

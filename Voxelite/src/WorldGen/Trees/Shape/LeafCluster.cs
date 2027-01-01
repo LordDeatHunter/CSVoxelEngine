@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Trees.Shape;
+namespace Voxelite.WorldGen.Trees.Shape;
 
 /// <summary>
 /// The leaf rule, a pure function of a grown <see cref="TreeGraph"/> plus the obstacles of an

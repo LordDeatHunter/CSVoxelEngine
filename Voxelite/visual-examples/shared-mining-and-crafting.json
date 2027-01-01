@@ -1,6 +1,6 @@
 {
   // What other players and a workbench add to the screen: run with VOXEL_SCRIPT=visual-examples/shared-mining-and-crafting.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/shared-mining-and-crafting/: names over a near and a far
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/shared-mining-and-crafting/: names over a near and a far
   // player and under their arrow on both maps, the cracks planks keep after the axe stops ("left-cracked") and loses ("healed"), the crafting page a
   // click on a workbench opens (what can be made first, the rest dim), and the
   // chat over the map and the quest book.

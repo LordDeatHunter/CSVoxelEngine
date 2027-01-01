@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Structures.Dungeons;
+namespace Voxelite.WorldGen.Structures.Dungeons;
 
 /// <summary>
 /// The sleeper beds a dungeon's rooms hold (<see cref="BlockType.SleeperEntity"/>): every cell of the layout, inside a room

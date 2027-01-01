@@ -1,9 +1,9 @@
 using System;
 using System.IO;
-using VoxelEngine.Networking;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>The bounded multipart exchange rejects gaps, corruption, and oversized sections.</summary>
 public sealed class LodTransferTests

@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Ocean;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Ocean;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Meteor craters: a rare bowl cut into the land, its floor lined with obsidian — the scar of an

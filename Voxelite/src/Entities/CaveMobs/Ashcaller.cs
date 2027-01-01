@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// The ashcaller: the volcano dungeon's caster, a <see cref="CaveCaster"/> that lobs magma bolts across the shaft,

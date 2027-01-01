@@ -1,5 +1,5 @@
 {
-  // Plants in the color of the turf they stand on (PlantTint): run from OpenGLTest/ with
+  // Plants in the color of the turf they stand on (PlantTint): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/flora-tint.json
   //   1 grass     - bushes, tall grass, a fern and a tall fern on grass: all the grass's color
   //   2 sky grass - the same blocks on sky grass: all the sky grass's color, the tall fern's two halves alike

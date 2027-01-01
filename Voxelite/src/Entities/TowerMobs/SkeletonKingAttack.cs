@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.TowerMobs;
+namespace Voxelite.Entities.TowerMobs;
 
 /// <summary>What the Skeleton King's brain (<see cref="SkeletonKingBrain.Choose"/>) picks for one decision.</summary>
 public enum SkeletonKingAttack

@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Startup;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Definitions;
+using Voxelite.Startup;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
-/// <summary>What every content loader shares: the one <see cref="JsonSerializerOptions"/> (also handed to <see cref="VoxelEngine.Content.Models.ModelLoader"/>), the sorted JSON file listing of a content folder, JSON reading that names the file on failure, and the block/item name-to-id resolution.</summary>
+/// <summary>What every content loader shares: the one <see cref="JsonSerializerOptions"/> (also handed to <see cref="Voxelite.Content.Models.ModelLoader"/>), the sorted JSON file listing of a content folder, JSON reading that names the file on failure, and the block/item name-to-id resolution.</summary>
 internal static class ContentFiles
 {
     internal static readonly JsonSerializerOptions JsonOptions = new()

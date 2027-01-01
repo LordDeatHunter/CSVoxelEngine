@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
+using Voxelite.WorldGen.Sky.Wonders.Platforms.Terrace;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms;
 
 /// <summary>
 /// Where one platform hangs under its island (<see cref="HangingSiteSearch"/>), kept with the island's body: the column in the

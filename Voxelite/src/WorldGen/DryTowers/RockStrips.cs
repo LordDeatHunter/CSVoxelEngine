@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.DryTowers;
+namespace Voxelite.WorldGen.DryTowers;
 
 /// <summary>Uneven strips along a line: what splits a rock face into buttresses, columns and flutes, and a crown into
 /// blocks. A pure function of the place and the hash.</summary>

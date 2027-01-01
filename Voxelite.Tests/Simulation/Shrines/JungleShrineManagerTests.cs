@@ -2,20 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Shrines;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Shrines;
+using Voxelite.Networking;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.Shrines;
+using Voxelite.Simulation.Tower;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Shrines;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Shrines;
+namespace Voxelite.Tests.Simulation.Shrines;
 
 /// <summary>A jungle shrine's one core rule: its bowls can be filled right, that opens the way for good, and a save and a
 /// client know it.</summary>

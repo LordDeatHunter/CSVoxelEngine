@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>JSON shape of <c>assets/data/recipes/&lt;station&gt;/&lt;result&gt;.json</c>, where the folder is one a work
 /// station's profile names (<c>forge</c> for the anvil, <c>scrape</c> for the fleshing beam, <c>cut</c> for the leather

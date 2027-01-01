@@ -1,7 +1,7 @@
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>When a client is due a station snapshot: on a change, after a prediction and now and then, not on a repeat.</summary>
 public sealed class StationFeedTests

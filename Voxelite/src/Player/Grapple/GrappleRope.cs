@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Player.Posing;
+using Voxelite.Player.Posing;
 
-namespace VoxelEngine.Player.Grapple;
+namespace Voxelite.Player.Grapple;
 
 /// <summary>
 /// Where a grappling hook's rope and hook are drawn, GL-free: the renderer draws what this says and the tests hold it to

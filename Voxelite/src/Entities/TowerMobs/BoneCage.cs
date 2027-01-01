@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.TowerMobs;
+namespace Voxelite.Entities.TowerMobs;
 
 /// <summary>
 /// One Skeleton King bone cage (CB-8), GL-free: <see cref="MobConfig.SkeletonKingCagePoints"/> spots

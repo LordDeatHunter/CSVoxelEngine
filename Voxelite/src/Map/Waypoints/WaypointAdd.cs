@@ -1,4 +1,4 @@
-namespace VoxelEngine.Map.Waypoints;
+namespace Voxelite.Map.Waypoints;
 
 /// <summary>What came of adding a waypoint to a <see cref="WaypointBook"/>.</summary>
 public enum WaypointAdd : byte

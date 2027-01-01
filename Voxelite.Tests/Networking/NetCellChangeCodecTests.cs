@@ -1,9 +1,9 @@
 using System;
 using System.IO;
-using VoxelEngine.Networking;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>
 /// The cell-change codec the server writes every BlockChanges and BlockCorrection cell through and the client reads

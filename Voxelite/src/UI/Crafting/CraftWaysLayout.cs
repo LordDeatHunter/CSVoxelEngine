@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Content.Recipes;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Crafting;
+namespace Voxelite.UI.Crafting;
 
 /// <summary>A button of an opened row: item <paramref name="Id"/> for ingredient <paramref name="Ingredient"/> of
 /// <paramref name="Recipe"/>. One with <paramref name="Others"/> stands for that many kinds of a tag the player holds none

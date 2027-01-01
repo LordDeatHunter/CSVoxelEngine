@@ -1,15 +1,15 @@
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Content;
-using VoxelEngine.Interaction;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI.Forge;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content;
+using Voxelite.Interaction;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.UI.Forge;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// A work station's recipe list input: a right-click with the station's tool (a hammer on an anvil, a knife on a

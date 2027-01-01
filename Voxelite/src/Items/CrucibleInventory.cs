@@ -1,8 +1,8 @@
 using System;
 using System.Linq;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// Puts a crucible into an <see cref="Inventory"/> <em>with its contents</em>. Taking a vessel

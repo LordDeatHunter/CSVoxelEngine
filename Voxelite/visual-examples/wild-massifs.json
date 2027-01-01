@@ -2,7 +2,7 @@
   // Wild massifs (WildMassifs, Dynamic only): landmark horn massifs in several biomes on seed 1337: a snowy frozen
   // twin with a frozen saddle tarn (-8330, 6469), a taiga twin (-4525, 2844), a forest twin with a tarn (-2119, 8158), a
   // three-horn desert massif (-5182, -2609) and a savanna one
-  // (-9171, -4894). From OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/wild-massifs.json.
+  // (-9171, -4894). From Voxelite/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/wild-massifs.json.
   "steps": [
     { "op": "creative" },
     { "op": "fly", "on": true },

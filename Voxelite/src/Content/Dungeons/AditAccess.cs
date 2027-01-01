@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Dungeons;
+namespace Voxelite.Content.Dungeons;
 
 /// <summary>
 /// A tunnel lined with <see cref="Lining"/> and framed by <see cref="Beam"/>s, run from the entry room's wall at its floor

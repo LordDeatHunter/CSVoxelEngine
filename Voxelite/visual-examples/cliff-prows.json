@@ -1,7 +1,7 @@
 {
   // The cliff prows (docs/agents/biomes.md "Cliff prows"): three sites on the default seed that stick far out into the open, a
   // forest cliff's at (4447, 556), a snowy range's at (-4135, 1517) and one over a frozen sea at (-2148, 1878), each side-on, from
-  // ahead and from under it. Dynamic. The waits let the land load after each far teleport. Run from OpenGLTest/ with
+  // ahead and from under it. Dynamic. The waits let the land load after each far teleport. Run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cliff-prows.json
   "steps": [
     {"op": "fly"},

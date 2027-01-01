@@ -1,14 +1,14 @@
 ---
 name: functional-tests
-description: Rules and recipes for writing xUnit tests in CSVoxelEngine (OpenGLTest.Tests) - what is worth asserting, the banned constant-pinning patterns with rewrites, and the headless TestContent fixture. Use before adding or reviewing any test.
+description: Rules and recipes for writing xUnit tests in Voxelite (Voxelite.Tests) - what is worth asserting, the banned constant-pinning patterns with rewrites, and the headless TestContent fixture. Use before adding or reviewing any test.
 ---
 
-# Functional tests for CSVoxelEngine
+# Functional tests for Voxelite
 
-Tests live in `OpenGLTest.Tests/` (headless, no window). Run the classes you need:
+Tests live in `Voxelite.Tests/` (headless, no window). Run the classes you need:
 
 ```
-dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --filter "FullyQualifiedName~ChunkSaveStoreTests"
+dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release --filter "FullyQualifiedName~ChunkSaveStoreTests"
 ```
 
 (The code needs the .NET 10 SDK, the system `dotnet`; the 9.0.100 in `~/.dotnet` cannot compile it. Release only.) There is no CI.
@@ -55,4 +55,4 @@ Rewrite rule of thumb: ask "what bug would make this fail?" If the answer is "so
 - Existing area-specific test files (`ContentTests`, `ChunkSaveStoreTests`, `ServerWorldTests`, ...) are the place to extend; add a new file only for a new area.
 
 ## Before finishing
-Run the test classes you added or touched, once, when the work is done: `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --filter "FullyQualifiedName~MyTests|FullyQualifiedName~OtherTests"`. The full suite is for merges and for when the user asks (`python tools/test.py --full` runs it split over processes). Report the real pass/fail counts, and never claim "tests pass" without having run them.
+Run the test classes you added or touched, once, when the work is done: `dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release --filter "FullyQualifiedName~MyTests|FullyQualifiedName~OtherTests"`. The full suite is for merges and for when the user asks (`python tools/test.py --full` runs it split over processes). Report the real pass/fail counts, and never claim "tests pass" without having run them.

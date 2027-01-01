@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Particles.LavaBubbles;
+namespace Voxelite.Particles.LavaBubbles;
 
 /// <summary>A drop of lava a burst flung, gone when it falls back to the surface it came from.</summary>
 internal struct LavaDrop

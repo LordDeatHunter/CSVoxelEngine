@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
-using VoxelEngine.Interaction.Ghosts;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction;
+using Voxelite.Interaction.Ghosts;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// The multiblock a book shows in the world: it follows the look until it is fixed, grows right, up and away from the

@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Simulation.Garden.Puzzles;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.Content.Structures;
+using Voxelite.Simulation.Garden.Puzzles;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Garden.Puzzles;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Garden.Puzzles;
+namespace Voxelite.Tests.Simulation.Garden.Puzzles;
 
 /// <summary>
 /// The puzzles at play, each on a room of a made-up garden: the right answer solves it, a wrong one only sets it back to

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Quests;
+namespace Voxelite.Content.Quests;
 
 /// <summary>
 /// When a quest shows in the book before it unlocks: as a locked preview (title only, its details hidden). A quest

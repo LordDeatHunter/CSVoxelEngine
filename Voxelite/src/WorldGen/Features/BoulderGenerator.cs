@@ -1,12 +1,12 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.DryTowers;
-using VoxelEngine.WorldGen.LeaningRocks;
-using VoxelEngine.WorldGen.Mires;
-using VoxelEngine.WorldGen.Uplands;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.DryTowers;
+using Voxelite.WorldGen.LeaningRocks;
+using Voxelite.WorldGen.Mires;
+using Voxelite.WorldGen.Uplands;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Boulders: a rare blob of stone or cobblestone cells sitting on the forest, taiga, steppe or

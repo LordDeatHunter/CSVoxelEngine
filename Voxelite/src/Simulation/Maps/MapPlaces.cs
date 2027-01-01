@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using VoxelEngine.Simulation.Dungeons;
-using VoxelEngine.WorldGen;
+using Voxelite.Simulation.Dungeons;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Simulation.Maps;
+namespace Voxelite.Simulation.Maps;
 
 /// <summary>What each <see cref="MapPlace"/> is called in content, on the map and in its messages. GL-free.</summary>
 public static class MapPlaces

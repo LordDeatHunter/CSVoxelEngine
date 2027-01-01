@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>What a powered machine does with the turn its network gives it (plans/TODO.md P-21).</summary>
 public enum MachineKind : byte

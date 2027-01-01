@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The aura of a heal taking effect: green pluses (<see cref="FireParticleKind.Heal"/>) in a loose ring round the

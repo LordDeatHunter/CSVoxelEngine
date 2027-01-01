@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.DesertHollows;
+namespace Voxelite.WorldGen.DesertHollows;
 
 /// <summary>One round piece of a desert hollow: a pillar of a fin or a tower (<paramref name="Rows"/> its top's depth under the
 /// datum), a fallen slab (its height) or a cleft's room (unused).</summary>

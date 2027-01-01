@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>The JSON shape of one entry of <c>assets/data/arcana/moments.json</c> (keyed by moment id).</summary>
 public sealed class ArcanaMomentDefinition

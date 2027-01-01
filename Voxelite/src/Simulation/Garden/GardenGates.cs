@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Content.Structures;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// The blocks of the gardens' gates on the authoritative side. A gate stays solid while it opens

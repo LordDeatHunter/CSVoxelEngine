@@ -1,13 +1,13 @@
 using System.Linq;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Entities;
+using Voxelite.Entities.TowerMobs;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Tower;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Tower;
+namespace Voxelite.Tests.Simulation.Tower;
 
 /// <summary>The skeleton manager (<see cref="SkeletonManager"/>).</summary>
 public sealed class SkeletonManagerTests

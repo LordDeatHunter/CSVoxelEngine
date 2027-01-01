@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>The server's client-input sanity rules.</summary>
 public sealed class NetValidationTests

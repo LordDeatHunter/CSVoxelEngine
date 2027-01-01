@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Simulation;
+using Voxelite.Content.Loot;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// The loot toss, GL-free: the launch a killed mob's every dropped item gets on top of a drop's own

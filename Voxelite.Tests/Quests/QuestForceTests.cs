@@ -1,11 +1,11 @@
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Quests;
+using Voxelite.Content.Quests;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Quests;
 using Xunit;
-using static VoxelEngine.Tests.Support.QuestFixtures;
+using static Voxelite.Tests.Support.QuestFixtures;
 
-namespace VoxelEngine.Tests.Quests;
+namespace Voxelite.Tests.Quests;
 
 /// <summary>The creative earn and unearn: an earn completes the quest and everything it depends on and nothing beside
 /// it, an unearn clears the quest and everything that depends on it and nothing above it, and on a server only a

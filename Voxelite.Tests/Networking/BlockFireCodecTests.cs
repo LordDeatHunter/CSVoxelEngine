@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation.Fire;
+using Voxelite.Networking;
+using Voxelite.Simulation.Fire;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>The block fire frame (<see cref="BlockFireCodec"/>): what is written is what is read, a list longer than
 /// one frame holds goes out in parts, and a frame that lies about itself is refused.</summary>

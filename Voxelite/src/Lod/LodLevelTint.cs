@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Lod;
+namespace Voxelite.Lod;
 
 /// <summary>
 /// Colors every far-LOD level apart when <c>VOXEL_LOD_TINT=1</c> (2-block cells red, 4 yellow, 8 blue, a chunk a block

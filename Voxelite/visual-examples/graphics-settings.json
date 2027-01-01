@@ -1,6 +1,6 @@
 {
   // The settings page's tabs and the Graphics tab's presets: run with VOXEL_SCRIPT=visual-examples/graphics-settings.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/graphics-settings/. Nothing is saved: the `graphics` op
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/graphics-settings/. Nothing is saved: the `graphics` op
   // applies a preset for this run only, and `bloom` edits one option, which turns the selector to Custom.
   // 1 the General tab, 2 the Graphics tab as the run started, 3-6 the Low, Medium, High and Ultra presets, 7 Custom
   // after one edit, 8 back on the recommended preset (its name in the Recommended row), 9 the pause menu's settings

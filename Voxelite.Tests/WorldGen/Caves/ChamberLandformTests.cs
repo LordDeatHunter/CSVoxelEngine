@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Chambers;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Chambers;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Caves;
+namespace Voxelite.Tests.WorldGen.Caves;
 
 /// <summary>The chamber landforms' rules, on the largest chambers round the origin of the default Dynamic seed.</summary>
 [Collection("Worldgen seed")]

@@ -1,8 +1,8 @@
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Magic.Book;
+using Voxelite.Audio;
+using Voxelite.Content.Recipes;
+using Voxelite.Magic.Book;
 
-namespace VoxelEngine.App.Book;
+namespace Voxelite.App.Book;
 
 /// <summary>
 /// The right button's side of the structure a held book shows in the world (<see cref="World.Ghost"/>): while its corner is

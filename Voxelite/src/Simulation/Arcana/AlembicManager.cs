@@ -3,17 +3,17 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Chunks;
+using Voxelite.Content.Arcana;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Stations;
+using Voxelite.Magic.Arcana;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.Simulation.Power;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Arcana;
+namespace Voxelite.Simulation.Arcana;
 
 /// <summary>
 /// The alembics, GL-free: a cauldron lower half (an <see cref="ArcanaWorkKind.Alembic"/> block) with its glass upper half

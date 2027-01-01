@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of a battle tower's end (<see cref="Simulation.Tower.TowerDomeFalls"/>): once its king is dead the roof altar

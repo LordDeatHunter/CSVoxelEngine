@@ -1,6 +1,6 @@
 {
   // Rain on water (RainRipples): run with VOXEL_SCRIPT=visual-examples/rain-ripples.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/rain-ripples/. The island beach of wiki-water-land.json (4325, -75) under forced
+  // Voxelite/. Shots land in visual/rain-ripples/. The island beach of wiki-water-land.json (4325, -75) under forced
   // rain, filmed from a flying camera three blocks over the sea, where the mirror shows most: calm water first, then the rain's small rings dimpling it
   // all round the eye (look for the mirror and the glints bending in many small rings, not a painted line).
   "steps": [

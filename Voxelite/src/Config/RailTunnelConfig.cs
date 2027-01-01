@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Tuning of the old underground railways (<see cref="VoxelEngine.WorldGen.RailTunnels.RailNodes"/>): where their stations
+/// Tuning of the old underground railways (<see cref="Voxelite.WorldGen.RailTunnels.RailNodes"/>): where their stations
 /// sit, which neighbors a line links, how a line runs between them (its level, grade, wander and span length), how its
 /// tunnel is dug and propped, how often it is broken, and what the outposts that lead to one roll.
 /// </summary>

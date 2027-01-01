@@ -1,17 +1,17 @@
 using System;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Dinosaurs;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Quests;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.WorldGen;
+using Voxelite.Content.Quests;
+using Voxelite.Entities;
+using Voxelite.Entities.Dinosaurs;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Quests;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>The counters behind the dire boar and the T-rex (<see cref="MinibossOdds"/>) as the wild animals keep them.</summary>
 [Collection("Worldgen seed")]

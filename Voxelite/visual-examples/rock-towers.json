@@ -2,7 +2,7 @@
   // Rock towers (RockTowers, Dynamic only): Dolomite massifs and karst towers rising abruptly out of gentle land.
   // A snowy taiga Dolomite massif around (-1254, 284); a group of green-meadow Dolomites around (3250, 3700); a jungle
   // karst cluster around (-134, -6919); a forest karst pair around (-1700, 4100).
-  // From OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/rock-towers.json (storeless seed 1337, Dynamic).
+  // From Voxelite/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/rock-towers.json (storeless seed 1337, Dynamic).
   "steps": [
     { "op": "creative" },
     { "op": "fly", "on": true },

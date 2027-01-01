@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Effects.Climate;
+namespace Voxelite.Effects.Climate;
 
 /// <summary>
 /// GL-free climate at an arbitrary world column, read from an <see cref="IColumnSource"/>'s stored

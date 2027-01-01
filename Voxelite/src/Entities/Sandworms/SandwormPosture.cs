@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms;
+namespace Voxelite.Entities.Sandworms;
 
 /// <summary>
 /// What the worm's body does beyond trailing its head (GL-free). A stretch hanging in the air falls to the sand as soon as

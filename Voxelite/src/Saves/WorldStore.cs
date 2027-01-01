@@ -5,9 +5,9 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// The saved worlds under one root directory: one folder per world (named by its
@@ -44,7 +44,7 @@ public sealed class WorldStore(string root)
     /// <summary>Where the game keeps its worlds (outside the repo, beside the settings file).</summary>
     public static string DefaultRoot =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "CSVoxelEngine", "saves");
+            "Voxelite", "saves");
 
     /// <summary>The root directory this store lists and creates worlds in.</summary>
     public string Root { get; } = Path.GetFullPath(root);

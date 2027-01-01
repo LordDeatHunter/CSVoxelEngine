@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Player;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The fall-damage rule (<see cref="FallTracker"/>), driven by explicit feet sequences.</summary>
 public sealed class FallTrackerTests

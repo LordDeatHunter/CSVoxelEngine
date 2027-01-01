@@ -1,11 +1,11 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation.Chests;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Chests;
+namespace Voxelite.Tests.Simulation.Chests;
 
 /// <summary>
 /// Locked chests (<c>chest.lock</c>): the first opening takes exactly one key and is refused, taking nothing, without
@@ -84,7 +84,7 @@ public sealed class LockedChestTests
             for (var i = 0; i < rolls; i++)
             {
                 var into = new System.Collections.Generic.List<ushort>();
-                table.Roll(new VoxelEngine.Content.Loot.LootContext(0, 0, 0), into, random);
+                table.Roll(new Voxelite.Content.Loot.LootContext(0, 0, 0), into, random);
                 if (into.Contains(heart)) holding++;
             }
             return holding;

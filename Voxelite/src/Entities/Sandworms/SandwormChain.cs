@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.Sandworms;
+namespace Voxelite.Entities.Sandworms;
 
 /// <summary>Which part of the model a chain segment is drawn with.</summary>
 public enum SandwormSegmentKind

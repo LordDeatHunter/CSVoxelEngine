@@ -1,6 +1,6 @@
 {
   // The water wheel (recipes-and-metalworks.md, "The water wheel"): run with VOXEL_SCRIPT=visual-examples/water-wheel.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/water-wheel/. In a forest river a wheel set down as one hub
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/water-wheel/. In a forest river a wheel set down as one hub
   // grows to its three blocks and turns half under water: "river" and "river_later" from the bank (its paddles turned),
   // "river_shaft" (a second one, dipping in, with its shaft to the bank), "river_from_above" and "river_under_water" (no
   // hole and no dry box in the water round it), "river_label" (one label and outline for the whole disc), "river_broken"

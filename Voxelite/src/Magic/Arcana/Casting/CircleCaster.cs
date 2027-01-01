@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Magic.Tip;
-using VoxelEngine.Player;
-using VoxelEngine.Status;
+using Voxelite.Chunks;
+using Voxelite.Magic.Tip;
+using Voxelite.Player;
+using Voxelite.Status;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// The runtime of the spell circles, owned by <see cref="World"/>; main thread only. <see cref="CastFor"/> is the one

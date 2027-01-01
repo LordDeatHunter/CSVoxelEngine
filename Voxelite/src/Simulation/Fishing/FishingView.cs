@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Simulation.Fishing;
+namespace Voxelite.Simulation.Fishing;
 
 /// <summary>The fishing this side shows: its own where the world is authoritative, the server's on a client.</summary>
 internal sealed class FishingView(World world)

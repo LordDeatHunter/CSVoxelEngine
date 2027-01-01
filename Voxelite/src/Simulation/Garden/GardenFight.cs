@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Entities;
+using Voxelite.Player;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// One running fight of a garden's fight room: thorn vines over its doorway, then its waves (<see cref="GardenWaves"/>),

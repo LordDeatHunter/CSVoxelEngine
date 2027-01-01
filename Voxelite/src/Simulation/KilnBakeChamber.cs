@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Recipes;
+using Voxelite.Content;
+using Voxelite.Content.Recipes;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// A kiln's bake chamber (<c>recipes/bake</c>): beside the crucible a lit kiln bakes solid charges, raw fire bricks into

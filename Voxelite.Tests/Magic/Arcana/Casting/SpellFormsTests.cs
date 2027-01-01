@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Networking;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Magic.Arcana.Casting;
+namespace Voxelite.Tests.Magic.Arcana.Casting;
 
 /// <summary>The cast frame's registries (<see cref="SpellForms"/>, <see cref="SpellTraits"/>).</summary>
 public sealed class SpellFormsTests

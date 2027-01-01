@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>What a <see cref="PharaohMark"/> announces. Four bits on the wire (<see cref="Networking.NetPharaohMark"/>).</summary>
 public enum PharaohMarkKind : byte

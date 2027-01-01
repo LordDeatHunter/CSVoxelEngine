@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Magic.Arcana.Casting.Forms;
-using VoxelEngine.Magic.Arcana.Casting.Self;
-using VoxelEngine.Status;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Magic.Arcana.Casting.Forms;
+using Voxelite.Magic.Arcana.Casting.Self;
+using Voxelite.Status;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>
 /// Encase: freezes a mob solid for a moment, longer the stronger the trait: it neither moves nor strikes, inside a

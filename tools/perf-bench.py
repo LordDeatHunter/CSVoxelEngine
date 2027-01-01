@@ -22,13 +22,13 @@ SKIP_PHASES = {'', 'travel'}
 
 
 def run_one(root, scenario, log, graphics, arms, extra, time_of_day, timeout):
-    game = root / 'OpenGLTest'
-    exe = game / 'bin/Release/net10.0' / ('VoxelEngine.exe' if os.name == 'nt' else 'VoxelEngine')
+    game = root / 'Voxelite'
+    exe = game / 'bin/Release/net10.0' / ('Voxelite.exe' if os.name == 'nt' else 'Voxelite')
     if not exe.exists():
-        sys.exit(f'No Release build at {exe}; run: dotnet build OpenGLTest/VoxelEngine.csproj -c Release')
+        sys.exit(f'No Release build at {exe}; run: dotnet build Voxelite/Voxelite.csproj -c Release')
     script = Path(scenario)
     if not script.exists():
-        script = REPO / 'OpenGLTest/visual-examples' / f'{scenario}.json'
+        script = REPO / 'Voxelite/visual-examples' / f'{scenario}.json'
     env = {k: v for k, v in os.environ.items() if not k.startswith('VOXEL_')}
     env.update(VOXEL_SCRIPT=str(script.resolve()), VOXEL_TIME=str(time_of_day), VOXEL_FRAMELOG=str(log.resolve()))
     if graphics: env['VOXEL_GRAPHICS'] = graphics

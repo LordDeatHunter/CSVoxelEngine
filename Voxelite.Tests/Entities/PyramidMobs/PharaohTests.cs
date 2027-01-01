@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Caves;
+using Voxelite.Entities;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Caves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.PyramidMobs;
+namespace Voxelite.Tests.Entities.PyramidMobs;
 
 /// <summary>The pharaoh's fight rules, run headless through the cave manager the way the world ticks it.</summary>
 public sealed class PharaohTests

@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.CompassPanel;
+namespace Voxelite.UI.CompassPanel;
 
 /// <summary>GL-free geometry of the compass's panel in canvas units, centered on the canvas and as tall as its rows: a title,
 /// a row per kind of icon with its switch at the right end, and a hint. The draw (<c>CompassPanelRenderer</c>) and the clicks

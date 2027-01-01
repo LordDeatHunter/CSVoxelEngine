@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
-using VoxelEngine.WorldGen;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Player;
+using Voxelite.Simulation;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Wildlife;
+namespace Voxelite.Tests.Entities.Wildlife;
 
 /// <summary>
 /// The bears: neutral to whoever keeps away, hostile to whoever comes near or hurts them, and each as common as its

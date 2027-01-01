@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Outposts;
+namespace Voxelite.WorldGen.Outposts;
 
 /// <summary>
 /// What the terrain one <see cref="OutpostGallery"/> crosses asks of it, read from the finished terrain once per site

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.Intrinsics;
 
-namespace VoxelEngine.Chunks.Culling;
+namespace Voxelite.Chunks.Culling;
 
 /// <summary>
 /// What the per-frame chunk passes test of every <see cref="ChunkRenderLists.Renderable"/> chunk, in flat arrays that run

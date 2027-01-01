@@ -2,34 +2,34 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Data;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.Ents;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Entities.HellMobs;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Entities.Sandworms;
-using VoxelEngine.Entities.SkyMobs;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Entities.Wildlife.Sky;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Player.Look;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Audio;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Data;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.Ents;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Entities.Goblins;
+using Voxelite.Entities.HellMobs;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Entities.Sandworms;
+using Voxelite.Entities.SkyMobs;
+using Voxelite.Entities.Slimes;
+using Voxelite.Entities.TowerMobs;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Entities.Wildlife.Sky;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Player.Look;
+using Voxelite.Simulation.Caves;
+using Voxelite.UI.Hud;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Volcanoes;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.Client;
+namespace Voxelite.Tests.Networking.Client;
 
 /// <summary>
 /// The client's entity reconcile: a server snapshot spawns, updates by network id, removes and
@@ -1079,7 +1079,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.GetChunkManager().Headless = true;
         var eye = _world.Camera.Position;
         // A cube reported right where the client's body stands pushes it aside on the client's own frame
-        var at = eye - new Vector3(0f, VoxelEngine.Player.Camera.EyeHeight - 0.5f, 0f);
+        var at = eye - new Vector3(0f, Voxelite.Player.Camera.EyeHeight - 0.5f, 0f);
         _world.ClientMirror.ApplyNetworkEntities([
             new NetEntity(NetEntityKind.FallingBlock, 21, at, 0f, 0, 0, TerrainGenerator.SandBlock, Vector3.Zero),
         ]);

@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Loot;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>
 /// No dead ends, walked from an empty pack: every way the shipped content makes an item (crafting at its station and
@@ -333,7 +333,7 @@ public sealed class ProgressionReachabilityTests
             foreach (var type in blocks.Where(t => t.TapHole != null))
                 grew |= OfferMolten(type.TapHole!.MaterialId, Max(Z(type.Id), AnyOf(tappers), AnyOf(vessels)));
             // An animal is milked into a vessel; what it takes to tame one is at hand
-            foreach (var type in VoxelEngine.Entities.EntityRegistry.ByName.Values.Where(t => t is { Milk: not null, Tame: not null }))
+            foreach (var type in Voxelite.Entities.EntityRegistry.ByName.Values.Where(t => t is { Milk: not null, Tame: not null }))
                 grew |= OfferMolten(type.Milk!.MaterialId, AnyOf(vessels));
             foreach (var type in blocks.Where(t => t.StageWork != null))
             {

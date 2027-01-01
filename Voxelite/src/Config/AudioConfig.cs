@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Audio tuning: the day and night ambience beds, their volume and crossfades, and the sound-effect

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
+using Voxelite.Chunks;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Fossils;
+namespace Voxelite.WorldGen.Fossils;
 
 /// <summary>
 /// The old bones of one dinosaur in the rock: a skull or a rib cage of <c>old_bone</c>, small for a raptor and a pterodactyl

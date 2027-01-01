@@ -1,4 +1,4 @@
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The swing a player just made, as the server rebroadcasts it in each player list entry

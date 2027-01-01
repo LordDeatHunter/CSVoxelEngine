@@ -1,4 +1,4 @@
-namespace VoxelEngine.Effects.Post;
+namespace Voxelite.Effects.Post;
 
 /// <summary>The nine raw window depths the contact AO pass reads around one pixel
 /// (<see cref="ContactAo.Occlusion"/>): the center, its four taps a tap radius away and its four

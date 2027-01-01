@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>A crescent of wind: one arc standing broadside to its flight and one lying flat, bulging the way it
 /// flies, so it reads as a sweeping front from the caster's eye, from the side and from above. It thins out as it

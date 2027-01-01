@@ -1,9 +1,9 @@
 using System;
 using System.Runtime.CompilerServices;
-using VoxelEngine.Chunks.Culling;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.Chunks.Culling;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// A chunk's face-to-face visibility set for the cave cull (<see cref="ChunkVisibilityGraph"/>): which pairs of its

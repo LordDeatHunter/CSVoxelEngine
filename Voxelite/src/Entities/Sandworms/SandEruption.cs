@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Sandworms;
+namespace Voxelite.Entities.Sandworms;
 
 /// <summary>
 /// What the sand points erupting this step do to whoever stands by one (<see cref="SandwormBrain.SandBursts"/>): the

@@ -1,7 +1,7 @@
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the bears (<see cref="Bear"/>): the brown bear of the forest and its cold-land alternative, the polar bear.

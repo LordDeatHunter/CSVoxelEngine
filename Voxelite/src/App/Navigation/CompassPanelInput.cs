@@ -1,12 +1,12 @@
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Content;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI;
-using VoxelEngine.UI.CompassPanel;
+using Voxelite.Content;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.UI;
+using Voxelite.UI.CompassPanel;
 
-namespace VoxelEngine.App.Navigation;
+namespace Voxelite.App.Navigation;
 
 /// <summary>
 /// The compass panel's input: a crouched right-click with the compass in the main hand opens it, wherever it points; a click

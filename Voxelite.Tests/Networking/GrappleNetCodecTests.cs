@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Player.Grapple;
+using Voxelite.Networking;
+using Voxelite.Player.Grapple;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>The wire form of a grappling hook's look: every look comes back as sent and leaves the reader at the next
 /// field, a put-away hook costs one byte, and a state or point a reader cannot use reads as no hook.</summary>

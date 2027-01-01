@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Entities.Taming;
+using Voxelite.Content.Definitions;
+using Voxelite.Entities.Taming;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>
 /// Parses an entity file's <c>tame</c> and <c>mount</c> blocks (<see cref="TameSpec"/>, <see cref="MountSpec"/>),

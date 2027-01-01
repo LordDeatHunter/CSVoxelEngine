@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.WorldGen.Hell;
+namespace Voxelite.WorldGen.Hell;
 
 /// <summary>
 /// The blocks one <see cref="HellBiome"/> dresses its cavern pockets in, and how much of its pool

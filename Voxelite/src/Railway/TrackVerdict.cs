@@ -1,4 +1,4 @@
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>Why a span cannot be laid, or <see cref="Ok"/>.</summary>
 public enum TrackVerdict : byte

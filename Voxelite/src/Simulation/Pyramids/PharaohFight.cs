@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Scenes;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Player;
+using Voxelite.Simulation.Scenes;
 
-namespace VoxelEngine.Simulation.Pyramids;
+namespace Voxelite.Simulation.Pyramids;
 
 /// <summary>
 /// One fight for a pyramid's burial chamber, from the step in to its end, on the authoritative side. It begins with whoever

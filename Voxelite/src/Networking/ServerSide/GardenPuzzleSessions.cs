@@ -1,4 +1,4 @@
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>The Lost Gardens' puzzles' side of the server: every player is sent what is remembered of all of them at join
 /// and whenever any of it changed. The clicks on them arrive as ordinary <see cref="NetIntentKind.Use"/> intents, and what

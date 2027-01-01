@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Wetlands;
+using Voxelite.WorldGen.Wetlands;
 
-namespace VoxelEngine.WorldGen.Uplands;
+namespace Voxelite.WorldGen.Uplands;
 
 /// <summary>
 /// "Double hills", hills on hills (Dynamic only): most temperate hill country (forest, taiga, steppe,

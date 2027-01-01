@@ -95,5 +95,5 @@ body = json.dumps({"steps": steps}, indent=None)
 lines = ["{", header, '  "steps": [']
 lines += ["    " + json.dumps(s) + ("," if i < len(steps) - 1 else "") for i, s in enumerate(steps)]
 lines += ["  ]", "}"]
-open(Path(__file__).resolve().parent.parent / "OpenGLTest/visual-examples/bloom.json", "w", newline="\r\n").write("\n".join(lines) + "\n")
+open(Path(__file__).resolve().parent.parent / "Voxelite/visual-examples/bloom.json", "w", newline="\r\n").write("\n".join(lines) + "\n")
 print(len(steps), "steps")

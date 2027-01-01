@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Data;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The path one swinging blade's tip has drawn: a ring of committed samples plus a live head, which

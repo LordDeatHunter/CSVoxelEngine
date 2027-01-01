@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation.Fluids;
 
-namespace VoxelEngine.Effects.Water.Shores;
+namespace Voxelite.Effects.Water.Shores;
 
 /// <summary>
 /// Where the shores round the eye are: a map of <see cref="Size"/> by <see cref="Size"/> columns that wraps (a column's texel is

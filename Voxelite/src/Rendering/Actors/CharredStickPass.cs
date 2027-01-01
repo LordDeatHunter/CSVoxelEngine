@@ -1,15 +1,15 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Content;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Content;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Player;
+using Voxelite.Simulation;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The burnt sticks of the campfires: a black skin over each stick that has burned, thickening as its fuel runs out, and

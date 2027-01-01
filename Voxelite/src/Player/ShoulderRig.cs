@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Chunks;
-using VoxelEngine.Interaction;
-using VoxelEngine.Player.Scenes;
+using Voxelite.Chunks;
+using Voxelite.Interaction;
+using Voxelite.Player.Scenes;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// The camera's F5 view rig: the mode cycle (first person, shoulder, orbit), the pulled-in shoulder

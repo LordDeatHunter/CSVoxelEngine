@@ -1,5 +1,5 @@
 {
-  // S1a visual handoff. Run from OpenGLTest/ on a fresh storeless Dynamic world:
+  // S1a visual handoff. Run from Voxelite/ on a fresh storeless Dynamic world:
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/dynamic-climate-ocean-s1a.json
   // Time 147 gives a high morning sun after startup.
   // Finder: DynamicClimateOceanTests, seed 1337. The first non-desert ecotone flip is

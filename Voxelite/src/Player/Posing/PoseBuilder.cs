@@ -1,7 +1,7 @@
 using System;
-using Pose = VoxelEngine.Player.PlayerModel.Pose;
+using Pose = Voxelite.Player.PlayerModel.Pose;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>Assembles the frame's joint pose: the walk/run cycle and the jump pose blended by the air amount, then the swim, the secondary motion, the jab, the throw and the use, in that order.</summary>
 internal sealed class PoseBuilder

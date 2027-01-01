@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Audio;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Entities.Voices;
+namespace Voxelite.Entities.Voices;
 
 /// <summary>
 /// Plays the voices the entity files give their mobs (<see cref="EntityVoice"/>): the calls between fights, a loop round a

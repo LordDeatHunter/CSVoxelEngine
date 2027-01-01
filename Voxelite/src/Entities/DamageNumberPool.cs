@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Rendering.Overlays;
+using Voxelite.Rendering.Overlays;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// The floating damage numbers over struck mobs, in one fixed array: a hit claims a free slot, or

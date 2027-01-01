@@ -1,6 +1,6 @@
 {
   // Surfacing droplets: run with VOXEL_SCRIPT=visual-examples/surfacing-droplets.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/surfacing-droplets/.
+  // from Voxelite/. Shots land in visual/surfacing-droplets/.
   // The deep sea at x~432, z~0 (sea level 0, surface at y 0.89; see swim-bubbles.json). The eye
   // starts under water, then the camera turns flight on (flight ignores the water, so it hovers
   // instead of sinking back) and pops the eye up into the air, which starts the droplets. The HUD

@@ -1,14 +1,14 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.Rendering.Overlays.UIRenderer;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.UI;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Widgets;
+using static Voxelite.Rendering.Overlays.UIRenderer;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Menus;
+namespace Voxelite.Rendering.Overlays.Menus;
 
 /// <summary>
 /// The loading screen of <see cref="UIRenderer"/>: the opaque loading and saving frames, and over the first playing

@@ -1,6 +1,6 @@
 using Sampler = Silk.NET.Vulkan.Sampler;
 
-namespace VoxelEngine.Graphics.Vulkan.Objects;
+namespace Voxelite.Graphics.Vulkan.Objects;
 
 /// <summary>One GL sampler object.</summary>
 internal sealed class GlSampler

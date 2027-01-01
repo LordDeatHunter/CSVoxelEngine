@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>Reads a JSON field that may hold one object or an array of them as an array (a blade's <c>onHit</c>: one
 /// effect, or several a hit puts on together). Read-only: content is never written back.</summary>

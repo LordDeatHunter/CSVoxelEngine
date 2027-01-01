@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>One player holding the open Codex Arcana this frame: the model (its <c>Book</c> pose and page) and the eye and
 /// look the book hangs before.</summary>

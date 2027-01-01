@@ -1,7 +1,7 @@
 {
   // The strange islands of a Dynamic world: a hollow one from outside, from inside and out through its mouth; a hanging grove from
   // beside it, from below, down the root over its rim and along its ledges; a waterfall from its lip, its side, its fading end and
-  // from 310 blocks away, where the far LOD draws it. Run from OpenGLTest/ with
+  // from 310 blocks away, where the far LOD draws it. Run from Voxelite/ with
   //   VOXEL_TIME=294 VOXEL_SCRIPT=visual-examples/sky-wonders.json      (1494 for the night; VOXEL_RENDERER=vulkan too)
   // Shots land in visual/sky-wonders/. The places are the default seed's (1337).
   "steps": [

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>One horizontal slice of a segmented bar: where it lands (<see cref="X"/>, <see cref="Width"/>, from the
 /// bar's left edge, in canvas units), which columns of one 3-segment strip it samples (<see cref="SrcX0"/> to

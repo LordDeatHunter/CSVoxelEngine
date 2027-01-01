@@ -2,7 +2,7 @@
 and the menu's spread. The book's flat picture is the hand-drawn sprite textures/items/codex_arcana.png, which this
 script never writes; everything here is painted in that sprite's own colors so the open book is the same book.
 
-Writes, under OpenGLTest/assets:
+Writes, under Voxelite/assets:
   models/item/codex_arcana.bbmodel + codex_arcana.png   the open book in the hand, thrown and dropped (Item.HeldModel)
   textures/arcana/book/page.png               one written page (36x48 in a 64x64 sheet), the turning page's two sides
   textures/arcana/book/menu.png               the menu's open book (240x156 in a 256x256 sheet), drawn behind its pages
@@ -40,7 +40,7 @@ def _load(name, file):
 hell = _load("hell_mobs", "generate-hell-mob-models.py")
 hash2 = hell.hash2
 
-ASSETS = os.path.join(hell.ROOT, "OpenGLTest", "assets")
+ASSETS = os.path.join(hell.ROOT, "Voxelite", "assets")
 
 # ---- palette: the sprite's own colors (textures/items/codex_arcana.png) ---------------------------------
 

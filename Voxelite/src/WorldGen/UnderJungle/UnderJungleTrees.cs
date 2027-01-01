@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Shrines;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Logics;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Shrines;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Logics;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.WorldGen.UnderJungle;
+namespace Voxelite.WorldGen.UnderJungle;
 
 /// <summary>
 /// The underground jungle's trees, grown by the tree system like every other: at most one large duskfig to a

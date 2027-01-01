@@ -1,5 +1,5 @@
 {
-  // Sky islands and the cloud sea (L-12): run from OpenGLTest/ with
+  // Sky islands and the cloud sea (L-12): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-islands.json
   // Shots land in visual/sky-islands/. With the default seed a wide flat island stands at (90, 426, 284) over the
   // cloud sea, and an arch at (228, 390, 90). The camera looks at the first from the side (its rounded underside), down on

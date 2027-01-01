@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Posing;
+namespace Voxelite.Entities.Posing;
 
 /// <summary>
 /// A Blockbench rig's parts by index, ordered so a whole pose is filled in one pass: every part's bone is sampled once and

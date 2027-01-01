@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Spires;
+namespace Voxelite.WorldGen.Spires;
 
 /// <summary>
 /// The waterfall a spire cluster by a river or lake pours off its horn (<see cref="SpireCluster.HasFall"/>), expressed

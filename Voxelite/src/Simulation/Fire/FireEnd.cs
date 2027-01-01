@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Fire;
+namespace Voxelite.Simulation.Fire;
 
 /// <summary>Why a cell stopped burning.</summary>
 public enum FireEnd : byte

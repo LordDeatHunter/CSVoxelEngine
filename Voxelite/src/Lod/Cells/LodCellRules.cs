@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Map;
+using Voxelite.Map;
 
-namespace VoxelEngine.Lod.Cells;
+namespace Voxelite.Lod.Cells;
 
 /// <summary>
 /// How a 2x2x2 group of blocks, or of finer cells, becomes one far-LOD cell: the one rule the whole far LOD reads.

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>
 /// The hall the pharaoh fights in, as his fight sees it: a level floor with four walls. Points of it are given along (in from

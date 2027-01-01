@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// A max-depth pyramid over a frame's window depth: the C# reference of

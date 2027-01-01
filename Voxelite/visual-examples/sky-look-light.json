@@ -1,6 +1,6 @@
 {
   // sky-look.json's blend from above and standing on it, for a sunset run (VOXEL_TIME=880) and a night run
-  // (VOXEL_TIME=1480): run from OpenGLTest/ with VOXEL_SCRIPT=visual-examples/sky-look-light.json.
+  // (VOXEL_TIME=1480): run from Voxelite/ with VOXEL_SCRIPT=visual-examples/sky-look-light.json.
   "steps": [
     { "op": "fly", "on": true },
 

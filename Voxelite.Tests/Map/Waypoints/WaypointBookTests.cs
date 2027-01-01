@@ -1,8 +1,8 @@
 using System.Linq;
-using VoxelEngine.Map.Waypoints;
+using Voxelite.Map.Waypoints;
 using Xunit;
 
-namespace VoxelEngine.Tests.Map.Waypoints;
+namespace Voxelite.Tests.Map.Waypoints;
 
 /// <summary>
 /// The player's waypoints (<see cref="WaypointBook"/>): a shared one is taken once, each death moves the one death waypoint,

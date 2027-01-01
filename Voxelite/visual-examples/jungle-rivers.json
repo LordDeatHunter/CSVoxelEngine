@@ -1,5 +1,5 @@
 {
-  // The jungle's river country ("River country" in docs/agents/biomes.md): run from OpenGLTest/ with
+  // The jungle's river country ("River country" in docs/agents/biomes.md): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/jungle-rivers.json
   // and once more with VOXEL_RENDERER=vulkan. Shots land in visual/jungle-rivers/. Seed 1337; the plants close up are in
   // jungle-river-plants.json. Expect:

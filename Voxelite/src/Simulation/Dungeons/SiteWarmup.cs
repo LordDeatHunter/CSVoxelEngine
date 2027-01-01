@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.WorldGen.Ents;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Pyramids;
-using VoxelEngine.WorldGen.Shrines;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Structures.Dungeons;
+using Voxelite.WorldGen.Ents;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Pyramids;
+using Voxelite.WorldGen.Shrines;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Structures.Dungeons;
 
-namespace VoxelEngine.Simulation.Dungeons;
+namespace Voxelite.Simulation.Dungeons;
 
 /// <summary>
 /// Keeps the first verdict on a dungeon, garden or ent site off the main thread. Asking for the sites near a player is

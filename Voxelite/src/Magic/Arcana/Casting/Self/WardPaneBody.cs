@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Self;
+namespace Voxelite.Magic.Arcana.Casting.Self;
 
 /// <summary>
 /// Mirror or bounce cast on yourself: a small pane held low at the target's offhand side, <see cref="SelfCastConfig.PaneDistance"/>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Circle;
+namespace Voxelite.UI.Circle;
 
 /// <summary>How the circle screen names where an orb is: a ring place by its index (0 the top, on round to the
 /// right), the heart, or the pack on the left.</summary>

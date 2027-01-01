@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Silk.NET.OpenGL;
-using VoxelEngine.Graphics.Vulkan.Objects;
+using Voxelite.Graphics.Vulkan.Objects;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>The bindings GL calls act on that no draw reads: which buffer, texture unit, vertex array and framebuffers are
 /// current, with the names a query gives back, and the objects that are nothing but names to the other components.</summary>

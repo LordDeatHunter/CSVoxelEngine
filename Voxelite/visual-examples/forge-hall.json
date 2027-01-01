@@ -1,5 +1,5 @@
 {
-  // Deep forge hall: run with VOXEL_SCRIPT=visual-examples/forge-hall.json VOXEL_TIME=147 from OpenGLTest/ (default seed,
+  // Deep forge hall: run with VOXEL_SCRIPT=visual-examples/forge-hall.json VOXEL_TIME=147 from Voxelite/ (default seed,
   // Dynamic). Films the two-floor forge hall at (-836, -1269): its gatehouse, the room its long rope drops into, and the vault
   // at the bottom floor's center with the relic's chest. Shots land in visual/forge-hall/.
   "steps": [

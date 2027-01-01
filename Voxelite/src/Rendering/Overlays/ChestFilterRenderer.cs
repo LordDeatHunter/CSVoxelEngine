@@ -1,8 +1,8 @@
-using VoxelEngine.UI;
-using VoxelEngine.UI.ChestFilter;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.UI;
+using Voxelite.UI.ChestFilter;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>The magnifying glass's search screen (<see cref="ChestFilterView"/>, laid out by
 /// <see cref="ChestFilterLayout"/>). Render thread only.</summary>

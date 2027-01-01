@@ -1,7 +1,7 @@
 {
   // The echo heart cast on yourself from inside a cave (the fungal spot of cave-mobs.json on the default seed): the
   // ping outlines the ores and mobs behind the stone around you, drawn through the walls. Creative flight carries the
-  // camera down while the chunks load; survival is back on before the cast, so the effect stays. Run from OpenGLTest/
+  // camera down while the chunks load; survival is back on before the cast, so the effect stays. Run from Voxelite/
   // with VOXEL_SCRIPT=visual-examples/self-cast-echo-cave.json VOXEL_TIME=147. Shots land in visual/self-cast-echo-cave/.
   "steps": [
     {"op": "creative", "on": true},

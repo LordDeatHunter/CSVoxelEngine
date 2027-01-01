@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// How casts are paced and aimed, and how spells are drawn, beside <see cref="ManaConfig"/>; what the circles' forms and
@@ -38,7 +38,7 @@ public static class SpellConfig
 
     /// <summary>
     /// The shortest gap in seconds between two casts by one caster, locally and on the server
-    /// (<see cref="VoxelEngine.Magic.CastPacing"/>; a first guess).
+    /// (<see cref="Voxelite.Magic.CastPacing"/>; a first guess).
     /// </summary>
     public const float CastCooldownSeconds = 0.5f;
 

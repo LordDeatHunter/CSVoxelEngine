@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Caves;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content.Loot;
+using Voxelite.Effects.Sky;
+using Voxelite.Entities;
+using Voxelite.Entities.Slimes;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Simulation.Caves;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Owns the live slimes: ticks their hop AI and physics, shoves the ones a player walks into,

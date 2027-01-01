@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>
 /// A healed scar (<c>assets/data/look/scars/&lt;id&gt;.json</c>): a <paramref name="Paint"/> in the layout of the body's skin, in

@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Dens;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Dens;
+using Voxelite.Saves;
+using Voxelite.Simulation.Dens;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Dens;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Dens;
+namespace Voxelite.Tests.WorldGen.Dens;
 
 /// <summary>The dens a Dynamic world has over the first ones (<see cref="ExtraDens"/>, <see cref="WithheldDenSave"/>).</summary>
 [Collection("Worldgen seed")]

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>
 /// Which realm a waystone cell lies in, GL-free: hell below the barrier band (<see cref="WorldGenerationConfig.HellTopY"/>

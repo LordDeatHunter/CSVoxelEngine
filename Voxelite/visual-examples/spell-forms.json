@@ -1,6 +1,6 @@
 {
   // The three first forms of the spell circles, cast from a crystal staff: run with
-  // VOXEL_SCRIPT=visual-examples/spell-forms.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/spell-forms/.
+  // VOXEL_SCRIPT=visual-examples/spell-forms.json VOXEL_TIME=147 from Voxelite/. Shots land in visual/spell-forms/.
   // `channel` with "circle" binds that circle (its text form, `_` for an empty place) into the held staff's slot and
   // holds the cast button: a held form streams, a thrown one is thrown again whenever its pace allows. Each form is
   // shown from the eye and over the shoulder, at slimes in the forest clearing. The player hovers, creative, so

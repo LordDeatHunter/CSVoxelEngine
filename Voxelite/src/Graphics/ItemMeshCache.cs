@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.IO;
 using Silk.NET.OpenGL;
 using StbImageSharp;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI;
+using Voxelite.Content;
+using Voxelite.Content.Models;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Rendering;
+using Voxelite.UI;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>
 /// Lazily built extruded-sprite meshes and textures shared by all copies of an item.

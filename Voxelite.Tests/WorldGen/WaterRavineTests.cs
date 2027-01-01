@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 public sealed class WaterRavineTests
 {

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// Keeps every raised water surface walled in at its sides, on the heightmap (<see cref="TerrainGenerator.Compute"/> calls

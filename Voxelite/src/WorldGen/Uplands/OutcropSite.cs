@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Uplands;
+namespace Voxelite.WorldGen.Uplands;
 
 /// <summary>
 /// One accepted hill outcrop (<see cref="HillOutcrops"/>): its center column, the ground it stands on, its widest

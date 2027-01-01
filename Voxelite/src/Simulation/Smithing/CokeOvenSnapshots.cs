@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
+using Voxelite.Content.Blocks;
+using Voxelite.Networking;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation.Smithing;
+namespace Voxelite.Simulation.Smithing;
 
 /// <summary>The coke ovens' save (<c>stations.json</c>) and wire (<see cref="NetMessage.StationState"/>) shape, over
 /// <see cref="CokeOvenManager"/>'s entries.</summary>

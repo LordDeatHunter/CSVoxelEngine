@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// The hotbar's pickup pop: a slot whose count rises bumps its icon up and springs it back.

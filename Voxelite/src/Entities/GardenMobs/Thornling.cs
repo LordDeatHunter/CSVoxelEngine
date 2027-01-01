@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Magic.Arcana.Casting.Forms;
+using Voxelite.Chunks;
+using Voxelite.Magic.Arcana.Casting.Forms;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// The thornling: a knee-high walking seedpod with thorny arms. Hidden, it is sunk in the ground with only its tuft showing,

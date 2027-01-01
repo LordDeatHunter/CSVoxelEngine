@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Commands.Arguments;
+namespace Voxelite.Commands.Arguments;
 
 /// <summary>The name (or an alias) of a command the source may run, in <paramref name="dispatcher"/>; its value is the
 /// command's root node.</summary>

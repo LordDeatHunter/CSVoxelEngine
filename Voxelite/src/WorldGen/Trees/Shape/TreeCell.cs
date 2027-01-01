@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Trees.Shape;
+namespace Voxelite.WorldGen.Trees.Shape;
 
 /// <summary>
 /// One cell a rasterized tree writes: the world cell, the block id and the per-block state byte

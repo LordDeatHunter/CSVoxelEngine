@@ -1,8 +1,8 @@
 using System;
 using System.Linq;
-using VoxelEngine.Simulation.Garden.Puzzles;
+using Voxelite.Simulation.Garden.Puzzles;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// Tall flowers scattered over the room, each of its own color and shape: touched in the right order they stay open, a

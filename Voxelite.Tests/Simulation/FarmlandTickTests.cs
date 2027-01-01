@@ -1,13 +1,13 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Farming;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.RandomTicks;
+using Voxelite.Farming;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.RandomTicks;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>The farming random ticks (<see cref="FarmlandTick"/>, <see cref="Ripen"/>, <see
 /// cref="FarmlandMoisture"/>).</summary>

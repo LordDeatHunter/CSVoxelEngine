@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>
 /// A bounded cloud: the union of overlapping puffs, rounded above and below alike, cut only at <see cref="CapY"/> (a

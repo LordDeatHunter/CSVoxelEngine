@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.GardenMobs.Deaths;
+namespace Voxelite.Entities.GardenMobs.Deaths;
 
 /// <summary>
 /// What comes out of the dead Antlered One, beside its body's own decay (<see cref="StagDecay"/>): the plants that open on

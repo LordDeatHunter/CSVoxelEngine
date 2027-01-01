@@ -1,4 +1,4 @@
-// The squirrel: run with VOXEL_SCRIPT=visual-examples/squirrel.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+// The squirrel: run with VOXEL_SCRIPT=visual-examples/squirrel.json VOXEL_TIME=147 from Voxelite/. Shots land in
 // visual/squirrel/. The camera hovers at the edge of the forest north of goblins.json's clearing at noon with four
 // squirrels spawned on the ground in front of it: "foraging" is with the camera flying (a flying player is no
 // fright); "spooked" is a few seconds after the player stopped flying and landed among them. No trunk stands within

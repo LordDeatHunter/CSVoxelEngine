@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Interaction;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Chunks;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Interaction;
+using Voxelite.Simulation.Fluids;
 
-namespace VoxelEngine.Status;
+namespace Voxelite.Status;
 
 /// <summary>
 /// GL-free rule of what a status effect's block actions (<see cref="StatusEffectBlockAction"/>) do to

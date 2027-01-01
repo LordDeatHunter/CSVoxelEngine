@@ -2,24 +2,24 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Look;
-using VoxelEngine.Player.Posing;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fishing;
-using VoxelEngine.UI;
-using VoxelEngine.Whips;
-using VoxelEngine.UI.Hud;
+using Voxelite.Chunks;
+using Voxelite.Content.Models;
+using Voxelite.Content;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Items;
+using Voxelite.Networking.Client;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Player.Look;
+using Voxelite.Player.Posing;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fishing;
+using Voxelite.UI;
+using Voxelite.Whips;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The player draws: the local player's body (first person, shoulder-surf and the glide

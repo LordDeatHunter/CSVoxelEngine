@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using VoxelEngine.Lod;
-using VoxelEngine.Rendering;
-using VoxelEngine.WorldGen;
+using Voxelite.Lod;
+using Voxelite.Rendering;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Core;
+namespace Voxelite.Core;
 
 /// <summary>
 /// The part of a frame a timing sample belongs to. The order here is the order the rows

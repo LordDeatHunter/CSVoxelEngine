@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>A fixed word in a command tree (a command's name, a subcommand such as <c>/time set</c>), matched
 /// case-insensitively. A root may carry aliases: the same node under other names, so an alias parses, completes and

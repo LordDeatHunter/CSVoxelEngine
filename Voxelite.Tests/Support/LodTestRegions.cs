@@ -1,10 +1,10 @@
 using System;
 using System.Text.Json;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Lod;
-using VoxelEngine.Lod.Cells;
+using Voxelite.Chunks.Sources;
+using Voxelite.Lod;
+using Voxelite.Lod.Cells;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// Recorded far-LOD columns for the region tests: a block function over world coordinates stands in for the world the

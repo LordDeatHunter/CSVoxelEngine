@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// The sound groups of a fluid that is not water (a fluid's <c>flow.sounds</c>): a bucket scooping it

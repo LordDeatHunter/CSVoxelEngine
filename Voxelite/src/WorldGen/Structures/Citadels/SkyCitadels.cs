@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Sky;
-using VoxelEngine.WorldGen.Sky.Islands;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Sky;
+using Voxelite.WorldGen.Sky.Islands;
 
-namespace VoxelEngine.WorldGen.Structures.Citadels;
+namespace Voxelite.WorldGen.Structures.Citadels;
 
 /// <summary>
 /// The sky citadels: a ruined keep and one or two towers on neighboring sky islands, joined by plank bridges. One hashed

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// Binding a spell circle to the staff in an inventory's hand: the circle screen's prediction and the server's

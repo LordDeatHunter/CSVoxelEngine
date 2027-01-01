@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Sky;
+namespace Voxelite.Effects.Sky;
 
 /// <summary>
 /// One frame's mist (<see cref="Mist"/>): <see cref="Density"/> per block at the ground, thinning by e every

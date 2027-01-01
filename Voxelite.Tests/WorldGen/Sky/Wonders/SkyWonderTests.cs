@@ -2,20 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Sky;
-using VoxelEngine.WorldGen.Sky.Homes;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Sky.Wonders;
-using VoxelEngine.WorldGen.Sky.Wonders.Platforms;
-using VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.Waystones;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Sky;
+using Voxelite.WorldGen.Sky.Homes;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Sky.Wonders;
+using Voxelite.WorldGen.Sky.Wonders.Platforms;
+using Voxelite.WorldGen.Sky.Wonders.Platforms.Terrace;
+using Voxelite.WorldGen.Trees.Shape;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Sky.Wonders;
+namespace Voxelite.Tests.WorldGen.Sky.Wonders;
 
 /// <summary>
 /// The strange islands of a Dynamic world: each kind is there and each island carries one; what one carries is the same

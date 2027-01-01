@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Structures.Dungeons;
+namespace Voxelite.WorldGen.Structures.Dungeons;
 
 /// <summary>
 /// One tunnel of an adit-reached dungeon: it leaves its room through wall cell (<see cref="WallX"/>, <see cref="WallZ"/>)

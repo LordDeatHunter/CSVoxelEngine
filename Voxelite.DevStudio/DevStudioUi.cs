@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.App;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.DevStudio.Machines;
-using VoxelEngine.DevStudio.Widgets;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.App;
+using Voxelite.Content.Quests;
+using Voxelite.DevStudio.Machines;
+using Voxelite.DevStudio.Widgets;
+using Voxelite.Rendering.Overlays;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// Immediate-mode UI for DevStudio in the game's own look (<see cref="StudioWidgets"/>): the left panel that picks a

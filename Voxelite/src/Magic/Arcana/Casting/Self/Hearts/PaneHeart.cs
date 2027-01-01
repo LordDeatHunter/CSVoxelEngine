@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Self.Hearts;
+namespace Voxelite.Magic.Arcana.Casting.Self.Hearts;
 
 /// <summary>Mirror on yourself: a pane that turns with you and returns arrows and enemy spells (<see cref="WardPaneBody"/>).</summary>
 internal sealed class PaneHeart : ISelfHeart

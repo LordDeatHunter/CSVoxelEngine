@@ -5,21 +5,21 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Threading;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks.Culling;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Chunks.Streaming;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Entities.Hazards;
-using VoxelEngine.Interaction;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks.Culling;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Chunks.Sources;
+using Voxelite.Chunks.Streaming;
+using Voxelite.Content.Blocks;
+using Voxelite.Entities.Hazards;
+using Voxelite.Interaction;
+using Voxelite.Networking.Client;
+using Voxelite.Player;
+using Voxelite.Rendering;
+using Voxelite.Rendering.Geometry;
+using Voxelite.Saves;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// The chunk lifecycle: loads (generates or restores), streams in and unloads chunks around the streaming foci,

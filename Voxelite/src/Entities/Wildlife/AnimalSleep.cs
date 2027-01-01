@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// One animal's sleep: whether the night is deep enough for it (<see cref="IsDrowsy"/>) and whether it has lain

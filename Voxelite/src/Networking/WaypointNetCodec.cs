@@ -1,6 +1,6 @@
-using VoxelEngine.Map.Waypoints;
+using Voxelite.Map.Waypoints;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>A shared waypoint on the wire, its only writer and reader: <c>(string name, byte color, int x, int y, int z)</c>,
 /// alone in a client's <see cref="NetMessage.WaypointShare"/> and at the end of the <see cref="NetMessage.ChatMessage"/> the

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the start and the end of the pharaoh's fight (<c>Simulation/Pyramids/PharaohFight</c>): when each thing in

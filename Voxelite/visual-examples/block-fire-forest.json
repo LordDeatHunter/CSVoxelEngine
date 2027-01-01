@@ -1,5 +1,5 @@
 // A tree set on fire: run with VOXEL_SCRIPT=visual-examples/block-fire-forest.json VOXEL_TIME=147 (day) or
-// VOXEL_TIME=1494 (night) from OpenGLTest/. Six oaks are grown close together on a flat floor and the foot of one is
+// VOXEL_TIME=1494 (night) from Voxelite/. Six oaks are grown close together on a flat floor and the foot of one is
 // struck (prime). Look for the fire climbing the trunk into the crown, the crown burning away while the charred
 // trunk stands, the collapse from the top, and the fire dying out without taking the whole grove (the three wide
 // shots at the end). For rain, send "/weather rain" before the prime (chat type + send). Shots land in

@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Particles.Splashes;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Particles.Splashes;
+using Voxelite.Player;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The water-splash rule, GL-free beside <see cref="LandingDust"/>: how many droplets a body

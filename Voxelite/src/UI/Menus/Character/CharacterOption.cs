@@ -1,8 +1,8 @@
 using System.Linq;
-using VoxelEngine.Data;
-using VoxelEngine.Player.Look;
+using Voxelite.Data;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>One tile of the character page: a style of a slot, a scar, which a second click takes off again, or a color of a part that has
 /// no styles.</summary>

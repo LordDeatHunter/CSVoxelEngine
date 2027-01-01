@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Graphics;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Effects.Lighting;
+using Voxelite.Graphics;
+using Voxelite.Rendering.Geometry;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// One CHUNK_DRAW variant of the world program and the uniform locations <see cref="RenderManager"/> and the chunk

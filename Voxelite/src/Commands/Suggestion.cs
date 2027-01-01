@@ -1,4 +1,4 @@
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>One completion for the word at the caret: <see cref="Insert"/> replaces the word, <see cref="Label"/> is
 /// what the popup shows (a player's name, an option, <c>~ ~ ~</c>).</summary>

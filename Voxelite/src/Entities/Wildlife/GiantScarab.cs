@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Guarding;
-using VoxelEngine.Rendering;
+using Voxelite.Chunks;
+using Voxelite.Entities.Guarding;
+using Voxelite.Rendering;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The giant scarab: the armored beetle of the desert's caves, which also walks the sand at night. Hostile: it goes

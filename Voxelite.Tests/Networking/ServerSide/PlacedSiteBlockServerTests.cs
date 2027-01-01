@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>
 /// Breaking inside a dungeon that still stands, over a loopback server: a block of the dungeon's own kind that a player

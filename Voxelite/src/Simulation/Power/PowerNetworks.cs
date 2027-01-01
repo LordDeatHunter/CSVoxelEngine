@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Stations;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Simulation.Power;
+namespace Voxelite.Simulation.Power;
 
 /// <summary>One power block as the solver sees it: its cell, block id, profile, axis (0 x, 1 y, 2 z) and state byte.
 /// A cell of a machine structure (a multiblock) names its <see cref="Anchor"/>: every cell of one structure joins the

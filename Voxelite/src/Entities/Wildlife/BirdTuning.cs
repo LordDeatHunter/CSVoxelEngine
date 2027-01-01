@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// One <see cref="Bird"/> species' numbers: its body height and half width, how it flies, how near (blocks) somebody

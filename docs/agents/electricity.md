@@ -1,7 +1,7 @@
 # Electricity: connectors, hanging wires, dynamos, batteries and what they run
 
-Source: `OpenGLTest/src/Electricity/` (file list in `layout-1-src-core.md`), drawn by `Rendering/Actors/WirePasses.cs`,
-tuned in `Config/ElectricConfig.cs`, tested in `OpenGLTest.Tests/Electricity/` and
+Source: `Voxelite/src/Electricity/` (file list in `layout-1-src-core.md`), drawn by `Rendering/Actors/WirePasses.cs`,
+tuned in `Config/ElectricConfig.cs`, tested in `Voxelite.Tests/Electricity/` and
 `Networking/ServerSide/WireServerTests.cs`, filmed by `visual-examples/electricity.json`. Power is in kilowatts, charge in
 kilojoules, lengths in blocks. Costs are on "The machine ladder" in `recipes-and-metalworks.md`.
 

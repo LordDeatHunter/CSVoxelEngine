@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Networking;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>Cheese over a loopback server: a remote knife's left-click cuts it for everyone.</summary>
 [Collection("Worldgen seed")]

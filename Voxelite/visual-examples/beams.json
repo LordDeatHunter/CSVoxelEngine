@@ -1,5 +1,5 @@
 {
-  // Timber beams joining in a T and a +. Run from OpenGLTest/ with VOXEL_TIME=147
+  // Timber beams joining in a T and a +. Run from Voxelite/ with VOXEL_TIME=147
   // VOXEL_SCRIPT=visual-examples/beams.json. Over the spawn: a lone post, a post with one beam into its side (a T),
   // a post with beams on all four sides (a +), a beam in a row of three along X with a post over its middle, and a
   // post stood on a stone block. Filmed from the front and from the side.

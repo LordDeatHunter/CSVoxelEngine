@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Tapping a rubber tree with a sap extractor (<see cref="VoxelEngine.Simulation.Tapping.TapManager"/>): how fast latex
+/// Tapping a rubber tree with a sap extractor (<see cref="Voxelite.Simulation.Tapping.TapManager"/>): how fast latex
 /// runs and how it looks. How much a hole holds and how fast it fills again belong to the wood (<c>wood.tapHole</c>).
 /// </summary>
 public static class TappingConfig

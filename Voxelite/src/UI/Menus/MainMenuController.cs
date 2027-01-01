@@ -1,12 +1,12 @@
 using System;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Player.Look;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.Menus.Character;
+using Voxelite.Networking;
+using Voxelite.Player.Look;
+using Voxelite.Saves;
+using Voxelite.UI.Menus.Character;
 
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>
 /// Every rule of the main menu in one GL-free place: page transitions, the four non-character

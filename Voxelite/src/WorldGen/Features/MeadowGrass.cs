@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// The Dynamic world's extra tall grass on open grass: where <see cref="DynamicGroundCover"/>'s own

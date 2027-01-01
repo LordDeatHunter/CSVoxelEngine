@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Trees.Features;
+namespace Voxelite.WorldGen.Trees.Features;
 
 /// <summary>
 /// Root flares: wood blocks as thick as the root standing on the ground right beside a thick root, one per cardinal side that

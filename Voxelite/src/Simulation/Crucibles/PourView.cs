@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Crucibles;
+namespace Voxelite.Simulation.Crucibles;
 
 /// <summary>
 /// A crucible's pour into a mold as it is shown, GL-free: where its stream lands, and whether the local player's

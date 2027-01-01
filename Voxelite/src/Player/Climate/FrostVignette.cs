@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content.StatusEffects;
+using Voxelite.Content.StatusEffects;
 
-namespace VoxelEngine.Player.Climate;
+namespace Voxelite.Player.Climate;
 
 /// <summary>
 /// What the frost crystals on screen show, GL-free (<c>FrostVignetteRenderer</c> draws it). It follows the cold gauge

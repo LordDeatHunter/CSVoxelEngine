@@ -1,4 +1,4 @@
-namespace VoxelEngine.Effects.Garden;
+namespace Voxelite.Effects.Garden;
 
 /// <summary>What the cells of a <see cref="GardenGateShow"/> do.</summary>
 internal enum GardenShowMode

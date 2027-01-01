@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Hazards;
+using Voxelite.Chunks;
+using Voxelite.Entities.Hazards;
 
-namespace VoxelEngine.Entities.Crawlers;
+namespace Voxelite.Entities.Crawlers;
 
 /// <summary>
 /// Steers a chasing crawler past what its straight crawl cannot reach. The crawl aims at the target's chest along

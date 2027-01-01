@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.UnderJungle;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.UnderJungle;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.WorldGen.Chambers;
+namespace Voxelite.WorldGen.Chambers;
 
 /// <summary>
 /// The chamber sites: one candidate per <see cref="ChamberConfig.CellBlocks"/> x <see cref="ChamberConfig.CellHeight"/>

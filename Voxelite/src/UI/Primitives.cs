@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Chunks;
+using Voxelite.Content.Models;
+using Voxelite.Content.Stations;
+using Voxelite.Data;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>
 /// Mesh factories for simple shapes, built in the same <see cref="Vertex"/> layout the world

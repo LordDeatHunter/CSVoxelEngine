@@ -1,18 +1,18 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Pyramids;
-using VoxelEngine.Simulation.Scenes;
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Entities;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Caves;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.Pyramids;
+using Voxelite.Simulation.Scenes;
+using Voxelite.Simulation.Tower;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Pyramids;
+namespace Voxelite.Tests.Simulation.Pyramids;
 
 /// <summary>The fight for a burial chamber.</summary>
 [Collection("Worldgen seed")]

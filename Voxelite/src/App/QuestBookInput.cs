@@ -1,15 +1,15 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Quests;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI.Quests;
+using Voxelite.Content.Quests;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Quests;
+using Voxelite.Rendering;
+using Voxelite.UI.Quests;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The [P] quest book's input. P toggles it from a clean play state (no chat, pause menu, death screen or other

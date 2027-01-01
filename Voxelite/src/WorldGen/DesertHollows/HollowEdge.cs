@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.WorldGen.DesertHollows;
+namespace Voxelite.WorldGen.DesertHollows;
 
 /// <summary>
 /// What a desert hollow's rim is like from place to place: how far it stands over or under the plain, where a pale cap is

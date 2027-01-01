@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Arcana;
+using Voxelite.Content.Arcana;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// One reaction between two neighboring ring places, for a screen to draw as a link between them: a cancel (both do

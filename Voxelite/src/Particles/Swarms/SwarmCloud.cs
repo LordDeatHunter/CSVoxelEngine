@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Simulation.Swarms;
+using Voxelite.Simulation.Swarms;
 
-namespace VoxelEngine.Particles.Swarms;
+namespace Voxelite.Particles.Swarms;
 
 /// <summary>The shown insects of one swarm (<see cref="SwarmFlock"/>).</summary>
 internal sealed class SwarmCloud(SwarmView view)

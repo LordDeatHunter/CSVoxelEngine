@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Core;
+namespace Voxelite.Core;
 
 /// <summary>
 /// A damped spring that carries its own velocity, for jiggle and overshoot (slime squash, hit

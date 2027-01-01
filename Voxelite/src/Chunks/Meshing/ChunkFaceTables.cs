@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Data;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.Content.Models;
+using Voxelite.Data;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>The mesher's per-face lookup tables (padded-snapshot neighbor deltas, AO sample deltas, the shade LUT) and the per-face corner and UV helpers every chunk, LOD, pop and icon mesh shares. Filled once from <see cref="Chunk.CubeFaces"/> and <see cref="AONeighbors"/>.</summary>
 internal static class ChunkFaceTables

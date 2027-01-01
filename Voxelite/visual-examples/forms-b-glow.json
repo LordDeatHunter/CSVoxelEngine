@@ -1,6 +1,6 @@
 {
   // forms-b's glow trait at night: a glowing spray's motes light the ground they hang over, and fade with nothing left
-  // behind. Run with VOXEL_SCRIPT=visual-examples/forms-b-glow.json VOXEL_TIME=1494 from OpenGLTest/.
+  // behind. Run with VOXEL_SCRIPT=visual-examples/forms-b-glow.json VOXEL_TIME=1494 from Voxelite/.
   "steps": [
     {"op": "teleport", "pos": [-43.5, 12.5, 60.5], "yaw": -120, "pitch": -24},
     {"op": "fly"},

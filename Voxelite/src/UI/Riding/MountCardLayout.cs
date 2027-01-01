@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Riding;
+namespace Voxelite.UI.Riding;
 
 /// <summary>
 /// GL-free geometry of the mount's card on the HUD (<c>MountCardRenderer</c>), in canvas units: a card a little taller

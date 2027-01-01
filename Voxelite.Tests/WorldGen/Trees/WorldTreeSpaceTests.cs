@@ -1,9 +1,9 @@
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Trees;
+namespace Voxelite.Tests.WorldGen.Trees;
 
 /// <summary>Freeness rules of <see cref="WorldTreeSpace"/>.</summary>
 public sealed class WorldTreeSpaceTests

@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Data;
+using Voxelite.Effects.Lighting;
+using Voxelite.Simulation.Fluids;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks.Meshing;
+namespace Voxelite.Tests.Chunks.Meshing;
 
 /// <summary>The binary greedy mesher must be invisible.</summary>
 public sealed class GreedyMeshingTests

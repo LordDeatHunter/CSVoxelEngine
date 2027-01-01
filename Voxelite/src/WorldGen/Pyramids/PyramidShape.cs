@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Pyramids;
+namespace Voxelite.WorldGen.Pyramids;
 
 /// <summary>
 /// A pyramid's outer form, GL-free and pure: the stepped mass (each step <see cref="PyramidConfig.TierHeight"/> rows tall,

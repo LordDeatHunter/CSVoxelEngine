@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Volcanoes;
+namespace Voxelite.WorldGen.Volcanoes;
 
 /// <summary>
 /// A square stairwell of the volcano dungeon, pure integer geometry: a stair <see cref="Width"/> wide winding down round

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Interaction;
+using Voxelite.Interaction;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// A full bucket pours its fluid where it is aimed and turns back into the empty bucket, except in creative mode, where it

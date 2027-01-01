@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>
 /// Whether a hashed feature's footprint meets the sea: the verdict a feature that levels or digs ground below the sea

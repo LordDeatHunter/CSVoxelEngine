@@ -1,4 +1,4 @@
-namespace VoxelEngine.Map;
+namespace Voxelite.Map;
 
 /// <summary>
 /// The map's current layer with a hold on switching kinds: a different kind (surface, sky, cave) must be wanted for

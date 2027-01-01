@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Quests;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.Groups;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Quests;
+using Voxelite.Quests;
+using Voxelite.Saves;
+using Voxelite.UI.Groups;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Quests;
+namespace Voxelite.UI.Quests;
 
 /// <summary>
 /// The [P] quest book's screen state: whether it is open, its open/close fade, the open page, the quest whose details show,

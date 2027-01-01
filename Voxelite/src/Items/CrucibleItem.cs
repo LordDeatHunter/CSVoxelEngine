@@ -1,7 +1,7 @@
-using VoxelEngine.Content;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// A vessel for molten metal. Unlike every other item family here the crucible carries per-vessel

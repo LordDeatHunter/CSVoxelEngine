@@ -4,24 +4,24 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Commands;
-using VoxelEngine.Entities;
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Magic.Channels;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Garden.Puzzles;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Tests.Magic;
-using VoxelEngine.WorldGen;
+using Voxelite.Commands;
+using Voxelite.Entities;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Magic.Channels;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation.Garden.Puzzles;
+using Voxelite.Simulation.Garden;
+using Voxelite.Tests.Magic;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// A loopback server on a flat stone world for the spell tests: joined mages holding a crystal staff, what each

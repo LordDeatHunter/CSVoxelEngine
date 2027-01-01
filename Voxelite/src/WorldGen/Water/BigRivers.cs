@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.RiverCountry;
+using Voxelite.WorldGen.RiverCountry;
 
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// The big river stretches of a Dynamic world: where a slow mask (<see cref="TerrainNoise.BigRiverMask"/>) opens over a

@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Items;
-using VoxelEngine.Juice;
-using VoxelEngine.Magic.Beams;
-using VoxelEngine.Particles.Sprites;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Items;
+using Voxelite.Juice;
+using Voxelite.Magic.Beams;
+using Voxelite.Particles.Sprites;
 
-namespace VoxelEngine.Particles.Collapse;
+namespace Voxelite.Particles.Collapse;
 
 /// <summary>
 /// The cosmetic show of a pharaoh's fight, played from what its body itself reports (its marks, the moments of its clips, its

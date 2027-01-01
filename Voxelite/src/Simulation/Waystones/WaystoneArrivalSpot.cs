@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>Where a waystone traveler lands (<see cref="WaystoneArrival.Find"/>): the feet position (the middle of the
 /// cell's floor) and, for a <see cref="WaystoneArrivalStatus.Found"/> spot, the yaw in degrees facing away from the

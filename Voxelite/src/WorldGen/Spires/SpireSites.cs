@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Funky;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Funky;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Spires;
+namespace Voxelite.WorldGen.Spires;
 
 /// <summary>
 /// Where a Dynamic world's funky spires stand. One candidate per <see cref="SpireConfig.ClusterCellBlocks"/> cell,

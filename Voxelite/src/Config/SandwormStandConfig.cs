@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The tuning of the sandworm's stand (docs/agents/tower-and-bosses.md "Sandworm"): the while it stands in the sand like a

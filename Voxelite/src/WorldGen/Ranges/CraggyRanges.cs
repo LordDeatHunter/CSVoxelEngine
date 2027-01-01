@@ -1,9 +1,9 @@
 using System;
 using System.Threading;
-using VoxelEngine.WorldGen.RiverCountry;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.RiverCountry;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// Craggy ranges (Dynamic worlds only): the common mountains of every non-desert land biome, large, elongated and

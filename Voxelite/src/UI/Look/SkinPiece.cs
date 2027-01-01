@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Look;
+namespace Voxelite.UI.Look;
 
 /// <summary>
 /// One nine-slice piece of a look's sprite sheet, in the sheet's pixels (an art pixel, <see cref="Bevel.PixelSize"/>

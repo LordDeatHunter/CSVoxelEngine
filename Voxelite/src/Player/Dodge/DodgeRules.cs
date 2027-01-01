@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Dodge;
+namespace Voxelite.Player.Dodge;
 
 /// <summary>
 /// GL-free rules of the dodge: which held movement keys make a jump press a dodge, where it carries the body and how

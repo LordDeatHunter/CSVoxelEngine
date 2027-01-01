@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Simulation.Garden.Restoration;
+namespace Voxelite.Simulation.Garden.Restoration;
 
 /// <summary>The dry floor nearest to a cell of water: where a restored thing goes.</summary>
 internal static class DryGround

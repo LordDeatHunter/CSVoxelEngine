@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>A glowing mote a glowing spell left: it hangs where it was left for its seconds, drawn small and flickering
 /// (<see cref="SpellBodyShape.Mote"/>), and every side lights the cells around it with a point light of its color

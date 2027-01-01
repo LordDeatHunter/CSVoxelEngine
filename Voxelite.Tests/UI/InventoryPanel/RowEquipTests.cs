@@ -1,11 +1,11 @@
 using System.Linq;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.InventoryPanel;
+namespace Voxelite.Tests.UI.InventoryPanel;
 
 /// <summary>The [E] panel's right-click equip.</summary>
 public sealed class RowEquipTests

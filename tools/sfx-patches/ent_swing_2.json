@@ -128,7 +128,7 @@
       "id": "boughs30",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_2.wav",
         "pitch_semitones": -7,
         "start_ms": 0
       },
@@ -176,7 +176,7 @@
       "id": "boughs190",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_5.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_5.wav",
         "pitch_semitones": -5,
         "start_ms": 0
       },

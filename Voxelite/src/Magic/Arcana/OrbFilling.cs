@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// The rule for filling an orb with gas (the orb table's job): an orb takes only gas of its own tier, only one aspect

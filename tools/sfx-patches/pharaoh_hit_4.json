@@ -7,7 +7,7 @@
       "id": "bone",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_4.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_4.wav",
         "pitch_semitones": -2.5,
         "start_ms": 8
       },
@@ -222,7 +222,7 @@
       "id": "wraps",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_5.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_5.wav",
         "pitch_semitones": -3,
         "start_ms": 0
       },
@@ -456,7 +456,7 @@
       "id": "grunt",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/mummy_groan_1.wav",
+        "file": "../../Voxelite/assets/sfx/mummy_groan_1.wav",
         "pitch_semitones": 1,
         "start_ms": 260
       },

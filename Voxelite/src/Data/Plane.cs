@@ -1,6 +1,6 @@
 ﻿using System.Numerics;
 
-namespace VoxelEngine.Data;
+namespace Voxelite.Data;
 
 public struct Plane
 {

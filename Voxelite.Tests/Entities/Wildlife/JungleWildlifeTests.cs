@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Simulation;
-using VoxelEngine.Status;
-using VoxelEngine.Tests.Entities.Crawlers;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Simulation;
+using Voxelite.Status;
+using Voxelite.Tests.Entities.Crawlers;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Wildlife;
+namespace Voxelite.Tests.Entities.Wildlife;
 
 /// <summary>The jungle's animals, driven headless.</summary>
 public sealed class JungleWildlifeTests

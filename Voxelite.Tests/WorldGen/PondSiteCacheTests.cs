@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>The pond verdict cache (<see cref="WaterBodies.PondSiteAt"/>) is a pure memo.</summary>
 [Collection("Worldgen seed")]

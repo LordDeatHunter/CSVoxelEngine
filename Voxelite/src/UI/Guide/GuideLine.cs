@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Guide;
+namespace Voxelite.UI.Guide;
 
 /// <summary>One line (wrapped by the renderer) of an entry's page; <paramref name="Stat"/> is a bar's, and
 /// <paramref name="Food"/> and <paramref name="OtherFood"/> (0 for none) are the items a row of foods pictures.</summary>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the big lone boulders (<c>WorldGen/Features/BigBoulders</c>, Dynamic worlds only): angular, faceted

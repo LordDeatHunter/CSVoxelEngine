@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Posing;
+namespace Voxelite.Entities.Posing;
 
 /// <summary>
 /// A pose with one bone squashed on top of it: <paramref name="inner"/> (a mob's animator, every layer of it)

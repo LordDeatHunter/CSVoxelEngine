@@ -1,16 +1,16 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.WorkStations;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Interaction;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation.WorkStations;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// A workbench's upgrades (<see cref="StationUpgrade"/>): a right-click with an upgrade's item sets it on both halves and
@@ -239,7 +239,7 @@ public sealed class WorkbenchUpgradeTests : IDisposable
 
             // Centered just inside the blast's reach of one half and out of the other's, beyond the hit half
             var away = Vector3.Normalize(hit - other);
-            var drops = new VoxelEngine.Simulation.DropManager();
+            var drops = new Voxelite.Simulation.DropManager();
             TestExplosives.Blast(hit + away * (TestExplosives.Charge.Radius - 0.25f), _world.Manager, drops);
 
             Assert.Equal(BlockType.Air, _world.IdAt((int)hit.X, _y, (int)hit.Z));
@@ -279,14 +279,14 @@ public sealed class WorkbenchUpgradeTests : IDisposable
     public void AnyBreakThatRollsTheBenchesLootDropsWhatItsStateSaysItCarries()
     {
         // A blast, a support pop and a hand break all hand the station's loot its state byte
-        var drops = new VoxelEngine.Simulation.DropManager();
+        var drops = new Voxelite.Simulation.DropManager();
         drops.SpawnLoot(Bench.Id, Vector3.Zero, state: First.StateBit);
         var ids = drops.Drops.ItemIds().ToList();
         Assert.Contains(First.ItemId, ids);
         Assert.DoesNotContain(Last.ItemId, ids);
 
         // The side half drops nothing of its own, so a pair never drops its upgrades twice
-        var side = new VoxelEngine.Simulation.DropManager();
+        var side = new Voxelite.Simulation.DropManager();
         side.SpawnLoot(Bench.SideHalfId, Vector3.Zero, state: (byte)(First.StateBit | Last.StateBit));
         Assert.Empty(side.Drops);
     }

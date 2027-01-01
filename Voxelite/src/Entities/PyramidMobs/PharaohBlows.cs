@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>What each kind of the pharaoh's marks does to somebody it catches: its raw damage, how it can be blocked (what the
 /// khopesh does can be parried, what comes out of the floor or the sun cannot), how it throws them, and the curse or the

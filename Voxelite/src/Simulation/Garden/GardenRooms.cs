@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Entities;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Entities;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// What merely being in a garden's room does, on the authoritative side: a quiet room is finished by whoever walks in, and a

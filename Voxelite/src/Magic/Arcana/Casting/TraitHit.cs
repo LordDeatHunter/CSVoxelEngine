@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>One mob a form hit, as a trait sees it.</summary>
 /// <param name="Cast">The cast that hit.</param>

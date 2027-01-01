@@ -4,10 +4,10 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Graphics;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// One rigid piece of a felled <see cref="TopplingTree"/>: a set of its blocks, the body they fall

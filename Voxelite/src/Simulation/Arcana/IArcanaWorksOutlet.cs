@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Simulation.Logistics;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Arcana;
+namespace Voxelite.Simulation.Arcana;
 
 /// <summary>What the arcana works reach of the world round them each tick: where their drops and sounds go and how the
 /// item pipes' sides are set (which pipes carry a table's filled orbs off, <see cref="OrbOutput"/>).</summary>

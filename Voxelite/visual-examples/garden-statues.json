@@ -1,5 +1,5 @@
 {
-  // The Lost Garden's statues: run from OpenGLTest/ with
+  // The Lost Garden's statues: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/garden-statues.json
   // Shots land in visual/garden-statues/. A turf floor in the open sky over the spawn with a row of statues: arms down,
   // the head turned left, right, up and down, and three with a sign on the plinth and their arms out, two of them holding

@@ -1,15 +1,15 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Tests.Items;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Tests.Items;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// The ember shard as a fire starter, through the real right-click chain: whatever the roll it lights what it is struck

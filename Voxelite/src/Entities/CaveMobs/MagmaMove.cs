@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// Every clip a <see cref="MagmaElemental"/>'s attack count names, in the count's order (its remainder modulo the

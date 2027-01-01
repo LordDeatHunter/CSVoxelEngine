@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Sky.Islands;
 
-namespace VoxelEngine.WorldGen.Sky.Ground;
+namespace Voxelite.WorldGen.Sky.Ground;
 
 /// <summary>
 /// How the land beside a column lies against its top: the farthest <see cref="Drop"/> to one of its four neighbors

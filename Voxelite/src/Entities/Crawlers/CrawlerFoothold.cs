@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Crawlers;
+namespace Voxelite.Entities.Crawlers;
 
 /// <summary>
 /// One step of a crawler's path (<see cref="CrawlerPathfinder"/>): the air cell its body fills and the face it clings

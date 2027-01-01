@@ -17,7 +17,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import texture_folders  # a flat texture path finds the file in its group folder
 
-MODELS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "models" / "item"
+MODELS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets" / "models" / "item"
 
 # Dark to light, each the opaque swatches of the item's sprite
 EMBER = ramp("3b1725 73172d b4202a df3e23 fa6a0a f9a31b ffd541")

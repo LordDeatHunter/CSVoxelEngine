@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Bells;
+using Voxelite.Chunks;
+using Voxelite.Player;
+using Voxelite.Simulation.Bells;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// Ringing a bell: a right-click strikes it away from the player, whatever is in hand. The authoritative side decides

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Water.Shores;
+namespace Voxelite.WorldGen.Water.Shores;
 
 /// <summary>What a stretch of a lake's shore is shaped into (<see cref="ShoreFormLayout"/>).</summary>
 internal enum ShoreFormKind

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the power networks (<c>Simulation/Power/</c>, plans/TODO.md P-19): hand cranks, water wheels and the
 /// shafts that join them to the machines.</summary>

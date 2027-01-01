@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>What a space of the garden (<see cref="GardenSpace"/>) is.</summary>
 public enum GardenSpaceKind : byte

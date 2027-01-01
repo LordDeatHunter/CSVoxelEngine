@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Simulation;
+using Voxelite.Content.Models;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// Split convention for the quern block: its model leaves an air gap between the static

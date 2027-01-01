@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.Simulation.Maps;
+namespace Voxelite.Simulation.Maps;
 
 /// <summary>
 /// The places of one <see cref="MapPlace"/> kind a player has marked on their map with a map item

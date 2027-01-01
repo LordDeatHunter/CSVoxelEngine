@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Juice;
-using VoxelEngine.Map;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Effects.Sky;
+using Voxelite.Juice;
+using Voxelite.Map;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Simulation.Tower;
 
-namespace VoxelEngine.Effects.Tower;
+namespace Voxelite.Effects.Tower;
 
 /// <summary>
 /// A defeated tower trembling before it collapses, on this side, read off the clock of its record like

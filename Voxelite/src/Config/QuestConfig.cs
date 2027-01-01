@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Quest tuning: the completion toast's timing and size, and the quest book's grid spacing, zoom range,

@@ -1,12 +1,12 @@
 using System;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks.Sources;
+using Voxelite.Saves;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks.Sources;
+namespace Voxelite.Tests.Chunks.Sources;
 
 /// <summary>The <see cref="IWorldSource"/> seam behind <see cref="ChunkManager.CreateChunk"/>.</summary>
 [Collection("Worldgen seed")]

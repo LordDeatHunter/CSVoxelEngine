@@ -1,6 +1,6 @@
 {
   // Every UI screen with long text, for the UI polish: run with VOXEL_SCRIPT=visual-examples/ui-gallery.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/ui-gallery/. The menu op shows each main-menu page in place
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/ui-gallery/. The menu op shows each main-menu page in place
   // of the world after "sample" filled its lists and fields with long made-up names (in memory only), then the pause
   // menu, its settings and the loading and saving screens. A hovered button shows the hover look.
   "steps": [

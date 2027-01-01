@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Funky;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Funky;
 
-namespace VoxelEngine.WorldGen.Karst;
+namespace Voxelite.WorldGen.Karst;
 
 /// <summary>
 /// Folds the karst islets (<see cref="KarstIslets"/>) into one chunk column inside <see cref="TerrainGenerator.Compute"/>,

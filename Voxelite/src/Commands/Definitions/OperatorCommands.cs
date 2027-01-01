@@ -1,4 +1,4 @@
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/op &lt;name&gt;</c> and <c>/deop &lt;name&gt;</c>: grant or take a player's operator rights (the
 /// operator commands, and creative). Multiplayer only: singleplayer has no operator list.</summary>

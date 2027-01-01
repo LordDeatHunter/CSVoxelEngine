@@ -1,5 +1,5 @@
 {
-  // The group card: run with VOXEL_SCRIPT=visual-examples/groups.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // The group card: run with VOXEL_SCRIPT=visual-examples/groups.json VOXEL_TIME=147 from Voxelite/. Shots land in
   // visual/groups/. Films the map screen with its GROUP button, the card a singleplayer world shows (groups need a
   // server), and the quest book with the same button.
   "steps": [

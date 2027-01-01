@@ -1,6 +1,6 @@
 {
   // The lava tile judged where it repeats most: a 48x48 lava lake dug into a flat test world, a lava fall off a
-  // stone block beside it and the Magma Elemental standing in the lake. Run from OpenGLTest/ with
+  // stone block beside it and the Magma Elemental standing in the lake. Run from Voxelite/ with
   // VOXEL_SCRIPT=visual-examples/lava-lake.json and VOXEL_TIME=147 (day) or 1494 (night). Shots land in
   // visual/lava-lake/. The tile comes from tools/generate-lava-texture.py.
   "testWorld": {

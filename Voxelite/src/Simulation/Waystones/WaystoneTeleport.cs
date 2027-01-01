@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Chests;
+using Voxelite.Chunks;
+using Voxelite.Player;
+using Voxelite.Simulation.Chests;
 
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>
 /// The waystone teleport rule, GL-free and shared by singleplayer and (W-6) the server: a player standing at a waystone

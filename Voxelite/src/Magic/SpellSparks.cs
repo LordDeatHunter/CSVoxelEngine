@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Particles;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Magic;
+namespace Voxelite.Magic;
 
 /// <summary>
 /// The cosmetic sparks every spell shows, GL-free (they are <see cref="BlockDebrisSystem"/> chips), main

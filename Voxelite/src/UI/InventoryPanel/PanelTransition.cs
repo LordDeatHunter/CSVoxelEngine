@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// The [E] panel's open and close easing: a progress that runs toward 1 while the panel is open

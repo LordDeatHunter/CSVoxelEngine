@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// The crucible's right-clicks through the real chain: pouring into a mold under the crosshair, lifting a standing

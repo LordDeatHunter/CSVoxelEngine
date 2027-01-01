@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Data;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Data;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks.Meshing;
+namespace Voxelite.Tests.Chunks.Meshing;
 
 public sealed class MeshingTests
 {

@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI;
+using Voxelite.UI;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// Authoring contract of how an extruded item sprite is posed when it lies on a surface.

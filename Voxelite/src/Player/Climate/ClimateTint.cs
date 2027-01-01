@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Player.Climate;
+namespace Voxelite.Player.Climate;
 
 /// <summary>How strongly the climate's gauges show on screen, GL-free: the heat haze's edge tint and the frost
 /// crystals' growth. Both are faint while the gauge builds and grow faster toward full.</summary>

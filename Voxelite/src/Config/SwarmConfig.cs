@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The swarms a weapon calls (<see cref="Simulation.Swarms.SwarmManager"/>): how many may live, what their bites are worth

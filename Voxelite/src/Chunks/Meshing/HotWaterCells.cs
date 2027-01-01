@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Simulation.Fluids;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.Simulation.Fluids;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// The mesher's view of the cells <see cref="HotWater"/> reads, in chunk-local coordinates: the padded snapshot for every

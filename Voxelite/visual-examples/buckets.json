@@ -1,5 +1,5 @@
 {
-  // The buckets: run with VOXEL_SCRIPT=visual-examples/buckets.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // The buckets: run with VOXEL_SCRIPT=visual-examples/buckets.json VOXEL_TIME=147 from Voxelite/. Shots land in
   // visual/hot-metal/buckets/. In hot-metal.json's clearing: water, lava and oil (a world fluid always fills a bucket), then
   // latex and copper at all three heights and a full one of silver, in the hotbar, in hand and set down.
   "output": "visual/hot-metal/buckets",

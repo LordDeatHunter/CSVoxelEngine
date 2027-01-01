@@ -2,9 +2,9 @@ using System;
 using System.Collections.Concurrent;
 using System.Threading.Tasks;
 using Silk.NET.OpenGL;
-using VoxelEngine.Entities.Ents;
+using Voxelite.Entities.Ents;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>What a sleeping ent's oak goes through as it changes.</summary>
 internal enum EntOakChange

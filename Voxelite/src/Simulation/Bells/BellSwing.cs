@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Simulation.Bells;
+namespace Voxelite.Simulation.Bells;
 
 /// <summary>One bell that is swinging, as <see cref="BellSwings"/> reports it each tick.</summary>
 /// <param name="Cell">The bell's cell.</param>

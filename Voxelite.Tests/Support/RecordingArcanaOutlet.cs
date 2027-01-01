@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Simulation.Arcana;
+using Voxelite.Simulation.Logistics;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>An <see cref="IArcanaWorksOutlet"/> that keeps what the arcana works drop, over the item pipe sides it is
 /// given.</summary>

@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Alps;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Alps;
+using Voxelite.WorldGen.Ranges;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Alps;
+namespace Voxelite.Tests.WorldGen.Alps;
 
 /// <summary>The alpine regions' rules (<see cref="AlpineRegions"/>).</summary>
 [Collection("Worldgen seed")]

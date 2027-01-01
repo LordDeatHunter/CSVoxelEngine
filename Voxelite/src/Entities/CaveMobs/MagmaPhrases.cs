@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// The Magma Elemental's pattern book (GL-free, pure): each phase's phrases, authored runs of attacks that end in one

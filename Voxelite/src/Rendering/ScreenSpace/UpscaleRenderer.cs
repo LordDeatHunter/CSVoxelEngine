@@ -2,10 +2,10 @@ using System;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 
-namespace VoxelEngine.Rendering.ScreenSpace;
+namespace Voxelite.Rendering.ScreenSpace;
 
 /// <summary>
-/// The render-scale upscale (<see cref="VoxelEngine.Settings.RenderScales"/>): one full-screen triangle shaded by
+/// The render-scale upscale (<see cref="Voxelite.Settings.RenderScales"/>): one full-screen triangle shaded by
 /// upscale-fragment.glsl, which stretches the post pass's display-space image from the render size over the bound
 /// framebuffer with contrast-adaptive sharpening. Like <see cref="PostProcessRenderer"/> it binds no framebuffer and no
 /// texture: the caller (<see cref="ScreenPasses.RenderPostProcess"/>) binds the window and puts the image on unit 0.

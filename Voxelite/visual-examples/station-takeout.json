@@ -1,6 +1,6 @@
 {
   // Taking the inputs back out, and a cloth line that runs by itself: run with VOXEL_SCRIPT=visual-examples/station-takeout.json
-  // VOXEL_TIME=147 from OpenGLTest/ (and once more with VOXEL_RENDERER=vulkan). Shots land in visual/station-takeout/. On a
+  // VOXEL_TIME=147 from Voxelite/ (and once more with VOXEL_RENDERER=vulkan). Shots land in visual/station-takeout/. On a
   // flat test world (ground 13). First by hand: two cotton go on a spinning wheel ("wheel_loaded"), one turn is worked
   // ("wheel_half"), and a crouched click with an empty hand takes both back ("wheel_taken": bare wheel, two cotton in the
   // hotbar, nothing on the ground); the same with yarn on a loom ("loom_loaded", "loom_taken").

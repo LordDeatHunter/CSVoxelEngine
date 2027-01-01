@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Networking.Client;
+namespace Voxelite.Networking.Client;
 
 /// <summary>The other players this side draws: a client's fellow players, or the stand-ins a scenario adds. Owned by
 /// <see cref="World"/>; main thread only.</summary>

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Simulation.Doors;
+namespace Voxelite.Simulation.Doors;
 
 /// <summary>
 /// The side-hinged doors that are swinging (<see cref="BlockType.SideHinged"/>). The state byte flips at once, as it

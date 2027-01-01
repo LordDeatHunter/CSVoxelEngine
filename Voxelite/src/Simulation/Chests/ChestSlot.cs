@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Chests;
+namespace Voxelite.Simulation.Chests;
 
 /// <summary>
 /// One slot of a chest: a stackable (a block or misc id and how many) or one tool-like instance

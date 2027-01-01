@@ -1,6 +1,6 @@
 {
   // River valleys: run with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/rivers.json (working directory
-  // OpenGLTest/, the default Dynamic world). Shots land in visual/rivers/. A river should sit a block or
+  // Voxelite/, the default Dynamic world). Shots land in visual/rivers/. A river should sit a block or
   // two below sandy banks on a flat floodplain between terraced valley sides, never at the bottom of a
   // walled trench. Spot 0 is a forest river, spot 1 a steppe river under a volcano's flank.
   "steps": [

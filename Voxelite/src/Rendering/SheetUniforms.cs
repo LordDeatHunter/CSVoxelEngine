@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content;
-using VoxelEngine.Graphics;
+using Voxelite.Content;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// Owns the spritesheet textures for the game or DevStudio and sets up each world program's playback table.

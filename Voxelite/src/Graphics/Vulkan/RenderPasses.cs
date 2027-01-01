@@ -1,7 +1,7 @@
 using Silk.NET.Vulkan;
-using VoxelEngine.Graphics.Vulkan.Objects;
+using Voxelite.Graphics.Vulkan.Objects;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>
 /// The dynamic rendering passes: opened by the first draw into a framebuffer, closed by whatever cannot run inside one,

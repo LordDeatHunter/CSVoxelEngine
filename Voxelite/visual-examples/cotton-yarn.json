@@ -1,5 +1,5 @@
 {
-  // Cotton to cloth: run with VOXEL_SCRIPT=visual-examples/cotton-yarn.json VOXEL_TIME=147 from OpenGLTest/ (and once more with
+  // Cotton to cloth: run with VOXEL_SCRIPT=visual-examples/cotton-yarn.json VOXEL_TIME=147 from Voxelite/ (and once more with
   // VOXEL_RENDERER=vulkan). Shots land in visual/cotton-yarn/. On a flat test world a spinning wheel and a loom
   // are set down by hand, fronts to the player ("placed", empty: no lint, yarn, warp or cloth on them), then worked by real
   // right-clicks: "wheel_loaded" shows the lint on the distaff, "wheel_turning_a"/"_b" the wheel and spindle turning and the

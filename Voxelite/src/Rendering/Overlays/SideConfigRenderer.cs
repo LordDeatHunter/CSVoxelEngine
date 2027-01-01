@@ -1,12 +1,12 @@
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.UI;
-using VoxelEngine.UI.SideConfig;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Simulation.Logistics;
+using Voxelite.UI;
+using Voxelite.UI.SideConfig;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// A pipe's side configuration panel (<see cref="SideConfigView"/>, laid out by <see cref="SideConfigLayout"/>), in

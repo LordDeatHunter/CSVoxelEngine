@@ -1,14 +1,14 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Explosives;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Explosives;
+using Voxelite.Simulation.Fluids;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>Blasts, what sets them off and what puts them out.</summary>
 public sealed class ExplosionTests

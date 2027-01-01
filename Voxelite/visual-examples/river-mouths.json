@@ -1,6 +1,6 @@
 {
   // Rivers running into the sea: run with VOXEL_SEED=639535579 VOXEL_TIME=147
-  // VOXEL_SCRIPT=visual-examples/river-mouths.json (working directory OpenGLTest/, a Dynamic world).
+  // VOXEL_SCRIPT=visual-examples/river-mouths.json (working directory Voxelite/, a Dynamic world).
   // Shots land in visual/river-mouths/. The channel should cut through the beach and join the sea at one water
   // level, its banks opening out, with the beach whole on either side. Spot 0 is the reported one (the river used
   // to stop at a strip of gravel; heading SE 140 is yaw 50), spot 1 a frozen mouth, spot 2 a big warm river's.

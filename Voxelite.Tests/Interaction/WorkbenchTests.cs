@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Interaction;
+using Voxelite.Interaction;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>The workbench (plans/TODO.md P-2).</summary>
 [Collection("Worldgen seed")]

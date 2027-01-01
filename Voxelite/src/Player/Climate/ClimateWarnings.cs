@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Climate;
+namespace Voxelite.Player.Climate;
 
 /// <summary>
 /// The one line the HUD shows when the climate starts to hurt, GL-free: <see cref="Observe"/> watches a player's

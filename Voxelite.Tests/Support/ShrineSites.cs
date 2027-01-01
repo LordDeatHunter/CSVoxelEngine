@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Shrines;
+using Voxelite.WorldGen.Shrines;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>Real jungle shrines of the running world, for the tests.</summary>
 internal static class ShrineSites

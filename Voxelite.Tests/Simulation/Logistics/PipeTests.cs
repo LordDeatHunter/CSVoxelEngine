@@ -1,12 +1,12 @@
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Networking;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Logistics;
+namespace Voxelite.Tests.Simulation.Logistics;
 
 /// <summary>Item pipes (plans/TODO.md P-20).</summary>
 public sealed class PipeTests

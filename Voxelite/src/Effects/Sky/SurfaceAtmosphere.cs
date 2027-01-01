@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Sky;
+namespace Voxelite.Effects.Sky;
 
 /// <summary>
 /// A surface biome's own air (<see cref="SurfaceClimate"/>): the sky's hue (sRGB) and how far its zenith and its

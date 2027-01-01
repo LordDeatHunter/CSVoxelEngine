@@ -1,6 +1,6 @@
-"""Deterministic generator of the sprite particles' strips (the kinds of OpenGLTest/assets/data/particles/).
+"""Deterministic generator of the sprite particles' strips (the kinds of Voxelite/assets/data/particles/).
 
-Writes OpenGLTest/assets/textures/particles/<name>.png, equal square frames side by side at the world's texel size
+Writes Voxelite/assets/textures/particles/<name>.png, equal square frames side by side at the world's texel size
 (32 texels a block, so a 64 px frame is two blocks across). The frame count and size are read off the image; how a
 kind moves, blends and loops is its JSON. Every strip is drawn on the texel grid from a fixed ramp of four to six
 swatches: hard alpha, no blending, no lone texels. A one-shot strip changes shape over its frames (a dot, a plus, a
@@ -31,7 +31,7 @@ from arcana_fx_kit import (D, INK, K, L, M, TAU, W, X1, X2, angle_of, blank, cle
                            grid, hash01, outline, path, poly, ring, rot, seg, spiral)
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                       "OpenGLTest", "assets", "textures", "particles")
+                       "Voxelite", "assets", "textures", "particles")
 
 # Deep shade -> glint, then the outline (a darker shade of the sprite's own color) and up to two accents.
 PALETTES = {

@@ -1,11 +1,11 @@
 ﻿using System;
 using Silk.NET.Windowing;
 using Silk.NET.Maths;
-using VoxelEngine.Graphics.Vulkan;
-using VoxelEngine.Settings;
-using VoxelEngine.UI;
+using Voxelite.Graphics.Vulkan;
+using Voxelite.Settings;
+using Voxelite.UI;
 
-namespace VoxelEngine.Platform;
+namespace Voxelite.Platform;
 
 public class WindowManager : IDisposable
 {
@@ -23,7 +23,7 @@ public class WindowManager : IDisposable
             VulkanDevice.Unsupported);
         var windowOptions = WindowOptions.Default with
         {
-            Title = "OpenGL Test",
+            Title = "Voxelite",
             PreferredDepthBufferBits = 24,
             PreferredStencilBufferBits = 8,
             Size = Resolution,

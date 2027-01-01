@@ -1,24 +1,14 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VoxelEngine", "OpenGLTest\VoxelEngine.csproj", "{C0271B8A-B5FE-408B-8542-57C88C379BA9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Voxelite", "Voxelite\Voxelite.csproj", "{C0271B8A-B5FE-408B-8542-57C88C379BA9}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "OpenGLTest.Tests", "OpenGLTest.Tests", "{1BD04747-6B95-FB64-D10A-20CF10F4A431}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Voxelite.Tests", "Voxelite.Tests\Voxelite.Tests.csproj", "{2E00A964-7827-4F3B-8E9A-AE9DD08D79FC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VoxelEngine.Tests", "OpenGLTest.Tests\VoxelEngine.Tests.csproj", "{2E00A964-7827-4F3B-8E9A-AE9DD08D79FC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Voxelite.DevStudio", "Voxelite.DevStudio\Voxelite.DevStudio.csproj", "{BC19C8D6-FFAB-4279-9CBD-2A08DCA41AB5}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "OpenGLTest", "OpenGLTest", "{44486EBC-36CE-BEBB-F5AC-9FC6AE93CBD1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Voxelite.Server", "Voxelite.Server\Voxelite.Server.csproj", "{5D4BFC54-5F7B-4E02-B845-A169D11A9578}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "OpenGLTest.DevStudio", "OpenGLTest.DevStudio", "{297E1F7F-FC7A-6612-0C4C-3BA0F187E652}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VoxelEngine.DevStudio", "OpenGLTest.DevStudio\VoxelEngine.DevStudio.csproj", "{BC19C8D6-FFAB-4279-9CBD-2A08DCA41AB5}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "OpenGLTest.Server", "OpenGLTest.Server", "{E5007977-0127-BB9E-6F56-E9E051152AFD}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VoxelEngine.Server", "OpenGLTest.Server\VoxelEngine.Server.csproj", "{5D4BFC54-5F7B-4E02-B845-A169D11A9578}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "OpenGLTest.WikiExport", "OpenGLTest.WikiExport", "{636E93C9-B160-27E2-A216-DE28BAE7D5F1}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VoxelEngine.WikiExport", "OpenGLTest.WikiExport\VoxelEngine.WikiExport.csproj", "{879CFCDF-D112-4529-B829-EDCD8294061E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Voxelite.WikiExport", "Voxelite.WikiExport\Voxelite.WikiExport.csproj", "{879CFCDF-D112-4529-B829-EDCD8294061E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -93,11 +83,5 @@ Global
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
-	EndGlobalSection
-	GlobalSection(NestedProjects) = preSolution
-		{2E00A964-7827-4F3B-8E9A-AE9DD08D79FC} = {1BD04747-6B95-FB64-D10A-20CF10F4A431}
-		{BC19C8D6-FFAB-4279-9CBD-2A08DCA41AB5} = {297E1F7F-FC7A-6612-0C4C-3BA0F187E652}
-		{5D4BFC54-5F7B-4E02-B845-A169D11A9578} = {E5007977-0127-BB9E-6F56-E9E051152AFD}
-		{879CFCDF-D112-4529-B829-EDCD8294061E} = {636E93C9-B160-27E2-A216-DE28BAE7D5F1}
 	EndGlobalSection
 EndGlobal

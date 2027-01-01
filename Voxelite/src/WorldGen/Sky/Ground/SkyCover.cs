@@ -1,9 +1,9 @@
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Sky.Caves;
-using VoxelEngine.WorldGen.Sky.Wonders;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Sky.Caves;
+using Voxelite.WorldGen.Sky.Wonders;
 
-namespace VoxelEngine.WorldGen.Sky.Ground;
+namespace Voxelite.WorldGen.Sky.Ground;
 
 /// <summary>
 /// The one rule of what a column of a Dynamic world's island is dressed in (<see cref="SkyDress"/>), from the column, its

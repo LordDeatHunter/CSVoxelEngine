@@ -1,14 +1,14 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Particles;
-using VoxelEngine.Simulation.Smithing;
+using Voxelite.Content.Models;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
+using Voxelite.Particles;
+using Voxelite.Simulation.Smithing;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>
 /// The bloomery's prop layout against its model: the fuel bed and the blooms lie inside the tapping arch, the ore

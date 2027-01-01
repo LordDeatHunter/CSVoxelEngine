@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Quests;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Quests;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// The quest editor's lenient compile: every quest as it would draw, however broken. Duplicate ids after the first, unknown

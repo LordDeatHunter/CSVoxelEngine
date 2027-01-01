@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Stations;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Interaction.Upgrades;
+namespace Voxelite.Interaction.Upgrades;
 
 /// <summary>
 /// GL-free rules over a station's upgrade list and its state byte (<see cref="StationUpgrade"/>): which upgrade an item

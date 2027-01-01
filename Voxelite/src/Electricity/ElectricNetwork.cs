@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Stations;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>
 /// One connected run of electric blocks (<see cref="ElectricNetworks.Build"/>). A <see cref="Balance"/> meets its demand

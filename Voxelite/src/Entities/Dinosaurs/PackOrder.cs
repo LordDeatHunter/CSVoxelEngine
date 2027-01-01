@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Dinosaurs;
+namespace Voxelite.Entities.Dinosaurs;
 
 /// <summary>A raptor's part in the hunt: its <paramref name="Role"/>, where on the ring round the prey it belongs
 /// (<paramref name="Bearing"/>, the angle about the prey from +X toward +Z), and whether the hunt is in the

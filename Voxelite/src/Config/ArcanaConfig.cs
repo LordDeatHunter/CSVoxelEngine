@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the arcana rules (<c>Magic/Arcana</c>): how much of a crafted thing's inputs its aspects keep, what an

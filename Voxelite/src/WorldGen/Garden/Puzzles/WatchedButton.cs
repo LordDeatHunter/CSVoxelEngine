@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Simulation.Garden.Puzzles;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.Simulation.Garden.Puzzles;
+using Voxelite.WorldGen.Garden.Statues;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// The watching statues (<see cref="WatchingStatues"/>) in a room of their own: several stone buttons lie on its floor, all

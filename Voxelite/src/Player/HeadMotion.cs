@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Juice;
-using VoxelEngine.Player.Dodge;
-using VoxelEngine.UI;
+using Voxelite.Juice;
+using Voxelite.Player.Dodge;
+using Voxelite.UI;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// The camera's per-frame view juice: head bob, run roll, landing dip, hit kick, FOV punch, sprint widening,

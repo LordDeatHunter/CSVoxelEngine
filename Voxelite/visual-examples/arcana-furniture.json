@@ -1,7 +1,7 @@
 {
   // The spell table, the alembic and the orb table side by side ("front", "right", "left", "above"), the last two joined by
   // a gas pipe at their ports ("piped") and all three as items ("icons"). Run with VOXEL_SCRIPT=visual-examples/arcana-furniture.json
-  // from OpenGLTest/, once with VOXEL_TIME=147 (day) and once at night, in both renderers. Shots land in visual/arcana-furniture/.
+  // from Voxelite/, once with VOXEL_TIME=147 (day) and once at night, in both renderers. Shots land in visual/arcana-furniture/.
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },

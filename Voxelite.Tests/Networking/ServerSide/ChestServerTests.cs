@@ -5,25 +5,25 @@ using System.Linq;
 using System.Numerics;
 using System.Net.Sockets;
 using System.Threading;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.Simulation.Lanterns;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Audio;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
+using Voxelite.Simulation.Lanterns;
+using Voxelite.Simulation.Tower;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>Chests over a loopback server.</summary>
 [Collection("Worldgen seed")]
@@ -108,7 +108,7 @@ public sealed class ChestServerTests : IDisposable
                     {
                         reader.ReadInt(); var name = reader.ReadString(); reader.ReadVector3();
                         reader.ReadFloat(); reader.ReadFloat(); reader.ReadByte(); reader.ReadByte(); reader.ReadByte();
-                        for (var slot = 0; slot < VoxelEngine.Player.ArmorLook.IdCount; slot++) reader.ReadId();
+                        for (var slot = 0; slot < Voxelite.Player.ArmorLook.IdCount; slot++) reader.ReadId();
                         Held[name] = (reader.ReadId(), reader.ReadBool());
                         reader.ReadId(); reader.ReadBool(); // the offhand's item and light
                         reader.ReadBool(); // dead
@@ -117,7 +117,7 @@ public sealed class ChestServerTests : IDisposable
                         reader.ReadMaterial(); reader.ReadByte(); // the held crucible's metal and fill
                         if (reader.ReadBool()) StationNetCodec.ReadCell(reader); // the mold being poured into
                         reader.ReadByte(); // the ledge hold
-                        VoxelEngine.Magic.Channels.StaffLookCodec.Read(reader); // what its staff shows
+                        Voxelite.Magic.Channels.StaffLookCodec.Read(reader); // what its staff shows
                         GrappleNetCodec.Read(reader); // its grappling hook
                         reader.ReadId(); reader.ReadId(); // which hook it threw and which glider it holds open
                         if (reader.ReadBool()) // the tap hole its sap extractor drains

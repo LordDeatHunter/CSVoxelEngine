@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>
 /// The wide beaches of a Dynamic world: stretches of warm or temperate sea coast where the shore opens into a broad,

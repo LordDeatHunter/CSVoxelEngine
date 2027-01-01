@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Particles;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Entities.Goblins;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// Owns the mobs of the Lost Garden's rooms (<see cref="WokenStatue"/>s, <see cref="Thornling"/>s,

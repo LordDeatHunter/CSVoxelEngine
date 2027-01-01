@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Simulation.Chests;
+using Voxelite.Simulation.Chests;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>The magnifying glass's side of the server (<see cref="ChestFilter"/>): keeps each player's search term and, as
 /// clients know no chest's contents, finds the matches around the player for it. Main thread only.</summary>

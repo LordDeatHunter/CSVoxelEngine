@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.Map;
-using VoxelEngine.Particles;
+using Voxelite.Items;
+using Voxelite.Map;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Juice;
+namespace Voxelite.Juice;
 
 /// <summary>
 /// GL-free rules of the sparkle where a drop was collected: a few faint pixel stars

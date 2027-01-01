@@ -1,4 +1,4 @@
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>When a gear passive fires.</summary>
 public enum PassiveTrigger : byte

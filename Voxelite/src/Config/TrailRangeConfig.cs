@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The trailed ranges' knobs (<c>WorldGen/Ranges/TrailRanges</c>, Dynamic worlds only): the great ranges, about twice as

@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Graphics;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Effects.Climate;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>The steps <see cref="ContentRegistry.BakeModels"/> runs around its bake loop: the facing and multiblock bake checks, the open-model bake, the greedy-cube test, the biome and model tint resolution, the leaf fringe tiles, the split logs' cut-face tiles, the two-cell plant sway chain, and the built-in parent self-check.</summary>
 internal static class ModelBakeSteps

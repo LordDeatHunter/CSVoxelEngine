@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Anomalies;
-using VoxelEngine.WorldGen.Arches;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Funky;
-using VoxelEngine.WorldGen.Monoliths;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Spires;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Anomalies;
+using Voxelite.WorldGen.Arches;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Funky;
+using Voxelite.WorldGen.Monoliths;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Spires;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Passages;
+namespace Voxelite.WorldGen.Passages;
 
 /// <summary>
 /// The verdict of one cell of the mountain passages (<see cref="MountainPassages"/>): the best of the crossings

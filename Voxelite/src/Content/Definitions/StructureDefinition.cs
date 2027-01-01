@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text.Json;
 
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>JSON shape of <c>assets/data/structures/&lt;name&gt;.json</c>: a hand-authored template the ruin (or waystone) placements stamp.
 /// Layers run bottom to top, each an array of rows (north to south), each row a string of palette keys (west to east):

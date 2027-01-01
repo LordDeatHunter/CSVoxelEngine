@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using StbImageSharp;
-using VoxelEngine.Graphics;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Magic.Sprites;
+namespace Voxelite.Magic.Sprites;
 
 /// <summary>
 /// The frames of a family of strips as the layers of one texture array of <see cref="FrameSize"/> texels, read off disk one

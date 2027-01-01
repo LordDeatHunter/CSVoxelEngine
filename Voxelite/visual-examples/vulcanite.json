@@ -1,5 +1,5 @@
 {
-  // Vulcanite check (VulcaniteGenerator): run from OpenGLTest/ with
+  // Vulcanite check (VulcaniteGenerator): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/vulcanite.json
   // Shots land in visual/vulcanite/. Vulcanite veins basalt only (the barrier band and the Magma Caverns'
   // skin), and its threshold drops near lava, so the veins gather in the basalt by the pools.

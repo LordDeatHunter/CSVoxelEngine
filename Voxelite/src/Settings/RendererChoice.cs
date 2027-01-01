@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Settings;
+namespace Voxelite.Settings;
 
 /// <summary>
 /// Which renderer this process runs. The window is made for one API, so the choice is taken once at startup

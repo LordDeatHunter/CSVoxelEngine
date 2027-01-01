@@ -1,5 +1,5 @@
 {
-  // Status effects: run with VOXEL_SCRIPT=visual-examples/status-effects.json VOXEL_TIME=147 from OpenGLTest/.
+  // Status effects: run with VOXEL_SCRIPT=visual-examples/status-effects.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/status-effects/.
   // `effect` applies a status effect by name (checked when the step runs) to every live mob, or with
   // "target": "player" to the local player's own pool; the optional "scale" multiplies its duration.

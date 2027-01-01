@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the wild wheat fields (<c>WorldGen/Features/WheatFields</c>, Dynamic worlds only): broad, near-solid golden

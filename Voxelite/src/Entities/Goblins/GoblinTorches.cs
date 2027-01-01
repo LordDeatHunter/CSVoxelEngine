@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Entities.Slimes;
+using Voxelite.Effects.Sky;
+using Voxelite.Entities.Slimes;
 
-namespace VoxelEngine.Entities.Goblins;
+namespace Voxelite.Entities.Goblins;
 
 /// <summary>
 /// The goblin torch rule, GL-free: how many torches a spawn carries (0, 1 or 2) from one uniform

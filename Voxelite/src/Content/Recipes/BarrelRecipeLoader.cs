@@ -1,9 +1,9 @@
 using System;
 using System.IO;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Stations;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Content.Recipes;
+namespace Voxelite.Content.Recipes;
 
 /// <summary>
 /// Loads the barrel's recipes (<c>recipes/barrel</c>). A file that names nothing real, a second recipe for one input, or one

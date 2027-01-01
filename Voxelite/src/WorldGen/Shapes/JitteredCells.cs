@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>
 /// A jittered-grid Voronoi partition of the plane: one hashed point per <c>cellBlocks</c> square cell, moved off the

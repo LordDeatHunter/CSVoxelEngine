@@ -1,7 +1,7 @@
-using VoxelEngine.Player;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The stamina pool: the less the player does the faster it refills, a sprint only drains, a spend pauses
 /// the refill, a cost is paid whole or refused, an emptied pool forbids sprinting until a share is back, and a free

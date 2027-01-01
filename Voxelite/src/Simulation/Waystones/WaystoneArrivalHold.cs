@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>
 /// A server player's waystone trip waiting for its destination, GL-free: the server's twin of the singleplayer hold in

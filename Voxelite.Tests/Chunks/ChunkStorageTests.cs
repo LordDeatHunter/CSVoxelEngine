@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
+using Voxelite.Content.Blocks;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks;
+namespace Voxelite.Tests.Chunks;
 
 /// <summary>A chunk's block storage (<see cref="ChunkBlocks"/>) seen through <see cref="Chunk"/>.</summary>
 public sealed class ChunkStorageTests

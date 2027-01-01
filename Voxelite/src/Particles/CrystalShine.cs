@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Particles.Sprites;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Particles.Sprites;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The sparkles off the crystals near the eye: every so often one twinkles at a tip or an edge of the spikes a face grew

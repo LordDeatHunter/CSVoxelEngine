@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Chunks.Sources;
+namespace Voxelite.Chunks.Sources;
 
 /// <summary>
 /// Where a world's terrain comes from: the <see cref="ColumnData"/> of every chunk column and the

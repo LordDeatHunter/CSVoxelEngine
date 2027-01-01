@@ -1,6 +1,6 @@
 {
   // The bellows giving under a weight: run with VOXEL_SCRIPT=visual-examples/bellows-squash.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/bellows-squash/.
+  // Voxelite/. Shots land in visual/bellows-squash/.
   //
   // The flat desert patch of torches.json (sand at y 11): two bellows side by side at x 152 and 154, y 12, z 280, with
   // a cobblestone block against the first so a see-through face would show. The player (creative, so the drop does

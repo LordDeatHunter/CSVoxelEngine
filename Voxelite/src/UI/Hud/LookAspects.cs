@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Magic.Book;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Arcana;
+using Voxelite.Entities.Taming;
+using Voxelite.Magic.Book;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// The aspects line of the look-at label, GL-free: with the Codex Arcana in hand, a studied thing shows what it carries

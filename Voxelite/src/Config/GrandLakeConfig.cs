@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the grand lakes (<c>GrandLakes</c>) and of the shore forms they and the great lakes wear (<c>ShoreForms</c>):

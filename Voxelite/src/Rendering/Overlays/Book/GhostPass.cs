@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Interaction;
-using VoxelEngine.Interaction.Ghosts;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Interaction;
+using Voxelite.Interaction.Ghosts;
+using Voxelite.Player;
 
-namespace VoxelEngine.Rendering.Overlays.Book;
+namespace Voxelite.Rendering.Overlays.Book;
 
 /// <summary>
 /// Draws the multiblock a held book shows in the world (<see cref="MultiblockGhost"/>), each cell by its

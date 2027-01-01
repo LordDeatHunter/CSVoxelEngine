@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Arcana;
+using Voxelite.Content.Definitions;
+using Voxelite.Items;
+using Voxelite.Magic.Arcana;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>Compiles a staff's <c>staff.arcana</c> object into <see cref="StaffArcanaLimits"/>, refusing a bad one naming the item file.</summary>
 internal static class StaffArcanaParser

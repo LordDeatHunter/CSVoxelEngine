@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.GardenMobs.Deaths;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Entities.GardenMobs.Deaths;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// The Old Bloom: a giant flower rooted in the middle of the garden dungeon's last hall. It never moves or turns. Its

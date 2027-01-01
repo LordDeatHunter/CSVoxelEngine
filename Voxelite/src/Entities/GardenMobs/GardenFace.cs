@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>The face of a room a spitter bloom grows from (<see cref="GardenFaces"/>): saved and sent by number, so a new
 /// one goes at the end.</summary>

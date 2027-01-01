@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
+using Voxelite.Audio;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Player.Grapple;
+namespace Voxelite.Player.Grapple;
 
 /// <summary>
 /// The grappling hooks' sounds: the reel's loop at every hand whose rope is getting shorter, and a rope creaking now and

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Post;
+namespace Voxelite.Effects.Post;
 
 /// <summary>
 /// The C# twin of <c>post-fragment.glsl</c>'s tonemap and display grade, used only by tests: exposure, then a

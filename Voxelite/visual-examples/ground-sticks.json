@@ -1,5 +1,5 @@
 {
-  // Sticks lying on the ground (StickGenerator; Dynamic, default seed): run from OpenGLTest/ with
+  // Sticks lying on the ground (StickGenerator; Dynamic, default seed): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ground-sticks.json
   // Shots land in visual/ground-sticks/.
   //   forest_floor / forest_floor_low / forest_floor_back - the oak wood around (-144, 16, -80): lone sticks and the odd

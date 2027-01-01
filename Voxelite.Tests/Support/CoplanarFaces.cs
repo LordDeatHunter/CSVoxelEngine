@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>Finds the faces of posed body parts that lie in one plane and cover each other. Two that look the same way
 /// z-fight. Two that look at each other are where one closed part touches another, hidden between them, so a moving part may

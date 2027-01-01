@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Lighting tuning: the cutout alpha test and atlas filtering, voxel light spread, the sun shadow

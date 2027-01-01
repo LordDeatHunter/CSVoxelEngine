@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the fish of fresh water (<c>Fish</c>'s <c>Trout</c> and <c>Catfish</c>): their bodies, how they swim and

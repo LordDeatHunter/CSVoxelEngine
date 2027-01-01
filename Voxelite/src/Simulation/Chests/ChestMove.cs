@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Chests;
+namespace Voxelite.Simulation.Chests;
 
 /// <summary>What a player asks of an open chest.</summary>
 public enum ChestMoveKind : byte

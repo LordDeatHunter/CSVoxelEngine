@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the jungle's river country (<c>WorldGen/RiverCountry</c>): where it lies, the rivers it opens with their side

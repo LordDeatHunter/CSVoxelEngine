@@ -1,7 +1,7 @@
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities;
+namespace Voxelite.Tests.Entities;
 
 /// <summary>Taking and losing interest (<see cref="MobInterest"/>, <see cref="Mob.PickTarget"/>).</summary>
 public sealed class MobInterestTests

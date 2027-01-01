@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Dodge;
+using Voxelite.Player;
+using Voxelite.Player.Dodge;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>What a <see cref="WorldIntent"/> asks the server to do.</summary>
 public enum NetIntentKind : byte

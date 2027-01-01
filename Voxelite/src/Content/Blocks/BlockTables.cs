@@ -2,11 +2,11 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Mires;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Content.Shapes;
+using Voxelite.Mires;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// Sizes <see cref="BlockType"/>'s per-id tables to the loaded content and bounds the ids that

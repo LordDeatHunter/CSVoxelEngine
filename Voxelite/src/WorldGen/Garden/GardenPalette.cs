@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Interaction;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.Content;
+using Voxelite.Content.Structures;
+using Voxelite.Interaction;
+using Voxelite.WorldGen.Garden.Statues;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// The blocks a garden is built of, resolved once after content is loaded. A garden's parts are recognized by their id

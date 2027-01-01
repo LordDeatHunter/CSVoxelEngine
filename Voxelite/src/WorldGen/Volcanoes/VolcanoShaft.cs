@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Volcanoes;
+namespace Voxelite.WorldGen.Volcanoes;
 
 /// <summary>
 /// Pure integer geometry of the volcano dungeon's shaft: the open void on a site's deep axis, from the crater funnel's

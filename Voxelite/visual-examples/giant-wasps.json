@@ -1,5 +1,5 @@
 {
-  // Giant wasps, their paper nests and their honey in a flat test world: run from OpenGLTest/ with
+  // Giant wasps, their paper nests and their honey in a flat test world: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/giant-wasps.json
   // and once more with VOXEL_RENDERER=vulkan. Shots land in visual/giant-wasps/.
   // Expect: three nests hung under stone, one, two and three blocks across, layered gray-brown paper with a dark opening

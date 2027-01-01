@@ -1,6 +1,6 @@
 """Deterministic generator of the skeletons' models and skins (placeholder art).
 
-Writes, under OpenGLTest/assets:
+Writes, under Voxelite/assets:
   models/entity/skeleton.bbmodel + skeleton.png   the battle tower's archer (BT-3): lanky and
                                                   tall, a bow under the left arm
   models/entity/skeleton_warrior.bbmodel + .png   its melee kin: the same bones a little shorter and bulkier and carrying

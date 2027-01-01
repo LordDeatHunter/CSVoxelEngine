@@ -1,7 +1,7 @@
 using System;
-using Pose = VoxelEngine.Player.PlayerModel.Pose;
+using Pose = Voxelite.Player.PlayerModel.Pose;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// The creative-flight pose laid over the ground and jump poses: the legs hang off the hips swaying a

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.WorldGen.UnderJungle;
+namespace Voxelite.WorldGen.UnderJungle;
 
 /// <summary>
 /// Where the underground jungle's halls lie: one to a <see cref="UnderJungleConfig.CellSize"/> cell whose land is

@@ -1,7 +1,7 @@
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// What the sky people harvest, growing wild: clumps of wild millet on the meadow islands, knots of tea bushes on any, and

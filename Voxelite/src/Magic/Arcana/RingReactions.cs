@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Arcana;
+using Voxelite.Content.Arcana;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// The ring's one reaction rule, in the sentence a player learns: <b>every orb next to its opposite is cancelled; of the

@@ -1,6 +1,6 @@
 {
   // Building sites (recipes-and-metalworks.md, "Building sites"): run with VOXEL_SCRIPT=visual-examples/building-site.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/building-site/. In survival on flat grass: a sawmill's ghost
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/building-site/. In survival on flat grass: a sawmill's ghost
   // ("ghost"), its empty site ("empty"), half its parts in ("half": solid up to the share of
   // parts that are in, verdigris ghost above; the sign counts the rest), everything but 50 of its 80 plates ("short": still plainly
   // unfinished) and the finished machine ("done"); then a stamp mill frame filled with one cobblestone ("cobble"), another in hand shown on the

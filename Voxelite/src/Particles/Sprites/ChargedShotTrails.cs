@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Juice;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Juice;
 
-namespace VoxelEngine.Particles.Sprites;
+namespace Voxelite.Particles.Sprites;
 
 /// <summary>
 /// What a bow's shot leaves in the air, in its bow's own look (<see cref="ShotLook"/>): a ring thrown open at the release,

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Passages;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Passages;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Passages;
+namespace Voxelite.Tests.WorldGen.Passages;
 
 /// <summary>The mountain passages' rules (<see cref="MountainPassages"/>).</summary>
 [Collection("Worldgen seed")]

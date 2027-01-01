@@ -1,11 +1,11 @@
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Rendering;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.UI.AmountMenu;
-using VoxelEngine.UI.OrbTable;
+using Voxelite.Interaction;
+using Voxelite.Rendering;
+using Voxelite.Simulation.Arcana;
+using Voxelite.UI.AmountMenu;
+using Voxelite.UI.OrbTable;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>The orb table screen's "how many?" popup: a ctrl-click on a stack of orbs asks how many to put on the table or
 /// take off. Owned by <see cref="OrbTableInput"/>; main thread only.</summary>

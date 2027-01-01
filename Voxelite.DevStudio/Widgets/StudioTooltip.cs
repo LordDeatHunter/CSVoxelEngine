@@ -1,11 +1,11 @@
 using System.Collections.Generic;
-using VoxelEngine.Data;
-using VoxelEngine.Items;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Data;
+using Voxelite.Items;
+using Voxelite.Rendering.Overlays;
+using Voxelite.UI.Hud;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.DevStudio.Widgets;
+namespace Voxelite.DevStudio.Widgets;
 
 /// <summary>
 /// The studio's one hover tooltip: whatever draws an icon offers it, the icon under the pointer wins, and

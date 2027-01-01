@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Interaction;
+using Voxelite.Simulation.Power;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// The server's side of the machine screens: which machine each player looks into, and its <see cref="MachineReport"/> to that

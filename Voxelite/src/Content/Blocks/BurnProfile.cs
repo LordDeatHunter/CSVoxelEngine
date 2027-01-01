@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// How a flammable block burns, from its JSON <c>flammable</c> or the wood rule (<see cref="BurnRules"/>); a block

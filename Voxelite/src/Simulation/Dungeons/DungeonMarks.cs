@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Dungeons;
+namespace Voxelite.Simulation.Dungeons;
 
 /// <summary>One discovered dungeon on a player's map: its kind (<c>DungeonSpec.Name</c>) and the column of its way in.</summary>
 public readonly record struct DungeonMark(string Dungeon, int X, int Z);

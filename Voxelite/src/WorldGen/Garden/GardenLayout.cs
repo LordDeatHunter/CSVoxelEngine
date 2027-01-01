@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// A garden's dungeon (<see cref="GardenLayoutBuilder"/>), a pure function of the site's hash and ground row: its spaces,

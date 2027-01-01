@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// One side of a cell as the space its cluster grows in (<see cref="ClusterPiece"/>): X along the edge from the face's

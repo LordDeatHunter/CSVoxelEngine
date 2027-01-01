@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
 
-namespace VoxelEngine.Simulation.Caves;
+namespace Voxelite.Simulation.Caves;
 
 /// <summary>
 /// What falls on a Magma Elemental's marks, on the authoritative side only (singleplayer and the server): the boulders

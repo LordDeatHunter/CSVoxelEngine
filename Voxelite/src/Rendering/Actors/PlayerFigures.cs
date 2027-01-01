@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Graphics;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Look;
-using VoxelEngine.Player.Posing;
+using Voxelite.Graphics;
+using Voxelite.Networking.Client;
+using Voxelite.Player;
+using Voxelite.Player.Look;
+using Voxelite.Player.Posing;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The figures (<see cref="PlayerFigure"/>) being drawn, one per wearer, and the meshes they share: the body's, its torso's and

@@ -1,11 +1,11 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player.Dodge;
-using VoxelEngine.Player.Posing;
+using Voxelite.Entities;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player.Dodge;
+using Voxelite.Player.Posing;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The dodge (<see cref="PlayerDodge"/>, <see cref="DodgeRules"/>, <see cref="DodgeMotion"/>).</summary>
 public sealed class DodgeTests

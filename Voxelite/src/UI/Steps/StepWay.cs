@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content;
+using Voxelite.Content.Arcana;
+using Voxelite.Content.Recipes;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Steps;
+namespace Voxelite.UI.Steps;
 
 /// <summary>
 /// One way to get something: a recipe of any station, or a place in the world it comes from (no <paramref name="Inputs"/>).

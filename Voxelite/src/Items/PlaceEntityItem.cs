@@ -1,6 +1,6 @@
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// Sets up the fixture named by <see cref="Item.UseEntityName"/> (<c>use.action</c> <c>place_entity</c>; the training

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// What a grappling hook does (an item's <c>equip.grapple</c>, worn in the <see cref="GearSlot.Grapple"/> slot): how far

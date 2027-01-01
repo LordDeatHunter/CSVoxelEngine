@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Anomalies;
-using VoxelEngine.WorldGen.Arches;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Funky;
-using VoxelEngine.WorldGen.Ocean;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Spires;
-using VoxelEngine.WorldGen.Volcanoes;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Anomalies;
+using Voxelite.WorldGen.Arches;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Funky;
+using Voxelite.WorldGen.Ocean;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Spires;
+using Voxelite.WorldGen.Volcanoes;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Monoliths;
+namespace Voxelite.WorldGen.Monoliths;
 
 /// <summary>
 /// Where a Dynamic world's rock monoliths (<see cref="Monolith"/>) stand. One candidate per

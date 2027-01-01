@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Audio;
+using Voxelite.Content.Stations;
+using Voxelite.Simulation.Power;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>
 /// The low loops of the machines at work, heard close by only: a dynamo its shaft turns, a motor that gets power, an

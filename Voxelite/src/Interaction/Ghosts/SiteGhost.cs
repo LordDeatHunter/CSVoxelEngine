@@ -1,9 +1,9 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Interaction.Planning;
+using Voxelite.Content.Recipes;
+using Voxelite.Interaction.Planning;
 
-namespace VoxelEngine.Interaction.Ghosts;
+namespace Voxelite.Interaction.Ghosts;
 
 /// <summary>
 /// The big machine a player picked in the crafting list and has yet to set down, GL-free: it follows what they look at,

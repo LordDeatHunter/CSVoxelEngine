@@ -1,4 +1,4 @@
-namespace VoxelEngine.Mires;
+namespace Voxelite.Mires;
 
 /// <summary>What a body in a mire does this frame, which decides how it sinks (<see cref="MireRules"/>).</summary>
 public enum MireEffort : byte

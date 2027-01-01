@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Water;
+namespace Voxelite.Effects.Water;
 
 /// <summary>
 /// What clear water sight (the goggles, <c>GearAbility.ClearWaterSight</c>) changes about the

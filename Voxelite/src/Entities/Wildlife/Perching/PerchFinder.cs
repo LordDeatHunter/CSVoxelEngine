@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Electricity;
+using Voxelite.Chunks;
+using Voxelite.Electricity;
 
-namespace VoxelEngine.Entities.Wildlife.Perching;
+namespace Voxelite.Entities.Wildlife.Perching;
 
 /// <summary>
 /// What a bird looking for a rest asks of its world: a free seat on a wire near it, whether another bird of the

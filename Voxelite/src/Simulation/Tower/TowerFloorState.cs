@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.TowerMobs;
+using Voxelite.Entities.TowerMobs;
 
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// The lock state of one tower floor: its band, its bone piles, the door cells that seal it from the floor above,

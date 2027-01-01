@@ -1,15 +1,15 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Interaction;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles;
-using VoxelEngine.Player.Dodge;
-using VoxelEngine.Player.Look;
-using VoxelEngine.Player.Posing;
-using VoxelEngine.Whips;
+using Voxelite.Content.Blocks;
+using Voxelite.Interaction;
+using Voxelite.Juice;
+using Voxelite.Particles;
+using Voxelite.Player.Dodge;
+using Voxelite.Player.Look;
+using Voxelite.Player.Posing;
+using Voxelite.Whips;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// Blocky Minecraft-like player model with two-segment limbs: upper arm + forearm and
@@ -942,7 +942,7 @@ public class PlayerModel
         _throwCharge01 = 0f;
     }
 
-    /// <summary>Starts the timed-use pose (see <see cref="VoxelEngine.Interaction.RightClickAction.TryBeginUseCharge()"/>);
+    /// <summary>Starts the timed-use pose (see <see cref="Voxelite.Interaction.RightClickAction.TryBeginUseCharge()"/>);
     /// <paramref name="itemId"/> is the item used, which a wound strip takes its colors from.</summary>
     public void StartUseCharge(UsePose pose = UsePose.Raise, bool offhand = false, ushort itemId = 0)
     {

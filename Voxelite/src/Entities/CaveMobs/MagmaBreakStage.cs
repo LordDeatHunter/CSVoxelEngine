@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>What has become of one breakable piece of the Magma Elemental's arena (<see cref="MagmaBreaks"/>).</summary>
 public enum MagmaBreakStage : byte

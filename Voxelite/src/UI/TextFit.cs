@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>What <see cref="TextFit.SingleLine"/> decided for one line of text.</summary>
 /// <param name="Text">The text to draw: the original, or its head with an ellipsis.</param>

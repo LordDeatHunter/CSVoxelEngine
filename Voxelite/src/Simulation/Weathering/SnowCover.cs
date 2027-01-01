@@ -1,13 +1,13 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Weather;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Effects.Climate;
+using Voxelite.Weather;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.Simulation.Weathering;
+namespace Voxelite.Simulation.Weathering;
 
 /// <summary>
 /// The rules of where snow lies, shared by the snowfall that lays it and the melt that takes it: which block tops carry

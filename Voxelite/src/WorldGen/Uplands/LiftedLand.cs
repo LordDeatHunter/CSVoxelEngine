@@ -1,9 +1,9 @@
 using System;
 using System.Threading;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Uplands;
+namespace Voxelite.WorldGen.Uplands;
 
 /// <summary>
 /// Lifted land (Dynamic only): irregular blocks of ordinary grass land pushed up whole, 4 to 15 blocks over the land

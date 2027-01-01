@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
-using VoxelEngine.Graphics.Vulkan.Objects;
+using Voxelite.Graphics.Vulkan.Objects;
 using Sampler = Silk.NET.Vulkan.Sampler;
 using VkBuffer = Silk.NET.Vulkan.Buffer;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>
 /// The GL texture and sampler objects: storage, uploads, mipmaps, copies, clears and views. Like the buffers, an upload

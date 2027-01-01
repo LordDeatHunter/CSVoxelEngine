@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Spires;
+namespace Voxelite.WorldGen.Spires;
 
 /// <summary>
 /// One sculpted rock form: an elliptical section swept up a spine from its base (<see cref="BaseX"/>,

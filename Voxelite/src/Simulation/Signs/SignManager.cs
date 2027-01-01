@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Chests;
+using Voxelite.Chunks;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation.Chests;
 
-namespace VoxelEngine.Simulation.Signs;
+namespace Voxelite.Simulation.Signs;
 
 /// <summary>
 /// What is written on the world's signs (blocks with a <c>signFace</c>, <see cref="BlockType.IsSign"/>), keyed by cell, main

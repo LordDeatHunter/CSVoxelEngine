@@ -1,12 +1,12 @@
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Garden;
+using Voxelite.Entities;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Saves;
+using Voxelite.Simulation.Garden;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.GardenMobs;
+namespace Voxelite.Tests.Entities.GardenMobs;
 
 /// <summary>What the Lost Garden's mobs share: the shipped models keep their contracts, a hidden one gives nothing away
 /// until it wakes, a client's mirror follows its hiding and its pose from the packed field, and a save brings back how it

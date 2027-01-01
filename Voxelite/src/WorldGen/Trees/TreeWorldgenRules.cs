@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Desert;
+using Voxelite.WorldGen.Desert;
 
-namespace VoxelEngine.WorldGen.Trees;
+namespace Voxelite.WorldGen.Trees;
 
 /// <summary>
 /// Where worldgen plants a <see cref="TreeSpecies"/>: the biomes it grows in and the per-column
@@ -73,7 +73,7 @@ public sealed class TreeWorldgenRules
     public DesertHollows.HollowGround Hollow { get; init; }
 
     /// <summary>Whether the species belongs to the jungle's river country alone
-    /// (<see cref="VoxelEngine.WorldGen.RiverCountry.JungleRivers.IsAt"/>), which picks its trees from these species instead of the
+    /// (<see cref="Voxelite.WorldGen.RiverCountry.JungleRivers.IsAt"/>), which picks its trees from these species instead of the
     /// dense jungle's.</summary>
     public bool RiverCountry { get; init; }
 

@@ -1,7 +1,7 @@
-using VoxelEngine.Content;
-using VoxelEngine.UI;
+using Voxelite.Content;
+using Voxelite.UI;
 
-namespace VoxelEngine.App.Navigation;
+namespace Voxelite.App.Navigation;
 
 /// <summary>
 /// The clock's input: a crouched right-click with it in the main hand switches between its hands and its sun and moon disc,

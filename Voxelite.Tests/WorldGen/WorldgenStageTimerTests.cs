@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>The <see cref="WorldgenStageTimer"/> seam in <c>ChunkTerrainFill.GenerateBlockData</c> must be pure
 /// instrumentation.</summary>

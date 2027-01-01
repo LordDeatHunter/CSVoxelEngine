@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Data;
-using VoxelEngine.Items;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Models;
+using Voxelite.Data;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Turns an item's <c>rod</c> and <c>bait</c> objects into a <see cref="RodProfile"/> and a
 /// <see cref="BaitProfile"/>, refusing the item (naming its file) when a field is missing or out of range. Called by

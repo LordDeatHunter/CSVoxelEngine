@@ -12,7 +12,7 @@ import json
 import pathlib
 import uuid
 
-MODEL = pathlib.Path(__file__).resolve().parent.parent / "OpenGLTest/assets/models/entity/magma_elemental.bbmodel"
+MODEL = pathlib.Path(__file__).resolve().parent.parent / "Voxelite/assets/models/entity/magma_elemental.bbmodel"
 NAMESPACE = uuid.UUID("6f0c2a6e-3c1d-4a53-9a55-7c1f2b0e51aa")
 
 # --- Arm poses, right arm: (ArmR, ArmLowerR, HandR z). y swings the arm forward, z lifts it (negative: down).

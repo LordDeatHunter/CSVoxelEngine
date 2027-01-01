@@ -1,5 +1,5 @@
 {
-  // Wild wheat fields (WorldGen/Features/WheatFields, Dynamic, default seed): run from OpenGLTest/ with
+  // Wild wheat fields (WorldGen/Features/WheatFields, Dynamic, default seed): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/wheat-fields.json
   // Shots land in visual/wheat-fields/.
   //   field_ground / field_edge - standing in the field round (275, 9, -3052): near-solid wheat with patches of goldenrod

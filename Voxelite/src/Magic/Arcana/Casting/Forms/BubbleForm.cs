@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// Time's form: a clear dome set down at the aimed spot (on the ground under it), in which mobs, arrows and enemy

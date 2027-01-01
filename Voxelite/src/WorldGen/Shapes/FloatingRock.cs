@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>
 /// A chunk of ground torn loose and hanging in the air: a flattened dome of <see cref="Radius"/> rising

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>The short line a hand on a shut garden gate reads; GL-free.</summary>
 public static class GardenGateToast

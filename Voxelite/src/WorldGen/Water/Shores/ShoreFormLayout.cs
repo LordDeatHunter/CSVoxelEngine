@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Water.Shores;
+namespace Voxelite.WorldGen.Water.Shores;
 
 /// <summary>
 /// Rolls shore forms from a lake's hash. Each is drawn in the frame of the shore point it is set at: "out" runs into the

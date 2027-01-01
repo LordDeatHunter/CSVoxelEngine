@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the pipes (<c>Simulation/Logistics/PipeManager</c>, plans/TODO.md P-20).</summary>
 public static class PipeConfig

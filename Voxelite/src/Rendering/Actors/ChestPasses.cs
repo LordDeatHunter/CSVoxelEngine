@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Chests;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Models;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Player;
+using Voxelite.Simulation.Chests;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The chest draws. A chest has no geometry in its chunk's mesh: every chest cell a mesh recorded

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Volcanoes;
+namespace Voxelite.WorldGen.Volcanoes;
 
 /// <summary>
 /// A rib of the volcano arena's deck: half slabs one block wide that stick out from the edge of a breakable piece over

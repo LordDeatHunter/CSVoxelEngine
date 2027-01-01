@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Gear and equipment tuning: how many pieces a player carries and wears, and how armor reduces damage.</summary>
 public static class GearConfig

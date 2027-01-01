@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Chambers.Forms;
+namespace Voxelite.WorldGen.Chambers.Forms;
 
 /// <summary>
 /// A great stalagmite or stalactite: a cone <paramref name="radius"/> at its foot on <paramref name="baseY"/> with concave

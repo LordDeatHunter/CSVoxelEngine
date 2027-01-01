@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace VoxelEngine.Commands.Arguments;
+namespace Voxelite.Commands.Arguments;
 
 /// <summary>A whole number from <paramref name="min"/> to <paramref name="max"/> (an <see cref="int"/>); offers no
 /// completions, since a range is not a list to pick from.</summary>

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Railway.Carts;
+namespace Voxelite.Railway.Carts;
 
 /// <summary>
 /// The carts' fixed step: a frame's time goes into an accumulator and comes out as whole steps of

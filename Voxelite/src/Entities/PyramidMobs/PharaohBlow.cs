@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>One blow the pharaoh's fight landed, for the manager to bill.</summary>
 /// <param name="Target">Who it lands on.</param>

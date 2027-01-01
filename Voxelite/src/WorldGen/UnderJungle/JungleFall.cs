@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.UnderJungle;
+namespace Voxelite.WorldGen.UnderJungle;
 
 /// <summary>
 /// One fall from the roof into still water: a small disc of columns whose water springs from the rock at

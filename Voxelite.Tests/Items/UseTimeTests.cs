@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Items;
+using Voxelite.Items;
 using Xunit;
 
-namespace VoxelEngine.Tests.Items;
+namespace Voxelite.Tests.Items;
 
 /// <summary>
 /// The timed use (use.seconds): holding the button charges a use pose and the use runs only when
@@ -125,7 +125,7 @@ public sealed class UseTimeTests : IDisposable
         var lowered = 0;
         world.Intents.IntentRaised = intent =>
         {
-            if (intent.Kind == VoxelEngine.Networking.NetIntentKind.Shoot && intent.Charge <= 0f) lowered++;
+            if (intent.Kind == Voxelite.Networking.NetIntentKind.Shoot && intent.Charge <= 0f) lowered++;
         };
         Assert.True(world.RightClick.TryBeginUseCharge());
         Hold(world, bandage, 0.5f);

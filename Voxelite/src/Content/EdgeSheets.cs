@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>
 /// The block textures drawn as sheets of 3 by 3 tiles, collected from the blocks' <c>edgeSheet</c> during
 /// <see cref="ContentRegistry.Load"/>: the block's top in the middle and around it what reaches onto the blocks beside it
-/// (<c>TopSpread</c>), as one drawing seen from above. <see cref="VoxelEngine.Graphics.TextureAtlas"/> cuts each into
+/// (<c>TopSpread</c>), as one drawing seen from above. <see cref="Voxelite.Graphics.TextureAtlas"/> cuts each into
 /// nine tiles, the middle one under the texture's own name and the others under <see cref="CellName"/>. Read-only after load.
 /// </summary>
 public static class EdgeSheets

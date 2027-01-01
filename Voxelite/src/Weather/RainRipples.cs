@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Particles;
+using Voxelite.Chunks;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Weather;
+namespace Voxelite.Weather;
 
 /// <summary>
 /// Rain dimpling open water around the eye, GL-free: the drops are drawn on the GPU (<c>PrecipitationRenderer</c>), so

@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities.Hazards;
+namespace Voxelite.Entities.Hazards;
 
 /// <summary>A mob's body as the ground it may walk on is judged for it.</summary>
 /// <param name="Feet">The middle of its underside.</param>

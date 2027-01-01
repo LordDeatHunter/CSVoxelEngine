@@ -1,6 +1,6 @@
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation.Crucibles;
+namespace Voxelite.Simulation.Crucibles;
 
 /// <summary>One crucible or bucket standing on the ground in its save and wire shape: its cell, the item's content
 /// name and what it holds by the ml (by material name, never id; null for a bucket, whose item says what is in it).</summary>

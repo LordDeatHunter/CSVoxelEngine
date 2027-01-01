@@ -1,6 +1,6 @@
 {
   // Water ripples: run with VOXEL_SCRIPT=visual-examples/water-ripples.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/water-ripples/. The deep sea at x~432, z~0 (sea level 0, surface
+  // Voxelite/. Shots land in visual/water-ripples/. The deep sea at x~432, z~0 (sea level 0, surface
   // at y 0.89): a goblin is dropped in from 6 blocks up while a flying (so immune) camera hovers
   // 7 blocks away, and the wave packet its entry starts is filmed spreading, thinning, then gone.
   // Nothing is drawn for a ripple: the water's own normal tilts, so look for the mirror, the

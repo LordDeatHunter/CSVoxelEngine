@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.GardenMobs.Deaths;
+using Voxelite.Entities.GardenMobs.Deaths;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// The Antlered One: a huge mossy stag with trees for antlers, the garden dungeon's other boss. What a blow does depends

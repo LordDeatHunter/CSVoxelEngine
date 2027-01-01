@@ -2,7 +2,7 @@
   // Every sock and pair of tights (assets/data/look/socks): barefoot with shorts from the front and the back, folds and leg
   // warmers over every shoe, all of them with skirts and shoes, under long pants and armor (no cuff may stick out), then on the
   // local player walking, running, crouching and riding a camel in the open desert (see camel.json). Shots land in
-  // visual/player-socks/. Run from OpenGLTest/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-socks.json.
+  // visual/player-socks/. Run from Voxelite/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-socks.json.
   "steps": [
     {"op": "creative", "on": true},
     {"op": "fly", "on": true},

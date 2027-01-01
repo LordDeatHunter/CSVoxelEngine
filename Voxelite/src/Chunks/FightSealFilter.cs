@@ -1,4 +1,4 @@
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// Takes the blocks that stand only while a fight lasts (<see cref="BlockType.IsFightSeal"/>) out of the copy of a chunk

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.LeaningRocks;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.LeaningRocks;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.LeaningRocks;
+namespace Voxelite.Tests.WorldGen.LeaningRocks;
 
 /// <summary>The giant leaning rocks (<see cref="LeaningRockSites"/>, <see cref="LeaningRock"/>,
 /// <see cref="LeaningRockColumns"/>).</summary>

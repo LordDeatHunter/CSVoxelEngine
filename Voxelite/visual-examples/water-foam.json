@@ -1,5 +1,5 @@
 {
-  // Shore foam check: run from OpenGLTest/ with
+  // Shore foam check: run from Voxelite/ with
   //   VOXEL_TIME=360 VOXEL_SCRIPT=visual-examples/water-foam.json   (low sun, water.json's light)
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/water-foam.json   (noon)
   // Shots land in visual/water-foam/. A thin pale band should line every place the liquid surface

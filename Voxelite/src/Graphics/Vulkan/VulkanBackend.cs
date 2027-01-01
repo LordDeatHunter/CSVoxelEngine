@@ -5,11 +5,11 @@ using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
 using Silk.NET.Windowing;
-using VoxelEngine.Graphics.Vulkan.EntryPoints;
-using VoxelEngine.Graphics.Vulkan.Objects;
-using VoxelEngine.Graphics.Vulkan.Shaders;
+using Voxelite.Graphics.Vulkan.EntryPoints;
+using Voxelite.Graphics.Vulkan.Objects;
+using Voxelite.Graphics.Vulkan.Shaders;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>
 /// The Vulkan renderer. The game's renderers keep calling <see cref="Silk.NET.OpenGL.GL"/>; <see cref="Gl"/> is that same type with its
@@ -48,7 +48,7 @@ internal sealed class VulkanBackend : IDisposable
 
     /// <summary>Where compiled shaders and pipelines are kept between launches; safe to delete.</summary>
     private static string CacheFolder =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CSVoxelEngine", "vulkan-cache");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Voxelite", "vulkan-cache");
 
     /// <summary>The API object the renderers draw with.</summary>
     internal GL Gl { get; }

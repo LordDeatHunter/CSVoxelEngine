@@ -1,10 +1,10 @@
 using System;
 using System.Runtime.CompilerServices;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Chunks;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// The world as a felled tree feels it, by cell. <see cref="Stops"/>: what the falling wood rests

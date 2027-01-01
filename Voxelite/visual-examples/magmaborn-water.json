@@ -1,6 +1,6 @@
 {
   // Hell mobs stand fire and water hurts the magmaborn: run with VOXEL_SCRIPT=visual-examples/magmaborn-water.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/magmaborn-water/.
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/magmaborn-water/.
   // A flat test world with a shallow lava pool on the left and a shallow water pool on the right, each walled in. The camera
   // hovers over the ground between them. "lava_start" / "lava_later": a magmaborn and a hellbrute stand in the lava with
   // full health while the goblin beside them burns away. "water_start": a second magmaborn in the water, steaming, its

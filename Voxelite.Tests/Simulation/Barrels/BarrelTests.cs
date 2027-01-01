@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Barrels;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.Simulation.Barrels;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Barrels;
+namespace Voxelite.Tests.Simulation.Barrels;
 
 /// <summary>What a barrel does to its contents, and that a save and the wire hand on all of them.</summary>
 public sealed class BarrelTests

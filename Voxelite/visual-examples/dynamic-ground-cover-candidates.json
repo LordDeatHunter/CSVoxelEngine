@@ -1,5 +1,5 @@
 {
-  // Seed 1337 Dynamic ground cover. Run from OpenGLTest/ with VOXEL_TIME=147.
+  // Seed 1337 Dynamic ground cover. Run from Voxelite/ with VOXEL_TIME=147.
   // Named plants and camera cells come from real generated chunks.
   "steps": [
     { "op": "creative", "on": true },

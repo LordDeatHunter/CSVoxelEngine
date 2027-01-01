@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Data;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.Rendering.Overlays.Book;
+namespace Voxelite.Rendering.Overlays.Book;
 
 /// <summary>A book's cover colors, which its tabs are cut from: the outline, the leather (or bark) and its light tone.</summary>
 internal readonly record struct BookCovers(Rgba Dark, Rgba Body, Rgba Light)

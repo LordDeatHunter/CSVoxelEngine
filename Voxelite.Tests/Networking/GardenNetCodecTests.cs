@@ -1,10 +1,10 @@
 using System;
 using System.IO;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation.Garden;
+using Voxelite.Networking;
+using Voxelite.Simulation.Garden;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>What a client is told of a Lost Garden's gates and keys comes back as it was sent, and a frame no garden could
 /// send is refused.</summary>

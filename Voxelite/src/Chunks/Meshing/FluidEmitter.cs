@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.Simulation.Fluids;
-using static VoxelEngine.Chunks.Chunk;
-using static VoxelEngine.Chunks.Meshing.ChunkLighting;
+using Voxelite.Data;
+using Voxelite.Effects.Lighting;
+using Voxelite.Rendering.Geometry;
+using Voxelite.Simulation.Fluids;
+using static Voxelite.Chunks.Chunk;
+using static Voxelite.Chunks.Meshing.ChunkLighting;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// GL-free fluid mesh emission: a fluid cell's surface and side quads with order-independent

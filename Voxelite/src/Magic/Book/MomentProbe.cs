@@ -1,16 +1,16 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Weather;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
+using Voxelite.Effects.Climate;
+using Voxelite.Effects.Sky;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Weather;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>
 /// One holder's place in a <see cref="MomentScene"/>, GL-free: the facts the moments are made of (the open sky, the

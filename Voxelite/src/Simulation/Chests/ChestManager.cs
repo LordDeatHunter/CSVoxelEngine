@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Saves;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation.Chests;
+namespace Voxelite.Simulation.Chests;
 
 /// <summary>
 /// Block-entity registry for chests, keyed by cell, main thread only like the other station managers. A chest is

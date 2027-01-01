@@ -1,6 +1,6 @@
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>Pours a fluid source into the targeted cell (full bucket), becoming the empty item
 /// again, except in creative mode, where it stays full and pours again. A fragile block in the way

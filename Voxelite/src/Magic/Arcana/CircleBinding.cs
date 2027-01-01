@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// Binding a spell circle to a staff slot: the one transaction that spends orbs. Every check runs before anything

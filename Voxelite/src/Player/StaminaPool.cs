@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// One stamina pool, the rule the player's (<see cref="PlayerStamina"/>) and a mount's

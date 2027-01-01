@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// What standing on hot ground costs (GL-free): a block with a <c>hotGround</c> (<see cref="BlockType.HotGroundOf"/>: magma,

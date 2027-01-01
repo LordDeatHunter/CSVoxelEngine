@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Simulation;
+using Voxelite.Simulation;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>
 /// The multiplayer server's drop pickup (<see cref="DropManager.Update(float, System.Collections.Generic.IReadOnlyList{DropCollector}, ChunkManager)"/>):

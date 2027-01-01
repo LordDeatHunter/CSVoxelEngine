@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// One species' numbers among the deer and its kin (<see cref="Deer"/>): its true body height and half width, its

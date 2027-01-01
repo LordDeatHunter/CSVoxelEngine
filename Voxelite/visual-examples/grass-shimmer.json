@@ -1,5 +1,5 @@
 {
-  // Grass wind shimmer check: run from OpenGLTest/ with
+  // Grass wind shimmer check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/grass-shimmer.json
   // Shots land in visual/grass-shimmer/. The camera hovers over the open forest meadow north-east
   // of (-92.5, 2.5) (ground ~16, the leaf-backlight.json spot) and looks down across the grass:

@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Stations;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>The inside of a vessel's block model a molten pool is drawn in: how wide it is and how high the surface lies
 /// empty and full, in blocks over the cell's floor.</summary>

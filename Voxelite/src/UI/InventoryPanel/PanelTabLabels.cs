@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// What the [E] panel's tab strip reads: each tab's title and the used/capacity count under it. GL-free; drawn by <c>InventoryPanelRenderer</c>.

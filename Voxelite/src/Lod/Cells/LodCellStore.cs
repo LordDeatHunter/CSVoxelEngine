@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Numerics;
-using VoxelEngine.Map;
+using Voxelite.Map;
 
-namespace VoxelEngine.Lod.Cells;
+namespace Voxelite.Lod.Cells;
 
 /// <summary>
 /// Every scanned column's far-LOD cells (plans/LOD.md), the one source region builds read. The scanner and the

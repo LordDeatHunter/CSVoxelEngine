@@ -1,7 +1,7 @@
 using System.Linq;
-using VoxelEngine.Content.Quests;
+using Voxelite.Content.Quests;
 
-namespace VoxelEngine.UI.Quests;
+namespace Voxelite.UI.Quests;
 
 /// <summary>The quest book's and the toast's fixed strings and the requirement lines. GL-free.</summary>
 internal static class QuestText

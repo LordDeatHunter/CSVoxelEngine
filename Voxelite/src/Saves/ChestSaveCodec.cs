@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Simulation.Chests;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// A chest's contents to and from the shape <c>stations.json</c> and the network snapshot share

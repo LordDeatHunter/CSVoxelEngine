@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Coast;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Coast;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Coast;
+namespace Voxelite.Tests.WorldGen.Coast;
 
 /// <summary>The sea cliffs' rules (<see cref="SeaCliffs"/>, <see cref="SeaCliffSites"/>, <see
 /// cref="SeaCliffCarver"/>).</summary>

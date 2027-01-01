@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Networking;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>One of a pharaoh's marks survives its entity entry, whatever its kind: a client draws, lights and poses what the
 /// server strikes with.</summary>

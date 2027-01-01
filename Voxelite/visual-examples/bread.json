@@ -1,6 +1,6 @@
 {
   // The bread chain (plans/TODO.md P-12; "Bread" in docs/agents/content-blocks-items.md): run with
-  // VOXEL_SCRIPT=visual-examples/bread.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/bread/. A stone
+  // VOXEL_SCRIPT=visual-examples/bread.json VOXEL_TIME=147 from Voxelite/. Shots land in visual/bread/. A stone
   // platform in the air at y 39 near spawn holds a quern, a one-cell pool and a lit mud brick kiln; the player works all
   // three in survival by real right-clicks, and nothing after the two wheat is given. "wheat_in_quern": one wheat lies on
   // the runner stone, one is left in the hotbar. The quern is turned by an empty hand until "flour_ground" shows the

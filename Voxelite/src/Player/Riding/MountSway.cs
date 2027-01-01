@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Concurrent;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Posing;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities;
+using Voxelite.Entities.Posing;
+using Voxelite.Entities.Taming;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Player.Riding;
+namespace Voxelite.Player.Riding;
 
 /// <summary>
 /// How far a mount's seat moves off its rest place as the mount's body moves under its clips and body language: the seat

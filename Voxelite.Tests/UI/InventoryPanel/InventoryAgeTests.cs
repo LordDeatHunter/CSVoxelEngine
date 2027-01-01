@@ -1,12 +1,12 @@
 using System.Linq;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Saves;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.InventoryPanel;
+namespace Voxelite.Tests.UI.InventoryPanel;
 
 /// <summary>The age a player has reached: earned by making a metal, never lost, the same on a server's client.</summary>
 public sealed class InventoryAgeTests

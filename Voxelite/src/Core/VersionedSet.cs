@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.Core;
+namespace Voxelite.Core;
 
 /// <summary>
 /// An ordered set that counts its real changes in <see cref="Version"/>, so a consumer (the map's place pins) rebuilds only

@@ -1,14 +1,14 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.Dummies;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Whips;
+using Voxelite.Entities.Dummies;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Whips;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>A remote player's whip over a loopback server, struck at training dummies (which count what they take), and the
 /// hold that asks for it.</summary>

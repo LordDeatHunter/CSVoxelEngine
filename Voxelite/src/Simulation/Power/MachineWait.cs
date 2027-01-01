@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Power;
+namespace Voxelite.Simulation.Power;
 
 /// <summary>Why a machine that works recipes is not simply working, as <see cref="MachineManager"/> decided it.</summary>
 public enum MachineWait : byte

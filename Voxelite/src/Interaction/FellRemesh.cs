@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation;
+using Voxelite.Chunks;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// Swaps a felled tree's standing picture for its falling copy in one update, so no frame shows the tree missing or

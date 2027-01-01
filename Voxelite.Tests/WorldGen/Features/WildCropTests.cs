@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Loot;
+using Voxelite.Items;
+using Voxelite.Simulation;
+using Voxelite.WorldGen.Features;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Features;
+namespace Voxelite.Tests.WorldGen.Features;
 
 /// <summary>Wild crops (<see cref="WildCropGenerator"/>).</summary>
 [Collection("Worldgen seed")]

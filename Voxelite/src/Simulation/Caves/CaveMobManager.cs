@@ -1,23 +1,23 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.Crawlers;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Pyramids;
-using VoxelEngine.Simulation.SpawnBoosts;
-using VoxelEngine.Status;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Hell;
-using VoxelEngine.WorldGen.Pyramids;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.Crawlers;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Simulation.Pyramids;
+using Voxelite.Simulation.SpawnBoosts;
+using Voxelite.Status;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Hell;
+using Voxelite.WorldGen.Pyramids;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.Simulation.Caves;
+namespace Voxelite.Simulation.Caves;
 
 /// <summary>
 /// Owns the cave sub-biomes' mobs (<see cref="Shardling"/>s, <see cref="Sporeling"/>s and <see cref="Magmaborn"/>s),

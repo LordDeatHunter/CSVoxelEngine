@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky.Wonders;
+namespace Voxelite.WorldGen.Sky.Wonders;
 
 /// <summary>
 /// The outlet of a pond that spills over an island's rim (<see cref="FallDigger"/>), kept with its body so the stream and

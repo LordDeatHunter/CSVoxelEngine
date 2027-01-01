@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Lod;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.Settings;
-using VoxelEngine.UI;
+using Voxelite.Lod;
+using Voxelite.Rendering.Geometry;
+using Voxelite.Settings;
+using Voxelite.UI;
 
-namespace VoxelEngine.Chunks.Streaming;
+namespace Voxelite.Chunks.Streaming;
 
 /// <summary>
 /// What streams the world in round its players: the focus, the generation workers, the far LOD and, while a saved world opens,

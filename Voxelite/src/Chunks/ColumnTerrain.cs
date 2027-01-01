@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.Chunks.Sources;
+using Voxelite.Effects.Climate;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// One chunk column's terrain beyond its blocks: everything a mesh build, the fluid-surface

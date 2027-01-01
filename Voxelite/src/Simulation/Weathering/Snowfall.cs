@@ -1,7 +1,7 @@
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Simulation.RandomTicks;
+using Voxelite.Content.Shapes;
+using Voxelite.Simulation.RandomTicks;
 
-namespace VoxelEngine.Simulation.Weathering;
+namespace Voxelite.Simulation.Weathering;
 
 /// <summary>
 /// Falling snow building up, the weather draw's snowfall: a drawn column is judged with the chance

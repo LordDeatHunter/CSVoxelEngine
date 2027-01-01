@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Chunks;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Power;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>What the part pass poses the moving parts by (<see cref="PowerPartPasses"/>): the chunks whose meshes
 /// recorded a cell with parts (<see cref="ChunkManager.PartChunks"/>), the power networks for each cell's turn, the

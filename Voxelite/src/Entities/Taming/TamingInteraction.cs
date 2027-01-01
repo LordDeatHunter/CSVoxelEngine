@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Magic;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Magic;
+using Voxelite.Player;
+using Voxelite.Simulation.Chests;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>
 /// A right-click on an animal (<see cref="Taming.Decide"/>): feeding it its food, putting a saddle on or taking it off,

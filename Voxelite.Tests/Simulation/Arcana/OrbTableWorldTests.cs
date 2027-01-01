@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.Simulation.Logistics;
+using Voxelite.Magic.Arcana;
+using Voxelite.Simulation.Arcana;
+using Voxelite.Simulation.Logistics;
 using Xunit;
-using static VoxelEngine.Tests.Simulation.Arcana.ArcanaWorksRig;
+using static Voxelite.Tests.Simulation.Arcana.ArcanaWorksRig;
 
-namespace VoxelEngine.Tests.Simulation.Arcana;
+namespace Voxelite.Tests.Simulation.Arcana;
 
 /// <summary>The orb table in a live world.</summary>
 [Collection("Worldgen seed")]

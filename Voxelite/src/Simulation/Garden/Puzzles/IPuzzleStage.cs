@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.Simulation.Garden.Puzzles;
+namespace Voxelite.Simulation.Garden.Puzzles;
 
 /// <summary>The world as a living puzzle sees it, in its garden's own frame. Only the authoritative side has one.</summary>
 public interface IPuzzleStage

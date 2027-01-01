@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Data;
-using VoxelEngine.Entities;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Barrels;
-using VoxelEngine.UI;
+using Voxelite.Chunks;
+using Voxelite.Content.Stations;
+using Voxelite.Data;
+using Voxelite.Entities;
+using Voxelite.Graphics;
+using Voxelite.Items;
+using Voxelite.Simulation.Barrels;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// What stands in an open barrel, an entity draw of the station pass: its liquid at the height it fills, the liquid a recipe

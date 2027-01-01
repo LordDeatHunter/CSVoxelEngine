@@ -1,7 +1,7 @@
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
+using Voxelite.Items;
+using Voxelite.Networking;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// Equipping a listed row of the [E] panel, and reading whether it is equipped. The right-click (<see cref="Apply"/>)

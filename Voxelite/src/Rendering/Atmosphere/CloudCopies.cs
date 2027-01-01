@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.WorldGen;
+using Voxelite.Data;
+using Voxelite.Effects.Sky;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Rendering.Atmosphere;
+namespace Voxelite.Rendering.Atmosphere;
 
 /// <summary>
 /// The GL-free arithmetic behind the cloud layer's 3x3 sweep: where each copy of the field sits this

@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Items;
-using VoxelEngine.Settings;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Items;
+using Voxelite.Settings;
 
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>What a click on the settings page landed on; Row indexes <see cref="SettingsRows.All"/> (or, for a Tab,
 /// <see cref="SettingsRows.Tabs"/>). Fraction is how far along a slider's track, or an options row's control, the
@@ -47,7 +47,7 @@ public sealed record SettingsTab(string Name, string[][] Columns);
 
 /// <summary>
 /// The settings page's tabs and rows: section, label, widget kind and the getter/setter into
-/// <see cref="GameSettings"/>. Setters only mutate + save (via <see cref="VoxelEngine.App.MenuInput"/>); the
+/// <see cref="GameSettings"/>. Setters only mutate + save (via <see cref="Voxelite.App.MenuInput"/>); the
 /// engine reads the values live, and window-level ones (and the leaf style) are synced per frame, so no
 /// row needs its own apply hook. The GUI Scale row is read by <c>UiPasses.RenderUI</c> every
 /// frame through <see cref="GameSettings.RequestedGuiScale"/>. Every graphics option lives on the

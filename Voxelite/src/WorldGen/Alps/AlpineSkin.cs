@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Alps;
+namespace Voxelite.WorldGen.Alps;
 
 /// <summary>
 /// The sound rock and turf an alpine face shows (<see cref="ColumnData.Alpine"/>): from a column's top down to a few blocks

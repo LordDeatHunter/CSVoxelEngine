@@ -1,4 +1,4 @@
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/kill [target]</c>: kills the source or a named player, whatever its mode or armor; the death is
 /// answered by the usual death message.</summary>

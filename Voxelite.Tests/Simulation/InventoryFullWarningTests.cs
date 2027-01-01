@@ -1,10 +1,10 @@
 using System.Linq;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>The "Inventory full" warning's rule (<see cref="DropManager.BlockedCollectors"/>).</summary>
 public sealed class InventoryFullWarningTests

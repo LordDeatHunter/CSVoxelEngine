@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Core;
-using VoxelEngine.Entities.BossMarks;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Core;
+using Voxelite.Entities.BossMarks;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>
 /// The pharaoh's fight, on the authoritative side only (singleplayer and the server): who fights him, when he does which of his

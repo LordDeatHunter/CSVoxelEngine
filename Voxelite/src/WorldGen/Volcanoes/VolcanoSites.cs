@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Volcanoes;
+namespace Voxelite.WorldGen.Volcanoes;
 
 /// <summary>Cached, pure Dynamic volcano verdicts. A factory reads only the Q0 relief,
 /// biome/province fields and massif sites; it never reads final columns or later sites.</summary>

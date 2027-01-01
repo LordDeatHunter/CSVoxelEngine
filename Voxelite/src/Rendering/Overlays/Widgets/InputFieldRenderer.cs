@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.UI;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Widgets;
+namespace Voxelite.Rendering.Overlays.Widgets;
 
 /// <summary>
 /// The one-line text field shared by the main menu, the inventory search and every other typed box: a sunken bevel

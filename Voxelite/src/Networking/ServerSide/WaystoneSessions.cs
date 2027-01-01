@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Audio;
-using VoxelEngine.Simulation.Waystones;
+using Voxelite.Audio;
+using Voxelite.Simulation.Waystones;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// The server's side of waystones. The registry and every rule are the world's (<see cref="Simulation.Waystones.WaystoneVisits.Registry"/>,

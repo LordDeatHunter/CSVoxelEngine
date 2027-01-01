@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
+using Voxelite.Content.Definitions;
+using Voxelite.Interaction;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Loads the block and item tags under <c>data/tags</c> that tool gates and crafting share, warning about any tool tag a block gates on that no item provides.</summary>
 internal static class TagLoader

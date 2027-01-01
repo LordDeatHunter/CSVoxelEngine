@@ -1,7 +1,7 @@
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.WorldGen.Trees;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>The swamp and mangrove rules.</summary>
 [Collection("Worldgen seed")]

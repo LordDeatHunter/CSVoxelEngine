@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation.RandomTicks;
+using Voxelite.Chunks;
+using Voxelite.Simulation.RandomTicks;
 
-namespace VoxelEngine.Simulation.Weathering;
+namespace Voxelite.Simulation.Weathering;
 
 /// <summary>
 /// The weather's own random draw, beside the random tick's per-block behaviors: what falls from the sky lands on any

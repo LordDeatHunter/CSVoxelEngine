@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Simulation.Fluids;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// The blocks a fluid stands in and flows through as if their cell were air (a block file's <c>floods</c>: a water

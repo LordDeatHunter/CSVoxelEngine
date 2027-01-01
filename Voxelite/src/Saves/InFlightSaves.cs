@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Explosives;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Explosives;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// What is in flight when a world saves, owned by <see cref="WorldPersistence"/>; main thread only. Primed blocks and

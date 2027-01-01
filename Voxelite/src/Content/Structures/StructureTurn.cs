@@ -1,7 +1,7 @@
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Content.Structures;
+namespace Voxelite.Content.Structures;
 
 /// <summary>
 /// How a template cell's state byte turns with its building by one clockwise quarter turn seen from above: a facing walks

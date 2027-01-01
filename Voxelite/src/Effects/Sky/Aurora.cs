@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Effects.Climate;
+using Voxelite.Effects.Climate;
 
-namespace VoxelEngine.Effects.Sky;
+namespace Voxelite.Effects.Sky;
 
 /// <summary>
 /// GL-free twin of the aurora's fade: slow green and violet curtains in the night dome

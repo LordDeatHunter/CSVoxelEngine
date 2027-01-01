@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The sky's storeys: the first band (storey 0, <see cref="WorldGenerationConfig.SkyIslandBottomY"/>..

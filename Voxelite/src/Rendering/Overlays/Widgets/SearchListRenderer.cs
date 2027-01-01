@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.UI;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Widgets;
+namespace Voxelite.Rendering.Overlays.Widgets;
 
 /// <summary>
 /// Draws a searched list (<see cref="SearchListLayout"/>, <see cref="SearchListState"/>): the search field, the sunken well

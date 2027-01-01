@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.Crawlers;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.Crawlers;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.Simulation.Caves;
+namespace Voxelite.Simulation.Caves;
 
 /// <summary>
 /// Which mob kinds a cave biome holds (CB-4), GL-free: the masks the cave spawn searches filter

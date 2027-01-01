@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Hell;
+namespace Voxelite.WorldGen.Hell;
 
 /// <summary>The open field, the row rules and the biome lookups the hell rules read
 /// (<see cref="HellGenerator"/>'s classification and <see cref="HellFlora"/>): computed on the spot

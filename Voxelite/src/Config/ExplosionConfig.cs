@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of every explosion (<c>Simulation/Explosives</c>). How far one reaches and how hard it hits is each
 /// explosive's own data (<see cref="Content.ExplosiveProfile"/>); these are the rules they share.</summary>

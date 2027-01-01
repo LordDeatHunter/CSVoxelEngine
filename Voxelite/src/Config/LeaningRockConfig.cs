@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the giant leaning rocks (<c>WorldGen/LeaningRocks/</c>, Dynamic worlds only): huge single wedges of bare

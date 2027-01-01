@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>
 /// One piece of a shrine's way: a square room (its middle column at (X, Z), its lowest open cell at Y, reaching

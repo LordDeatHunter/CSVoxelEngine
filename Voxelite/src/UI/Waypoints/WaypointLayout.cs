@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Map.Waypoints;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Map.Waypoints;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Waypoints;
+namespace Voxelite.UI.Waypoints;
 
 /// <summary>
 /// GL-free geometry of the waypoint UI in canvas units: the popup (a title, the coordinates, the name field, the colors and

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of a rung bell (<c>BellSwings</c>).</summary>
 public static class BellConfig

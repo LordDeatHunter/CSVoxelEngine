@@ -1,6 +1,6 @@
 {
   // The gravel floor of a big cave that comes down when one block of it is mined (VOXEL_SEED=639535579,
-  // VOXEL_TIME=147, from OpenGLTest/). The marks split a frame log into the still cave ("rest") and the collapse
+  // VOXEL_TIME=147, from Voxelite/). The marks split a frame log into the still cave ("rest") and the collapse
   // ("cascade"): python tools/perf-bench.py run --scenario gravel-cascade --env VOXEL_SEED=639535579
   "steps": [
     { "op": "creative" },

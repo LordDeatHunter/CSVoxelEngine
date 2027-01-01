@@ -1,6 +1,6 @@
 ---
 name: visual-verify
-description: Drive and screenshot the CSVoxelEngine game with VOXEL_SCRIPT scenarios to verify a visible change (rendering, worldgen, entities, trees, water, lighting). Covers env vars, run recipe, pitfalls and which scenario to use.
+description: Drive and screenshot the Voxelite game with VOXEL_SCRIPT scenarios to verify a visible change (rendering, worldgen, entities, trees, water, lighting). Covers env vars, run recipe, pitfalls and which scenario to use.
 ---
 
 # Visual verification
@@ -16,14 +16,14 @@ Build/test cannot prove a rendering or feel change. Use a scripted scenario, not
 
 ## Run recipe (PowerShell, Release)
 ```
-dotnet build VoxelEngine.sln -c Release
-$env:VOXEL_SCRIPT = "<abs path to scenario.json>"   # e.g. OpenGLTest/visual-examples/water.json
+dotnet build Voxelite.sln -c Release
+$env:VOXEL_SCRIPT = "<abs path to scenario.json>"   # e.g. Voxelite/visual-examples/water.json
 $env:VOXEL_TIME = "147"                              # optional, see table
-Start-Process OpenGLTest/bin/Release/net10.0/VoxelEngine.exe -WorkingDirectory OpenGLTest `
+Start-Process Voxelite/bin/Release/net10.0/Voxelite.exe -WorkingDirectory Voxelite `
   -RedirectStandardOutput <scratchpad>/run.log
 ```
-- The working directory MUST contain `assets/` (`OpenGLTest/` or the output dir). Shaders load from `OpenGLTest/assets/shaders` source, not bin.
-- A scenario saves numbered PNGs to `visual/<name>/` (gitignored; `"output"` overrides the folder; an absolute scratchpad path works). The window may not close itself when done: sleep, then `Stop-Process VoxelEngine`.
+- The working directory MUST contain `assets/` (`Voxelite/` or the output dir). Shaders load from `Voxelite/assets/shaders` source, not bin.
+- A scenario saves numbered PNGs to `visual/<name>/` (gitignored; `"output"` overrides the folder; an absolute scratchpad path works). The window may not close itself when done: sleep, then `Stop-Process Voxelite`.
 - Do not run `dotnet build` while an instance is running (locked exe).
 - Read the PNGs with the Read tool and say what you actually saw. Never claim a visual result you did not look at.
 - Copy screenshot folders into the scratchpad instead of deleting them in-repo (the PowerShell layer blocks recursive deletes on repo paths).
@@ -44,7 +44,7 @@ The day is `SkyConfig.DayLengthSeconds` = 2400 s and the sun is up for `SkyConfi
 Older scenario headers and docs quote times for the former 1200 s day (700 "night", 440 "dusk"): at 2400 s those are afternoon and early afternoon, so a night or dusk run needs 1494 or ~1014 instead.
 
 ## Scenario ops
-`teleport`, `look`, `wait`, `walk`, `mine`, `place`, `fly`, `creative`, `give`, `spawn`, `grow`, `screenshot` (`hideHud` optional). Parsing is covered by `VisualScenarioTests`. Existing scenarios live in `OpenGLTest/visual-examples/` (basic, water, flow-water, ponds, lava, trees, goblins, grass-tint, ores, sky, clouds, cloud-shadows, linear-lighting, colored-lights, night-lights, lod-horizon, cold, biomes, particles, ...). **Extend or copy a matching one before writing a new one.**
+`teleport`, `look`, `wait`, `walk`, `mine`, `place`, `fly`, `creative`, `give`, `spawn`, `grow`, `screenshot` (`hideHud` optional). Parsing is covered by `VisualScenarioTests`. Existing scenarios live in `Voxelite/visual-examples/` (basic, water, flow-water, ponds, lava, trees, goblins, grass-tint, ores, sky, clouds, cloud-shadows, linear-lighting, colored-lights, night-lights, lod-horizon, cold, biomes, particles, ...). **Extend or copy a matching one before writing a new one.**
 
 ## Which world (the user's rule)
 A block, machine, item, entity or animation that needs nothing from worldgen is filmed in a **flat test world**, never on natural
@@ -63,7 +63,7 @@ makes: biomes, terrain, structures, caves, the sky.
 - Underground with no placed light, `give` a `torch`: a held torch lights the cave, and `place` often cannot reach a floor.
 - `spawn` entity names and `grow` species are checked only when the step runs.
 - Water spots (seed 1337): bay at `[228.5, 10.5, -138.5]` yaw 0 pitch -22; submerged at `[250.5, -3.5, -150.5]`.
-- **Comparing drafts of a texture:** copy `OpenGLTest/assets` into a scratch folder per draft, swap the PNGs there and start
+- **Comparing drafts of a texture:** copy `Voxelite/assets` into a scratch folder per draft, swap the PNGs there and start
   the built exe with that folder as the working directory (absolute `output` paths). Nothing in the repo changes, and two or
   three runs can go side by side when only pictures matter (never for FPS). Copy nothing over a build output you do not restore.
 - The window takes the mouse, so a nudge turns the camera: repeat the `teleport` (with yaw and pitch) right before each shot.
@@ -71,7 +71,7 @@ makes: biomes, terrain, structures, caves, the sky.
   pick the newest file, or you will judge last round's picture.
 - A term that should show (a glow, a tint) is proven by filming it on and off side by side, not by one nice shot.
 - FPS: measure only after `chunks N/M` stops changing; see the `perf-capture` skill.
-- Temporary debug output: tag it `// TEMP-DIAG` and verify `grep -rn TEMP-DIAG OpenGLTest/src` is empty before finishing; back up and restore any shader you patch (`git diff` must end clean).
+- Temporary debug output: tag it `// TEMP-DIAG` and verify `grep -rn TEMP-DIAG Voxelite/src` is empty before finishing; back up and restore any shader you patch (`git diff` must end clean).
 
 ## Reporting
 State which scenario and VOXEL_TIME ran, which PNGs you read, and what they showed (including anything wrong).

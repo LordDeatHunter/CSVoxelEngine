@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>What one cell is to the waystone arrival search (<see cref="IArrivalCells"/>).</summary>
 public enum ArrivalCell : byte

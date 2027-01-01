@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.Quests;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Content.Quests;
+using Voxelite.Rendering.Overlays;
+using Voxelite.Saves;
+using Voxelite.UI.Quests;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// The QUESTS tab's canvas: the open page drawn exactly as the in-game book draws it

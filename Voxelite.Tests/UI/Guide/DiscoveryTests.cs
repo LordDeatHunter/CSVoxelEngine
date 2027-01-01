@@ -1,7 +1,7 @@
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.Guide;
+namespace Voxelite.Tests.UI.Guide;
 
 /// <summary>How things enter a player's Field Guide.</summary>
 public sealed class DiscoveryTests

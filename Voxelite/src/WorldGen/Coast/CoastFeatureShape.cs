@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>
 /// The solid cells of one <see cref="CoastFeatureSite"/>: every dimension drawn from the site's hash, so a

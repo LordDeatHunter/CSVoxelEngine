@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Items;
+using Voxelite.Data;
+using Voxelite.Items;
 
-namespace VoxelEngine.UI.Look;
+namespace Voxelite.UI.Look;
 
 /// <summary>The looks of the interface, one for each <see cref="MaterialAge"/> (<see cref="UiLook.Of"/>).</summary>
 internal static class UiLooks

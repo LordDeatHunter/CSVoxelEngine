@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Rendering;
+using Voxelite.Rendering;
 using Xunit;
 
-namespace VoxelEngine.Tests.Rendering;
+namespace Voxelite.Tests.Rendering;
 
 public class FarShadowMapsTests
 {

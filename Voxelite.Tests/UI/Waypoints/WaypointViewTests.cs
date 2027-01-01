@@ -1,8 +1,8 @@
-using VoxelEngine.Map.Waypoints;
-using VoxelEngine.UI.Waypoints;
+using Voxelite.Map.Waypoints;
+using Voxelite.UI.Waypoints;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.Waypoints;
+namespace Voxelite.Tests.UI.Waypoints;
 
 /// <summary>The waypoint popup and list (<see cref="WaypointView"/>, <see cref="WaypointLayout"/>).</summary>
 public sealed class WaypointViewTests

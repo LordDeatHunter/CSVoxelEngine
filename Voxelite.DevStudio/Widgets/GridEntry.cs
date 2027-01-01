@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.DevStudio.Widgets;
+namespace Voxelite.DevStudio.Widgets;
 
 /// <summary>One slot of the ITEMS grid: an item or a block, by id and display name.</summary>
 public readonly record struct GridEntry(ushort Id, string Name, bool IsBlock)

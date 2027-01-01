@@ -1,7 +1,7 @@
 {
   // Relief check (BIOMEGEN.md 13 phases A to E: highlands, linear mountain ranges, massifs and
   // lone peaks, islands and archipelagos, great lakes and their river ramps and outflows): run from
-  // OpenGLTest/ with
+  // Voxelite/ with
   //   VOXEL_TIME=1090 VOXEL_SCRIPT=visual-examples/terrain-shape.json
   // Shots land in visual/terrain-shape/. The whole run takes about eight minutes of clock, far
   // longer than the afternoon after noon (147) lasts, so it starts at 1090, which is -110 one

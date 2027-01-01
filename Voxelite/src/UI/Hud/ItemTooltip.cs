@@ -3,21 +3,21 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Data;
-using VoxelEngine.Electricity;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.Simulation.Barrels;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.Simulation.Lanterns;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Content;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Magic.Arcana;
+using Voxelite.Data;
+using Voxelite.Electricity;
+using Voxelite.Player;
+using Voxelite.Rendering.Overlays;
+using Voxelite.Simulation.Barrels;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.Simulation.Lanterns;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// The hover tooltip's lines, GL-free: the display name, what the thing is (a block, a tool, a

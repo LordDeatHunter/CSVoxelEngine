@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Volcanoes;
-using VoxelEngine.WorldGen.Water.Shores;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Volcanoes;
+using Voxelite.WorldGen.Water.Shores;
 
-namespace VoxelEngine.WorldGen.Water.Grand;
+namespace Voxelite.WorldGen.Water.Grand;
 
 /// <summary>
 /// Where a cell's grand lake lies, if anywhere: of a few lays (an angle and a shifted center) that keep to ground holding

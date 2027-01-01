@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Map;
+namespace Voxelite.Map;
 
 /// <summary>
 /// The map's tiles for one client world. It keeps a <see cref="MapTile"/> per (layer, chunk column) and rescans the

@@ -1,9 +1,9 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// JSON shape of <c>assets/data/effects/&lt;name&gt;.json</c>: one status effect (burning, frostburn) a
 /// spell element applies to a mob or a player. Compiled by
-/// <see cref="VoxelEngine.Content.StatusEffects.StatusEffectLoader"/>.
+/// <see cref="Voxelite.Content.StatusEffects.StatusEffectLoader"/>.
 /// </summary>
 public sealed class StatusEffectDefinition
 {
@@ -58,7 +58,7 @@ public sealed class StatusEffectDefinition
     /// fire does not catch); such an effect needs nothing else to do. Default false.</summary>
     public bool? Marker { get; set; }
 
-    /// <summary>What the effect does to the body that carries it (<see cref="VoxelEngine.Content.StatusEffects.StatusEffectWard"/>); none by default.</summary>
+    /// <summary>What the effect does to the body that carries it (<see cref="Voxelite.Content.StatusEffects.StatusEffectWard"/>); none by default.</summary>
     public WardDefinition? Ward { get; set; }
 
     /// <summary>JSON shape of an effect's <c>ward</c> block; every field optional and neutral by default.</summary>

@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Entities.Posing;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.Goblins;
+using Voxelite.Entities.Posing;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Crawlers;
+namespace Voxelite.Entities.Crawlers;
 
 /// <summary>
 /// A cave mob that walks on every surface on solved legs (the <see cref="Spider"/>, the <see cref="Scorpion"/>).

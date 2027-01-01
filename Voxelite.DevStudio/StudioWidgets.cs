@@ -1,11 +1,11 @@
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Rendering.Overlays;
+using Voxelite.UI;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// The draw primitives every DevStudio page shares, all of them the game's own look (<see cref="UiTheme"/>, the pixel

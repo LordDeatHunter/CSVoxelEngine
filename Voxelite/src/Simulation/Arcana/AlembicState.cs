@@ -1,7 +1,7 @@
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Simulation.Power;
+using Voxelite.Content.Stations;
+using Voxelite.Simulation.Power;
 
-namespace VoxelEngine.Simulation.Arcana;
+namespace Voxelite.Simulation.Arcana;
 
 /// <summary>One alembic's state (<see cref="AlembicManager"/>), keyed by its lower (cauldron) cell.</summary>
 public sealed class AlembicState(ushort blockId)

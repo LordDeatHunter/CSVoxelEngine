@@ -1,6 +1,6 @@
-using VoxelEngine.Commands.Definitions;
+using Voxelite.Commands.Definitions;
 
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>The game's commands, one dispatcher for every side: singleplayer runs lines on it, a server runs its
 /// players' lines on it, and a connected client completes lines from it (and sends them to the server).</summary>

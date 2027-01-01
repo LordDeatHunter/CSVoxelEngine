@@ -1,10 +1,10 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation;
+using Voxelite.Networking;
+using Voxelite.Simulation;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 public sealed class CampfireCookingTests
 {

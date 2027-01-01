@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Effects.Water.Shores;
+namespace Voxelite.Effects.Water.Shores;
 
 /// <summary>One chunk column's part of the <see cref="ShoreField"/>: the still surfaces found in it and the columns solved from
 /// them and their neighbors', as the world shader's two textures hold them.</summary>

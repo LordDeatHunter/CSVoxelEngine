@@ -2,20 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Interaction.Upgrades;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Maps;
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.Simulation.Lanterns;
-using VoxelEngine.UI.Crafting;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.Simulation.Dungeons;
+using Voxelite.Content;
+using Voxelite.Content.Recipes;
+using Voxelite.Interaction.Upgrades;
+using Voxelite.Items;
+using Voxelite.Magic.Arcana;
+using Voxelite.Saves;
+using Voxelite.Simulation.Maps;
+using Voxelite.Simulation.Waystones;
+using Voxelite.Simulation.Lanterns;
+using Voxelite.UI.Crafting;
+using Voxelite.UI.Hud;
+using Voxelite.Simulation.Dungeons;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// The player's belongings: three category pools plus a 10-slot hotbar of references into

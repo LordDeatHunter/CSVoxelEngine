@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Entities.PyramidMobs;
+using Voxelite.Entities.PyramidMobs;
 
-namespace VoxelEngine.Particles.Telegraphs;
+namespace Voxelite.Particles.Telegraphs;
 
 /// <summary>
 /// The ground marks of a pharaoh (GL-free): the exact floor each of its live <see cref="PharaohMark"/>s strikes, a blow's in

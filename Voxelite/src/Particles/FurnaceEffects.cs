@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Charcoal;
-using VoxelEngine.Simulation.Smithing;
+using Voxelite.Content.Stations;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Charcoal;
+using Voxelite.Simulation.Smithing;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// What a lit kiln, alloy furnace, coke oven or bloomery throws out of its top: a steady thread of smoke and a few embers

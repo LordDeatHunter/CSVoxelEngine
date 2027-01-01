@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Sky.Caves;
+namespace Voxelite.WorldGen.Sky.Caves;
 
 /// <summary>
 /// Shapes the chambers of an island's caves and finds the places in its rock (<see cref="SkyCaveRock"/>) that hold them. Pure.

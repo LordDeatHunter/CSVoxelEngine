@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Items;
+using Voxelite.UI;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.Rendering.Overlays.Widgets;
+namespace Voxelite.Rendering.Overlays.Widgets;
 
 /// <summary>
 /// Draws small square buttons that carry a flat one-color glyph (<see cref="ButtonIcon"/>) instead of a label: the inline

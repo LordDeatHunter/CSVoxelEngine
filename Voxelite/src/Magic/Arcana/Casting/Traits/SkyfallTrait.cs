@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting.Self;
+using Voxelite.Magic.Arcana.Casting.Self;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>
 /// Skyfall: where the spell lands a bolt strikes from the sky a moment later (<see cref="SkyStrikeBody"/>), but only

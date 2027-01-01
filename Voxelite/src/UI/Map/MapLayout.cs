@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Map;
+namespace Voxelite.UI.Map;
 
 /// <summary>
 /// Where the maps put everything, shared by their renderers and the [M] screen's input. Both maps are north-up: world

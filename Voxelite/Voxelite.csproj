@@ -29,11 +29,11 @@
     </ItemGroup>
     <ItemGroup>
         <!-- The test project drives internal seams (GenerateMeshData(greedy), BakesGreedy, TiledUv) -->
-        <InternalsVisibleTo Include="VoxelEngine.Tests" />
+        <InternalsVisibleTo Include="Voxelite.Tests" />
         <!-- DevStudio previews mobs the way a client drives them (NetworkSetState) -->
-        <InternalsVisibleTo Include="VoxelEngine.DevStudio" />
+        <InternalsVisibleTo Include="Voxelite.DevStudio" />
         <!-- The wiki exporter asks which fluids burn (BurningFluid), the rule the map uses -->
-        <InternalsVisibleTo Include="VoxelEngine.WikiExport" />
+        <InternalsVisibleTo Include="Voxelite.WikiExport" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Mono.Nat" Version="3.0.4" />

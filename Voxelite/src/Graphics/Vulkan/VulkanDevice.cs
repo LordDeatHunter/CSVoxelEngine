@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
-using VoxelEngine.Graphics.Vulkan.Objects;
-using VoxelEngine.Graphics.Vulkan.Shaders;
+using Voxelite.Graphics.Vulkan.Objects;
+using Voxelite.Graphics.Vulkan.Shaders;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>
 /// The Vulkan instance, the picked GPU and its one queue, which does graphics, compute, transfers and presents. Needs
@@ -152,7 +152,7 @@ internal sealed unsafe class VulkanDevice : IDisposable
 
     private static Instance CreateInstance(Vk vk, string[] extensions)
     {
-        var name = (byte*)SilkMarshal.StringToPtr("CSVoxelEngine");
+        var name = (byte*)SilkMarshal.StringToPtr("Voxelite");
         var names = (byte**)SilkMarshal.StringArrayToPtr(extensions);
         try
         {

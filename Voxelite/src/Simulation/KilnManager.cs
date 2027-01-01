@@ -1,19 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Particles;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Crucibles;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Particles;
+using Voxelite.Saves;
+using Voxelite.Simulation.Crucibles;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Block-entity registry for mud brick kilns, keyed by the structure's anchor cell (the volume's

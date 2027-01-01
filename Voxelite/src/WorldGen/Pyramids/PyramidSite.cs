@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Pyramids;
+namespace Voxelite.WorldGen.Pyramids;
 
 /// <summary>
 /// One accepted desert pyramid (<see cref="PyramidPlacement"/>): its cell, center column, base row and half-width, its

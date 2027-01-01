@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// The abilities a piece of gear may grant its wearer (an item's <c>equip.abilities</c>), as flags so the worn set's

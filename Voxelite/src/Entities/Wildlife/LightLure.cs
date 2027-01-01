@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>Which lights draw a species (<see cref="LightLure"/>): none, only the man-made ones (a torch, a lamp, a
 /// burning station), or anything that glows (lava and fire too).</summary>

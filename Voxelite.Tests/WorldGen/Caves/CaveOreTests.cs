@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Caves;
 using Xunit;
-using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
+using Stage = Voxelite.WorldGen.WorldgenStageTimer.Stage;
 
-namespace VoxelEngine.Tests.WorldGen.Caves;
+namespace Voxelite.Tests.WorldGen.Caves;
 
 /// <summary>The cave biome exclusive ores (CB-2).</summary>
 [Collection("Worldgen seed")]

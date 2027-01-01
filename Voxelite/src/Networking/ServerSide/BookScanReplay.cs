@@ -1,8 +1,8 @@
-using VoxelEngine.Interaction;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Book;
+using Voxelite.Interaction;
+using Voxelite.Magic.Arcana;
+using Voxelite.Magic.Book;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// A player's book scans on the server: the three scan intents replayed through the world's own

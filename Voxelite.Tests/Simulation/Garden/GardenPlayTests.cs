@@ -2,18 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Scenes;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Entities;
+using Voxelite.Networking;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.Garden;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.Scenes;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Garden;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Garden;
+namespace Voxelite.Tests.Simulation.Garden;
 
 /// <summary>A Lost Garden as its players play it, on the authoritative side.</summary>
 [Collection("Worldgen seed")]

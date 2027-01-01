@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>A mountainside a trail can be laid out on (<see cref="TrailWalk"/>): its smooth surface, without the ribs,
 /// ledges and slabs that dress it.</summary>

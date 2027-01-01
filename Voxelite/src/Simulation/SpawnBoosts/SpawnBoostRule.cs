@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Simulation.SpawnBoosts;
+namespace Voxelite.Simulation.SpawnBoosts;
 
 /// <summary>
 /// One spawn boost: while a player stands in any of <paramref name="Places"/>, the manager running

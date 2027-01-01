@@ -1,6 +1,6 @@
 {
   // The Pharaoh's Mask worn: stand-ins from the front, the side, the back and below, one turning its head, one looking up,
-  // one down and two in tunics, then the local player from the shoulder. Run from OpenGLTest/ with VOXEL_TIME=260
+  // one down and two in tunics, then the local player from the shoulder. Run from Voxelite/ with VOXEL_TIME=260
   // VOXEL_SCRIPT=visual-examples/pharaohs-mask.json, and with VOXEL_TIME=1494 for the night.
   "output": "visual/pharaohs-mask",
   "steps": [

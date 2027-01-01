@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the vulture (<c>Vulture</c>), the desert's scavenger: its body and soaring flight, what draws it down

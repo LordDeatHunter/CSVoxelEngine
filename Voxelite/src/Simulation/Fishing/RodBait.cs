@@ -1,7 +1,7 @@
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Fishing;
+namespace Voxelite.Simulation.Fishing;
 
 /// <summary>
 /// The bait put on a fishing rod's hook, carried on the rod's own <see cref="ItemStack"/>: <see cref="Count"/> of the

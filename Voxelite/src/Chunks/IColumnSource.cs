@@ -1,6 +1,6 @@
-using VoxelEngine.Chunks.Sources;
+using Voxelite.Chunks.Sources;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// Where a chunk column's <see cref="ColumnTerrain"/> comes from: worldgen for singleplayer and

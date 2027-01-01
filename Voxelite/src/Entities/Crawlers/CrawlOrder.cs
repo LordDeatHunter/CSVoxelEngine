@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Entities.Hazards;
-using VoxelEngine.Player;
+using Voxelite.Entities.Hazards;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Crawlers;
+namespace Voxelite.Entities.Crawlers;
 
 /// <summary>
 /// What a crawling mob wants of its <see cref="CrawlDrive"/> for one frame.

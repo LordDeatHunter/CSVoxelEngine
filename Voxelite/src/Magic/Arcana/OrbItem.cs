@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Arcana;
+using Voxelite.Content.Arcana;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// One kind of orb item: an empty orb of a tier, or a filled orb of an aspect at a tier. Each kind is its own stackable

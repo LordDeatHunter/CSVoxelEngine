@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic;
+namespace Voxelite.Magic;
 
 /// <summary>What one <see cref="SpellProjectile.Update"/> left a spell bolt doing.</summary>
 internal enum SpellFlight

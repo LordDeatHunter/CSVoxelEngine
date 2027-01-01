@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// Hunger's form: a maw that leaves the staff's tip, hunts for food along its way, grows with every mob or plant it

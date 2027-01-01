@@ -1,5 +1,5 @@
 {
-  // Desert sinkholes: run with VOXEL_SCRIPT=visual-examples/desert-sinkholes.json VOXEL_TIME=294 from OpenGLTest/ (default
+  // Desert sinkholes: run with VOXEL_SCRIPT=visual-examples/desert-sinkholes.json VOXEL_TIME=294 from Voxelite/ (default
   // seed, Dynamic). Films the sinkhole at (1752, 2417), its ground at y 70, shaft foot at y 30 and cavern floor at y 21
   // (DesertSinkholeTests prints the nearest sites): the mouth from beside its rim, straight down the shaft from above, the
   // banded wall from halfway down, looking down from there, the cavern at its foot and up the shaft from there, then the rim of a second

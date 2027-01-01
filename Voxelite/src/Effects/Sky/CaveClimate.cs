@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Particles;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.Particles;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.Effects.Sky;
+namespace Voxelite.Effects.Sky;
 
 /// <summary>
 /// How the cave biome at the eye colors the fog, the sky palette and the ambient light, GL-free

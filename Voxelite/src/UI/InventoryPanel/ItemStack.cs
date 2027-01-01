@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Lanterns;
+using Voxelite.Items;
+using Voxelite.Simulation.Lanterns;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>Durability component: uses left out of the item's maximum.</summary>
 public record struct DurabilityComponent(int UsesLeft, int MaxUses)

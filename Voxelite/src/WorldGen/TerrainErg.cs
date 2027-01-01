@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Desert;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Desert;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>Pure Dynamic desert field and the whole-column bare sand-sea verdict.</summary>
 internal static class TerrainErg

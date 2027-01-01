@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Dungeons;
+namespace Voxelite.Simulation.Dungeons;
 
 /// <summary>
 /// The state byte of a sleeper bed (a block with <see cref="BlockType.SleeperEntity"/>, a dungeon's bedroll): bit 0 says

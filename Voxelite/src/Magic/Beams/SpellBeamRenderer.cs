@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
+using Voxelite.Data;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Magic.Beams;
+namespace Voxelite.Magic.Beams;
 
 /// <summary>
 /// Draws every <see cref="SpellBeam"/> as an additive laser ribbon (<see cref="SpellBeamRibbon"/>, shaded by

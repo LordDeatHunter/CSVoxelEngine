@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Guarding;
+namespace Voxelite.Entities.Guarding;
 
 /// <summary>
 /// A mob's guard (a shield, crossed arms), GL-free and shared by every kind that blocks (CB-7, CB-11).

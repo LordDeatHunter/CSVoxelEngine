@@ -1,6 +1,6 @@
 {
   // Big water check (Dynamic, default seed): big river stretches, pond islands and waterfalls
-  // (WorldGen/Water). Run from OpenGLTest/ with
+  // (WorldGen/Water). Run from Voxelite/ with
   //   VOXEL_TIME=294 VOXEL_SCRIPT=visual-examples/big-water.json
   // Shots land in visual/big-water/. Vantage points from a headless probe over WaterfallSites.SiteAt,
   // LakeIslands.TryGetIsland and BigRivers.Grade:

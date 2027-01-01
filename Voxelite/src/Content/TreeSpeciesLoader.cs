@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Compiles the tree species under <c>data/trees</c> into <see cref="TreeSpeciesRegistry"/> and fills the wood blocks' pixel-rim table.</summary>
 internal static class TreeSpeciesLoader

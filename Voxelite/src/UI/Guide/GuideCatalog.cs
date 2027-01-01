@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Discovery;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Shapes;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Simulation.Discovery;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Guide;
+namespace Voxelite.UI.Guide;
 
 /// <summary>
 /// Everything the Field Guide can list, by section and sorted by name: what the creative catalog shows

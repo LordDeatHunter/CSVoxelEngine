@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Effects.Pyramid;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
-using VoxelEngine.UI;
+using Voxelite.Effects.Pyramid;
+using Voxelite.Graphics;
+using Voxelite.Player;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The sliding slab of a burial chamber in the entity pass (<see cref="ChamberSealShow"/>, out of the chunk mesh

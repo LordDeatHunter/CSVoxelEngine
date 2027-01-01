@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Volcanoes;
+namespace Voxelite.WorldGen.Volcanoes;
 
 /// <summary>Pure cone, caldera and integer deep-volume geometry (the shaft itself is <see cref="VolcanoShaft"/>).</summary>
 internal static class VolcanoShape

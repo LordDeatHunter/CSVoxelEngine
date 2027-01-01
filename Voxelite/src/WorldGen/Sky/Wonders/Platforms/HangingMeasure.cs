@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
+using Voxelite.WorldGen.Sky.Wonders.Platforms.Terrace;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms;
 
 /// <summary>
 /// The room one design needs before it has a place: half its floor toward the way down (<see cref="HalfU"/>) and across it

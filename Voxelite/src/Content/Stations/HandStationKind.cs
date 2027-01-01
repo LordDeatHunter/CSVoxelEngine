@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>What a one-block station turned by a hand or a shaft does (a block's <c>handStation</c>,
 /// <see cref="BlockType.HandStation"/>); each kind works its own recipe folder. All of them run in

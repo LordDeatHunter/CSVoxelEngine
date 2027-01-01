@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Simulation.WorkStations;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Simulation.WorkStations;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Forge;
+namespace Voxelite.UI.Forge;
 
 /// <summary>
 /// A work station's recipe list (the anvil's forge list, the leather table's patterns) or a smeltery's metal list

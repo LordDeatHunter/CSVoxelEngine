@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the giant spiders (<c>Spider</c>): the regular spider and the broodmother miniboss, and where they

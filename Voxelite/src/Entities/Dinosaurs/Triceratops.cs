@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Entities.Dinosaurs;
+namespace Voxelite.Entities.Dinosaurs;
 
 /// <summary>
 /// The triceratops: a grazer six blocks long that minds nobody until it is hurt or crowded

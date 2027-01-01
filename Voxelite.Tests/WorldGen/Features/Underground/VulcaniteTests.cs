@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Hell;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Hell;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Features.Underground;
+namespace Voxelite.Tests.WorldGen.Features.Underground;
 
 /// <summary>Vulcanite veins.</summary>
 [Collection("Worldgen seed")]

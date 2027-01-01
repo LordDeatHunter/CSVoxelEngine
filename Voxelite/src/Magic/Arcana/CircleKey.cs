@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>
 /// The canonical key of the spell a circle makes: the smallest (ordinal) text form among its four turns and their

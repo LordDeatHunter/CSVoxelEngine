@@ -1,7 +1,7 @@
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Menus;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.UI.ChestFilter;
+namespace Voxelite.UI.ChestFilter;
 
 /// <summary>The magnifying glass's search screen, GL-free: whether it is up and the term being typed. What a click or key
 /// does is <c>ChestFilterInput</c>, what is drawn <c>ChestFilterRenderer</c>. Main thread only.</summary>

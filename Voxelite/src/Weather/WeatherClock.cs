@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Weather;
+namespace Voxelite.Weather;
 
 /// <summary>
 /// One world's weather: on an authoritative world (singleplayer, the server) the seeded <see cref="WeatherCycle"/>,

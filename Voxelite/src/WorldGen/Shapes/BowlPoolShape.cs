@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>
 /// The tuning of one kind of <see cref="BowlPool"/> (a hot spring, a desert oil pool): how big its bowls roll, how ragged

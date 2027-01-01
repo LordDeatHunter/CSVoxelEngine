@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// One accepted cast of a spell circle (its cost already billed), as <see cref="CircleCaster"/> runs it and the

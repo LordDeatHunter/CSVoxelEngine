@@ -1,7 +1,7 @@
 {
   // The iron sword's three swings from the shoulder camera, then the cut and the chop in first
   // person: run with VOXEL_SCRIPT=visual-examples/animations-sword.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/animations-sword/. The player drops (creative, so for free) onto the
+  // Voxelite/. Shots land in visual/animations-sword/. The player drops (creative, so for free) onto the
   // open meadow beside the slice scenario's bank and faces its open side. The cut lasts 0.85 s (wind-up to ~0.27 s,
   // impact at ~0.36 s, strike over at ~0.44 s), the back cut 0.75 s (~0.21 / ~0.29 / ~0.36 s) and
   // the chop 1.1 s (the arm is overhead from ~0.35 s, the wind-up ends at ~0.46 s, the blow lands

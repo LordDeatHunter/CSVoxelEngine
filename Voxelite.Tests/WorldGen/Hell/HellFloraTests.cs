@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Hell;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Hell;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Hell;
+namespace Voxelite.Tests.WorldGen.Hell;
 
 /// <summary>Hell's flora (L-9).</summary>
 [Collection("Worldgen seed")]

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
+using Voxelite.Chunks;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic.Tip;
+namespace Voxelite.Magic.Tip;
 
 /// <summary>
 /// How a spell leaves a caster, GL-free and shared by the authoritative delivery, a client's preview and every drawn

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Taming;
+using Voxelite.Chunks;
+using Voxelite.Entities.Taming;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The dragonfly: a man-sized hunter of the waterside. It hovers and darts about, and now and then settles

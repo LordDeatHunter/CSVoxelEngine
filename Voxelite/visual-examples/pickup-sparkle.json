@@ -1,6 +1,6 @@
 {
   // Pickup sparkle (PickupSparkle, FireParticleKind.Glint): run with VOXEL_TIME=147 and
-  // VOXEL_SCRIPT=visual-examples/pickup-sparkle.json from OpenGLTest/. Shots land in visual/pickup-sparkle/.
+  // VOXEL_SCRIPT=visual-examples/pickup-sparkle.json from Voxelite/. Shots land in visual/pickup-sparkle/.
   // A camera hovering in open sky over ingot-pickup.json's sand patch pops one drop ahead of it at a time and
   // films seven frames 50 ms apart as it flies in: the faint stars in the item's own color (gold, copper, coal,
   // a gray block) wink one after another ahead of the camera, each dot -> plus -> plus without its center.

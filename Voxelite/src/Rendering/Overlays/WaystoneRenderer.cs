@@ -1,13 +1,13 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Waystone;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Simulation.Waystones;
+using Voxelite.UI;
+using Voxelite.UI.Waystone;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The waystone screen: the discovery popup ("{name} has been discovered", CONFIRM and, for the first discoverer, the

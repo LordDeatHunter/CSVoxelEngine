@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Content.Definitions;
 
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>Parses a tree wood's <c>wood.tapHole</c> into a <see cref="TapHoleProfile"/>, refusing a bad field naming
 /// the file. The tile and the liquid are resolved later, once the atlas and the molten materials exist.</summary>

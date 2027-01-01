@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms.Moves;
+namespace Voxelite.Entities.Sandworms.Moves;
 
 /// <summary>
 /// One set piece of the sandworm's fight, started from its dig (<see cref="SandwormBrain"/>): when it wants to be used,

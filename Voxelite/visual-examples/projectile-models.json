@@ -1,5 +1,5 @@
 {
-  // The flight models (an item's `throwModel`): run from OpenGLTest/ with
+  // The flight models (an item's `throwModel`): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/projectile-models.json
   // Shots land in visual/projectile-models/. A creative flier hovers over the open meadow of javelin.json and sets
   // loose projectiles flying with `launch` (an item, a point, a velocity and a share of gravity; harmless, owned by no

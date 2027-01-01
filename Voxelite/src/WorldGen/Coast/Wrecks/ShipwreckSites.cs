@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Coast.Wrecks;
+namespace Voxelite.WorldGen.Coast.Wrecks;
 
 /// <summary>
 /// Where the shipwrecks lie: one hashed candidate per <see cref="ShipwreckConfig.CellBlocks"/> cell, a pure function of

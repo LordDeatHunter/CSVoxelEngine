@@ -1,6 +1,6 @@
 {
   // Looking down at the player's own body in first person: run with VOXEL_SCRIPT=visual-examples/look-down.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/look-down/, each named after what is held and how far down the look
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/look-down/, each named after what is held and how far down the look
   // goes: an empty hand, the Field Guide, the Codex Arcana (scanning too, then in the left hand) and a lantern. The shirt's
   // front, the legs and the feet may show; the flat top of the torso, the open neck, never does. "behind" is the shoulder view.
   "testWorld": { "floor": { "top": 20 } },

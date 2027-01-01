@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Sky.Islands;
+namespace Voxelite.WorldGen.Sky.Islands;
 
 /// <summary>
 /// One column of a <see cref="SkyLobe"/>: all of its density that does not change with height, worked out once for the whole

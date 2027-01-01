@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Lod;
+namespace Voxelite.Lod;
 
 /// <summary>
 /// One height slab of a far-LOD region's opaque mesh in one direction, the least a pass draws or skips: which cube face it

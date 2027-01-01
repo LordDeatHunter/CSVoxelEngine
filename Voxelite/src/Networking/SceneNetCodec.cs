@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Player.Scenes;
+using Voxelite.Player.Scenes;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The <see cref="NetMessage.Scene"/> frame, its only writer and reader: a count byte (0: the scene is over), then per shot

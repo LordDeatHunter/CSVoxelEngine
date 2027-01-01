@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.WorldGen.Hell;
+namespace Voxelite.WorldGen.Hell;
 
 /// <summary>
 /// The space a hell tree grows in (<see cref="HellTrees"/>): a cell is free when it lies in the tree's

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The ordinary islands of a Legacy world, frozen: a world made with them keeps every one where and what it was. One

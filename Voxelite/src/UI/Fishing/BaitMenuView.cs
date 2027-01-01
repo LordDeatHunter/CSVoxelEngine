@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Simulation.Fishing;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Simulation.Fishing;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Fishing;
+namespace Voxelite.UI.Fishing;
 
 /// <summary>
 /// The fishing rod's bait menu (a crouched right-click with a rod), GL-free: whether it is up, the bait the inventory

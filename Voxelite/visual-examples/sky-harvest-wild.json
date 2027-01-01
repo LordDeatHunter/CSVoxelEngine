@@ -1,6 +1,6 @@
 {
   // The sky's harvest growing wild: a clump of foxtail millet beside a knot of tea bushes on a meadow landmass, and lantern pods
-  // under its rock. Run from OpenGLTest/ with VOXEL_SCRIPT=visual-examples/sky-harvest-wild.json and VOXEL_TIME=250 (default seed,
+  // under its rock. Run from Voxelite/ with VOXEL_SCRIPT=visual-examples/sky-harvest-wild.json and VOXEL_TIME=250 (default seed,
   // Dynamic).
   "steps": [
     {"op": "wait", "seconds": 2},

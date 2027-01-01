@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Player;
-using VoxelEngine.Status;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Player;
+using Voxelite.Status;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>
 /// The danger of a live bare wire (<see cref="ElectricManager.IsLive"/>): twice a second every body within

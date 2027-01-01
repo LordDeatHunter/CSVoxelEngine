@@ -1,13 +1,13 @@
 using System.Linq;
 using System.Text;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.Simulation.Chests;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Chests;
+namespace Voxelite.Tests.Simulation.Chests;
 
 /// <summary>Accepted saved misc instances remain complete chest instances during moves and station saves.</summary>
 public sealed class ChestMiscInstanceTransferTests

@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Graphics;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Data;
+using Voxelite.Effects.Climate;
+using Voxelite.Graphics;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// The TREES section's meshes: a <see cref="TreePreviewState"/>'s ground and grown tree, meshed by the real chunk mesher

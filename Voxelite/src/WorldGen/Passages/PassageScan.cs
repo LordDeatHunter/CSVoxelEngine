@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Passages;
+namespace Voxelite.WorldGen.Passages;
 
 /// <summary>A line across a mountain: its middle, its heading and how far off either foot lies, by the coarse grid.</summary>
 internal readonly record struct PassageLine(float X, float Z, float DirX, float DirZ, float ToA, float ToB, float Score);

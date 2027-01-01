@@ -1,4 +1,4 @@
-// The coke oven: run with VOXEL_SCRIPT=visual-examples/coke-oven.json VOXEL_TIME=147 from OpenGLTest/. On a flat floor a tower
+// The coke oven: run with VOXEL_SCRIPT=visual-examples/coke-oven.json VOXEL_TIME=147 from Voxelite/. On a flat floor a tower
 // of stone bricks, fire brick blocks and bronze plating is stacked, built by a bare right-click, loaded with sixteen
 // logs above and two coal below, lit and left to burn out (72 s); a hand takes the charcoal and a wooden bucket draws the
 // creosote. Beside it treated planks stand against oak

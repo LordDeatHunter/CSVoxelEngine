@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.Interaction;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features.Underground;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Features.Underground;
+namespace Voxelite.Tests.WorldGen.Features.Underground;
 
 /// <summary>The barrier band (L-5).</summary>
 [Collection("Worldgen seed")]

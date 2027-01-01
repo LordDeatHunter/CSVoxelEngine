@@ -1,6 +1,6 @@
 {
   // The steps to an item, behind the [?] of its crafting row: run with VOXEL_SCRIPT=visual-examples/recipe-steps.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/recipe-steps/. A survival player opens the steps to a Bronze
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/recipe-steps/. A survival player opens the steps to a Bronze
   // Pickaxe with nothing for it on hand, flips a step to another way, scrolls to the end, then again with the head in hand
   // (every step to it is ticked), asks for another item with its own [?], and closes the popup with a click beside it, which
   // makes nothing. The hover points are canvas units at 1920x1080.

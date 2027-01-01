@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation;
+using Voxelite.Chunks;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Particles.Sandworms;
+namespace Voxelite.Particles.Sandworms;
 
 /// <summary>Sand thrown up off the ground (cosmetic): chips from random spots of a disc, low over the sand there. Main
 /// thread only.</summary>

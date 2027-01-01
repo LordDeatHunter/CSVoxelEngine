@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Simulation.Dungeons.Readouts;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Simulation.Dungeons.Readouts;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Dungeons;
+namespace Voxelite.UI.Dungeons;
 
 /// <summary>
 /// Lays out the dungeon strip in canvas units: a panel in the top-left corner under the FPS line, the emblem in a well on

@@ -2,12 +2,12 @@ using System;
 using System.Diagnostics;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Chunks.Streaming;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks.Streaming;
+using Voxelite.WorldGen;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>
 /// A MEASUREMENT HARNESS, not a regression guard, and opt-in: it does nothing unless

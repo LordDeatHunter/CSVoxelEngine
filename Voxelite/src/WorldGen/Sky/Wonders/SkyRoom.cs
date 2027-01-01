@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders;
+namespace Voxelite.WorldGen.Sky.Wonders;
 
 /// <summary>
 /// The room in a hollow island (<see cref="HollowCarver"/>), kept with its body so the ground cover, the trees and what

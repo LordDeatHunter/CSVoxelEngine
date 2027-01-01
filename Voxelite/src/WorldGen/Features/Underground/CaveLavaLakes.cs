@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.UnderJungle;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.UnderJungle;
 
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>Source-filled connected depressions in actual cave terrain. A bounded flood must
 /// find natural solid bottom and walls: any spill or unknown extent rejects the entire level.

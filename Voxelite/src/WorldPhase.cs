@@ -1,4 +1,4 @@
-namespace VoxelEngine;
+namespace Voxelite;
 
 /// <summary>Where a <see cref="World"/> is in its lifecycle.</summary>
 public enum WorldPhase

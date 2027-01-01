@@ -1,7 +1,7 @@
-using VoxelEngine.Weather;
+using Voxelite.Weather;
 using Xunit;
 
-namespace VoxelEngine.Tests.Weather;
+namespace Voxelite.Tests.Weather;
 
 /// <summary>The dynamic weather's rules.</summary>
 public sealed class WeatherTests

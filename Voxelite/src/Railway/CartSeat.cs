@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Posing;
-using VoxelEngine.Railway.Carts;
+using Voxelite.Chunks;
+using Voxelite.Player;
+using Voxelite.Player.Posing;
+using Voxelite.Railway.Carts;
 
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// The local player's seat in a cart (<see cref="Camera.Seat"/>), in place of its own physics while it rides: the eye

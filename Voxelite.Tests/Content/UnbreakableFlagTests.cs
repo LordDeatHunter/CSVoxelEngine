@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>
 /// The <c>unbreakable</c> block flag at load: the validator refuses every field that would hand

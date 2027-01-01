@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Structures;
+namespace Voxelite.Content.Structures;
 
 /// <summary>What a template stands for: which placement stamps it.</summary>
 public enum StructureKind

@@ -1,7 +1,7 @@
-using VoxelEngine.Lod;
+using Voxelite.Lod;
 using Xunit;
 
-namespace VoxelEngine.Tests.Lod;
+namespace Voxelite.Tests.Lod;
 
 /// <summary>What the far LOD gives up when the GPU has no memory left (<see cref="LodReach"/>).</summary>
 public sealed class LodReachTests

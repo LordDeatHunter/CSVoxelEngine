@@ -1,18 +1,18 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Railway;
-using VoxelEngine.Rendering;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Lanterns;
-using VoxelEngine.UI.AmountMenu;
-using VoxelEngine.UI.Chest;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Entities.Taming;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Railway;
+using Voxelite.Rendering;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Lanterns;
+using Voxelite.UI.AmountMenu;
+using Voxelite.UI.Chest;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The chest panel's input: opening a chest from a right-click (the [E] inventory list opens beside it), the clicks and

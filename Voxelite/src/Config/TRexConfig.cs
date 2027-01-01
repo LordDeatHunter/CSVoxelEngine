@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the T-rex (<c>TRex</c>), the underground jungle's miniboss: how lightly it sleeps, how it moves, each of its

@@ -1,7 +1,7 @@
 using Silk.NET.OpenGL;
 using Sampler = Silk.NET.Vulkan.Sampler;
 
-namespace VoxelEngine.Graphics.Vulkan.Objects;
+namespace Voxelite.Graphics.Vulkan.Objects;
 
 /// <summary>What a GL texture or sampler object says about filtering, in GL's terms.</summary>
 internal record struct SamplingState()

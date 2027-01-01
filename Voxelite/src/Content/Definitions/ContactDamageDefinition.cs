@@ -2,7 +2,7 @@ using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// A block's <c>contactDamage</c> JSON: what a body touching it takes (<c>BlockFieldRules.ParseContact</c> turns it into a

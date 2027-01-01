@@ -1,6 +1,6 @@
 {
   // The shore waves of lava, oil and restoring water ("Shore waves of the other fluids" in docs/agents/rendering.md): run with
-  // VOXEL_SCRIPT=visual-examples/fluid-shores.json VOXEL_TIME=147 from OpenGLTest/, once more in the dark (VOXEL_TIME=1494) and
+  // VOXEL_SCRIPT=visual-examples/fluid-shores.json VOXEL_TIME=147 from Voxelite/, once more in the dark (VOXEL_TIME=1494) and
   // once with VOXEL_RENDERER=vulkan. Shots land in visual/fluid-shores/. A large pool of each, its shore sand, grass and stone
   // with a wall one block high and a tall one: over one wave from the land, then the walls from the pool. Then an oil pool as small as
   // the world's own.

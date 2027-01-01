@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>Which corner of an item slot a text marker sits in.</summary>
 public enum SlotCorner

@@ -1,7 +1,7 @@
 {
-  // The stand of the sandworm (docs/agents/tower-and-bosses.md "Sandworm"): run from OpenGLTest/ at noon
+  // The stand of the sandworm (docs/agents/tower-and-bosses.md "Sandworm"): run from Voxelite/ at noon
   //   $env:VOXEL_SCRIPT='visual-examples/sandworm-stand.json'; $env:VOXEL_TIME='147'
-  //   bin/Release/net10.0/VoxelEngine.exe
+  //   bin/Release/net10.0/Voxelite.exe
   // The deep desert of sandworm-revamp.json at (392, 72), ground 9. A flying (so immune, but still hunted) player hovers low
   // over the sand and the camera is turned at the worm's head before every shot. The worm is told to stand and which attack to
   // begin with ("sandworm"): it swims up beside the player, the sand churns and the column bursts out, its plates lift off

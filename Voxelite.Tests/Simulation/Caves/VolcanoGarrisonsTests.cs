@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Entities;
+using Voxelite.Player;
+using Voxelite.Simulation.Caves;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Volcanoes;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Caves;
+namespace Voxelite.Tests.Simulation.Caves;
 
 /// <summary>When a volcano dungeon's halls are garrisoned (<see cref="VolcanoGarrisons"/>).</summary>
 [Collection("Worldgen seed")]

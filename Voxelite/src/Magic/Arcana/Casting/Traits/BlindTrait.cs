@@ -1,8 +1,8 @@
 using System.Numerics;
 using System;
-using VoxelEngine.Magic.Arcana.Casting.Self;
+using Voxelite.Magic.Arcana.Casting.Self;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>Blind: every mob the spell reaches loses its target for a moment (<see cref="Entities.Mob.Blind"/>): the
 /// mobs it hits, and those within half its size of where it lands.</summary>

@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.SkyMobs;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen.Sky.Homes;
-using VoxelEngine.WorldGen.Sky.Wonders.Platforms;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.SkyMobs;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.WorldGen.Sky.Homes;
+using Voxelite.WorldGen.Sky.Wonders.Platforms;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Owns the sky islands' mobs (<see cref="Galeraptor"/>s and <see cref="Cloudgolem"/>s): on the shared realm

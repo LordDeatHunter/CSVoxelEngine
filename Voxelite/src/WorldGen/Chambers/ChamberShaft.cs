@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Chambers;
+namespace Voxelite.WorldGen.Chambers;
 
 /// <summary>
 /// A sinkhole: a round shaft of <see cref="Radius"/> from a chamber's floor at <see cref="TopY"/> down to a lower room

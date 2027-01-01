@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Content;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.Simulation.Caves;
+namespace Voxelite.Simulation.Caves;
 
 /// <summary>
 /// Summons the volcano dungeon's boss, on the authoritative side only (singleplayer and the server). It keeps no state of

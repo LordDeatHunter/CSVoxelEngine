@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities.Dummies;
+namespace Voxelite.Entities.Dummies;
 
 /// <summary>
 /// The training dummy: straw on a post with a sign on its chest. It is a mob so that every blow, throw and spell finds it

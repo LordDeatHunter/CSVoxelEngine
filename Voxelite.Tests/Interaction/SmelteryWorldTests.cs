@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Interaction;
+using Voxelite.Simulation.Logistics;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// The smeltery (the alloy furnace, its own vessel) in a live world, through the player's right-click chain: a metal in

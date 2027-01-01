@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>
 /// A scrolled list of equal-height rows seen through a viewport, GL-free: a thin wrapper over

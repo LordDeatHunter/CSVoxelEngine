@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.VisualTest;
+namespace Voxelite.VisualTest;
 
 /// <summary>
 /// A scenario's <c>aim</c> step: the look that points an eye at the nearest living mob (of one kind, when the step

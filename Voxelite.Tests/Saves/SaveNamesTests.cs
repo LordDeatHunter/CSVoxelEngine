@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.Items;
-using VoxelEngine.Saves;
+using Voxelite.Items;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Saves;
+namespace Voxelite.Tests.Saves;
 
 /// <summary>
 /// The name mapping save files reference content through: every named id must come back as

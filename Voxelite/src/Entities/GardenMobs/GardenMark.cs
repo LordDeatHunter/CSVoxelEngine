@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.BossMarks;
-using VoxelEngine.Particles.Telegraphs;
+using Voxelite.Entities.BossMarks;
+using Voxelite.Particles.Telegraphs;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// One patch of floor a garden boss's attack strikes, as plain data: laid when the attack is announced, never moved, gone

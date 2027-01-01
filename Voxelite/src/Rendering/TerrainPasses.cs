@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Culling;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Data;
-using VoxelEngine.Lod;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.UI;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Culling;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Data;
+using Voxelite.Lod;
+using Voxelite.Player;
+using Voxelite.Rendering.Geometry;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// The terrain passes: the far LOD regions, the opaque chunks and, after the entities, the

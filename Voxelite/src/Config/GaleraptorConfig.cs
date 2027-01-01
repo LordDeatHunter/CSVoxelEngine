@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the galeraptor (<c>Galeraptor</c>, <c>RaptorAttacks</c>), the sky islands' dueling flyer: its body and

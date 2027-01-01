@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Desert;
-using VoxelEngine.WorldGen.DesertHollows;
-using VoxelEngine.WorldGen.DryTowers;
-using VoxelEngine.WorldGen.Funky;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Desert;
+using Voxelite.WorldGen.DesertHollows;
+using Voxelite.WorldGen.DryTowers;
+using Voxelite.WorldGen.Funky;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.DesertHollows;
+namespace Voxelite.Tests.WorldGen.DesertHollows;
 
 /// <summary>The desert hollows' rules (<see cref="DesertHollowSites"/>).</summary>
 [Collection("Worldgen seed")]

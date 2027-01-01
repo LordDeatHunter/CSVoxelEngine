@@ -1,8 +1,8 @@
 using System;
 using System.Runtime.CompilerServices;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// The shared coarse-lattice sampler of the ore vein and gravel/sand pocket noise. A cell's value

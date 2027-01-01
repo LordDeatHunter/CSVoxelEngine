@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Magic.Arcana.Casting.Forms;
-using VoxelEngine.Status;
+using Voxelite.Audio;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Magic.Arcana.Casting.Forms;
+using Voxelite.Status;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Self;
+namespace Voxelite.Magic.Arcana.Casting.Self;
 
 /// <summary>
 /// The effects several hearts and traits share on yourself, one rule each: the lasting effects' names, cooling and

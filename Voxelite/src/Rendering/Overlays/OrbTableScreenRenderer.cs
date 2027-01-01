@@ -1,17 +1,17 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Book;
-using VoxelEngine.UI.OrbTable;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.Rendering.Overlays.ArcaneScreenKit;
+using Voxelite.Content;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Magic.Arcana;
+using Voxelite.UI;
+using Voxelite.UI.Book;
+using Voxelite.UI.OrbTable;
+using Voxelite.UI.Widgets;
+using static Voxelite.Rendering.Overlays.ArcaneScreenKit;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The orb table's screen (<see cref="OrbTableView"/>, laid out by <see cref="OrbTableLayout"/>): the table seen from above

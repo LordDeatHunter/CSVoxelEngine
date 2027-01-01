@@ -1,10 +1,10 @@
 using System;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
+using Voxelite.Data;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Rendering.Geometry;
+namespace Voxelite.Rendering.Geometry;
 
 /// <summary>
 /// A range of a <see cref="ChunkGeometryPool"/>'s vertex buffer. The pool's index buffer is the same quad pattern for

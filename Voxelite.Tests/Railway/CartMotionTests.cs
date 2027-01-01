@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Railway;
-using VoxelEngine.Railway.Carts;
+using Voxelite.Railway;
+using Voxelite.Railway.Carts;
 using Xunit;
 
-namespace VoxelEngine.Tests.Railway;
+namespace Voxelite.Tests.Railway;
 
 /// <summary>The rules of a cart's motion (<see cref="CartMotion"/>, <see cref="CartClock"/>).</summary>
 public sealed class CartMotionTests

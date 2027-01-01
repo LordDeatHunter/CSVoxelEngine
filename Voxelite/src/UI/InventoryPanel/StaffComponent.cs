@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// Staff component: the spell slot one staff instance has selected, the one a cast uses. The default is slot 0.

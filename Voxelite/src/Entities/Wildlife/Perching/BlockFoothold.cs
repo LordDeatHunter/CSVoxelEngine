@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Entities.Wildlife.Perching;
+namespace Voxelite.Entities.Wildlife.Perching;
 
 /// <summary>The top of a solid block as it is drawn: a thin branch's on its center line, a whole block's anywhere a little in
 /// from its edges. Gone once the block is, or once a branch grew thicker.</summary>

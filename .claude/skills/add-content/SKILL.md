@@ -1,6 +1,6 @@
 ---
 name: add-content
-description: Add data-driven CSVoxelEngine content or create and edit models, skins and sprites. Covers JSON definitions, low-poly geometry, palettes, ID rules, common pitfalls and tests.
+description: Add data-driven Voxelite content or create and edit models, skins and sprites. Covers JSON definitions, low-poly geometry, palettes, ID rules, common pitfalls and tests.
 ---
 
 # Adding content (JSON, not C#)
@@ -10,7 +10,7 @@ description: Add data-driven CSVoxelEngine content or create and edit models, sk
 ## Where files go
 | Thing | Path |
 |---|---|
-| block | `OpenGLTest/assets/data/blocks/<group>/<name>.json` (file name = id; the group folder only sorts) |
+| block | `Voxelite/assets/data/blocks/<group>/<name>.json` (file name = id; the group folder only sorts) |
 | item | `assets/data/items/<group>/<name>.json` (a spell staff is an item with a `staff` object) |
 | loot | `assets/data/loot/<name>.json` (a block uses the table sharing its name unless `loot` says otherwise) |
 | model | `assets/models/block/<name>.json` (Minecraft Java format; 4 built-in parents: cube, cube_all, cube_column, cube_bottom_top) |
@@ -27,7 +27,7 @@ description: Add data-driven CSVoxelEngine content or create and edit models, sk
 `assets/**/*.json` is copied by a wildcard rule; a new asset *extension* needs a `<None Update>` entry in the csproj.
 
 ## Model geometry
-**Use the shrine fox as the reference for mob redesigns** (`OpenGLTest/assets/models/entity/shrine_fox.bbmodel`,
+**Use the shrine fox as the reference for mob redesigns** (`Voxelite/assets/models/entity/shrine_fox.bbmodel`,
 `fox()` in `tools/generate-sky-fauna-models.py`). Preserve the original proportions, expression and posture
 when they work. Give the main forms flat sides and stepped outlines. The fox keeps its slender build,
 long muzzle and bent hind legs. Tapered ears, cheek markings and small eye highlights carry its expression.
@@ -67,7 +67,7 @@ at two texels per unit on both axes. Use default block UVs or same-size crops fo
 Align details across seams and check narrow trim, edges and end grain for stretched pixels
 and mixed pixel sizes in front and rear views.
 
-Compare against the sprites in `OpenGLTest/assets/textures/items/`. The plank (`plank.png`) uses seven
+Compare against the sprites in `Voxelite/assets/textures/items/`. The plank (`plank.png`) uses seven
 browns. For multiple materials, see `iron_pickaxe.png` and `primitive_pickaxe.png`. Check the opaque
 pixels in the exported PNG for stray shades before judging the lit result in-game.
 
@@ -98,7 +98,7 @@ would take, wait for the pick, then install all picks in one commit. Drop a draf
 scratchpad; once picked, move the drawing code into the `tools/` generator and compare its output with the approved pixels.
 
 ### Metal, glass and cylindrical parts
-Use the approved item and fluid pipes in `OpenGLTest/assets/textures/blocks/` as the reference
+Use the approved item and fluid pipes in `Voxelite/assets/textures/blocks/` as the reference
 for machine fittings. See `item_pipe.png` and `fluid_pipe.png`.
 
 - Shade across the tube to suggest curvature. Give the lit shoulder a broad midtone, break the

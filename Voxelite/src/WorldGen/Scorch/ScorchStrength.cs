@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.WorldGen.Scorch;
+namespace Voxelite.WorldGen.Scorch;
 
 /// <summary>
 /// How wrecked the ground is at a column, 0..1: exactly 0 in a Legacy world, off Charred land and up to one ecotone

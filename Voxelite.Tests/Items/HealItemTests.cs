@@ -1,9 +1,9 @@
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Items;
+namespace Voxelite.Tests.Items;
 
 /// <summary>The bandage's heal (<see cref="ItemUseAction.Heal"/> / <see cref="HealItem"/>).</summary>
 public sealed class HealItemTests

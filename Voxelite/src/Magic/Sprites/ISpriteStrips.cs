@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Magic.Sprites;
+namespace Voxelite.Magic.Sprites;
 
 /// <summary>A family of animated strips <see cref="SpellSpriteRenderer"/> draws sprites from: the spells'
 /// (<see cref="SpellStripSet"/>) or the sprite particles' (<see cref="Particles.Sprites.SpriteParticleStrips"/>).</summary>

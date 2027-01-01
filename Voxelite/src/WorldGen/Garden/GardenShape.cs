@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// The land a garden brings along: a round plate of its own, thick enough to hold the lower floors, and the hill on it.

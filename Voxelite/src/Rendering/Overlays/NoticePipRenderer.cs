@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Graphics;
-using VoxelEngine.UI;
+using Voxelite.Data;
+using Voxelite.Entities.Goblins;
+using Voxelite.Graphics;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// Draws the "!" a goblin pops over its head the moment it first notices a player, through the

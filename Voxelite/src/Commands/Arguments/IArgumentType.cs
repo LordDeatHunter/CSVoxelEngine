@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Commands.Arguments;
+namespace Voxelite.Commands.Arguments;
 
 /// <summary>
 /// What one argument of a command accepts (a player, a creature, an item, a number, coordinates, a word from a

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Stations;
+using Voxelite.Items;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>What a player reads about electric blocks and wires in the tooltip and under the crosshair.</summary>
 public static class ElectricText

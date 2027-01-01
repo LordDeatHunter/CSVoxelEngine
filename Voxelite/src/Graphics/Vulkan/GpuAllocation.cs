@@ -1,6 +1,6 @@
 using Silk.NET.Vulkan;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>A range of GPU memory handed out by <see cref="VulkanMemory"/>. <see cref="Mapped"/> is its CPU address, null
 /// for memory the CPU cannot see.</summary>

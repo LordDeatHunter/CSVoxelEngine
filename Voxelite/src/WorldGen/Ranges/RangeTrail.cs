@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>One point of a trail's middle line: where it lies, its floor's height, half its width, the direction up the
 /// flank, how much of it is carved into the wall and how much stands out of it (0..1 each), and whether a rim of rock

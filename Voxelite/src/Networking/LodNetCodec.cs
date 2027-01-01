@@ -3,12 +3,12 @@ using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
-using VoxelEngine.Chunks;
-using VoxelEngine.Data;
-using VoxelEngine.Lod;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Chunks;
+using Voxelite.Data;
+using Voxelite.Lod;
+using Voxelite.Rendering.Geometry;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The checked wire form of one far-LOD region (<see cref="LodMeshData"/>): a fixed header, the opaque and water

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace VoxelEngine.Graphics.Vulkan.Shaders;
+namespace Voxelite.Graphics.Vulkan.Shaders;
 
 /// <summary>
 /// Rewrites the engine's OpenGL GLSL into the GLSL Vulkan accepts, so both renderers build from the same shader files:

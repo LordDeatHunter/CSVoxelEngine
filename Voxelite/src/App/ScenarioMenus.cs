@@ -1,14 +1,14 @@
 using System;
 using System.IO;
-using VoxelEngine.Player.Look;
-using VoxelEngine.Saves;
-using VoxelEngine.Settings;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Menus.Character;
-using VoxelEngine.VisualTest;
+using Voxelite.Player.Look;
+using Voxelite.Saves;
+using Voxelite.Settings;
+using Voxelite.UI;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Menus.Character;
+using Voxelite.VisualTest;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// A visual scenario's menu op (<see cref="VisualTest.IScenarioUi.Menu"/>): it shows a main-menu page, the loading or

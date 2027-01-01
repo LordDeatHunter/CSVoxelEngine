@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// How the chunk mesher bakes canopy leaves (the blocks with a fringe tile,

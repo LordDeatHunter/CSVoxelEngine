@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Entities.Guarding;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Items;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Overlays;
-using VoxelEngine.Status;
+using Voxelite.Audio;
+using Voxelite.Entities.Guarding;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Items;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Rendering.Overlays;
+using Voxelite.Status;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// What a landed hit does to a mob: its damage and shove, the pale hit sparks off its body and the

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the funky spires (<c>WorldGen/Spires/</c>, Dynamic worlds only): rare clusters of tall sculpted rock

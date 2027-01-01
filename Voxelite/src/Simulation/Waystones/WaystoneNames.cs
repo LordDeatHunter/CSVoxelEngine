@@ -1,7 +1,7 @@
 using System;
 using System.Text;
 
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>
 /// Waystone names, GL-free: a fresh waystone gets a completely random name by the Fabric Waystones mod's rule (four

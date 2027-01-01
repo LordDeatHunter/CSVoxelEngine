@@ -1,5 +1,5 @@
 {
-  // Far LOD handover over shallow water: run from OpenGLTest/ on a storeless (Dynamic) world with
+  // Far LOD handover over shallow water: run from Voxelite/ on a storeless (Dynamic) world with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/lod-shallow-seam.json
   // Chunks load in a 3D sphere around the camera (StreamingConfig.ChunkRadius), so seen from height the real
   // sea floor ends on the chunk grid well inside the horizontal radius and the far LOD carries on from there. Over

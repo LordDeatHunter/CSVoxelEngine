@@ -6,13 +6,13 @@
         <ItemGroup>
             <OutputContent Include="$(OutDir)assets/data/**/*.json" />
             <DeletedContent Include="@(OutputContent)"
-                            Condition="!Exists('$(MSBuildThisFileDirectory)OpenGLTest/assets/data/%(RecursiveDir)%(Filename)%(Extension)')" />
+                            Condition="!Exists('$(MSBuildThisFileDirectory)Voxelite/assets/data/%(RecursiveDir)%(Filename)%(Extension)')" />
             <OutputBlockTexture Include="$(OutDir)assets/textures/blocks/**/*.png" />
             <DeletedTexture Include="@(OutputBlockTexture)"
-                            Condition="!Exists('$(MSBuildThisFileDirectory)OpenGLTest/assets/textures/blocks/%(RecursiveDir)%(Filename)%(Extension)')" />
+                            Condition="!Exists('$(MSBuildThisFileDirectory)Voxelite/assets/textures/blocks/%(RecursiveDir)%(Filename)%(Extension)')" />
             <OutputItemTexture Include="$(OutDir)assets/textures/items/**/*.png" />
             <DeletedTexture Include="@(OutputItemTexture)"
-                            Condition="!Exists('$(MSBuildThisFileDirectory)OpenGLTest/assets/textures/items/%(RecursiveDir)%(Filename)%(Extension)')" />
+                            Condition="!Exists('$(MSBuildThisFileDirectory)Voxelite/assets/textures/items/%(RecursiveDir)%(Filename)%(Extension)')" />
         </ItemGroup>
         <Delete Files="@(DeletedContent);@(DeletedTexture)" />
     </Target>

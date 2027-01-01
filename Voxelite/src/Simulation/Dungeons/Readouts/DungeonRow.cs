@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>One row of a dungeon's readout: how many of its <see cref="Total"/> pieces are done with (killed, broken,
 /// finished, opened). A row of none is not shown.</summary>

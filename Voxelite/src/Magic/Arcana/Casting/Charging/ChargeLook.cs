@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Charging;
+namespace Voxelite.Magic.Arcana.Casting.Charging;
 
 /// <summary>
 /// What a charging staff shows, as plain data every side draws from (<see cref="ChargeOrbs"/>): how many small orbs

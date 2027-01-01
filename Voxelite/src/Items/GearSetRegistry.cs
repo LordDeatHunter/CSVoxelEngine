@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>Every gear set by file name, published once by <c>ContentRegistry.Load</c> before any world exists, then read-only.</summary>
 public static class GearSetRegistry

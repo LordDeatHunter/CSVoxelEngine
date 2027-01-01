@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Multiplayer tuning: send cadences, the server's movement, edit and intent rules, socket

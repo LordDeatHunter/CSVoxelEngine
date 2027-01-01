@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the strange islands of a Dynamic world's sky (<c>WorldGen/Sky/Wonders</c>): the hollow islands, the hanging

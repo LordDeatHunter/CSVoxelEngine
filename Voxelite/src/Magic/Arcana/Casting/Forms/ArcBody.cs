@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Networking;
+using Voxelite.Networking;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>An arc of lightning between two points, only seen: it stands for
 /// <see cref="FormFlightConfig.ArcSeconds"/> (or the seconds given) and is gone. Its view carries the middle, the

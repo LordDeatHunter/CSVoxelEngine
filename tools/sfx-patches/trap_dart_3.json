@@ -7,7 +7,7 @@
       "id": "reed",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/swoosh_3.wav",
+        "file": "../../Voxelite/assets/sfx/swoosh_3.wav",
         "pitch_semitones": 3.0,
         "start_ms": 30
       },

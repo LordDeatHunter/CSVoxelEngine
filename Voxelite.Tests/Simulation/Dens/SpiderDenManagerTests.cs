@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Crawlers;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.Simulation.Dens;
-using VoxelEngine.WorldGen.Dens;
+using Voxelite.Entities;
+using Voxelite.Entities.Crawlers;
+using Voxelite.Simulation.Caves;
+using Voxelite.Simulation.Dens;
+using Voxelite.WorldGen.Dens;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Dens;
+namespace Voxelite.Tests.Simulation.Dens;
 
 /// <summary>The living den (<see cref="SpiderDenManager"/>).</summary>
 public sealed class SpiderDenManagerTests

@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Content.Stations;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
+using Voxelite.Content.Stations;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>
 /// The rules of hanging a wire, the same for a client's preview and the server's lay: connector to connector, at most

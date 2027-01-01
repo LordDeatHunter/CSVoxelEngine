@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Quests;
+namespace Voxelite.Content.Quests;
 
 /// <summary>One compiled page of the quest book: its place in the list (<see cref="Index"/>, also its index in
 /// <see cref="QuestBook.Pages"/>), its id (the file name; a save names the open page by it), its name and its icon, a

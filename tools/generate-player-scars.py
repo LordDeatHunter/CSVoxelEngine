@@ -21,7 +21,7 @@ from pathlib import Path
 
 from PIL import Image
 
-ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets"
 PAINTS = ASSETS / "models" / "player" / "scars"
 DATA = ASSETS / "data" / "look" / "scars"
 SHEET = (224, 176)

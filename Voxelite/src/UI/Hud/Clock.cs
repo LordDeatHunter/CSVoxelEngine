@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Rendering.Overlays;
+using Voxelite.Effects.Sky;
+using Voxelite.Rendering.Overlays;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// Pure clock math behind the HUD's held-clock readout (see <see cref="TopStripRenderer.DrawClock"/>):

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Alps;
+namespace Voxelite.WorldGen.Alps;
 
 /// <summary>
 /// The cross section of one flank of an alpine mountain, from its crest out to its foot, in shares of the mountain's own

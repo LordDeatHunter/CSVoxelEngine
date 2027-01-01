@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>What a gate answers the hand on it (<see cref="GardenManager.UseGate"/>).</summary>
 public enum GardenGateAnswer

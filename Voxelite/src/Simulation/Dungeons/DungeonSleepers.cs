@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures.Dungeons;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Structures.Dungeons;
 
-namespace VoxelEngine.Simulation.Dungeons;
+namespace Voxelite.Simulation.Dungeons;
 
 /// <summary>
 /// The sleepers of the buried dungeons (authoritative worlds only; owned by <c>MobDirector</c>, ticked after the mobs).

@@ -1,8 +1,8 @@
 using System.IO;
 using System.Text.Json;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire forms of the Codex Arcana's two messages, GL-free. <see cref="NetMessage.ArcanaStudy"/> is the same JSON shape

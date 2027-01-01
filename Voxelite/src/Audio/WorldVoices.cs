@@ -1,12 +1,12 @@
 using System;
-using VoxelEngine.Audio.Ambient;
-using VoxelEngine.Electricity;
-using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Entities.Voices;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Player.Grapple;
+using Voxelite.Audio.Ambient;
+using Voxelite.Electricity;
+using Voxelite.Entities.TowerMobs;
+using Voxelite.Entities.Voices;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Player.Grapple;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// The sounds each side makes for itself from what it already shows, with nothing sent: the skeletons' rattle and the

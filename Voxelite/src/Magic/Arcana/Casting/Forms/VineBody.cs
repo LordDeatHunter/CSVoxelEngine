@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>A stretch of vine lying where the front crept: it stays for its seconds and withers over the last
 /// <see cref="FormFlightConfig.VineWitherSeconds"/>, its length (the view's radius) shrinking to nothing.</summary>

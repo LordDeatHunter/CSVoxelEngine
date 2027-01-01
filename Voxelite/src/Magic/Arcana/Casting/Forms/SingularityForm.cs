@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// Void's form: a slow dark point that leaves the staff's tip, drifts to where the caster aims and holds there, drawing

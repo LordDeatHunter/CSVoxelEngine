@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>An aspect a thing carries, at a tier, in a quantity (gas units an alembic would release from it).</summary>
 /// <param name="Aspect">The aspect.</param>

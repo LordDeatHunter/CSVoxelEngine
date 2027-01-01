@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Fossils;
+namespace Voxelite.Content.Fossils;
 
 /// <summary>One file of <c>data/fossils</c>: a dinosaur whose bones are found in the rock and put together on a museum
 /// pedestal. Every field is required.</summary>

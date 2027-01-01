@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Book;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Book;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// A thing's own picture read back as texels, for the book's ink sketch: the block's or item's icon, a mob's model as

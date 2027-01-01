@@ -128,7 +128,7 @@
       "id": "air",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/swoosh_3.wav",
+        "file": "../../Voxelite/assets/sfx/swoosh_3.wav",
         "pitch_semitones": -17,
         "start_ms": 0
       },
@@ -208,7 +208,7 @@
       "id": "earth250",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_3.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_3.wav",
         "pitch_semitones": -9,
         "start_ms": 0
       },

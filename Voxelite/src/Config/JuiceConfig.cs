@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Game-feel effect tuning: landing and footstep dust, slime splats, hit sparks, the death poof,

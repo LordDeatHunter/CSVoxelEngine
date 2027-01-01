@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Passages;
+namespace Voxelite.WorldGen.Passages;
 
 /// <summary>
 /// Mountain passages (Dynamic worlds only): wide open ways through a mountain, daylight at both ends, their floor at the

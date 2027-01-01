@@ -1,4 +1,4 @@
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The three swings of a sword's chain (<see cref="Content.Blocks.AttackPattern.Sword"/>), in the

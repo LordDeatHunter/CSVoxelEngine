@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Water.Shores;
+namespace Voxelite.WorldGen.Water.Shores;
 
 /// <summary>
 /// The shore forms of a <see cref="GreatLakes"/> lake, sized to its lobes. They only add land inside its outline, whose

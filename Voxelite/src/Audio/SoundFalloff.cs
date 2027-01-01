@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// How far a positional sound carries: full volume within <see cref="AudioConfig.SfxFullVolumeBlocks"/> of the

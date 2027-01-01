@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Entities;
-using VoxelEngine.Particles;
-using VoxelEngine.Simulation.SpawnBoosts;
+using Voxelite.Chunks;
+using Voxelite.Content.Loot;
+using Voxelite.Entities;
+using Voxelite.Particles;
+using Voxelite.Simulation.SpawnBoosts;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// What the realm mob managers (<see cref="HellMobManager"/>, <see cref="SkyMobManager"/>) share: the mob list

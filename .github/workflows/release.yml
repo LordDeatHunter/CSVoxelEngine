@@ -27,7 +27,7 @@ jobs:
       # block a release.
       - name: Run the headless tests (informational)
         continue-on-error: true
-        run: dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release
+        run: dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release
       - name: Publish and zip
         run: |
           set -euo pipefail
@@ -35,11 +35,11 @@ jobs:
           for rid in win-x64 linux-x64; do
             # Self-contained: players need no .NET install. The game's assets/ folder is copied
             # next to the executable by the csproj and is found through the working directory.
-            dotnet publish OpenGLTest/VoxelEngine.csproj -c Release -r "$rid" --self-contained -p:PublishReadyToRun=true -o "out/game-$rid"
+            dotnet publish Voxelite/Voxelite.csproj -c Release -r "$rid" --self-contained -p:PublishReadyToRun=true -o "out/game-$rid"
             # The server publish carries the game assembly and assets/ too (AssetRoot finds them).
-            dotnet publish OpenGLTest.Server/VoxelEngine.Server.csproj -c Release -r "$rid" --self-contained -p:PublishReadyToRun=true -o "out/server-$rid"
-            (cd "out/game-$rid" && zip -qr "../../VoxelEngine-$rid.zip" .)
-            (cd "out/server-$rid" && zip -qr "../../VoxelEngine-Server-$rid.zip" .)
+            dotnet publish Voxelite.Server/Voxelite.Server.csproj -c Release -r "$rid" --self-contained -p:PublishReadyToRun=true -o "out/server-$rid"
+            (cd "out/game-$rid" && zip -qr "../../Voxelite-$rid.zip" .)
+            (cd "out/server-$rid" && zip -qr "../../Voxelite-Server-$rid.zip" .)
           done
       - name: Create the release
         env:
@@ -54,4 +54,4 @@ jobs:
           else
             git log -1 --format=%B > notes.md
           fi
-          gh release create "$tag" VoxelEngine-*.zip --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
+          gh release create "$tag" Voxelite-*.zip --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md

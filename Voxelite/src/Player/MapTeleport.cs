@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>Where a right-click on the [M] map puts a creative player: the middle of the clicked column, its feet at the
 /// height they were. One rule for singleplayer and the server, which land it through the <c>/tp</c> path. GL-free.</summary>

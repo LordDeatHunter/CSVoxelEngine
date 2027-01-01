@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Saves;
+namespace Voxelite.Tests.Saves;
 
 /// <summary><see cref="ChunkSaveStore"/>.</summary>
 public sealed class ChunkSaveStoreTests : IDisposable

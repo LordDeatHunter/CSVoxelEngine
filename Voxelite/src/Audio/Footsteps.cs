@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Particles;
+using Voxelite.Player;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>One footfall that found a block underfoot: where the foot lands, the heading (a unit XZ vector, or
 /// zero), the supporting cell and block id, and which foot (-1 left, 1 right).</summary>

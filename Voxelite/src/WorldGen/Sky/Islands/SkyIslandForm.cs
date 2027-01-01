@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky.Islands;
+namespace Voxelite.WorldGen.Sky.Islands;
 
 /// <summary>The build of an organic sky island (<see cref="SkyIslandForms"/>): how its lobes are laid out.</summary>
 public enum SkyIslandForm

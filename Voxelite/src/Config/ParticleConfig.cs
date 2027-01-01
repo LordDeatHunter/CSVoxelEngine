@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Particle tuning: falling leaves, mining debris, campfire, lava and torch embers and smoke,

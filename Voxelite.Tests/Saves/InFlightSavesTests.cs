@@ -1,12 +1,12 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Explosives;
-using VoxelEngine.WorldGen;
+using Voxelite.Entities;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Explosives;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Saves;
+namespace Voxelite.Tests.Saves;
 
 /// <summary>What is in flight when a world saves (<see cref="InFlightSaves"/>).</summary>
 public sealed class InFlightSavesTests

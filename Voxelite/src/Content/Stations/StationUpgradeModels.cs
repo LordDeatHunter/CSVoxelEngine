@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Shapes;
+using Voxelite.Content.Models;
+using Voxelite.Content.Shapes;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// The looks of a station that carries upgrades (<see cref="StationUpgrade"/>), baked into its

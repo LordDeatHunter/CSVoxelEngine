@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>Asymmetric clusters of overlapping lobes form coherent desert rooms inside their own
 /// site cells. Long, narrower tunnels are sampled separately by NoiseCaves and can pierce the walls.

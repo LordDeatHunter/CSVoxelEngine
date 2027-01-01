@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.BossMarks;
+using Voxelite.Chunks;
+using Voxelite.Entities.BossMarks;
 
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>
 /// How each of the pharaoh's moves goes, on the authoritative side: his clip, and on its beats the marks it lays and where his

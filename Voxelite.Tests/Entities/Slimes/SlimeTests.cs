@@ -1,12 +1,12 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
-using VoxelEngine.VisualTest;
+using Voxelite.Entities;
+using Voxelite.Entities.Slimes;
+using Voxelite.Player;
+using Voxelite.Simulation;
+using Voxelite.VisualTest;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Slimes;
+namespace Voxelite.Tests.Entities.Slimes;
 
 public sealed class SlimeTests
 {

@@ -1,5 +1,5 @@
 {
-  // Wavy rock bands on cliff faces (CliffStrata): run from OpenGLTest/ with
+  // Wavy rock bands on cliff faces (CliffStrata): run from Voxelite/ with
   //   VOXEL_TIME=200 VOXEL_SCRIPT=visual-examples/cliff-strata.json
   //   forest_ledge_*  - the forest tableland's western rock risers near (996, -5040)
   //   mountain_*      - a bare Forest crest near (288, -892), top at 100

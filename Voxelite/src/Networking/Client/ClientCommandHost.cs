@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Commands;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.UI.Hud;
+using Voxelite.Commands;
+using Voxelite.Simulation.Tower;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Networking.Client;
+namespace Voxelite.Networking.Client;
 
 /// <summary>
 /// A connected client's world as commands see it, for completing a line only: the names of the players online. A

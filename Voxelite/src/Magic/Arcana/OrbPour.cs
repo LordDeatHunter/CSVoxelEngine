@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>What pouring gas into an orb did (<see cref="OrbFilling.Pour"/>).</summary>
 /// <param name="Fill">The orb's contents after.</param>

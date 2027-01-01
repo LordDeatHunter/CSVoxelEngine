@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Content;
+using Voxelite.Content.Loot;
+using Voxelite.Content.Models;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// One entity kind loaded from <c>assets/data/entities/&lt;name&gt;.json</c>: its display name,

@@ -1,11 +1,11 @@
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI.ChestFilter;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.UI.ChestFilter;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The magnifying glass's search screen input: a right-click with the glass

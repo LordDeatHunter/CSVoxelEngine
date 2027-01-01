@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of what grows and lies on a Dynamic world's sky islands (<c>WorldGen/Sky/Ground</c>): the woods and plains,

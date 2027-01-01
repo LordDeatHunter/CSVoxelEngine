@@ -1,15 +1,15 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Juice;
-using VoxelEngine.Networking;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Barrels;
-using VoxelEngine.Simulation.Explosives;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Juice;
+using Voxelite.Networking;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Simulation.Barrels;
+using Voxelite.Simulation.Explosives;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// An explosive block with its fuse lit (a barrel of black powder): it stands where it stood, falls under gravity and collides

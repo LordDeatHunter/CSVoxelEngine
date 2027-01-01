@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>
 /// A thing's picture as the book draws it, GL-free: a <see cref="Size"/> square of ink made from the thing's own icon

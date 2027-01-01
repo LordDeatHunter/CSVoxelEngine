@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// Which kind of puzzle (<see cref="GardenPuzzleKinds.All"/>) each puzzle room of a garden holds, both floors together: as

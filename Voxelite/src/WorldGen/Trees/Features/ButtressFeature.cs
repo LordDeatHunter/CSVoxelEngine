@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.WorldGen.Trees.Features;
+namespace Voxelite.WorldGen.Trees.Features;
 
 /// <summary>
 /// Grows a wide trunk's buttress fins: straight runs of full-cube wood along the ground at the

@@ -1,7 +1,7 @@
 using System.Globalization;
-using VoxelEngine.Weather;
+using Voxelite.Weather;
 
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/mist &lt;0..1&gt;</c>, <c>/mist clear</c> and <c>/mist auto</c>: holds the mist weather at a strength
 /// for everyone (0 none, 1 visibility down to a few dozen blocks; <c>clear</c> is 0) until changed again, or returns

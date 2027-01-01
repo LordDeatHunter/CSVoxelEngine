@@ -1,11 +1,11 @@
 using System;
 using System.Text.RegularExpressions;
 
-namespace VoxelEngine.Settings;
+namespace Voxelite.Settings;
 
 /// <summary>
 /// Picks the recommended <see cref="GraphicsPreset"/> for a machine: a pure function of a <see cref="HardwareInfo"/>
-/// (the reading lives in <c>VoxelEngine.Graphics.HardwareProbe</c>). The GPU sets a tier by its kind
+/// (the reading lives in <c>Voxelite.Graphics.HardwareProbe</c>). The GPU sets a tier by its kind
 /// (<see cref="KindOf"/>) and, for a dedicated card, its memory (<see cref="GraphicsConfig.DedicatedVramMb"/>); a
 /// software renderer gets Low, an integrated GPU at most <see cref="GraphicsConfig.IntegratedMaxTier"/>, and a GPU
 /// that cannot be classified, or a dedicated one whose memory is unreported, the safe middle

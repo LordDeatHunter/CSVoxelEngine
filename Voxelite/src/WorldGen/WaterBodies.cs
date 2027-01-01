@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.WorldGen.RiverCountry;
-using VoxelEngine.WorldGen.Volcanoes;
-using VoxelEngine.WorldGen.Water;
-using VoxelEngine.WorldGen.Water.Grand;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen.RiverCountry;
+using Voxelite.WorldGen.Volcanoes;
+using Voxelite.WorldGen.Water;
+using Voxelite.WorldGen.Water.Grand;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// The surface-water model of the 2D terrain half: where water stands in a column (<see cref="WaterLevelAt"/>: sea level for

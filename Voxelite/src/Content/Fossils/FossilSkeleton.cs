@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Player;
+using Voxelite.Content.Shapes;
+using Voxelite.Player;
 
-namespace VoxelEngine.Content.Fossils;
+namespace Voxelite.Content.Fossils;
 
 /// <summary>
 /// A dinosaur whose bones can be put together on a museum pedestal (<see cref="FossilDefinition"/>), with its loaded

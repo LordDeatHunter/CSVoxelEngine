@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Sky.Caves;
-using VoxelEngine.WorldGen.Sky.Wonders;
-using VoxelEngine.WorldGen.Sky.Wonders.Platforms;
+using Voxelite.WorldGen.Sky.Caves;
+using Voxelite.WorldGen.Sky.Wonders;
+using Voxelite.WorldGen.Sky.Wonders.Platforms;
 
-namespace VoxelEngine.WorldGen.Sky.Islands;
+namespace Voxelite.WorldGen.Sky.Islands;
 
 /// <summary>
 /// The finished land of one organic island (<see cref="SkyIslandPlan.Body"/>): every column's spans, bottom up, built

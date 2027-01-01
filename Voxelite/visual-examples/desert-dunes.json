@@ -1,6 +1,6 @@
 // The desert surface (default seed, Dynamic profile): the sand wind ripples (SandRipple, the windRipples tiles), the dune
 // ridges of the dead sand (DesertZones.RidgeDelta), a lively stretch (red sand, one-color wildflower patches, dry grass,
-// barrel cacti, agave, scattered saguaros) and a skeleton on dead sand (DesertSkeletons). Run from OpenGLTest/ with
+// barrel cacti, agave, scattered saguaros) and a skeleton on dead sand (DesertSkeletons). Run from Voxelite/ with
 // VOXEL_TIME=720 VOXEL_SCRIPT=visual-examples/desert-dunes.json (the sun sinks while it runs, so the ripple shots come
 // last, under a low raking sun). Spots come from a headless probe over DesertZones.Life and DesertSkeletons.TryGetSite.
 // Shots: "lively" (the flowered red ground from above), "lively-close" (the cover kinds up close), "skeleton" (a ribcage

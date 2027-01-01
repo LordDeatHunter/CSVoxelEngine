@@ -1,4 +1,4 @@
-// The charcoal pile: run with VOXEL_SCRIPT=visual-examples/charcoal-pile.json VOXEL_TIME=147 from OpenGLTest/.
+// The charcoal pile: run with VOXEL_SCRIPT=visual-examples/charcoal-pile.json VOXEL_TIME=147 from Voxelite/.
 // Two log piles on a flat floor are covered in dirt, lit through a gap (prime), and closed: the west one smolders
 // through and is dug open on its charred logs, the east one is dug open halfway and burns to ash. Shots land in
 // visual/charcoal-pile/.

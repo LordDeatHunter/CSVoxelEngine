@@ -4,14 +4,14 @@ using System.IO;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using StbImageSharp;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Simulation.Arcana;
+using Voxelite.Content.Arcana;
+using Voxelite.Content.Stations;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Magic.Arcana;
+using Voxelite.Simulation.Arcana;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The arcana works' gas as quads, shared by the world's <see cref="ArcanaWorksPass"/> and DevStudio's alembic: an

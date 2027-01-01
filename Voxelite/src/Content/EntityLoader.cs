@@ -4,18 +4,18 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
+using Voxelite.Audio;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Loot;
+using Voxelite.Content.Models;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Entities;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
-/// <summary>Loads <c>data/entities</c> into <see cref="VoxelEngine.Entities.EntityRegistry"/>, resolving each entity's loot table and parsing its Blockbench model once.</summary>
+/// <summary>Loads <c>data/entities</c> into <see cref="Voxelite.Entities.EntityRegistry"/>, resolving each entity's loot table and parsing its Blockbench model once.</summary>
 internal static class EntityLoader
 {
     /// <summary>

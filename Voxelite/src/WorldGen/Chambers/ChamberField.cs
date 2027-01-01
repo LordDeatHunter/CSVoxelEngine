@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Features.Underground;
 
-namespace VoxelEngine.WorldGen.Chambers;
+namespace Voxelite.WorldGen.Chambers;
 
 /// <summary>
 /// The chamber field: the signed distance to every gathered site's domes, shafts and passages, joined with a smooth

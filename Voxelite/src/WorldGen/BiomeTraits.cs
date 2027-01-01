@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// Shared yes/no traits of a <see cref="Biome"/>, so every column path (<see cref="TerrainGenerator.Compute"/> and

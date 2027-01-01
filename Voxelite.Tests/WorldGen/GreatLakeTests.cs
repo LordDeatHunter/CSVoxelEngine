@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features.Underground;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>The great lakes as the columns store them (<see cref="TerrainGenerator.Compute"/> through <see
 /// cref="ColumnCache"/>), over a few real accepted sites, among them a river-fed lake with a river ramp and a lake with an outflow.</summary>

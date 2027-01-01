@@ -6,20 +6,20 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <LangVersion>default</LangVersion>
         <Nullable>annotations</Nullable>
-        <AssemblyName>VoxelEngine.Server</AssemblyName>
-        <RootNamespace>VoxelEngine.Server</RootNamespace>
+        <AssemblyName>Voxelite.Server</AssemblyName>
+        <RootNamespace>Voxelite.Server</RootNamespace>
         <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
         <TieredPGO>true</TieredPGO>
     </PropertyGroup>
 
     <ItemGroup>
-        <InternalsVisibleTo Include="VoxelEngine.Tests" />
+        <InternalsVisibleTo Include="Voxelite.Tests" />
     </ItemGroup>
 
     <ItemGroup>
         <!-- Reuses the engine headlessly: worldgen, saves, the content registry and the game
              simulation. The World runs with no GL context and no window. -->
-        <ProjectReference Include="..\OpenGLTest\VoxelEngine.csproj" />
+        <ProjectReference Include="..\Voxelite\Voxelite.csproj" />
     </ItemGroup>
 
 </Project>

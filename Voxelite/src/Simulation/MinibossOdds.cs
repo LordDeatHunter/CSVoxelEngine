@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// The world's counter behind a miniboss that comes instead of an ordinary mob (a dire boar for a boar, a T-rex for a

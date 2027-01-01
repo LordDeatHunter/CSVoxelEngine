@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>JSON shape of <c>assets/data/recipes/cast/&lt;result&gt;.json</c>.</summary>
 public sealed class CastRecipeDefinition

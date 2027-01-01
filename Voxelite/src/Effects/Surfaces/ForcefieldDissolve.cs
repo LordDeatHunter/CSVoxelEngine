@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Effects.Surfaces;
+namespace Voxelite.Effects.Surfaces;
 
 /// <summary>
 /// GL-free twin of the hit forcefield in test-fragment.glsl (<c>ForcefieldHit</c>): what the tower's dome shows after the

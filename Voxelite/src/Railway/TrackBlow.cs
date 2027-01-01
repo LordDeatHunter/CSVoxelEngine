@@ -1,4 +1,4 @@
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>What a blow on the track came to (<see cref="TrackMining.Hit"/>).</summary>
 public enum TrackBlow : byte

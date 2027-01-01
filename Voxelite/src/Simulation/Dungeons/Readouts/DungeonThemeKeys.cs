@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>The keys of the dungeons worldgen builds in code; a room-set dungeon's key is its own name
 /// (<see cref="Content.Dungeons.DungeonSpec.Name"/>). A readout names its dungeon by it, and the strip looks up how that

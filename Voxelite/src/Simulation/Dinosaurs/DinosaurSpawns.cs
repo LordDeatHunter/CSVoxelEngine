@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Interaction;
-using VoxelEngine.WorldGen.Shrines;
-using VoxelEngine.WorldGen.UnderJungle;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Interaction;
+using Voxelite.WorldGen.Shrines;
+using Voxelite.WorldGen.UnderJungle;
 
-namespace VoxelEngine.Simulation.Dinosaurs;
+namespace Voxelite.Simulation.Dinosaurs;
 
 /// <summary>
 /// Where the dinosaurs of the underground jungle turn up: its share of the underground wildlife turns

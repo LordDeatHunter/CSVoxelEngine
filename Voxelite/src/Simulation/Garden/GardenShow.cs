@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// Something a garden does that everybody near sees and hears at the same moment (<see cref="GardenManager.Shown"/>):

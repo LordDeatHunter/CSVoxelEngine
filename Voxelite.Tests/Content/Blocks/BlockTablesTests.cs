@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using VoxelEngine.Content.Blocks;
+using Voxelite.Content.Blocks;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content.Blocks;
+namespace Voxelite.Tests.Content.Blocks;
 
 public sealed class BlockTablesTests
 {

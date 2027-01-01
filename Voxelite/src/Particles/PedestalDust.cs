@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Simulation.Museum;
+using Voxelite.Content;
+using Voxelite.Simulation.Museum;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>The bit of dust a fossil part shakes off as it is set in its place on a museum pedestal, in the grain of old
 /// bone. Cosmetic: every side that shows the world makes its own.</summary>

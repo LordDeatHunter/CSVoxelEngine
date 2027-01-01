@@ -3,18 +3,18 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Interaction.Ghosts;
-using VoxelEngine.Interaction.Outlines;
-using VoxelEngine.Interaction.Planning;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.Rendering.Overlays.Book;
+using Voxelite.Content.Shapes;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Interaction;
+using Voxelite.Interaction.Ghosts;
+using Voxelite.Interaction.Outlines;
+using Voxelite.Interaction.Planning;
+using Voxelite.Player;
+using Voxelite.Rendering.Geometry;
+using Voxelite.Rendering.Overlays.Book;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The targeted block's overlays in the selection pass: the mining and placement pop (the

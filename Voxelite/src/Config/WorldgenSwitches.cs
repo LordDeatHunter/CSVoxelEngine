@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The worldgen feature flags' switchboard: every <c>*Enabled</c> flag of the worldgen config classes is on unless

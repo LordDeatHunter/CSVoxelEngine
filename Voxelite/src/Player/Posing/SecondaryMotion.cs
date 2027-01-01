@@ -1,7 +1,7 @@
 using System;
-using Pose = VoxelEngine.Player.PlayerModel.Pose;
+using Pose = Voxelite.Player.PlayerModel.Pose;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>The body-wide secondary motion laid over the pose: landing dip, crouch, flinch, sway, equip dip, the blade swings' and the throw's twist and lean, the cast's lean, the swim tilt, head turn and death fall.</summary>
 internal sealed class SecondaryMotion

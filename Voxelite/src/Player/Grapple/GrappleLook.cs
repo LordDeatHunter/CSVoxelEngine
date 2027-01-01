@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Player.Grapple;
+namespace Voxelite.Player.Grapple;
 
 /// <summary>
 /// What a player's grappling hook shows, as the wire carries it from a thrower to the server and on to everyone else:

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Wildlife.Sky;
+namespace Voxelite.Entities.Wildlife.Sky;
 
 /// <summary>What a <see cref="ShrineFox"/> is about.</summary>
 public enum FoxMood : byte

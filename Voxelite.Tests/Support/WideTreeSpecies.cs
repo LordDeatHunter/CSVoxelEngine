@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Features;
-using VoxelEngine.WorldGen.Trees.Logics;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Features;
+using Voxelite.WorldGen.Trees.Logics;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// Synthetic wide-trunk species for the core/shell rules: a registered species copied property

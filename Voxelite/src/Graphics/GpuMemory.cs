@@ -1,7 +1,7 @@
 using System;
 using Silk.NET.OpenGL;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>
 /// The GPU's dedicated memory, read once at startup through the vendor extensions core GL lacks:

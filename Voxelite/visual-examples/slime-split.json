@@ -1,5 +1,5 @@
 {
-  // Slime splitting: run with VOXEL_SCRIPT=visual-examples/slime-split.json VOXEL_TIME=147 from OpenGLTest/.
+  // Slime splitting: run with VOXEL_SCRIPT=visual-examples/slime-split.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/slime-split/.
   // Same flat forest clearing and hovering (immune) camera as slime-sizes.json. One largest slime
   // stands in front of the camera; `damage` hits every live mob through Mob.TakeDamage, the path a

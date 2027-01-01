@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Tuning of the scattered cave dressing (<see cref="VoxelEngine.WorldGen.Caves.CaveDressing"/>): the cobwebs strung in
+/// Tuning of the scattered cave dressing (<see cref="Voxelite.WorldGen.Caves.CaveDressing"/>): the cobwebs strung in
 /// cave corners, the clay pots standing in hoards on the floors, the vines hanging near the surface, the loam (dirt and
 /// grass) the shallow caves of grassy land wear, the ice regions of the frozen caves, and in a Dynamic world the glow
 /// mushroom patches and the tall cave formations.

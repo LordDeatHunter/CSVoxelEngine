@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Interaction;
-using VoxelEngine.Player;
-using VoxelEngine.UI.Hud;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Interaction;
+using Voxelite.Player;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Magic.Book;
+namespace Voxelite.Magic.Book;
 
 /// <summary>
 /// What a held book is pointed at and whether a scan of it stands, GL-free and shared by the holder's own input (a

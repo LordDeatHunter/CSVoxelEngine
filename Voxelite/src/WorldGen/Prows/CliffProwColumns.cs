@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Funky;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Funky;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Prows;
+namespace Voxelite.WorldGen.Prows;
 
 /// <summary>
 /// Folds the cliff prows (<see cref="CliffProwSites"/>) into one chunk column at the end of

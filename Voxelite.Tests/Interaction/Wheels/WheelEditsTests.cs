@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction.Wheels;
+namespace Voxelite.Tests.Interaction.Wheels;
 
 /// <summary>The big water wheel through the real edit paths.</summary>
 [Collection("Worldgen seed")]

@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Items;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Parses an item's <c>drink</c> object into a <see cref="DrinkProfile"/>, or a vessel's (<c>crucible</c>) into a
 /// <see cref="SipProfile"/>, refusing a bad field naming the file: it belongs to, and is required by,

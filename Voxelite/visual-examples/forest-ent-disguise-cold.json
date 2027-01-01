@@ -2,7 +2,7 @@
   // The sleeping forest ent's leaves take the green of the place it stands in (EntOak), here in two climates unlike the
   // forest's on the default seed: beside a grown oak on the dry steppe round (33, 33), then beside one in the cold taiga
   // round (-354, -146). In each shot the two crowns must be one color, and the taiga's another than the steppe's; the last
-  // shot has it awake, its painted crown and beard in the taiga's green too. Run from OpenGLTest/ with VOXEL_TIME=147; shots
+  // shot has it awake, its painted crown and beard in the taiga's green too. Run from Voxelite/ with VOXEL_TIME=147; shots
   // land in visual/forest-ent-disguise-cold/. The flat forest and its distances: forest-ent-disguise.json.
   "output": "visual/forest-ent-disguise-cold",
   "steps": [

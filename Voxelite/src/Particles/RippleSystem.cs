@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The live water ripples (<see cref="WaterRipple"/>): <see cref="WaterSplash.Track"/> spawns one

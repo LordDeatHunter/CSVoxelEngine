@@ -1,4 +1,4 @@
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>What an item does with the railway (JSON <c>rail</c>, <see cref="Item.Rail"/>).</summary>
 public enum RailRole : byte

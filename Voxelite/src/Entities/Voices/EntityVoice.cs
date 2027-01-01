@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Entities.Voices;
+namespace Voxelite.Entities.Voices;
 
 /// <summary>What a kind of mob sounds like besides being hit and dying (the entity file's <c>voice</c>), played by
 /// <see cref="MobVoices"/> on every side that hears.</summary>

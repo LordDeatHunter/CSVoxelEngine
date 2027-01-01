@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Uplands;
+namespace Voxelite.WorldGen.Uplands;
 
 /// <summary>
 /// One accepted lifted-land block (<see cref="LiftedLand"/>): its center, nominal radius and widest reach, the lift

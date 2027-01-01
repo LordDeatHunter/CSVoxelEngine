@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Player;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// The marks of the Magma Elemental's two attacks that run over the deck itself (GL-free): the surge down a walk and

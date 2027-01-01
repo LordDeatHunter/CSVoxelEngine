@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Rendering.ScreenSpace;
+using Voxelite.Effects.Sky;
+using Voxelite.Rendering.ScreenSpace;
 
-namespace VoxelEngine.Effects.Post;
+namespace Voxelite.Effects.Post;
 
 /// <summary>
 /// GL-free twin of the sun dazzle: the blinding bloom of looking straight at the sun

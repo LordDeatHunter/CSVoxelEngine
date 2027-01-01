@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.Content;
+using Voxelite.WorldGen.Caves;
 
-namespace VoxelEngine.WorldGen.DryTowers;
+namespace Voxelite.WorldGen.DryTowers;
 
 /// <summary>
 /// The blocks of the dry towers: a wall's main rock crossed by thin level beds, dark in its cracks and in upright stains, and

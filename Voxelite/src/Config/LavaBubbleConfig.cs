@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the bubbles that swell out of open lava and pop (<c>src/Particles/LavaBubbles/</c>). Cosmetic.</summary>
 public static class LavaBubbleConfig

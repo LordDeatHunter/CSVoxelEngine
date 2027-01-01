@@ -1,12 +1,12 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Sky.Ground;
-using VoxelEngine.WorldGen.Sky.Homes;
-using VoxelEngine.WorldGen.Sky.Islands;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Sky.Ground;
+using Voxelite.WorldGen.Sky.Homes;
+using Voxelite.WorldGen.Sky.Islands;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The floating sky islands' stamp and point query (<c>L-12</c>), over the sites

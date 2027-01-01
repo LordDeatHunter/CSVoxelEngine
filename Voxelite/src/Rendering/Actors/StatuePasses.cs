@@ -2,18 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Data;
-using VoxelEngine.Entities.Posing;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
-using VoxelEngine.Particles.Collapse;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.Simulation.Garden;
+using Voxelite.Chunks;
+using Voxelite.Content.Models;
+using Voxelite.Data;
+using Voxelite.Entities.Posing;
+using Voxelite.Graphics;
+using Voxelite.Items;
+using Voxelite.Particles.Collapse;
+using Voxelite.Player;
+using Voxelite.Rendering.Geometry;
+using Voxelite.Simulation.Garden;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The figures of the Lost Garden's statues, over the plinths their blocks draw: each posed (<see cref="StatuePose"/>), lit

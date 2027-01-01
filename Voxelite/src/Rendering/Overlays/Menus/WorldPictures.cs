@@ -4,11 +4,11 @@ using System.IO;
 using System.Threading.Tasks;
 using Silk.NET.OpenGL;
 using StbImageSharp;
-using VoxelEngine.Graphics;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.Menus;
+using Voxelite.Graphics;
+using Voxelite.Saves;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.Rendering.Overlays.Menus;
+namespace Voxelite.Rendering.Overlays.Menus;
 
 /// <summary>
 /// The small picture of each world on the menu's lists: its own snapshot (<see cref="WorldBackdrop"/>), read and shrunk on a

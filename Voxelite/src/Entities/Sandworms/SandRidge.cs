@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Config;
+using Voxelite.Config;
 
-namespace VoxelEngine.Entities.Sandworms;
+namespace Voxelite.Entities.Sandworms;
 
 /// <summary>
 /// One sandworm sand ridge (CB-9), GL-free: from the burrowed head a ridge of churned sand runs along a

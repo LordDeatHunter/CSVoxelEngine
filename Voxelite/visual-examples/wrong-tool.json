@@ -1,5 +1,5 @@
 {
-  // Wrong-tool check: run from OpenGLTest/ with
+  // Wrong-tool check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/wrong-tool.json
   // Shots land in visual/wrong-tool/. A survival player on a stone slab in the sky holds a bronze axe: at sand, which no
   // tool digs faster than a hand, half a second of hits leaves it cracked (axe-sand-0.5s), and it breaks after the

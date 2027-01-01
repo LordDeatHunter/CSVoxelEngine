@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Circle;
+namespace Voxelite.UI.Circle;
 
 /// <summary>What a press on BIND comes to (<see cref="CircleScreenView.PressBind"/>).</summary>
 public enum CircleBindStep : byte

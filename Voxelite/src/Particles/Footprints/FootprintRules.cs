@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Particles.Footprints;
+namespace Voxelite.Particles.Footprints;
 
 /// <summary>
 /// The footprint rules, GL-free: how a print fades over its life (<see cref="Alpha"/>) and where its quad's

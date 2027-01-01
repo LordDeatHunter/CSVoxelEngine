@@ -1,4 +1,4 @@
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>The dungeon strip's side of the server: works out what every player is told about the dungeon they are in
 /// (<see cref="Simulation.Dungeons.Readouts.DungeonReadouts"/>) a few times a second, and sends it when it changed. A client

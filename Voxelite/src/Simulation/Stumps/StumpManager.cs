@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Config;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
+using Voxelite.Chunks;
+using Voxelite.Config;
+using Voxelite.Content.Blocks;
+using Voxelite.Networking;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Simulation.Stumps;
+namespace Voxelite.Simulation.Stumps;
 
 /// <summary>
 /// Block-entity registry for tree stumps (<see cref="BlockType.IsStump"/>): the log a player stood on one, free-form

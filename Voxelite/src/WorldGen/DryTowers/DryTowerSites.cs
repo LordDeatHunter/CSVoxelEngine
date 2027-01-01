@@ -1,24 +1,24 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen.Anomalies;
-using VoxelEngine.WorldGen.Arches;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Desert;
-using VoxelEngine.WorldGen.DesertRocks;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Funky;
-using VoxelEngine.WorldGen.LeaningRocks;
-using VoxelEngine.WorldGen.Monoliths;
-using VoxelEngine.WorldGen.Passages;
-using VoxelEngine.WorldGen.Prows;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Spires;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Anomalies;
+using Voxelite.WorldGen.Arches;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Desert;
+using Voxelite.WorldGen.DesertRocks;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Funky;
+using Voxelite.WorldGen.LeaningRocks;
+using Voxelite.WorldGen.Monoliths;
+using Voxelite.WorldGen.Passages;
+using Voxelite.WorldGen.Prows;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Spires;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.DryTowers;
+namespace Voxelite.WorldGen.DryTowers;
 
 /// <summary>
 /// Where a Dynamic world's dry towers (<see cref="DryTowerGroup"/>) stand: dry, uncut, fairly level steppe, savanna and

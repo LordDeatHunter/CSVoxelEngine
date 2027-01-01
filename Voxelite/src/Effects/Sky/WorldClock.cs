@@ -1,7 +1,7 @@
 using System;
 using Silk.NET.Windowing;
 
-namespace VoxelEngine.Effects.Sky;
+namespace Voxelite.Effects.Sky;
 
 /// <summary>
 /// A world's time: the window clock, or without a window (tests, a dedicated server) the summed frame deltas, and the lighting

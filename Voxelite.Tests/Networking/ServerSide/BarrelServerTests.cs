@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Simulation.Barrels;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Simulation.Barrels;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>The barrel over a loopback server.</summary>
 [Collection("Worldgen seed")]

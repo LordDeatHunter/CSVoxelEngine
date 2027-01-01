@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities.Slimes;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>What a <see cref="NetEntity"/> entry is.</summary>
 public enum NetEntityKind : byte

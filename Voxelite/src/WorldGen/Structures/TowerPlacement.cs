@@ -1,18 +1,18 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.DryTowers;
-using VoxelEngine.WorldGen.LeaningRocks;
-using VoxelEngine.WorldGen.Scorch;
-using VoxelEngine.WorldGen.Anomalies;
-using VoxelEngine.WorldGen.Monoliths;
-using VoxelEngine.WorldGen.Prows;
-using VoxelEngine.WorldGen.DesertRocks;
-using VoxelEngine.WorldGen.Arches;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.DryTowers;
+using Voxelite.WorldGen.LeaningRocks;
+using Voxelite.WorldGen.Scorch;
+using Voxelite.WorldGen.Anomalies;
+using Voxelite.WorldGen.Monoliths;
+using Voxelite.WorldGen.Prows;
+using Voxelite.WorldGen.DesertRocks;
+using Voxelite.WorldGen.Arches;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// Where the battle towers stand: at most one per <see cref="WorldGenerationConfig.TowerCellBlocks"/> cell, a pure

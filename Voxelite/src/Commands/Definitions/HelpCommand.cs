@@ -1,4 +1,4 @@
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/help</c> lists every command the source may run with what it does; <c>/help &lt;command&gt;</c> shows
 /// that command's usage. Written from the trees, so it lists exactly what the source can use.</summary>

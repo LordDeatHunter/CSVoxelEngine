@@ -1,7 +1,7 @@
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Magic.Book;
+namespace Voxelite.Tests.Magic.Book;
 
 /// <summary>
 /// The two books: the Codex Arcana takes the Field Guide to make, both are held and opened, only the codex scans, and

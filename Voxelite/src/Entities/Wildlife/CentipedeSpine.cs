@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.Crawlers;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Entities.Crawlers;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The centipede's body behind its head: a chain of its joints (<see cref="CentipedeRig"/>) laid along the path the

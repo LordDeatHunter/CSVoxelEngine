@@ -1,5 +1,5 @@
 {
-  // Natural waystones (plans/WAYSTONES.md W-7): run from OpenGLTest/ with
+  // Natural waystones (plans/WAYSTONES.md W-7): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/waystones.json
   // Shots land in visual/waystones/. With the default seed (found with WaystonePlacement.TryFindSurface/TryFindUnderground/
   // TryFindHell/TryFindSky over the ruin cells and the island cells), the nearest satellite of each realm stands at (each

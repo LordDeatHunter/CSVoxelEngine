@@ -1,8 +1,8 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Shrines;
+using Voxelite.Chunks;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Shrines;
 
-namespace VoxelEngine.Simulation.Shrines;
+namespace Voxelite.Simulation.Shrines;
 
 /// <summary>
 /// The bolt in the middle of a shrine's lower door, for whoever stands before it without having seen the riddle above. It is

@@ -1,10 +1,10 @@
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation.Dungeons;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen;
+using Voxelite.Networking;
+using Voxelite.Simulation.Dungeons;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Dungeons;
+namespace Voxelite.Tests.Simulation.Dungeons;
 
 /// <summary>A player's dungeon marks (<see cref="DungeonDiscovery"/>, <see cref="DungeonMarks"/>).</summary>
 [Collection("Worldgen seed")]

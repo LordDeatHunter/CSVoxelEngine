@@ -4,11 +4,11 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Runtime.InteropServices;
-using VoxelEngine.Map;
-using VoxelEngine.Saves;
+using Voxelite.Map;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Saves;
+namespace Voxelite.Tests.Saves;
 
 /// <summary>The explored map's save (<see cref="MapSaveCodec"/>, <see cref="MapTracker.ExportExplored"/> and <see
 /// cref="MapTracker.Import"/>).</summary>

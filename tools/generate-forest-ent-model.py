@@ -1,4 +1,4 @@
-"""Deterministic generator of the forest ent, the surface boss that sleeps as an oak. Writes, under OpenGLTest/assets:
+"""Deterministic generator of the forest ent, the surface boss that sleeps as an oak. Writes, under Voxelite/assets:
 
     models/entity/forest_ent.bbmodel        + textures/entities_emissive/forest_ent.png
 

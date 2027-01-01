@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Ents;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.Ents;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Simulation.Ents;
+namespace Voxelite.Simulation.Ents;
 
 /// <summary>
 /// Runs the <see cref="ForestEnt"/>s: ticks each one's fight and bills its blows, and reports its death once

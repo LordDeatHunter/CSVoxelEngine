@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Rendering.Overlays.Widgets;
-using VoxelEngine.UI;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Magic.Arcana;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Rendering.Overlays.Widgets;
+using Voxelite.UI;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The [E] panel's inventory list: its title, the filter chips (each toggles a category; none on shows them all), the

@@ -1,6 +1,6 @@
 {
   // Scripted visual test: run with VOXEL_SCRIPT=visual-examples/basic.json
-  // (working directory OpenGLTest/, e.g. via dotnet run). Shots land in visual/basic/.
+  // (working directory Voxelite/, e.g. via dotnet run). Shots land in visual/basic/.
   // Ops: teleport {pos, yaw?, pitch?}, look {yaw?, pitch?}, wait {seconds},
   // walk {keys?, seconds}, mine {seconds}, place, screenshot {name?, hideHud?}.
   // Walk keys are Silk Key names: W A S D Space ShiftLeft ControlLeft C ...

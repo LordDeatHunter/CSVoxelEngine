@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Weather;
+namespace Voxelite.Weather;
 
 /// <summary>
 /// The world's weather at one moment, each part 0..1: how much of the sky the clouds cover

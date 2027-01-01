@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
-using VoxelEngine.Content;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
+using Voxelite.Content;
+using Voxelite.Saves;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Chunks.Sources;
+namespace Voxelite.Chunks.Sources;
 
 /// <summary>
 /// An <see cref="IWorldSource"/> that reads a pre-built map instead of generating it: a folder

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The land of a Dynamic world's landmass plates (<see cref="SkyPlates"/>): a rounded, lumpy hull under a top that rolls in

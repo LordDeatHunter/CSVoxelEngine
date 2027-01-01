@@ -2,18 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Interaction.Ghosts;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.Rendering.Overlays.Book;
-using VoxelEngine.Simulation.Building;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI;
+using Voxelite.Chunks;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Interaction.Ghosts;
+using Voxelite.Player;
+using Voxelite.Rendering.Geometry;
+using Voxelite.Rendering.Overlays.Book;
+using Voxelite.Simulation.Building;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The big machines being built (<see cref="BuildingSite"/>) and the ghost of one about to be set down

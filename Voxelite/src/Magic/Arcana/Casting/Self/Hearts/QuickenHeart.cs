@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Self.Hearts;
+namespace Voxelite.Magic.Arcana.Casting.Self.Hearts;
 
 /// <summary>Time on yourself: a breath of quickened steps (<c>quickened</c>).</summary>
 internal sealed class QuickenHeart : ISelfHeart

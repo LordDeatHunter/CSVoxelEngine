@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Magic.Arcana.Casting.Forms;
+using Voxelite.Audio;
+using Voxelite.Magic.Arcana.Casting.Forms;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>
 /// A bolt called from the sky: <see cref="TraitEffectConfig.SkyfallDelaySeconds"/> after the landing that called it,

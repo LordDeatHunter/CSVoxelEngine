@@ -1,11 +1,11 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Player;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Player;
 
-namespace VoxelEngine.Interaction.Upgrades;
+namespace Voxelite.Interaction.Upgrades;
 
 /// <summary>
 /// The right-click of a chest upgrade kit (<see cref="ItemUseAction.UpgradeChest"/>) on a chest: one of the kit's own

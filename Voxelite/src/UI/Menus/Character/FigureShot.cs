@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Player.Look;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>How a character is framed on the page, GL-free: the height above its feet in the middle of the frame, how many
 /// blocks the frame is high, and how it is turned (<see cref="Turntable.Yaw"/>, <see cref="Turntable.Pitch"/>).</summary>

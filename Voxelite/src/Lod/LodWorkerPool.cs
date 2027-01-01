@@ -1,11 +1,11 @@
 using System;
 using System.Threading;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Streaming;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Streaming;
+using Voxelite.Player;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Lod;
+namespace Voxelite.Lod;
 
 /// <summary>LodManager's pool of <see cref="StreamingConfig.MaxConcurrentLodGenerations"/> BelowNormal LodGen threads: starting it (refused while a straggler from a timed-out stop lives), the worker loop and its idle, throttle and error back-offs, and the joining stop.</summary>
 internal sealed class LodWorkerPool(LodManager owner, LodRegionClaims claims)

@@ -1,7 +1,7 @@
-using VoxelEngine.Interaction;
+using Voxelite.Interaction;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>Which cell a right-click fills and what it may write over.</summary>
 public sealed class PlacementTests

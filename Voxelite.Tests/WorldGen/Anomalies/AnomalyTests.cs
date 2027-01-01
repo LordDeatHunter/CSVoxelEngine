@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Anomalies;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Anomalies;
+using Voxelite.WorldGen.Shapes;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen.Anomalies;
+namespace Voxelite.Tests.WorldGen.Anomalies;
 
 /// <summary>The worldgen anomalies (<see cref="AnomalySites"/>, <see cref="AnomalyForms"/>, <see
 /// cref="AnomalyColumns"/>).</summary>

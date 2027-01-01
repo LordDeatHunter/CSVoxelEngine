@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>One boulder or bomb a <see cref="MagmaFight"/> set flying toward a mark: the mark it comes down on
 /// (<paramref name="MarkId"/>), where it leaves from and lands, how long until it leaves and how long it flies, and

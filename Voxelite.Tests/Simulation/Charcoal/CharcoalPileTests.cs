@@ -1,12 +1,12 @@
 using System.Linq;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Charcoal;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Charcoal;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.WorldGen.Trees;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Charcoal;
+namespace Voxelite.Tests.Simulation.Charcoal;
 
 /// <summary>The covered log pile that smolders into charcoal.</summary>
 public sealed class CharcoalPileTests

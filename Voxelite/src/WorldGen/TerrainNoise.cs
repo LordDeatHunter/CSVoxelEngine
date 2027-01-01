@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// Every noise channel of the 2D terrain half, read by <see cref="TerrainGenerator"/>, <see cref="BiomeClassifier"/> and <see cref="WaterBodies"/>. Each channel's seed is

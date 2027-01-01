@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Simulation.Logistics;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Machines;
+namespace Voxelite.UI.Machines;
 
 /// <summary>
 /// GL-free geometry of a machine's screen in canvas units: the state line over everything; the stage with the machine in the

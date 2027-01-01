@@ -1,4 +1,4 @@
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>What an <see cref="OrbTableMove"/> does at an orb table.</summary>
 public enum OrbTableAction : byte

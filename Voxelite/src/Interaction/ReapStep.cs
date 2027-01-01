@@ -1,4 +1,4 @@
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>What a scythe's swing asks for on one update (<see cref="ReapSwing.Update"/>).</summary>
 public enum ReapStep

@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The sprint footstep dust rule, GL-free: when a footfall happens (the gait clock crossing a foot

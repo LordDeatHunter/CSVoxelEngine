@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>Which attachments of a pass its draws also sample.</summary>
 [Flags]

@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Effects.Surfaces;
+using Voxelite.Content;
+using Voxelite.Effects.Surfaces;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// The forcefield's uniforms on a world program: the film's look (<see cref="ForcefieldShimmer"/>) and what the altar's beam

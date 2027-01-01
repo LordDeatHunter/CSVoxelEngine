@@ -1,7 +1,7 @@
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>Which chunks a client is told cell changes for.</summary>
 public sealed class HeldChunksTests

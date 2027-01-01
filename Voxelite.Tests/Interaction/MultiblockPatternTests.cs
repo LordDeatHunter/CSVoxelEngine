@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
-using VoxelEngine.Player;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// A structure may have any shape and any blocks. These hold every structure rule to made-up patterns no shipped block

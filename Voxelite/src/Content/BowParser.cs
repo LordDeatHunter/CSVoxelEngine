@@ -2,13 +2,13 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Data;
-using VoxelEngine.Items;
-using VoxelEngine.Particles.Sprites;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
+using Voxelite.Data;
+using Voxelite.Items;
+using Voxelite.Particles.Sprites;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Turns an item's <c>bow</c> object into a <see cref="BowProfile"/>, refusing the item (naming its file) when a
 /// field is missing or out of range. Called by <see cref="ItemLoader"/> once every content id is assigned.</summary>

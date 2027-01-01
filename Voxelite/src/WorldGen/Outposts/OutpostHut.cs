@@ -1,6 +1,6 @@
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Outposts;
+namespace Voxelite.WorldGen.Outposts;
 
 /// <summary>One hut of an outpost: an <c>outpost</c> structure template, its quarter turns and the world cell of its
 /// west-north bottom corner (its ground layer on the hall's floor).</summary>

@@ -1,6 +1,6 @@
 {
   // A creative right-click on the [M] map: run with VOXEL_SCRIPT=visual-examples/map-teleport.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/map-teleport/. Films the map with its hint line naming the right-click, the world
+  // Voxelite/. Shots land in visual/map-teleport/. Films the map with its hint line naming the right-click, the world
   // where the click lands (another column at the same height, still flying) and the map there, back on the player.
   "steps": [
     { "op": "creative" },

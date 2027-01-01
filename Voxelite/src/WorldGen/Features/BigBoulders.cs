@@ -1,14 +1,14 @@
 using System;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Desert;
-using VoxelEngine.WorldGen.DryTowers;
-using VoxelEngine.WorldGen.LeaningRocks;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Uplands;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Desert;
+using Voxelite.WorldGen.DryTowers;
+using Voxelite.WorldGen.LeaningRocks;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Uplands;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Big lone boulders (Dynamic only): angular, faceted rocks from knee-high stones to rare house-sized giants, sunk into

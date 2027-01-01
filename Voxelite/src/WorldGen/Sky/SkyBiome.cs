@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The biomes of the sky islands (<c>L-13</c>), chosen by <see cref="SkyBiomes.At"/>.

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Items;
+using Voxelite.Content.Recipes;
+using Voxelite.Items;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// How many mined ore chunks an item costs, by ore, walked back through the shipped recipes: crafting, the anvil, the

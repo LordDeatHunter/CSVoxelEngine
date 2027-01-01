@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Interaction;
-using VoxelEngine.Interaction.Wheels;
-using VoxelEngine.Particles;
-using VoxelEngine.Particles.Crumble;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Interaction;
+using Voxelite.Interaction.Wheels;
+using Voxelite.Particles;
+using Voxelite.Particles.Crumble;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Simulation.Explosives;
+namespace Voxelite.Simulation.Explosives;
 
 /// <summary>
 /// The hole one <see cref="Blast"/> makes: <see cref="Clear"/> takes the blocks of its sphere, and <see cref="Settle"/>

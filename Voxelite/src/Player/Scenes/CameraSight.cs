@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Player.Scenes;
+namespace Voxelite.Player.Scenes;
 
 /// <summary>Where a camera out of the player's head may stand: short of the first block in its way (the F5 rig and the
 /// scenes ask the same rule).</summary>

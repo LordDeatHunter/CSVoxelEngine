@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Caves;
-using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
+using Voxelite.WorldGen.Caves;
+using Stage = Voxelite.WorldGen.WorldgenStageTimer.Stage;
 
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>
 /// The overworld's ore veins, stamped back to back over the carved stone by <see cref="ChunkTerrainFill"/>:

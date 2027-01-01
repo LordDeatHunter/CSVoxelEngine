@@ -1,6 +1,6 @@
 {
   // Throw charge zoom: run with VOXEL_SCRIPT=visual-examples/throw-zoom.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/throw-zoom/.
+  // Voxelite/. Shots land in visual/throw-zoom/.
   // First person over the open forest clearing camera-feel.json uses, facing -Z, with a mudball in
   // hand. Compare each shot with "base":
   //   charged:   the arm cocked at a full charge, the view narrowed a few degrees (tighter framing)

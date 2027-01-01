@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Spires;
+namespace Voxelite.WorldGen.Spires;
 
 /// <summary>
 /// One accepted cluster of funky spires (<see cref="SpireSites"/>): its <see cref="Forms"/> and their joint world box.

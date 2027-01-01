@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the Dynamic desert's surface (WorldGen/Desert): the life field that splits it into

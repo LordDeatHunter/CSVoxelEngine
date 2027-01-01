@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the Dynamic coasts (<c>WorldGen/Coast</c>): which shore a stretch of coast wears

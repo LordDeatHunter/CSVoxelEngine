@@ -1,11 +1,11 @@
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Hell;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Simulation.Waystones;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Hell;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.Effects.Sky;
+using Voxelite.Simulation.Waystones;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>
 /// The realm layer bands keep their order whatever they are tuned to: hell lies

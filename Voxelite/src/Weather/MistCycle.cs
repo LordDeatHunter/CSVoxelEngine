@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.WorldGen;
+using Voxelite.Effects.Sky;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Weather;
+namespace Voxelite.Weather;
 
 /// <summary>
 /// The mist weather's drift as a pure function of the world seed and the lighting clock, GL-free, the way

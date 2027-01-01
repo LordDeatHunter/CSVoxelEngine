@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Simulation.Dungeons.Readouts;
+using Voxelite.Simulation.Dungeons.Readouts;
 
-namespace VoxelEngine.UI.Dungeons;
+namespace Voxelite.UI.Dungeons;
 
 /// <summary>One row of the dungeon strip as it is shown: it follows its <see cref="DungeonRow"/> one piece after another,
 /// so several that fell at once crack in turn. GL-free.</summary>

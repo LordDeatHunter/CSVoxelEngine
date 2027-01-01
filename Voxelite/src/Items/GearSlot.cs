@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Config;
+using Voxelite.Config;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>Which kind of equipment slot a piece of gear fits.</summary>
 public enum GearSlot : byte

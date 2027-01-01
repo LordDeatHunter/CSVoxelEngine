@@ -1,8 +1,8 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Signs;
+using Voxelite.Chunks;
+using Voxelite.Player;
+using Voxelite.Simulation.Signs;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>The right-click on a sign: an empty hand opens it to write. The click itself changes nothing, so a server
 /// replaying it only claims it; the writing comes as its own message.</summary>

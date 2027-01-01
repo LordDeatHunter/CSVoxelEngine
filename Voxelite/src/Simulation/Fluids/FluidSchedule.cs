@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Simulation.Fluids;
+namespace Voxelite.Simulation.Fluids;
 
 /// <summary>The fluid simulation's one schedule: the cells waiting for the next tick, gated by <see cref="Enabled"/> on the edit paths. Owned by <see cref="FluidManager"/>; main thread only.</summary>
 internal sealed class FluidSchedule

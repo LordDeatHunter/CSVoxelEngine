@@ -1,5 +1,5 @@
 {
-  // Funky spires (WorldGen/Spires, docs/agents/biomes.md "Funky spires"): run from OpenGLTest/ with
+  // Funky spires (WorldGen/Spires, docs/agents/biomes.md "Funky spires"): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/funky-spires.json
   // Default seed, Dynamic. Shots land in visual/funky-spires/. The spots come from a headless scan of SpireSites and
   // SpireFalls: a cluster by a river at (6908, 1438) whose horn pours a fall off its tip at (6907, 59, 1384) north

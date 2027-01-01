@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.DesertHollows;
+namespace Voxelite.WorldGen.DesertHollows;
 
 /// <summary>The upright block of rock a column belongs to, as the joints of a hollow's walls part them: its hash and whether the
 /// column lies in the joint between two of them. A jittered lattice, so the blocks are uneven and never cut at a chunk's

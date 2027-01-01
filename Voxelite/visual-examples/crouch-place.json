@@ -1,6 +1,6 @@
 {
   // A crouched right-click with a block in hand places it instead of working the block aimed at: run with
-  // VOXEL_SCRIPT=visual-examples/crouch-place.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/crouch-place/.
+  // VOXEL_SCRIPT=visual-examples/crouch-place.json VOXEL_TIME=147 from Voxelite/. Shots land in visual/crouch-place/.
   // On the grass of power.json (ground 13): a sawmill and a wooden chest side by side. Holding a chest, a plain click on
   // each claims it ("plain": nothing placed), then crouched clicks put a chest on top of the
   // sawmill and another on top of the chest ("crouched").

@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Simulation;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Simulation;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>The authoritative drop housekeeping (<see cref="DropManager.MergeAndExpire"/>).</summary>
 public sealed class DropMergeTests

@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Entities.Wildlife.Sky;
-using VoxelEngine.Interaction;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.RandomTicks;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Entities.Wildlife.Sky;
+using Voxelite.Interaction;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.RandomTicks;
 
-namespace VoxelEngine.Simulation.SkyFauna;
+namespace Voxelite.Simulation.SkyFauna;
 
 /// <summary>
 /// Puts the cache a <see cref="ShrineFox"/> digs up into the world: a chest sunk in the turf where the ground was, through

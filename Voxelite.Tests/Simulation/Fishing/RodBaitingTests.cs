@@ -1,8 +1,8 @@
-using VoxelEngine.Simulation.Fishing;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Simulation.Fishing;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Fishing;
+namespace Voxelite.Tests.Simulation.Fishing;
 
 /// <summary>The bait menu's rules.</summary>
 public sealed class RodBaitingTests

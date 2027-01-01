@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.WorldGen.Features;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Features;
+namespace Voxelite.Tests.WorldGen.Features;
 
 /// <summary>The clumped-plant rule (<see cref="PlantClumps"/> over a <see cref="PlantClumpSpec"/>), tested on the
 /// pattern itself, before any terrain can reject a member.</summary>

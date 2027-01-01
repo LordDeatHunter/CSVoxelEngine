@@ -1,6 +1,6 @@
-using VoxelEngine.Graphics;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>What a <see cref="BlockDebris"/> chip looks like, i.e. which cached cube
 /// <see cref="BlockCubeCache"/> draws it with.</summary>

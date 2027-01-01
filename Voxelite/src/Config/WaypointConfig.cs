@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Waypoint tuning: how many a player keeps, the bounds a shared one is held to, and the double click on the map
 /// that makes one.</summary>

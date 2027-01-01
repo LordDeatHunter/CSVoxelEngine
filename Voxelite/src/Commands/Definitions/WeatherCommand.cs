@@ -1,8 +1,8 @@
 using System;
 using System.Globalization;
-using VoxelEngine.Weather;
+using Voxelite.Weather;
 
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/weather clear|overcast|rain|snow|storm [seconds]</c>: holds that weather for everyone, at full strength, for
 /// the given seconds of the lighting clock (a spell, <see cref="WeatherConfig.DefaultForcedSeconds"/>, when none is

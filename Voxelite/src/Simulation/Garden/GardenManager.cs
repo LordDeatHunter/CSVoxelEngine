@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Scenes;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.Entities;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.Simulation.Scenes;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// The Lost Gardens' rules. Keeps one <see cref="GardenRecord"/> per garden a player came near (scanned every

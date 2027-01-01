@@ -5,9 +5,9 @@ using System.IO;
 using System.IO.Compression;
 using System.Numerics;
 using System.Text;
-using VoxelEngine.Lod.Cells;
+using Voxelite.Lod.Cells;
 
-namespace VoxelEngine.Lod.Distant;
+namespace Voxelite.Lod.Distant;
 
 /// <summary>
 /// The outermost ring's tiles: in memory around the players, and with a world folder one small file each under

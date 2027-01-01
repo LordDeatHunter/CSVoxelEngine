@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Entities.HellMobs;
+namespace Voxelite.Entities.HellMobs;
 
 /// <summary>
 /// The hellbrute: a slow, tanky melee bruiser of hell's pockets. It walks at its target and, once

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>
 /// The hollows of the sea cliff sites as pure per-cell functions: whether a site hollows a cell (water at or under sea

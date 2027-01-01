@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Hell;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Hell;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Outposts;
+namespace Voxelite.WorldGen.Outposts;
 
 /// <summary>
 /// The raw ore crates of an abandoned outpost (tuning <see cref="CrateConfig"/>), every answer a pure function of

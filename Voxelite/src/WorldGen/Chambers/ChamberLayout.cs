@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Chambers.Forms;
+using Voxelite.WorldGen.Chambers.Forms;
 
-namespace VoxelEngine.WorldGen.Chambers;
+namespace Voxelite.WorldGen.Chambers;
 
 /// <summary>
 /// Rolls one chamber from its candidate (salt <see cref="LayoutSalt"/>): the main dome's aspect, heading, lean, floor

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Dinosaurs;
+namespace Voxelite.Entities.Dinosaurs;
 
 /// <summary>What a T-rex's clip just did to the world, for the side that decides it to bill (<see cref="TRex.TryTakeBlow"/>).</summary>
 public enum TRexBlow : byte

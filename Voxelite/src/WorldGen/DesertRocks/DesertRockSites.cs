@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Anomalies;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Desert;
-using VoxelEngine.WorldGen.DesertHollows;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Anomalies;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Desert;
+using Voxelite.WorldGen.DesertHollows;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.DesertRocks;
+namespace Voxelite.WorldGen.DesertRocks;
 
 /// <summary>
 /// Where a Dynamic world's desert rock formations stand. One candidate per <see cref="DesertRockConfig.CellBlocks"/>

@@ -1,14 +1,14 @@
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Interaction;
-using VoxelEngine.Interaction.Upgrades;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI.StationTools;
+using Voxelite.Interaction;
+using Voxelite.Interaction.Upgrades;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.UI.StationTools;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The input of a crafting station's window of tools: a crouched right-click on a workbench

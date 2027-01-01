@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Entities.Hazards;
-using VoxelEngine.Magic.Arcana.Casting.Self;
-using VoxelEngine.Status;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Entities.Hazards;
+using Voxelite.Magic.Arcana.Casting.Self;
+using Voxelite.Status;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>Soak: wets a mob (<see cref="WetMobs"/>, which storm asks), puts out the fire on it and pushes it a
 /// little along the spell; a mob water hurts is left <c>soaked</c>, which goes on hurting it. Where it lands it puts out

@@ -1,18 +1,18 @@
 using System;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Items;
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Networking;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Guard;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Audio;
+using Voxelite.Content.Blocks;
+using Voxelite.Entities.Taming;
+using Voxelite.Items;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Networking;
+using Voxelite.Player;
+using Voxelite.Player.Guard;
+using Voxelite.Simulation.Chests;
+using Voxelite.Simulation.Tower;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// The right-click action: the chain that hands a right-click to the first thing that claims it (a

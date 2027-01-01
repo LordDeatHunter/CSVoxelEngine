@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Particles;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Particles;
+using Voxelite.Simulation.Fluids;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Owns gravity-affected blocks: topples a <c>falls</c> block into a <see cref="FallingBlock"/>

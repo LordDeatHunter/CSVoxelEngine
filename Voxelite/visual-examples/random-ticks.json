@@ -2,7 +2,7 @@
   // Random ticks (RandomTickManager), filmed over five minutes in the open sky above the origin: a 5x5 lawn whose
   // 3x3 middle is bare dirt (grass greens it from the rim inward), a walled pool over one dirt cell (it turns to
   // mud under the water) and three jungle vines under stone blocks, also shot side-on against the sky (each grows down one cell at a time). A cell ticks
-  // about every 85 s, so the shots are 100 s apart. Run from OpenGLTest/ with VOXEL_TIME=147
+  // about every 85 s, so the shots are 100 s apart. Run from Voxelite/ with VOXEL_TIME=147
   // VOXEL_SCRIPT=visual-examples/random-ticks.json.
   "steps": [
     {"op": "creative"},

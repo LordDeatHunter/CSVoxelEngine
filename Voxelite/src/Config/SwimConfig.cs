@@ -1,8 +1,8 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Swimming tuning (<see cref="VoxelEngine.Player.Swimming.SwimStroke"/>, run by
-/// <see cref="VoxelEngine.Player.PlayerPhysics"/>). A swimmer holding a movement key paddles slowly and steadily
+/// Swimming tuning (<see cref="Voxelite.Player.Swimming.SwimStroke"/>, run by
+/// <see cref="Voxelite.Player.PlayerPhysics"/>). A swimmer holding a movement key paddles slowly and steadily
 /// toward its heading; holding sprint as well turns each stroke into a boost that kicks the body along the heading
 /// and costs stamina. The kick adds to the speed the body already has (momentum carries between strokes, capped at
 /// <see cref="MaxSpeed"/>) and the water drags it back toward the paddle at <see cref="GlideDrag"/>. With the eye

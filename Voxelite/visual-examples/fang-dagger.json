@@ -1,7 +1,7 @@
 {
   // The fang dagger in the hand beside the brood and copper daggers: each held in first person, from the shoulder camera and
   // about the impact of a slice. All three must sit in the fist by the middle of the grip, and the fang's barbed inner edge
-  // must lead the slice. Run with VOXEL_TIME=147 from OpenGLTest/; shots land in visual/fang-dagger/.
+  // must lead the slice. Run with VOXEL_TIME=147 from Voxelite/; shots land in visual/fang-dagger/.
   "output": "visual/fang-dagger",
   "testWorld": {
     "floor": { "top": 20 },

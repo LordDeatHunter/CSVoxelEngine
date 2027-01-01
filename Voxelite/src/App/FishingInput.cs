@@ -1,14 +1,14 @@
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.Simulation.Fishing;
-using VoxelEngine.UI.Fishing;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.Simulation.Fishing;
+using Voxelite.UI.Fishing;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The fishing rod in hand. A right press with the rod claims the click from every block: crouched it opens the bait menu

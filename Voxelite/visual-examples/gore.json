@@ -1,5 +1,5 @@
 {
-  // Lingering gore check: run from OpenGLTest/ with
+  // Lingering gore check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/gore.json
   // Shots land in visual/gore/. The camera hovers over a stone floor laid in the open sky over the spawn. A goblin
   // (red blood) and a spider (blue) are killed at once: the corpses play their death and go, and their blood is

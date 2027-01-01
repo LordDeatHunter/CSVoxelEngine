@@ -1,16 +1,16 @@
 using System.Linq;
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Milking;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Milking;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>Milking (<see cref="MilkingManager"/>), headless.</summary>
 public sealed class MilkingManagerTests

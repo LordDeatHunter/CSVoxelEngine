@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// The log standing on a tree stump (<see cref="VoxelEngine.Simulation.Stumps.StumpManager"/>): its size, how far
+/// The log standing on a tree stump (<see cref="Voxelite.Simulation.Stumps.StumpManager"/>): its size, how far
 /// from the stump's center it may stand, and the wobble a blow with anything but an axe gives it.
 /// </summary>
 public static class StumpConfig

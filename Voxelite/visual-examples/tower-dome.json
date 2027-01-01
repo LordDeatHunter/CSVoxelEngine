@@ -1,6 +1,6 @@
 {
   // The battle tower's sealed roof (see "The sealed roof" under "Battle tower"): the raised parapet and the forcefield dome
-  // (TowerDome, drawn by the forcefield term in test-fragment.glsl). Run from OpenGLTest/ with
+  // (TowerDome, drawn by the forcefield term in test-fragment.glsl). Run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tower-dome.json     (noon: the film should be barely there)
   //   VOXEL_TIME=1494 VOXEL_SCRIPT=visual-examples/tower-dome.json     (night: a faint glow)
   // Shots land in visual/tower-dome/ (the second run overwrites the first). The tower is tower-living-limit.json's: center

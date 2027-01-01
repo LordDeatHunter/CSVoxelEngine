@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>The trail floors of one chunk column: per column the row the floor lies at and what it wears, or the wall behind it.</summary>
 internal sealed class TrailRows(int count)

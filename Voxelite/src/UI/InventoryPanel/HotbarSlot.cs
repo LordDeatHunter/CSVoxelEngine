@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// One hotbar slot: either a reference to a stackable id (blocks/misc, whose count is the

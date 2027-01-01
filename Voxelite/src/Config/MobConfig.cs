@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Mob tuning: the shared caps and rules (fall damage, lava, loot toss, notice, interest, wander,

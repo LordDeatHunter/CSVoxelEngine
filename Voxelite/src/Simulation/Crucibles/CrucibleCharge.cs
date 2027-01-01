@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content;
+using Voxelite.Content.Recipes;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Crucibles;
+namespace Voxelite.Simulation.Crucibles;
 
 /// <summary>
 /// The pieces a crucible's pending (charged, not yet melted) metal stands for: what the kiln draws over the rim, and

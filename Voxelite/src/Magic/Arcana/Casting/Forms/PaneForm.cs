@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// Mirror's form: a pane set up in front of the staff's tip, facing the aim, that returns arrows and enemy spells to

@@ -1,5 +1,5 @@
 {
-  // Funky terrain (WorldGen/Funky, docs/agents/biomes.md "Funky terrain"): run from OpenGLTest/ with
+  // Funky terrain (WorldGen/Funky, docs/agents/biomes.md "Funky terrain"): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/funky-terrain.json
   // Default seed, Dynamic. Shots land in visual/funky-terrain/. The spots come from a headless scan of
   // ColumnData.Funky: a steppe patch round (-285, 900) with a walk-through arch at (-285, 87, 901) (passage along

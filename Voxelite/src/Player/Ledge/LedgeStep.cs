@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Ledge;
+namespace Voxelite.Player.Ledge;
 
 /// <summary>What one frame of a ledge hold (<see cref="LedgeClimb.Step"/>) came to.</summary>
 public enum LedgeStep : byte

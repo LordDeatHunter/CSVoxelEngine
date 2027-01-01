@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// The Magma Elemental's side of its arena: every geometric question its fight asks, answered from one place. Inside a

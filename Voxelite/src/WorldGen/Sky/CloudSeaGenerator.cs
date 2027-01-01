@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Features;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The thick cloud sea under the sky islands (<c>L-12</c>): the same soft

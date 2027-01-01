@@ -2,15 +2,15 @@ using System;
 using System.Linq;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Look;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.UI;
+using Voxelite.UI.Look;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays.Menus;
+namespace Voxelite.Rendering.Overlays.Menus;
 
 /// <summary>
 /// The main page at <see cref="MainPageLayout"/>: the game's name cast in its frame, the stem with a branch and a plate for

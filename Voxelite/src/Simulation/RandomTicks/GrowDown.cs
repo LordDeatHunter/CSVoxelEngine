@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.RandomTicks;
+namespace Voxelite.Simulation.RandomTicks;
 
 /// <summary>
 /// <c>randomTick.behavior: "growDown"</c>, the vines. The lowest cell of a hanging strand grows one more

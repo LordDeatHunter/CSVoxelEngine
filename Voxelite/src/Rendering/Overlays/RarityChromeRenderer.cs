@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.UI;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.UI;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// Draws a <see cref="RarityStyle"/>'s chrome over a list row or the hover tooltip box: one quad of the ui program with

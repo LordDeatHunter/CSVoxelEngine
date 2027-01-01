@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Electricity;
+using Voxelite.Chunks;
+using Voxelite.Electricity;
 
-namespace VoxelEngine.Entities.Wildlife.Perching;
+namespace Voxelite.Entities.Wildlife.Perching;
 
 /// <summary>A seat on top of a hanging wire, somewhere along its sag: a perch with no block under it. Gone once the wire is
 /// taken down or its chunk unloads.</summary>

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>
 /// A player a command acts on: the local player in singleplayer, a connected <c>ServerPlayer</c> on a server. Each

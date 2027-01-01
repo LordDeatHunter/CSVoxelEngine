@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>The shapes <see cref="CoastFeatures"/> stands in the shallow water off a coast.</summary>
 internal enum CoastFeatureKind : byte

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Lod.Cells;
+namespace Voxelite.Lod.Cells;
 
 /// <summary>
 /// The far-LOD cells of one chunk column (plans/LOD.md): the chunks of its scanned band, from <see cref="CyMin"/> up,

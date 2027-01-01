@@ -1,6 +1,6 @@
 {
   // A bandage wound round the forearm (UsePose.Wrap): run with VOXEL_SCRIPT=visual-examples/bandage.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/bandage/. First person through the lift, the three turns and the tug, then
+  // from Voxelite/. Shots land in visual/bandage/. First person through the lift, the three turns and the tug, then
   // the heal itself (the heal aura rising and the strip fading from that moment); a use let go halfway, frame by frame, and
   // pressed again at once; the same from the side and the heal in F5; another player (a stand-in, as a client sees one) winding one on
   // from the use's start, healed by the server's word and letting one go; and with bronze sleeves and gloves on.

@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Commands;
-using VoxelEngine.Interaction;
-using VoxelEngine.Simulation.Ents;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.Weather;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks.Sources;
+using Voxelite.Commands;
+using Voxelite.Interaction;
+using Voxelite.Simulation.Ents;
+using Voxelite.Simulation.Tower;
+using Voxelite.UI.Hud;
+using Voxelite.Weather;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>Singleplayer's world as commands see it: the one local player, the world's clock, mobs and towers, and
 /// the chat log for announcements. Main thread only.</summary>

@@ -1,6 +1,6 @@
 {
   // The end of a battle tower: the Skeleton King is killed, the scene shows his altar dissolving the roof's forcefield and
-  // the tower beginning to tremble, it trembles on with the camera back on the roof, and only then does it collapse. Run from OpenGLTest/ with
+  // the tower beginning to tremble, it trembles on with the camera back on the roof, and only then does it collapse. Run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tower-cinematic.json      (VOXEL_TIME=1494 for the night)
   // Shots land in visual/tower-cinematic/. The tower is tower-living-limit.json's: center (6687, 7039), four floors, roof at
   // y 40, altar at y 41, dome y 44 to 56. The towerclear steps open its floors, the altar step raises the king and the damage step kills

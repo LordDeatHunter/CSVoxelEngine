@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Player.Climate;
+namespace Voxelite.Player.Climate;
 
 /// <summary>
 /// What worn gear holds off of the climate, each a share 0..1 (1 is full protection): <paramref name="Warmth"/>

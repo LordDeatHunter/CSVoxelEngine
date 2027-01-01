@@ -1,9 +1,9 @@
 """Deterministic placeholder art of the spring boots (leather boots on steel springs).
 
 Writes exactly two files:
-  OpenGLTest/assets/textures/items/spring_boots.png    the 32x32 inventory icon: leather_boots.png with a shorter shaft,
+  Voxelite/assets/textures/items/spring_boots.png      the 32x32 inventory icon: leather_boots.png with a shorter shaft,
                                                        standing on a steel coil under each sole
-  OpenGLTest/assets/models/armor/spring_boots.bbmodel  the worn model: leather_boots.bbmodel with a steel coil (three
+  Voxelite/assets/models/armor/spring_boots.bbmodel    the worn model: leather_boots.bbmodel with a steel coil (three
                                                        plates on a post) behind each heel, its skin embedded
 
 Every added texel comes from the steel_spring.png palette, so there are no blends. Recorded in USER_TODO.md; replace with
@@ -23,7 +23,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import texture_folders  # a flat texture path finds the file in its group folder
 
-ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets"
 ITEMS = ASSETS / "textures" / "items"
 ARMOR = ASSETS / "models" / "armor"
 NAME = "spring_boots"

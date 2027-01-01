@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// A left press on a listed row of the [E] panel, on a hotbar slot showing something, or on a row of the open chest's

@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Whips;
+namespace Voxelite.Whips;
 
 /// <summary>
 /// The server's own clock of a player's whip, which decides whether its lash may land and how strong it is: it starts when

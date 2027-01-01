@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.WorldGen;
+using Voxelite.Entities.Wildlife;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Where one species of wild animal lives: the surface biomes it spawns in, how likely it is among the

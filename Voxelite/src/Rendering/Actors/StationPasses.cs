@@ -3,24 +3,24 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Data;
-using VoxelEngine.Entities;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Posing;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Crucibles;
-using VoxelEngine.Simulation.Ingots;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.UI;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Models;
+using Voxelite.Content.Stations;
+using Voxelite.Data;
+using Voxelite.Entities;
+using Voxelite.Graphics;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Player.Posing;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Crucibles;
+using Voxelite.Simulation.Ingots;
+using Voxelite.Simulation.Tower;
+using Voxelite.UI;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The station draws of the entity pass: the food cooking on a campfire, every quern's spinning

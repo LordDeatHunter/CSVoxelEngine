@@ -1,8 +1,8 @@
 using System;
 using Silk.NET.OpenGL;
-using VoxelEngine.Graphics;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.UI;
+namespace Voxelite.UI;
 
 /// <summary>
 /// A TrueType font baked once into a GL atlas, for crisp screen-space text: <see cref="FontMetrics"/>' bake and CPU

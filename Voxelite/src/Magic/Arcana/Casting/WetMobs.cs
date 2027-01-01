@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// Which mobs a soak left wet and until when, on the authoritative side: what a storm form asks before it jumps

@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
 using System.Reflection;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Explosives;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Content.Definitions;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Explosives;
+using Voxelite.Simulation.Fluids;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// An explosive block and a charge for the tests. No block of the game is explosive now (<see cref="BlockType.Explosive"/>),

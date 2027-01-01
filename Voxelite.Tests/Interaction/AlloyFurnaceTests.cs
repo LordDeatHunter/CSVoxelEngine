@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// The alloy furnace in a live world: a 3x3x3 cube of alloy bricks, hollow or solid, converts

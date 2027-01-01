@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Self.Hearts;
+namespace Voxelite.Magic.Arcana.Casting.Self.Hearts;
 
 /// <summary>Echo on yourself: a ping that briefly outlines ores and mobs behind stone (<see cref="SelfEffects.Ping"/>).</summary>
 internal sealed class PingHeart : ISelfHeart

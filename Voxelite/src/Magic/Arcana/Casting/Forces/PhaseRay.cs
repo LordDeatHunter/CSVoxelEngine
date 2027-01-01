@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forces;
+namespace Voxelite.Magic.Arcana.Casting.Forces;
 
 /// <summary>
 /// The way of a phasing spell (<see cref="FormTuning.Phase"/>) through blocks: it walks a straight segment in short

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
+namespace Voxelite.Magic.Arcana.Casting.Shapes;
 
 /// <summary>
 /// The effect strips that are not an aspect's: the neutral gray art the shapes, the jet and the charge orbs are drawn

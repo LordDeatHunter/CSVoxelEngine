@@ -4,10 +4,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Chunks.Streaming;
+using Voxelite.Chunks.Streaming;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks.Streaming;
+namespace Voxelite.Tests.Chunks.Streaming;
 
 /// <summary>
 /// Pins <see cref="ChunkScanFrontier"/>, the shared resume point the four chunk-generation workers

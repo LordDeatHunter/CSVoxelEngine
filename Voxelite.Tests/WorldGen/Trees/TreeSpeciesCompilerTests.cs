@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Logics;
+using Voxelite.Content.Definitions;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Logics;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Trees;
+namespace Voxelite.Tests.WorldGen.Trees;
 
 /// <summary>Rules of <see cref="TreeSpeciesCompiler.Compile"/>.</summary>
 public sealed class TreeSpeciesCompilerTests

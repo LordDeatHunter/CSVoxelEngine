@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>The one measure of a spell's strength the things a trait leaves behind share (a patch, a cloud, a bolt
 /// from the sky), whatever form cast it.</summary>

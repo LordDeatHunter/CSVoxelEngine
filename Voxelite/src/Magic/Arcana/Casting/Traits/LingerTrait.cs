@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting.Self;
+using Voxelite.Magic.Arcana.Casting.Self;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>
 /// Linger: where the spell lands it leaves a patch of its element on the ground for a while (burning ground, ice,

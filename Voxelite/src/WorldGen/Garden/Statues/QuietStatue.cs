@@ -1,8 +1,8 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.WorldGen.Garden.Statues;
+namespace Voxelite.WorldGen.Garden.Statues;
 
 /// <summary>
 /// The one statue of a quiet room, watching its doorway. It is stood before any puzzle is furnished, clear of what the

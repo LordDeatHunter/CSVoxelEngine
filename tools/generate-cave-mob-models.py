@@ -1,6 +1,6 @@
 """Deterministic generator of the cave mobs' models and skins.
 
-Writes, under OpenGLTest/assets:
+Writes, under Voxelite/assets:
   models/entity/shardling.bbmodel + shardling.png    the crystal caves' shard caster (CB-4)
   models/entity/sporeling.bbmodel + sporeling.png    the fungal caves' spore walker
   models/entity/magmaborn.bbmodel + magmaborn.png    the magma-touched deep's burning brute

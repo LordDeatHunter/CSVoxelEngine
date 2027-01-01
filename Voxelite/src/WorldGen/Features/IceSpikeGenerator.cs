@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Spires;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Spires;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Occasional ice spikes standing on the barren frozen plains: a leaning cone of ice, wide at the foot and narrowing to

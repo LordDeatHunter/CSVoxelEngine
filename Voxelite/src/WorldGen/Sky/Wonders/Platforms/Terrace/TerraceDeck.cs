@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using static VoxelEngine.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
+using static Voxelite.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms.Terrace;
 
 /// <summary>
 /// The main deck of a waystone terrace (<see cref="HangingStyle.WaystoneTerrace"/>): boards in a frame of timbers, its corners cut, on

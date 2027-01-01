@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Content.Shapes;
+namespace Voxelite.Content.Shapes;
 
 /// <summary>
 /// The one shape rule of a <see cref="BlockRenderer.Beam"/> block (the timber beam): an 8 px square beam through the

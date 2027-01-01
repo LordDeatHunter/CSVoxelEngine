@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// The sixteen directions track is laid in (every 22.5 degrees, index 0 along +X, turning toward +Z like the camera's

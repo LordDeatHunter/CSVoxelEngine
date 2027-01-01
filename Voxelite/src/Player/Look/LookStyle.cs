@@ -1,6 +1,6 @@
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>
 /// One choice of a <see cref="LookSlot"/> (<c>assets/data/look/&lt;slot&gt;/&lt;id&gt;.json</c>). It is drawn as a

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Sky.Islands;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Sky.Islands;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms.Terrace;
 
 /// <summary>
 /// Whether a waystone terrace fits at a place <see cref="HangingSiteSearch"/> tries, and on which row: rock over every post, near enough

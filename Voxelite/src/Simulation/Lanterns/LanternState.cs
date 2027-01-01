@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content;
+using Voxelite.Simulation.Chests;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Lanterns;
+namespace Voxelite.Simulation.Lanterns;
 
 /// <summary>One lantern's fuel and eight storage slots. Only authoritative active lanterns advance.</summary>
 public sealed class LanternState

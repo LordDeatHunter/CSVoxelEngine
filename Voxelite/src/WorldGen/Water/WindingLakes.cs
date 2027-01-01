@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using VoxelEngine.WorldGen.Volcanoes;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen.Volcanoes;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// The winding lakes of a Dynamic world: long, narrow, meandering lakes in the style of a mountain reservoir, snaking for

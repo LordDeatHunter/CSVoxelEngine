@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Player;
+using Voxelite.Networking;
+using Voxelite.Player;
 
-namespace VoxelEngine.Electricity;
+namespace Voxelite.Electricity;
 
 /// <summary>
 /// What the local player's right-click does to the wires: with a wire in hand the first click on a connector takes hold

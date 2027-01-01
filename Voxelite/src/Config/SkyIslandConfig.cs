@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The sky layer's worldgen knobs (<c>L-12</c>): the island zones, the floating
@@ -396,7 +396,7 @@ public static class SkyIslandConfig
 
     /// <summary>
     /// Half the width, in biome noise, of the band across <see cref="SkyFrostMinValue"/> where the sky eases from meadow
-    /// to frost (<see cref="VoxelEngine.WorldGen.Sky.SkyBiomeField.FrostWeight"/>): the sky grass fades from green to ice
+    /// to frost (<see cref="Voxelite.WorldGen.Sky.SkyBiomeField.FrostWeight"/>): the sky grass fades from green to ice
     /// blue across it and, in Dynamic worlds, a landmass's frost flora thins out across it instead of starting at a line.
     /// </summary>
     public const float SkyFrostBlendHalfWidth = 0.2f;

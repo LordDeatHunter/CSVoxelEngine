@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace VoxelEngine.Commands.Arguments;
+namespace Voxelite.Commands.Arguments;
 
 /// <summary>A finite number with an optional fraction, read under the invariant culture (a <see cref="double"/>).</summary>
 public sealed class NumberArgument : IArgumentType

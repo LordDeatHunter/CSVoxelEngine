@@ -1,11 +1,11 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Simulation.Barrels;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Logistics;
+using Voxelite.Simulation.Barrels;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.Logistics;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Logistics;
+namespace Voxelite.Tests.Simulation.Logistics;
 
 /// <summary>Fluid pipes (plans/TODO.md P-20).</summary>
 public sealed class FluidPipeTests

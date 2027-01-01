@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Simulation;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Data;
+using Voxelite.Effects.Climate;
+using Voxelite.Simulation;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// Meshes an arbitrary set of cells (a grown tree, its ground, a felled crown) with the real chunk

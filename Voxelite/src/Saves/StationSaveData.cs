@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// The JSON shape of a world's <c>stations.json</c> (<see cref="StationSaveCodec"/>): the campfires,

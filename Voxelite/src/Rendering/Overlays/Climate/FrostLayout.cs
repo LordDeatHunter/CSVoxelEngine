@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Rendering.Overlays.Climate;
+namespace Voxelite.Rendering.Overlays.Climate;
 
 /// <summary>
 /// The frost on the screen's border as geometry, GL-free, laid out once per aspect ratio (<see cref="Build"/>) and grown

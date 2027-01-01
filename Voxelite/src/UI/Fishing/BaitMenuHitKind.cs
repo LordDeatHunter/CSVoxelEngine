@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Fishing;
+namespace Voxelite.UI.Fishing;
 
 /// <summary>What a point on the bait menu lands on (<see cref="BaitMenuLayout.HitAt"/>).</summary>
 public enum BaitMenuHitKind

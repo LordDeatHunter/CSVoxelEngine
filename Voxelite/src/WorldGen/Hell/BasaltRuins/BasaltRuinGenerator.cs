@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Hell.BasaltRuins;
+namespace Voxelite.WorldGen.Hell.BasaltRuins;
 
 /// <summary>
 /// The cells of a basalt ruin (<see cref="BasaltRuinSite"/>): its room layout's cells as the collapse leaves them

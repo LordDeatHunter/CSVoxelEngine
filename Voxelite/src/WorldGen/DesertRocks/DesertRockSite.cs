@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.WorldGen.Funky;
-using VoxelEngine.WorldGen.Shapes;
-using VoxelEngine.WorldGen.Spires;
+using Voxelite.WorldGen.Funky;
+using Voxelite.WorldGen.Shapes;
+using Voxelite.WorldGen.Spires;
 
-namespace VoxelEngine.WorldGen.DesertRocks;
+namespace Voxelite.WorldGen.DesertRocks;
 
 /// <summary>
 /// One accepted desert rock formation (<see cref="DesertRockSites"/>): its kind and center, the solid forms it folds into

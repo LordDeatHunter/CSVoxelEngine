@@ -1,4 +1,4 @@
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire form of one <see cref="NetCellChange"/> in a <see cref="NetMessage.BlockChanges"/> or

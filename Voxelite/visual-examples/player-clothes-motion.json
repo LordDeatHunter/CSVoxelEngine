@@ -1,6 +1,6 @@
 {
   // The gi, a tunic over shorts and over a kilt, and a shirt tucked into a skirt, running to the side, to the camera and away.
-  // Run from OpenGLTest/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-clothes-motion.json.
+  // Run from Voxelite/ with VOXEL_TIME=260 VOXEL_SCRIPT=visual-examples/player-clothes-motion.json.
   "output": "visual/player-clothes-motion",
   "steps": [
     {"op": "creative", "on": true},

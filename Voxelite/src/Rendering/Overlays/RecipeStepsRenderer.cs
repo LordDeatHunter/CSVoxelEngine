@@ -1,15 +1,15 @@
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Data;
-using VoxelEngine.UI;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Steps;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Content;
+using Voxelite.Content.Arcana;
+using Voxelite.Data;
+using Voxelite.UI;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Steps;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The steps popup (<see cref="RecipeStepsView"/>, laid out by <see cref="RecipeStepsLayout"/>): a box per step with its

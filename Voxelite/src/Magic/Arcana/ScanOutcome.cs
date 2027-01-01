@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Magic.Arcana;
+namespace Voxelite.Magic.Arcana;
 
 /// <summary>What a study of <paramref name="Thing"/> does or did: the verdict and the aspects it teaches.</summary>
 /// <param name="Thing">The thing's key (<see cref="Content.Arcana.ArcanaThings"/>).</param>

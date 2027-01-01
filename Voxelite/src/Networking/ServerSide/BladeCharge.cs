@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// The server's own clock of a player's raised blade, which decides how charged a heavy blow may be: it starts when the

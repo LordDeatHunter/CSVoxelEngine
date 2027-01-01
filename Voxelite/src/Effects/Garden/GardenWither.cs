@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Garden;
+namespace Voxelite.Effects.Garden;
 
 /// <summary>
 /// How the leaves of a garden gate wither, GL-free: ring by ring outward from the heart, each cell first browning, then

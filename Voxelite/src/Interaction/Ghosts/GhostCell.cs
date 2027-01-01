@@ -1,4 +1,4 @@
-namespace VoxelEngine.Interaction.Ghosts;
+namespace Voxelite.Interaction.Ghosts;
 
 /// <summary>How one cell of a shown build stands in the world.</summary>
 public enum GhostCell

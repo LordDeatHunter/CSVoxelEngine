@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Posing;
+namespace Voxelite.Entities.Posing;
 
 /// <summary>A point on the skin of a posed rig (<see cref="RigSurface"/>).</summary>
 /// <param name="Part">The part it is on, an index into <see cref="RigSkeleton.Names"/>.</param>

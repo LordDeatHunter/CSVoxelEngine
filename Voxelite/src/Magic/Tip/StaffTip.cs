@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Content.Models;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Magic.Tip;
+namespace Voxelite.Magic.Tip;
 
 /// <summary>
 /// Where the magic leaves a held staff, GL-free: the point its held model names (<see cref="HeldModel.Tip"/>, a

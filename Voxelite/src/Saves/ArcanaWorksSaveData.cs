@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// The arcana works in <c>stations.json</c> (<see cref="StationSaveData.ArcanaWorks"/>): the alembics with what they hold

@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI.AmountMenu;
-using VoxelEngine.UI.Crafting;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Rendering;
+using Voxelite.UI.AmountMenu;
+using Voxelite.UI.Crafting;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The "how many?" popup's input (<see cref="AmountMenuView"/>): a ctrl-click on a row of the open chest or on an

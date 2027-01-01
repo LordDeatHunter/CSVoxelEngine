@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Book;
+namespace Voxelite.UI.Book;
 
 /// <summary>The Codex Arcana menu's pages.</summary>
 public enum BookMenuTab
@@ -9,6 +9,6 @@ public enum BookMenuTab
     Study,
     /// <summary>The discovered spells, each with its circle and its name.</summary>
     Spells,
-    /// <summary>The Field Guide's own pages (<see cref="VoxelEngine.UI.Guide.GuideView"/>), all there is in a Field Guide.</summary>
+    /// <summary>The Field Guide's own pages (<see cref="Voxelite.UI.Guide.GuideView"/>), all there is in a Field Guide.</summary>
     Guide,
 }

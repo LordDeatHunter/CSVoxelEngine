@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>The rules of a rat pack's make-up (<c>WildlifeManager</c>'s cave turn), GL-free: which packs a plague rat
 /// leads and how many rats come.</summary>

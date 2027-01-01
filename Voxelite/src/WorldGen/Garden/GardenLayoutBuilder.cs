@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// Lays a garden's dungeon out: a pure function of the site's hash and ground row. The hubs of the two upper floors stand

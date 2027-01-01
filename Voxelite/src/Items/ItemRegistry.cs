@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// Static singletons for every item: pure items from <c>assets/data/items/</c> plus one

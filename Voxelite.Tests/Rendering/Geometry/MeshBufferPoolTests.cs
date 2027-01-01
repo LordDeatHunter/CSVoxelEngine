@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using VoxelEngine.Data;
-using VoxelEngine.Rendering.Geometry;
+using Voxelite.Data;
+using Voxelite.Rendering.Geometry;
 using Xunit;
 
-namespace VoxelEngine.Tests.Rendering.Geometry;
+namespace Voxelite.Tests.Rendering.Geometry;
 
 /// <summary>
 /// The pool's threading rules: the mesh workers rent and the main thread returns, each thread through its own small

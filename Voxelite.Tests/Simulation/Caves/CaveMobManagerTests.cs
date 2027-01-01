@@ -1,12 +1,12 @@
 using System;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Caves;
-using VoxelEngine.WorldGen.Caves;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Caves;
+using Voxelite.WorldGen.Caves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Caves;
+namespace Voxelite.Tests.Simulation.Caves;
 
 /// <summary>The cave mobs' manager (<see cref="CaveMobManager"/>).</summary>
 public sealed class CaveMobManagerTests

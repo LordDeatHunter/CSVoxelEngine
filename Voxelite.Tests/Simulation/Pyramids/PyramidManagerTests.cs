@@ -1,18 +1,18 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Pyramids;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Pyramids;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.Garden;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.Pyramids;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Pyramids;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Pyramids;
+namespace Voxelite.Tests.Simulation.Pyramids;
 
 /// <summary>
 /// A pyramid's conquest, the way the world keeps it: its site-locked bricks are unbreakable until its pharaoh falls and

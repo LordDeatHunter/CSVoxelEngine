@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Waypoints;
+namespace Voxelite.UI.Waypoints;
 
 /// <summary>What of the waypoint UI is up over the map screen (<see cref="WaypointView"/>).</summary>
 public enum WaypointPage : byte

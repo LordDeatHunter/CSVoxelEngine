@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>The Lost Garden's room mobs over a loopback server.</summary>
 [Collection("Worldgen seed")]

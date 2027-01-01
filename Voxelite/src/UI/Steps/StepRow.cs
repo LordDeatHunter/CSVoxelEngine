@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.UI.Steps;
+namespace Voxelite.UI.Steps;
 
 /// <summary>One step of a <see cref="StepPlan"/>.</summary>
 /// <param name="Node">What the step gives (<see cref="StepWay"/>'s nodes).</param>

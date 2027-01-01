@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Saves;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks.Meshing;
+namespace Voxelite.Tests.Chunks.Meshing;
 
 /// <summary>Wood-damage sidecar preservation across an actual world save lifecycle.</summary>
 [Collection("Worldgen seed")]

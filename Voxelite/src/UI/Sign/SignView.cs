@@ -1,10 +1,10 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Simulation.Signs;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Menus;
+using Voxelite.Simulation.Signs;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Menus;
 
-namespace VoxelEngine.UI.Sign;
+namespace Voxelite.UI.Sign;
 
 /// <summary>The sign's edit screen, GL-free: whether it is up, the sign it writes on, one text field a line, the line
 /// being typed and how the lines are to line up. What a click or key does to the world is <c>SignInput</c>, what is drawn <c>SignRenderer</c>. Main thread

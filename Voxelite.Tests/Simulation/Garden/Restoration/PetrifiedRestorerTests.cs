@@ -2,16 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.Simulation.Garden.Puzzles;
-using VoxelEngine.Simulation.Garden.Restoration;
+using Voxelite.Audio;
+using Voxelite.Items;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.Garden;
+using Voxelite.Simulation.Garden.Puzzles;
+using Voxelite.Simulation.Garden.Restoration;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Garden.Restoration;
+namespace Voxelite.Tests.Simulation.Garden.Restoration;
 
 /// <summary>Restoring water at work.</summary>
 public sealed class PetrifiedRestorerTests

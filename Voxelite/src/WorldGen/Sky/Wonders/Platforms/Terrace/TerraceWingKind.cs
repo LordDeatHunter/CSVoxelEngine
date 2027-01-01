@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms.Terrace;
 
 /// <summary>What a smaller deck round a waystone terrace is for (<see cref="TerraceWings"/> builds them). A terrace never has two of a
 /// kind.</summary>

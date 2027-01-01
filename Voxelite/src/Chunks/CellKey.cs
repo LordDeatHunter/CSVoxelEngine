@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// Packs a world BLOCK cell into one <see cref="long"/> for the in-memory membership sets: the

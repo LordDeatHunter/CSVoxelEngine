@@ -1,5 +1,5 @@
 {
-  // The bushy canopy outline (LeafFringe): run from OpenGLTest/ with VOXEL_TIME=147. Shots land in
+  // The bushy canopy outline (LeafFringe): run from Voxelite/ with VOXEL_TIME=147. Shots land in
   // visual/leaf-fringe/. An oak is grown on the open grass patch at the desert's edge (ground top
   // y 10 at x 154, z 136) and filmed from the side, from below its crown and from above: every
   // outward leaf face should grow an X of crossed leafy fins that spill over the crown's edges and

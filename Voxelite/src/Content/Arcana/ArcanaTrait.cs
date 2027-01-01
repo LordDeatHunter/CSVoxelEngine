@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// One word of the ring-effect vocabulary (<c>assets/data/arcana/traits.json</c>): what a ring orb adds to any form, the

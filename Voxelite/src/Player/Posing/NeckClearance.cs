@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// Keeps the player's own open neck out of their first-person view, GL-free. The head is not drawn there, so a look down

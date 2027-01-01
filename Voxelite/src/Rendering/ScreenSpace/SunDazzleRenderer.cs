@@ -2,9 +2,9 @@ using System;
 using System.Numerics;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
-using VoxelEngine.Effects.Post;
+using Voxelite.Effects.Post;
 
-namespace VoxelEngine.Rendering.ScreenSpace;
+namespace Voxelite.Rendering.ScreenSpace;
 
 /// <summary>
 /// The sun dazzle: the blinding bloom of looking straight at the sun, over the whole frame, and

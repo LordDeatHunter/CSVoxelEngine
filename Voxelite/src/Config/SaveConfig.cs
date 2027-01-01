@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// World save tuning: the autosave cadence, the save writer's move retries and shutdown, the

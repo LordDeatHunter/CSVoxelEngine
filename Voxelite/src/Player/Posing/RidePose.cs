@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.Taming;
-using Pose = VoxelEngine.Player.PlayerModel.Pose;
+using Voxelite.Entities.Taming;
+using Pose = Voxelite.Player.PlayerModel.Pose;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// A rider's seat over every other leg and arm pose: on a walker (the camel) astride, thighs forward and spread down

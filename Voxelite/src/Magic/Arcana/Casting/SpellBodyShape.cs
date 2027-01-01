@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// What a <see cref="SpellBody"/> is drawn as; a byte on the wire, the last field of a <see cref="SpellBodyView"/>.

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Shapes;
+namespace Voxelite.WorldGen.Shapes;
 
 /// <summary>
 /// A solid shape in world cells: a pure test of one cell, and the inclusive box outside of which no cell is solid.

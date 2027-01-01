@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Player.Riding;
+namespace Voxelite.Player.Riding;
 
 /// <summary>
 /// A free place for a body to stand near a point: a rider getting off its mount, a tamed animal turning up beside its

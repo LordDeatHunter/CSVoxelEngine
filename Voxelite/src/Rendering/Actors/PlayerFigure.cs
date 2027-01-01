@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using Silk.NET.OpenGL;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Look;
-using VoxelEngine.Player.Posing;
+using Voxelite.Graphics;
+using Voxelite.Player;
+using Voxelite.Player.Look;
+using Voxelite.Player.Posing;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>One character as it is drawn: the body's texture painted for its <see cref="PlayerLook"/>, once more with the lids half
 /// down and once shut from its first blink on, and the texture of every style that has a model. The meshes are shared by every figure

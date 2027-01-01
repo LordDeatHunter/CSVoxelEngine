@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// Where a tower's roof altar and its forcefield dome are, from its record alone, so a client's mirror knows it too.

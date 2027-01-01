@@ -3,16 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Electricity;
-using VoxelEngine.Interaction;
-using VoxelEngine.Simulation.Building;
-using VoxelEngine.Tests.Interaction;
-using VoxelEngine.UI.Crafting;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Electricity;
+using Voxelite.Interaction;
+using Voxelite.Simulation.Building;
+using Voxelite.Tests.Interaction;
+using Voxelite.UI.Crafting;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Building;
+namespace Voxelite.Tests.Simulation.Building;
 
 /// <summary>
 /// Building sites in a live world: whatever is brought to one is in the pack, in the site or on the ground, never lost and

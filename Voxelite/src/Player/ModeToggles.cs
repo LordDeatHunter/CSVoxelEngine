@@ -1,7 +1,7 @@
 using Silk.NET.Input;
-using VoxelEngine.UI;
+using Voxelite.UI;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>The camera's keyboard mode latches: the creative toggle (C), the creative-only double-tap Space flight toggle and the sprint latch (<see cref="SprintToggle"/>).</summary>
 internal sealed class ModeToggles

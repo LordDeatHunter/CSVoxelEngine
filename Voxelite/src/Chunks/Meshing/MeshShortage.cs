@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks.Streaming;
+using Voxelite.Chunks.Streaming;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// What the near chunks do when the GPU has no memory for their meshes and giving up the far LOD was not enough: the

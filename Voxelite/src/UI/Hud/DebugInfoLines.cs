@@ -1,9 +1,9 @@
 using System;
 using System.Globalization;
 using System.Numerics;
-using VoxelEngine.Core;
+using Voxelite.Core;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// The text lines of the X overlay's info block (biome, light, chunk and local cell, facing), formatted from plain

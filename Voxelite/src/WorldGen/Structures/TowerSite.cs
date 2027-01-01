@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Structures;
+using Voxelite.Chunks;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// One accepted battle tower: where it stands, how big it rolled, what it is built of and which dressing templates its floors

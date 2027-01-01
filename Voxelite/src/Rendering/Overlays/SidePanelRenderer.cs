@@ -1,12 +1,12 @@
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.Items;
-using VoxelEngine.UI;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Data;
+using Voxelite.Items;
+using Voxelite.UI;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The [E] panel's side panel beside the inventory list (<see cref="SidePanelLayout"/>): the CRAFTING and EQUIPMENT

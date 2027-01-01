@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// One piece of a <see cref="FaceCluster"/>, in its face's own space: X and Y run along the face's two edges from its

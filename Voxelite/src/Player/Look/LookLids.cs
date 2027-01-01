@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>The paints of a pair of eyes with its lids down, beside the open one (<see cref="LookStyle.Paint"/>). Each holds both
 /// eyes, so any mix of them can be laid on a face.</summary>

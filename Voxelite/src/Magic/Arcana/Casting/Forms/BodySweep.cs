@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>One short move of a flying body's box through the cells, by the sweep every thrown thing uses
 /// (<see cref="BoxSweep"/>), reporting the solid cell that stopped it.</summary>

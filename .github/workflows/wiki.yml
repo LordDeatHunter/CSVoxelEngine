@@ -5,17 +5,17 @@ on:
     branches: [master]
     paths:
       - 'wiki/**'
-      - 'OpenGLTest/assets/**'
-      - 'OpenGLTest/src/WorldGen/Trees/**'
-      - 'OpenGLTest.WikiExport/**'
+      - 'Voxelite/assets/**'
+      - 'Voxelite/src/WorldGen/Trees/**'
+      - 'Voxelite.WikiExport/**'
       - 'CREDITS.md'
       - '.github/workflows/wiki.yml'
   pull_request:
     paths:
       - 'wiki/**'
-      - 'OpenGLTest/assets/**'
-      - 'OpenGLTest/src/WorldGen/Trees/**'
-      - 'OpenGLTest.WikiExport/**'
+      - 'Voxelite/assets/**'
+      - 'Voxelite/src/WorldGen/Trees/**'
+      - 'Voxelite.WikiExport/**'
       - 'CREDITS.md'
       - '.github/workflows/wiki.yml'
   workflow_dispatch:
@@ -45,7 +45,7 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Export tree growth data
-        run: dotnet run --project OpenGLTest.WikiExport -c Release -- wiki/public/data/trees wiki/public/data/sheets
+        run: dotnet run --project Voxelite.WikiExport -c Release -- wiki/public/data/trees wiki/public/data/sheets
       - name: Install wiki dependencies
         working-directory: wiki
         run: npm ci

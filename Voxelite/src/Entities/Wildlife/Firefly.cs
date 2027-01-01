@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The glowing flies, two species on one rig whose lantern (the tip of the abdomen) glows (the entity file's emissive

@@ -3,27 +3,27 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Data;
-using VoxelEngine.Entities;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Particles;
-using VoxelEngine.Player.Climate;
-using VoxelEngine.Player.Look;
-using VoxelEngine.Simulation.Maps;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Audio;
+using Voxelite.Content.Arcana;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Models;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Data;
+using Voxelite.Entities;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Magic.Arcana;
+using Voxelite.Particles;
+using Voxelite.Player.Climate;
+using Voxelite.Player.Look;
+using Voxelite.Simulation.Maps;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
-/// <summary>Loads <c>data/items</c> into <see cref="VoxelEngine.Items.ItemRegistry"/> (use action, tool, attack, fuel, crucible, spritesheet, held display, optional model), and once every block exists checks each declared use against the finished tables.</summary>
+/// <summary>Loads <c>data/items</c> into <see cref="Voxelite.Items.ItemRegistry"/> (use action, tool, attack, fuel, crucible, spritesheet, held display, optional model), and once every block exists checks each declared use against the finished tables.</summary>
 internal static class ItemLoader
 {
     internal static void LoadItems(List<(string Name, string Path)> files)

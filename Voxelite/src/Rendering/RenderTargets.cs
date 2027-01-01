@@ -1,13 +1,13 @@
 using System;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
-using VoxelEngine.Rendering.ScreenSpace;
+using Voxelite.Rendering.ScreenSpace;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// The window's size, the render size the world draws at (the window's scaled by the render scale,
-/// <see cref="VoxelEngine.Settings.RenderScales"/>) and the render targets sized to it: the linear HDR scene target every
+/// <see cref="Voxelite.Settings.RenderScales"/>) and the render targets sized to it: the linear HDR scene target every
 /// world pass renders into (and its color-only view), the scene copies the water pass
 /// refracts through, the half-resolution target of the underwater ray march and the
 /// godrays, and below 100% the post pass's display-space image the upscale stretches over the window.

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Chambers;
+namespace Voxelite.WorldGen.Chambers;
 
 /// <summary>
 /// What one site cell rolls before its neighbors are asked: whether it holds a chamber that fits (rolled, under enough

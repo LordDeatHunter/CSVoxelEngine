@@ -1,18 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Data;
-using VoxelEngine.Interaction;
-using VoxelEngine.Particles;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.Simulation.Swarms;
-using VoxelEngine.Whips;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Models;
+using Voxelite.Data;
+using Voxelite.Interaction;
+using Voxelite.Particles;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.Simulation.Swarms;
+using Voxelite.Whips;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>How a spritesheet item picks its frame each draw.</summary>
 public enum ItemAnimationMode
@@ -300,8 +300,8 @@ public abstract class Item
     public ExplosiveProfile? Explosive { get; internal init; }
 
     /// <summary>How strongly the item's sprite (or held model) glows in the world; 0 for one that does not.
-    /// <see cref="VoxelEngine.Graphics.ItemMeshCache"/> registers its textures with
-    /// <see cref="VoxelEngine.Rendering.EmissiveTextures"/>.</summary>
+    /// <see cref="Voxelite.Graphics.ItemMeshCache"/> registers its textures with
+    /// <see cref="Voxelite.Rendering.EmissiveTextures"/>.</summary>
     public float Emissive { get; internal init; }
 
     /// <summary>The sprite's emissive mask (red channel, laid out like the sprite and its frames), or null

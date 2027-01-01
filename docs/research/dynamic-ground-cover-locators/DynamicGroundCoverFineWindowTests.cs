@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen.Features;
+namespace Voxelite.Tests.WorldGen.Features;
 
 /// <summary>Two frozen climate windows for later naturally generated Jungle and Taiga fill controls.</summary>
 [Collection("Worldgen seed")]

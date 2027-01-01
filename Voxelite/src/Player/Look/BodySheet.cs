@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>
 /// Where the texels of the body's skin lie on the body: the box of each part and the rectangle of each of its sides in the sheet, as

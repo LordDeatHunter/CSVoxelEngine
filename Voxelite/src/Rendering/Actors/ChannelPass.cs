@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Garden;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
-using VoxelEngine.UI;
-using VoxelEngine.WorldGen.Garden.Puzzles;
+using Voxelite.Data;
+using Voxelite.Effects.Garden;
+using Voxelite.Graphics;
+using Voxelite.Player;
+using Voxelite.UI;
+using Voxelite.WorldGen.Garden.Puzzles;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The Lost Gardens' root channels: in the entity pass the tiles that turn and the root that comes to life, each from its

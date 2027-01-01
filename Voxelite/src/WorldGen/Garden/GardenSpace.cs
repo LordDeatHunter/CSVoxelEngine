@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// One space of a garden's dungeon: a hub, a hall, a room, a stair's shaft, the boss hall. Its <see cref="Box"/> is the

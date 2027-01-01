@@ -1,6 +1,6 @@
 {
   // The damp ground a wave leaves behind ("Damp shores" in docs/agents/rendering.md): run with
-  // VOXEL_SCRIPT=visual-examples/wet-shore.json VOXEL_TIME=147 from OpenGLTest/, once more at VOXEL_TIME=950 (dusk) and once with
+  // VOXEL_SCRIPT=visual-examples/wet-shore.json VOXEL_TIME=147 from Voxelite/, once more at VOXEL_TIME=950 (dusk) and once with
   // VOXEL_RENDERER=vulkan. Shots land in visual/wet-shore/. A lake whose shore is sand, stone, grass and planks side by side,
   // with a drop behind the first row of the planks and a block standing on the sand, over one wave; a wall and
   // a low one from the water, over another; then along the shore at a graze, the drop, a pier, and a pond whose shore stays dry.

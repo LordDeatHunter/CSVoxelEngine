@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.HellMobs;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Status;
-using VoxelEngine.WorldGen.Hell;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.HellMobs;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Status;
+using Voxelite.WorldGen.Hell;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Owns hell's mobs (<see cref="Hellbrute"/>s and <see cref="Cinderwitch"/>es) and the fire bolts the

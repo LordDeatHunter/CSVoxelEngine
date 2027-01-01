@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.Content.Recipes;
+namespace Voxelite.Content.Recipes;
 
 /// <summary>
 /// One recipe a powered machine works (plans/TODO.md P-21): any of <see cref="InputIds"/>, <see cref="InputCount"/> of it a

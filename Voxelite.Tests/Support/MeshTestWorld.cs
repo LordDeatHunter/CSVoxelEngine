@@ -1,8 +1,8 @@
 using System.Numerics;
-using VoxelEngine.Data;
-using VoxelEngine.WorldGen;
+using Voxelite.Data;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// Builds the smallest world a chunk can be meshed in: the center chunk plus its six face

@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Maps;
-using VoxelEngine.Simulation.Waystones;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Simulation.Maps;
+using Voxelite.Simulation.Waystones;
 
-namespace VoxelEngine.Tests.Items;
+namespace Voxelite.Tests.Items;
 
 /// <summary>
 /// Headless <see cref="IItemUseWorld"/> for item <c>OnUse</c> tests: queries answer from plain

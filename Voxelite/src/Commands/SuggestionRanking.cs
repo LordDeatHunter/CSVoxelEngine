@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>
 /// Orders completions for what is typed of the word: with nothing typed, all of them alphabetically; otherwise only

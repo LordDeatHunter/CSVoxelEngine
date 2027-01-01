@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// One compiled aspect of the new magic, immutable once <see cref="ArcanaLoader"/> has linked it: a base aspect from

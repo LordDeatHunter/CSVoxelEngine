@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Chests;
+namespace Voxelite.Simulation.Chests;
 
 /// <summary>
 /// What a chest screen has open: a chest block at a cell, the chest a cart carries (<see cref="CartId"/> above 0) or the

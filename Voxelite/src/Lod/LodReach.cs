@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Lod;
+namespace Voxelite.Lod;
 
 /// <summary>
 /// How far the far LOD may reach while the GPU has no memory for more: endless until geometry does not fit, then short of

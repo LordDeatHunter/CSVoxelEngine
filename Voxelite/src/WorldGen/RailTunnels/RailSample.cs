@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Railway;
+using Voxelite.Railway;
 
-namespace VoxelEngine.WorldGen.RailTunnels;
+namespace Voxelite.WorldGen.RailTunnels;
 
 /// <summary>
 /// One sample of a line's track (<see cref="RailLink.Samples"/>): the bed point, the horizontal unit normal (across the

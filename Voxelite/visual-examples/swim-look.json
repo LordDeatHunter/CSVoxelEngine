@@ -1,5 +1,5 @@
 {
-  // Swimming along the look, the paddle and the sprint boost: run from OpenGLTest/ with
+  // Swimming along the look, the paddle and the sprint boost: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_DEBUG=1 VOXEL_SCRIPT=visual-examples/swim-look.json
   // Shots land in visual/swim-look/. The world loads under a flying camera above the sea, so the swimmer never
   // drowns while it waits. Goggles on (they clear the underwater fog), in the Dynamic deep

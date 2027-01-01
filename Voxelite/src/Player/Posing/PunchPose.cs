@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using static VoxelEngine.Player.PlayerRig;
-using Pose = VoxelEngine.Player.PlayerModel.Pose;
+using static Voxelite.Player.PlayerRig;
+using Pose = Voxelite.Player.PlayerModel.Pose;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>The jab: its eased phase weights and the two-bone solve that drives the right fist along the aim, chambered then extended, with the torso lean and the off-hand counter.</summary>
 internal sealed class PunchPose

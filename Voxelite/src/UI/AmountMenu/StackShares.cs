@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.AmountMenu;
+namespace Voxelite.UI.AmountMenu;
 
 /// <summary>The one reading of the modifier keys over a stack, shared by every container's rows and Q in the [E] panel.</summary>
 public static class StackShares

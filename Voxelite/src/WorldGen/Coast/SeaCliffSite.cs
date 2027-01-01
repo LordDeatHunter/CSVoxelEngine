@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>
 /// One sea cliff site (<see cref="SeaCliffSites"/>): a point (<see cref="X"/>, <see cref="Z"/>) on the cliff coast's

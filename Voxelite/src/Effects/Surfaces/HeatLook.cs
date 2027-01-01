@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Surfaces;
+namespace Voxelite.Effects.Surfaces;
 
 /// <summary>
 /// The C# twin of the shaders' hot metal look (<c>HeatLook</c> in test-fragment.glsl and ui-fragment.glsl, two verbatim

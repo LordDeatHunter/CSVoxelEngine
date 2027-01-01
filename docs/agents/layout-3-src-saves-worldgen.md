@@ -1,6 +1,6 @@
 # Layout, part 3: Railway through WorldGen
 
-File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status, UI, VisualTest, WorldGen.
+File tree of `Voxelite/src/` (part 3 of 4): Railway, Saves, Simulation, Status, UI, VisualTest, WorldGen.
 
 ```
     Railway/                   # freely laid track and the carts on it (see railway.md); GL-free but RailwaySystem's wiring
@@ -75,7 +75,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       WoodDamageSaveReader.cs  # reads wood damage and marks rejected sidecars for preservation before replacement
       MapSaveCodec.cs          # reads/writes map.bin: the explored map's surface and sky tiles (colors and heights)
       ClientMapCache.cs        # a connected client's explored map, one file per server address and world
-      Waypoints/               # the player's waypoints on disk, namespace VoxelEngine.Saves.Waypoints
+      Waypoints/               # the player's waypoints on disk, namespace Voxelite.Saves.Waypoints
         WaypointSaveCodec.cs   # reads/writes waypoints.json
         WaypointKeeper.cs      # a world's waypoints between sessions: in its save folder, or beside a server's map cache
       MapSaveReader.cs         # reads map.bin and marks parser-rejected bytes for preservation before replacement
@@ -117,14 +117,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   smeltery), which melts next (NextToMelt), molten full sets -> the alloy, most sets first (Resolve)
       CampfireManager.cs       # block-entity registry for campfires: lit branch piles with a per-branch burn timer,
                                #   and the burnt branches crumbling into ash
-      Milking/                 # milking an animal, namespace VoxelEngine.Simulation.Milking (see "Milking" in entities.md)
+      Milking/                 # milking an animal, namespace Voxelite.Simulation.Milking (see "Milking" in entities.md)
         MilkingManager.cs      # the running milkings: a held bucket fills from the animal while the aim stays on it
         MilkInteraction.cs     # the bucket's right-click: starts one, wrongs a wild animal or shows one warning
         MilkingRules.cs        # the animal under a player's crosshair, asked alike by the click, the milking and the stream
         MilkJet.cs             # one pull's jet: how far down it has fallen, or its tail once it is cut off
         MilkStream.cs          # what everybody sees and hears of it: the jet of milk at each pull and its sound
         MilkClick.cs, MilkText.cs # what that click did; its warnings
-      Tapping/                 # rubber tapping, namespace VoxelEngine.Simulation.Tapping (see "Rubber trees and tapping" in trees.md)
+      Tapping/                 # rubber tapping, namespace Voxelite.Simulation.Tapping (see "Rubber trees and tapping" in trees.md)
         TapManager.cs          # the drained holes (latex left per cell, refilled each frame, saved and on the wire) and the running
                                #   taps: a held sap extractor drains its hole into the offhand container while the aim stays on it
         TapInteraction.cs      # the extractor's right-click: judges the cell, the hole and the offhand container, starts a tap or
@@ -145,7 +145,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       FallingCascade.cs        # the falls blocks woken by a neighbor's edit or fall: ring by ring, the free-hanging topple too
       FallingCubeShow.cs       # which cubes are drawn while their chunk's mesh is on the workers: none twice, none missing
       FallingBlockStrikes.cs   # a falling cube's blow on the players and mobs under it, by how far it fell
-      Fluids/                  # the fluid simulation, namespace VoxelEngine.Simulation.Fluids
+      Fluids/                  # the fluid simulation, namespace Voxelite.Simulation.Fluids
         FluidCells.cs          # the tick's cell access: its own ChunkCellCache and the Write hooks
         HotWater.cs            # the hot-water rule: a freezing fluid touching a heatsWater block or within its reach over it
         FluidFlow.cs           # the one definition of which way a fluid flows
@@ -161,25 +161,25 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         FluidWakeScanner.cs    # waking loaded chunks' water: the worker-found frontier and the border scan
       GoblinManager.cs         # goblins: AI tick, their thrown stones, melee damage at the impact
                                #   event, loot + carried flint on death, ring spawning (night surface; caves by biome weight)
-      Arcana/                  # the arcana works, namespace VoxelEngine.Simulation.Arcana (see "The arcana works" in arcana.md):
+      Arcana/                  # the arcana works, namespace Voxelite.Simulation.Arcana (see "The arcana works" in arcana.md):
                                #   ArcanaWorks (owns them, the gas at a table, what keeps it from infusing, save and wire), GasColumn and GasLayer (an
                                #   alembic's layered glass and its stir), StirOutcome, GasLayout (GL-free: the layers' heights
                                #   in the glass, the swirl), GasCodec, AlembicState/AlembicManager (smelting by steam),
                                #   OrbTableState/OrbTableManager (one orb infused per press), InfuseBlock (why it cannot start),
                                #   OrbOutput (the pipe that takes full orbs, or where they pop out), IArcanaWorksOutlet (drops,
                                #   sounds, item pipe sides), GasPipeManager (the gas pipes' transfer)
-      Camps/                   # goblin camps, namespace VoxelEngine.Simulation.Camps (see "Goblin camps")
+      Camps/                   # goblin camps, namespace Voxelite.Simulation.Camps (see "Goblin camps")
       Dummies/                 # TrainingDummies: the training dummies standing, placing, taking down, their damage numbers
       Discovery/CreatureDiscovery.cs # a creature enters its striker's Field Guide on the first hit; which kinds count
       Discovery/ScanDiscovery.cs # what the codex scans enters the Field Guide, and the page a block without one opens
-      Dungeons/                # a dungeon's sleepers, namespace VoxelEngine.Simulation.Dungeons (see "Sleepers")
+      Dungeons/                # a dungeon's sleepers, namespace Voxelite.Simulation.Dungeons (see "Sleepers")
         DungeonSleepers.cs     # lays sleepers dormant on occupied beds near players, wakes them (near, struck, alarms,
                                #   a chest opened), vacates their beds through the edit path
         SleeperBed.cs          # a sleeper bed's state: VacatedBit, IsOccupied
         SiteWarmup.cs          # asks for the sites near a player in the background, before the scans on them may run
         DungeonDiscovery.cs    # marks the mapped dungeons a player comes near, at their way in
         DungeonMarks.cs        # one player's discovered dungeons (DungeonMark: kind, column), saved and synced
-        Readouts/              # what the dungeon strip tells a player, namespace VoxelEngine.Simulation.Dungeons.Readouts
+        Readouts/              # what the dungeon strip tells a player, namespace Voxelite.Simulation.Dungeons.Readouts
           DungeonReadout.cs    # one player's: theme (DungeonThemeKeys), place, two DungeonRows of a DungeonPiece,
                                #   DungeonDoor, DungeonBoss, keys
           DungeonReadouts.cs   # every dungeon's IDungeonReader asked in turn: TowerReader, PyramidReader, GardenReader,
@@ -205,7 +205,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   CrucibleCharge (the pieces a pending charge stands for: the kiln's drawn pile, and the
                                #   unmelted charge dropped when a vessel leaves the hearth), PourView (where a pour's stream
                                #   lands and whether the local player's held pour shows)
-      Barrels/                 # the barrel, namespace VoxelEngine.Simulation.Barrels (see "Barrel")
+      Barrels/                 # the barrel, namespace Voxelite.Simulation.Barrels (see "Barrel")
         BarrelContents.cs      # what is in one: liquids by the ml, items by kind, the running recipe's progress; immutable
         BarrelFill.cs          # one liquid in it and its ml
         BarrelStack.cs         # one item in it and its count
@@ -231,7 +231,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   cleaning rules), SignWriting (one sign's lines and SignAlign)
       Stumps/                  # the log standing on a tree stump: StumpManager (placement, pick-up, wobble, save, snapshot),
                                #   StumpLog (one log's spot, turn and wobble), StumpInteraction (right-click place/lift, left-click blow)
-      Chests/                  # chest block entities, namespace VoxelEngine.Simulation.Chests (see "Chests (I-4)")
+      Chests/                  # chest block entities, namespace Voxelite.Simulation.Chests (see "Chests (I-4)")
         ChestManager.cs        # the registry by cell: state created on first use (a ruin chest rolls its loot), the
                                #   spill on a break and the stale sweep, the stations.json capture and restore
         ChestState.cs, ChestSlot.cs  # what a chest holds: per slot one stackable or one tool/gear instance
@@ -265,7 +265,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       KilnSnapshots.cs         # the kiln registry's stations.json and StationState shape (Capture, Restore, Write, Read)
       KilnManager.cs           # kiln block entities keyed by anchor: fuel, ignition, the crucible
                                #   slot and its melt loop, plus the multiblock integrity sweep
-      Drying/                  # the drying rack, namespace VoxelEngine.Simulation.Drying (see "Drying rack")
+      Drying/                  # the drying rack, namespace Voxelite.Simulation.Drying (see "Drying rack")
         DryingAir.cs           # what the air at a rack does: Dry, Roofed or Wet
         DryingRackManager.cs   # racks keyed by cell: the right-click, the drying tick, the sweep, save and wire
         DryingReadout.cs       # GL-free look-at line and bar of a rack
@@ -281,7 +281,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   PipeSweep (the sweep clock and gone-pipe cleanup every pipe kind shares),
                                #   FluidPipeManager (the fluid pipes: one source a transfer to
                                #   outlets and barrels, tannin from barrel to barrel; a smeltery's molten metal poured into molds), see "Machine side roles", "Item pipes and the wrench", "Fluid pipes"
-      Smithing/                # the iron works, namespace VoxelEngine.Simulation.Smithing (see "The bloomery and the anvil")
+      Smithing/                # the iron works, namespace Voxelite.Simulation.Smithing (see "The bloomery and the anvil")
         BellowsProbe.cs        # GL-free: the bellows cell a landing body came down on (its middle, then its footprint corners)
         BellowsSquash.cs       # display only: how far each bellows is pressed down by the player feet sunk into it, and
                                #   its swelling back; a squashed cell leaves the chunk mesh (SwingingCells)
@@ -294,7 +294,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SmithingReadout.cs     # GL-free look-at status lines of a bloomery, a coke oven, and a work station
         SmithingStations.cs    # the bloomeries, coke ovens, work stations and barrels as one unit (World.Stations.Smithing): update, save, wire, and
                                #   Select (a recipe pick)
-      WorkStations/            # the work station, namespace VoxelEngine.Simulation.WorkStations (see "Work stations")
+      WorkStations/            # the work station, namespace Voxelite.Simulation.WorkStations (see "Work stations")
         WorldStations.cs       # World component: every station and block entity manager, their wiring and their part of the frame
         WorkStationManager.cs  # anvils, fleshing beams and leather tables keyed by cell: a stack of one input (stack, take
                                #   back, the recipes Offered), the picked recipe (TrySelect, or the only one offered) and its
@@ -302,12 +302,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         WorkHitPulses.cs       # cosmetic: when each station was last hit, read off its state as it is drawn (the stack's jolt)
         StationToolManager.cs  # the tools lying on the crafting stations with their wear, keyed by main cell and upgrade: put,
                                #   take, wear, the sweep of what the state bits no longer say, save and wire
-      LeafDecay/               # leaf decay and the orphaned-wood crumble, namespace VoxelEngine.Simulation.LeafDecay
+      LeafDecay/               # leaf decay and the orphaned-wood crumble, namespace Voxelite.Simulation.LeafDecay
         LeafDecayManager.cs    # the composition root and facade: the scheduled cells, the tick and its slicing,
                                #   ScheduleAround/ScheduleBox from every edit path, TickLeaf/TickWood and the removal
         OrphanWoodCheck.cs     # the orphaned-wood test: the parent-chain fast path, the full TreeSupport search, frame memos
         TipHydration.cs        # the leaf hydration rule on world cells: best-first tip offsets, live tips, tip support
-      RandomTicks/             # Minecraft-style random ticks, namespace VoxelEngine.Simulation.RandomTicks (see "Random ticks")
+      RandomTicks/             # Minecraft-style random ticks, namespace Voxelite.Simulation.RandomTicks (see "Random ticks")
         RandomTickManager.cs   # the clock, the palette skip, the random draws per loaded chunk, the behavior table by id,
                                #   the weather draw after them, Speed (the scenario speed-up), ForceTick/ForceSnowfall (test seams)
         RandomTickCells.cs     # a behavior's cell access: cached reads, IsTopCovered, the frame's WeatheringInputs and
@@ -320,7 +320,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         FarmlandTick.cs        # farmland: moisture stage, grow the crop on wet farmland, dry bare or covered reverts to dirt
         Ripen.cs               # ripen: a harvestable plant (cotton) grows one stage back toward ripe
         Melt.cs                # melt: heat in reach takes snow a layer at a time and ice to air; warm snow thaws in the sun
-      Weathering/              # what the weather and heat do to blocks, namespace VoxelEngine.Simulation.Weathering (see "Random ticks")
+      Weathering/              # what the weather and heat do to blocks, namespace Voxelite.Simulation.Weathering (see "Random ticks")
         WeatherDraw.cs         # the weather's own random draw of column tops near the players, beside the random tick
         IWeatherDrawBehavior.cs # what the weather does to a drawn column top (Active, Chance, Visit)
         Roofs.cs               # whether anything over a cell keeps the weather off it (block fires, drying racks)
@@ -374,14 +374,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       GiantScarabSpawns.cs     # GL-free: the giant scarab's share of a cave turn, its desert cave floor search, the night surface's room
       Dinosaurs/               # DinosaurSpawns (where dinosaurs turn up and which one comes) and RaptorPacks (the pack hunt: who
                                #   holds, flanks or leaps), DinosaurRoam (groups on foot move on); the T-rex's TRexAttacks (its blows, its hold, the stones), TRexTrample (the way it breaks
-                               #   through leaves and thin trees) and DinosaurDread (the others keep away), namespace VoxelEngine.Simulation.Dinosaurs
-      SkyFauna/                # the sky islands' animals (see "The sky islands' animals"), namespace VoxelEngine.Simulation.SkyFauna
+                               #   through leaves and thin trees) and DinosaurDread (the others keep away), namespace Voxelite.Simulation.Dinosaurs
+      SkyFauna/                # the sky islands' animals (see "The sky islands' animals"), namespace Voxelite.Simulation.SkyFauna
         SkyFaunaSpawner.cs     # the sky's wildlife turn: mantas, the fox's clock, a herd, else a jellyfish
         SkyMantaSpawns.cs      # a group of mantas on an open ring between the islands
         CloudSheepHerds.cs     # a herd's spawn on a roomy meadow, its middle, its fear of galeraptors, scares passed on
         FoxPlace.cs            # a place a shrine fox may appear round (the player, or a bell pavilion or gate near them), and the try to put one there
         FoxCaches.cs           # lays and fills the chest a fox dug up, through the full edit path
-      SpawnBoosts/             # the spawn boosts (see "Spawn boosts"), namespace VoxelEngine.Simulation.SpawnBoosts
+      SpawnBoosts/             # the spawn boosts (see "Spawn boosts"), namespace Voxelite.Simulation.SpawnBoosts
         SpawnPlace.cs          # the places a player can stand in that a boost keys on (flags: shore, ocean, sandy shore, spider den)
         SpawnBoostRule.cs      # GL-free: one boost's row: places, kinds, interval, headroom, ring, tries, group
         SpawnBoostTable.cs     # GL-free: the rows (fish at a shore or at sea, crabs on a sandy shore, spiders in a den)
@@ -404,9 +404,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SpiderDenManager.cs    # hatches a broken sac, bursts trampled and nearby sacs, raises each den's broodmother
                                #   with her saved respawn cooldown
         WithheldDenSave.cs     # dens.json: which extra dens a saved world goes without, worked out at its first opening
-      Garden/                  # the Lost Garden's living side, namespace VoxelEngine.Simulation.Garden
+      Garden/                  # the Lost Garden's living side, namespace Voxelite.Simulation.Garden
         GardenMobManager.cs    # its room mobs: raising them (TrySpawn, Place), the wake rules, blows, seeds and bolts
-      Museum/                  # the museum pedestals (see "Museum pedestals" in content-blocks-items.md); namespace VoxelEngine.Simulation.Museum
+      Museum/                  # the museum pedestals (see "Museum pedestals" in content-blocks-items.md); namespace Voxelite.Simulation.Museum
         MuseumPedestals.cs     # their space and the bones in its first cells' state bytes: raise, set, take out, take down, the sweep
         Pedestal.cs            # one as its cells had it when read
         PedestalInteraction.cs # the right-click: a part in, crouched all out, the refusals
@@ -418,7 +418,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Igloos/                  # the living igloos (see "Igloos")
         IglooDwellers.cs       # stands a lived-in hall's yeti behind its fire when a player nears, with its saved
                                #   respawn cooldown
-      Caves/                   # cave spawning by cave biome, namespace VoxelEngine.Simulation.Caves (see "Cave mobs")
+      Caves/                   # cave spawning by cave biome, namespace Voxelite.Simulation.Caves (see "Cave mobs")
         CaveSpawnSearch.cs     # the cave spawn search's parameters: ring radii, tries, heights, light limits, allowed biomes
         CaveBiomeResolver.cs   # the delegate the search asks a standing cell's cave biome through (a test seam)
         CaveSpawnRules.cs      # GL-free: the biome masks, slimes everywhere but the magma deep, the goblin weight per biome,
@@ -437,16 +437,16 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         VolcanoBoss.cs         # the boss's summoning: an ember heart in the lava opening raises the Magma Elemental
         VolcanoDeck.cs         # the arena deck's breakable cells: cracked, glowing, fallen by the fight, grown back with none on
         VolcanoRockfall.cs     # the boss's boulders and bombs in flight: launched on a solved arc, gone when their mark lands
-      Explosives/              # everything that blows up, namespace VoxelEngine.Simulation.Explosives (see "Explosions" in
+      Explosives/              # everything that blows up, namespace Voxelite.Simulation.Explosives (see "Explosions" in
                                #   architecture-and-worldgen.md)
         ExplosionManager.cs    # owns what has a lit fuse: lights blocks, takes thrown sticks, sets off what is due within a
                                #   budget a frame, chains what a blast reaches
         Blast.cs               # one blast: center, radius, damage, owner, and the damage at a distance
         BlastCrater.cs         # the hole it makes: clears the sphere, its loot, what lost its support, then the world's hooks
         BlastHarm.cs           # what it does to players and mobs: damage by distance and a shove
-      Garden/                  # the Lost Garden's living side, namespace VoxelEngine.Simulation.Garden
+      Garden/                  # the Lost Garden's living side, namespace Voxelite.Simulation.Garden
         GardenBossManager.cs   # raises a boss in its hall, runs and bills its fight, keeps its room mobs, reports its defeat once
-      Pyramids/                # the desert pyramids' living side, namespace VoxelEngine.Simulation.Pyramids (see "Desert
+      Pyramids/                # the desert pyramids' living side, namespace Voxelite.Simulation.Pyramids (see "Desert
                                #   pyramids" in layers-and-structures.md)
         PyramidManager.cs      # a record per visited pyramid; raises the pharaoh, wakes sarcophagi, runs the traps,
                                #   conquers on the pharaoh's death; the site lock (IsLocked); saves and the client's boxes
@@ -460,20 +460,20 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   with a tell, set off by a player's step, hurting mobs too; the darts in flight
         PyramidMobRules.cs     # GL-free: when the desert's surface mummies spawn (night, rarely day) and sink (day, outside a
                                #   pyramid, their leave spent)
-      Traps/                   # the traps the pyramids and the jungle shrines share, namespace VoxelEngine.Simulation.Traps
+      Traps/                   # the traps the pyramids and the jungle shrines share, namespace Voxelite.Simulation.Traps
         DartRows.cs, TrapDarts.cs  # a row that fires after its tell; the darts in flight and whom they hit
         SpikeTiles.cs, SpikeBlocks.cs  # tiles that warn, thrust and draw back; the blocks a set of them is made of
       Shrines/                 # the jungle shrines' living side (see "Jungle shrines" in layers-and-structures.md), namespace
-                               #   VoxelEngine.Simulation.Shrines
+                               #   Voxelite.Simulation.Shrines
         JungleShrineManager.cs # a record per visited shrine; the bowls' clicks, traps, nests, sinking doors, site lock, saves, wire
         JungleShrineRecord.cs, ShrineBowls.cs  # what a world remembers of one; a stone passed from bowl to bowl
         DoorBolt.cs            # the bolt in the lower door, heaved up notch by notch from below
       OpenedSites.cs           # a client's boxes of the conquered or opened sites, as the station snapshot carries them
-      Scenes/                  # cutscenes, namespace VoxelEngine.Simulation.Scenes (see "Scenes" in player-systems.md)
+      Scenes/                  # cutscenes, namespace Voxelite.Simulation.Scenes (see "Scenes" in player-systems.md)
         SceneStage.cs, Scene.cs  # takes players to watch camera shots, spares them, gives each back once; one scene's clock
       SiteLocks.cs             # the world's one site lock over the pyramids, Lost Gardens and jungle shrines (ChunkManager.SiteLock) and
                                #   its chest lock over the towers too (ChunkManager.ChestLock)
-      Garden/                  # the Lost Gardens' rules, namespace VoxelEngine.Simulation.Garden (see "Lost Gardens" in
+      Garden/                  # the Lost Gardens' rules, namespace Voxelite.Simulation.Garden (see "Lost Gardens" in
                                #   layers-and-structures.md)
         GardenManager.cs       # a record per garden players came near: the lock, the placing rule, a hand on a gate, Conquer, saves,
                                #   the wire; ticks the rest of this folder
@@ -498,7 +498,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         StatueInteraction.cs   # the right-click on one: give a unit, take it back, touch
         StatuePose.cs          # the figure's IBonePose: head yaw and pitch, arms from hanging to held out, turning wrists, cupped hands
         StatueLook.cs          # how a figure looks at one moment (pose, tremor, cracks) and the matrix of what it holds
-        Puzzles/               # the puzzles at play, namespace VoxelEngine.Simulation.Garden.Puzzles
+        Puzzles/               # the puzzles at play, namespace Voxelite.Simulation.Garden.Puzzles
           GardenPuzzles.cs     # World component: wakes, ticks and shows them, uses and steps, finished rooms, saves, mirrors
           GardenPuzzleState.cs # what is remembered of one: garden, room, kind, bytes
           LivePuzzle.cs        # a puzzle's living half: Use, Step, Tick, Looks, FaceOf, its state
@@ -507,16 +507,16 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           ChannelFlow.cs, ChannelTileFlow.cs  # the root channels' water on its way: filling, draining, turning tiles, leaks
           IPuzzleStage.cs      # the world as a puzzle sees it: a sound, a drop, a cell, a body, a statue's hands
           IGardenRooms.cs, FinishedRooms.cs  # where a solved room is reported; the plain stand-in
-        Restoration/           # restoring water at work, namespace VoxelEngine.Simulation.Garden.Restoration
+        Restoration/           # restoring water at work, namespace Voxelite.Simulation.Garden.Restoration
           PetrifiedRestorer.cs # soaks petrified drops and turns one of a pile at a time back (authoritative)
           PetrifiedSoak.cs     # whether a drop is soaking: one rule for the simulation and every side's show
           DryGround.cs         # the standable cell nearest to a cell of water
-      Swarms/                  # the insects weapons call, namespace VoxelEngine.Simulation.Swarms (see "Called swarms" in player-systems.md)
+      Swarms/                  # the insects weapons call, namespace Voxelite.Simulation.Swarms (see "Called swarms" in player-systems.md)
         SwarmManager.cs        # World component: calls, caps, hunts, bites; Swarm.cs one swarm's flight and phases
         SwarmPrey.cs           # whom a swarm may bite, and the nearest of them
         SwarmBoard.cs          # the views posted (authoritative) or mirrored (client); SwarmView.cs, SwarmKind.cs, SwarmPhase.cs
         SwarmCall.cs           # what an item calls: a kind and how many
-      Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower
+      Tower/                   # the battle tower's simulation, namespace Voxelite.Simulation.Tower
         SkeletonManager.cs     # the skeletons: forced spawn only (Spawn(position), under the hard cap), the rake at
                                #   its impact, the arrows (MobMissiles), loot, despawn, client mirrors; no ring spawn; reports a
                                #   bound skeleton's despawn, leash release or idle crumble back to its piles (TakeReleased,
@@ -571,7 +571,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   any of its wood cells, or down a column; or plant a sapling), GrowFurther in a
                                #   WorldTreeSpace, write the difference back (wood, shells, leaves, the climbing spiral);
                                #   TreeGrowthResult.cs / TreeGrowthStatus.cs are its result
-      Maps/                    # the map items' places, namespace VoxelEngine.Simulation.Maps (see "Tower, volcano, pyramid and lost garden maps")
+      Maps/                    # the map items' places, namespace Voxelite.Simulation.Maps (see "Tower, volcano, pyramid and lost garden maps")
         MapPlace.cs            # Tower / Volcano / Pyramid / LostGarden / Den: the kinds of place a map marks
         MapPlaces.cs           # each kind's content name (and map icon), label, locate range, worlds and toast texts
         PlaceMarks.cs          # the places of one kind a player marked (columns, marking order; a VersionedSet), saved as [x, z] pairs
@@ -580,7 +580,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Growing/TreeTending.cs   # World component: the sapling clock and the trees ash, spells and scripts push on
       Landmarks/WorldLandmarks.cs # World component: the managers of the towers, pyramids, shrines, gardens, dens, igloos, nests and ents
       Populations/MobPopulations.cs # World component: every mob manager and its live mobs, and a client's mirror frame
-      Waystones/               # the waystone registry and discovery, namespace VoxelEngine.Simulation.Waystones (see "Waystones")
+      Waystones/               # the waystone registry and discovery, namespace Voxelite.Simulation.Waystones (see "Waystones")
         DiscoveredWaystones.cs # GL-free: one player's discovered waystones (cell + name at discovery) and their version
         WaystoneDiscovery.cs   # what one player's activation came to: the record, may rename, new to the player
         WaystoneManager.cs     # the world's registry keyed by the lower half's cell: lazy records, first discoverer, rename,
@@ -790,7 +790,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         MenuBackdrop.cs        # GL-free backdrop motion: the snapshot's drifting cover
         BackdropImage.cs       # GL-free snapshot work: shrink (box average) for saving, the cut on a world's row, the loading
                                #   screen's light blur; an older pre-blurred snapshot passes through
-        Character/             # the main menu's character page, GL-free (namespace VoxelEngine.UI.Menus.Character)
+        Character/             # the main menu's character page, GL-free (namespace Voxelite.UI.Menus.Character)
           CharacterCategory.cs, CharacterCategories.cs # the tabs in their two rows, and each one's name, slot, options and tiles' look
           CharacterChoice.cs, CharacterChoices.cs # the rows of buttons over the tiles: body type, bust, which eye, two eye colors, the closed eye; the lines about hidden socks and scars
           ScarPlaces.cs        # what the page calls the place a scar is on
@@ -917,7 +917,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Lightning.cs             # a storm's flashes as a pure function of the clock (every client flashes together)
       RoofMap.cs               # where falling weather stops around the eye: the floor over the first cover per column
       RainRipples.cs           # rain landing on open water around the eye starts small splash ripples (sampled landings)
-    Whips/                     # the whips, GL-free, namespace VoxelEngine.Whips (see "Whips" in entities.md)
+    Whips/                     # the whips, GL-free, namespace Voxelite.Whips (see "Whips" in entities.md)
       WhipProfile.cs           # an item's whip numbers and models, with the damage of a charge
       WhipCharge.cs            # the hold: wind-up, charge, lash, rest
       WhipAttack.cs            # the local player's whip: feeds the hold, sends it, lands the blow
@@ -1010,11 +1010,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   miss and in TerrainGenerator.Climate (off in production)
       WorldgenStageTimer.cs    # test/probe seam: per-stage wall time of ChunkTerrainFill.GenerateBlockData,
                                #   passed explicitly (null in production)
-      RiverCountry/            # the jungle's river country (see "River country"); namespace VoxelEngine.WorldGen.RiverCountry
+      RiverCountry/            # the jungle's river country (see "River country"); namespace Voxelite.WorldGen.RiverCountry
         JungleRivers.cs        # its weight and line, opened rivers, side arms, fords, islands, bends, shores, what a shore wears
         RiverGround.cs         # what a shore column wears: nothing, bank or mud
         RiverCountryFlora.cs   # its plants: rafts and pads, reeds, taro, flower drifts, fan palms, ferns, grass
-      Water/                   # Dynamic big water (see "Big water"); namespace VoxelEngine.WorldGen.Water
+      Water/                   # Dynamic big water (see "Big water"); namespace Voxelite.WorldGen.Water
         BigRivers.cs           # the big-river grade (mask x climate) and the channel width, valley width, floodplain
                                #   share and bed depth it scales; grade 0 is the ordinary river
         RiverShape.cs          # irregular rivers: width and pool depth along the course, the second meander warp,
@@ -1025,13 +1025,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   win), Carve (the land height term), Sample (water, floor, ravine guard), NearFootprint
         WindingLakeSite.cs     # an accepted winding lake: depth, islet threshold, reach, main reach and two arms
         LakeReach.cs           # one meandering reach of a winding or grand lake: its bends, PointAt, the distance to its line
-        Grand/                 # grand lakes; namespace VoxelEngine.WorldGen.Water.Grand
+        Grand/                 # grand lakes; namespace Voxelite.WorldGen.Water.Grand
           GrandLakes.cs        # Shape (basin, banks, raised sides: a land height term), Sample (water, guard), FormSoil, TryForm,
                                #   NearWater, the verdict cache
           GrandLakeVerdict.cs  # the hashed verdict: the lays, what they are cut and scored by, the forms along the shores
           GrandLakeSite.cs     # an accepted grand lake: line, depth, reach, forms, width along it
           GrandLakeClimate.cs  # the climate and range weights Shape fades its raised sides by
-        Shores/                # shore forms; namespace VoxelEngine.WorldGen.Water.Shores
+        Shores/                # shore forms; namespace Voxelite.WorldGen.Water.Shores
           ShoreFormKind.cs     # calm, knob, tongue, hook, headland, bay, inlet, islands
           ShoreForm.cs         # one form: a chain of discs (ShoreNode) of land or of water, its crest, trees and woodland
           ShoreForms.cs        # a lake's forms and where a column lies against them (Sample)
@@ -1050,7 +1050,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         WaterSeal.cs           # the Compute hook that banks dry columns up to a raised neighbor
         ElevatedWaterSeal.cs   # Stage.WaterSeal: stone (or obsidian) under and beside raised water and the cascades at its steps, across chunk borders
         ChamberSeaSeal.cs      # FillWater's chamber guard: chamber air stays dry under the sea, the flooded cells beside it turn to rock
-      UnderJungle/             # the underground jungle, the cavern land under the jungles (Dynamic only); namespace VoxelEngine.WorldGen.UnderJungle
+      UnderJungle/             # the underground jungle, the cavern land under the jungles (Dynamic only); namespace Voxelite.WorldGen.UnderJungle
         UnderJungleLand.cs     # the public pure query: Contains, IsOpenFloor, IsOpenGround, ColumnAt, TryFindNearest; its cave
                                #   biome (IsBiomeAt, ExpandBiome), EyeGlow, MayTouch
         JungleHall.cs, JungleHalls.cs  # a hall, its pockets and ways; one hall per cell where the jungle over it holds
@@ -1059,10 +1059,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         LandChunk.cs, JungleFall.cs  # a chunk's finished columns (banks, terrace falls, springs), cached; the falls from the roof
         UnderJungleStamp.cs, UnderJungleGround.cs, UnderJungleTrees.cs  # digging it; its blocks and plants; its trees
         UnderJungleMires.cs    # its tar and deep mud pits
-      Fossils/                 # the dinosaurs' bones in the rock (Dynamic only); namespace VoxelEngine.WorldGen.Fossils
+      Fossils/                 # the dinosaurs' bones in the rock (Dynamic only); namespace Voxelite.WorldGen.Fossils
         FossilSites.cs         # where they lie: the underground jungle's floor, walls and tar pits, the desert's rock formations; the stamps
         FossilFind.cs          # one find: the skull and rib cage shapes, small and large, its fossil cells, writing its share of a chunk
-      Volcanoes/               # Dynamic cone, owned crater floor, the dungeon shaft and the deep chamber; namespace VoxelEngine.WorldGen.Volcanoes
+      Volcanoes/               # Dynamic cone, owned crater floor, the dungeon shaft and the deep chamber; namespace Voxelite.WorldGen.Volcanoes
         VolcanoSite.cs         # immutable accepted site with optional deep integer axis
         VolcanoDeep.cs         # explicit deep-volume data, default none on synthetic surface-only sites
         VolcanoSites.cs        # static cached Q0 verdict, exact crater scan and owned-box exclusion
@@ -1079,7 +1079,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         VolcanoCell.cs         # what an owned cell is stamped as: rock kinds, lava, air, chest, slab, wall, lights, chain
         VolcanoStamp.cs        # normal/probe post-strata owned volume writes and state reset
       Shrines/                 # the jungle shrines (see "Jungle shrines" in layers-and-structures.md); namespace
-                               #   VoxelEngine.WorldGen.Shrines
+                               #   Voxelite.WorldGen.Shrines
         JungleShrinePlacement.cs  # one shrine a square, the cached verdict, the exclusion questions, SitesNear, TryFindNearest
         JungleShrineSite.cs    # a planned shrine: its frames, pieces and features, its cells by chunk, Front and Exit
         ShrinePlanner.cs       # plans a square from a hall's wall up; raises the parts of a way that holds
@@ -1093,7 +1093,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ShrineCarvings.cs      # how the carved stones are turned: masks in the middle, serpents looking in to them
         ShrineCanvas.cs, ShrinePalette.cs  # the cells while it is built, packed by chunk; its block ids
       Pyramids/                # the desert pyramids (see "Desert pyramids" in layers-and-structures.md); namespace
-                               #   VoxelEngine.WorldGen.Pyramids
+                               #   Voxelite.WorldGen.Pyramids
         PyramidPlacement.cs    # one hashed candidate per cell, the cached site verdict, SitesNear, the exclusion box
         PyramidSite.cs         # an accepted site: center, base, half-width, steps, entrance face, sunk side, the local
                                #   frame (ToLocal/ToWorld), its layout and features
@@ -1118,7 +1118,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         PyramidCoffin.cs       # a coffin's two cells as generated: head, foot and their shared state
         PyramidPalette.cs      # the blocks a pyramid is built of, resolved once after content loads
       Garden/                  # the Lost Gardens (see "Lost Gardens" in layers-and-structures.md); namespace
-                               #   VoxelEngine.WorldGen.Garden
+                               #   Voxelite.WorldGen.Garden
         GardenPlacement.cs     # one roll per sky landmass, the cached site verdict, who keeps off it, Stamp, SitesNear, TryFindNearest
         GardenSite.cs          # an accepted site: cell, middle, ground row, facing, hash, layout, the local frame, Holds, SpaceAt
         GardenShape.cs         # the garden's own plate, keel and hill over the landmass's columns; the least hill the layout trusts
@@ -1144,14 +1144,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GardenOutcrop.cs       # a rock outcrop on the hill
         GardenKnoll.cs         # a swell of the hill
         GardenPalette.cs       # the blocks a garden is built of, resolved once after content loads; a gate's blocks
-        Statues/               # where a garden's statues stand and look; namespace VoxelEngine.WorldGen.Garden.Statues
+        Statues/               # where a garden's statues stand and look; namespace Voxelite.WorldGen.Garden.Statues
           QuietStatue.cs       # the one statue of a quiet room, clear of whatever else is there
           GardenStatueSpot.cs, StatueSign.cs  # one statue as carved, in the garden's frame; the sign on its plinth
           StatueBody.cs        # its measures: plinth, neck, eyes, how far a neck turns, Gaze and LookAt
           StatueRow.cs         # room for statues in a row along a wall, clear of the doorways
           HoldingStatues.cs    # the puzzle of three statues that each want one plant: the layout
           WatchingStatues.cs   # the puzzle of statues whose gazes cross at one button among decoys: the layout
-        Puzzles/               # the furniture of the puzzle rooms, namespace VoxelEngine.WorldGen.Garden.Puzzles
+        Puzzles/               # the furniture of the puzzle rooms, namespace Voxelite.WorldGen.Garden.Puzzles
           IGardenPuzzle.cs, GardenPuzzleKinds.cs  # a kind of puzzle, and the pool of them
           FlowerSequence.cs, HiddenWall.cs, CountingDials.cs, StatueGifts.cs, WatchedButton.cs, RootChannels.cs, SafePath.cs,
                                #   TallClimb.cs, Waterfall.cs: the kinds
@@ -1171,7 +1171,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   in a row or a grid, its icons
           GardenPuzzleBlocks.cs, PuzzleFlower.cs, GardenThing.cs  # the blocks, the flowers, the things to count
           GardenCell.cs        # a cell in the garden's frame
-      Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean
+      Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace Voxelite.WorldGen.Ocean
         ArchipelagoShelf.cs    # the Dynamic shallow floor under archipelago ellipses (Lift, Weight, TopAt, PastRim)
         OceanHabitatField.cs   # four-corner generated warmth interpolation, fill admission and explicit-input labels
         OceanHabitatBlocks.cs  # one-time name resolution for coral and moss stamp IDs
@@ -1188,10 +1188,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SeaReach.cs            # whether a column, or any column of a disc, is sea: the coast verdict of the oasis and the meteor crater
         OceanFormationCaps.cs  # habitat floor material (or gravel) on formation tops that face open water
         OceanFormations.cs     # the 3D ocean rock in regional patches: lattice-sampled shelves and arches added into source water
-      Coast/                   # the Dynamic sea shore and its small offshore features; namespace VoxelEngine.WorldGen.Coast
+      Coast/                   # the Dynamic sea shore and its small offshore features; namespace Voxelite.WorldGen.Coast
         WideBeaches.cs         # the wide beach biome's strength, weight, profile and noise shares; TryFindNearest
         BeachProps.cs          # what lies and grows on a wide beach: shells, starfish, driftwood, seaweed, stones, fronds, grass
-        Wrecks/                # the shipwrecks (see "Shipwrecks"), namespace VoxelEngine.WorldGen.Coast.Wrecks
+        Wrecks/                # the shipwrecks (see "Shipwrecks"), namespace Voxelite.WorldGen.Coast.Wrecks
           ShipwreckSite.cs     # one wreck: center, ground, the way its whole end points, bow or stern, its blueprint
           ShipwreckSites.cs    # where wrecks lie (a hashed cell, the fit rules); TryGetSite (cached), TryFindNearest, Stamp
           ShipHull.cs          # the tilted half hull as a function of a point: skin, ribs, deck, hold
@@ -1204,7 +1204,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         CoastFeatureSite.cs    # one accepted site: center, kind, coast land biome, hash
         CoastFeatureShape.cs   # a site's solid cells (stack with capped drips, arch over a passage, skerry mounds, islet dome)
         CoastFeatures.cs       # hashed shallow-band sites (cached) and the stamp into a chunk's air and source water
-      Caves/                   # the overworld cave biomes, namespace VoxelEngine.WorldGen.Caves
+      Caves/                   # the overworld cave biomes, namespace Voxelite.WorldGen.Caves
         CaveBiome.cs           # Plain / FrozenEcho / DesertEcho / Crystal / Fungal / MagmaDeep, apart from the surface Biome
         CaveCellRole.cs        # Interior / Wall / Floor / Ceiling: where a rock cell sits against the open cave
         BiomeStone.cs          # each biome's own stone where the cave palette left plain rock: the frozen/desert
@@ -1237,7 +1237,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         CaveRichness.cs        # a Y-band ore's threshold shift per cave biome (negative richer)
         CaveOres.cs            # the exclusive ores (amethyst, jade, cinnabar; seeds 183-185): HasOre, the stamp (plain
                                #   stone of its own biome, one merged host scan) and its band
-      Chambers/                # the domed cave chambers (Dynamic only), namespace VoxelEngine.WorldGen.Chambers (see
+      Chambers/                # the domed cave chambers (Dynamic only), namespace Voxelite.WorldGen.Chambers (see
                                #   "Cave chambers" in biomes.md)
         ChamberSites.cs        # the jittered site grid: candidates (cover, barrier, owned boxes), links to near
                                #   neighbors, the built site per cell (GenerationalCache), Gather by box, AnyTouches
@@ -1262,7 +1262,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   (floor, roof, lanes and free floor), PillarForm and PillarSpec, SpireForm, ShardForm,
                                #   OrganPipeForm, PendantForm, TableRockForm, HeldSlabForm, HillForm, TerraceForm,
                                #   CurtainForm, LedgeForm, BridgeForm, ArchForm, StackForm, BoulderForm, SinkholeDrop
-      Desert/                  # the Dynamic desert's life zones, namespace VoxelEngine.WorldGen.Desert
+      Desert/                  # the Dynamic desert's life zones, namespace Voxelite.WorldGen.Desert
         DesertZones.cs         # the life field (dead, plain, lively shares), red ground, the dune profile and the dead-sand ridges
         DesertSkeletons.cs     # hashed large skeletons on dead sand: spine, rib arcs, skull, stamped into air
         OilPools.cs            # the deep desert's oil pools: the cached BowlPool site per cell, the clearances, Meets, /locate's search
@@ -1270,7 +1270,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SaltFlats.cs           # the desert's salt flats: the cached site per cell, Meets, /locate's search, the stamp of pan and crusts
         SaltFlat.cs            # one flat: its lobed outline, level, bank slope and the fit to the ground
         DesertLandmarks.cs     # what the oil pools and the salt flats keep off: spawn, big features, oases, springs, wells, ruins, skeletons
-      Hell/                    # the realm under the barrier band, namespace VoxelEngine.WorldGen.Hell
+      Hell/                    # the realm under the barrier band, namespace Voxelite.WorldGen.Hell
         HellGenerator.cs       # hell's endless layers: cavern pockets over hellrock slabs on a 3D lattice noise (seed
                                #   offset 163), pools ponding the floors' dips, the biome skins (Classify over the
                                #   open field); BlockAt equals the stamp, which owns every cell at or below HellTopY
@@ -1286,7 +1286,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         HellFlora.cs           # the vines and ground plants of a pocket's air cell, part of HellGenerator's one rule
         HellTrees.cs           # hell trees: one per 8x8 cell and layer, a pure function grown in a HellTreeSpace,
                                #   cached, stamped into every chunk it crosses; none near a basalt ruin
-        BasaltRuins/           # the basalt ruins in hall cores (see "Basalt ruins"), namespace VoxelEngine.WorldGen.Hell.BasaltRuins
+        BasaltRuins/           # the basalt ruins in hall cores (see "Basalt ruins"), namespace Voxelite.WorldGen.Hell.BasaltRuins
           BasaltRuinLanding.cs # where /locate basalt_ruin lands: a clear cell over a standing floor in the first room
           BasaltRuinPlacement.cs # one hashed 128-block cell per layer (salt 0x5E81, TryRoll), hall-core sites, the cached site, the
                                #   per-chunk stamp, SiteCovering/SiteNear
@@ -1295,7 +1295,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           BasaltRuinDecay.cs   # the collapse: smooth hashed keep heights, fallen slab patches, weathering, floor rubble
         HellTreeSpace.cs       # the ITreeSpace a hell tree grows in: its own cell's columns, pocket air only
         IHellField.cs          # the open field, row rules and biome lookups the hell rules read (point or stamp)
-      Sky/                     # the realm above the peaks, namespace VoxelEngine.WorldGen.Sky
+      Sky/                     # the realm above the peaks, namespace Voxelite.WorldGen.Sky
         CloudLayer.cs          # one solid cloud layer's shape (band, cover and detail noise, threshold, core): the
                                #   column rule and the air-only stamp the cloud patches and the cloud sea share
         CloudPatchGenerator.cs # the solid cloud patches in the CloudSlab band: a CloudLayer over a 2D patch noise
@@ -1382,7 +1382,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           SkyIslandFeature.cs  # what an island carries: None, Lake, Orchard, Hollow, Grove, Falls, Platform, Terrace
           SkyIslandFeatures.cs # the feature roll and how each is built into the finished land
           SkyIslandGround.cs   # the queries for what stands on or hangs under an island: TryFindLevel, TryUnderside
-        Wonders/               # the strange islands (see "Strange islands"), namespace VoxelEngine.WorldGen.Sky.Wonders
+        Wonders/               # the strange islands (see "Strange islands"), namespace Voxelite.WorldGen.Sky.Wonders
           SkyGrowths.cs        # what a strange island or its caves carry beside the land: cached, point query and stamp
           SkyGrowth.cs         # one island's cells, sorted by chunk, and their box
           SkyWonderSites.cs    # the nearest island with a feature and where a visitor lands on it (/locate)
@@ -1396,7 +1396,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           FallDigger.cs        # digs the pond and the stream's bed to the rim
           SkySpill.cs          # that bed: the stream's columns and the lanes it leaves the land in
           SkyFall.cs           # lays the stream and the fall that frays into spray
-          Platforms/           # the platforms hung under islands, namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms
+          Platforms/           # the platforms hung under islands, namespace Voxelite.WorldGen.Sky.Wonders.Platforms
             HangingStyle.cs    # the nine designs and the waystone terrace
             HangingMeasure.cs  # a floor's half sizes, the air over it and the lane of its way, by design and hash
             HangingSite.cs     # one platform's place: floor, turn, way down; its own (u, v) and the room it keeps
@@ -1411,7 +1411,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
             BrokenPlatform.cs  # the deck that lost a corner and sags
             StonePlatforms.cs  # the terrace and the round dais
             RoofedPlatforms.cs # the tea pavilion and the hut
-            Terrace/           # the wide terrace with a waystone's shrine, namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace
+            Terrace/           # the wide terrace with a waystone's shrine, namespace Voxelite.WorldGen.Sky.Wonders.Platforms.Terrace
               TerraceRoom.cs   # whether a terrace fits a place, its row, and the search for its smaller decks
               TerraceDeck.cs   # the main deck: posts, beams, rails, gate, balcony, furniture
               TerraceShrine.cs # the waystone's shrine, slim or broad, and where a visitor lands before it
@@ -1419,7 +1419,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
               TerraceWingKind.cs # tea, lookout, garden, nook
               TerraceWings.cs  # builds them, their stairs and bridges, and the chest
               TerraceWingKit.cs # lays cells in a smaller deck's (a, b)
-        Caves/                 # the caves in the large islands (see "Sky caves"), namespace VoxelEngine.WorldGen.Sky.Caves
+        Caves/                 # the caves in the large islands (see "Sky caves"), namespace Voxelite.WorldGen.Sky.Caves
           SkyCaveCarver.cs     # the roll, and the carving: chambers, ways, mouths, holes in roof and belly, pools
           SkyCaveRock.cs       # what rock a cave may take, on a lattice, and how far a mouth has to the open sky
           SkyCaveChambers.cs   # the search for a chamber's place and the shapes of each kind
@@ -1433,7 +1433,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           SkyCaveFloor.cs      # what a cave's floor wears
           SkyCaveGarden.cs     # what hangs in them, the crystals, the lights and the chest
           SkyCaveSites.cs      # the nearest island with caves (/locate) and whether a cell lies in one (the sky's spawns)
-        Homes/                 # the sky people's homes (see "The sky people's homes"), namespace VoxelEngine.WorldGen.Sky.Homes
+        Homes/                 # the sky people's homes (see "The sky people's homes"), namespace Voxelite.WorldGen.Sky.Homes
           SkyHomes.cs          # one lone site and one hamlet per cell, cached: CellAt, Covers, Meets, TryFindNearest, the stamp
           SkyLoneHomes.cs      # the search for a cell's one home, cliff house or pavilion with its gate
           SkyHamlets.cs        # the search for a cell's hamlet: the yard, the gate and pavilion, homes, beds, lanterns
@@ -1710,7 +1710,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SeaCliffCarver.cs      # the block stage: rock bands, lean, notch, rubble, hollows, the seal, the grotto glow;
                                #   CarvesAt, the point twin
       Wetlands/                # the swamp and mangrove biomes (see Biomes, "Swamps and mangroves"; Dynamic only),
-                               #   namespace VoxelEngine.WorldGen.Wetlands
+                               #   namespace Voxelite.WorldGen.Wetlands
         Wetland.cs             # the wetland weights (province 411, wet, not cold, lowland; mangrove also warm and coastal),
                                #   the sea-level hummock profile (412) and the surface mud (413)
         WetlandFlora.cs        # the wetlands' flora stage: pool lily pads and reeds, bank ferns and grass, mangrove root tangles
@@ -1741,12 +1741,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         StructureSearches.cs   # runs structure searches on the thread pool, completed on the main thread (World.Searches)
         StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window; WriteCell,
                                #   the one id + state cell write every packed-cell stamp shares
-        Citadels/              # the sky citadels (see "Sky citadels"), namespace VoxelEngine.WorldGen.Structures.Citadels
+        Citadels/              # the sky citadels (see "Sky citadels"), namespace Voxelite.WorldGen.Structures.Citadels
           SkyCitadels.cs       # per cell: the keep's island, the towers' islands, the bridges; cached; CellAt and the stamp
           CitadelSite.cs       # one accepted citadel: its keep, towers and bridges and the bounds it writes
           CitadelBuilding.cs   # a keep or tower: its template, center column and origin row; FloorY
           CitadelBridge.cs     # a bridge from one door's outside cell to the other's, deck rows at both ends; Steps
-        Dungeons/              # the buried dungeons (see "Buried dungeons"), namespace VoxelEngine.WorldGen.Structures.Dungeons
+        Dungeons/              # the buried dungeons (see "Buried dungeons"), namespace Voxelite.WorldGen.Structures.Dungeons
           DungeonPlacement.cs  # per kind: hashed cells, the layout (heart first), the entry room (farthest from the heart),
                                #   the shaft's ground or the adit's tunnels (TryTunnel), cover, burial and barrier checks;
                                #   cached; the band and the stamp
@@ -1758,7 +1758,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           OutpostShafts.cs     # a linking dungeon's shaft dropped into a share of the outposts' halls; cached; its stamp
         LootChestSeal.cs       # seals every loot chest a chunk generated (ChestProfile.SealedBit), and on a save's restore the
                                #   ones no player placed, so only a generated chest rolls its loot
-        Rooms/                 # the generic room layout (see "Room sets"), namespace VoxelEngine.WorldGen.Structures.Rooms
+        Rooms/                 # the generic room layout (see "Room sets"), namespace Voxelite.WorldGen.Structures.Rooms
           PlacedRoom.cs        # one room of a layout: template, turn, west-north corner, floor; Covers, Overlaps
           RoomLayout.cs        # the joined rooms of one set on 1+ floors; CellAt (doors opened, stair holes cut), RoomAt
           RoomLayoutBuilder.cs # grows a layout from a set, a hash and options: rooms attached door to door, loops,

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.UI.Crafting;
+namespace Voxelite.UI.Crafting;
 
 /// <summary>
 /// The way a player last picked for each item that can be made in several: the crafting list repeats it without asking.

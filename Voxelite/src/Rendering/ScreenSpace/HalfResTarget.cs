@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Rendering.ScreenSpace;
+namespace Voxelite.Rendering.ScreenSpace;
 
 /// <summary>
 /// The GL-free sizing arithmetic behind the half-resolution underwater-rays render target: given a

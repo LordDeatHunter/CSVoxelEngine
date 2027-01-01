@@ -1,5 +1,5 @@
 {
-  // The rimesteel tools: run with VOXEL_SCRIPT=visual-examples/rimesteel-tools.json VOXEL_TIME=147 from OpenGLTest/; shots land
+  // The rimesteel tools: run with VOXEL_SCRIPT=visual-examples/rimesteel-tools.json VOXEL_TIME=147 from Voxelite/; shots land
   // in visual/rimesteel-tools/. Each of the seven in the hand, the set in the [E]
   // panel, the set lying on the grass in front of steel's (it must read as its own pale blue metal), then three
   // hellbrutes struck with the sword until a hit leaves frostburn: the mob is tinted blue (a chance a hit, so several shots).

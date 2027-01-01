@@ -1,7 +1,7 @@
 {
-  // Every move of the sandworm in turn (docs/agents/tower-and-bosses.md "Sandworm"): run from OpenGLTest/ at noon
+  // Every move of the sandworm in turn (docs/agents/tower-and-bosses.md "Sandworm"): run from Voxelite/ at noon
   //   $env:VOXEL_SCRIPT='visual-examples/sandworm-revamp.json'; $env:VOXEL_TIME='147'
-  //   bin/Release/net10.0/VoxelEngine.exe
+  //   bin/Release/net10.0/Voxelite.exe
   // The deep desert of sandworm.json at (392, 72), ground 9. A flying (so immune, but still hunted) player hovers 9 blocks
   // over the sand, filmed from the shoulder looking steeply down, since every move is aimed at the ground under it. The worm is told
   // its next move ("sandworm") and filmed through its wind-up, its blow and the way back under: the call (petals

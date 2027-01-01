@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.Fishing;
+namespace Voxelite.Simulation.Fishing;
 
 /// <summary>
 /// The bait menu's rules, GL-free and shared by singleplayer, the server and a client's prediction: which bait an

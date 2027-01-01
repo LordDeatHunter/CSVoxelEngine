@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>
 /// What makes a block or an item an explosive (its <c>explosive</c> object): a blast clears <paramref name="Radius"/>

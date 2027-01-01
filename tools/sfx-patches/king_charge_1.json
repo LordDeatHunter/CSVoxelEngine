@@ -41,7 +41,7 @@
       "id": "grit0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_1.wav",
         "pitch_semitones": -8,
         "start_ms": 0
       },
@@ -166,7 +166,7 @@
       "id": "grit1",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_2.wav",
         "pitch_semitones": -8,
         "start_ms": 0
       },
@@ -293,7 +293,7 @@
       "id": "grit2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_3.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_3.wav",
         "pitch_semitones": -8,
         "start_ms": 0
       },
@@ -420,7 +420,7 @@
       "id": "grit3",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_4.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_4.wav",
         "pitch_semitones": -8,
         "start_ms": 0
       },
@@ -547,7 +547,7 @@
       "id": "grit4",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_1.wav",
         "pitch_semitones": -8,
         "start_ms": 0
       },
@@ -639,7 +639,7 @@
       "id": "ribs",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_rattle_1.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_rattle_1.wav",
         "pitch_semitones": -8,
         "start_ms": 0
       },
@@ -684,7 +684,7 @@
       "id": "ribs2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_rattle_3.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_rattle_3.wav",
         "pitch_semitones": -9,
         "start_ms": 0
       },
@@ -730,7 +730,7 @@
       "id": "bellow",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_3.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_3.wav",
         "pitch_semitones": -15,
         "start_ms": 100
       },

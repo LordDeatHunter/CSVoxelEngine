@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// One <see cref="NetMessage.TreeFelled"/> frame, the only writer and reader of its fields: <c>(Vector3 pivot,

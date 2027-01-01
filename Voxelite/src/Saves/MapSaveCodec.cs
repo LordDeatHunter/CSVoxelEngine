@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
-using VoxelEngine.Map;
+using Voxelite.Map;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// Reads and writes a world's <see cref="FileName"/>: the explored map (<see cref="MapTracker"/>'s surface and sky

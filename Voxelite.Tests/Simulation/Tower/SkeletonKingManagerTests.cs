@@ -1,11 +1,11 @@
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Entities;
+using Voxelite.Entities.TowerMobs;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Tower;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Tower;
+namespace Voxelite.Tests.Simulation.Tower;
 
 /// <summary>The Skeleton King's manager (<see cref="SkeletonKingManager"/>).</summary>
 public sealed class SkeletonKingManagerTests

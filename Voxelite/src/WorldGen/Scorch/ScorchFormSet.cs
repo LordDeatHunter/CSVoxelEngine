@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Shapes;
-using VoxelEngine.WorldGen.Spires;
+using Voxelite.WorldGen.Shapes;
+using Voxelite.WorldGen.Spires;
 
-namespace VoxelEngine.WorldGen.Scorch;
+namespace Voxelite.WorldGen.Scorch;
 
 /// <summary>
 /// The sculpted forms of one <see cref="ScorchForms"/> cell: leaning obsidian shards (<see cref="SweptForm"/>s), tilted

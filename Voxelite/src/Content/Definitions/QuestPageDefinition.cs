@@ -1,10 +1,10 @@
 using System.Text.Json.Serialization;
 
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// JSON shape of <c>assets/data/quests/pages/&lt;id&gt;.json</c>: one page of the quest book, whose id is its file name.
-/// Compiled by <see cref="VoxelEngine.Content.Quests.QuestPageCompiler"/>.
+/// Compiled by <see cref="Voxelite.Content.Quests.QuestPageCompiler"/>.
 /// </summary>
 public sealed class QuestPageDefinition : IFileNamedDefinition
 {

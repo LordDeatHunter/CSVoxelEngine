@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Features;
 
-namespace VoxelEngine.WorldGen.Wetlands;
+namespace Voxelite.WorldGen.Wetlands;
 
 /// <summary>
 /// The Dynamic wetlands: the swamp (<see cref="Biome.Swamp"/>, temperate or warm wet lowland) and the mangrove swamp

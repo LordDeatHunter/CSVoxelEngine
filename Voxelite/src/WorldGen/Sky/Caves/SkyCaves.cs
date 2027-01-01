@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.WorldGen.Sky.Caves;
+namespace Voxelite.WorldGen.Sky.Caves;
 
 /// <summary>
 /// The caves in a large sky island (<see cref="SkyCaveCarver"/>), kept with its body so the ground cover, the trees, the

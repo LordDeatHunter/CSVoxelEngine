@@ -1,8 +1,8 @@
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Data;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Content.Quests;
+using Voxelite.Data;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.UI.Quests;
+namespace Voxelite.UI.Quests;
 
 /// <summary>How a <see cref="QuestLabel"/> looks in the quest book at zoom 1: its text's cap height in canvas units, the
 /// step from one line to the next, and its color. GL-free; <c>QuestBookRenderer</c> draws with it.</summary>

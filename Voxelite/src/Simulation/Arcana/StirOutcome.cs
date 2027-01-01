@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Arcana;
+namespace Voxelite.Simulation.Arcana;
 
 /// <summary>What one stir of an alembic did (<see cref="GasColumn.Stir"/>).</summary>
 /// <param name="Fused">Units of fused gas the stir made (each from one unit of each parent).</param>

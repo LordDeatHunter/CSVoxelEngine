@@ -1,8 +1,8 @@
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>
 /// A full fluid bucket spent in a craft leaves its empty bucket (<see cref="Items.Item.CraftRemainderId"/>): the oil

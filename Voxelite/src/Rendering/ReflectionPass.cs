@@ -4,21 +4,21 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Culling;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Data;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Entities.Slimes;
-using VoxelEngine.Lod;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Actors;
-using VoxelEngine.Rendering.Atmosphere;
-using VoxelEngine.Simulation;
-using VoxelEngine.UI;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Culling;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Data;
+using Voxelite.Entities;
+using Voxelite.Entities.Goblins;
+using Voxelite.Entities.Slimes;
+using Voxelite.Lod;
+using Voxelite.Player;
+using Voxelite.Rendering.Actors;
+using Voxelite.Rendering.Atmosphere;
+using Voxelite.Simulation;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// The planar water mirror: the opaque world, the nearby entities, the sky and the clouds drawn

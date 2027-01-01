@@ -1,9 +1,9 @@
-using VoxelEngine.Simulation.Signs;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Sign;
-using static VoxelEngine.UI.UiTheme;
+using Voxelite.Simulation.Signs;
+using Voxelite.UI;
+using Voxelite.UI.Sign;
+using static Voxelite.UI.UiTheme;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>The sign's edit screen (<see cref="SignView"/>, laid out by <see cref="SignLayout"/>): a title, the alignment
 /// buttons (the picked one lit), a field a line, a hint and DONE. Render thread only.</summary>

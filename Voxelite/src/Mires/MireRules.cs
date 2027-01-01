@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Mires;
+namespace Voxelite.Mires;
 
 /// <summary>
 /// The one rule of every mire, for players and mobs alike, GL-free and state-free: a body sinks as fast as it works

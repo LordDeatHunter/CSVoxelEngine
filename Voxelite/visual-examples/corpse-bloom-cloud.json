@@ -1,6 +1,6 @@
 {
   // The corpse bloom's poison cloud: run with VOXEL_SCRIPT=visual-examples/corpse-bloom-cloud.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/corpse-bloom-cloud/. The jungle floor of jungle.json near (432, 816). The
+  // Voxelite/. Shots land in visual/corpse-bloom-cloud/. The jungle floor of jungle.json near (432, 816). The
   // player lands in survival (a flying or creative one is immune and the bloom would never spew) three blocks from a
   // bloom, with a deer and a dragonfly beside it: the bloom opens and spews, the purple cloud hangs over it and
   // tints the deer poisoned. The player then backs out of the bloom's wake range and films the cloud thinning away.

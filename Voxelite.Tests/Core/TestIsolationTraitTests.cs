@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using Xunit;
 
-namespace VoxelEngine.Tests.Core;
+namespace Voxelite.Tests.Core;
 
 /// <summary>
 /// <c>tools/test.py</c> runs the "Worldgen seed" collection in its own test process, selected by the

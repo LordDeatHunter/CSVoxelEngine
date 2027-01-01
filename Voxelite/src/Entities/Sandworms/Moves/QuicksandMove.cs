@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms.Moves;
+namespace Voxelite.Entities.Sandworms.Moves;
 
 /// <summary>The quicksand: the head comes up, swells, and heaves a glob of wet sand at the marked spot its target stands on
 /// (<see cref="Take"/>); where it lands the sand turns soft for a while and drags at whoever wades in it. Enraged, a second

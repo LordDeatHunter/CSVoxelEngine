@@ -1,11 +1,11 @@
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Dummies;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities;
+using Voxelite.Entities.Dummies;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Entities.TowerMobs;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// Serializes a live <see cref="Mob"/> into its <see cref="EntitySaveData"/> form. Extracted

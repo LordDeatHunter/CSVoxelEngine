@@ -1,8 +1,8 @@
 using System.IO;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Quests;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Quests;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>One quest file being edited: <c>&lt;id&gt;.json</c> in the quest folder (see <see cref="EditorDocument{T}"/>).</summary>
 public sealed class QuestDocument(QuestDefinition quest, QuestDefinition? saved, string? savedId)

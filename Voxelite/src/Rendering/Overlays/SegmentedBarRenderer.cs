@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.UI;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// A reusable progress bar drawn from a sprite sheet of two rows (full on top, empty below) with three segments

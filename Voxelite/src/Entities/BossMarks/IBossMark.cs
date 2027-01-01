@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.BossMarks;
+namespace Voxelite.Entities.BossMarks;
 
 /// <summary>What a <see cref="MarkLedger{TMark}"/> needs of a boss's ground mark, whatever it announces: its number among
 /// the boss's live marks and its clock.</summary>

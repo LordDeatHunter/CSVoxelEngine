@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>A trait at a strength: what an orb adds to a spell, or what a compiled spell ends up with.</summary>
 /// <param name="Trait">The trait.</param>

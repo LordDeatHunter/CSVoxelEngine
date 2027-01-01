@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Lod;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Networking;
+using Voxelite.Lod;
+using Voxelite.Networking.Client;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.Client;
+namespace Voxelite.Tests.Networking.Client;
 
 /// <summary>The client's far-LOD request pacing.</summary>
 public sealed class ClientLodStreamerTests

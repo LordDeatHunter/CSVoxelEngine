@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Player.Ledge;
+namespace Voxelite.Player.Ledge;
 
 /// <summary>
 /// One player's hold on a ledge, GL-free: the caught <see cref="Grip"/> and how far along its climb path the body is

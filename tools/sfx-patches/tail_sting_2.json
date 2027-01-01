@@ -223,7 +223,7 @@
       "id": "point",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_7.wav",
         "pitch_semitones": -6,
         "start_ms": 6
       },
@@ -271,7 +271,7 @@
       "id": "wet",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_3.wav",
+        "file": "../../Voxelite/assets/sfx/squish_3.wav",
         "pitch_semitones": 1,
         "start_ms": 0
       },

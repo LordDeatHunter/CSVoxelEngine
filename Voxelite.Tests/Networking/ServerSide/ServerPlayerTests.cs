@@ -2,14 +2,14 @@ using System;
 using System.IO;
 using System.Numerics;
 using System.Text;
-using VoxelEngine.Interaction;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
+using Voxelite.Interaction;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>
 /// A hosted world keeps each multiplayer player in its own file: a player saved and loaded again

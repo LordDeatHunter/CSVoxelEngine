@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Chunks;
+using Voxelite.Entities.Taming;
+using Voxelite.Networking.ServerSide;
 
-namespace VoxelEngine.Player.Riding;
+namespace Voxelite.Player.Riding;
 
 /// <summary>What the server remembers between a rider's states (<see cref="MountMoveRules.Judge"/>).</summary>
 public sealed class MountJudgeState

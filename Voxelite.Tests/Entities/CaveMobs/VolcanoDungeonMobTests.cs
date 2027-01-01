@@ -1,9 +1,9 @@
 using System.Linq;
-using VoxelEngine.Entities;
-using VoxelEngine.Simulation.Caves;
+using Voxelite.Entities;
+using Voxelite.Simulation.Caves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.CaveMobs;
+namespace Voxelite.Tests.Entities.CaveMobs;
 
 /// <summary>The volcano dungeon's mobs.</summary>
 [Collection("Worldgen seed")]

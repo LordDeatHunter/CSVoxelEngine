@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.DesertHollows;
+namespace Voxelite.WorldGen.DesertHollows;
 
 /// <summary>The outline of a desert hollow's basin, before its scallops: longer than wide along <see cref="Heading"/>, with
 /// bays and noses. A pure value of its hash.</summary>

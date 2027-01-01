@@ -1,7 +1,7 @@
 {
   // The character's shirts and pants together (tools/generate-player-shirts.py, tools/generate-player-pants.py): each in the
   // colors it comes in, front and back; the waist, where a shirt is tucked into a skirt or worn over it; picked accents; the gi
-  // from every side. player-clothes-motion.json has them running. Run from OpenGLTest/ with VOXEL_TIME=260
+  // from every side. player-clothes-motion.json has them running. Run from Voxelite/ with VOXEL_TIME=260
   // VOXEL_SCRIPT=visual-examples/player-clothes.json, again with VOXEL_RENDERER=vulkan.
   "output": "visual/player-clothes",
   "steps": [

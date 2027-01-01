@@ -1,4 +1,4 @@
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/gamemode survival|creative [target]</c>: switches the source, or a named player, between survival
 /// and creative. Leaving creative also ends flight; a server refuses creative to a player it does not let be

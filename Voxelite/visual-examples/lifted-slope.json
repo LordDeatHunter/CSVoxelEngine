@@ -1,6 +1,6 @@
 {
   // Steeply tilted lifted land (seed 1337, Dynamic): blocks of land lifted whole on a sharp grade, one side well above
-  // the other, filmed side-on across their tilt and once up the slope from the low side. Run from OpenGLTest/ with
+  // the other, filmed side-on across their tilt and once up the slope from the low side. Run from Voxelite/ with
   // VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/lifted-slope.json.
   "steps": [
     { "op": "creative", "on": true },

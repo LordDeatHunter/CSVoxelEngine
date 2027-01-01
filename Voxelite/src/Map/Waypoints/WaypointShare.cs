@@ -1,6 +1,6 @@
-using VoxelEngine.Simulation.Waystones;
+using Voxelite.Simulation.Waystones;
 
-namespace VoxelEngine.Map.Waypoints;
+namespace Voxelite.Map.Waypoints;
 
 /// <summary>A waypoint as a chat line carries it: its name, color and block, nothing of whose it was. One that came from
 /// anywhere else (the wire, a file, a text field) goes through <see cref="TryClean"/> first.</summary>

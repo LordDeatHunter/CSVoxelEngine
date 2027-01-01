@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// What stands on the turf of the rooms with a plain purpose, GL-free and pure: the pedestal under a key room's small key

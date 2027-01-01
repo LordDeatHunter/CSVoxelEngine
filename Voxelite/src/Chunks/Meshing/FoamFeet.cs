@@ -1,7 +1,7 @@
-using VoxelEngine.Simulation.Fluids;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.Simulation.Fluids;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// Where moving water comes down onto flat water: the foot of a fall, or the last cell of a stream lying on a pool. The

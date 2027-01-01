@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Taming;
+using Voxelite.Chunks;
+using Voxelite.Entities.Taming;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The boar and its kin, each with its own <see cref="ChargerTuning"/>: the oversized dire boar, the tundra's buffalo and

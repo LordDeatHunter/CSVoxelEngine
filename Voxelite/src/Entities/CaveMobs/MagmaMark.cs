@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.BossMarks;
-using VoxelEngine.Particles.Telegraphs;
+using Voxelite.Entities.BossMarks;
+using Voxelite.Particles.Telegraphs;
 
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>
 /// One patch of ground a <see cref="MagmaElemental"/>'s attack is about to strike, as plain data: laid down the moment

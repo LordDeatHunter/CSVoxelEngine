@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Interaction;
+using Voxelite.Networking;
+using Voxelite.Simulation.Tower;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Tower;
+namespace Voxelite.Tests.Simulation.Tower;
 
 /// <summary>A right-click on a tower's roof altar through the real chain (<see
 /// cref="RightClickAction.TryUseSelected(float, out RightClickOutcome)"/>, <see cref="Simulation.Landmarks.WorldLandmarks.UseAltar"/>).</summary>

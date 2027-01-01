@@ -1,9 +1,9 @@
 using System;
 using Silk.NET.Maths;
-using VoxelEngine.Settings;
-using VoxelEngine.UI;
+using Voxelite.Settings;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// Picks the size the world renders at from the Render Scale option (<see cref="GameSettings.RenderScale"/>): a fixed

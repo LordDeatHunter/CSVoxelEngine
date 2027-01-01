@@ -1,5 +1,5 @@
 {
-  // Sea cliffs (WorldGen/Coast, docs/agents/biomes.md "Sea cliffs"): run from OpenGLTest/ with
+  // Sea cliffs (WorldGen/Coast, docs/agents/biomes.md "Sea cliffs"): run from Voxelite/ with
   //   VOXEL_TIME=200 VOXEL_SCRIPT=visual-examples/sea-cliffs.json
   // Default seed, Dynamic. Sites from SeaCliffSites on the default seed: an arch headland at (1179, -2870), an open
   // carve-in beside it at (1054, -2836), a grotto at (-533, -1868), a skylit grotto at (290, -841) and a passage to a

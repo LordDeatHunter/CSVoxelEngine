@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Milking;
+namespace Voxelite.Simulation.Milking;
 
 /// <summary>The warnings a refused milking shows, one sentence each in the style of the tapping's. GL-free, so the tests
 /// read the same words.</summary>

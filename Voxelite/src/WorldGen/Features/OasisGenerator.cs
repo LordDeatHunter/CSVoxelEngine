@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Ocean;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Ocean;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Oases: a rare green mini-biome deep in the desert. Decided per 2^<see cref="WorldFeatureConfig.OasisCellShift"/>-block
@@ -109,7 +109,7 @@ public static class OasisGenerator
         if (!TryRollCenter(cellX, cellZ, out var centerX, out var centerZ, out var hash)) return null;
         var radius = WorldFeatureConfig.OasisRadius;
         if (FeatureExclusion.IntersectsDisc(centerX, centerZ, radius)
-            || VoxelEngine.WorldGen.Volcanoes.VolcanoSites.IntersectsConeDisc(centerX, centerZ, radius))
+            || Voxelite.WorldGen.Volcanoes.VolcanoSites.IntersectsConeDisc(centerX, centerZ, radius))
             return null;
         // Two footprints never overlap: of two raw rolls closer than both radii, the one in the earlier cell wins
         if (EarlierRollNear(cellX, cellZ, centerX, centerZ)) return null;

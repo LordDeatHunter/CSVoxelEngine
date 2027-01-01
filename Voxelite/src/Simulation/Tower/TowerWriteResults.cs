@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>What a caller does with a <see cref="TowerWriteResult"/>.</summary>
 public static class TowerWriteResults

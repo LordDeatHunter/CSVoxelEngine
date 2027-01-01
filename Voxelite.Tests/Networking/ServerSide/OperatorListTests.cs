@@ -1,9 +1,9 @@
 using System;
 using System.IO;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>The dedicated server's operator list.</summary>
 public sealed class OperatorListTests : IDisposable

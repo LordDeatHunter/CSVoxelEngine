@@ -1,13 +1,13 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>An <c>unbreakable</c> block survives every removal path.</summary>
 [Collection("Worldgen seed")]

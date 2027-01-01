@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms.Moves;
+namespace Voxelite.Entities.Sandworms.Moves;
 
 /// <summary>The coil, enraged only: the worm comes up and lays its whole body in a wall round its target, going round and
 /// round and drawing in, with one gap between its head and its tail that goes round with it. Whoever is still inside when it

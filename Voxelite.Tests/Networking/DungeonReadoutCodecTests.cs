@@ -1,9 +1,9 @@
 using System.IO;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation.Dungeons.Readouts;
+using Voxelite.Networking;
+using Voxelite.Simulation.Dungeons.Readouts;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>The wire form of what the dungeon strip says (<see cref="DungeonReadoutCodec"/>): every readout, and none, comes
 /// back as sent; values no dungeon has are refused.</summary>

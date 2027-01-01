@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Trees.Features;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Trees.Features;
 
-namespace VoxelEngine.WorldGen.Trees.Shape;
+namespace Voxelite.WorldGen.Trees.Shape;
 
 /// <summary>
 /// Turns a grown <see cref="TreeGraph"/> into the cells it writes: wood with its

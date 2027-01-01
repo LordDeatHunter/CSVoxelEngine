@@ -1,6 +1,6 @@
 {
   // Near-shore island towers (TerrainIslands.IslandProfile / Offshore, BIOMEGEN §6 "Islands and
-  // archipelagos"): run from OpenGLTest/ with
+  // archipelagos"): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/island-spikes.json
   // Shots land in visual/island-spikes/. Dynamic, default seed (what a scripted world gets). Before the
   // fix an island's share of a column lerped toward the raw inland relief, which runs on under the sea

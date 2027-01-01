@@ -87,7 +87,7 @@
 - [ ] **Ground cover** — `blocks/plants/poppy.png`, `buttercup.png` and `cornflower.png` (three-head flower clumps), `sunflower_bottom.png`/`sunflower_top.png` (the two-tall sunflower's leafy stem and head) and `cliff_vine.png` (hanging strands in four grays, tinted by the grass color; keep its mean gray near 98) from fixed palettes. Draw real ones (32x32, small palettes).
 - [ ] **Bush tint tile** — `blocks/plants/bush_textureless.png` uses four grays. Hand-shade it if the quartile cut reads noisy. Keep the colored bush's alpha mask and a mean gray near 98.
 
-Paths are under `OpenGLTest/assets/textures/items/`. All sprites are 32x32 RGBA unless noted, with
+Paths are under `Voxelite/assets/textures/items/`. All sprites are 32x32 RGBA unless noted, with
 transparency around the shape.
 
 ### Armor (all pieces)
@@ -229,7 +229,7 @@ transparency around the shape.
 ### Drops
 
 - [ ] **Blooms** — `items/metals/bloom.png` and `steel_bloom.png`, drawn by hand pixel by pixel: a slag-pitted lump of raw iron with
-  hammered faces, and the denser, bluer steel one. Two runner-up designs each are in `OpenGLTest/visual/hot-metal/blooms.png`.
+  hammered faces, and the denser, bluer steel one. Two runner-up designs each are in `Voxelite/visual/hot-metal/blooms.png`.
 
 - [ ] **Scorpion stinger** — `scorpion_stinger.png`.
 - [ ] **Wildlife drops** — `raw_boar_meat.png`, `cooked_boar_meat.png`, `hide.png`, `feather.png`, `boar_tusk.png`, `dire_tusk.png`.
@@ -530,7 +530,7 @@ over a hand-edited file.
 
 ## Blocks
 
-Paths are under `OpenGLTest/assets/textures/blocks/`. All tiles are 32x32; no `tools/` generator
+Paths are under `Voxelite/assets/textures/blocks/`. All tiles are 32x32; no `tools/` generator
 writes them, so replace the PNG directly. Opaque `cube_all` tiles are greedy-merged and must stay
 fully opaque and tileable on both axes.
 
@@ -768,7 +768,7 @@ brightest on the lit edges.
 
 ### Emissive masks
 
-Block masks are under `OpenGLTest/assets/textures/blocks_emissive/`, one per glowing tile, same name and size as the
+Block masks are under `Voxelite/assets/textures/blocks_emissive/`, one per glowing tile, same name and size as the
 tile (32x32): white where the texel glows, black where it does not (the engine reads the red channel,
 so grays dim a texel's glow). All picked from the tile's own texels by a rule in
 `tools/generate-emissive-masks.py` (bright and warm for flames and cracks, a hue for gems and glyphs):
@@ -785,7 +785,7 @@ leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Tower altar gems** — `tower_altar_top.png`.
 - [ ] **Burning lantern glass** — `lantern_burning.png`. Its tile, `blocks/lights/lantern_burning.png`, is a copy of `lantern.png` so
   only a lantern with fuel in it glows: repaint both together.
-- [ ] **Item masks** — under `OpenGLTest/assets/textures/items_emissive/`, laid out like the sprite:
+- [ ] **Item masks** — under `Voxelite/assets/textures/items_emissive/`, laid out like the sprite:
   `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold) (the staffs' masks are generated with their icons, see "Staffs").
 - [ ] **Magma Elemental foot** — `foot_1..3` (three tiers of melt under the skirt, widest at the lava) and `waist_core` in
   `magma_elemental.bbmodel`, with their sides in the skin's lower right corner (from x 48, y 190) and in the emissive mask,
@@ -797,7 +797,7 @@ leaves); how strongly each glows is the block's `emissive` JSON.
   `crush`, `sweep_r/l`, `smash`, `surge`, `erupt`, `spit`, `lance`, `barrage`, `geyser`, `slump`, `spent`, `enrage` and `death` are keyed by
   `tools/generate-magma-elemental-clips.py` (never re-run it over hand-edited clips: it replaces them by name). Each
   strike's `impact` event time is the moment its ground mark lands, so keep it where the fists land. The model's puddle (`Pool`, `Bubble1..4`) is gone: its foot was sunk 8 px under y = 0 and its puddle texels blanked in the skin and the mask by a one-off script, so the base of the column is worth a look by hand.
-- [ ] **Entity masks** — under `OpenGLTest/assets/textures/entities_emissive/`, the size of the model's skin
+- [ ] **Entity masks** — under `Voxelite/assets/textures/entities_emissive/`, the size of the model's skin
   (an entity's mask is required, so a removed mask means removing its `emissive` too; repaint it whenever the
   skin is repainted): `magma_elemental`, `magmaborn`, `ashcaller`, `cinder_knight`, `cinderwitch`, `scorchback`,
   `hellbrute` (eyes), `cloudgolem` (cyan inlays), `fire_salamander` (blotches, plates, eyes), `fire_wisp` (all but the eyes), `skeleton`, `skeleton_warrior`, `skeleton_king`, `spider` (eyes),
@@ -824,11 +824,11 @@ leaves); how strongly each glows is the block's `emissive` JSON.
 
 ## Entity models
 
-Paths are under `OpenGLTest/assets/models/entity/`. Every model is a Blockbench `.bbmodel` with its
+Paths are under `Voxelite/assets/models/entity/`. Every model is a Blockbench `.bbmodel` with its
 skin PNG beside it; the `tools/` generator writes both, so replace them by editing that generator
 (or remove it in the same change), or a re-run puts the placeholder back (`--check` compares).
 
-- [ ] **Player hair, short and medium** - `OpenGLTest/assets/models/player/hair/{short,messy,side_part,slicked_back,spiky,mop,
+- [ ] **Player hair, short and medium** - `Voxelite/assets/models/player/hair/{short,messy,side_part,slicked_back,spiky,mop,
   crew_cut,buzz_cut,flat_top,undercut,mohawk,curly,afro}.bbmodel` (skins embedded, 96 to 256 px, 4 texels a unit, 7 grays),
   generated by `tools/generate-player-hair.py`. A replacement keeps the group `Head` at 0, 22, 0, gray texels (they take the
   hair color, gray 160 = the color itself) and the tips on the neck as elements of their own below 24.5 units, which show under
@@ -903,15 +903,15 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   and hides them with the saddle), stays clear of the legs, wings, tail and both riders in every clip, and keeps the
   seats near (0, 34.9, 2.4) and (0, 29.6, 9.6) on the camel and (0, 15.3, 0) on the dragonfly, in model units (the
   entity files' `seats`). Then.
-- [ ] **Player shirts** - `OpenGLTest/assets/models/player/shirt/` (`<id>.png` the cloth painted on the body, `<id>.bbmodel` what
+- [ ] **Player shirts** - `Voxelite/assets/models/player/shirt/` (`<id>.png` the cloth painted on the body, `<id>.bbmodel` what
   stands off it, texture embedded): T-shirt, long sleeve, tank top, button shirt, hoodie, sweater, turtleneck, scarf, vest, jacket,
   overalls, tunic, gi and poncho, all from `tools/generate-player-shirts.py`. Gray texels take the shirt color (160 is the color
   itself), pure blue ones the accent on the same scale, anything meant to keep its own color is off gray. Keep the group names and pivots of the body's parts.
-- [ ] **Player belts and sashes** - `OpenGLTest/assets/models/player/waist/` (`<id>.bbmodel`, texture embedded): leather, wide, studded,
+- [ ] **Player belts and sashes** - `Voxelite/assets/models/player/waist/` (`<id>.bbmodel`, texture embedded): leather, wide, studded,
   crossed, utility, rope and chain belt, sash, gi belt, obi and waist cincher, from `tools/generate-player-waist.py`. Model them on the bare torso
   (its surface at x 4 and z 2: the game moves them out over the clothes), `Torso` for the band and `Skirt` for what hangs, with
   a row of points every unit or so. Gray texels take the main color, pure blue ones the accent (buckle, pouches, fringe).
-- [ ] **Player underwear** - `OpenGLTest/assets/models/player/shirt/none_female.png` (the cropped top) and
+- [ ] **Player underwear** - `Voxelite/assets/models/player/shirt/none_female.png` (the cropped top) and
   `pants/underwear.png`, `pants/underwear_female.png`, from `tools/generate-player-underwear.py`: paint in the body's UV layout
   (224x176), gray for the main color, pure blue for the trim and the waistband. The top must keep covering the whole chest:
   it is worn under every shirt.
@@ -920,7 +920,7 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
 
 ### Player hair
 
-- [ ] **Long hairstyles** - `OpenGLTest/assets/models/player/hair/` `bob`, `long_straight`, `long_wavy`, `half_up`, `ponytail`,
+- [ ] **Long hairstyles** - `Voxelite/assets/models/player/hair/` `bob`, `long_straight`, `long_wavy`, `half_up`, `ponytail`,
   `high_ponytail`, `bun`, `pigtails`, `braid`, `twin_braids` and `dreadlocks` `.bbmodel` (skins embedded), from
   `tools/generate-player-long-hair.py`. Keep the groups and their origins (`Head`, and `HairBack`, `HairL`, `HairR` with their
   `End` links), pure grays for whatever takes the hair color (160 is the color itself), pure blues for the hair ties and four texels a unit.
@@ -987,7 +987,7 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   and in grays, `gas_top` seamless in x with the gas tile's bottom row, `tip_glow` in grays. `mirror_body` keeps its
   glass open (a pane cast close fills the view), and every strip keeps a dark edge so it reads against a bright sky.
 
-Paths are under `OpenGLTest/assets/textures/ui/`. The quest book's are made by `tools/generate-quest-node-textures.py` and the
+Paths are under `Voxelite/assets/textures/ui/`. The quest book's are made by `tools/generate-quest-node-textures.py` and the
 map's by their own generators named below: replace the PNGs and remove that generator in the same change, or a re-run puts
 the placeholders back (`--check` compares).
 
@@ -995,7 +995,7 @@ the placeholders back (`--check` compares).
   sheet below at the same places (oak and steel 272x364, with small plates under the rest), from the same tool.
 - [ ] **UI look sheet** — `looks/bronze.png` (272x336: the big cast frame with its corner bosses, the slim frame, the item
   slot and the selected one, the sprue stub, four button plates and the empty mold, and for the main menu two taller plates, the stem, a branch, their boss and
-  the running metal) and `looks/bronze-title.png` (616x40, the game's name in cast letters) from `tools/generate-ui-look-art.py`.
+  the running metal) and `looks/bronze-title.png` (420x52, the game's name in cast letters) from `tools/generate-ui-look-art.py`.
   Drawn at two canvas units a pixel. Keep every piece at its place and size (`UI/Look/SkinSheet.cs`), the runs between the
   corners seamless and the slot to one thin edge; then delete the generator.
 
@@ -1164,7 +1164,7 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
   curse. Wanted: a dry human scream, a recorded sandstorm and the skitter of many small legs.
 - [ ] **Locust swarm** - `locust_buzz_1..2`, sfxer patches nobody has listened to yet; the judge hears a fly and a mosquito.
   Wanted: a recorded small swarm, about 1.4 s, that overlaps itself without a seam.
-- [ ] **Boss music** - `OpenGLTest/assets/sfx/music/` `old_bloom`, `antlered_one`, `skeleton_king`, `pharaoh`,
+- [ ] **Boss music** - `Voxelite/assets/sfx/music/` `old_bloom`, `antlered_one`, `skeleton_king`, `pharaoh`,
   `magma_elemental` and `sandworm` (.mp3): scores written in code (`tools/sfx-patches/scores/`) for recorded CC0 instruments.
   Nobody has listened to them: they were checked by measurement and sfxer's `judge` alone. Wanted: a composer's ear on
   the tunes and the balance, and real players, above all for the solo viola (a violin played low), the pharaoh's cor
@@ -1194,13 +1194,13 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Whips** - `whip_creak_1..2`, `whip_swish_1..2`, `whip_crack_1..3` and `whip_hit_1..3`, sfxer patches
   (`tools/sfx-patches/make_patches.py`) judged only by sfxer, never listened to: it hears the crack as half a hand clap and
   the hit as a punch. Wanted: a recorded bullwhip crack and a leather creak.
-- [ ] **Guard blocks** - `OpenGLTest/assets/sfx/shield_block_1..3.wav` (a wooden shield's dull knock, ~140 ms),
+- [ ] **Guard blocks** - `Voxelite/assets/sfx/shield_block_1..3.wav` (a wooden shield's dull knock, ~140 ms),
   `shield_block_metal_1..3.wav` (a metal shield's short clang, ~550 ms) and `blade_parry_1..3.wav` (a sword's ringing
   scrape, ~650 ms), named by the items' `guard.sound`. Never listened to: judged only by sfxer's `judge`.
 
 ## Particles
 
-- [ ] **Footprint** - `OpenGLTest/assets/textures/particles/footprint.png`, 16x16, a placeholder boot print (white shape
+- [ ] **Footprint** - `Voxelite/assets/textures/particles/footprint.png`, 16x16, a placeholder boot print (white shape
   on transparent, toe at the top, drawn left-footed and mirrored for the right); `FootprintRenderer` tints it dark.
 
 ## Spare sprites
@@ -1208,6 +1208,6 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 Finished sprites the user set aside for something later, in `tools/spare-sprites/` (nothing loads them there):
 
 - `goggles.png` (32x32, with `goggles_emissive.png`, its glow mask): black goggles with two round green lenses, first drawn for the
-  night vision visor. Not the diving goggles' icon, `OpenGLTest/assets/textures/items/armor/goggles.png`.
+  night vision visor. Not the diving goggles' icon, `Voxelite/assets/textures/items/armor/goggles.png`.
 - `shattered_ring.png`, `clockwork_ring.png`, `serpent_ring.png`, `signet_ring.png`, `briar_ring.png`: five 32x32 rings (black stone with lava in its
   cracks, a brass gear lined with iron, a green snake, gold with a cross on a black face, black thorns with a ruby), rendered in Pixel Composer.

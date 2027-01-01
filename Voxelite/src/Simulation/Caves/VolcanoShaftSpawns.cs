@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Player;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.Simulation.Caves;
+namespace Voxelite.Simulation.Caves;
 
 /// <summary>
 /// Who stands in a volcano's dungeon (<see cref="VolcanoShaft"/>): only its own kinds, the <see cref="CinderKnight"/>

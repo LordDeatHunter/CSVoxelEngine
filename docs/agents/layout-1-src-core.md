@@ -1,11 +1,11 @@
 # Layout, part 1: src root through Farming
 
-File tree of `OpenGLTest/` (part 1 of 4): the src root, App, Audio, Chunks, Config, Content, Core, Data, Effects, Entities, Farming. Grep it by file name.
+File tree of `Voxelite/` (part 1 of 4): the src root, App, Audio, Chunks, Config, Content, Core, Data, Effects, Entities, Farming. Grep it by file name.
 
 ```
-OpenGLTest/
-  VoxelEngine.csproj           # the game (net10.0); <None Update> rules copy assets/ to the output directory
-  GlobalUsings.cs              # project-wide usings: VoxelEngine.Core and the Shader alias (see "Code organization")
+Voxelite/
+  Voxelite.csproj              # the game (net10.0); <None Update> rules copy assets/ to the output directory
+  GlobalUsings.cs              # project-wide usings: Voxelite.Core and the Shader alias (see "Code organization")
   src/                         # the app entry and the core types only (Program, World and its phase/seed/load gate, BlockType)
     Program.cs                 # entry point and composition root: window callbacks, the components, the AppScreen
                                #   flow (Menu/Loading/Playing/Saving), the deferred open/save/connect and the world lifecycle;
@@ -100,7 +100,7 @@ OpenGLTest/
       ArcanaInput.cs           # the circle screen's input: open from the table, or the hold-a-staff toast; close on E/Escape or
                                #   a changed held staff; cursor and look capture; press, drag and release; the bind and
                                #   clear requests
-      Navigation/              # finding the way, namespace VoxelEngine.App.Navigation
+      Navigation/              # finding the way, namespace Voxelite.App.Navigation
         WaypointInput.cs       # the waypoint popup's and list's input over the map screen (built by MapInput): the double click,
                                #   the rows' buttons, the wheel, typing, and taking a waypoint shared in the chat
         CompassPanelInput.cs   # the compass panel's input: the crouched right-click that opens it, a row's switch, saving the choice
@@ -339,7 +339,7 @@ OpenGLTest/
                                #   LocateCommand (Tower, Volcano, Pyramid, Den, Ent, UndergroundJungle, Outpost, Railway, BasaltRuin, OilPool, SaltFlat, Mire, Garden, SkyHome, SkyHamlet: the linked /locate answers), ConquerCommand (/conquer lost_garden), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
                                #   multiplayer-only), SayCommand (/say, the server's own chat line), StopCommand (/stop, /quit: the server's terminal only)
     Config/                    # every tuning constant, one static class per domain (all const or static
-                               #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
+                               #   readonly, read concurrently by every thread; namespace Voxelite.Config)
       RiverCountryConfig.cs    # the jungle's river country: where, rivers, fords, islands, shores, mud, plants
       BambooConfig.cs          # the bamboo forests: cell and chance, size, ground, culm density and height, ways through
       BeachConfig.cs           # the wide beaches: stretches, reach, profile, dunes, palm groves, ground props, /locate
@@ -861,7 +861,7 @@ OpenGLTest/
         StatusEffectLoader.cs  # data/effects/*.json -> effects (id = file-name order, at most MaxKinds); Compile is pure
         StatusEffectRegistry.cs # every effect by name and id, KnownMask, published once by ContentRegistry.Load
         StatusEffectWard.cs    # what an effect does to a player's body beyond damage and slowing (a self cast's ward)
-      Fossils/                 # the museum pedestals and the dinosaurs that stand on them (see "Museum pedestals"); namespace VoxelEngine.Content.Fossils
+      Fossils/                 # the museum pedestals and the dinosaurs that stand on them (see "Museum pedestals"); namespace Voxelite.Content.Fossils
         PedestalProfile.cs     # a pedestal anchor's compiled `pedestal`: its space's box and block, its plate
         PedestalParser.cs      # reads it
         FossilDefinition.cs    # JSON shape of assets/data/fossils/<name>.json
@@ -987,7 +987,7 @@ OpenGLTest/
         PlantTint.cs           # the palette a modelTint plant wears: that of the turf it stands on
         EyeClimate.cs          # GL-free climate at a world column from an IColumnSource's stored corner climate (no worldgen)
         EyeSurfaceBiomeProbe.cs # the surface biome under one player's eye, memoized per column (authoritative side only)
-      Pyramid/                 # the slab of a burial chamber, GL-free, namespace VoxelEngine.Effects.Pyramid (SealSlabPass draws it)
+      Pyramid/                 # the slab of a burial chamber, GL-free, namespace Voxelite.Effects.Pyramid (SealSlabPass draws it)
         ChamberSealEffects.cs  # hears of the slab's cells and plays its slide: sand, dust, the jolt
         ChamberSealShow.cs     # one slab while it slides: its cells out of the chunk mesh, how far it hangs over its place
       Flora/                   # plants lean away from bodies, GL-free
@@ -1170,7 +1170,7 @@ OpenGLTest/
       RegionDanger.cs          # GL-free regional danger ladder: tier from distance, biome and depth, the health and
                                #   damage multiplier, the champion roll, OnHit (venom, burning, slow), Pack/Unpack for saves and the wire
       ChampionTrait.cs         # None / Armored / Swift / Venomous / Fireproof / Searing / Chilling: a champion's extra
-      Hazards/                 # what of the world hurts a mob, and how it keeps out of it, namespace VoxelEngine.Entities.Hazards
+      Hazards/                 # what of the world hurts a mob, and how it keeps out of it, namespace Voxelite.Entities.Hazards
         MobHarm.cs             # GL-free: what hurts one mob (lava, fire, water, thorns), the one answer billing and avoiding share
         MobHazards.cs          # one mob's hazard clocks: lava, water, soaked, suffocation, thorns (Mob.UpdateHazards)
         MobWater.cs            # GL-free: the rule of a mob water hurts (weakTo soaked): body in water, soaked, scalded
@@ -1181,7 +1181,7 @@ OpenGLTest/
         HazardSteering.cs      # one mob's steering: the look ahead, the way round, the way out, a runner's turn aside, hop landings
         HazardSearch.cs        # the small local A* for the way round harm or out of it
         HazardBudget.cs        # the searches all mobs of a world share in a tick
-      Guarding/                # a mob's guard (CB-7), namespace VoxelEngine.Entities.Guarding
+      Guarding/                # a mob's guard (CB-7), namespace Voxelite.Entities.Guarding
         MobGuard.cs            # GL-free guard: threat, reaction delay, hold, cooldown, frontal block, heavy break, counter
         GuardTuning.cs         # one guarding kind's reach, chances and timings
         MobGuardState.cs       # down, reacting, up, cooldown, staggered
@@ -1271,7 +1271,7 @@ OpenGLTest/
         Cinderwitch.cs         # the fire caster: the range band, a cast with a clear line, the release event's bolt
         LayerDifficulty.cs     # GL-free: the per-layer multiplier (health, damage, cast cooldown) and pack size;
                                #   ScaleBy, the rounding every realm's difficulty scales through
-      Posing/                  # rig poses, namespace VoxelEngine.Entities.Posing
+      Posing/                  # rig poses, namespace Voxelite.Entities.Posing
         IBonePose.cs           # a pose of a Blockbench rig: each bone's animated local transform
         RigPose.cs             # GL-free: composes a pose down the rig's parent chain into a part's world matrix
         RigSkeleton.cs         # GL-free: a rig resolved to indices: the whole pose in one pass (parents first), hand
@@ -1317,7 +1317,7 @@ OpenGLTest/
                                #   bases), Firefly (the glowing flies: firefly night swarms and hell's ember fly), Butterfly (day flutterer), Beetle (the beetles: beetle, scarab, cinder beetle, dung beetle, ladybug), Frog (the frog and the dart frog, whose skin is a touch effect)
                                #   (waterside hopper), ShellCritter (snail, crystal snail, hermit crab, skull crab: withdraw into the shell while somebody is near; a hurt skull crab pinches with poison), SkittishCritter and SkittishTuning (mouse, lizard, grasshopper, jerboa: bolt from whoever comes near), Moth (four species on one rig: moth, ember moth, frost moth, ash moth), LightLure (the
                                #   reusable light-drawn flight: the nearest glow in sight, circled), CritterHours (any / day / night, and the night-factor rule)
-        Sky/                   # the sky islands' animals (see "The sky islands' animals"), namespace VoxelEngine.Entities.Wildlife.Sky
+        Sky/                   # the sky islands' animals (see "The sky islands' animals"), namespace Voxelite.Entities.Wildlife.Sky
           SkyManta.cs          # the gliding giant: follows its circle, beats, glides, rolls, banks; leaves when hurt, comes to its food; tamed it hovers or follows
           MantaHover.cs        # GL-free: where a manta hovers beside somebody
           MantaCircle.cs       # GL-free: a circle in the air, a mate's own one, the spot at an angle
@@ -1464,7 +1464,7 @@ OpenGLTest/
                                #   the merged size, center and health
         SlimeSize.cs           # GL-free per-size slime stats: body scale, health, contact damage,
                                #   loot rolls, each 1 + (size - 1) * its config step; the spawn size roll
-    Farming/                   # farming, namespace VoxelEngine.Farming: tilling, farmland moisture, crops, harvest
+    Farming/                   # farming, namespace Voxelite.Farming: tilling, farmland moisture, crops, harvest
       Tilling.cs               # GL-free: what a hoe makes of a cell (tillsTo, an open top, the plant over it) and its stage
       TillItem.cs              # the hoe (use.action "till"): till the aimed cell, wear the hoe, its use delay
       PlantCropItem.cs         # seeds (use.action "plant_crop"): plant the crop on its farmland in its first stage

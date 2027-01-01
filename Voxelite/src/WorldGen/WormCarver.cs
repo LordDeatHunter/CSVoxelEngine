@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Chambers;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Chambers;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// Classic worm-carved tunnels: a random walk drags a sphere brush through the rock, leaving

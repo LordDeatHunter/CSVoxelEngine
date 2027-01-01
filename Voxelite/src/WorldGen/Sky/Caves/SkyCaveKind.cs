@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Sky.Caves;
+namespace Voxelite.WorldGen.Sky.Caves;
 
 /// <summary>What made the caves of a sky island: the shape of their passages and chambers (<see cref="SkyCaveCarver"/>), and
 /// with the biome what lies in them.</summary>

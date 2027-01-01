@@ -1,7 +1,7 @@
-using VoxelEngine.Data;
-using VoxelEngine.Simulation.Waystones;
+using Voxelite.Data;
+using Voxelite.Simulation.Waystones;
 
-namespace VoxelEngine.UI.Waystone;
+namespace Voxelite.UI.Waystone;
 
 /// <summary>The color a realm's tag (<see cref="WaystoneRealms.Tag"/>) is lettered in, in the waystone and waypoint
 /// lists.</summary>

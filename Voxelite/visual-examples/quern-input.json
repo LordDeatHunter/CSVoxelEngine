@@ -1,5 +1,5 @@
 {
-  // The quern's waiting input: run with VOXEL_SCRIPT=visual-examples/quern-input.json VOXEL_TIME=147 from OpenGLTest/.
+  // The quern's waiting input: run with VOXEL_SCRIPT=visual-examples/quern-input.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/quern-input/. Two querns on kiln-bake.json's desert patch, one fed silver ore (an item sprite)
   // and one cobblestone (a block), by real right-clicks: "fed_side", "fed_ore" and "fed_cobble" show each input lying flat and
   // centered on the runner stone beside the handle; then each is turned with an empty hand and "turning_a"/"_b",

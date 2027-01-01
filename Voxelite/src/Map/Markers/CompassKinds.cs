@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Dungeons;
-using VoxelEngine.Simulation.Maps;
+using Voxelite.Content.Dungeons;
+using Voxelite.Simulation.Maps;
 
-namespace VoxelEngine.Map.Markers;
+namespace Voxelite.Map.Markers;
 
 /// <summary>
 /// The kinds the HUD compass sorts the map's pins into. Things that share an icon are one kind, so a pyramid marked with a

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using static VoxelEngine.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
+using static Voxelite.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms;
 
 /// <summary>
 /// The rails round a platform's floor and what stands on it: a chest at the end of the way, goods against the rail, benches,

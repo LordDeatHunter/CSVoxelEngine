@@ -1,8 +1,8 @@
-using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Simulation.Logistics;
+using Voxelite.Simulation.Power;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Machines;
+namespace Voxelite.UI.Machines;
 
 /// <summary>How a machine's state line is meant: all is well, it works but wants a look, or it stands still.</summary>
 public enum StateTone : byte

@@ -1,5 +1,5 @@
 {
-  // Scythe check: run from OpenGLTest/ with
+  // Scythe check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/scythe.json
   // Shots land in visual/scythe/. The camera hovers over a turf floor planted with tall grass, laid in the open sky
   // over the spawn, with an iron scythe in hand. From the shoulder: the field, then one swing with the button held

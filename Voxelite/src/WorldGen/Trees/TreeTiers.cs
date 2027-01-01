@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Trees;
+namespace Voxelite.WorldGen.Trees;
 
 /// <summary>
 /// The compiled <c>growth.tiers</c> of a species grown by the <c>tiered</c> logic (a spruce): a

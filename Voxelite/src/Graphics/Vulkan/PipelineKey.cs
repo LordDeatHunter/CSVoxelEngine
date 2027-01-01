@@ -3,7 +3,7 @@ using BlendFactor = Silk.NET.Vulkan.BlendFactor;
 using DynamicState = Silk.NET.Vulkan.DynamicState;
 using PolygonMode = Silk.NET.Vulkan.PolygonMode;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>Everything a pipeline is built for; what is not here (viewport, culling, depth state, depth bias) is set while
 /// recording.</summary>

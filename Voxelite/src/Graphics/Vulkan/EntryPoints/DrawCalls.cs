@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
 
-namespace VoxelEngine.Graphics.Vulkan.EntryPoints;
+namespace Voxelite.Graphics.Vulkan.EntryPoints;
 
 /// <summary>Draws, dispatches, barriers, fences and queries.</summary>
 internal static unsafe class DrawCalls

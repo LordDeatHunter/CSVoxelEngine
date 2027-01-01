@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Mires;
+namespace Voxelite.WorldGen.Mires;
 
 /// <summary>The two natural mires (<see cref="MirePits"/>).</summary>
 public enum MireKind : byte

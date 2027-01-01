@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Hell;
+namespace Voxelite.WorldGen.Hell;
 
 /// <summary>
 /// The biomes of hell (L-7), chosen per column and layer by <see cref="HellBiomes.At"/>.

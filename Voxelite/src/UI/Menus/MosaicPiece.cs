@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>
 /// One tile of the loading picture at a moment of the reveal (<see cref="MosaicPattern.Piece"/>). A tile never leaves

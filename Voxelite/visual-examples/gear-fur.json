@@ -1,7 +1,7 @@
 {
   // The yeti fur set (hood, cloak, snow boots) worn: stand-ins in the whole set from the front, side and back and in single
   // pieces mixed with other armor, on the snowy flat at (-1108, 19, 593) (seed 1337), then the local player walking and
-  // crouching in it. Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/gear-fur.json.
+  // crouching in it. Run from Voxelite/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/gear-fur.json.
   "output": "visual/gear-fur",
   "steps": [
     {"op": "creative", "on": true},

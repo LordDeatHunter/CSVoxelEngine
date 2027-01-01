@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Quests;
+namespace Voxelite.Content.Quests;
 
 /// <summary>
 /// Every compiled quest, the pages they stand on and the labels between them, read-only once compiled. The registry
 /// publishes one; tests build their own through <see cref="QuestLoader.Compile"/> and hand it to a
-/// <see cref="VoxelEngine.Quests.QuestLog"/> directly.
+/// <see cref="Voxelite.Quests.QuestLog"/> directly.
 /// </summary>
 public sealed class QuestBook
 {

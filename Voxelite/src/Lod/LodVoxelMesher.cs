@@ -2,20 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Climate;
-using VoxelEngine.Lod.Cells;
-using VoxelEngine.Lod.Distant;
-using VoxelEngine.Map;
-using VoxelEngine.Rendering.Geometry;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen.Sky.Wonders;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Chunks.Sources;
+using Voxelite.Content.Blocks;
+using Voxelite.Data;
+using Voxelite.Effects.Climate;
+using Voxelite.Lod.Cells;
+using Voxelite.Lod.Distant;
+using Voxelite.Map;
+using Voxelite.Rendering.Geometry;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen.Sky.Wonders;
 
-namespace VoxelEngine.Lod;
+namespace Voxelite.Lod;
 
 /// <summary>
 /// Meshes one far-LOD region from the real-block cells in the <see cref="LodCellStore"/> (plans/LOD.md): every cell of

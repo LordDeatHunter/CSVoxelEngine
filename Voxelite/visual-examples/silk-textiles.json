@@ -1,6 +1,6 @@
 {
   // What a spinning wheel and a loom show of each recipe: run with VOXEL_SCRIPT=visual-examples/silk-textiles.json VOXEL_TIME=147
-  // from OpenGLTest/ (and once more with VOXEL_RENDERER=vulkan). Four wheels hold cotton, cloud wool, spider silk and royal silk
+  // from Voxelite/ (and once more with VOXEL_RENDERER=vulkan). Four wheels hold cotton, cloud wool, spider silk and royal silk
   // ("fibers_a"/"_b", then "turning_a"/"_b" with their yarn on the spindle) and three looms plain, spider and royal yarn
   // ("warps", then "cloths"); "sprites" the silks, yarns and fabrics in the hotbar. Shots land in visual/silk-textiles/.
   "testWorld": { "floor": { "top": 12 } },

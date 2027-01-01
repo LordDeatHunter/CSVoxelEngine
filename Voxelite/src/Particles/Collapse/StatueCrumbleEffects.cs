@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Juice;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Garden;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Chunks;
+using Voxelite.Juice;
+using Voxelite.Player;
+using Voxelite.Simulation.Garden;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Particles.Collapse;
+namespace Voxelite.Particles.Collapse;
 
 /// <summary>
 /// The show of a Lost Garden statue breaking: its figure falls apart (<see cref="Breaks"/>, drawn by

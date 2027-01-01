@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Pyramids;
+namespace Voxelite.WorldGen.Pyramids;
 
 /// <summary>How two pyramid rooms are joined (<see cref="PyramidLink"/>).</summary>
 public enum PyramidLinkKind : byte

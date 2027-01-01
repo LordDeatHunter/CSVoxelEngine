@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Crawlers;
-using VoxelEngine.Entities.Posing;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Entities.Crawlers;
+using Voxelite.Entities.Posing;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The giant centipede: the jungle's long hunter. A player within <see cref="WildlifeConfig.CentipedeNoticeRangeBlocks"/>

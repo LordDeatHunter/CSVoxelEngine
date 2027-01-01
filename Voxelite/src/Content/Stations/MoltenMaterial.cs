@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Data;
-using VoxelEngine.Simulation.Fluids;
+using Voxelite.Data;
+using Voxelite.Simulation.Fluids;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// One molten metal a crucible can hold. Molten material is content rather than a
@@ -49,7 +49,7 @@ public sealed class MoltenMaterial
 
     /// <summary>Whether it is hot (<c>hot</c>, true by default): molten metal glows and needs a heatproof vessel, and only
     /// a hot material goes into a kiln or a smeltery. A cold liquid (latex) is lit like the world, never mixes with
-    /// another material in a vessel and needs no heatproof one (<see cref="VoxelEngine.Items.LiquidVessels"/>).</summary>
+    /// another material in a vessel and needs no heatproof one (<see cref="Voxelite.Items.LiquidVessels"/>).</summary>
     public bool Hot { get; }
 
     /// <summary>Seconds a liter of it (a full bucket) keeps a fire going (<c>burnSeconds</c>); 0 does not burn.</summary>

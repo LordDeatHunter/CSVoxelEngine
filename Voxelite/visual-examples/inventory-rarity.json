@@ -1,5 +1,5 @@
 {
-  // Rarity chrome: run with VOXEL_SCRIPT=visual-examples/inventory-rarity.json VOXEL_TIME=147 from OpenGLTest/.
+  // Rarity chrome: run with VOXEL_SCRIPT=visual-examples/inventory-rarity.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/inventory-rarity/. Gives one piece of gear rolled at every rarity (a `give` with a
   // `rarity` leaves it unworn) and a rare non-gear blade, then films the [E] panel's Gear tab twice (the sheen
   // moves between the shots), the tooltip of each listed row, and the Tools tab (every weapon lists there,

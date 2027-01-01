@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Chunks.Sources;
+using Voxelite.Networking.Client;
+using Voxelite.Player;
+using Voxelite.WorldGen;
 using Xunit;
-using Target = VoxelEngine.Tests.Networking.Client.StreamedTerrainMeshTests.Target;
+using Target = Voxelite.Tests.Networking.Client.StreamedTerrainMeshTests.Target;
 
-namespace VoxelEngine.Tests.Networking.Client;
+namespace Voxelite.Tests.Networking.Client;
 
 /// <summary>
 /// A multiplayer client derives nothing from worldgen: a client-mode <see cref="World"/> whose

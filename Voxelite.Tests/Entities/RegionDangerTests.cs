@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Networking;
+using Voxelite.Entities;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities;
+namespace Voxelite.Tests.Entities;
 
 /// <summary>The regional danger ladder (PR-12).</summary>
 [Collection("Worldgen seed")]

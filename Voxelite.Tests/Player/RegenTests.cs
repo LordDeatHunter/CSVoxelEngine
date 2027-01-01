@@ -1,7 +1,7 @@
-using VoxelEngine.Player;
+using Voxelite.Player;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>Passive regeneration: out of combat only, slowed while sprinting, never past the pool.</summary>
 public sealed class RegenTests

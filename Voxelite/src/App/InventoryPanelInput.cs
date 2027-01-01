@@ -2,22 +2,22 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI.AmountMenu;
-using VoxelEngine.UI.Chest;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Audio;
+using Voxelite.Content.Recipes;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.Simulation.Chests;
+using Voxelite.UI.AmountMenu;
+using Voxelite.UI.Chest;
+using Voxelite.UI;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>The [E] panel's input: opening and closing it, the filter chips, clicks and the right-click equip on the inventory list, the scrollbar, the list and grid view switch, the item search's keys, the creative catalog buttons, the hovered row (number-key equips) and the hover tooltip; the side panel's own input is <see cref="Crafting"/>. Every change the server owns is sent through the client session as well. Owned by Program; main thread only.</summary>
 internal sealed class InventoryPanelInput

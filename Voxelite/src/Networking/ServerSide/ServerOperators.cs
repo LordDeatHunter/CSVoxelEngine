@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Commands;
-using VoxelEngine.Saves;
+using Voxelite.Commands;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// The server's <c>/op</c> and <c>/deop</c>: changes the operator list, saves it as the world folder's

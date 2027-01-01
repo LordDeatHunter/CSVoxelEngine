@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Structures;
-using VoxelEngine.WorldGen.Structures.Rooms;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Structures;
+using Voxelite.WorldGen.Structures.Rooms;
 
-namespace VoxelEngine.WorldGen.Hell.BasaltRuins;
+namespace Voxelite.WorldGen.Hell.BasaltRuins;
 
 /// <summary>
 /// Where the basalt ruins stand: one hashed cell of <see cref="WorldFeatureConfig.BasaltRuinCellShift"/> blocks per hell

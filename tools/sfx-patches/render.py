@@ -1,4 +1,4 @@
-"""Renders the sfxer patches in this folder into OpenGLTest/assets/sfx.
+"""Renders the sfxer patches in this folder into Voxelite/assets/sfx.
 
 Each <clip>.json here is one sfxer patch (sfxer is a separate checkout, see README.md in this folder) and
 renders to assets/sfx/<clip>.wav as 16-bit stereo 44100 Hz, the only format SfxManager loads. A clip's group is its
@@ -22,7 +22,7 @@ import tempfile
 import wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SFX = os.path.normpath(os.path.join(HERE, "..", "..", "OpenGLTest", "assets", "sfx"))
+SFX = os.path.normpath(os.path.join(HERE, "..", "..", "Voxelite", "assets", "sfx"))
 
 
 def group_of(clip):

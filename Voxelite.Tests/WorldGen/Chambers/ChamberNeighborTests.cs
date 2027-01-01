@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Chambers;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Chambers;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Chambers;
+namespace Voxelite.Tests.WorldGen.Chambers;
 
 /// <summary>The rules the chamber caves keep with everything round them, over several seeds and every depth band.</summary>
 [Collection("Worldgen seed")]

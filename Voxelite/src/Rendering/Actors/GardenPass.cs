@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content;
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Garden;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
-using VoxelEngine.UI;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Content;
+using Voxelite.Data;
+using Voxelite.Effects.Garden;
+using Voxelite.Graphics;
+using Voxelite.Player;
+using Voxelite.UI;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The Lost Gardens' draws in the entity pass: the cells of a gate or of thorn vines that move

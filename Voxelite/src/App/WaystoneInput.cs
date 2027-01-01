@@ -1,15 +1,15 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.App.Navigation;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.UI.Waystone;
+using Voxelite.App.Navigation;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.Simulation.Waystones;
+using Voxelite.UI.Waystone;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The waystone screen's input: a right-click on a waystone discovers it (<see cref="WaystoneVisits.DiscoverWaystoneFor"/>) and opens

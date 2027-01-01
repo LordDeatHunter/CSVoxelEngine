@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Simulation.Traps;
+namespace Voxelite.Simulation.Traps;
 
 /// <summary>The darts the wall traps of one kind of structure shot, in flight: each strikes the first player
 /// (<see cref="MobMissiles"/>) or mob it touches. Authoritative side, main thread only.</summary>

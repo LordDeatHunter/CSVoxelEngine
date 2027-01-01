@@ -1,10 +1,10 @@
 """Placeholder art for the grappling hook (USER_TODO.md "Grappling hook").
 
 Writes, relative to the repo root:
-  OpenGLTest/assets/textures/items/iron_hook.png        32x32 sprite: a four-pronged iron grapnel with its rope ring
-  OpenGLTest/assets/textures/items/grappling_hook.png   32x32 sprite: the grapnel tied to a coil of rope
-  OpenGLTest/assets/models/item/grappling_hook.bbmodel  + .png: the small 3D grapnel drawn in flight and at the anchor
-  OpenGLTest/assets/models/item/grapple_rope.bbmodel    + .png: one block of twisted rope, the rope is drawn from
+  Voxelite/assets/textures/items/iron_hook.png          32x32 sprite: a four-pronged iron grapnel with its rope ring
+  Voxelite/assets/textures/items/grappling_hook.png     32x32 sprite: the grapnel tied to a coil of rope
+  Voxelite/assets/models/item/grappling_hook.bbmodel    + .png: the small 3D grapnel drawn in flight and at the anchor
+  Voxelite/assets/models/item/grapple_rope.bbmodel      + .png: one block of twisted rope, the rope is drawn from
 
 The iron is the six-shade ramp of the hand-drawn iron tools (iron_pickaxe.png, iron_striker.png) with their dark
 outline, the rope the four shades of blocks/rope.png. Tubes are shaded by where a pixel sits across its stroke against
@@ -22,8 +22,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import texture_folders  # a flat texture path finds the file in its group folder
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-TEX = os.path.join(ROOT, "OpenGLTest", "assets", "textures", "items")
-MOD = os.path.join(ROOT, "OpenGLTest", "assets", "models", "item")
+TEX = os.path.join(ROOT, "Voxelite", "assets", "textures", "items")
+MOD = os.path.join(ROOT, "Voxelite", "assets", "models", "item")
 
 OUTLINE = (24, 28, 36, 255)
 IRON = [(40, 44, 52), (57, 62, 72), (85, 91, 103), (132, 140, 154), (169, 177, 189), (196, 204, 215)]

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Networking.Client;
+namespace Voxelite.Networking.Client;
 
 /// <summary>
 /// Keeps a joining client behind its loading screen until the terrain around it has streamed in from the server and

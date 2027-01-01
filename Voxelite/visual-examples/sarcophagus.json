@@ -1,6 +1,6 @@
 {
   // A sarcophagus set down by hand on a test floor: one coffin two cells long, its head toward the player who placed
-  // it. Run with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sarcophagus.json (working directory OpenGLTest/).
+  // it. Run with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sarcophagus.json (working directory Voxelite/).
   // Films the place pop from the side (both halves swell as one), the coffin from its side, its head end, its foot end
   // and above, the item in hand and in the inventory, then in survival the outline, the cracks and the pop of a hit on
   // the head half and on the foot half (each covers the whole coffin) and the one drop it leaves.

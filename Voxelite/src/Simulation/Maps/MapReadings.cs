@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Simulation.Tower;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.Simulation.Maps;
+namespace Voxelite.Simulation.Maps;
 
 /// <summary>
 /// The map items' reads on the authoritative side (singleplayer or a server; a client only predicts them): a read

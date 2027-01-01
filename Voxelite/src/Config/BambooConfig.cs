@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the bamboo groves (<c>WorldGen/Features/BambooGroves</c>), the mini-biome inside the jungle and the warm

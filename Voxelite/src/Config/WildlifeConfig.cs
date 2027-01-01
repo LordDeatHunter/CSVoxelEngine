@@ -1,7 +1,7 @@
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the animals of the wild (<c>WildlifeManager</c>, the <c>Animal</c> kinds): their own

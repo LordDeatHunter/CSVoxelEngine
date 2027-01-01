@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Core;
+namespace Voxelite.Core;
 
 /// <summary>
 /// Round outlines on the block grid: the disc of a whole <c>radius</c> round a center cell reaches half a block past

@@ -1,10 +1,10 @@
 using System.IO;
-using VoxelEngine.Settings;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Menus;
+using Voxelite.Settings;
+using Voxelite.UI;
+using Voxelite.UI.Menus;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI;
+namespace Voxelite.Tests.UI;
 
 [Collection("Game settings")]
 public sealed class GameSettingsTests

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using VoxelEngine.Magic.Channels;
-using VoxelEngine.Networking;
-using VoxelEngine.Player.Grapple;
+using Voxelite.Magic.Channels;
+using Voxelite.Networking;
+using Voxelite.Player.Grapple;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>One player of a <see cref="NetMessage.PlayerList"/> as a loopback test reads it: the fields the tests ask
 /// about, in the record shape <c>PlayerSessions.BroadcastPlayerList</c> writes.</summary>
@@ -26,7 +26,7 @@ internal readonly record struct PlayerListRecord(string Name, NetPlayerFlags Fla
             var flags = (NetPlayerFlags)reader.ReadByte();
             var action = (NetPlayerAction)reader.ReadByte();
             reader.ReadByte();
-            for (var slot = 0; slot < VoxelEngine.Player.ArmorLook.IdCount; slot++)
+            for (var slot = 0; slot < Voxelite.Player.ArmorLook.IdCount; slot++)
                 reader.ReadId();
             reader.ReadId();
             reader.ReadBool();

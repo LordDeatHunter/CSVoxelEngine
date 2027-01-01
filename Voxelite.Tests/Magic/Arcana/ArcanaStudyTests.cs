@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Tests.Content.Arcana;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
+using Voxelite.Tests.Content.Arcana;
 using Xunit;
 
-namespace VoxelEngine.Tests.Magic.Arcana;
+namespace Voxelite.Tests.Magic.Arcana;
 
 /// <summary>A player's study (<see cref="ArcanaStudy"/>).</summary>
 public sealed class ArcanaStudyTests
@@ -75,7 +75,7 @@ public sealed class ArcanaStudyTests
         var saved = study.Export();
         saved.Scanned!.Add("block/no_such_block");
         saved.Learned!.Add("quartz");
-        saved.Spells!.Add(new VoxelEngine.Saves.ArcanaSaveData.SpellData { Key = "fire:quartz,_,_,_" });
+        saved.Spells!.Add(new Voxelite.Saves.ArcanaSaveData.SpellData { Key = "fire:quartz,_,_,_" });
         var restored = new ArcanaStudy();
         restored.Import(saved);
 

@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content;
+using Voxelite.Content;
 
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>
 /// The Dynamic sea shore: which <see cref="ShoreKind"/> a coastal column wears and the blocks that

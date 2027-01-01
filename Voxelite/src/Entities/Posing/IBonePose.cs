@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Posing;
+namespace Voxelite.Entities.Posing;
 
 /// <summary>
 /// A pose of a Blockbench rig: each bone's animated local transform, relative to its rest pivot. An

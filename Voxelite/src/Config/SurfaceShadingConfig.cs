@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Per-tile surface shading tuning: the ore highlight and twinkle, snow sparkle, leaf backlight,

@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// The damage view shake, split out of <see cref="PlayerPhysics"/>, which owns it and ticks it once a frame inside

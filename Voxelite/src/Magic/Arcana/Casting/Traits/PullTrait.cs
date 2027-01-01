@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Magic.Arcana.Casting.Forces;
-using VoxelEngine.Magic.Arcana.Casting.Self;
+using Voxelite.Magic.Arcana.Casting.Forces;
+using Voxelite.Magic.Arcana.Casting.Self;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>Pull: a mob the spell hits is drawn toward where the spell came from (a held stream reels it in), and where
 /// the spell lands a swirl (<see cref="PullSwirlBody"/>) draws mobs, drops and arrows to that point for a moment, then

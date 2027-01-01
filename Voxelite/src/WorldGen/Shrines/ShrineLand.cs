@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.UnderJungle;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.UnderJungle;
 
-namespace VoxelEngine.WorldGen.Shrines;
+namespace Voxelite.WorldGen.Shrines;
 
 /// <summary>
 /// The land one shrine is planned in, as the plan asks about it: rock that no hall of the underground jungle opens, and the

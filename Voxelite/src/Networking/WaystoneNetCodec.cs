@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Simulation.Waystones;
+using Voxelite.Simulation.Waystones;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>One waystone's registry row as one player's client sees it: its cell, its current name, whether its block is
 /// gone and whether this player (its first discoverer) may rename it.</summary>

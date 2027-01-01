@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Text.Json;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using static VoxelEngine.Content.Models.BbmodelLoader;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using static Voxelite.Content.Models.BbmodelLoader;
 
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>Bakes Blockbench rest transforms once, keeping bounds and draw geometry in the same joint frame.</summary>
 internal static class BbmodelGeometry

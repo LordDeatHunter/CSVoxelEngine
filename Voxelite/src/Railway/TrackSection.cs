@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// A stretch of one span, from <see cref="From"/> to <see cref="To"/> blocks along it: what a blow of a pickaxe takes up

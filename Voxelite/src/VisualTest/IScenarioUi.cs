@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.VisualTest;
+namespace Voxelite.VisualTest;
 
 /// <summary>
 /// What a visual scenario may do to the live UI, so the director drives panels the way input would without

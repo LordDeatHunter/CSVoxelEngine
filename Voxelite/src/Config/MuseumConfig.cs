@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>The museum pedestals (<c>Simulation/Museum</c>, <c>Rendering/Actors/FossilPasses</c>): how a bone goes in and how
 /// the skeletons and their plates are drawn.</summary>

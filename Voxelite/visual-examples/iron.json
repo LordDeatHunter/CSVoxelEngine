@@ -1,5 +1,5 @@
 {
-  // Hematite (iron ore) check: run from OpenGLTest/ with
+  // Hematite (iron ore) check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/iron.json
   // Shots land in visual/iron/.
   //

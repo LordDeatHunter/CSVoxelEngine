@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
-using VoxelEngine.WorldGen.Water.Shores;
+using Voxelite.WorldGen.Water.Shores;
 
-namespace VoxelEngine.WorldGen.Water.Grand;
+namespace Voxelite.WorldGen.Water.Grand;
 
 /// <summary>
 /// The grand lakes of a Dynamic world: rare, kilometers long, wide and deep, in a valley of their own, with peninsulas,

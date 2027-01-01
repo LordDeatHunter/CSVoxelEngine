@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// The spiral stair down a garden's shaft, GL-free and pure: a two-wide ring of turf steps, one row each, winding down

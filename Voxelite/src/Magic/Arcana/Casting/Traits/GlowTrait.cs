@@ -1,8 +1,8 @@
 using System.Numerics;
 using System;
-using VoxelEngine.Magic.Arcana.Casting.Self;
+using Voxelite.Magic.Arcana.Casting.Self;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>
 /// Glow: the spell hurts the undead double (<see cref="FormTuning.UndeadDamage"/>), blinds what it hits for a moment,

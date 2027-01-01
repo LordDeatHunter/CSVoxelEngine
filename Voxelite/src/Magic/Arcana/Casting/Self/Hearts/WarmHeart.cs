@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Arcana.Casting.Self.Hearts;
+namespace Voxelite.Magic.Arcana.Casting.Self.Hearts;
 
 /// <summary>Fire on yourself: warms and dries, against the frostburn and the cold, at the price of a little heat and health (<see cref="SelfEffects.Warm"/>).</summary>
 internal sealed class WarmHeart : ISelfHeart

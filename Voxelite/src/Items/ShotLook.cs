@@ -1,4 +1,4 @@
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// What a bow's shot looks like at a full draw (a bow item's <c>bow.fullDraw</c>; a weaker draw leaves less of the same,

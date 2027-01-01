@@ -1,4 +1,4 @@
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// The sound groups a block makes when it is set down, when it breaks, when a body lands on it and when it is put

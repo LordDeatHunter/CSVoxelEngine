@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
+using Voxelite.Audio;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The mist of the falls that fray into spray (<see cref="Chunk.SprayVents"/>): pale puffs where such a fall leaves the land

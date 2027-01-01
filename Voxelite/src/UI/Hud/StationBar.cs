@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>What a station bar measures, which picks its color.</summary>
 public enum StationBarKind

@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Look;
+namespace Voxelite.UI.Look;
 
 /// <summary>A piece on a big frame's edge.</summary>
 /// <param name="Piece">The piece, drawn at the sheet's size.</param>

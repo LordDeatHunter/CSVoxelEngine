@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>An inclusive rectangle of columns in a garden's own frame (<see cref="GardenSite.ToLocal"/>).</summary>
 public readonly record struct GardenBox(int U0, int V0, int U1, int V1)

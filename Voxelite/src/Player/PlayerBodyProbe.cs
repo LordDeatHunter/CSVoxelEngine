@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Mires;
-using VoxelEngine.Simulation;
+using Voxelite.Chunks;
+using Voxelite.Mires;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// Reads the state of a player's body from the live chunk map alone, with no simulation state:

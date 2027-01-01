@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Player;
-using VoxelEngine.VisualTest;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Player;
+using Voxelite.VisualTest;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The arrival after a teleport (respawn, <c>/tp</c>, waystone).</summary>
 public sealed class PlayerArrivalTests

@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Book;
+namespace Voxelite.UI.Book;
 
 /// <summary>What a point on the Codex Arcana menu lands on.</summary>
 public enum BookMenuHitKind

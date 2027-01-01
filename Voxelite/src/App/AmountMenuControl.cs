@@ -1,9 +1,9 @@
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Rendering;
-using VoxelEngine.UI.AmountMenu;
+using Voxelite.Rendering;
+using Voxelite.UI.AmountMenu;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The mouse and keys of a "how many?" popup (<see cref="AmountMenuView"/>), whichever screen it is over: the slider, the

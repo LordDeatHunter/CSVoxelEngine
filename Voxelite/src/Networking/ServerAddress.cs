@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// GL-free, content-free rules for a server address: <c>host</c> or <c>host:port</c>, the format

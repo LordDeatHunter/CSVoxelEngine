@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Graphics;
+using Voxelite.Content.Models;
+using Voxelite.Content.Recipes;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Rendering.Geometry;
+namespace Voxelite.Rendering.Geometry;
 
 /// <summary>What one building site looks like: the machine, the state it will stand in, how many units of its parts are
 /// in, and for its one part with a choice what it shows as (a block or item id, 0 for the machine's own texture) and how

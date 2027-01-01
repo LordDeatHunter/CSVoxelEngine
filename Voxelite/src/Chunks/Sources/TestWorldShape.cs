@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Chunks.Sources;
+namespace Voxelite.Chunks.Sources;
 
 /// <summary>The solid a <see cref="TestWorldShape"/> fills.</summary>
 public enum TestWorldShapeKind

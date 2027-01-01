@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>
 /// What a garden mob is beyond its kind, place and health: how it was spawned, and what a save keeps of it

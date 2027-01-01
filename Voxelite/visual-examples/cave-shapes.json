@@ -1,6 +1,6 @@
 {
   // The cave chambers (ChamberCaves, Dynamic only): a great hall with a rock bridge and pillars, a deep hall over the
-  // magma band, a pillar hall with curtains, a chamber with a sinkhole and a shallow spire room. Run from OpenGLTest/
+  // magma band, a pillar hall with curtains, a chamber with a sinkhole and a shallow spire room. Run from Voxelite/
   // with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cave-shapes.json (seed 1337). The eyes hover over each main dome's
   // center, about a third of its height up; caves are dark, so a held torch lights the near floor.
   "steps": [

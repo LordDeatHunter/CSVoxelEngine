@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// What became of the Skeleton King bound to one tower (<see cref="SkeletonKingManager.StatusFor"/>), which the

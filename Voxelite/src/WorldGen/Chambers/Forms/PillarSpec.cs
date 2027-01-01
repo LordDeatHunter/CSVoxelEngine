@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Chambers.Forms;
+namespace Voxelite.WorldGen.Chambers.Forms;
 
 /// <summary>
 /// The proportions of one <see cref="PillarForm"/>: standing at (<see cref="X"/>, <see cref="Z"/>) from

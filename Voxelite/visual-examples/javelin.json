@@ -1,6 +1,6 @@
 {
   // The javelin in flight: run with VOXEL_SCRIPT=visual-examples/javelin.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/javelin/. A creative flier on the open meadow of the animations
+  // Voxelite/. Shots land in visual/javelin/. A creative flier on the open meadow of the animations
   // scenarios gives itself javelins and throws them along +Z (the `throw` player action launches the
   // selected throwable at full charge, 40 blocks per second, and plays the arm's release). A thrown
   // javelin is a thin 3D model (its heldModel) and tiny from behind, so each shot throws, waits, and then jumps the

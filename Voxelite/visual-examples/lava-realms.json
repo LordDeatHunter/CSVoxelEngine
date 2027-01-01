@@ -1,6 +1,6 @@
 {
   // The lava tile in the generated world's dark places (seed 1337): a hell cavern's lava pools, the Magma
-  // Caverns and the volcano's boss chamber with the Magma Elemental risen out of its lava. Run from OpenGLTest/
+  // Caverns and the volcano's boss chamber with the Magma Elemental risen out of its lava. Run from Voxelite/
   // with VOXEL_SCRIPT=visual-examples/lava-realms.json and VOXEL_TIME=294. Shots land in visual/lava-realms/.
   // Coordinates are hell.json's and volcano-rockfall.json's.
   "steps": [

@@ -436,7 +436,7 @@
       "id": "plate80_0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_2.wav",
         "pitch_semitones": -13.4,
         "start_ms": 0
       },
@@ -484,7 +484,7 @@
       "id": "plate80_1",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_2.wav",
         "pitch_semitones": -9.6,
         "start_ms": 0
       },
@@ -532,7 +532,7 @@
       "id": "plate80_2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_2.wav",
         "pitch_semitones": -10.9,
         "start_ms": 0
       },
@@ -580,7 +580,7 @@
       "id": "plate80_3",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_3.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_3.wav",
         "pitch_semitones": -13.8,
         "start_ms": 0
       },
@@ -628,7 +628,7 @@
       "id": "plate80_4",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_2.wav",
         "pitch_semitones": -10.4,
         "start_ms": 0
       },
@@ -676,7 +676,7 @@
       "id": "plate80_5",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_2.wav",
         "pitch_semitones": -14.0,
         "start_ms": 0
       },

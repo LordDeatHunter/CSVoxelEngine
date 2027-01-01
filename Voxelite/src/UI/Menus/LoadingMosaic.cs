@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.UI.Menus;
+namespace Voxelite.UI.Menus;
 
 /// <summary>
 /// The reveal that ends the loading screen, GL-free: the picture is a mosaic of small even tiles, and the tiles vanish

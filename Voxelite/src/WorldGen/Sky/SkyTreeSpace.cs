@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Sky.Homes;
-using VoxelEngine.WorldGen.Sky.Islands;
-using VoxelEngine.WorldGen.Sky.Wonders.Platforms;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.WorldGen.Sky.Homes;
+using Voxelite.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Sky.Wonders.Platforms;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The space a sky tree grows in (<see cref="SkyTrees"/>): a cell is free when it lies in the tree's own

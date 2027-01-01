@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the forest ent, the surface boss that sleeps as an oak (<c>WorldGen/Ents</c>, <c>Entities/Ents</c>,

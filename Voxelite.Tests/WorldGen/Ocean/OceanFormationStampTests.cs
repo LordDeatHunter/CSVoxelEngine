@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Ocean;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Ocean;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Ocean;
+namespace Voxelite.Tests.WorldGen.Ocean;
 
 /// <summary>The formation stamp against its own point query, on synthetic all-water ocean columns.</summary>
 [Collection("Worldgen seed")]

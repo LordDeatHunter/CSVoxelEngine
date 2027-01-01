@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// Where the parts of a chunk's opaque index list lie (<see cref="ShadowCasterMesh.Compose"/>'s

@@ -1,9 +1,9 @@
 using System;
 using System.Threading;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>
 /// Pins point 12 of <see cref="GenerationalCache{TKey,TValue}"/>: threads that joined <see cref="SharedCacheBuilds"/>

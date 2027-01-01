@@ -2,11 +2,11 @@ using System;
 using System.Globalization;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Entities;
-using VoxelEngine.UI;
+using Voxelite.Data;
+using Voxelite.Entities;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// Draws the floating damage numbers (<see cref="DamageNumberPool"/>) as world-space text

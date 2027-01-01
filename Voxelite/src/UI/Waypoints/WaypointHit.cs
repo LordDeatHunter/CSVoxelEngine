@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Waypoints;
+namespace Voxelite.UI.Waypoints;
 
 /// <summary>What a click on the waypoint UI landed on (<see cref="WaypointLayout.HitAt"/>).</summary>
 /// <param name="Kind">The control.</param>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// One accepted big-boulder cluster (<see cref="BigBoulders"/>): every cell its rocks own in world coordinates, each with

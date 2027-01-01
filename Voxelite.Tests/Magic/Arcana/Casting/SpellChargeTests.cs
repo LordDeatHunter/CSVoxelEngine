@@ -1,13 +1,13 @@
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Magic.Arcana.Casting.Charging;
-using VoxelEngine.Magic.Channels;
-using VoxelEngine.Networking;
+using Voxelite.Magic.Arcana;
+using Voxelite.Magic.Arcana.Casting;
+using Voxelite.Magic.Arcana.Casting.Charging;
+using Voxelite.Magic.Channels;
+using Voxelite.Networking;
 using Xunit;
 
-namespace VoxelEngine.Tests.Magic.Arcana.Casting;
+namespace Voxelite.Tests.Magic.Arcana.Casting;
 
 /// <summary>Charging's rules and the wire forms that carry it, with no world.</summary>
 public sealed class SpellChargeTests

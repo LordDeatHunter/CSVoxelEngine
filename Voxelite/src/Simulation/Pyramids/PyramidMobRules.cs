@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Pyramids;
+namespace Voxelite.Simulation.Pyramids;
 
 /// <summary>
 /// When the desert's mummies come and go on the surface (GL-free): a desert spawn turn (at the scorpions' interval)

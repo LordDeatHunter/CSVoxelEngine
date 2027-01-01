@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Silk.NET.Vulkan;
 using Sampler = Silk.NET.Vulkan.Sampler;
 
-namespace VoxelEngine.Graphics.Vulkan.Objects;
+namespace Voxelite.Graphics.Vulkan.Objects;
 
 /// <summary>One GL texture object: its image, the part of it that it shows, and its sampling state.</summary>
 internal sealed class GlTexture

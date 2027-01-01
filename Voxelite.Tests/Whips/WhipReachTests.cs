@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.Whips;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.Whips;
 using Xunit;
 
-namespace VoxelEngine.Tests.Whips;
+namespace Voxelite.Tests.Whips;
 
 /// <summary>The drawn lash against the range its blow has.</summary>
 public sealed class WhipReachTests

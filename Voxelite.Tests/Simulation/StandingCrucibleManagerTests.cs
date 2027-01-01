@@ -1,10 +1,10 @@
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Crucibles;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Networking;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Crucibles;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>Rules of a crucible standing on the ground (<see cref="StandingCrucibleManager"/>).</summary>
 public sealed class StandingCrucibleManagerTests

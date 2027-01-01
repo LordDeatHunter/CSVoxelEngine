@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>One bar of the boss bar: where it starts from the whole bar's left edge, how wide it is and how much of it is
 /// filled (0..1).</summary>

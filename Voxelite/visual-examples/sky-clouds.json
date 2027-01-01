@@ -1,5 +1,5 @@
 {
-  // The puffy clouds between the sky islands (SkyCloudBatches): run from OpenGLTest/ with
+  // The puffy clouds between the sky islands (SkyCloudBatches): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-clouds.json
   // Shots land in visual/sky-clouds/. Default seed (Dynamic): the worm cloud round (-148, 795, 87) level, from below and from
   // above, a second one round (173, 930, 238), the collar round the small island at (47, 823, 167), then wide views from the

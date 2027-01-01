@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NAudio.Wave;
-using VoxelEngine.Startup;
-using VoxelEngine.UI;
+using Voxelite.Startup;
+using Voxelite.UI;
 
-namespace VoxelEngine.Audio;
+namespace Voxelite.Audio;
 
 /// <summary>
 /// One-shot sound effects built on the same NAudio stack as <see cref="AmbienceManager"/>:

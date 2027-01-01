@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// The waterfall's room as its water left it, GL-free and pure: everything in it is turned to stone but what lies near the

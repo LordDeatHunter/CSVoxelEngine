@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the ring traits <c>pull</c>, <c>lift</c>, <c>bounce</c>, <c>repeat</c>, <c>devour</c>, <c>phase</c>,

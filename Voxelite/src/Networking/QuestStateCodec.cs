@@ -1,7 +1,7 @@
 using System.Text.Json;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire form of <see cref="NetMessage.QuestState"/>: the same JSON shape <see cref="QuestSaveData"/> has in

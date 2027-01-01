@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The rock towers' knobs (<c>WorldGen/Ranges/RockTowers</c>, Dynamic worlds only): Dolomite-style massifs (squarish,

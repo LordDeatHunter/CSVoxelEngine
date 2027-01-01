@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The craggy ranges' knobs (<c>WorldGen/Ranges/CraggyRanges</c>, Dynamic worlds only): the common, large, irregular

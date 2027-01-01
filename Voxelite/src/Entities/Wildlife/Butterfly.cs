@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The butterfly: a fluttering, bobbing flyer of the flowering lands by day (<see cref="CritterHours.Day"/>). A passive

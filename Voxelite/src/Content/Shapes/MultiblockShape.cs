@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Content.Models;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Content.Shapes;
+namespace Voxelite.Content.Shapes;
 
 /// <summary>
 /// The geometry of a multiblock's volume (<see cref="MultiblockPattern.Size"/>): how a point, a direction or a

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>The way on from where the player stands: a tower floor's door, a garden floor's gate, a treasury's seal.</summary>
 public enum DungeonDoor : byte

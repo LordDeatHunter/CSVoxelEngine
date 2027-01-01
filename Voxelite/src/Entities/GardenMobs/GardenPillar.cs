@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>One pillar of a <see cref="GardenArena"/> on the ground plane (x, z): the rectangle its blocks fill, from the
 /// low edge of its first cell to the high edge of its last.</summary>

@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Entities.TowerMobs;
+namespace Voxelite.Entities.TowerMobs;
 
 /// <summary>
 /// The armor a tower skeleton wears, fixed at its spawn: leather or copper over its head, chest or legs, drawn as fitted

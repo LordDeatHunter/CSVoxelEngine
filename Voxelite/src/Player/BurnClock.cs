@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Config;
+using Voxelite.Config;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// Turns a steady burn into whole points of damage (GL-free): one blow every <see cref="HeatConfig.BurnTickSeconds"/>, and

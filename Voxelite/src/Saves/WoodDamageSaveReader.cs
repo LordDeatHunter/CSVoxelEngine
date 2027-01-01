@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Chunks.Meshing;
+using Voxelite.Chunks.Meshing;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>Reads wood damage and marks parser-rejected bytes for preservation on a later replacement.</summary>
 internal static class WoodDamageSaveReader

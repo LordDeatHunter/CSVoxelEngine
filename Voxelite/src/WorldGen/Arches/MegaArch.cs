@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Spires;
+using Voxelite.WorldGen.Spires;
 
-namespace VoxelEngine.WorldGen.Arches;
+namespace Voxelite.WorldGen.Arches;
 
 /// <summary>
 /// One mega arch: a thick, rugged roof slab held up by a row of legs along a horizontal axis, with open arches between

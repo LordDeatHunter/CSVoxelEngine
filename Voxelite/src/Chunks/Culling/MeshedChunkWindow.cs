@@ -1,8 +1,8 @@
 using System;
 using System.Runtime.CompilerServices;
-using VoxelEngine.Chunks.Meshing;
+using Voxelite.Chunks.Meshing;
 
-namespace VoxelEngine.Chunks.Culling;
+namespace Voxelite.Chunks.Culling;
 
 /// <summary>
 /// The meshed chunks' face-to-face visibility sets (<see cref="Chunk.Visibility"/>), sky-light answers and whether each

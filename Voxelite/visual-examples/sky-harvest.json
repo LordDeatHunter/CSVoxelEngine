@@ -1,7 +1,7 @@
 {
   // The sky's harvest on a test stage: foxtail millet in its four stages, the wild plants beside a common bush, the drying rack
   // bare, with fresh leaves, half dry and dry, lantern pods ripe and picked under a ceiling, and the beds and racks of the homes.
-  // Run from OpenGLTest/ with VOXEL_SCRIPT=visual-examples/sky-harvest.json and VOXEL_TIME=250 (day) or 1000 (dusk: the pods glow).
+  // Run from Voxelite/ with VOXEL_SCRIPT=visual-examples/sky-harvest.json and VOXEL_TIME=250 (day) or 1000 (dusk: the pods glow).
   "testWorld": {"floor": {"block": "sky_grass", "fill": "skysoil", "top": 0}, "farLod": false, "shapes": [{"shape": "box", "block": "skystone", "min": [25, 5, -3], "max": [34, 5, 2]}], "structures": [{"name": "sky_home_gardener", "pos": [50, 0, -8]}, {"name": "sky_garden", "pos": [80, 0, -4]}, {"name": "sky_home_tea", "pos": [104, 1, -7]}]},
   "steps": [
     {"op": "wait", "seconds": 3},

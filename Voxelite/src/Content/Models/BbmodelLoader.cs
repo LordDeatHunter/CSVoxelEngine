@@ -6,12 +6,12 @@ using System.Linq;
 using System.Numerics;
 using System.Text.Json;
 using StbImageSharp;
-using VoxelEngine.Chunks;
-using VoxelEngine.Data;
-using VoxelEngine.Entities;
-using VoxelEngine.Startup;
+using Voxelite.Chunks;
+using Voxelite.Data;
+using Voxelite.Entities;
+using Voxelite.Startup;
 
-namespace VoxelEngine.Content.Models;
+namespace Voxelite.Content.Models;
 
 /// <summary>
 /// Parsed Blockbench project: one skin texture plus named rigid parts

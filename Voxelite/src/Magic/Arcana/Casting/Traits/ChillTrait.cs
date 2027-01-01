@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Entities;
-using VoxelEngine.Magic.Arcana.Casting.Self;
-using VoxelEngine.Status;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Entities;
+using Voxelite.Magic.Arcana.Casting.Self;
+using Voxelite.Status;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>Chill: slows a mob with frostburn for longer the stronger it is; from
 /// <see cref="CircleCastConfig.ChillFreezeStrength"/> it also freezes the still water it touches. Whatever its

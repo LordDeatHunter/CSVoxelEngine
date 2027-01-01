@@ -1,4 +1,4 @@
-namespace VoxelEngine.Effects.Water;
+namespace Voxelite.Effects.Water;
 
 /// <summary>
 /// How a submerged eye's view ray splits between water and air. The underwater fog is the water

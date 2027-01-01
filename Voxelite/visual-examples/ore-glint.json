@@ -1,5 +1,5 @@
 {
-  // Ore glint check: run from OpenGLTest/ with
+  // Ore glint check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ore-glint.json
   // Shots land in visual/ore-glint/. The ground at (-1112, 584) is under a canopy now, so this sets the
   // three reflective tiles - coal, malachite and obsidian, left to right - floating in the open air at

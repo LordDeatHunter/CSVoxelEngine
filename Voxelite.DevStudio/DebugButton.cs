@@ -1,4 +1,4 @@
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>What a button of the studio's own panels (<see cref="DevStudioUi"/>) does when clicked.</summary>
 public enum DebugButton

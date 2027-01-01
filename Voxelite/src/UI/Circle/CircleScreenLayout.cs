@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Circle;
+namespace Voxelite.UI.Circle;
 
 /// <summary>
 /// Where everything on the circle screen is, GL-free: the table art (<c>arcana/circle/table.png</c>) is drawn at a whole

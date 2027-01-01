@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Arcana.Casting.Charging;
-using VoxelEngine.Player;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.Magic.Arcana.Casting.Charging;
+using Voxelite.Player;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Magic.Arcana.Casting;
+namespace Voxelite.Magic.Arcana.Casting;
 
 /// <summary>
 /// The pure judgement of one cast of a spell circle, GL-free and shared by singleplayer, a client's prediction and a

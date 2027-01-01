@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// The checks a clip-animated mob kind runs on its model at startup, so a model missing a group,

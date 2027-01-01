@@ -1,6 +1,6 @@
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>
 /// The fuel rule every fired structure shares: an item burns in it when it declares <c>fuel.burnSeconds</c> and, if the

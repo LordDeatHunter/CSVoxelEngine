@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// The rock round a trail (<see cref="RangeTrail"/>) at one column: the level floor, the wall broken back to the flank above

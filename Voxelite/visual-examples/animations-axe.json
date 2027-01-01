@@ -1,7 +1,7 @@
 {
   // The axe's side swing and the permanent chop damage at the oak trees.json films (full-thickness
   // trunk cell at (-79, 14, -2), hardness 24, so the primitive axe's 1.0 per 0.3 s takes about 7 s): run
-  // with VOXEL_SCRIPT=visual-examples/animations-axe.json VOXEL_TIME=147 from OpenGLTest/. Shots land
+  // with VOXEL_SCRIPT=visual-examples/animations-axe.json VOXEL_TIME=147 from Voxelite/. Shots land
   // in visual/animations-axe/. The player hovers while the chunks load, then drops to the ground and
   // stands in survival 2.5 blocks south of the trunk facing it and really mines it, so each hit shows
   // the side swing, the chips off the trunk, the camera nudge and a few leaves shaken loose from the

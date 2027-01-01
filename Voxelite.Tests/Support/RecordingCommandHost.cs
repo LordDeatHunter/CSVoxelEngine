@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Commands;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.UI.Hud;
+using Voxelite.Commands;
+using Voxelite.Simulation.Tower;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// A headless command world for the command tests: a list of <see cref="RecordingCommandPlayer"/>s, a clock, and a

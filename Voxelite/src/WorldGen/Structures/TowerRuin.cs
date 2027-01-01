@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// What a conquered battle tower leaves behind once it collapses (BT-8): the pure ruin rule of one tower cell, GL-free.

@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Commands;
-using VoxelEngine.Interaction;
-using VoxelEngine.Simulation.Ents;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.Weather;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks.Sources;
+using Voxelite.Commands;
+using Voxelite.Interaction;
+using Voxelite.Simulation.Ents;
+using Voxelite.Simulation.Tower;
+using Voxelite.Weather;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>The server's world as commands see it: the connected players, the world's clock (a change goes out to
 /// every client at once), mobs and towers, announcements broadcast as system lines and <c>/say</c> as the server's own.

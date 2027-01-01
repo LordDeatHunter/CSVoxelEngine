@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Entities.GardenMobs;
+namespace Voxelite.Entities.GardenMobs;
 
 /// <summary>One room mob a garden boss calls into its hall (<see cref="GardenAdds.TryCall"/>).</summary>
 /// <param name="Kind">Its entity name.</param>

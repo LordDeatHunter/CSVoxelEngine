@@ -1,4 +1,4 @@
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>
 /// An item thrown with no wind-up (an item's <c>throwBolt</c>, a drift seed): each right-click sends one off straight away

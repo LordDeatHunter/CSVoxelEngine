@@ -7,7 +7,7 @@
       "id": "leg0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_6.wav",
         "pitch_semitones": 6.0043540090359855,
         "start_ms": 6
       },
@@ -54,7 +54,7 @@
       "id": "leg1",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_1.wav",
         "pitch_semitones": 6.846874610395936,
         "start_ms": 6
       },
@@ -102,7 +102,7 @@
       "id": "leg2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_7.wav",
         "pitch_semitones": 6.863268151746704,
         "start_ms": 6
       },
@@ -150,7 +150,7 @@
       "id": "leg3",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_7.wav",
         "pitch_semitones": 6.6065184215687935,
         "start_ms": 6
       },
@@ -198,7 +198,7 @@
       "id": "leg4",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_7.wav",
         "pitch_semitones": 3.714022304306902,
         "start_ms": 6
       },
@@ -366,7 +366,7 @@
       "id": "bristle",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_plant_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_plant_2.wav",
         "pitch_semitones": 3,
         "start_ms": 0
       },

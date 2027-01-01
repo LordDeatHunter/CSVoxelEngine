@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Juice;
+namespace Voxelite.Juice;
 
 /// <summary>
 /// One drop a player collected, as the server tells the players near it (<see cref="Networking.PickupFxCodec"/>):

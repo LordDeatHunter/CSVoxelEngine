@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Blocks;
+namespace Voxelite.Content.Blocks;
 
 /// <summary>
 /// What a block hatches when it is broken by any means (a hit, a body landing on it, a passer-by bursting it): between

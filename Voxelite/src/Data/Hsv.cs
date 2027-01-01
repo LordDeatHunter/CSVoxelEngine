@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Data;
+namespace Voxelite.Data;
 
 /// <summary>A color as a color picker shows it: the hue as a share of the color wheel (0 red, a third green, two thirds
 /// blue; 1 is red again), how saturated and how bright, all 0..1. GL-free.</summary>

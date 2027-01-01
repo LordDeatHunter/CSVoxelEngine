@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>When a species of the wild is about: any time, only by day (butterflies, beetles) or only by night
 /// (fireflies). A spawn keeps to its hours (<c>WildlifeSpawnRule.Hours</c>) and a critter out of them fades out.</summary>

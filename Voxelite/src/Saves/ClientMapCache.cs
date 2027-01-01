@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
-using VoxelEngine.Map;
-using VoxelEngine.Networking;
+using Voxelite.Map;
+using Voxelite.Networking;
 
-namespace VoxelEngine.Saves;
+namespace Voxelite.Saves;
 
 /// <summary>
 /// A connected client's explored map, kept between sessions on this machine: a client world has no save store, so its
@@ -20,7 +20,7 @@ public static class ClientMapCache
 {
     /// <summary>Where the cached maps live (outside the repo and every world folder).</summary>
     public static string DefaultRoot =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CSVoxelEngine", "server-maps");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Voxelite", "server-maps");
 
     /// <summary>The cache file of a world on a server: a hash of the address (host case-folded) and the world's name and seed.</summary>
     public static string FileNameFor(ServerAddress address, string worldName, int seed)

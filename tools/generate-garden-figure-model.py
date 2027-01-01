@@ -1,7 +1,7 @@
 """Placeholder statue a player places (logged in USER_TODO.md; replace the files, then delete this script).
 
 The Lost Garden's own statues are a plinth block with the figure drawn over it by the statue pass. The block a player sets
-down has no pass, so it wears the figure as a model of boxes over its two cells. Writes under OpenGLTest/assets/:
+down has no pass, so it wears the figure as a model of boxes over its two cells. Writes under Voxelite/assets/:
   models/block/garden_statue_figure.json          the plinth, the legs and the skirt ("side" is the plinth's sign tile)
   models/block/garden_statue_figure_upper.json    the body, the arms and the head
   textures/blocks/garden_statue_figure.png        32x32: the chest, the face and the skirt, cut from tools/garden_stone.py
@@ -25,7 +25,7 @@ rock = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rock)
 N, STONE = rock.N, rock.STONE
 
-ASSETS = HERE.parent / "OpenGLTest" / "assets"
+ASSETS = HERE.parent / "Voxelite" / "assets"
 
 # The face, thirteen rows of twelve: a shade of the stone ramp each. A wreath covers rows 2 and 3, a nose and a beard of
 # their own stand out of it.

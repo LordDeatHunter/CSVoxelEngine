@@ -1,6 +1,6 @@
 # Adding content
 
-Everything about a block, item, recipe, entity or tree species comes from `OpenGLTest/assets/data`. **Adding content means adding JSON, not editing C#.** The wiki regenerates from those files on every build, so a new block gets its page and 3D preview automatically.
+Everything about a block, item, recipe, entity or tree species comes from `Voxelite/assets/data`. **Adding content means adding JSON, not editing C#.** The wiki regenerates from those files on every build, so a new block gets its page and 3D preview automatically.
 
 ## A new block
 

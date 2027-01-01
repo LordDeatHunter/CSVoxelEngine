@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>
 /// The trust one wild animal of a kind that can be tamed gives a player who holds out its food (<see cref="FoodMood"/>).

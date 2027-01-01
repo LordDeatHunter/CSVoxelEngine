@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Entities.GardenMobs;
+using Voxelite.Entities.GardenMobs;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire form of one of a garden boss's ground marks (<see cref="GardenMark"/>): a

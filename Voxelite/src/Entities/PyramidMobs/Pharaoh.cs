@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.BossMarks;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.HellMobs;
-using VoxelEngine.Entities.Posing;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities.BossMarks;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.HellMobs;
+using Voxelite.Entities.Posing;
 
-namespace VoxelEngine.Entities.PyramidMobs;
+namespace Voxelite.Entities.PyramidMobs;
 
 /// <summary>
 /// The pharaoh: the undead boss on the throne of a desert pyramid's burial chamber. This class is the body, the same on the

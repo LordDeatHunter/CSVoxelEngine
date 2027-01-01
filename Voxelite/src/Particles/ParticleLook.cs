@@ -1,7 +1,7 @@
 using System.Linq;
-using VoxelEngine.Particles.Sprites;
+using Voxelite.Particles.Sprites;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The one name for "which particle" that content and the ambient effects use: a <see cref="FireParticleKind"/> (soft

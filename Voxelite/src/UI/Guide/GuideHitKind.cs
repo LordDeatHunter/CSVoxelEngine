@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Guide;
+namespace Voxelite.UI.Guide;
 
 /// <summary>What a point on the guide pages lands on.</summary>
 public enum GuideHitKind

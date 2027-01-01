@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Entities.BossMarks;
+namespace Voxelite.Entities.BossMarks;
 
 /// <summary>The two parts of a ground mark's time: the lead, in which it only warns, then the run at its end in which it does
 /// its work (none for one that strikes at its end).</summary>

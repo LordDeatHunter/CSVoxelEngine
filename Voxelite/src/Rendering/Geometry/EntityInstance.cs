@@ -1,9 +1,9 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
-using VoxelEngine.Entities;
-using VoxelEngine.Graphics;
+using Voxelite.Entities;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Rendering.Geometry;
+namespace Voxelite.Rendering.Geometry;
 
 /// <summary>
 /// One instanced entity draw's record in <see cref="EntityInstanceRing"/>: what a plain world draw sets through

@@ -1,14 +1,14 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Smithing;
-using VoxelEngine.Simulation.WorkStations;
+using Voxelite.Content.Shapes;
+using Voxelite.Interaction;
+using Voxelite.Player;
+using Voxelite.Simulation.Smithing;
+using Voxelite.Simulation.WorkStations;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>
 /// The iron works in a live world: a cube of bloomery bricks converts into a tracked bloomery through the world's own
@@ -252,7 +252,7 @@ public sealed class IronWorksWorldTests : IDisposable
         var smithing = _world!.World.Stations.Smithing;
         Assert.True(smithing.Bloomeries.TryAddOre(anchor, Bloomery.Bloomery!.OreId));
 
-        var data = new VoxelEngine.Saves.StationSaveData();
+        var data = new Voxelite.Saves.StationSaveData();
         smithing.Capture(data);
         var restored = new SmithingStations();
         Assert.Equal(0, restored.Restore(data));

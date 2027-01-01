@@ -1,4 +1,4 @@
-namespace VoxelEngine.Magic.Channels;
+namespace Voxelite.Magic.Channels;
 
 /// <summary>What a held channel is drawn as; a byte on the wire. A new held form picks one of these and its numbers
 /// (<see cref="ChannelLook"/>); only a new way of drawing needs a new value and its drawer.</summary>

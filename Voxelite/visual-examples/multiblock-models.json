@@ -1,6 +1,6 @@
 {
   // The three multiblock models: run with VOXEL_SCRIPT=visual-examples/multiblock-models.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/multiblock-models/.
+  // Voxelite/. Shots land in visual/multiblock-models/.
   //
   // The flat desert patch of torches.json (sand at y 11). A cold row (mud brick kiln, bloomery, alloy furnace, all
   // opening south) and a lit row facing it from the south (opening north), loaded with fuel (the kilns with a crucible, the

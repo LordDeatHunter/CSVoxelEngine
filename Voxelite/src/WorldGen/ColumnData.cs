@@ -1,16 +1,16 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.DryTowers;
-using VoxelEngine.WorldGen.Funky;
-using VoxelEngine.WorldGen.Passages;
-using VoxelEngine.WorldGen.Ranges;
-using VoxelEngine.WorldGen.RiverCountry;
-using VoxelEngine.WorldGen.Scorch;
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.DryTowers;
+using Voxelite.WorldGen.Funky;
+using Voxelite.WorldGen.Passages;
+using Voxelite.WorldGen.Ranges;
+using Voxelite.WorldGen.RiverCountry;
+using Voxelite.WorldGen.Scorch;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// The 2D world generation inputs for one chunk column, every array indexed by

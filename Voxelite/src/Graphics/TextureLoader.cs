@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>
 /// Uploads textures for the shared <see cref="Vertex"/> layout. Every one of them is a

@@ -2,7 +2,7 @@ using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// A block's <c>flammable</c> JSON: how it burns (<c>BurnRules</c> turns it into a <c>BurnProfile</c>). Written as

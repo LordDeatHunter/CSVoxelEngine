@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.UI.Widgets;
+namespace Voxelite.UI.Widgets;
 
 /// <summary>
 /// A list's pick highlight cross-fading from the last pick to the new one, GL-free: a pick is any nonzero key (0 is

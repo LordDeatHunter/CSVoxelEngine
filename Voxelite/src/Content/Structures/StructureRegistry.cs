@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace VoxelEngine.Content.Structures;
+namespace Voxelite.Content.Structures;
 
 /// <summary>Every structure template by kind and role (ruin or waystone satellite), published once by
 /// <c>ContentRegistry.Load</c>, then read-only.</summary>

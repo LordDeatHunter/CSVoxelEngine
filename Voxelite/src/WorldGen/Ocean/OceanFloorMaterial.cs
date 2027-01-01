@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Ocean;
+namespace Voxelite.WorldGen.Ocean;
 
 /// <summary>The representative solid top of a generated Dynamic sea floor.</summary>
 internal enum OceanFloorMaterial : byte

@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
 using Xunit;
 
-namespace VoxelEngine.Tests.Items;
+namespace Voxelite.Tests.Items;
 
 /// <summary>
 /// The firestarter's kiln branch: a fueled kiln is a target like a firepit pile, an unfueled one

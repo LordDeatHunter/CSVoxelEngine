@@ -4,16 +4,16 @@ using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Data;
-using VoxelEngine.Entities.Ents;
-using VoxelEngine.Graphics;
-using VoxelEngine.Player;
-using VoxelEngine.UI;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Data;
+using Voxelite.Entities.Ents;
+using Voxelite.Graphics;
+using Voxelite.Player;
+using Voxelite.UI;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The oaks the sleeping forest ents pass for (<see cref="EntOak"/>), drawn with the block atlas like a felled tree, for the

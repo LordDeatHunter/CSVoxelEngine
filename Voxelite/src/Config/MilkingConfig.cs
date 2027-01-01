@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Milking a tamed animal (<see cref="VoxelEngine.Simulation.Milking.MilkingManager"/>): reach, when it counts as dry, and
+/// Milking a tamed animal (<see cref="Voxelite.Simulation.Milking.MilkingManager"/>): reach, when it counts as dry, and
 /// how it looks. How much a kind holds, how fast it fills again and how fast it runs belong to its entity file
 /// (<c>milk</c>).
 /// </summary>

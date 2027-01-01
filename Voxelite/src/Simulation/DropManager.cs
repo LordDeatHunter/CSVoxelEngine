@@ -2,21 +2,21 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Entities;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Juice;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Loot;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.Entities;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Juice;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// Owns the live item drops: spawns them where blocks break, pulls nearby ones toward the

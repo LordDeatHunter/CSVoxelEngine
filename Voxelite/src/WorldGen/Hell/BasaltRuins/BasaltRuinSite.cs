@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.WorldGen.Structures.Rooms;
+using Voxelite.WorldGen.Structures.Rooms;
 
-namespace VoxelEngine.WorldGen.Hell.BasaltRuins;
+namespace Voxelite.WorldGen.Hell.BasaltRuins;
 
 /// <summary>
 /// One accepted basalt ruin: its room <see cref="Layout"/> centered on column (<see cref="CenterX"/>, <see cref="CenterZ"/>)

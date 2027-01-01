@@ -1,7 +1,7 @@
-using VoxelEngine.Settings;
+using Voxelite.Settings;
 using Xunit;
 
-namespace VoxelEngine.Tests.Settings;
+namespace Voxelite.Tests.Settings;
 
 /// <summary>Which renderer a start picks.</summary>
 public sealed class RendererChoiceTests

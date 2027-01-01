@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Simulation.Tower;
 
-namespace VoxelEngine.Effects.Tower;
+namespace Voxelite.Effects.Tower;
 
 /// <summary>The trembling tower as the world shader draws it: its blocks lean with their height, the foot stands
 /// still.</summary>

@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Entities.Wildlife;
+using Voxelite.Chunks;
+using Voxelite.Entities.Taming;
+using Voxelite.Entities.Wildlife;
 
-namespace VoxelEngine.Player.Riding;
+namespace Voxelite.Player.Riding;
 
 /// <summary>
 /// The local player's ride, in place of <see cref="PlayerPhysics"/> while seated (<see cref="Camera.Update"/>). In the

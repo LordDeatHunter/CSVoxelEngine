@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities.Guarding;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Player;
+using Voxelite.Entities.Guarding;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Player;
 
-namespace VoxelEngine.Whips;
+namespace Voxelite.Whips;
 
 /// <summary>
 /// The left click with a whip in hand: the local player's hold (<see cref="WhipCharge"/>) with what it shows on the body

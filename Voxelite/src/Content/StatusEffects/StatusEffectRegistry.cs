@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.StatusEffects;
+namespace Voxelite.Content.StatusEffects;
 
 /// <summary>
 /// Static registry of every <see cref="StatusEffect"/>, published once by <see cref="ContentRegistry.Load"/>

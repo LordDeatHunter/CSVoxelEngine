@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Funky;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Funky;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen;
+namespace Voxelite.Tests.WorldGen;
 
 /// <summary>The funky terrain's rules: weight 0 leaves a column untouched, the density is a pure function of
 /// position and seed, the band stays clear of the sea and the ceiling, exposed tops wear the top block over a stone

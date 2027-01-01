@@ -1,10 +1,10 @@
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Simulation.Bells;
-using VoxelEngine.Simulation.Chests;
+using Voxelite.Chunks;
+using Voxelite.Content.Models;
+using Voxelite.Simulation.Bells;
+using Voxelite.Simulation.Chests;
 
 
-namespace VoxelEngine.Simulation.Doors;
+namespace Voxelite.Simulation.Doors;
 
 /// <summary>
 /// What swings open and shut: the chest lids with the search that marks chests, the doors, which move whoever stands in their

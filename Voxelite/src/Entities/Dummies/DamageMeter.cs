@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 
-namespace VoxelEngine.Entities.Dummies;
+namespace Voxelite.Entities.Dummies;
 
 /// <summary>
 /// Damage per second over a bout of blows: everything dealt since the bout's first hit, from anybody, over the time the

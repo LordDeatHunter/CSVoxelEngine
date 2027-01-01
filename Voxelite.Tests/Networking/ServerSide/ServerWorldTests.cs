@@ -3,15 +3,15 @@ using System.Diagnostics;
 using System.IO;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>A server-mode <see cref="World"/> runs headlessly over real terrain.</summary>
 [Collection("Worldgen seed")]

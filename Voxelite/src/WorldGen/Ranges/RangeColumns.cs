@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// What the craggy and the trailed ranges leave in one chunk column, collected column by column as

@@ -1,8 +1,8 @@
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Quests;
+using Voxelite.Content.Quests;
+using Voxelite.Quests;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content;
+namespace Voxelite.Tests.Content;
 
 /// <summary>The quest loader's rules: every shipped quest can unlock, a broken quest is refused at load naming its file,
 /// and a quest file's name is its id.</summary>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// A clickable span of a chat line's <see cref="ChatMessage.Text"/> and the command a click puts into the chat input:

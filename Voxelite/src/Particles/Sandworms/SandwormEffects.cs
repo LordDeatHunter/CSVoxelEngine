@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Sandworms;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles.Heave;
-using VoxelEngine.Particles.Sprites;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities.Sandworms;
+using Voxelite.Juice;
+using Voxelite.Particles.Heave;
+using Voxelite.Particles.Sprites;
 
-namespace VoxelEngine.Particles.Sandworms;
+namespace Voxelite.Particles.Sandworms;
 
 /// <summary>
 /// The sandworm's cosmetic show and its sounds (never on a headless server): the thumping rumble of a summon, the mound that

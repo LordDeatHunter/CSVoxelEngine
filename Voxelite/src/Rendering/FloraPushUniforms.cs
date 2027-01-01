@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Effects.Flora;
+using Voxelite.Effects.Flora;
 
-namespace VoxelEngine.Rendering;
+namespace Voxelite.Rendering;
 
 /// <summary>
 /// Uploads the bodies that push plants aside (<c>uFloraPush*</c> in test-vertex.glsl and shadow-vertex.glsl) to a world or

@@ -1,12 +1,12 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Entities.Wildlife.Sky;
-using VoxelEngine.WorldGen.Sky.Homes;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Entities.Wildlife.Sky;
+using Voxelite.WorldGen.Sky.Homes;
 
-namespace VoxelEngine.Simulation.SkyFauna;
+namespace Voxelite.Simulation.SkyFauna;
 
 /// <summary>
 /// A place a shrine fox may appear round: somewhere on island ground between <paramref name="MinRadius"/> and

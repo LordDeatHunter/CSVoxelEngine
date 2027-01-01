@@ -1,6 +1,6 @@
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>A player's right-click on a statue, after it did what it does (<see cref="GardenStatues.Used"/>).</summary>
 /// <param name="Statue">The statue.</param>

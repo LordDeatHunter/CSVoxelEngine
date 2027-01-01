@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
+using Voxelite.Entities;
+using Voxelite.Items;
 
-namespace VoxelEngine.Player.Guard;
+namespace Voxelite.Player.Guard;
 
 /// <summary>
 /// One player's guard, GL-free. A press raises it (<see cref="Raise"/>, paying <see cref="CombatConfig.GuardRaiseCost"/>);

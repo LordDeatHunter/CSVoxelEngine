@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Entities;
+using Voxelite.Items;
+using Voxelite.Player;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// GL-free player-combat rules shared by the punch loop and the tests: the reach and spread of

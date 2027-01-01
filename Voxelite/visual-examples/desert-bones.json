@@ -1,4 +1,4 @@
-// Desert skulls and bones (DesertFloraGenerator.BonesAt, bleached_skull, bone_pile): run from OpenGLTest/ with
+// Desert skulls and bones (DesertFloraGenerator.BonesAt, bleached_skull, bone_pile): run from Voxelite/ with
 // VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/desert-bones.json. Spots (default seed, Dynamic profile, from a headless
 // probe over BonesAt): a skull on the sand at (380, 13, 53) with a scatter of bones behind it at (380, 13, 56).
 // Shots: "rest" (the skull facing north, the bones beyond), "face" (its sockets up close), "pop" (mid-hit in survival: it must pop as its own parts,

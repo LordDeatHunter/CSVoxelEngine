@@ -1,6 +1,6 @@
 {
   // The bloomery, its bellows and the anvil: run with VOXEL_SCRIPT=visual-examples/bloomery.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/bloomery/. Builds two bloomeries in the forest clearing (one loaded and cold, one
+  // Voxelite/. Shots land in visual/bloomery/. Builds two bloomeries in the forest clearing (one loaded and cold, one
   // lit too cold, with a bellows against each of its tuyeres), shows the tuyere hole in the bare one's side wall, then
   // drops the (creative, so unhurt) player six blocks onto a bellows twice: the landings blow the fire from "too cold"
   // to "good". Then an anvil with three blooms and

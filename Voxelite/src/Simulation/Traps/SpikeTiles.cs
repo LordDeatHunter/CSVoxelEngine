@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Simulation.Tower;
 
-namespace VoxelEngine.Simulation.Traps;
+namespace Voxelite.Simulation.Traps;
 
 /// <summary>
 /// The spike tiles of one structure at work, on the authoritative side: a tile somebody stepped on turns armed for

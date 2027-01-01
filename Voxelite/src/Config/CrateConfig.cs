@@ -1,9 +1,9 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the crates worldgen leaves underground: the lone crates and small stacks on cave floors
-/// (<see cref="VoxelEngine.WorldGen.Caves.CaveCrates"/>) and the raw ore crates of the abandoned outposts
-/// (<see cref="VoxelEngine.WorldGen.Outposts.OutpostCrates"/>).
+/// (<see cref="Voxelite.WorldGen.Caves.CaveCrates"/>) and the raw ore crates of the abandoned outposts
+/// (<see cref="Voxelite.WorldGen.Outposts.OutpostCrates"/>).
 /// </summary>
 public static class CrateConfig
 {

@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Entities;
-using VoxelEngine.Juice;
-using VoxelEngine.Rendering;
-using VoxelEngine.Simulation.Explosives;
+using Voxelite.Audio;
+using Voxelite.Effects.Lighting;
+using Voxelite.Entities;
+using Voxelite.Juice;
+using Voxelite.Rendering;
+using Voxelite.Simulation.Explosives;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// What explosives look, sound and feel like. A blast (<see cref="Show"/>) booms, throws smoke, flame and sparks and

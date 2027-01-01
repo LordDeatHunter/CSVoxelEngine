@@ -1,5 +1,5 @@
 // Dynamic weather check (WeatherCycle, LocalWeather, EyeAtmosphere, the mist and precipitation passes): /weather
-// forces each kind, filmed in the biome where it shows its form. Run from OpenGLTest/:
+// forces each kind, filmed in the biome where it shows its form. Run from Voxelite/:
 //   $env:VOXEL_SCRIPT='visual-examples/weather.json'; $env:VOXEL_TIME='147'
 // Spots from biome-atmosphere.json (default seed, Dynamic profile): forest (-122, 14, -37), frozen (-1170, 11, 782),
 // desert (382, 11, 37). Shots: 1 a clear forest for reference; 2 an overcast (gray clouds, dimmer sun, no rain);

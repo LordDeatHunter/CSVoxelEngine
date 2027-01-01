@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Interaction;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Platform;
-using VoxelEngine.Rendering;
-using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.UI.AmountMenu;
-using VoxelEngine.UI.OrbTable;
+using Voxelite.Interaction;
+using Voxelite.Magic.Arcana;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Platform;
+using Voxelite.Rendering;
+using Voxelite.Simulation.Arcana;
+using Voxelite.UI.AmountMenu;
+using Voxelite.UI.OrbTable;
 
-namespace VoxelEngine.App;
+namespace Voxelite.App;
 
 /// <summary>
 /// The orb table screen's input: a right-click on an orb table (<see cref="RightClickOutcome.OrbTable"/>) opens it; a click

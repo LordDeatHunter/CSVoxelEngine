@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Features.Underground;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Features.Underground;
+namespace Voxelite.Tests.WorldGen.Features.Underground;
 
 /// <summary>
 /// Tin veins: inside their Y band only (point query and stamp alike), stone-hosted, and commoner

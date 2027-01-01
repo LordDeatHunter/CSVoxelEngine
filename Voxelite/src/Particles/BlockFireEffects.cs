@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Lighting;
-using VoxelEngine.Simulation.Fire;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Effects.Lighting;
+using Voxelite.Simulation.Fire;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// What the blocks on fire throw into the air and onto the world around them, read from the burning set alone so a

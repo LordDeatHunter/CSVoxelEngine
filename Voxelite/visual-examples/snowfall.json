@@ -1,5 +1,5 @@
 // Snowfall and melt (Simulation/Weathering: WeatherDraw + Snowfall, the Melt random tick over HeatField). Run from
-// OpenGLTest/ with  $env:VOXEL_SCRIPT='visual-examples/snowfall.json'; $env:VOXEL_TIME='147'
+// Voxelite/ with  $env:VOXEL_SCRIPT='visual-examples/snowfall.json'; $env:VOXEL_TIME='147'
 // A village-like spot (roof, fence, spruce, gravel path, torch) at (-392, 23, 544), default seed: a meadow at the snow line, in the
 // snow band, cold enough that the sky snows but bare of worldgen snow. 1 before; /weather snow with the ticks 30x
 // faster: 2 and 3 the snowfall settling (a dusting, then layers on the roof, the path and the leaves, a bare ring

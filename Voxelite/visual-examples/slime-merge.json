@@ -1,6 +1,6 @@
 {
   // Slime merge (SlimeMerge): run with VOXEL_SCRIPT=visual-examples/slime-merge.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/slime-merge/.
+  // from Voxelite/. Shots land in visual/slime-merge/.
   // Same flat forest clearing and hovering (immune) camera as slime-split.json. Four of the smallest
   // slimes hop in under the camera ("before"); once each has lived SlimeMergeCooldownSeconds (10 s),
   // touching pairs merge into slimes of the next size that pop in where the pair met ("merged"),

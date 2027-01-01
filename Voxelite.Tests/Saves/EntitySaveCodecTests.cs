@@ -1,8 +1,8 @@
 using System.Text;
-using VoxelEngine.Saves;
+using Voxelite.Saves;
 using Xunit;
 
-namespace VoxelEngine.Tests.Saves;
+namespace Voxelite.Tests.Saves;
 
 /// <summary><see cref="EntitySaveCodec"/>.</summary>
 public sealed class EntitySaveCodecTests

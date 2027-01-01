@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Shapes;
-using VoxelEngine.WorldGen.Spires;
+using Voxelite.WorldGen.Shapes;
+using Voxelite.WorldGen.Spires;
 
-namespace VoxelEngine.WorldGen.Anomalies;
+namespace Voxelite.WorldGen.Anomalies;
 
 /// <summary>
 /// Builds the one big form of an anomaly of each kind round a site's center (<see cref="AnomalySites"/>), from the

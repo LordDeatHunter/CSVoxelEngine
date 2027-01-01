@@ -1,6 +1,6 @@
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Traits;
+namespace Voxelite.Magic.Arcana.Casting.Traits;
 
 /// <summary>The shards stuck in a mob: they ride on it for as long as its mark lasts (<see cref="StuckMetal"/>) and
 /// cost it a point of health every <see cref="TraitEffectConfig.StickBleedSeconds"/>, a wound with no knockback

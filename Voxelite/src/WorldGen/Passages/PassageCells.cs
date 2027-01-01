@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Passages;
+namespace Voxelite.WorldGen.Passages;
 
 /// <summary>What the passages make of one chunk column's columns (<see cref="PassageColumns"/>), kept for the cover pass
 /// (<see cref="PassageDressing"/>): the default cell off every passage.</summary>

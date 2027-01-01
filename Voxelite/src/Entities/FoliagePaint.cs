@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Effects.Climate;
+using Voxelite.Effects.Climate;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// The leaves on a mob's skin (the entity file's <c>foliage</c>): the color they are painted in and the model groups that

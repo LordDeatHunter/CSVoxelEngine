@@ -1,6 +1,6 @@
 {
   // The Lost Garden's root channels: run with VOXEL_SCRIPT=visual-examples/garden-channels.json VOXEL_TIME=147 from
-  // OpenGLTest/, and again with VOXEL_RENDERER=vulkan. Shots land in visual/garden-channels/. Goes to the garden nearest the
+  // Voxelite/, and again with VOXEL_RENDERER=vulkan. Shots land in visual/garden-channels/. Goes to the garden nearest the
   // camera that has such a room, on any seed (Dynamic); the long wait is for a garden not loaded yet. Filmed are the room as
   // it is laid, the withered root in its planter over a dry basin, a tile under the crosshair with its arrows, the same tile
   // in the middle of its turn and at rest, then the water let through: running from tile to tile, reaching the root, the root

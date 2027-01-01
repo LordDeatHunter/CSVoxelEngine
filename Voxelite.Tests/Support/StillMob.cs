@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>A mob of any <paramref name="kind"/> that stands where it was put, for rules that only ask what its data says,
 /// whether it lives and where.</summary>

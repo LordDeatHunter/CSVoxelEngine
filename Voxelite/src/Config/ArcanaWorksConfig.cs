@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the arcana works (<c>Simulation/Arcana</c>): the alembic that smelts things into aspect gas, the gas pipes

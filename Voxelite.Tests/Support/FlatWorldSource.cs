@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks.Sources;
+using Voxelite.Saves;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// A test <see cref="IWorldSource"/> that supplies a rectangle of chunk columns itself and defers

@@ -1,17 +1,17 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Tapping;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Player;
+using Voxelite.Simulation.Tapping;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen.Trees;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>Rules of tapping a rubber tree (<see cref="TapHoles"/>, <see cref="TapManager"/>, <see
 /// cref="LiquidVessels"/>).</summary>

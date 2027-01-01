@@ -1,4 +1,4 @@
-namespace VoxelEngine.Commands.Arguments;
+namespace Voxelite.Commands.Arguments;
 
 /// <summary>A block or item an <see cref="ItemArgument"/> resolved: its id, and the name as it was typed (for the
 /// answer).</summary>

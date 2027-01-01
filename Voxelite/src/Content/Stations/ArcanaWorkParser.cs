@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Definitions;
 
-namespace VoxelEngine.Content.Stations;
+namespace Voxelite.Content.Stations;
 
 /// <summary>Reads a block's <c>arcanaWork</c> object (<see cref="ArcanaWorkProfile"/>), refusing an unknown kind, a tier
 /// outside 1..2, an alembic that is not the lower half of a two-cell model block and an orb table that is not a plain

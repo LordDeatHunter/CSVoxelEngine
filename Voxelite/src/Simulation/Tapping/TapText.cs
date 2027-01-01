@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Tapping;
+namespace Voxelite.Simulation.Tapping;
 
 /// <summary>The warnings a refused tap shows, one sentence each in the style of the mount refusal, and the readout of
 /// a running one. GL-free, so the tests read the same words.</summary>

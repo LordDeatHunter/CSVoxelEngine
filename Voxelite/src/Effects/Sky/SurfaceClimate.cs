@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Particles;
-using VoxelEngine.WorldGen;
+using Voxelite.Particles;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Effects.Sky;
+namespace Voxelite.Effects.Sky;
 
 /// <summary>
 /// How the surface biome at the eye colors the sky and the fog and lays its mist, GL-free: each <see cref="Biome"/>

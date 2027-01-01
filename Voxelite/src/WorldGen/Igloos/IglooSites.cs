@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.WorldGen.Igloos;
+namespace Voxelite.WorldGen.Igloos;
 
 /// <summary>
 /// Where the igloos stand: one hashed candidate per <see cref="IglooConfig.CellBlocks"/> cell, a pure function of

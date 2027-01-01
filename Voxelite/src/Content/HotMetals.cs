@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Items;
-using VoxelEngine.Interaction;
-using VoxelEngine.Content.Blocks;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Recipes;
+using Voxelite.Items;
+using Voxelite.Interaction;
+using Voxelite.Content.Blocks;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>
 /// The hot form of every metal piece, made at load from the cold item (nobody writes one): <c>hot_&lt;name&gt;</c>, drawn

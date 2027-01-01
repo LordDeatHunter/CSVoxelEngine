@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.UI.Steps;
+namespace Voxelite.UI.Steps;
 
 /// <summary>The steps to one item, in the order a player does them (<see cref="StepResolver"/>): what to gather first, then
 /// each station, the item's own making last.</summary>

@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Effects.Sky;
+using Voxelite.Effects.Sky;
 
-namespace VoxelEngine.UI.Hud;
+namespace Voxelite.UI.Hud;
 
 /// <summary>
 /// Which frame of its sheet a clock item shows: <see cref="HandFrames"/> dials with an hour and a minute hand, then

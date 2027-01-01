@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen.Alps;
+namespace Voxelite.WorldGen.Alps;
 
 /// <summary>
 /// Alpine regions (Dynamic worlds only): rare mountain countries in the temperate land, far larger than any single range.

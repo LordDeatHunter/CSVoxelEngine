@@ -1,5 +1,5 @@
 {
-  // Baobabs in the Dynamic savanna (docs/agents/trees.md, the species intro; worldgen.landmarkSpacing): run from OpenGLTest/ with
+  // Baobabs in the Dynamic savanna (docs/agents/trees.md, the species intro; worldgen.landmarkSpacing): run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/baobab-savanna.json
   // Default seed (1337), Dynamic. Shots land in visual/baobab-savanna/. The natural baobab at (358, 11, -130) stands among
   // stone pines (335, 11, -128) and (355, 11, -113), with a second baobab at (396, 8, -127) far apart: an overview, a

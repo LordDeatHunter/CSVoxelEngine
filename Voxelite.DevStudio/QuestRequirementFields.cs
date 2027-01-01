@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Content.Definitions;
 
-namespace VoxelEngine.DevStudio;
+namespace Voxelite.DevStudio;
 
 /// <summary>
 /// Which field of a quest requirement each type reads (an item or tag, a block, an entity, nothing), for the quest

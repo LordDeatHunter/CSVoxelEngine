@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>JSON shape of <c>assets/data/recipes/dry/&lt;name&gt;.json</c>: what a drying rack dries.</summary>
 public sealed class DryingRecipeDefinition

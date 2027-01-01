@@ -1,6 +1,6 @@
-using VoxelEngine.WorldGen.Sky;
+using Voxelite.WorldGen.Sky;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>What a garden's walls are made of: earth with patches of stony earth and cobble, overgrown with stretches of
 /// dense leaves, picked by the island noises so neighboring cells agree.</summary>

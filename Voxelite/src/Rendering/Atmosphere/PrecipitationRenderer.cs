@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Effects.Sky;
-using VoxelEngine.Weather;
+using Voxelite.Effects.Sky;
+using Voxelite.Weather;
 
-namespace VoxelEngine.Rendering.Atmosphere;
+namespace Voxelite.Rendering.Atmosphere;
 
 /// <summary>
 /// Falling rain, snow and blown dust around the eye (precipitation-vertex/fragment.glsl): one draw a falling form,

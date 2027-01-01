@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// What the traits of the first set do (<c>Magic/Arcana/Casting/Traits</c>): root, chain, leech, stick, linger, cloud,

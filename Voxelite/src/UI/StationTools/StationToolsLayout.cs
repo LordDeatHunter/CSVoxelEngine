@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.StationTools;
+namespace Voxelite.UI.StationTools;
 
 /// <summary>
 /// GL-free geometry of a crafting station's tool window in canvas units, centered on the canvas: a title row, a hint line,

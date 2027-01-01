@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning of the night_vision ability (the night vision visor): the light it lifts the dark to
 /// (<c>Effects.Lighting.NightVision</c>) and the screen's look behind it (post-fragment.glsl's <c>NightView</c>).</summary>

@@ -1,6 +1,6 @@
 {
   // Lifted land walls at eye level (seed 1337, Dynamic): each wall leans out below its rim over a run of 0-4 blocks
-  // that changes along the wall, filmed side-on from the ground beside six blocks. Run from OpenGLTest/ with
+  // that changes along the wall, filmed side-on from the ground beside six blocks. Run from Voxelite/ with
   // VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/lifted-walls.json.
   "steps": [
     { "op": "creative", "on": true },

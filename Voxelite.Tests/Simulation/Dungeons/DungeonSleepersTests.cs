@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Dungeons;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Goblins;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Dungeons;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures.Dungeons;
+using Voxelite.Content.Dungeons;
+using Voxelite.Entities;
+using Voxelite.Entities.Goblins;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Dungeons;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Structures.Dungeons;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Dungeons;
+namespace Voxelite.Tests.Simulation.Dungeons;
 
 /// <summary>The dungeons' sleepers (<see cref="DungeonSleepers"/>, <see cref="RiggedMob.Doze"/>).</summary>
 [Collection("Worldgen seed")]

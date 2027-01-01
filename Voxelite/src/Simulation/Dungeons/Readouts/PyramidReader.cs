@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Pyramids;
-using VoxelEngine.WorldGen.Pyramids;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Entities.PyramidMobs;
+using Voxelite.Player;
+using Voxelite.Simulation.Pyramids;
+using Voxelite.WorldGen.Pyramids;
 
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>
 /// A desert pyramid on the strip: the level and its mummies, whole while they lie in their sarcophagi or walk; in the

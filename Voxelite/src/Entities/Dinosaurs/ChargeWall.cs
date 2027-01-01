@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Core;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Core;
 
-namespace VoxelEngine.Entities.Dinosaurs;
+namespace Voxelite.Entities.Dinosaurs;
 
 /// <summary>
 /// What stops a heavy dinosaur's charge: rock, or a trunk at its full thickness, standing as a wall at the height of its head

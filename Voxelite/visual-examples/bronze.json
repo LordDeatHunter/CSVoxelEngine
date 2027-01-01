@@ -1,5 +1,5 @@
 {
-  // Bronze check: run from OpenGLTest/ with
+  // Bronze check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/bronze.json
   // Shots land in visual/bronze/. The player drops (creative) onto the open meadow of
   // animations-sword.json and fills the hotbar with the tin, copper and bronze swords (slots 1-3),

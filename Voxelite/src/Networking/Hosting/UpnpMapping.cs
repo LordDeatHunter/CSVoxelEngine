@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Mono.Nat;
 
-namespace VoxelEngine.Networking.Hosting;
+namespace Voxelite.Networking.Hosting;
 
 /// <summary>Where a <see cref="UpnpMapping"/> stands.</summary>
 public enum UpnpState
@@ -41,7 +41,7 @@ public sealed class UpnpMapping : IDisposable
     {
         _port = port;
         // A per-session nonce, so a readback can tell this session's mapping from any other on the port
-        _description = $"CSVoxelEngine {Guid.NewGuid():N}";
+        _description = $"Voxelite {Guid.NewGuid():N}";
         _run = Task.Run(RunAsync);
     }
 

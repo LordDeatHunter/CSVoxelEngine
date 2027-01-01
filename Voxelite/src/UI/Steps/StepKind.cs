@@ -1,4 +1,4 @@
-namespace VoxelEngine.UI.Steps;
+namespace Voxelite.UI.Steps;
 
 /// <summary>How a step gets its thing, as far as the steps to an item treat it differently.</summary>
 public enum StepKind

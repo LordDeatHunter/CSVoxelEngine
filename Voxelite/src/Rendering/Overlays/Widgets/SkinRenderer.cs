@@ -2,13 +2,13 @@ using System;
 using System.Linq;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Look;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.UI;
+using Voxelite.UI.Look;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.Rendering.Overlays.Widgets;
+namespace Voxelite.Rendering.Overlays.Widgets;
 
 /// <summary>
 /// Draws the look's sprite pieces (<see cref="SkinPiece"/>): one quad of the ui program a piece, whatever its size, with

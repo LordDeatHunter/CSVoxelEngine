@@ -4,13 +4,13 @@ using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Data;
-using VoxelEngine.Entities;
-using VoxelEngine.Graphics;
+using Voxelite.Chunks;
+using Voxelite.Content.Models;
+using Voxelite.Data;
+using Voxelite.Entities;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// The shape being posed: one skin texture plus a pivot and pivot-relative elements per part,

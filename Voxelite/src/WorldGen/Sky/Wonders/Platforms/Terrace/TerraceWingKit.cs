@@ -1,6 +1,6 @@
-using static VoxelEngine.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
+using static Voxelite.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
+namespace Voxelite.WorldGen.Sky.Wonders.Platforms.Terrace;
 
 /// <summary>The builder's hands of one <see cref="TerraceWing"/>: a <see cref="PlatformKit"/> in the wing's own cells (a, b), rows counted
 /// from its floor.</summary>

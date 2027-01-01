@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Ocean;
+namespace Voxelite.Tests.WorldGen.Ocean;
 
 /// <summary>The sea's edge.</summary>
 [Collection("Worldgen seed")]

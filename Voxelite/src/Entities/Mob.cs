@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Guarding;
-using VoxelEngine.Entities.Hazards;
-using VoxelEngine.Interaction;
-using VoxelEngine.Particles;
-using VoxelEngine.Player;
-using VoxelEngine.Quests;
-using VoxelEngine.Status;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities.Guarding;
+using Voxelite.Entities.Hazards;
+using Voxelite.Interaction;
+using Voxelite.Particles;
+using Voxelite.Player;
+using Voxelite.Quests;
+using Voxelite.Status;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// A living hostile entity: the state every mob kind shares (its <see cref="EntityType"/>,

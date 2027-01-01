@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.Particles.Telegraphs;
+using Voxelite.Particles.Telegraphs;
 
-namespace VoxelEngine.Entities.SkyMobs;
+namespace Voxelite.Entities.SkyMobs;
 
 /// <summary>
 /// The patch of ground a <see cref="Galeraptor"/>'s attack will strike, as plain data: fixed as the attack is aimed (a

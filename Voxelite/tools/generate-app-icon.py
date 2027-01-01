@@ -5,7 +5,7 @@ a nearest-neighbor resample of that sprite, so the pixel art stays crisp and the
 background is kept. The .ico holds six PNG-compressed entries (16, 32, 48, 64, 128, 256 px);
 the 256 entry is stored as PNG and Windows reads it directly.
 
-Run from anywhere: python OpenGLTest/tools/generate-app-icon.py
+Run from anywhere: python Voxelite/tools/generate-app-icon.py
 Re-running rewrites the same bytes (Pillow's PNG encoder is deterministic), so `--check`
 compares the committed icon with a fresh one and exits 1 on a difference.
 """

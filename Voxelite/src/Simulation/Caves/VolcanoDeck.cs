@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.RandomTicks;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities;
+using Voxelite.Entities.CaveMobs;
+using Voxelite.Player;
+using Voxelite.Simulation.RandomTicks;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.Simulation.Caves;
+namespace Voxelite.Simulation.Caves;
 
 /// <summary>
 /// The cells of the volcano arena's breakable deck (<see cref="VolcanoArena.PieceCells"/>), on the authoritative side

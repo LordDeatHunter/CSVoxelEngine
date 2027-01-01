@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms.Moves;
+namespace Voxelite.Entities.Sandworms.Moves;
 
 /// <summary>The call, which opens the second phase and comes at no other time (<see cref="SandwormBrain.Enraged"/> orders
 /// it): the worm rears up out of the sand, drums and roars, and a few giant scarabs dig themselves out of the mounds it marked

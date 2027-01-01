@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>Small headless worlds the mob tests (slimes, goblins) stand their bodies in.</summary>
 internal static class MobTestWorld

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Features.Underground;
+namespace Voxelite.WorldGen.Features.Underground;
 
 /// <summary>One deterministic group of one or two adjacent source candidates per 3D cell.
 /// Candidates stay in the middle half, leaving at least 32 blocks between different groups.

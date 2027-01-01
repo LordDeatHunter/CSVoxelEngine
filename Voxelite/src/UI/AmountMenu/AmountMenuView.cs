@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.UI.AmountMenu;
+namespace Voxelite.UI.AmountMenu;
 
 /// <summary>What the chosen amount of an <see cref="AmountMenuView"/> is for.</summary>
 public enum AmountPurpose : byte

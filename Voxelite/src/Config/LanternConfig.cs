@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Lantern storage and relative fuel tuning; coal duration comes from item fuel data.</summary>
 public static class LanternConfig

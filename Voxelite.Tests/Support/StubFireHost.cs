@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation.Fire;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation.Fire;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>A fire host that only records what the fires ask of the world: the cells burnt away (cleared from
 /// <see cref="Chunks"/> when one is given) and the fuses lit.</summary>

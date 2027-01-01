@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.Quests;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.Look;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Content.Quests;
+using Voxelite.Quests;
+using Voxelite.Saves;
+using Voxelite.UI.Look;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Quests;
+namespace Voxelite.UI.Quests;
 
 /// <summary>
 /// Where the quest book puts everything, shared by its renderer and its input: the grid-to-canvas mapping

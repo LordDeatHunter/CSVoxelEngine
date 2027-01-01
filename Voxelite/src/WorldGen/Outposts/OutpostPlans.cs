@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Features.Underground;
 
-namespace VoxelEngine.WorldGen.Outposts;
+namespace Voxelite.WorldGen.Outposts;
 
 /// <summary>
 /// The bridge plan of each outpost: per gallery, where its floor is open cave, how far under a bridge's frames the

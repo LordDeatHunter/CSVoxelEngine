@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>Whether two scars run into each other: their painted texels meet or touch, corners included, so there is always a texel
 /// of plain skin between two that do not. It is judged where the texels lie on the body (<see cref="BodySheet"/>), since a cut may

@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Networking;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Chunks;
+using Voxelite.Content.Stations;
+using Voxelite.Networking;
+using Voxelite.Saves;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Simulation.WorkStations;
+namespace Voxelite.Simulation.WorkStations;
 
 /// <summary>
 /// The tools lying on crafting stations (the saw and the wirecutter on a workbench), keyed by the station's main cell: for

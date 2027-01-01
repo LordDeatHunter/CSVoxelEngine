@@ -2,16 +2,16 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Tower;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Content.Blocks;
+using Voxelite.Items;
+using Voxelite.Networking;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Tower;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>The stations a server runs reach its clients whole.</summary>
 public sealed class StationNetCodecTests

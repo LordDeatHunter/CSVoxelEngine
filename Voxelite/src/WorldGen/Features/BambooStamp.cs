@@ -1,13 +1,13 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Ents;
-using VoxelEngine.WorldGen.Mires;
-using VoxelEngine.WorldGen.Uplands;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Ents;
+using Voxelite.WorldGen.Mires;
+using Voxelite.WorldGen.Uplands;
 
-namespace VoxelEngine.WorldGen.Features;
+namespace Voxelite.WorldGen.Features;
 
 /// <summary>
 /// Lays a bamboo grove (<see cref="BambooGroves"/>) into a chunk: leaf litter over its soil, and the culms. A culm is one

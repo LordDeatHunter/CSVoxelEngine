@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the Lost Garden's two bosses, the Old Bloom and the Antlered One (<c>Entities/GardenMobs/</c>): their bodies,

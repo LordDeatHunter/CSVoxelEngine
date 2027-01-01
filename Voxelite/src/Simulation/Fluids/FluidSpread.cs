@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Simulation.Fluids;
+namespace Voxelite.Simulation.Fluids;
 
 /// <summary>Pushes a ticked fluid cell's water out: downwards, or sideways toward the nearest hole the slope search finds within <see cref="SimulationConfig.FluidSlopeSearchDistance"/>, washing fragile blocks away and hardening on contact. Owned by <see cref="FluidManager"/>; main thread only.</summary>
 internal sealed class FluidSpread

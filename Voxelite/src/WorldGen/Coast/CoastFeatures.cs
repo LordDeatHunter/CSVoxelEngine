@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Arches;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Ocean;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen.Arches;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Ocean;
 
-namespace VoxelEngine.WorldGen.Coast;
+namespace Voxelite.WorldGen.Coast;
 
 /// <summary>
 /// Small features standing in the shallow water just off a Dynamic coast: skerries, sea stacks under a

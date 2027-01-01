@@ -4,16 +4,16 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Content;
-using VoxelEngine.Graphics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Hosting;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Saves;
+using Voxelite.Chunks.Sources;
+using Voxelite.Content;
+using Voxelite.Graphics;
+using Voxelite.Interaction;
+using Voxelite.Networking;
+using Voxelite.Networking.Hosting;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Saves;
 
-namespace VoxelEngine.Server;
+namespace Voxelite.Server;
 
 /// <summary>
 /// The dedicated server's entry point: loads content headlessly, asks which saved world to host (or
@@ -43,7 +43,7 @@ public static class ServerProgram
             return;
         }
 
-        Console.WriteLine("CSVoxelEngine server");
+        Console.WriteLine("Voxelite server");
         Console.WriteLine();
 
         var assets = AssetRoot.Find();

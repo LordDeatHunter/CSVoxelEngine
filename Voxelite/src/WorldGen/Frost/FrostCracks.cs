@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Frost;
+namespace Voxelite.WorldGen.Frost;
 
 /// <summary>
 /// The frozen plains' cracks (Dynamic only): narrow, deep fissures cut into the heightmap by

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Recipes;
+namespace Voxelite.Content.Recipes;
 
 /// <summary>
 /// One dry-burn recipe of the coke oven (<c>recipes/dry_burn</c>): <paramref name="InputCount"/> units of an input, one

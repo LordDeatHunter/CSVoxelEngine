@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.WorldGen;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>The outcome of one roll: the component to put on the stack and the name it earned.</summary>
 public readonly record struct RolledGear(ModifiersComponent Modifiers, string Name);

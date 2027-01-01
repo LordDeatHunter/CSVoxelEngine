@@ -2,12 +2,12 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Content.Quests;
-using VoxelEngine.DevStudio;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Quests;
+using Voxelite.DevStudio;
 using Xunit;
 
-namespace VoxelEngine.Tests.DevStudio;
+namespace Voxelite.Tests.DevStudio;
 
 /// <summary>The quest writer: what it writes reads back to the same quest under the file's name, and an unedited
 /// shipped quest saves back to its own text, so a save shows only the edit in a diff.</summary>

@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Water;
+using Voxelite.WorldGen.Coast;
+using Voxelite.WorldGen.Water;
 
-namespace VoxelEngine.WorldGen.RiverCountry;
+namespace Voxelite.WorldGen.RiverCountry;
 
 /// <summary>
 /// The river country: about half of every Dynamic jungle, in broad regions of low, open land cut by winding rivers with

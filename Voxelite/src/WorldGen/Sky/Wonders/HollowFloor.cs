@@ -1,8 +1,8 @@
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Sky.Ground;
+using Voxelite.Content;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Sky.Ground;
 
-namespace VoxelEngine.WorldGen.Sky.Wonders;
+namespace Voxelite.WorldGen.Sky.Wonders;
 
 /// <summary>
 /// What the floor of a hollow island's room is dressed in (<see cref="SkyCover.Of"/> asks here for it): turf with patches of

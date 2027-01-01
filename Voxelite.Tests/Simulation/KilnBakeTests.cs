@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation;
+using Voxelite.Content.Recipes;
+using Voxelite.Interaction;
+using Voxelite.Items;
+using Voxelite.Simulation;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 /// <summary>
 /// A kiln's bake chamber (recipes/bake) and the fuel each fired structure takes: a lit kiln bakes its charge one unit

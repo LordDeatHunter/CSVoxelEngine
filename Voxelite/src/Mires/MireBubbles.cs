@@ -1,10 +1,10 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Particles.Sprites;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Particles.Sprites;
 
-namespace VoxelEngine.Mires;
+namespace Voxelite.Mires;
 
 /// <summary>
 /// The slow bubbles on a mire that has them (<see cref="MireProfile.Bubble"/>: tar): a few random columns near the eye are

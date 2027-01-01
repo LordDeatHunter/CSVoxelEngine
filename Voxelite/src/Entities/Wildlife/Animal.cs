@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Milking;
-using VoxelEngine.Entities.Posing;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Networking;
-using VoxelEngine.Player.Riding;
-using VoxelEngine.Simulation.Chests;
+using Voxelite.Chunks;
+using Voxelite.Entities.Milking;
+using Voxelite.Entities.Posing;
+using Voxelite.Entities.Taming;
+using Voxelite.Networking;
+using Voxelite.Player.Riding;
+using Voxelite.Simulation.Chests;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// An animal of the wild (<see cref="Deer"/>, <see cref="Boar"/>, the flying <see cref="FlyingAnimal"/>s): a

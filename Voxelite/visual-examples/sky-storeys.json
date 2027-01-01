@@ -1,5 +1,5 @@
 {
-  // The sky from where a player stands: islands of every size above, level with and below each other. Run from OpenGLTest/
+  // The sky from where a player stands: islands of every size above, level with and below each other. Run from Voxelite/
   // with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-storeys.json; shots land in visual/sky-storeys/. Default seed.
   // From the ground of a cluster island (-116, 530, -28), level and up, and from the back of the arch (-32, 672, 244). Hovering between islands at y 700: level, up, down.
   // From the coast of the high landmass (-15, 866, 735): out and down. Low over the origin and near the sky's top, and the

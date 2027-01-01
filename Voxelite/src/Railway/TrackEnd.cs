@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// One end of a planned span: an existing node (<see cref="NodeId"/> not 0) and the side the span hangs off, or a new

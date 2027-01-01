@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Forms;
+namespace Voxelite.Magic.Arcana.Casting.Forms;
 
 /// <summary>
 /// The form of every heart whose own form has no class yet: a plain bolt in the spell's color that flies straight

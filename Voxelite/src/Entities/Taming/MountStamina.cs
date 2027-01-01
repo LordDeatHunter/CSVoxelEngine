@@ -1,6 +1,6 @@
-using VoxelEngine.Player;
+using Voxelite.Player;
 
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>
 /// A mount's stamina, GL-free: a <see cref="StaminaPool"/> sized and paced by its kind's <see cref="MountStaminaSpec"/>,

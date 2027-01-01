@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Entities.Sandworms;
+namespace Voxelite.Entities.Sandworms;
 
 /// <summary>
 /// The shape of the standing worm (GL-free): a column out of the sand over its root, bent over at the neck, that sways, rears

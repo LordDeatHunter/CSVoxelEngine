@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Config;
+using Voxelite.Config;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// The player's mana, GL-free: it refills slowly and steadily (<see cref="ManaConfig.RegenFullSeconds"/>

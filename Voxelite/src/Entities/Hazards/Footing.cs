@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Hazards;
+namespace Voxelite.Entities.Hazards;
 
 /// <summary>A column as a walker steps into it (<see cref="HarmProbe.Under"/>).</summary>
 /// <param name="Kind">What is there.</param>

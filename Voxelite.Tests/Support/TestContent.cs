@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using VoxelEngine.Graphics;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Graphics;
+using Voxelite.WorldGen.Trees;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>
 /// One-time headless content load shared by every test that names a block or item.

@@ -1,13 +1,13 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Support;
-using VoxelEngine.Simulation.Weathering;
+using Voxelite.Chunks;
+using Voxelite.Content.Shapes;
+using Voxelite.Simulation.Fluids;
+using Voxelite.Simulation.LeafDecay;
+using Voxelite.Simulation.Support;
+using Voxelite.Simulation.Weathering;
 
-namespace VoxelEngine.Simulation.RandomTicks;
+namespace Voxelite.Simulation.RandomTicks;
 
 /// <summary>
 /// The random tick's cell access for one frame, handed to every <see cref="IRandomTickBehavior"/>: reads

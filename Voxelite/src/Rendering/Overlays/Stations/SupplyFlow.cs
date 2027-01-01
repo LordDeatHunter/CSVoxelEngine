@@ -1,4 +1,4 @@
-namespace VoxelEngine.Rendering.Overlays.Stations;
+namespace Voxelite.Rendering.Overlays.Stations;
 
 /// <summary>How the items in a glass pipe on a machine's screen behave.</summary>
 internal enum SupplyFlow : byte

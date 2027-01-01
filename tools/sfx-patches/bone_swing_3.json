@@ -7,7 +7,7 @@
       "id": "joint0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_2.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_2.wav",
         "pitch_semitones": -6.886247622912363,
         "start_ms": 6
       },
@@ -55,7 +55,7 @@
       "id": "joint1",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_6.wav",
         "pitch_semitones": -7.880036285675419,
         "start_ms": 6
       },
@@ -103,7 +103,7 @@
       "id": "joint2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_6.wav",
         "pitch_semitones": -6.65360565976192,
         "start_ms": 6
       },
@@ -151,7 +151,7 @@
       "id": "joint3",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_6.wav",
         "pitch_semitones": -7.157124118439966,
         "start_ms": 6
       },
@@ -199,7 +199,7 @@
       "id": "rattle",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_rattle_3.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_rattle_3.wav",
         "pitch_semitones": -8.0,
         "start_ms": 40
       },

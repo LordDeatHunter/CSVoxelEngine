@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting;
+using Voxelite.Magic.Arcana.Casting;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire form of the spell bodies near a player (<see cref="NetMessage.SpellBodies"/>): a count byte, then per

@@ -1,10 +1,10 @@
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Player.Scenes;
+using Voxelite.Networking;
+using Voxelite.Player.Scenes;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking;
+namespace Voxelite.Tests.Networking;
 
 /// <summary>A scene's shots reach the client that shows them as they were sent, and shots no camera could show are refused.</summary>
 public sealed class SceneNetCodecTests

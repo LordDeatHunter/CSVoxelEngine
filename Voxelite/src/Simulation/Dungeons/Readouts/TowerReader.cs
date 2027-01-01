@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Tower;
+using Voxelite.Player;
+using Voxelite.Simulation.Tower;
 
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>A battle tower on the strip: the floor of all and its skeletons, the ones still in their bone piles counted as
 /// alive, with the door to the next floor; on the roof the Skeleton King. Silent once the tower comes down.</summary>

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// The blocks one <see cref="CaveBiome"/> dresses its rock in. Every block is solid, opaque and occluding,

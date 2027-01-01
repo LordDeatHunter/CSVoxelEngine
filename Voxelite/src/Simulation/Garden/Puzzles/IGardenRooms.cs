@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Garden.Puzzles;
+namespace Voxelite.Simulation.Garden.Puzzles;
 
 /// <summary>What the puzzles need of a garden's progress: to say that a room is finished, by its index in
 /// <see cref="WorldGen.Garden.GardenLayout.Spaces"/>, and to ask.</summary>

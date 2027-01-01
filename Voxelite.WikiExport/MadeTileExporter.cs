@@ -1,9 +1,9 @@
 using System.IO;
 using System.Linq;
-using VoxelEngine.Content;
-using VoxelEngine.Graphics;
+using Voxelite.Content;
+using Voxelite.Graphics;
 
-namespace VoxelEngine.WikiExport;
+namespace Voxelite.WikiExport;
 
 /// <summary>Writes the block tiles no texture file holds as such: the painted icon tiles (<see cref="PaintedTiles"/>) and
 /// each edge sheet's own top (<see cref="EdgeSheets"/>), under the names the block models use.</summary>

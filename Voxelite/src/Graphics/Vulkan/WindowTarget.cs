@@ -2,10 +2,10 @@ using System;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
-using VoxelEngine.Graphics.Vulkan.Objects;
+using Voxelite.Graphics.Vulkan.Objects;
 using Semaphore = Silk.NET.Vulkan.Semaphore;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>
 /// The window: the images GL calls framebuffer 0, and the swapchain they are shown through. The game draws framebuffer 0

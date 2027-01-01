@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Entities.TowerMobs;
-using VoxelEngine.Items;
+using Voxelite.Content.Models;
+using Voxelite.Entities.TowerMobs;
+using Voxelite.Items;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>Wearable projects use the item definition's filename and the wearer's bone origins.
 /// A tower outfit packs all its slots in one project per skeleton build and material.</summary>

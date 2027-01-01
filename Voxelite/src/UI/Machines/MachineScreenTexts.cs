@@ -1,9 +1,9 @@
 using System.Linq;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Recipes;
+using Voxelite.Content.Stations;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Machines;
+namespace Voxelite.UI.Machines;
 
 /// <summary>The small texts of a machine's screen. GL-free.</summary>
 public static class MachineScreenTexts

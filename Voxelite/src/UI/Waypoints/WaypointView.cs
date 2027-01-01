@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Map.Waypoints;
-using VoxelEngine.Simulation.Waystones;
-using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Map.Waypoints;
+using Voxelite.Simulation.Waystones;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Waypoints;
+namespace Voxelite.UI.Waypoints;
 
 /// <summary>
 /// The waypoint UI over the [M] map screen, GL-free: the popup that makes a waypoint at a block or edits one, and the

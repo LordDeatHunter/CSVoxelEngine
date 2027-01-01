@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Magic.Book;
-using VoxelEngine.Player.Dodge;
+using Voxelite.Magic.Book;
+using Voxelite.Player.Dodge;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire form of a <see cref="WorldIntent"/>: the sequence id, the kind, the eye and the aim,

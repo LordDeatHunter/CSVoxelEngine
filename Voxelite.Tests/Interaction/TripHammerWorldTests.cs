@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Simulation.WorkStations;
+using Voxelite.Simulation.WorkStations;
 using Xunit;
 
-namespace VoxelEngine.Tests.Interaction;
+namespace Voxelite.Tests.Interaction;
 
 /// <summary>The trip hammer (plans/TODO.md P-21) in a live world.</summary>
 [Collection("Worldgen seed")]

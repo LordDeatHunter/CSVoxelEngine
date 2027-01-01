@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning for the menus' and panels' feel (what they are made of is <c>UiTheme.Look</c>).</summary>
 public static class UiConfig

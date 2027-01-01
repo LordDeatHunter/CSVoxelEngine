@@ -1,5 +1,5 @@
 {
-  // Slime sizes: run with VOXEL_SCRIPT=visual-examples/slime-sizes.json VOXEL_TIME=147 from OpenGLTest/.
+  // Slime sizes: run with VOXEL_SCRIPT=visual-examples/slime-sizes.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/slime-sizes/.
   // `spawn` takes an optional `size` (an integer from 1, default 1; clamped to the slime sizes).
   // Same open, flat, dry forest clearing as goblins.json (ground at y 9..10 over x -56..-32,

@@ -2,7 +2,7 @@
   // Craggy ranges (CraggyRanges, Dynamic only) on seed 1337: the forest and steppe range round (646, -4648), its ledge
   // paths and hollows (CraggyHollows), and the foot shelves (FootShelves) on the plain before it; then the
   // taiga range round (-706, -917) with spruces on its ledges.
-  // From OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/craggy-mountains.json.
+  // From Voxelite/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/craggy-mountains.json.
   "steps": [
     { "op": "creative" },
     { "op": "fly", "on": true },

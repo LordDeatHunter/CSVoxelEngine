@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Magic.Beams;
+namespace Voxelite.Magic.Beams;
 
 /// <summary>
 /// The quad a beam's laser is drawn as (GL-free): one flat ribbon from its start to its end, turned about its own axis

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The gas one alembic's glass shows, easing toward what it holds so nothing jumps (GL-free; the arcana works pass keeps

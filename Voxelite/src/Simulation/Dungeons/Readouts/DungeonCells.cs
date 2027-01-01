@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Simulation.Chests;
+using Voxelite.Chunks;
+using Voxelite.Simulation.Chests;
 
-namespace VoxelEngine.Simulation.Dungeons.Readouts;
+namespace Voxelite.Simulation.Dungeons.Readouts;
 
 /// <summary>How much of what worldgen put in a dungeon's cells is still as it was: chests nobody opened, egg sacs still
 /// whole, beds with their sleeper. A cell that is not loaded counts as untouched. Main thread only.</summary>

@@ -1,5 +1,5 @@
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>What an image level is used for; each use has one layout and one set of stages (<see cref="ImageBarriers"/>).</summary>
 internal enum ImageUse : byte

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Waystones;
+namespace Voxelite.Simulation.Waystones;
 
 /// <summary>The realm a waystone stands in (<see cref="WaystoneRealms.Classify"/>), shown as a tag in the teleport list.</summary>
 public enum WaystoneRealm

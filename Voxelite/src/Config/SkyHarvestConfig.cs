@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>How the sky's own harvest grows wild (<see cref="WorldGen.Sky.SkyHarvest"/>): wild millet and tea in clumps on
 /// the islands, lantern pods under them.</summary>

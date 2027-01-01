@@ -1,8 +1,8 @@
 using System;
 using System.IO;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Networking.ServerSide;
 
-namespace VoxelEngine.Networking;
+namespace Voxelite.Networking;
 
 /// <summary>
 /// The wire form of an <see cref="InventoryIntent"/>: the <see cref="NetInventoryAction"/> byte,

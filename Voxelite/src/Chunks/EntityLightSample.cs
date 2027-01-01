@@ -1,7 +1,7 @@
-using VoxelEngine.Data;
-using VoxelEngine.Effects.Lighting;
+using Voxelite.Data;
+using Voxelite.Effects.Lighting;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// Sun and block light (each 0..1) one entity draw is lit with, plus the

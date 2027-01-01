@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Particles.LavaStirs;
+namespace Voxelite.Particles.LavaStirs;
 
 /// <summary>
 /// One disturbance of a lava surface, as the lava shader takes it (GL-free): a disc of <see cref="Radius"/> round

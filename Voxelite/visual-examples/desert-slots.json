@@ -2,7 +2,7 @@
   // The desert hollows (docs/agents/biomes.md "Desert hollows") on the default seed. Level rims: e at (2935, 5530) and g at
   // (1523, 3890). Raised rims: a at (3233, 4440), beside a row of dry towers, and c at (-5801, 4685), from the plain, the air and
   // the floor. Then a's, e's and g's clefts from their floors, and a from far off. Dynamic. The waits let the land load after each
-  // far teleport. Run from OpenGLTest/ with
+  // far teleport. Run from Voxelite/ with
   //   VOXEL_TIME=285 VOXEL_SCRIPT=visual-examples/desert-slots.json
   "steps": [
     {"op": "fly"},

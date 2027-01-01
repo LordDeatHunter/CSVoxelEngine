@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Hell;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Hell;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Hell;
+namespace Voxelite.Tests.WorldGen.Hell;
 
 /// <summary>Hell's cavern layers (L-6).</summary>
 [Collection("Worldgen seed")]

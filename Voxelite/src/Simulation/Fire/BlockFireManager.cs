@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Simulation.Weathering;
+using Voxelite.Chunks;
+using Voxelite.Content.Blocks;
+using Voxelite.Simulation.Weathering;
 
-namespace VoxelEngine.Simulation.Fire;
+namespace Voxelite.Simulation.Fire;
 
 /// <summary>
 /// The blocks on fire: one set of burning cells beside the block data (a block's state byte stays its own), owned by

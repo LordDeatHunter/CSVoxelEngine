@@ -1,4 +1,4 @@
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>JSON shape of <c>assets/data/recipes/cook/&lt;name&gt;.json</c>.</summary>
 public sealed class CookRecipeDefinition

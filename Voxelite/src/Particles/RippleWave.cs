@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// The shape of one splash ripple, GL-free twin of <c>RippleEnvelope</c>/<c>RippleSlopeAt</c> in

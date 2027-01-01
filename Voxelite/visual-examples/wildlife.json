@@ -1,5 +1,5 @@
 {
-  // Wildlife: run with VOXEL_SCRIPT=visual-examples/wildlife.json VOXEL_TIME=147 from OpenGLTest/.
+  // Wildlife: run with VOXEL_SCRIPT=visual-examples/wildlife.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/wildlife/.
   // The camera hovers over goblins.json's open forest clearing (ground at y 9..10 over x -56..-32,
   // z 32..68) facing -Z. While it flies it is immune, and an immune player does not concern an animal,

@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.Entities.Wildlife.Sky;
-using VoxelEngine.Player;
-using VoxelEngine.UI.Hud;
+using Voxelite.Content;
+using Voxelite.Entities.Wildlife.Sky;
+using Voxelite.Player;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// A right-click with a knife in hand on a woolly <see cref="CloudSheep"/> shears it: the wool falls beside it and

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using VoxelEngine.Data;
-using VoxelEngine.Player.Look;
+using Voxelite.Data;
+using Voxelite.Player.Look;
 
-namespace VoxelEngine.UI.Menus.Character;
+namespace Voxelite.UI.Menus.Character;
 
 /// <summary>The colors the player gave each piece of clothing during a visit to the character page, so that a piece taken off comes
 /// back in them; one never colored comes in its own. GL-free.</summary>

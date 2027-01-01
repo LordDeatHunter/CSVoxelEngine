@@ -1,12 +1,12 @@
 using System;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
+using Voxelite.Interaction;
+using Voxelite.Networking;
+using Voxelite.Networking.ServerSide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.ServerSide;
+namespace Voxelite.Tests.Networking.ServerSide;
 
 /// <summary>The GL-free rules a server judges a client's world intents by.</summary>
 public sealed class WorldIntentRuleTests

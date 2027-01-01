@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Electricity;
+using Voxelite.Content;
+using Voxelite.Electricity;
 
-namespace VoxelEngine.VisualTest;
+namespace Voxelite.VisualTest;
 
 /// <summary>
 /// The electric networks' scenario ops, so a wired scene is built exactly rather than by aiming clicks: <c>wire</c> hangs a

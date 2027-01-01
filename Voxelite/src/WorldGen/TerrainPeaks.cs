@@ -1,9 +1,9 @@
 using System;
 using System.Threading;
-using VoxelEngine.WorldGen.Volcanoes;
-using VoxelEngine.WorldGen.Ranges;
+using Voxelite.WorldGen.Volcanoes;
+using Voxelite.WorldGen.Ranges;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// The hashed peaks of the land height, summed into the forest profile after the relief layer's

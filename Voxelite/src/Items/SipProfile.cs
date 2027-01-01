@@ -1,4 +1,4 @@
-namespace VoxelEngine.Items;
+namespace Voxelite.Items;
 
 /// <summary>What one drink out of a vessel by the ml takes and gives, compiled from the vessel's <c>drink</c> object.</summary>
 /// <param name="Liquid">The liquid that is drunk, a molten material's file name.</param>

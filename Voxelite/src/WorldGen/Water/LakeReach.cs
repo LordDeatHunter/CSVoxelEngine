@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Water;
+namespace Voxelite.WorldGen.Water;
 
 /// <summary>
 /// One reach of a winding lake (<see cref="WindingLakeSite"/>), or a grand lake's one (<see cref="Grand.GrandLakeSite"/>): a meandering center line through

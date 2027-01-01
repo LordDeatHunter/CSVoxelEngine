@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Surfaces;
-using VoxelEngine.Entities;
-using VoxelEngine.Simulation.Scenes;
-using VoxelEngine.WorldGen.Structures;
+using Voxelite.Chunks;
+using Voxelite.Effects.Surfaces;
+using Voxelite.Entities;
+using Voxelite.Simulation.Scenes;
+using Voxelite.WorldGen.Structures;
 
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// The end of the defeated towers' domes, on the authoritative side: once a tower's king has finished dying, its altar

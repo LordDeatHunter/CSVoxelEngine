@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content.Definitions;
+using Voxelite.Content.Definitions;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Turns the <c>explosive</c> object of a block or an item into an <see cref="ExplosiveProfile"/>, refusing the
 /// file by name when a field is missing or out of range.</summary>

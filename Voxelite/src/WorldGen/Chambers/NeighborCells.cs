@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Chambers;
+namespace Voxelite.WorldGen.Chambers;
 
 /// <summary>The 26 neighbors of a chamber cell, in a fixed order (x, then y, then z), enumerated without an allocation: a
 /// chunk's fill walks them for every cell round it.</summary>

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Simulation;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>
 /// Food left on the ground for a wild animal that eats there (<see cref="TameSpec.EatsOffGround"/>, the mouse): the nearest

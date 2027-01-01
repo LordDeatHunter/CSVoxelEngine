@@ -2,7 +2,7 @@ using Silk.NET.OpenGL;
 using Silk.NET.Vulkan;
 using BlendFactor = Silk.NET.Vulkan.BlendFactor;
 
-namespace VoxelEngine.Graphics.Vulkan;
+namespace Voxelite.Graphics.Vulkan;
 
 /// <summary>GL's fixed-function state, as the calls left it.</summary>
 internal sealed class RenderState

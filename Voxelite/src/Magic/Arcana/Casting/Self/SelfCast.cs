@@ -1,10 +1,10 @@
 using System.Numerics;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
-using VoxelEngine.Status;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Entities;
+using Voxelite.Player;
+using Voxelite.Status;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Self;
+namespace Voxelite.Magic.Arcana.Casting.Self;
 
 /// <summary>
 /// One self cast as its heart and traits receive it (sneak + right-click: <see cref="CircleCaster"/>), on the

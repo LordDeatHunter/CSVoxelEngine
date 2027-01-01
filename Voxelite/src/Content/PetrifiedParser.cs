@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.Entities;
-using VoxelEngine.Items;
+using Voxelite.Content.Definitions;
+using Voxelite.Entities;
+using Voxelite.Items;
 
-namespace VoxelEngine.Content;
+namespace Voxelite.Content;
 
 /// <summary>Reads an item's <c>petrified</c> object (<see cref="ItemDefinition.PetrifiedDefinition"/>) into its
 /// <see cref="PetrifiedForm"/>.</summary>

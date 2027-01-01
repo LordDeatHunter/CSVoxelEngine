@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Map;
+namespace Voxelite.Map;
 
 /// <summary>What a map layer looks at: the overworld's surface, the sky islands, or a slice under a roof.</summary>
 public enum MapLayerKind : byte

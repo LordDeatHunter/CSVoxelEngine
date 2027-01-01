@@ -1,5 +1,5 @@
 // A natural bamboo grove: run with VOXEL_SCRIPT=visual-examples/bamboo-grove.json VOXEL_SEED=42 VOXEL_TIME=147 from
-// OpenGLTest/ (VOXEL_RENDERER=vulkan for the other renderer). Shots land in visual/bamboo-grove/. In a Dynamic world of seed
+// Voxelite/ (VOXEL_RENDERER=vulkan for the other renderer). Shots land in visual/bamboo-grove/. In a Dynamic world of seed
 // 42 a grove of radius 35 stands in the warm forest beside the jungle round (-565, 252), its glade in the middle, ground 32
 // (BambooGroves.SiteOf). From the air, along its edge, from the glade, a culm of 13 at (-565, 257) before and after its foot
 // is cut (the rest comes down with it), and from far away, where the far LOD draws it.

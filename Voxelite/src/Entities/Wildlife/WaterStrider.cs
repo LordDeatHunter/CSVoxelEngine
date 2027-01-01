@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Wildlife.Perching;
+using Voxelite.Chunks;
+using Voxelite.Entities.Wildlife.Perching;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace Voxelite.Entities.Wildlife;
 
 /// <summary>
 /// The water strider of the ponds and rivers: it stands on the water and skates over it in jerks, one stroke of

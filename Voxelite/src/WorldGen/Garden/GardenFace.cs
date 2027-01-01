@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// One wall of a garden's box as somebody inside sees it: the side it is on (<see cref="GardenLink.Side"/>) and the

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.Dinosaurs;
+namespace Voxelite.Entities.Dinosaurs;
 
 /// <summary>What a raptor does in its pack's hunt (<c>Simulation.Dinosaurs.RaptorPacks</c>).</summary>
 public enum PackRole : byte

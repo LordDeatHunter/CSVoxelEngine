@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Player.Posing;
+using Voxelite.Content.Models;
+using Voxelite.Player.Posing;
 
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>
 /// How a piece worn round the waist sits over the clothes. It is modeled on the bare torso; this measures how far the models of

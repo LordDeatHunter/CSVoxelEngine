@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// A shallow pit a puzzle digs under the floor of its room (<see cref="GardenRoomSketch.Dig"/>): two open rows, so a body

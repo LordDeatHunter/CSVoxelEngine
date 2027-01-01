@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// How a spell travels when an aspect sits in the circle's heart (an aspect file's <c>heart</c>): the form and its base

@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Models;
+using Voxelite.Chunks;
+using Voxelite.Content.Models;
 
-namespace VoxelEngine.Content.Shapes;
+namespace Voxelite.Content.Shapes;
 
 /// <summary>
 /// Turns a shape authored standing on a floor so it stands off any of the six block faces (<c>facing: "any"</c>, a wire

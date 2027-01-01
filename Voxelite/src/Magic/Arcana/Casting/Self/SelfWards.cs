@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Entities;
-using VoxelEngine.Magic.Arcana.Casting.Forces;
-using VoxelEngine.Player;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Entities;
+using Voxelite.Magic.Arcana.Casting.Forces;
+using Voxelite.Player;
 
-namespace VoxelEngine.Magic.Arcana.Casting.Self;
+namespace Voxelite.Magic.Arcana.Casting.Self;
 
 /// <summary>
 /// What a self cast's lasting effects do between casts, on the authoritative side, once a frame: a verdant body that

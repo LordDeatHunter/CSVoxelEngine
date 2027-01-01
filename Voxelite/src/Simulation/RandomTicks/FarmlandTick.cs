@@ -1,6 +1,6 @@
-using VoxelEngine.Farming;
+using Voxelite.Farming;
 
-namespace VoxelEngine.Simulation.RandomTicks;
+namespace Voxelite.Simulation.RandomTicks;
 
 /// <summary>
 /// <c>randomTick.behavior: "farmland"</c>. A farmland cell whose top is covered (<see cref="RandomTickCells.IsTopCovered"/>)

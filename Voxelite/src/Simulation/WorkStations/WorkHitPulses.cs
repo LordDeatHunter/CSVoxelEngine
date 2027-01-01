@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.Simulation.WorkStations;
+namespace Voxelite.Simulation.WorkStations;
 
 /// <summary>
 /// When each work station was last hit, read off the states as they are drawn: a hit is a rise of the picked

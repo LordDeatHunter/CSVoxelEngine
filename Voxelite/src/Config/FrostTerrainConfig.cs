@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the frozen wasteland's own land shape (<c>WorldGen/Frost/</c>, Dynamic worlds only): rough frost-heaved

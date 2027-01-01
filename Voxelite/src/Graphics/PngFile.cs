@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace VoxelEngine.Graphics;
+namespace Voxelite.Graphics;
 
 /// <summary>Writes RGBA pixels read back from GL (rows bottom-first) as a PNG (rows top-first).</summary>
 public static class PngFile

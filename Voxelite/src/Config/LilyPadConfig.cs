@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Lily pad tuning (<see cref="VoxelEngine.Player.Swimming.LilyPads"/>). A pad is a thin floor on the water: bodies
+/// Lily pad tuning (<see cref="Voxelite.Player.Swimming.LilyPads"/>). A pad is a thin floor on the water: bodies
 /// stand on it, a swimmer whose feet are well under it goes through it and breaks it, a body that
 /// falls on it from high up goes through it too, and a swimmer that surfaces gently (rising, no sprint) is spared and
 /// pulled up onto it.

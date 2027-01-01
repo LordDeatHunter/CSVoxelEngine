@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Magic.Sprites;
+namespace Voxelite.Magic.Sprites;
 
 /// <summary>
 /// One effect strip of <c>assets/textures/arcana/fx</c> as its JSON describes it and as it sits in the sprite

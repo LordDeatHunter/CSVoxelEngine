@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.Config;
-using VoxelEngine.Items;
-using VoxelEngine.Player.Look;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Config;
+using Voxelite.Items;
+using Voxelite.Player.Look;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Player;
+namespace Voxelite.Player;
 
 /// <summary>
 /// What armor a body wears, as the renderer and the wire see it: the item id of each visible armor piece (head, chest, legs,

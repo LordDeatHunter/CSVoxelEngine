@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>What of a character has a color. Which slot's art it colors is <see cref="LookColors"/>.</summary>
 public enum LookColor

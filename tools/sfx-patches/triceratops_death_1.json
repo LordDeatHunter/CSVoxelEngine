@@ -427,7 +427,7 @@
       "id": "chest",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_3.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_3.wav",
         "pitch_semitones": -10,
         "start_ms": 110
       },
@@ -540,7 +540,7 @@
       "id": "rumble0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_3.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_3.wav",
         "pitch_semitones": -8
       },
       "gain_db": 0,
@@ -556,7 +556,7 @@
       "id": "groan",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_death_1.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_death_1.wav",
         "pitch_semitones": -12,
         "start_ms": 210
       },
@@ -653,7 +653,7 @@
       "id": "earth2040",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_1.wav",
         "pitch_semitones": -10,
         "start_ms": 0
       },

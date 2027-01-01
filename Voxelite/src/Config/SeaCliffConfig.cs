@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The sea cliffs' knobs (<c>WorldGen/Coast/</c>, Dynamic worlds only): rare stretches of coast where the land rises

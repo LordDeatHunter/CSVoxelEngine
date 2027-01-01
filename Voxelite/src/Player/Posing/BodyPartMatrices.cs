@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>The world matrices of the body parts (torso frame, head, two-segment arms riding the torso with their socket and pull, legs off the root) and the held item's hand anchor.</summary>
 internal sealed class BodyPartMatrices

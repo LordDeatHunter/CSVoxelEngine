@@ -1,5 +1,5 @@
 {
-  // The same screens in every age's look: run with VOXEL_SCRIPT=visual-examples/ui-ages.json VOXEL_TIME=147 from OpenGLTest/. Shots
+  // The same screens in every age's look: run with VOXEL_SCRIPT=visual-examples/ui-ages.json VOXEL_TIME=147 from Voxelite/. Shots
   // land in visual/ui-ages/. The "age" op makes the player reach an age, so each "hud" shot shows its line on the screen;
   // then the [E] panel, a running stamp mill's screen, the main menu with an entry under the pointer, and the settings.
   "testWorld": { "floor": { "top": 20 } },

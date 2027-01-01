@@ -1,4 +1,4 @@
-namespace VoxelEngine.Entities.CaveMobs;
+namespace Voxelite.Entities.CaveMobs;
 
 /// <summary>The attacks a phrase of the fight is written in (<see cref="MagmaPhrases"/>).</summary>
 public enum MagmaAttack : byte

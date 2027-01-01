@@ -4,14 +4,14 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.Client;
-using VoxelEngine.Player;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.WorldGen.Trees;
+using Voxelite.Networking;
+using Voxelite.Networking.Client;
+using Voxelite.Player;
+using Voxelite.Networking.ServerSide;
+using Voxelite.WorldGen.Trees;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.Client;
+namespace Voxelite.Tests.Networking.Client;
 
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]

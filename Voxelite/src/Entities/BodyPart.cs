@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Interaction;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// One box of a body too long or too wide for a single one (a triceratops' head, a pterodactyl's wing): where a blow, a

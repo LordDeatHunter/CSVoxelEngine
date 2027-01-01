@@ -1,4 +1,4 @@
-namespace VoxelEngine.Commands;
+namespace Voxelite.Commands;
 
 /// <summary>
 /// The rights a command node needs, ordered: a source may use a node whose permission is at most its own

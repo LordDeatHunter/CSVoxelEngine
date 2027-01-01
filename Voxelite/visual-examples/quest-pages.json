@@ -1,5 +1,5 @@
 {
-  // The quest book's pages: run with VOXEL_SCRIPT=visual-examples/quest-pages.json VOXEL_TIME=147 from OpenGLTest/ (once
+  // The quest book's pages: run with VOXEL_SCRIPT=visual-examples/quest-pages.json VOXEL_TIME=147 from Voxelite/ (once
   // more with VOXEL_RENDERER=vulkan). Shots land in visual/quest-pages/. Films a new world's first page with the marked
   // page list, a gateway from both of its pages (a click on it opens the other one, centered on it), every page with its
   // quests done, a page left and come back to at its own pan and zoom, and a locked quest's links to its parents.

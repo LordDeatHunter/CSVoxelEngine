@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Dungeons;
+namespace Voxelite.UI.Dungeons;
 
 /// <summary>Where one row of the dungeon strip goes: an icon a piece, or, when there are too many, a single icon with a
 /// count beside it (<see cref="IsCounted"/>). <see cref="Icons"/> 0 is a row that is not there.</summary>

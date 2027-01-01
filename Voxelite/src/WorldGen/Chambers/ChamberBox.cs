@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Chambers;
+namespace Voxelite.WorldGen.Chambers;
 
 /// <summary>An inclusive box of world cells: the cells a chamber part can touch.</summary>
 internal readonly record struct ChamberBox(int MinX, int MinY, int MinZ, int MaxX, int MaxY, int MaxZ)

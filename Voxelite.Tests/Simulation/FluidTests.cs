@@ -1,14 +1,14 @@
 using System;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features.Underground;
+using Voxelite.Saves;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fluids;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features.Underground;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation;
+namespace Voxelite.Tests.Simulation;
 
 public sealed class FluidTests
 {

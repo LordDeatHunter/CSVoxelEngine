@@ -1,9 +1,9 @@
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.UI.Book;
-using VoxelEngine.UI.Guide;
+using Voxelite.UI.Book;
+using Voxelite.UI.Guide;
 
-namespace VoxelEngine.App.Book;
+namespace Voxelite.App.Book;
 
 /// <summary>
 /// The mouse and keyboard on the guide's pages, the same in both books: a section turned to, the search typed, a thing

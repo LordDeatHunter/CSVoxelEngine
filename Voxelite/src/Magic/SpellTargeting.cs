@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
+using Voxelite.Entities;
 
-namespace VoxelEngine.Magic;
+namespace Voxelite.Magic;
 
 /// <summary>Which mobs an area spell reaches, GL-free and pure: the rule every form and trait that reaches around a point shares.</summary>
 internal static class SpellTargeting

@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Sky.Islands;
+using Voxelite.WorldGen.Garden;
+using Voxelite.WorldGen.Sky.Islands;
 
-namespace VoxelEngine.WorldGen.Sky;
+namespace Voxelite.WorldGen.Sky;
 
 /// <summary>
 /// The sky's great landmasses: floating continents hundreds to a thousand blocks across, beside the

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Player.Climate;
+namespace Voxelite.Player.Climate;
 
 /// <summary>How cold the place a body stands in is (<see cref="ClimateProbe"/>).</summary>
 public enum ColdLevel : byte

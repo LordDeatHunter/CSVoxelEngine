@@ -1,6 +1,6 @@
 {
   // The machines' moving parts (the part pass, PowerPartPasses): run with VOXEL_SCRIPT=visual-examples/machine-anims.json
-  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/machine-anims/. On the grass of power.json (ground 13), every
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/machine-anims/. On the grass of power.json (ground 13), every
   // machine on a shaft and a water wheel. Row A faces north (sawmill, mechanical bellows, ore washer, assembler, and a
   // trip hammer over an anvil, three blooms on it set out for a pickaxe head); row B lies west-east
   // (assembler, sawmill, bellows, trip hammer). A stamp mill is built from frames and fed silver ore, and a lit boiler

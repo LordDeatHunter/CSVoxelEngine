@@ -1,6 +1,6 @@
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.Railway;
+namespace Voxelite.Railway;
 
 /// <summary>
 /// The item that plays each railway role (<see cref="Item.Rail"/>): what laying track pays and breaking it gives back, and

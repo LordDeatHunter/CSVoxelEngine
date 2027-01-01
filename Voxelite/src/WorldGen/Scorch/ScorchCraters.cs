@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Scorch;
+namespace Voxelite.WorldGen.Scorch;
 
 /// <summary>
 /// The blast craters of the scorchlands: hashed candidates on two grids, dense ones

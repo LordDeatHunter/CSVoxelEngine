@@ -1,7 +1,7 @@
 using System.Threading;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen;
+namespace Voxelite.WorldGen;
 
 /// <summary>
 /// Lock-free worldgen timing, fed from the chunk generation workers and drained

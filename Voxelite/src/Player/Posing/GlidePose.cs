@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using Pose = VoxelEngine.Player.PlayerModel.Pose;
+using Pose = Voxelite.Player.PlayerModel.Pose;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// The body hanging under an open glider: both fists over the head on its grips, the legs trailing behind (farther the

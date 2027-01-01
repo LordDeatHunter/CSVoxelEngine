@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Entities.Ents;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Juice;
-using VoxelEngine.Particles.Heave;
-using VoxelEngine.Particles.Sprites;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Entities.Ents;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Juice;
+using Voxelite.Particles.Heave;
+using Voxelite.Particles.Sprites;
 
-namespace VoxelEngine.Particles.Collapse;
+namespace Voxelite.Particles.Collapse;
 
 /// <summary>
 /// The cosmetic show of the forest ents (<see cref="ForestEnt"/>), played from what a body itself reports, so the

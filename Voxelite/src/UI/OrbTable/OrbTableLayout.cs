@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.OrbTable;
+namespace Voxelite.UI.OrbTable;
 
 /// <summary>
 /// Where everything on the orb table's screen is, GL-free, in the texels of its table art (<c>arcana/orb_table/table.png</c>,

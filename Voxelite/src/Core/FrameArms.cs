@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 
-namespace VoxelEngine.Core;
+namespace Voxelite.Core;
 
 /// <summary>
 /// The in-process A/B switch: with <c>VOXEL_ARMS</c> set, frames rotate through its arms in blocks of

@@ -1,16 +1,16 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Drying;
-using VoxelEngine.UI;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.Content.Models;
+using Voxelite.Content.Stations;
+using Voxelite.Graphics;
+using Voxelite.Items;
+using Voxelite.Simulation.Drying;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// What hangs on a drying rack, an entity draw of the station pass: each peg's sprite by its stem, or a block (a cheese)

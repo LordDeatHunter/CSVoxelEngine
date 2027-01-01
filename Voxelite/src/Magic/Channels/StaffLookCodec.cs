@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.Numerics;
-using VoxelEngine.Magic.Arcana.Casting.Charging;
-using VoxelEngine.Networking;
+using Voxelite.Magic.Arcana.Casting.Charging;
+using Voxelite.Networking;
 
-namespace VoxelEngine.Magic.Channels;
+namespace Voxelite.Magic.Channels;
 
 /// <summary>
 /// The wire form of a <see cref="StaffLook"/>, one per entry of the player list: a bool for a spell ready and, when

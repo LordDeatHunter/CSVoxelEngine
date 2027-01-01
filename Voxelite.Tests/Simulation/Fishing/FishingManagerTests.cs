@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fishing;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Player;
+using Voxelite.Simulation;
+using Voxelite.Simulation.Fishing;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Fishing;
+namespace Voxelite.Tests.Simulation.Fishing;
 
 /// <summary>The authoritative fishing rules.</summary>
 public sealed class FishingManagerTests

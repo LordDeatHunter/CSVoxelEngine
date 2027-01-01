@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace VoxelEngine.Simulation.Fishing;
+namespace Voxelite.Simulation.Fishing;
 
 /// <summary>
 /// What a player's held rod shows, for the renderer: where its line ends (<see cref="Lure"/>, the cast lure's position,

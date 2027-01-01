@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Interaction;
+using Voxelite.Chunks;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Interaction;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// Adds up what the players deal to a block: each hit the server's clock lands for a break in progress

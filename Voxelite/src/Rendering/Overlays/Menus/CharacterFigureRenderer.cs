@@ -1,14 +1,14 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Player;
-using VoxelEngine.Rendering.Actors;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Menus.Character;
-using VoxelEngine.UI.Widgets;
+using Voxelite.Data;
+using Voxelite.Player;
+using Voxelite.Rendering.Actors;
+using Voxelite.UI;
+using Voxelite.UI.Menus.Character;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.Rendering.Overlays.Menus;
+namespace Voxelite.Rendering.Overlays.Menus;
 
 /// <summary>
 /// Draws a character into a frame of the UI pass: the player's own meshes in their pose, through the ui program with its

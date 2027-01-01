@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Monoliths;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Monoliths;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen.Monoliths;
+namespace Voxelite.Tests.WorldGen.Monoliths;
 
 /// <summary>The rock monoliths (<see cref="MonolithSites"/>, <see cref="Monolith"/>, <see
 /// cref="MonolithColumns"/>).</summary>

@@ -1,9 +1,9 @@
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Content.Fossils;
-using VoxelEngine.Player;
+using Voxelite.Audio;
+using Voxelite.Content.Fossils;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation.Museum;
+namespace Voxelite.Simulation.Museum;
 
 /// <summary>
 /// What a right-click on a museum pedestal, or into the space over it, does: a fossil part in hand goes in its place, and a

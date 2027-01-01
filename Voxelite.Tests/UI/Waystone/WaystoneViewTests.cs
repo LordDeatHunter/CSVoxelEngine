@@ -1,7 +1,7 @@
-using VoxelEngine.UI.Waystone;
+using Voxelite.UI.Waystone;
 using Xunit;
 
-namespace VoxelEngine.Tests.UI.Waystone;
+namespace Voxelite.Tests.UI.Waystone;
 
 public sealed class WaystoneViewTests
 {

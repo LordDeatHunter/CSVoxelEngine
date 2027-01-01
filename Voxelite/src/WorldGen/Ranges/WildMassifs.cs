@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen.Shapes;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// What the wild massifs do to one column (<see cref="WildMassifs.Sample"/>): the absolute height the massif lifts the

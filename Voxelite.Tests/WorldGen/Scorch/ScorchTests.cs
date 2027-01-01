@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features.Underground;
-using VoxelEngine.WorldGen.Scorch;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features.Underground;
+using Voxelite.WorldGen.Scorch;
+using Voxelite.WorldGen.Shapes;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen.Scorch;
+namespace Voxelite.Tests.WorldGen.Scorch;
 
 /// <summary>The shattered scorchlands (<see cref="ScorchRelief"/>, <see cref="ScorchForms"/>, <see
 /// cref="ScorchColumns"/>).</summary>

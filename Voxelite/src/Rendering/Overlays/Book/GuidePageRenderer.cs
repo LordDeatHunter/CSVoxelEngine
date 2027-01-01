@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Data;
-using VoxelEngine.Interaction.Ghosts;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Book;
-using VoxelEngine.UI.Guide;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.Rendering.Overlays.Book.BookPageKit;
+using Voxelite.Data;
+using Voxelite.Interaction.Ghosts;
+using Voxelite.UI;
+using Voxelite.UI.Book;
+using Voxelite.UI.Guide;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
+using static Voxelite.Rendering.Overlays.Book.BookPageKit;
 
-namespace VoxelEngine.Rendering.Overlays.Book;
+namespace Voxelite.Rendering.Overlays.Book;
 
 /// <summary>
 /// Draws the guide's pages into the open book, the Field Guide's and the Codex Arcana's alike (<see cref="GuideLayout"/>):

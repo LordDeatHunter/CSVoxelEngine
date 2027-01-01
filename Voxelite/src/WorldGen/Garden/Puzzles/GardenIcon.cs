@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>
 /// The pictures a mural or a dial can show, in the order of the sheet's frames (<c>textures/garden/puzzle_icons.png</c>, one

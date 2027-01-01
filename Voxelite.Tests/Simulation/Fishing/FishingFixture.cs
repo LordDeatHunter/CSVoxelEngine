@@ -1,10 +1,10 @@
 using System.Linq;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation.Fishing;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Items;
+using Voxelite.Simulation.Fishing;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Simulation.Fishing;
+namespace Voxelite.Tests.Simulation.Fishing;
 
 /// <summary>The fishing tests' content picks, by data flag rather than by name: a rod, two bait kinds and an item that
 /// is no bait, and an inventory holding the rod in hand.</summary>

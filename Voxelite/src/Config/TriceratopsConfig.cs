@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for the triceratops (<c>Triceratops</c>): a calm grazer of the underground jungle until it is hurt or crowded, the

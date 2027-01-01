@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// How one Y-band ore's richness follows the cave biome (CB-2): a threshold shift

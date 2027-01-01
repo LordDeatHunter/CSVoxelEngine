@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen.Igloos;
+using Voxelite.Chunks;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Saves;
+using Voxelite.WorldGen.Igloos;
 
-namespace VoxelEngine.Simulation.Igloos;
+namespace Voxelite.Simulation.Igloos;
 
 /// <summary>
 /// The living side of the igloos (<see cref="IglooSites"/>), authoritative worlds only (singleplayer and a server; a

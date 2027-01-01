@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
+using Voxelite.Entities;
+using Voxelite.Player;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// The blow of a falling cube (sand, gravel) on the players and mobs it comes down on, on the authoritative side: the

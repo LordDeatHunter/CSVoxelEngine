@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks.Meshing;
+using Voxelite.Chunks.Meshing;
 using Xunit;
 
-namespace VoxelEngine.Tests.Core;
+namespace Voxelite.Tests.Core;
 
 /// <summary>Pins <see cref="WorldLoadGate"/>.</summary>
 public sealed class WorldLoadGateTests

@@ -1,7 +1,7 @@
 {
   // A suspicious acorn (SummonItem, ForestEntManager.Plant) on a flat test world of grass: held in the hand, then planted
   // and filmed about three times a second from farther back: the oak shoots up out of the ground (ForestEntConfig.SproutSeconds), then
-  // wakes and roars as the ent. Run with VOXEL_TIME=147 from OpenGLTest/; shots land in visual/suspicious-acorn/.
+  // wakes and roars as the ent. Run with VOXEL_TIME=147 from Voxelite/; shots land in visual/suspicious-acorn/.
   "output": "visual/suspicious-acorn",
   "testWorld": {
     "floor": { "top": 20 },

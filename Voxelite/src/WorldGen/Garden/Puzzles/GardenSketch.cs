@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Garden.Statues;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Garden.Statues;
 
-namespace VoxelEngine.WorldGen.Garden.Puzzles;
+namespace Voxelite.WorldGen.Garden.Puzzles;
 
 /// <summary>A garden's furniture while it is laid out: the cells written so far. Used by one thread and thrown away.</summary>
 internal sealed class GardenSketch(GardenSite site)

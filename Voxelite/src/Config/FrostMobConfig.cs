@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// The frost lands' lesser hunters beside the yeti (<see cref="YetiConfig"/>): the frost stalker, a pale cat that hunts

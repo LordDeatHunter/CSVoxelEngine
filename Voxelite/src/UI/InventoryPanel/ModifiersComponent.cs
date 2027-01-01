@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Items;
+using Voxelite.Items;
 
-namespace VoxelEngine.UI.InventoryPanel;
+namespace Voxelite.UI.InventoryPanel;
 
 /// <summary>
 /// The rolled part of one gear instance: its rarity and the stat modifiers it rolled on top of the item's own

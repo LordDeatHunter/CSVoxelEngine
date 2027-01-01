@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Data;
-using static VoxelEngine.Chunks.Meshing.ChunkLighting;
-using static VoxelEngine.Chunks.Meshing.ChunkFaceTables;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Shapes;
+using Voxelite.Data;
+using static Voxelite.Chunks.Meshing.ChunkLighting;
+using static Voxelite.Chunks.Meshing.ChunkFaceTables;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// Emits a <see cref="BlockRenderer.Pipe"/> cell from the padded snapshot (plans/TODO.md P-20): the core, less each face an

@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Player tuning: the break overlay, the camera and swing feel (sprint FOV, strafe tilt, hit-stop,

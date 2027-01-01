@@ -247,7 +247,7 @@
       "id": "boughs60",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_1.wav",
         "pitch_semitones": -7,
         "start_ms": 0
       },
@@ -295,7 +295,7 @@
       "id": "boughs520",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_4.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_4.wav",
         "pitch_semitones": -6,
         "start_ms": 0
       },
@@ -343,7 +343,7 @@
       "id": "sap",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_2.wav",
+        "file": "../../Voxelite/assets/sfx/squish_2.wav",
         "pitch_semitones": -13,
         "start_ms": 0
       },

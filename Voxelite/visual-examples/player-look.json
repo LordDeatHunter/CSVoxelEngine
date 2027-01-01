@@ -1,6 +1,6 @@
 {
   // The player's character (PlayerLook): stand-ins in different looks side by side, front, back and close, then the local
-  // player from the shoulder, in first person and under armor. Run from OpenGLTest/ with VOXEL_TIME=260
+  // player from the shoulder, in first person and under armor. Run from Voxelite/ with VOXEL_TIME=260
   // VOXEL_SCRIPT=visual-examples/player-look.json, again with VOXEL_RENDERER=vulkan.
   "output": "visual/player-look",
   "steps": [

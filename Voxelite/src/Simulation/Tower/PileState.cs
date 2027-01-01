@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Tower;
+namespace Voxelite.Simulation.Tower;
 
 /// <summary>
 /// One bone pile of a tower floor, an entity-style spot rather than a block: it lies at a free position on the floor,

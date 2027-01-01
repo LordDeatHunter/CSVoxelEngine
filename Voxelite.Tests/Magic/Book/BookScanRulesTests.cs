@@ -1,12 +1,12 @@
 using System.Numerics;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Book;
-using VoxelEngine.Networking;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Arcana;
+using Voxelite.Magic.Arcana;
+using Voxelite.Magic.Book;
+using Voxelite.Networking;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Magic.Book;
+namespace Voxelite.Tests.Magic.Book;
 
 /// <summary>The Codex Arcana's scan rules (<see cref="BookScanRules"/>, <see cref="ScanProgress"/>).</summary>
 public sealed class BookScanRulesTests
@@ -67,9 +67,9 @@ public sealed class BookScanRulesTests
         Assert.Equal(inventory.Arcana.Scanned, overWire.Arcana.Scanned);
         Assert.Equal(ScanVerdict.AlreadyScanned, overWire.Arcana.Judge(thing).Verdict);
 
-        var bytes = VoxelEngine.Saves.PlayerSaveCodec.ToBytes(new VoxelEngine.Saves.PlayerSaveData { Arcana = inventory.Arcana.Export() });
+        var bytes = Voxelite.Saves.PlayerSaveCodec.ToBytes(new Voxelite.Saves.PlayerSaveData { Arcana = inventory.Arcana.Export() });
         var restored = Inventory.Empty();
-        restored.Arcana.Import(VoxelEngine.Saves.PlayerSaveCodec.TryParse(bytes)!.Arcana);
+        restored.Arcana.Import(Voxelite.Saves.PlayerSaveCodec.TryParse(bytes)!.Arcana);
         Assert.Equal(inventory.Arcana.Scanned, restored.Arcana.Scanned);
         foreach (var aspect in ArcanaRegistry.Catalog.Base)
             Assert.Equal(inventory.Arcana.Progress(aspect, 1), restored.Arcana.Progress(aspect, 1));

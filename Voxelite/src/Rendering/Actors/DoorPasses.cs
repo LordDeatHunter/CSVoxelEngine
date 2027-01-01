@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Models;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Player;
-using VoxelEngine.Simulation.Doors;
-using VoxelEngine.UI;
+using Voxelite.Content.Models;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Interaction;
+using Voxelite.Player;
+using Voxelite.Simulation.Doors;
+using Voxelite.UI;
 
-namespace VoxelEngine.Rendering.Actors;
+namespace Voxelite.Rendering.Actors;
 
 /// <summary>
 /// The swinging doors' draws. A door that is mid-swing has no geometry in its chunk's mesh (its cells are in

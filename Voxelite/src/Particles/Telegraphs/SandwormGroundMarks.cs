@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities.Sandworms;
-using VoxelEngine.Entities.Sandworms.Moves;
+using Voxelite.Entities.Sandworms;
+using Voxelite.Entities.Sandworms.Moves;
 
-namespace VoxelEngine.Particles.Telegraphs;
+namespace Voxelite.Particles.Telegraphs;
 
 /// <summary>
 /// The ground marks of a sandworm's set pieces (GL-free), each from the phase, its clock and the point and yaw it is laid

@@ -1,15 +1,15 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Player;
-using VoxelEngine.Quests;
-using VoxelEngine.UI.Crafting;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Recipes;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana;
+using Voxelite.Player;
+using Voxelite.Quests;
+using Voxelite.UI.Crafting;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>
 /// What a server accepts of a client's <see cref="InventoryIntent"/>, replayed against that

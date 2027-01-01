@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Dungeons;
-using VoxelEngine.Content.Structures;
-using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Structures.Rooms;
+using Voxelite.Chunks;
+using Voxelite.Content.Dungeons;
+using Voxelite.Content.Structures;
+using Voxelite.WorldGen.Features;
+using Voxelite.WorldGen.Caves;
+using Voxelite.WorldGen.Structures.Rooms;
 
-namespace VoxelEngine.WorldGen.Structures.Dungeons;
+namespace Voxelite.WorldGen.Structures.Dungeons;
 
 /// <summary>
 /// Where the buried dungeons stand (<see cref="DungeonRegistry"/>): for each kind, one hashed cell of

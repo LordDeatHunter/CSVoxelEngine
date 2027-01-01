@@ -1,11 +1,11 @@
 using System.Numerics;
-using VoxelEngine.Items;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
-using VoxelEngine.Player.Glide;
+using Voxelite.Items;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Player;
+using Voxelite.Player.Glide;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The glider (<see cref="GlideWing"/>), driven through the real <see cref="PlayerPhysics"/> where the keys
 /// matter.</summary>

@@ -5,16 +5,16 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks.Meshing;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
-using VoxelEngine.WorldGen.Trees.Shape;
+using Voxelite.Chunks.Meshing;
+using Voxelite.Chunks;
+using Voxelite.Content.Loot;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Trees;
+using Voxelite.WorldGen.Trees.Shape;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// A felled tree: the wood a mined tree-wood cell held up (see <see cref="Collect"/>) and the

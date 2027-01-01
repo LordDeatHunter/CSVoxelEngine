@@ -1,6 +1,6 @@
 using VkBuffer = Silk.NET.Vulkan.Buffer;
 
-namespace VoxelEngine.Graphics.Vulkan.Objects;
+namespace Voxelite.Graphics.Vulkan.Objects;
 
 /// <summary>How a GL buffer's storage is kept, decided by the call that allocated it.</summary>
 internal enum BufferStore : byte

@@ -1,4 +1,4 @@
-namespace VoxelEngine.WorldGen.Structures;
+namespace Voxelite.WorldGen.Structures;
 
 /// <summary>
 /// The battle tower's forcefield dome as pure geometry, GL-free: half a spheroid standing on the parapet's top layer

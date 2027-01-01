@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Taming;
-using VoxelEngine.Items;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Entities;
+using Voxelite.Entities.Taming;
+using Voxelite.Items;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
 
-namespace VoxelEngine.UI.Guide;
+namespace Voxelite.UI.Guide;
 
 /// <summary>
 /// What an entry's page writes, GL-free: what the thing is and does, its numbers (equipment's as bars), where it comes from,

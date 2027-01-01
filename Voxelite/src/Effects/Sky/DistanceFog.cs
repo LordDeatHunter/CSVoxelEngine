@@ -1,4 +1,4 @@
-namespace VoxelEngine.Effects.Sky;
+namespace Voxelite.Effects.Sky;
 
 /// <summary>
 /// GL-free twin of <c>test-fragment.glsl</c>'s <c>FogAmount</c>: how much of a fragment the distance fog takes. Two squared

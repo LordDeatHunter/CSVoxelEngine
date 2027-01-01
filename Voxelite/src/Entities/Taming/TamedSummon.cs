@@ -1,11 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Saves;
-using VoxelEngine.Simulation;
+using Voxelite.Chunks;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Saves;
+using Voxelite.Simulation;
 
-namespace VoxelEngine.Entities.Taming;
+namespace Voxelite.Entities.Taming;
 
 /// <summary>
 /// <c>/tamed summon</c>: brings every tamed animal of a player's to it, those in play and those set aside far away

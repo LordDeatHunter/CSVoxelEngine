@@ -260,7 +260,7 @@
       "id": "grunt",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_4.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_4.wav",
         "pitch_semitones": -14,
         "start_ms": 200
       },
@@ -597,7 +597,7 @@
       "id": "stone640_0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_2.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_2.wav",
         "pitch_semitones": -8.6,
         "start_ms": 0
       },
@@ -643,7 +643,7 @@
       "id": "stone640_1",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_3.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_3.wav",
         "pitch_semitones": -6.3,
         "start_ms": 0
       },
@@ -689,7 +689,7 @@
       "id": "stone640_2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_2.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_2.wav",
         "pitch_semitones": -6.2,
         "start_ms": 0
       },
@@ -735,7 +735,7 @@
       "id": "stone640_3",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_3.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_3.wav",
         "pitch_semitones": -9.2,
         "start_ms": 0
       },
@@ -781,7 +781,7 @@
       "id": "stone640_4",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_2.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_2.wav",
         "pitch_semitones": -5.8,
         "start_ms": 0
       },

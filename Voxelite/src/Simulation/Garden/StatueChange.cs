@@ -1,4 +1,4 @@
-namespace VoxelEngine.Simulation.Garden;
+namespace Voxelite.Simulation.Garden;
 
 /// <summary>
 /// What has changed about one statue since it was carved, by its lower cell: what is saved (all but the crumbling) and sent

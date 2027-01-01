@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics;
 using System.Runtime.Intrinsics.X86;
 
-namespace VoxelEngine.Core;
+namespace Voxelite.Core;
 
 /// <summary>
 /// The worldgen's 3D OpenSimplex2 noise (<see cref="FastNoiseLite"/> with <c>NoiseType.OpenSimplex2</c>, the default

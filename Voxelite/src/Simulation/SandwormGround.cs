@@ -1,9 +1,9 @@
 using System;
-using VoxelEngine.Chunks;
-using VoxelEngine.Content;
-using VoxelEngine.WorldGen;
+using Voxelite.Chunks;
+using Voxelite.Content;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Simulation;
+namespace Voxelite.Simulation;
 
 /// <summary>
 /// What the sandworm reads of the ground (main thread; it reads the live chunk map): the surface height of a

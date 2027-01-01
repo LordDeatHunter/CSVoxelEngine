@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
-using VoxelEngine.Networking.Hosting;
+using Voxelite.Networking.Hosting;
 using Xunit;
 
-namespace VoxelEngine.Tests.Networking.Hosting;
+namespace Voxelite.Tests.Networking.Hosting;
 
 /// <summary>
 /// The hosted world's pacing (<see cref="HostTickPacer"/>): a fast game simulates it at the step rate, a slow one every

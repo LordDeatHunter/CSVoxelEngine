@@ -1,7 +1,7 @@
-using VoxelEngine.Content.Shapes;
-using VoxelEngine.Simulation.Weathering;
+using Voxelite.Content.Shapes;
+using Voxelite.Simulation.Weathering;
 
-namespace VoxelEngine.Simulation.RandomTicks;
+namespace Voxelite.Simulation.RandomTicks;
 
 /// <summary>
 /// <c>randomTick.behavior: "melt"</c>, snow and ice. Heat in reach (<see cref="HeatField"/>: a <c>warms</c> block

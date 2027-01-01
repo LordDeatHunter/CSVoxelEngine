@@ -3,7 +3,7 @@ using Silk.NET.Core;
 using Silk.NET.Windowing;
 using StbImageSharp;
 
-namespace VoxelEngine.Platform;
+namespace Voxelite.Platform;
 
 /// <summary>
 /// The window's icon for the title bar and taskbar: the player-made pickaxe sprite the

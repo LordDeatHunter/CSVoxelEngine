@@ -1,8 +1,8 @@
 using System;
 using System.Runtime.CompilerServices;
-using VoxelEngine.Chunks;
+using Voxelite.Chunks;
 
-namespace VoxelEngine.WorldGen.Caves;
+namespace Voxelite.WorldGen.Caves;
 
 /// <summary>
 /// One chunk's cave biome per cell (CB-2), classified once by

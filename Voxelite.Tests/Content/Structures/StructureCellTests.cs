@@ -1,7 +1,7 @@
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 using Xunit;
 
-namespace VoxelEngine.Tests.Content.Structures;
+namespace Voxelite.Tests.Content.Structures;
 
 /// <summary>
 /// Templates, the tower and its ruin hand cells around as one packed int: the block and the state must come back out

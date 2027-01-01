@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Rendering;
+using Voxelite.Rendering;
 
-namespace VoxelEngine.Effects.Sky;
+namespace Voxelite.Effects.Sky;
 
 /// <summary>
 /// GL-free day/night clock: where the sun is at a given lighting time (<see cref="WorldClock.LightingTime"/>)

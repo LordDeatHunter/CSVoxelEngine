@@ -1,6 +1,6 @@
 {
   // Surface places of interest: run with VOXEL_SCRIPT=visual-examples/places-of-interest.json VOXEL_TIME=147 from
-  // OpenGLTest/ (default seed, Dynamic). Frames the nearest abandoned campsite, standing stones, farmstead, collapsed
+  // Voxelite/ (default seed, Dynamic). Frames the nearest abandoned campsite, standing stones, farmstead, collapsed
   // watchtower (from just over the ground, under its forest canopy) and desert ribcage from the south and the east, then
   // the burial barrow from outside and from inside its chamber. Shots land in visual/places-of-interest/.
   "steps": [

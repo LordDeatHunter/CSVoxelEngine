@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
+using Voxelite.Interaction;
+using Voxelite.Items;
 
-namespace VoxelEngine.Networking.ServerSide;
+namespace Voxelite.Networking.ServerSide;
 
 /// <summary>What the server made of a <see cref="NetIntentKind.BreakComplete"/>.</summary>
 public enum BreakVerdict
@@ -27,7 +27,7 @@ public enum BreakVerdict
 
 /// <summary>
 /// One player's mining on the server, the authoritative twin of the client's hold-to-mine loop in
-/// <see cref="VoxelEngine.Interaction.LeftClickAction.UpdateBlockBreaking"/>. <see cref="Start"/>
+/// <see cref="Voxelite.Interaction.LeftClickAction.UpdateBlockBreaking"/>. <see cref="Start"/>
 /// records the target, the held item and when mining began; <see cref="Complete"/> breaks the
 /// block only when the hits the held item lands at its pace since then add up to the block's
 /// hardness, exactly as the client counts them:

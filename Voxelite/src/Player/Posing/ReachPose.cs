@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace VoxelEngine.Player.Posing;
+namespace Voxelite.Player.Posing;
 
 /// <summary>
 /// An arm reaching toward a point in the world, put on <see cref="HandTarget"/> by a two-bone solve in

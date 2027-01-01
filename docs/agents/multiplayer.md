@@ -4,8 +4,8 @@ The dedicated server, world sources, the wire protocol, world intents, streaming
 
 ## Multiple players and chat
 
-A dedicated **server** is a fourth project (`OpenGLTest.Server/`, `dotnet run --project
-OpenGLTest.Server/VoxelEngine.Server.csproj -c Release`, working directory with `assets/` up the tree — the
+A dedicated **server** is a fourth project (`Voxelite.Server/`, `dotnet run --project
+Voxelite.Server/Voxelite.Server.csproj -c Release`, working directory with `assets/` up the tree — the
 program sets its own current directory to the assets parent so `FileUtils`' relative `assets/...`
 paths resolve). It is a **CLI**: it loads content headlessly (`ContentRegistry.Load` +
 `TextureAtlas.RegisterTilesWithoutUpload` + `ContentRegistry.BakeModels`, the `TestContent`
@@ -162,7 +162,7 @@ whichever the join order handed them. ADD SERVER (`MainMenuPage.AddServer`) take
 (`MainMenuPage.DirectConnect`) takes just an ADDRESS. `ServerAddress.TryParse` accepts
 `host`, `host:port`, `[ipv6]:port` and a bare IPv6, defaulting the port; a bad address keeps the
 page up with `MainMenuController.BadAddressNotice`. Servers live in one JSON file,
-`%APPDATA%/CSVoxelEngine/servers.json`, owned by `ServerStore` (unique case-insensitive names via
+`%APPDATA%/Voxelite/servers.json`, owned by `ServerStore` (unique case-insensitive names via
 `WorldNames.Unique`, most-recently-connected first, a temp-file write); a row CONNECT touches it
 and returns a `ConnectTarget` through `MainMenuAction.Connect`, which Program turns into a real
 session. An unreadable list shows the store-error notice and an unavailable empty state rather than
@@ -222,7 +222,7 @@ mapping only when a readback still shows this session's per-session description;
 second line (asking / open at the external address / failed with the reason). A router that is itself behind a
 carrier NAT reports a private external address: the mapping succeeds but the internet still cannot reach it.
 
-**The wire protocol** is in `OpenGLTest/src/Networking/NetProtocol.cs`: `NetFraming` writes a
+**The wire protocol** is in `Voxelite/src/Networking/NetProtocol.cs`: `NetFraming` writes a
 4-byte little-endian length then the payload whose first byte is a `NetMessage`, and
 `PacketWriter`/`PacketReader` carry the fields (`BinaryWriter`/`BinaryReader`, strings 7-bit
 length prefixed, `Vector3` as three floats). Every block or item id field is two bytes (a ushort) and goes
@@ -389,7 +389,7 @@ dropped like any malformed frame), while merely out-of-range values parse and ar
 and flashes the frost crystals instead of the screen); its slowdown, haze, crystals and warning line are derived from
 them (see "Climate: heat and cold" in player-systems.md), and the server judges moves with the same slowdown.
 
-**The server** (`OpenGLTest/src/Networking/ServerSide/GameServer.cs`, the composition root over `ServerTransport`, `PlayerSessions`, `IntentReplay`, `StreamRequests`, `ServerBroadcasts` and `ServerChat`, which share a `ServerState`) is a dual-mode `TcpListener.Create(port)`
+**The server** (`Voxelite/src/Networking/ServerSide/GameServer.cs`, the composition root over `ServerTransport`, `PlayerSessions`, `IntentReplay`, `StreamRequests`, `ServerBroadcasts` and `ServerChat`, which share a `ServerState`) is a dual-mode `TcpListener.Create(port)`
 (IPv6 any with IPv4 mapped, so `[::1]:port` works like `127.0.0.1:port`) with one reader thread per
 connection that only frames inbound bytes onto a `ConcurrentQueue`; `Pump` (main thread) drains it
 and owns every piece of `World` state, so the simulation stays single-threaded exactly like the
@@ -415,7 +415,7 @@ moves the ones that have not said hello into `ServerState.Pending`, and once a s
 connection, hello'd or pending, whose reader saw no frame for `NetIdleTimeoutSeconds`
 (`ClientConnection.LastInboundAt`, `Volatile` ticks; clients send `KeepAlive` every
 `NetKeepAliveSeconds` and their state at 20 Hz). `Stop` closes the pending ones too. Every
-connected player is a **`ServerPlayer`** (`OpenGLTest/src/Networking/ServerSide/ServerPlayer.cs`): id, a name
+connected player is a **`ServerPlayer`** (`Voxelite/src/Networking/ServerSide/ServerPlayer.cs`): id, a name
 unique among the players online by its save slug (the client's name made legal by `PlayerNames.Sanitize`; a clash
 gets the smallest free number appended within `PlayerNames.MaxLength`, "Bob" then "Bob2"), its
 **own** `Inventory` (`Inventory.Empty()` for a newcomer), server-owned `Creative`/`Flying` flags
@@ -576,7 +576,7 @@ player standing up again (`BodyStateSounds`), a scorchback's crash and a firebol
 
 **World intents.** A client never writes a cell: every world action is a `WorldIntent` the server
 replays for the sending player through the singleplayer rules. Each `ServerPlayer` owns a
-`PlayerContext` (`OpenGLTest/src/Player/PlayerContext.cs`: eye, aim, view direction, its inventory, its
+`PlayerContext` (`Voxelite/src/Player/PlayerContext.cs`: eye, aim, view direction, its inventory, its
 server creative flag) that every interaction path (`BlockEditor`, `BlockPlacer`, `LeftClickAction`,
 `RightClickAction`, `ThrowAction`, `WorldItemUse`) runs through instead of the camera
 (singleplayer builds one from its camera, whose raycasts keep the third-person rules). An intent
@@ -1098,7 +1098,7 @@ visible face, the respawn intent), `ClientPredictionTests`, `StationNetCodecTest
 `ChunkManagerTests.UnloadKeepsAChunkInsideAnyFocusRadius`
 for the GL-free rules.
 
-**The client** (`OpenGLTest/src/Networking/Client/NetworkClient.cs`) connects on a background thread from
+**The client** (`Voxelite/src/Networking/Client/NetworkClient.cs`) connects on a background thread from
 `ClientSession.BeginConnect` (the CONNECT click records `PendingWork.Connect` and presents the
 "Connecting..." loading screen, like PLAY), handshakes, then a reader thread queues frames. The
 handshake read is bounded by `NetConnectTimeoutSeconds` (cleared before play), the socket is
@@ -1292,7 +1292,7 @@ of crashing the game. Remote players are `RemotePlayer`s whose
 connection, or SAVE & QUIT while connected, disposes the client world and returns to the
 multiplayer page.
 
-**Chat** is universal: `ChatView`/`ChatLayout` (`OpenGLTest/src/UI/Hud/Chat.cs`, GL-free, tested) hold
+**Chat** is universal: `ChatView`/`ChatLayout` (`Voxelite/src/UI/Hud/Chat.cs`, GL-free, tested) hold
 a 100-line log, a 200-char input, arrow-key history and the open flag. `Enter` or `/` opens it from a clean
 play state or over the map or the quest book (`GameplayInput.ChatMayOpen`; the mouse and `Escape` are then the chat's
 until it closes, and the page stays open under it), `Enter` sends, `Escape` closes; while it is open the keyboard is withheld from the
@@ -1319,7 +1319,7 @@ and a log without cards show), and the `ChatMessage` ends with the waypoint itse
 `ChatRenderer.WaypointAt` is the click's hit test, and taking one is the clicking client's own business: nothing goes back.
 `ChatMessageCodecTests`, `GameServerTests.ASharedWaypointReachesEveryClientCleanedAndAnImpossibleOneNobody`.
 
-**Commands** are trees declared with a builder (`OpenGLTest/src/Commands/`, GL-free, tested): `Cmd.Literal` starts a
+**Commands** are trees declared with a builder (`Voxelite/src/Commands/`, GL-free, tested): `Cmd.Literal` starts a
 word and `Arg.*` an argument (a word from a list, an int range, a number, `x y z` coordinates with `~` relative to the
 source's feet, an online player by exact name or unique prefix, an entity kind, a block or item with the `block/` and
 `item/` pinned forms, a command name), and at any point of a chain `.Then(...)` names a step that may come next,

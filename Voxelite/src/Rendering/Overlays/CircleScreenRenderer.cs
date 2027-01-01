@@ -2,21 +2,21 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Data;
-using VoxelEngine.Graphics;
-using VoxelEngine.Items;
-using VoxelEngine.Magic;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.UI;
-using VoxelEngine.UI.Book;
-using VoxelEngine.UI.Circle;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.UI.Widgets;
-using static VoxelEngine.Rendering.Overlays.ArcaneScreenKit;
+using Voxelite.Content.Arcana;
+using Voxelite.Data;
+using Voxelite.Graphics;
+using Voxelite.Items;
+using Voxelite.Magic;
+using Voxelite.Magic.Arcana;
+using Voxelite.UI;
+using Voxelite.UI.Book;
+using Voxelite.UI.Circle;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
+using Voxelite.UI.Widgets;
+using static Voxelite.Rendering.Overlays.ArcaneScreenKit;
 
-namespace VoxelEngine.Rendering.Overlays;
+namespace Voxelite.Rendering.Overlays;
 
 /// <summary>
 /// The circle screen, opened from a spell table with a staff in hand: the table seen from above

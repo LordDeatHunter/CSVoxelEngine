@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 
-namespace VoxelEngine.WorldGen.Ranges;
+namespace Voxelite.WorldGen.Ranges;
 
 /// <summary>
 /// The hashed cells of one class of trailed ranges (<see cref="TrailRangeTier"/>), at most one range to a cell, with their

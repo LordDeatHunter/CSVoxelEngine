@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Models;
-using VoxelEngine.DevStudio;
-using VoxelEngine.DevStudio.Machines;
+using Voxelite.Content.Blocks;
+using Voxelite.Content.Models;
+using Voxelite.DevStudio;
+using Voxelite.DevStudio.Machines;
 using Xunit;
 
-namespace VoxelEngine.Tests.DevStudio;
+namespace Voxelite.Tests.DevStudio;
 
 /// <summary>
 /// The model behind both tabs of the MACHINES section (<see cref="MachinePreviewState"/>): one lists every block with moving

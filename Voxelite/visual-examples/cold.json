@@ -1,5 +1,5 @@
 {
-  // Cold-biome check: run from OpenGLTest/ with
+  // Cold-biome check: run from Voxelite/ with
   //   VOXEL_TIME=60 VOXEL_SCRIPT=visual-examples/cold.json
   // Shots land in visual/cold/. Vantage points from a headless probe:
   //   interior taiga with spruce at (-56, 13, -40)

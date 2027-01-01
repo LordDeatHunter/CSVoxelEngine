@@ -1,6 +1,6 @@
 {
   // Mobs keep out of what hurts them: run with VOXEL_SCRIPT=visual-examples/hazard-avoidance.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/hazard-avoidance/.
+  // Voxelite/. Shots land in visual/hazard-avoidance/.
   // A flat test world. The player stands on a block of stone behind a wall, before three lanes parted by stone walls, the
   // mobs at the far end: left a pool of lava flush with the ground, in the middle burning logs, right a hedge of garden thorns. Each hazard
   // leaves a gap at the sides. "start": goblins and a hellbrute set out. "round": they walk round the pool,

@@ -1,5 +1,5 @@
 // The shy birds (owl, seagull, parrot): run with VOXEL_SCRIPT=visual-examples/birds.json VOXEL_TIME=147 from
-// OpenGLTest/. Shots land in visual/birds/. The camera hovers over goblins.json's forest clearing at noon (a flying
+// Voxelite/. Shots land in visual/birds/. The camera hovers over goblins.json's forest clearing at noon (a flying
 // player is no threat, so they stay) with the three spawned in a row in front of it: "aloft" shows them just after
 // they spawned, in the air (owl, seagull, parrot, left to right); "later" is the same view half a minute on, when
 // most have come down to rest with folded wings (the owl and the parrot in a crown when one is near); "fled" is a

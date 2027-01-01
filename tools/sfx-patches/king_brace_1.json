@@ -276,7 +276,7 @@
       "id": "earth0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_1.wav",
         "pitch_semitones": -5,
         "start_ms": 0
       },
@@ -446,7 +446,7 @@
       "id": "huff",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_4.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_4.wav",
         "pitch_semitones": -13,
         "start_ms": 0
       },
@@ -575,7 +575,7 @@
       "id": "ribs",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_rattle_3.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_rattle_3.wav",
         "pitch_semitones": -8,
         "start_ms": 0
       },

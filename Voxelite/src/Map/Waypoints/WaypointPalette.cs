@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Data;
+using Voxelite.Data;
 
-namespace VoxelEngine.Map.Waypoints;
+namespace Voxelite.Map.Waypoints;
 
 /// <summary>The colors a waypoint's icon can have. Saves and the wire hold an index, so colors are only ever added at the
 /// end.</summary>

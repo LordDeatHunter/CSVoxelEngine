@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Text.Json;
-using VoxelEngine.Content.Loot;
+using Voxelite.Content.Loot;
 
-namespace VoxelEngine.Content.Definitions;
+namespace Voxelite.Content.Definitions;
 
 /// <summary>
 /// JSON shape of <c>assets/data/loot/&lt;name&gt;.json</c>: a simplified Minecraft loot table.

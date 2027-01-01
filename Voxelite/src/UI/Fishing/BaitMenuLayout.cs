@@ -1,8 +1,8 @@
 using System;
 using System.Numerics;
-using VoxelEngine.UI.Widgets;
+using Voxelite.UI.Widgets;
 
-namespace VoxelEngine.UI.Fishing;
+namespace Voxelite.UI.Fishing;
 
 /// <summary>
 /// GL-free geometry of the fishing rod's bait menu in canvas units (see <see cref="UiCanvas"/>), centered on the canvas:

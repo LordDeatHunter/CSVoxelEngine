@@ -1,5 +1,5 @@
 {
-  // Waystone screens (W-5): run with VOXEL_SCRIPT=visual-examples/waystones-ui.json VOXEL_TIME=147 from OpenGLTest/.
+  // Waystone screens (W-5): run with VOXEL_SCRIPT=visual-examples/waystones-ui.json VOXEL_TIME=147 from Voxelite/.
   // Shots land in visual/waystones-ui/. Sets three waystones (both halves) down in the forest clearing, discovers them (the popup, the
   // rename dialog), mines one (a lost row), then films the teleport list, its search, a short trip and the list again
   // with the mana spent.

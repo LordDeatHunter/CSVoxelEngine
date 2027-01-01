@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning of the sky manta (<see cref="Entities.Wildlife.Sky.SkyManta"/>) and of the groups the sky's spawner puts

@@ -1,13 +1,13 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Player;
-using VoxelEngine.Saves;
-using VoxelEngine.UI;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Arcana;
+using Voxelite.Player;
+using Voxelite.Saves;
+using Voxelite.UI;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Player;
+namespace Voxelite.Tests.Player;
 
 /// <summary>The player's save-restore seams.</summary>
 public sealed class PlayerRestoreTests

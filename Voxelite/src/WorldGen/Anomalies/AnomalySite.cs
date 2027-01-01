@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.WorldGen.Shapes;
-using VoxelEngine.WorldGen.Spires;
+using Voxelite.WorldGen.Shapes;
+using Voxelite.WorldGen.Spires;
 
-namespace VoxelEngine.WorldGen.Anomalies;
+namespace Voxelite.WorldGen.Anomalies;
 
 /// <summary>
 /// One accepted anomaly (<see cref="AnomalySites"/>): its kind and center, the solid forms it folds into the funky bands

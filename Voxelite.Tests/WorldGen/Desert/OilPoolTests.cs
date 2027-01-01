@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Desert;
-using VoxelEngine.WorldGen.Shapes;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Desert;
+using Voxelite.WorldGen.Shapes;
 using Xunit;
 
-namespace VoxelEngine.Tests.WorldGen.Desert;
+namespace Voxelite.Tests.WorldGen.Desert;
 
 /// <summary>The desert's oil pools (<see cref="OilPools"/>) as the world lays them, over several seeds.</summary>
 [Collection("Worldgen seed")]

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace VoxelEngine.Effects.Post;
+namespace Voxelite.Effects.Post;
 
 /// <summary>
 /// One expanding cylindrical shell that bends the screen (post-fragment.glsl): everything whose world position lies

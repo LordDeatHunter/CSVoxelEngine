@@ -1,7 +1,7 @@
-using VoxelEngine.Content;
-using VoxelEngine.Simulation.Chests;
+using Voxelite.Content;
+using Voxelite.Simulation.Chests;
 
-namespace VoxelEngine.Simulation.Lanterns;
+namespace Voxelite.Simulation.Lanterns;
 
 /// <summary>
 /// The fragile everfuel (<c>items/ores/fragile_everfuel.json</c>) a generated structure's lanterns come stocked with, and the

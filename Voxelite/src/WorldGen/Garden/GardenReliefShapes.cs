@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Garden;
+namespace Voxelite.WorldGen.Garden;
 
 /// <summary>
 /// One material of a garden's uneven surface (<see cref="GardenRelief"/>) in the shapes it comes in: the whole block, half

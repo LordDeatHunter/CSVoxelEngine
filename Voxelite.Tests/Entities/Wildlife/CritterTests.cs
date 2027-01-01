@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Networking;
-using VoxelEngine.Simulation;
-using VoxelEngine.Status;
+using Voxelite.Entities;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Networking;
+using Voxelite.Simulation;
+using Voxelite.Status;
 using Xunit;
 
-namespace VoxelEngine.Tests.Entities.Wildlife;
+namespace Voxelite.Tests.Entities.Wildlife;
 
 /// <summary>The critters' rules.</summary>
 public sealed class CritterTests

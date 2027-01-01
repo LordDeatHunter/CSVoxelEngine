@@ -1,4 +1,4 @@
-namespace VoxelEngine.Commands.Definitions;
+namespace Voxelite.Commands.Definitions;
 
 /// <summary><c>/conquer lost_garden</c>: conquers the Lost Garden the player stands by as its boss's death would, so its
 /// blocks can be mined and its rooms built in. A tool for testing and for a world whose garden got stuck.</summary>

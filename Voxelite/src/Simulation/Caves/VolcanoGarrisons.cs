@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Player;
-using VoxelEngine.WorldGen.Volcanoes;
+using Voxelite.Entities;
+using Voxelite.Player;
+using Voxelite.WorldGen.Volcanoes;
 
-namespace VoxelEngine.Simulation.Caves;
+namespace Voxelite.Simulation.Caves;
 
 /// <summary>
 /// When a volcano dungeon's halls are garrisoned: a hall is armed until a target rouses it

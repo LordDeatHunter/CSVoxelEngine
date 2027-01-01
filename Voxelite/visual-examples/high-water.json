@@ -1,6 +1,6 @@
 {
   // Inland water above the sea level (Dynamic, default seed; WorldGen/Water/HighRivers, WaterSeal, ElevatedWaterSeal).
-  // Run from OpenGLTest/ with
+  // Run from Voxelite/ with
   //   VOXEL_TIME=294 VOXEL_SCRIPT=visual-examples/high-water.json
   // Shots land in visual/high-water/. Vantage points from a headless probe over the river steps and
   // WaterBodies.PondSiteAt:

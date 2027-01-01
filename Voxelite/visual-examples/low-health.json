@@ -1,6 +1,6 @@
 {
   // Low-health vignette: run with VOXEL_SCRIPT=visual-examples/low-health.json VOXEL_TIME=147 from
-  // OpenGLTest/. Shots land in visual/low-health/.
+  // Voxelite/. Shots land in visual/low-health/.
   // A survival player in the open forest clearing the goblins scenario uses (ground y 9..10) loses
   // health straight off its pool (`damage` with "target": "player"). Each shot waits out the 1.5 s
   // hit flash first, so only the slow red edge pulse is left; shots a fraction of a beat apart catch

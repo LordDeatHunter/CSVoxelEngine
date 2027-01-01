@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Items;
-using VoxelEngine.Player.Climate;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Loot;
+using Voxelite.Content.Recipes;
+using Voxelite.Items;
+using Voxelite.Player.Climate;
+using Voxelite.UI.Hud;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Items;
+namespace Voxelite.Tests.Items;
 
 /// <summary>
 /// The chest rings (the <c>chest_rings</c> tag) and the trinket stacking rule: a chest ring is only ever found, a ring

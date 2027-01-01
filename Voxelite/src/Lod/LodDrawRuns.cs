@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Lod;
+namespace Voxelite.Lod;
 
 /// <summary>
 /// The index ranges of one region mesh that currently draw: each run is a first index and a count, relative to the

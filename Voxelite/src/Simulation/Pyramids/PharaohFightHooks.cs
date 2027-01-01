@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Entities;
-using VoxelEngine.Simulation.Scenes;
+using Voxelite.Entities;
+using Voxelite.Simulation.Scenes;
 
-namespace VoxelEngine.Simulation.Pyramids;
+namespace Voxelite.Simulation.Pyramids;
 
 /// <summary>What a <see cref="PharaohFight"/> asks of the world round it.</summary>
 /// <param name="Stage">Where its scene plays; null for none (the fight then starts at once).</param>

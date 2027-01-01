@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using VoxelEngine.Magic.Sprites;
+using Voxelite.Magic.Sprites;
 
-namespace VoxelEngine.Particles.Sprites;
+namespace Voxelite.Particles.Sprites;
 
 /// <summary>The strips of every <see cref="SpriteParticleKind"/> as <see cref="SpellSpriteRenderer"/> draws them: a
 /// sprite's byte is the kind's id. A strip that plays once is a second long, so its age is the share of the life gone

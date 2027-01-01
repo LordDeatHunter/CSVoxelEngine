@@ -1,15 +1,15 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Arcana;
-using VoxelEngine.Items;
-using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Saves;
-using VoxelEngine.UI.InventoryPanel;
+using Voxelite.Content.Arcana;
+using Voxelite.Items;
+using Voxelite.Magic.Arcana;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Saves;
+using Voxelite.UI.InventoryPanel;
 using Xunit;
 
-namespace VoxelEngine.Tests.Magic.Arcana;
+namespace Voxelite.Tests.Magic.Arcana;
 
 /// <summary>The arcana's save forms.</summary>
 public sealed class ArcanaSaveTests
@@ -77,7 +77,7 @@ public sealed class ArcanaSaveTests
     {
         var player = new ServerPlayer(1, "scholar", Vector3.Zero);
         player.Restore(null, allowCreative: false);
-        foreach (var key in VoxelEngine.Tests.Content.Arcana.ArcanaCoverageReport.Keys().Take(60))
+        foreach (var key in Voxelite.Tests.Content.Arcana.ArcanaCoverageReport.Keys().Take(60))
             player.Inventory.Arcana.Scan(key);
         Assert.True(CircleCompiler.TryCompile(SpellCircle.Of(Catalog.Base[0]), out var reading, out _));
         player.Inventory.Arcana.Discover(reading);

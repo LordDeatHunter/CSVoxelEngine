@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace VoxelEngine.Content.Arcana;
+namespace Voxelite.Content.Arcana;
 
 /// <summary>
 /// The greater (tier 2) version of an aspect (an aspect file's <c>greater</c>): how many greater-carrying things must be

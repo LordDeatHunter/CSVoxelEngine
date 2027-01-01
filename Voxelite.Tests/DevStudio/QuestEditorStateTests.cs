@@ -1,11 +1,11 @@
 using System;
 using System.IO;
-using VoxelEngine.Content.Definitions;
-using VoxelEngine.DevStudio;
+using Voxelite.Content.Definitions;
+using Voxelite.DevStudio;
 using Xunit;
-using static VoxelEngine.Tests.Support.QuestFixtures;
+using static Voxelite.Tests.Support.QuestFixtures;
 
-namespace VoxelEngine.Tests.DevStudio;
+namespace Voxelite.Tests.DevStudio;
 
 /// <summary>The QUESTS tab's edit rules: links stay consistent through deletes and renames, a link that could never
 /// unlock is refused, a broken quest is reported, not thrown, and never saved, a quest file follows its id only on save,

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VoxelEngine.Chunks;
+namespace Voxelite.Chunks;
 
 /// <summary>
 /// Finds every cell of the loaded chunks holding one of a set of block ids. Walks only the chunks that may hold a swept

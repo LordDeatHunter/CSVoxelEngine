@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Tuning for where and how many dinosaurs turn up (<c>Simulation.Dinosaurs.DinosaurSpawns</c>): a few of each about a player

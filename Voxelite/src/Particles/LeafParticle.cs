@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Effects.Sky;
+using Voxelite.Chunks;
+using Voxelite.Effects.Sky;
 
-namespace VoxelEngine.Particles;
+namespace Voxelite.Particles;
 
 /// <summary>
 /// One falling leaf: a small billboard that flutters down off a canopy with a sinusoidal

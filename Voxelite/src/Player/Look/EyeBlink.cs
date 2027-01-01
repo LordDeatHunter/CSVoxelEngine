@@ -1,8 +1,8 @@
 using System;
-using VoxelEngine.Config;
-using VoxelEngine.WorldGen;
+using Voxelite.Config;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Player.Look;
+namespace Voxelite.Player.Look;
 
 /// <summary>
 /// When a character blinks, as a pure function of its clock and a seed (<see cref="BlinkConfig"/>). Time is cut into beats of one

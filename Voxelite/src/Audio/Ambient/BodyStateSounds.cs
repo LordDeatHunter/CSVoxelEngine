@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Status;
+using Voxelite.Content.StatusEffects;
+using Voxelite.Status;
 
-namespace VoxelEngine.Audio.Ambient;
+namespace Voxelite.Audio.Ambient;
 
 /// <summary>
 /// What becomes of the bodies near the listener, heard: a status effect taking hold of a player or a mob, its hurting ticks

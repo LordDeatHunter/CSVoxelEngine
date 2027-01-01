@@ -1,11 +1,11 @@
 using System;
-using VoxelEngine.Content;
-using VoxelEngine.Entities.Dummies;
-using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.UI.Hud;
+using Voxelite.Content;
+using Voxelite.Entities.Dummies;
+using Voxelite.Items;
+using Voxelite.Player;
+using Voxelite.UI.Hud;
 
-namespace VoxelEngine.Interaction;
+namespace Voxelite.Interaction;
 
 /// <summary>
 /// A sneaking right-click on a training dummy takes it down and gives it back as an item (dropped at its foot when the

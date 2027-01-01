@@ -4,7 +4,7 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 
-namespace VoxelEngine.Networking.Hosting;
+namespace Voxelite.Networking.Hosting;
 
 /// <summary>One network interface as <see cref="LanAddress.Pick"/> weighs it.</summary>
 public readonly record struct NetworkInterfaceInfo(bool Up, bool Loopback, bool HasGateway, IReadOnlyList<IPAddress> Addresses);

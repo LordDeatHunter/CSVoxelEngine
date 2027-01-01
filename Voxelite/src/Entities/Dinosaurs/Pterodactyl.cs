@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Entities.Wildlife.Perching;
+using Voxelite.Audio;
+using Voxelite.Chunks;
+using Voxelite.Entities.Wildlife;
+using Voxelite.Entities.Wildlife.Perching;
 
-namespace VoxelEngine.Entities.Dinosaurs;
+namespace Voxelite.Entities.Dinosaurs;
 
 /// <summary>
 /// The pterodactyl: five blocks from wing tip to wing tip, it glides in wide circles under the ceiling

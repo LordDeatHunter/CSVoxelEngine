@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.WorldGen.Garden;
+using Voxelite.Chunks;
+using Voxelite.WorldGen.Garden;
 
-namespace VoxelEngine.Entities;
+namespace Voxelite.Entities;
 
 /// <summary>
 /// The GL-free, state-free steering rules of a flying mob (<see cref="RiggedMob.Fly"/>): where it

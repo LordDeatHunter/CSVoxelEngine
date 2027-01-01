@@ -2,10 +2,10 @@ using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
-using VoxelEngine.Effects.Lighting;
-using static VoxelEngine.Chunks.Chunk;
+using Voxelite.Effects.Lighting;
+using static Voxelite.Chunks.Chunk;
 
-namespace VoxelEngine.Chunks.Meshing;
+namespace Voxelite.Chunks.Meshing;
 
 /// <summary>
 /// The voxel light of one chunk: sky and lamp light flooded through the volume of <see cref="Chunk.LightSize"/> cubed

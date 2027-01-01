@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
-using VoxelEngine.Entities.GardenMobs;
-using VoxelEngine.Particles.Heave;
+using Voxelite.Chunks;
+using Voxelite.Entities.GardenMobs;
+using Voxelite.Particles.Heave;
 
-namespace VoxelEngine.Particles.Collapse;
+namespace Voxelite.Particles.Collapse;
 
 /// <summary>The shockwaves of the <see cref="GardenBoss"/>es (<see cref="GardenMarkKind.Shockwave"/>), shown as the ground's own
 /// blocks rising along the running crest (<see cref="GroundWave"/>). Cosmetic, main thread only.</summary>

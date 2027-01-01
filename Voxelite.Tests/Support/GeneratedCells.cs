@@ -1,7 +1,7 @@
 using System.Numerics;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 
-namespace VoxelEngine.Tests.Support;
+namespace Voxelite.Tests.Support;
 
 /// <summary>Generated chunks of the current seed on demand, in a manager the fluid simulation can run on: what the
 /// waterfall tests read a fall's real cells from.</summary>

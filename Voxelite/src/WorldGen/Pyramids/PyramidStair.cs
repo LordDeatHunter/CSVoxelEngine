@@ -1,7 +1,7 @@
 using System;
-using VoxelEngine.Content.Structures;
+using Voxelite.Content.Structures;
 
-namespace VoxelEngine.WorldGen.Pyramids;
+namespace Voxelite.WorldGen.Pyramids;
 
 /// <summary>
 /// The spiral stair of a <see cref="PyramidLinkKind.Stair"/> link, GL-free and pure: a two-wide ring of half steps

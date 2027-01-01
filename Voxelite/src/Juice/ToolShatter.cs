@@ -2,10 +2,10 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Numerics;
 using StbImageSharp;
-using VoxelEngine.Items;
-using VoxelEngine.Particles;
+using Voxelite.Items;
+using Voxelite.Particles;
 
-namespace VoxelEngine.Juice;
+namespace Voxelite.Juice;
 
 /// <summary>
 /// GL-free rules of a tool that ran out of durability: its shatter chips wear the mean color of

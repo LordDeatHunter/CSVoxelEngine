@@ -1,7 +1,7 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
-/// Tuning of the underground jungle (<see cref="VoxelEngine.WorldGen.UnderJungle.UnderJungleLand"/>): the one connected
+/// Tuning of the underground jungle (<see cref="Voxelite.WorldGen.UnderJungle.UnderJungleLand"/>): the one connected
 /// cavern land under most of every surface jungle, between the regular caves and hell. Lengths are blocks.
 /// </summary>
 public static class UnderJungleConfig

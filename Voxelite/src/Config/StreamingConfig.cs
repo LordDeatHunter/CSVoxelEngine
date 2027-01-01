@@ -1,6 +1,6 @@
 using System;
 
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>
 /// Chunk and far-LOD streaming tuning: the view radius, per-frame upload, dirty and scan budgets,

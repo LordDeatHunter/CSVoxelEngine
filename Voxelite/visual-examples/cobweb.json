@@ -1,5 +1,5 @@
 {
-  // Cobweb check: run from OpenGLTest/ with
+  // Cobweb check: run from Voxelite/ with
   //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cobweb.json
   // Shots land in visual/cobweb/. A cluster of cobwebs strung on a stone slab in the open sky ahead of the camera,
   // close up and from a little further off.

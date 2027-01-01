@@ -1,4 +1,4 @@
-namespace VoxelEngine.Config;
+namespace Voxelite.Config;
 
 /// <summary>Tuning for the spark-striking items (<c>IgniteItem</c>: the firestarter, flint and steel).</summary>
 public static class IgniteConfig
