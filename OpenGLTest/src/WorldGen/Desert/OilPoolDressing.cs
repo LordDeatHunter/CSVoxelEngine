@@ -32,7 +32,7 @@ public static class OilPoolDressing
         {
             var wx = worldX0 + x;
             var wz = worldZ0 + z;
-            if (!OilPools.TryGetSite(wx, wz, out var site)) continue;
+            if (!OilPools.TryGetWritten(wx, wz, out var site)) continue;
             var local = (x << Chunk.SizeShift) | z;
             var height = column.Heights[local];
             if (column.OilPool[local])

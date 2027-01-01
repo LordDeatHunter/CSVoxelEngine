@@ -47,8 +47,11 @@ public static class SaltFlats
     public static bool TryGetSite(int x, int z, out SaltFlat site)
     {
         site = SiteInCell(x >> SaltFlatConfig.CellShift, z >> SaltFlatConfig.CellShift)!;
-        return site != null && site.InFootprint(x, z) && !InHollow(site);
+        return site != null && site.InFootprint(x, z);
     }
+
+    /// <summary><see cref="TryGetSite"/>, but never a flat a desert hollow swallows (<see cref="OilPools.TryGetWritten"/>).</summary>
+    public static bool TryGetWritten(int x, int z, out SaltFlat site) => TryGetSite(x, z, out site) && !InHollow(site);
 
     /// <summary>Whether any flat's footprint can meet the inclusive world box: a chunk column it is false for asks none of its
     /// columns, and a feature that must keep off a flat asks it once.</summary>
@@ -92,7 +95,7 @@ public static class SaltFlats
         for (var z = 0; z < Chunk.Size; z++)
         {
             var (wx, wz) = (worldX0 + x, worldZ0 + z);
-            if (!TryGetSite(wx, wz, out var site) || !site.IsPan(wx, wz)) continue;
+            if (!TryGetWritten(wx, wz, out var site) || !site.IsPan(wx, wz)) continue;
             var top = site.Level - worldY0;
             for (var y = Math.Max(0, top - SaltFlatConfig.Depth + 1); y <= Math.Min(top, Chunk.Size - 1); y++)
             {
@@ -110,8 +113,7 @@ public static class SaltFlats
     public static bool HasCrust(int x, int z) =>
         SplitMix64.Unit(SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ CrustSalt), 0) < SaltFlatConfig.CrustChance;
 
-    // Whether a desert hollow swallows the flat, so nothing of it is written. Only the lookups of a written flat ask: the hollows
-    // ask landforms that ask Meets
+    // Whether a desert hollow swallows the flat
     private static bool InHollow(SaltFlat flat) =>
         DesertHollowSites.Meets(flat.X - flat.Reach, flat.Z - flat.Reach, flat.X + flat.Reach, flat.Z + flat.Reach);
 

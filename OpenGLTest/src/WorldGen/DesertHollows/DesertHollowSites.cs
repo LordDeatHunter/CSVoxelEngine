@@ -4,13 +4,14 @@ using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.DryTowers;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
+using VoxelEngine.WorldGen.Ranges;
 
 namespace VoxelEngine.WorldGen.DesertHollows;
 
 /// <summary>
 /// Where a Dynamic world's desert hollows (<see cref="DesertHollow"/>) lie: at most one per
 /// <see cref="DesertHollowConfig.CellBlocks"/> cell, at the first spot tried whose disc is fairly level, dry, uncut red-sand
-/// desert (<see cref="DesertZones.RedGroundAt"/>) and misses the sand sea, the volcanoes, the pyramids, the trails, the oases,
+/// desert (<see cref="DesertZones.RedGroundAt"/>) and misses the mountain ranges, the sand sea, the volcanoes, the pyramids, the trails, the oases,
 /// the hot springs and the dry towers. The verdict reads the land functions and those verdicts, none of which may ask for a hollow
 /// or read a column it shapes. The towers ask for nearly every other landform, so the desert's rocks, anomalies, sinkholes, oil
 /// pools and salt flats keep their own verdicts and are left out only where they are written. Ruins, battle towers, wells,
@@ -221,7 +222,7 @@ internal static class DesertHollowSites
     {
         const int gap = DesertHollowConfig.LandmarkGap;
         var (minX, minZ, maxX, maxZ) = (x - reach - gap, z - reach - gap, x + reach + gap, z + reach + gap);
-        return !FeatureExclusion.IntersectsDisc(x, z, reach + gap)
+        return !RangeSites.IsNear(x, z, reach + gap) && !FeatureExclusion.IntersectsDisc(x, z, reach + gap)
                && !(WorldFeatureConfig.HotSpringsEnabled && HotSpringGenerator.Meets(minX, minZ, maxX, maxZ))
                && !(WorldFeatureConfig.OasesEnabled && OasisGenerator.Meets(minX, minZ, maxX, maxZ))
                // Last, since a tower group's verdict asks for every landform round it

@@ -60,12 +60,16 @@ public static class OilPools
         {
             var pool = SiteInCell(cellX, cellZ);
             if (pool is null || Math.Abs(x - pool.X) > pool.Reach || Math.Abs(z - pool.Z) > pool.Reach
-                || !pool.InFootprint(x, z) || InHollow(pool)) continue;
+                || !pool.InFootprint(x, z)) continue;
             site = pool;
             return true;
         }
         return false;
     }
+
+    /// <summary><see cref="TryGetSite"/>, but never a pool a desert hollow swallows, of which nothing is written. Only for what
+    /// writes or reads the written world: the hollows ask landforms whose verdicts measure the ground with its pools.</summary>
+    public static bool TryGetWritten(int x, int z, out BowlPool site) => TryGetSite(x, z, out site) && !InHollow(site);
 
     /// <summary>The pool nearest column (x, z) among the cells within <paramref name="rings"/> rings of its own, or false
     /// when none of them holds one (every world but a Dynamic one).</summary>
@@ -88,7 +92,7 @@ public static class OilPools
     }
 
     /// <summary>Whether the column (x, z) holds a pool's oil.</summary>
-    public static bool IsOil(int x, int z) => TryGetSite(x, z, out var site) && site.IsFluid(x, z);
+    public static bool IsOil(int x, int z) => TryGetWritten(x, z, out var site) && site.IsFluid(x, z);
 
     /// <summary>Whether any pool's footprint (oil and bank) can meet the inclusive world box: a chunk column it is false
     /// for asks none of its columns, and a feature that must keep off a pool asks it once.</summary>
@@ -106,8 +110,7 @@ public static class OilPools
         return false;
     }
 
-    // Whether a desert hollow swallows the pool, so nothing of it is written. Only the lookups of a written pool ask: the hollows
-    // ask landforms that ask Meets
+    // Whether a desert hollow swallows the pool
     private static bool InHollow(BowlPool pool) =>
         DesertHollowSites.Meets(pool.X - pool.Reach, pool.Z - pool.Reach, pool.X + pool.Reach, pool.Z + pool.Reach);
 

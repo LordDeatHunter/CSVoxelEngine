@@ -1042,12 +1042,12 @@ winding clefts ("slots") in their floor where tall dark ironbarks reach for the 
   spots (a jittered grid of `SpotStep`) are tried in a rolled order, first at the rolled size, then at the smallest. A spot is red
   (`DesertZones.RedGroundAt`), desert all over, dry, uncut inside the rim and within `MaxLandSpread`. `RangeChance` of them first look for
   room for a raised rim, whose foot may stand on any dry land that is not too uneven, and keep a level rim where the cell has none (many do
-  not, so the chance is far above the share that comes out). It gives way to the sand seas, volcanoes, pyramids, trails, oases, hot
+  not, so the chance is far above the share that comes out). It gives way to the mountain ranges (`RangeSites.IsNear`), sand seas, volcanoes, pyramids, trails, oases, hot
   springs and dry towers (`TowerGap` blocks off their slopes). The small features give way to it in turn: ruins, battle towers, wells,
   boulders and mires keep clear (`Meets`), and underground rooms stay under it (`GroundPoints.CoverTop`). Desert rocks, anomalies,
   sinkholes, oil pools and salt flats stand in verdicts the towers read, and a hollow reads the towers', so **none of those verdicts may
-  ask for a hollow**: they keep their own, and one that a hollow swallows is left out only where it is written or looked up as written
-  (`InHollow`).
+  ask for a hollow**, not even through the probe columns they measure (`Compute` with `waterfalls` false): they keep their own, and one
+  that a hollow swallows is left out only where it is written or looked up as written (`InHollow`, `TryGetWritten`).
 - **Shape** (`DesertHollow`, plan `HollowPlan`): every column is one sealed funky band from `Datum - DatumRow`, so no cave opens in the rock
   and a bed lies at the same height in every wall, fin, tower and cleft. The outline (`HollowRim`) is lobed and longer than wide, with
   alcoves bitten out of it; a wall is beds that stand out and back, under a softer neck and a pale cap where one is left, parted by
