@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.DesertHollows;
 using VoxelEngine.WorldGen.Shapes;
 
 namespace VoxelEngine.WorldGen.Desert;
@@ -49,6 +50,9 @@ public static class SaltFlats
         return site != null && site.InFootprint(x, z);
     }
 
+    /// <summary><see cref="TryGetSite"/>, but never a flat a desert hollow swallows (<see cref="OilPools.TryGetWritten"/>).</summary>
+    public static bool TryGetWritten(int x, int z, out SaltFlat site) => TryGetSite(x, z, out site) && !InHollow(site);
+
     /// <summary>Whether any flat's footprint can meet the inclusive world box: a chunk column it is false for asks none of its
     /// columns, and a feature that must keep off a flat asks it once.</summary>
     public static bool Meets(int minX, int minZ, int maxX, int maxZ)
@@ -72,7 +76,7 @@ public static class SaltFlats
         for (var cellX = (x >> shift) - rings; cellX <= (x >> shift) + rings; cellX++)
         for (var cellZ = (z >> shift) - rings; cellZ <= (z >> shift) + rings; cellZ++)
         {
-            if (SiteInCell(cellX, cellZ) is not { } flat) continue;
+            if (SiteInCell(cellX, cellZ) is not { } flat || InHollow(flat)) continue;
             var (dx, dz) = ((double)flat.X - x, (double)flat.Z - z);
             if (dx * dx + dz * dz >= best) continue;
             best = dx * dx + dz * dz;
@@ -91,7 +95,7 @@ public static class SaltFlats
         for (var z = 0; z < Chunk.Size; z++)
         {
             var (wx, wz) = (worldX0 + x, worldZ0 + z);
-            if (!TryGetSite(wx, wz, out var site) || !site.IsPan(wx, wz)) continue;
+            if (!TryGetWritten(wx, wz, out var site) || !site.IsPan(wx, wz)) continue;
             var top = site.Level - worldY0;
             for (var y = Math.Max(0, top - SaltFlatConfig.Depth + 1); y <= Math.Min(top, Chunk.Size - 1); y++)
             {
@@ -108,6 +112,10 @@ public static class SaltFlats
     /// <summary>Whether a fresh pan's column (x, z) wears a crust.</summary>
     public static bool HasCrust(int x, int z) =>
         SplitMix64.Unit(SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ CrustSalt), 0) < SaltFlatConfig.CrustChance;
+
+    // Whether a desert hollow swallows the flat
+    private static bool InHollow(SaltFlat flat) =>
+        DesertHollowSites.Meets(flat.X - flat.Reach, flat.Z - flat.Reach, flat.X + flat.Reach, flat.Z + flat.Reach);
 
     // A cell's flat: the first of its rolled spots that takes one
     private static SaltFlat? Build(int cellX, int cellZ)

@@ -189,6 +189,10 @@
       "growth": 12,
       "air": 8
     },
+    "ironbark_seed": {
+      "growth": 8,
+      "earth": 8
+    },
     "duskfig": {
       "growth": 12,
       "earth": 8

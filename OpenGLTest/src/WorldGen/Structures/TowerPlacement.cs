@@ -157,6 +157,7 @@ public static class TowerPlacement
         if (LeaningRockSites.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
         if (DryTowerSites.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
         if (DesertRockSites.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
+        if (DesertHollows.DesertHollowSites.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
         if (Passages.MountainPassages.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
 
         var floors = Math.Clamp(

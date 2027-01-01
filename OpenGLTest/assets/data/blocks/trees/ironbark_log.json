@@ -1,0 +1,24 @@
+{
+  // The trunk of the ironbark (trees/ironbark.json), the tall bare tree of the desert hollows' clefts: near-black furrowed
+  // bark over a deep red heart. Tree wood like every log. Placeholder tiles (USER_TODO.md).
+  "name": "Ironbark Log",
+  "model": {
+    "parent": "block/cube_column",
+    "textures": { "end": "ironbark_log_top", "side": "ironbark_log_side" }
+  },
+  "hardness": 26,
+  "renderer": "tree_wood",
+  "axisFromFace": true,
+  "sfx": "hit_wood",
+  "requiresTool": true,
+  "tools": { "axe": 1 },
+  // The cut face its halves show while an axe splits it on a stump: the windcedar's red heart
+  "splitFace": "hollow_windcedar_log_inner",
+  "wood": {
+    "stump": "block/ironbark_stump",
+    "split": "log_split",
+    "tipHardness": 0.25,
+    "handMaxThickness": 4,
+    "loot": [ { "minThickness": 0, "loot": "wood" }, { "minThickness": 7, "loot": "self" } ]
+  }
+}

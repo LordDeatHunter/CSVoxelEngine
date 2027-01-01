@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Desert;
+using VoxelEngine.WorldGen.DesertHollows;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Water;
@@ -127,6 +128,11 @@ internal static class DesertSinkholes
         return false;
     }
 
+    // Whether a desert hollow swallows the sinkhole, so nothing of it is written. Only the passes that write one ask: the hollows
+    // ask landforms that ask Meets
+    private static bool InHollow(in Site site) =>
+        DesertHollowSites.Meets(site.X - Reach, site.Z - Reach, site.X + Reach, site.Z + Reach);
+
     /// <summary>Every world y <see cref="Stamp"/> can write in the chunk column at (worldX0, worldZ0): the union of the
     /// bands of the sites in reach, empty when none is.</summary>
     internal static StampBand WriteBand(int worldX0, int worldZ0)
@@ -146,7 +152,7 @@ internal static class DesertSinkholes
         for (var cx = (worldX0 - Reach) >> Shift; cx <= (worldX0 + Chunk.SizeMask + Reach) >> Shift; cx++)
         for (var cz = (worldZ0 - Reach) >> Shift; cz <= (worldZ0 + Chunk.SizeMask + Reach) >> Shift; cz++)
         {
-            if (SiteOf(cx, cz) is not { } site) continue;
+            if (SiteOf(cx, cz) is not { } site || InHollow(site)) continue;
             var minY = Math.Max(site.LowestY, worldY0);
             var maxY = Math.Min(site.HighestY, worldY0 + Chunk.SizeMask);
             if (minY > maxY) continue;
@@ -230,7 +236,7 @@ internal static class DesertSinkholes
         for (var cx = (worldX0 - Reach) >> Shift; cx <= (worldX0 + Chunk.SizeMask + Reach) >> Shift; cx++)
         for (var cz = (worldZ0 - Reach) >> Shift; cz <= (worldZ0 + Chunk.SizeMask + Reach) >> Shift; cz++)
         {
-            if (SiteOf(cx, cz) is not { } site) continue;
+            if (SiteOf(cx, cz) is not { } site || InHollow(site)) continue;
             for (var x = Math.Max(site.X - Reach, worldX0); x <= Math.Min(site.X + Reach, worldX0 + Chunk.SizeMask); x++)
             for (var z = Math.Max(site.Z - Reach, worldZ0); z <= Math.Min(site.Z + Reach, worldZ0 + Chunk.SizeMask); z++)
             {

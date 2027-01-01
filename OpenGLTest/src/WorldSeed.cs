@@ -280,6 +280,7 @@ public static class WorldSeed
         DryTowerSites.ResetCache();
         AnomalySites.ResetCache();
         DesertRockSites.ResetCache();
+        WorldGen.DesertHollows.DesertHollowSites.ResetCache();
         WorldGen.Prows.CliffProwSites.ResetCache();
     }
 }

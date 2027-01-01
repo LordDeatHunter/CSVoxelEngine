@@ -258,6 +258,10 @@ public sealed class TreeSpeciesDefinition
         /// of that land's own weighted row; default false.</summary>
         public bool? RiverCountry { get; set; }
 
+        /// <summary>The part of a desert hollow the species grows in (DesertHollows.HollowGround): <c>"cleft"</c>, the rooms on
+        /// the clefts' floors, for a tree that grows nowhere else, or <c>"basin"</c>, beside its biomes. Default none.</summary>
+        public string? Hollow { get; set; }
+
         /// <summary>Whether the species keeps out of the spawn clearing; default true.</summary>
         public bool? SpawnClear { get; set; }
 

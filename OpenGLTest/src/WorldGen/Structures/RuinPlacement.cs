@@ -101,6 +101,8 @@ public static class RuinPlacement
         if (Passages.MountainPassages.Meets(x - half, z - half, x + half, z + half)) return false;
         // Nor on or under a giant leaning rock
         if (LeaningRockSites.Meets(x - half, z - half, x + half, z + half)) return false;
+        // Nor on or in a desert hollow
+        if (DesertHollows.DesertHollowSites.Meets(x - half, z - half, x + half, z + half)) return false;
         // Nor on or at the feet of the dry towers
         if (DryTowerSites.Meets(x - half, z - half, x + half, z + half)) return false;
         // Nor on or in a desert rock formation
@@ -166,7 +168,7 @@ public static class RuinPlacement
     {
         originY = 0;
         var lowest = WorldGenerationConfig.BarrierTopY + 1 + template.GroundLayer;
-        var highest = HeightAt(x, z) - WorldFeatureConfig.RuinUndergroundCover - (template.Height - template.GroundLayer);
+        var highest = DesertHollows.DesertHollowSites.CoverTop(x, z, HeightAt(x, z)) - WorldFeatureConfig.RuinUndergroundCover - (template.Height - template.GroundLayer);
         if (highest < lowest) return false;
 
         // Never under a desert pyramid's ground at any depth: it holds its own one waystone, and nothing cuts into it

@@ -381,6 +381,7 @@ tools/                                # asset generators: models, animation clip
   generate-ui-look-art.py             # the UI looks' sprite sheets (textures/ui/looks/): frames, slots, plates; draws bronze; SkinSheet; USER_TODO.md
   ui_look_kit.py                      # its shared parts: the lit height field, slots, running metal, the title's letters
   ui_look_oak.py, ui_look_steel.py, ui_look_magmasteel.py # the pieces of the other looks
+  generate-ironbark-art.py            # placeholder art of the ironbark: bark, rings, leaves and fringe, seed; USER_TODO.md
   generate-whip-art.py                # placeholder art of the six whips: icons, handles, segments, knots and tips
   generate-grappling-hook-art.py      # placeholder grappling hook art: iron hook and grappling hook sprites, the hook and rope
                                       #   models and their skins; USER_TODO.md

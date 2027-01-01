@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.DesertHollows;
 using VoxelEngine.WorldGen.Shapes;
 
 namespace VoxelEngine.WorldGen.Desert;
@@ -66,6 +67,10 @@ public static class OilPools
         return false;
     }
 
+    /// <summary><see cref="TryGetSite"/>, but never a pool a desert hollow swallows, of which nothing is written. Only for what
+    /// writes or reads the written world: the hollows ask landforms whose verdicts measure the ground with its pools.</summary>
+    public static bool TryGetWritten(int x, int z, out BowlPool site) => TryGetSite(x, z, out site) && !InHollow(site);
+
     /// <summary>The pool nearest column (x, z) among the cells within <paramref name="rings"/> rings of its own, or false
     /// when none of them holds one (every world but a Dynamic one).</summary>
     public static bool TryFindNearest(int x, int z, int rings, out BowlPool site)
@@ -76,7 +81,7 @@ public static class OilPools
         for (var cellX = (x >> shift) - rings; cellX <= (x >> shift) + rings; cellX++)
         for (var cellZ = (z >> shift) - rings; cellZ <= (z >> shift) + rings; cellZ++)
         {
-            if (SiteInCell(cellX, cellZ) is not { } pool) continue;
+            if (SiteInCell(cellX, cellZ) is not { } pool || InHollow(pool)) continue;
             var dx = (double)pool.X - x;
             var dz = (double)pool.Z - z;
             if (dx * dx + dz * dz >= best) continue;
@@ -87,7 +92,7 @@ public static class OilPools
     }
 
     /// <summary>Whether the column (x, z) holds a pool's oil.</summary>
-    public static bool IsOil(int x, int z) => TryGetSite(x, z, out var site) && site.IsFluid(x, z);
+    public static bool IsOil(int x, int z) => TryGetWritten(x, z, out var site) && site.IsFluid(x, z);
 
     /// <summary>Whether any pool's footprint (oil and bank) can meet the inclusive world box: a chunk column it is false
     /// for asks none of its columns, and a feature that must keep off a pool asks it once.</summary>
@@ -104,6 +109,10 @@ public static class OilPools
         }
         return false;
     }
+
+    // Whether a desert hollow swallows the pool
+    private static bool InHollow(BowlPool pool) =>
+        DesertHollowSites.Meets(pool.X - pool.Reach, pool.Z - pool.Reach, pool.X + pool.Reach, pool.Z + pool.Reach);
 
     // A cell's pool: its center jittered inside the cell, deep in a desert and away from the spawn, then fitted to the
     // ground round it

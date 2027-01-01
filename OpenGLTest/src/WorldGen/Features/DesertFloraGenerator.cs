@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Desert;
+using VoxelEngine.WorldGen.DesertHollows;
 
 namespace VoxelEngine.WorldGen.Features;
 
@@ -154,6 +155,14 @@ public static class DesertFloraGenerator
         return WildflowerBlocks[(int)(color % (ulong)WildflowerBlocks.Length)];
     }
 
+    // A desert hollow's basin grows a few dry shrubs and tufts and nothing else
+    private static ushort HollowPlantAt(int x, int z)
+    {
+        var hash = SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ CoverSalt);
+        return SplitMix64.Unit(hash, 0) >= DesertHollowConfig.ShrubChance ? BlockType.Air
+            : SplitMix64.Unit(hash, 1) < 0.55f ? DryGrassBlock : ShrubBlock;
+    }
+
     /// <summary>Seeded blossom decision; the stamp still requires a real cactus beneath it.</summary>
     internal static bool BlossomsAt(int x, int z) =>
         SplitMix64.Unit(SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ BlossomSalt), 0)
@@ -174,7 +183,9 @@ public static class DesertFloraGenerator
             if (column.Biomes[columnIndex] != Biome.Desert) continue;
             var height = column.Heights[columnIndex];
             var ly = height + 1 - worldY0;
-            if (ly < 1 || ly >= Chunk.Size || TerrainGenerator.IsBeachHeight(height)) continue;
+            if (ly < 1 || ly >= Chunk.Size) continue;
+            var hollow = DesertHollowSites.At(worldX0 + x, worldZ0 + z)?.GroundAt(worldX0 + x, worldZ0 + z) ?? HollowGround.None;
+            if (hollow == HollowGround.None && TerrainGenerator.IsBeachHeight(height)) continue;
             if (!IsGround(blocks[Chunk.Idx(x, ly - 1, z)]) || blocks[Chunk.Idx(x, ly, z)] != BlockType.Air)
                 continue;
             if (!SurfaceClearance.Allows(height, 1)) continue;
@@ -182,6 +193,11 @@ public static class DesertFloraGenerator
             var worldZ = worldZ0 + z;
             // The oasis's green ring carries its own flora (OasisFlora), never desert scatter
             if (OasisGenerator.IsOasis(worldX, worldZ)) continue;
+            if (hollow != HollowGround.None)
+            {
+                if (hollow == HollowGround.Basin) blocks[Chunk.Idx(x, ly, z)] = HollowPlantAt(worldX, worldZ);
+                continue;
+            }
             var plant = CandidateAt(worldX, worldZ);
             if (plant == BlockType.Air) plant = BonesAt(worldX, worldZ);
             if (plant == BlockType.Air || TerrainGenerator.IsWaterColumn(worldX, worldZ, height)) continue;

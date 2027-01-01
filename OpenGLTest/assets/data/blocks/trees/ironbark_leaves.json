@@ -1,0 +1,17 @@
+{
+  // The ironbark's narrow, dusty olive leaves (trees/ironbark.json), untinted: it grows in one climate. They drop the seed
+  // that plants one (loot/ironbark_leaves.json). Placeholder tiles (USER_TODO.md).
+  "name": "Ironbark Leaves",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cube_all", "textures": { "all": "ironbark_leaves" } },
+  "hardness": 1,
+  "flammable": true,
+  "movementSpeed": 0.5,
+  "cutout": true,
+  "sway": true,
+  "fringe": "ironbark_leaves_fringe",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "loot": "ironbark_leaves"
+}

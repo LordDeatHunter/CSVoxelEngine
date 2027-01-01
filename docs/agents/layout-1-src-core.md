@@ -391,6 +391,7 @@ OpenGLTest/
                                #   paths, hollows, bare slope and green tops
       CliffProwConfig.cs       # the cliff prows: cells and edge search, the land a site needs, reach, root, tip, sweep, keel,
                                #   roughness, trees, path and water headroom
+      DesertHollowConfig.cs    # the desert hollows: cells and spot search, level and raised rim, depth, walls, talus, fins and towers, clefts, shrubs
       TrailRangeConfig.cs      # the great and mid ranges: salts, cells and chances, bodies, summit ceiling, trail walk and grades,
                                #   carved and extruding stretches, roof, rim, snow line and cloud gap
       PassageConfig.cs         # the mountain passages: cell, scan, what a crossing must be, size, arch, broken walls, seal, turf

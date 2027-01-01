@@ -141,6 +141,7 @@ public static class DungeonPlacement
         if (!Buried(layout, x, z, floorY + layout.Height - 1)) return null;
         if (FeatureExclusion.Intersects(x + layout.MinX, z + layout.MinZ, x + layout.MaxX, z + layout.MaxZ)) return null;
         if (Passages.MountainPassages.Meets(x + layout.MinX, z + layout.MinZ, x + layout.MaxX, z + layout.MaxZ)) return null;
+        if (DesertHollows.DesertHollowSites.Meets(x + layout.MinX, z + layout.MinZ, x + layout.MaxX, z + layout.MaxZ)) return null;
 
         ShaftOpening? shaft = null;
         AditTunnel? tunnel = null;
