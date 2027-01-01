@@ -70,7 +70,7 @@ internal sealed class TextureUnits
     /// <see cref="RenderManager.BeginFrame"/> (the once-a-frame hard reset);
     /// <see cref="RenderManager.LoadResources"/> (the sun upload, <c>TextureAtlas.Build</c>,
     /// <c>TextureLoader.LoadFromFile</c> and the target creators all bind raw);
-    /// <see cref="RenderManager.CreateShadowMap"/> (both cascades; the far map's unit 7 is untracked
+    /// <see cref="RenderManager.CreateShadowMap"/> (both cascades; the far maps' units 7 and 18 are untracked
     /// anyway);
     /// the cloud-shadow map's one-time unit-8 bind in <see cref="RenderManager.LoadResources"/>
     /// (untracked, and covered by LoadResources' own closing call, since it leaves unit 0 active and

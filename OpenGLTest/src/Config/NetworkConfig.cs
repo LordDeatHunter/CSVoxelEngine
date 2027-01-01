@@ -12,6 +12,9 @@ public static class NetworkConfig
     public const double NetPlayerListSeconds = 0.1;
     public const double NetPlayerStateSeconds = 0.05;
     public const double NetTimeSyncSeconds = 1.0;
+    // A client's clock works off this share of its error a second, and is set outright past this many seconds of it.
+    public const double NetClockFollowRate = 1.0;
+    public const double NetClockSetSeconds = 1.0;
     // How often the server broadcasts the live mobs and drops.
     public const double NetEntitySyncSeconds = 0.1;
     // A client's mob mirror between snapshots (Mob.SmoothMirror): the server's position is carried on along its

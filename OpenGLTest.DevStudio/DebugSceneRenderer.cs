@@ -119,6 +119,7 @@ public sealed class DebugSceneRenderer : IDisposable
         // The far cascade shares the dummy shadow texture on unit 1: same sampler type, so it
         // never lands on unit 0 beside the sampler2DArray atlas.
         _world.SetUniform("uShadowMapFar", 1);
+        _world.SetUniform("uShadowMapFarNext", 1);
         _world.SetUniform("uReflectionMap", 2);
         _world.SetUniform("uSceneColor", 3);
         _world.SetUniform("uSceneDepth", 4);
@@ -630,6 +631,7 @@ public sealed class DebugSceneRenderer : IDisposable
             2f * LightingConfig.ShadowRadiusBlocks / LightingConfig.ShadowMapSize);
         // Harmless placeholders: uShadowStrength is 0 here, so SampleShadow never reads them.
         _world.SetUniform("uLightViewProjFar", Matrix4x4.Identity);
+        _world.SetUniform("uLightViewProjFarNext", Matrix4x4.Identity);
         _world.SetUniform("uShadowWorldTexelFar",
             2f * LightingConfig.FarShadowRadiusBlocks / LightingConfig.FarShadowMapSize);
         _world.SetUniform("uShadowBiasScaleFar", 1f / (8f * LightingConfig.FarShadowRadiusBlocks));

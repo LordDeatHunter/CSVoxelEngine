@@ -302,8 +302,8 @@ logging (`DevDiagnostics.LogDebugLine`) are split out as `usePlace` and `debugLo
 the one `save` row, see "Saves" below), then `lighting`, `shadowNear`/`shadowFar` (the two
 cascades: `ShadowPass.RenderShadows` times itself, split at the far cascade's FBO bind because
 `TIME_ELAPSED` ranges cannot nest, so their sum is the whole shadow pass; `shadowFar` is
-amortized: about 0 on the frames that reuse the cached far map, the full far-box cost on the frames
-`FarShadowReuse` re-renders it, so its GPU figure is an average over cheap and expensive frames — see PERF_TODO F3; the GPU
+the share of the far casters due that frame, about the same every frame, and the whole far box on a frame that has to draw a
+map at once — see "Far shadows glide" in `rendering.md`; the GPU
 query ring is `ChunkDrawBatch.Slots + 2` deep, past how far the CPU can run ahead, so a GPU-bound frame's results
 still arrive instead of reading `--`), `reflect`,
 `lodPass` (the far terrain), `worldPass`, `entityPass`, `aoPass` (contact AO, see below), `waterPass`, `selectPass`, `postPass` (the tonemap resolve, see

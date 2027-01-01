@@ -244,9 +244,13 @@ uniform float uShadowSoftness;
 uniform float uShadowNormalOffset;
 uniform float uShadowBiasTexels;
 uniform float uShadowBiasScale;
-// The far cascade: a coarse, silhouette-only box sampled where the near box fades out.
+// The far cascade: a coarse, silhouette-only box sampled where the near box fades out. Two maps of it, drawn for two
+// moments, blended by uShadowFarBlend (the newer one's share), so far shadows glide with the sun (FarShadowMaps).
 uniform sampler2DShadow uShadowMapFar;
+uniform sampler2DShadow uShadowMapFarNext;
 uniform mat4 uLightViewProjFar;
+uniform mat4 uLightViewProjFarNext;
+uniform float uShadowFarBlend;
 uniform float uShadowWorldTexelFar;
 uniform float uShadowBiasScaleFar;
 // Cloud shadows: an R8 coverage map baked from CloudField's level grid (unit 8), the cloud
@@ -507,7 +511,7 @@ vec3 WaterSsr(vec3 P, vec3 R, vec3 miss)
 
 // Directional sun shadows. RenderManager renders the casters depth-only through
 // uLightViewProj into uShadowMap (the near cascade) and through uLightViewProjFar into
-// uShadowMapFar (the coarse far cascade), so a fragment's own light-space depth compared
+// uShadowMapFar and uShadowMapFarNext (the coarse far cascade's two maps), so a fragment's own light-space depth compared
 // against what is stored there says whether something else got the sunlight first. The ortho
 // projection puts clip z in 0..1 exactly like GL's depth write, so all three components
 // map with *0.5+0.5 and the comparison is apples to apples.
@@ -557,16 +561,20 @@ float SampleShadow(vec3 wp, vec3 N, float ndl, float strength) {
                   + texture(uShadowMap, vec3(uvzN.x + o, uvzN.y + o, uvzN.z))) * 0.25;
         }
     }
-    // The far cascade only where the near one has faded: one silhouette-only tap (the
+    // The far cascade only where the near one has faded: one silhouette-only tap a map (the
     // sampler's hardware 2x2 bilinear compare), no PCF kernel by design (PERF_TODO).
-    float litF = 1.0, fadeF = 0.0;
+    float litF = 1.0;
     if (fadeN < 1.0) {
         vec3 uvzF;
-        fadeF = CascadeLookup(uLightViewProjFar, uShadowWorldTexelFar, uShadowBiasScaleFar, wp, N, ndl, uvzF);
-        if (fadeF > 0.0) litF = texture(uShadowMapFar, uvzF);
+        float fadeF = CascadeLookup(uLightViewProjFar, uShadowWorldTexelFar, uShadowBiasScaleFar, wp, N, ndl, uvzF);
+        if (fadeF > 0.0) litF = mix(1.0, texture(uShadowMapFar, uvzF), fadeF);
+        float litNext = 1.0;
+        fadeF = CascadeLookup(uLightViewProjFarNext, uShadowWorldTexelFar, uShadowBiasScaleFar, wp, N, ndl, uvzF);
+        if (fadeF > 0.0) litNext = mix(1.0, texture(uShadowMapFarNext, uvzF), fadeF);
+        litF = mix(litF, litNext, uShadowFarBlend);
     }
     // Inside the near core (fadeN = 1) this is exactly the old mix(1, litN, strength).
-    float lit = mix(mix(1.0, litF, fadeF), litN, fadeN);
+    float lit = mix(litF, litN, fadeN);
     return mix(1.0, lit, strength);
 }
 

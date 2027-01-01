@@ -1268,7 +1268,7 @@ station snapshots come at the entity cadence, 10 Hz, so a pour runs on at `PourM
 a percent per snapshot and need nothing), the mirrored fuses and the cosmetic throws tick in
 `World.UpdateClient` so nothing hangs in mid-air. `UpdateNetwork` sends `PlayerState` every
 `NetPlayerStateSeconds`, carrying the newest correction it applied (`netCorrectionAck`); chat
-feeds `ChatView`, `TimeSync` calls `World.Clock.SetLightingTime` and mirrors the weather that rides after the clock
+feeds `ChatView`, `TimeSync` calls `World.Clock.FollowLightingTime` (a small error is worked off over the next second, not jumped) and mirrors the weather that rides after the clock
 (protocol 108: cloudiness, precipitation, storm as floats, and since 139 the mist, into `World.Weather.Mirror`; see "Weather" in
 `rendering.md`), `PlayerStatus` also carries the surface biome under the eye (`EyeSurfaceBiomeProbe`, mirrored by
 `ClientMirror.ApplyNetworkSurfaceBiome`) and, since 274, whether it is a bamboo forest,

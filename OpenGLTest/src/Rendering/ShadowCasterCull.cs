@@ -11,12 +11,10 @@ namespace VoxelEngine.Rendering;
 /// write a near shadow texel that some consumer samples this frame. A caster that cannot is skipped,
 /// and the skip is exact (pixel-identical), not an approximation.
 /// <para>
-/// <b>Only the near cascade is receiver-culled.</b> The far map is cached (PERF_TODO F3,
-/// <see cref="FarShadowReuse"/>) and sampled for many frames after it was drawn, so a map exact
-/// only for this frame's receiver hull would be stale for the next view: a far re-render draws
-/// every caster in its full cascade box. The consumer list below still names every reader of units
-/// 1 and 7; the far map's readers sample it through <c>uLightViewProjFar</c>, which carries the held
-/// <see cref="ShadowCascade.ViewProj"/> the cached map was rendered with.
+/// <b>Only the near cascade is receiver-culled.</b> A far map is drawn over many frames and sampled for many more
+/// (<see cref="FarShadowMaps"/>), so one exact only for this frame's receiver hull would be stale for the next view: it
+/// takes every caster in its full cascade box. The consumer list below still names every reader of units 1, 7 and 18; the
+/// far maps' readers sample each through the <see cref="ShadowCascade.ViewProj"/> it was drawn with.
 /// </para>
 /// <para>
 /// <b>Why a drop changes no pixel.</b> The shadow pass is depth-only with <c>LEQUAL</c> and no color

@@ -7,6 +7,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Culling;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Data;
+using VoxelEngine.Effects.Sky;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
@@ -30,7 +31,7 @@ namespace VoxelEngine.Rendering;
 /// The depth-only sun shadow passes run first each frame: the near cascade with the chunk,
 /// entity and player casters, the far cascade with the chunk casters and the non-buried LOD
 /// regions, each chunk set through one indirect draw of the CHUNK_DRAW shadow program. The far
-/// map is cached and re-rendered only when <see cref="FarShadowReuse"/> asks. The
+/// maps are drawn a share a frame, as <see cref="FarShadowMaps"/> asks. The
 /// cascades, both shadow programs and the chunk-draw ring stay owned by
 /// <see cref="RenderManager"/>, and <see cref="FrameLighting"/> places the cascades' light
 /// boxes. Render thread only.
@@ -53,7 +54,7 @@ internal sealed class ShadowPass
     private readonly EntityInstanceBatch _mobCasters = new();
 
     // The near cascade only: which chunk casters can reach a texel any consumer samples this frame.
-    // The far map is cached (FarShadowReuse) and re-rendered from its whole box, never receiver-culled.
+    // A far map is sampled for many frames (FarShadowMaps), so its whole box is drawn, never receiver-culled.
     private readonly ShadowCasterCull _nearCull = new();
 
     // The chunks a cascade's culls keep, ordered nearest the light first (SortTowardLight), and each one's light depth
@@ -104,11 +105,9 @@ internal sealed class ShadowPass
     /// inside the far box - entities are sub-texel at that range - plus every non-buried LOD
     /// region (<paramref name="lodRegions"/>) it holds, drawn with opaque foliage so the LOD
     /// ring is shadowed by its own hills and canopy out to the far box. Both run first each frame,
-    /// before anything draws to the scene target; water never casts. The far map is cached: it is
-    /// re-rendered only on the frames <see cref="FarShadowReuse"/> asks for
-    /// (<see cref="ShadowCascade.RenderThisFrame"/>, decided by <see cref="FrameLighting"/>), and
-    /// each re-render is confirmed with <see cref="ShadowCascade.MarkRendered"/>. A re-render draws
-    /// the full set of chunk and LOD casters in the far box, with no receiver cull, so the cached
+    /// before anything draws to the scene target; water never casts. Only the share of the far casters that is due
+    /// (<see cref="FarShadowMaps.Due"/>, decided by <see cref="FrameLighting"/>) is drawn in a frame and confirmed with
+    /// <see cref="FarShadowMaps.MarkDrawn"/>, every caster in the far box in its turn, with no receiver cull, so a finished
     /// map stays valid for any later view. Only the near cascade's chunk casters are culled to
     /// those whose light-space footprint can reach a texel any consumer samples this frame
     /// (<see cref="ShadowCasterCull"/>: the camera pyramid, plus the mirror's whenever it may
@@ -121,8 +120,7 @@ internal sealed class ShadowPass
     /// blocks and trees keep the plain program. It times itself as the <c>shadowNear</c> and
     /// <c>shadowFar</c> profiler rows (CPU and GPU), split where the far cascade starts, because
     /// TIME_ELAPSED ranges cannot nest; both brackets wrap the whole body after the one early
-    /// return, so no range is ever left open, and the <c>shadowFar</c> row is near zero on a
-    /// frame that reuses the cached map.
+    /// return, so no range is ever left open.
     /// </summary>
     internal void RenderShadows(Camera camera, ChunkCullTable chunks,
         IReadOnlyList<PrimedBlock> primed, IReadOnlyList<FallingBlock> falling, IEnumerable<TopplingTree> trees,
@@ -301,19 +299,23 @@ internal sealed class ShadowPass
             Units.BindUnit(0, TextureTarget.Texture2DArray, _owner.AtlasTexture);
         }
 
-        // The far cascade: the same depth-only chunk casters into its own coarse map, re-rendered
-        // only when FarShadowReuse asks (a reuse frame keeps the cached map and its held view-proj).
+        // The far cascade: the same depth-only chunk casters into its own coarse maps, a share of them a frame.
         // The near timing range ends here and the far one starts: TIME_ELAPSED queries cannot
-        // nest, so the two rows are consecutive, and both stay balanced on a reuse frame.
+        // nest, so the two rows are consecutive, and both stay balanced on a frame with nothing due.
         GpuTimer.EndGpuPass(ProfileSection.ShadowNear);
         FrameProfiler.End(ProfileSection.ShadowNear);
         FrameProfiler.Begin(ProfileSection.ShadowFar);
         GpuTimer.BeginGpuPass(ProfileSection.ShadowFar);
 
-        if (_owner.FarShadow.RenderThisFrame)
+        if (_owner.FarShadows.Due.Count > 0)
         {
-            RenderFarCascade(chunks, lodRegions, camera.RenderEye);
-            _owner.FarShadow.MarkRendered();
+            // Same feedback-loop guard as unit 1 above: this pass renders into the far maps.
+            Units.BindUnit(RenderManager.FarShadowUnit, TextureTarget.Texture2D, 0);
+            Units.BindUnit(RenderManager.FarShadowNextUnit, TextureTarget.Texture2D, 0);
+            Units.BindUnit(0, TextureTarget.Texture2DArray, _owner.AtlasTexture);
+            for (var i = 0; i < _owner.FarShadows.Due.Count; i++)
+                RenderFarShare(_owner.FarShadows.Due[i], chunks, lodRegions, camera.RenderEye);
+            _owner.FarShadows.MarkDrawn();
         }
 
         // Back to the HDR scene target (which restores the viewport) and the blend state the
@@ -327,24 +329,26 @@ internal sealed class ShadowPass
     }
 
     /// <summary>
-    /// Re-renders the cached far map through its held view-proj: every opaque chunk caster and
-    /// every drawn LOD group inside the far box, with no receiver cull, so the map stays
-    /// valid for any view until <see cref="FarShadowReuse"/> next asks for a render. No entity
-    /// casters - they are sub-texel at this range, and skipping them keeps the pass to two
-    /// indirect draws. The caller restores the scene target and the blend state.
+    /// Draws one share of a far map's casters through the view-proj it was placed with: the opaque chunks and the drawn LOD
+    /// groups inside the far box whose turn it is, with no receiver cull, so the finished map serves any view. The leaves
+    /// stand as they will at the map's own moment, or the shares of one map would disagree. No entity casters - they are
+    /// sub-texel at this range, and skipping them keeps the pass to two indirect draws. The caller restores the scene
+    /// target and the blend state.
     /// </summary>
-    private void RenderFarCascade(ChunkCullTable chunks, IReadOnlyList<LodRegion>? lodRegions, Vector3 eye)
+    private void RenderFarShare(in FarShadowMaps.Share share, ChunkCullTable chunks, IReadOnlyList<LodRegion>? lodRegions,
+        Vector3 eye)
     {
-        _gl.BindFramebuffer(FramebufferTarget.Framebuffer, _owner.FarShadow.Fbo);
-        _gl.Viewport(0, 0, (uint)_owner.FarShadow.MapSize, (uint)_owner.FarShadow.MapSize);
-        _gl.Clear(ClearBufferMask.DepthBufferBit);
-        // Same feedback-loop guard as unit 1 above: this pass renders into the far map.
-        Units.BindUnit(RenderManager.FarShadowUnit, TextureTarget.Texture2D, 0);
-        Units.BindUnit(0, TextureTarget.Texture2DArray, _owner.AtlasTexture);
+        var viewProj = share.Map.ViewProj;
+        _gl.BindFramebuffer(FramebufferTarget.Framebuffer, share.Map.Fbo);
+        _gl.Viewport(0, 0, (uint)share.Map.MapSize, (uint)share.Map.MapSize);
+        if (share.Begins) _gl.Clear(ClearBufferMask.DepthBufferBit);
         _owner.ChunkShadowShader.Use();
-        _owner.ChunkShadowShader.SetUniform(_locChunkShadowViewProj, _owner.FarShadow.ViewProj);
-        var farFrustum = new Frustum(_owner.FarShadow.ViewProj);
-        DrawChunkCasters(chunks, farFrustum, null, eye, _owner.FarShadow.ViewProj);
+        _owner.ChunkShadowShader.SetUniform(_locChunkShadowViewProj, viewProj);
+        _owner.ChunkShadowShader.SetUniform(_locChunkShadowTime, (float)share.Time);
+        _owner.ChunkShadowShader.SetUniform(_locChunkShadowWind, Wind.Direction(share.Time) * SkyConfig.WindLean);
+        _owner.ChunkShadowShader.SetUniform(_locChunkShadowWindOffset, Wind.Offset(share.Time, SkyConfig.WindGustSpeed));
+        var farFrustum = new Frustum(viewProj);
+        DrawChunkCasters(chunks, farFrustum, null, eye, viewProj, share);
 
         // The LOD ring casts into the far cascade only: the near box never reaches it. Only the groups that draw cast
         // (LodRegion.OpaqueRuns): a chunk volume a real chunk or a finer level stands in for casts from there. A caster
@@ -352,7 +356,7 @@ internal sealed class ShadowPass
         if (lodRegions != null)
         {
             _owner.ChunkShadowShader.SetUniform(_locChunkShadowOpaque, 1);
-            var drawn = ShadowCascade.DrawnVolume(_owner.FarShadow.ViewProj);
+            var drawn = ShadowCascade.DrawnVolume(viewProj);
             var runs = 0;
             foreach (var region in lodRegions) runs += region.OpaqueRuns.Count;
             _owner.ChunkDraws.BeginPass(runs);
@@ -363,6 +367,8 @@ internal sealed class ShadowPass
                 if (!region.DrawsOpaque) continue;
 
                 var min = region.BoundsMin;
+                if (!share.Holds(min.X, min.Z)) continue;
+
                 var max = region.BoundsMax;
                 if (!farFrustum.IntersectsAABB(min, max)) continue;
 
@@ -474,11 +480,11 @@ internal sealed class ShadowPass
     /// receiver (<paramref name="cull"/>) culls to one <see cref="ChunkDrawBatch"/> pass, nearest
     /// the light first by the cascade's <paramref name="viewProj"/> (<see cref="SortTowardLight"/>),
     /// and draws it with a single <c>glMultiDrawElementsIndirect</c>. A null <paramref name="cull"/>
-    /// (the cached far map) keeps every caster in the frustum. <c>_owner.ChunkShadowShader</c> must
-    /// be bound with the cascade's view-proj already set.
+    /// (a far map) keeps every caster in the frustum, and a <paramref name="share"/> only those whose turn it is.
+    /// <c>_owner.ChunkShadowShader</c> must be bound with the cascade's view-proj already set.
     /// </summary>
     private void DrawChunkCasters(ChunkCullTable chunks, Frustum frustum, ShadowCasterCull? cull, Vector3 eye,
-        in Matrix4x4 viewProj)
+        in Matrix4x4 viewProj, FarShadowMaps.Share? share = null)
     {
         var zone = TraceRecorder.Zone("shadow.walk");
         _casterChunks.Clear();
@@ -490,7 +496,11 @@ internal sealed class ShadowPass
             // A caster whose footprint reaches no texel any consumer samples cannot change the frame.
             if (cull != null) kept &= cull.MayShadowReceivers(x, y, z);
             for (var rows = chunks.Rows(i, kept, ChunkCullTable.Casts); rows != 0; rows &= rows - 1)
-                _casterChunks.Add(chunks.Chunks[i + BitOperations.TrailingZeroCount(rows)]);
+            {
+                var chunk = chunks.Chunks[i + BitOperations.TrailingZeroCount(rows)];
+                if (share is { } due && !due.Holds(chunk.WorldMin.X, chunk.WorldMin.Z)) continue;
+                _casterChunks.Add(chunk);
+            }
         }
 
         zone.Dispose();
@@ -542,8 +552,8 @@ internal sealed class ShadowPass
     /// Starts <paramref name="cull"/> for <paramref name="cascade"/> this frame and adds every
     /// view that can sample it: the camera pyramid (the world program, the leaf backlight, the
     /// caustics and the rays/godrays marches) and the water mirror's whenever it may render. It
-    /// serves the near cascade only: the far map is cached and re-rendered from its whole box, since
-    /// a map culled to this frame's receivers would be stale for the next view.
+    /// serves the near cascade only: a far map is drawn from its whole box, since
+    /// one culled to this frame's receivers would be stale for the next view.
     /// </summary>
     private static void BeginReceivers(ShadowCasterCull cull, ShadowCascade cascade, bool pcfKernel, Camera camera)
     {
