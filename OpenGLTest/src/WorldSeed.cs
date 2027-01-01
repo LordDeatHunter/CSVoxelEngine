@@ -155,6 +155,7 @@ public static class WorldSeed
         CraggyRanges.Reseed();
         WorldGen.Prows.CliffProw.Reseed();
         TrailRanges.Reseed();
+        WorldGen.Alps.AlpineRegions.Reseed();
         SeaCliffs.Reseed();
         NoiseCaves.Reseed();
         OceanFormations.Reseed();
@@ -254,6 +255,7 @@ public static class WorldSeed
         WildMassifs.ResetCache();
         TrailRanges.ResetCache();
         CraggyRanges.ResetCache();
+        WorldGen.Alps.AlpineRegions.ResetCache();
         HillOutcrops.ResetCache();
         BigBoulders.ResetCache();
         WheatFields.ResetCache();

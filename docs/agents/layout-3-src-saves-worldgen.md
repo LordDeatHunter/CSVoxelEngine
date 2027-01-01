@@ -1643,6 +1643,19 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         PassageCells.cs        # one chunk column's cells, kept for the dressing
         PassageColumns.cs      # Compute's hook: cuttings lower the heights, the way is opened in the bands, walls sealed
         PassageDressing.cs     # the cover stamp: turf, gravel and plants on the way, broken stone columns on walls and roof
+      Alps/                    # the alpine regions and the high meadows' dress (see Biomes, "Alpine regions")
+        AlpineRegions.cs       # the regions (cached verdicts, per-thread window): Sample, HeldAt, IsNear, Owns, and the snow,
+                               #   tint, river, cloud, funk and tree hooks
+        AlpineVerdict.cs       # where a region may stand, its ridges, horns and trails
+        AlpineSite.cs          # one region: frame, rim, floor; AlpineRidge, AlpineHorn, AlpineSpot
+        AlpineShape.cs         # the bodies at a spot: ridges, horns, their spurs and joins, valley floor
+        AlpineProfile.cs       # the cross section of a flank: foothills, long slope, rock
+        AlpineFlank.cs         # the dress of a flank: cliff bands and ledges, ribs, rubble fans, slope
+        AlpineTurf.cs          # the high turf's dress on a slope: tongues, ribs, fins, streaks, flower patches
+        AlpineSkin.cs          # the sound rock and hanging turf of an alpine face, laid with the cliff strata
+        AlpineFlora.cs         # the tufts and flowers on the turf
+        AlpineTrailFace.cs     # a ramp as the face a trail is walked up
+        AlpineTrailCut.cs      # the ground of an open trail across a ramp
       Ranges/                  # the extreme ranges, the rock towers, the wild massifs, the craggy and the trailed ranges (see
                                #   Biomes, "Extreme ranges", "Rock towers", "Wild massifs", "Craggy ranges", "Trailed ranges")
         ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply
@@ -1659,13 +1672,15 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         CraggyColumn.cs        # a range's share of a column: target, fade, bare, ledge, hollow, trail floor; Apply
         CraggyHollows.cs       # the band pass that opens the hollows under the ledges and the rooms over carved trails, always
                                #   below a solid roof
-        RangeSites.cs          # the hashed mountains as one: IsNear, IsRangeNear, the craggy or trailed Sample, ShedsSnow
+        RangeSites.cs          # the hashed mountains as one: IsNear, IsRangeNear, the alpine, craggy or trailed Sample, ShedsSnow
         RangeColumns.cs        # what the ranges leave in one chunk column: on a range, hollowed, trail floors, paths
         TrailRanges.cs         # the great and mid ranges: Sample, IsNear, TakesPlaceOf, HasTrailIn, snow line, cloud gap
         TrailRangeTier.cs      # one class of trailed range: its lattice, size, ceiling, teeth
         TrailRangeLattice.cs   # a class's hashed cells: cached bodies and sites, per-thread window, At, IsNear, Crowds
         TrailRangeVerdict.cs   # where a body may stand, its skyline, which of two neighbors stands, its trails
         TrailRangeSite.cs      # one trailed range: a craggy body and its trails
+        ITrailFace.cs          # the smooth face a trail is walked up: a range's flank or an alpine ramp
+        CraggyTrailFace.cs     # a craggy body's flank as such a face
         RangeTrail.cs          # a trail's middle line and the lookup of its nearest point
         TrailWalk.cs           # the walk up the smooth face: legs, switchbacks, going back where one leads nowhere
         TrailTracer.cs         # lays a walk out as a trail: moved in or out, rounded, smoothed, graded, checked

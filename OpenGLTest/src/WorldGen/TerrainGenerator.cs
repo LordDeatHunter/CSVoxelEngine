@@ -10,6 +10,7 @@ using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
+using VoxelEngine.WorldGen.Alps;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.DesertRocks;
@@ -241,6 +242,11 @@ public static class TerrainGenerator
         if (WorldSeed.Profile != WorldGenProfile.Dynamic) return;
         var wetland = BiomeClassifier.WetlandWeight(x, z, BiomeClassifier.FoldedOceanWeight(x, z, out _, out _, out _));
         if (wetland > 0f) wetness01 += (2f - wetness01) * Wetland.ShapeShare(wetland);
+        // The high meadows' grass is a bright, lush green whatever the climate under them
+        var meadow = AlpineConfig.TintShare * RangeSites.MeadowTint(x, z);
+        if (meadow <= 0f) return;
+        warmth01 = MathUtils.Lerp(warmth01, AlpineConfig.TintWarmth, meadow);
+        wetness01 = MathUtils.Lerp(wetness01, AlpineConfig.TintWetness, meadow);
     }
 
     /// <summary>Water level of a column that holds no water at all (<see cref="WaterBodies.NoWater"/>).</summary>
@@ -321,12 +327,13 @@ public static class TerrainGenerator
     /// <see cref="LandHeight(float, float, out Biome, out float, out float, out float)"/> without the river valleys (<see cref="WaterBodies.WithRiverValley"/>): what a
     /// great lake measures its site on, so its verdict never reads a valley, which reads the verdicts
     /// (<see cref="GreatLakes.RiverValleyShield"/>). The valley yields wherever that verdict holds, so there
-    /// this is the exact value <see cref="Compute"/> carves into.
+    /// this is the exact value <see cref="Compute"/> carves into. Without the alpine regions as well: no lake stands in one,
+    /// and a river's level measured on it would change the river outside.
     /// </summary>
     internal static float ValleyFreeLandHeight(float worldX, float worldZ, out Biome biome,
         out float oceanWeight, out float desertWeight, out float forestHeight) =>
         LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: false,
-            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _, out _, out _);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _, out _, out _, alps: false);
 
     /// <summary>
     /// The land height without any hashed peak: the relief land a massif's acceptance and rise are
@@ -378,7 +385,8 @@ public static class TerrainGenerator
     private static float LandHeightCore(float worldX, float worldZ, bool massifs, bool lonePeaks, bool knolls, bool valley,
         out Biome biome,
         out float oceanWeight, out float desertWeight, out float forestHeight, out bool bareRock, out float riverClimb,
-        out float wetland, out float crackShare, out CraggyColumn craggy, out float beachShare, bool wild = true, bool shelves = true)
+        out float wetland, out float crackShare, out CraggyColumn craggy, out float beachShare, bool wild = true, bool shelves = true,
+        bool alps = true)
     {
         bareRock = false;
         riverClimb = 1f;
@@ -493,7 +501,7 @@ public static class TerrainGenerator
         // Craggy ranges (Ranges) lift the same profile next: the common mountains, their ledges and hollow floors included.
         // They stand off the sea, deserts, wetlands and river channels by their own gate; the identity off every range
         craggy = wild ? RangeSites.Sample(worldX, worldZ, forestHeight, new CraggyClimate(MathF.Max(oceanWeight, preOceanWeight),
-            desertWeight, wetland, biome)) : default;
+            desertWeight, wetland, biome), alps) : default;
         forestHeight = craggy.Apply(forestHeight);
         var heightF = forestHeight;
 
@@ -522,6 +530,8 @@ public static class TerrainGenerator
         // A range's flanks and crests are bare rock: the strata band them and the snow rules cap them by altitude
         bareRock |= ExtremeRanges.IsBare(range) || towerRock || frostBare || (wildColumn.Bare && wildColumn.Fade >= 0.5f)
             || craggy.Surface == CraggySurface.Bare;
+        // The alpine dress decides alone, whatever stood there before it
+        if (craggy.Alpine) bareRock = craggy.Surface is CraggySurface.Bare or CraggySurface.Pale or CraggySurface.Loose;
         // Lifted land (Uplands): blocks of grass land pushed up whole; the exact identity off every block. Its verdict
         // keeps off the wild massifs and craggy ranges (RangeSites.IsNear), whose own verdicts measure the land without it
         if (wild) heightF = LiftedLand.Apply(worldX, worldZ, heightF, oceanWeight, desertWeight, wetland, range);
@@ -984,11 +994,13 @@ public static class TerrainGenerator
                 // a rocky mountain instead of another tree-covered hill. Read off the final heightmap
                 // (heights[i], ravines included) so the far LOD's rock cap agrees.
                 if (BiomeTraits.ShowsBareRock(biome) && heights[i] >= MountainRockHeight
-                    && !(crag.Surface == CraggySurface.Green && heights[i] < CraggyRangeConfig.GreenTopHeight))
+                    && !(crag.Surface == CraggySurface.Green && heights[i] < CraggyRangeConfig.GreenTopHeight)
+                    && crag.Surface != CraggySurface.Turf)
                     soil = 0;
                 // A mesa wall or a tableland riser is bare rock (the arid strata stamp onto it)
                 // A craggy range's shoulders and ledges carry a thin soil, so their edges show rock and not a bank of dirt
                 if (crag.Surface == CraggySurface.Green) soil = Math.Min(soil, CraggyRangeConfig.GreenSoil);
+                if (crag.Surface == CraggySurface.Turf) soil = Math.Min(soil, AlpineConfig.TurfSoil);
                 // A grand lake's land forms replace the ground the relief bared
                 if (bareRock && !oasis[i] && heights[i] >= waterLevel[i] && !GrandLakes.TryForm(worldX, worldZ, out _)) soil = 0;
                 // The entire accepted erg column owns its sand cover, including canyon cuts.
@@ -1019,7 +1031,8 @@ public static class TerrainGenerator
                 var funk = FunkyTerrain.Weight(worldX, worldZ, heights[i], biome, oceanWeight, desertWeight,
                     surfaceWater, waterLevel[i]);
                 if (funk > 0f) funk *= ExtremeRanges.FunkShare(worldX, worldZ) * RockTowers.FunkShare(worldX, worldZ)
-                                         * WildMassifs.FunkShare(worldX, worldZ) * JungleRivers.ReliefKept(worldX, worldZ);
+                                         * WildMassifs.FunkShare(worldX, worldZ) * JungleRivers.ReliefKept(worldX, worldZ)
+                                         * AlpineRegions.FunkShare(worldX, worldZ);
                 // The craggy ranges and the foot shelves keep their own shape
                 if (crag.Exists) funk *= 1f - crag.Fade;
                 if (onShelf) funk = 0f;
@@ -1083,7 +1096,7 @@ public static class TerrainGenerator
                     entrance[i] = 0f;
                 }
                 // Nor through a craggy range's path or the lip over a hollow
-                if (crag.OnLedge || crag.Hollow) entrance[i] = 0f;
+                if (crag.OnLedge || crag.Hollow || crag.Surface == CraggySurface.Turf) entrance[i] = 0f;
                 ranges.Add(i, crag, waterfall);
 
                 intensity[i] = TerrainNoise.IntensityNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.CaveIntensityRange;
@@ -1156,7 +1169,10 @@ public static class TerrainGenerator
 
         return new ColumnData(heights, dirtDepth, entrance, intensity, biomes, bed, waterLevel,
             cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore, seaCliffs, scorchCover, cornerSkyFrost,
-            oilPool, ranges.OnRange) { Trails = ranges.Trails, RiverGround = riverGround, Passages = passages, DryTowers = dryTowers };
+            oilPool, ranges.OnRange)
+        {
+            Trails = ranges.Trails, Alpine = ranges.Alpine, RiverGround = riverGround, Passages = passages, DryTowers = dryTowers,
+        };
     }
 
     /// <summary>

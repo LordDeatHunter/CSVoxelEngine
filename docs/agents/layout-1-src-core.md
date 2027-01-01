@@ -368,6 +368,7 @@ OpenGLTest/
                                #   land spread
       ScorchConfig.cs          # the shattered scorchlands: strength ramp and fades, districts, fissures, plateaus,
                                #   craters, ridges, sinkholes, dunes, scars, the forms (shards, slabs, rocks), open air
+      AlpineConfig.cs          # the alpine regions and the great ranges' meadows: cells, climate, ridges, horns, slabs, turf, snow
       AltarRitualConfig.cs     # the tower altar's show: tablets, signs, idle motes, gathering, column, light, the arrival's burst
       AnomalyConfig.cs         # the worldgen anomalies: cells, chance, spot tries, spawn clearing, coast, open air,
                                #   and each kind's sizes (islands, ledges, pillars, needles, sinkholes, slots and

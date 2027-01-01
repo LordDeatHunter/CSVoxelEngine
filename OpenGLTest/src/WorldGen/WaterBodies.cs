@@ -541,7 +541,10 @@ internal static class WaterBodies
         var t = ridge / width;
         reach = t;
         if (t >= 1f) return 0f;
-        return mask * (1f - t * t);
+        // A river runs dry at the rim of an alpine region
+        var kept = Alps.AlpineRegions.RiverKept(x, z);
+        if (kept <= 0f) reach = float.MaxValue;
+        return mask * (1f - t * t) * kept;
     }
 
     /// <summary>0..1 how far (x, z) lies from a river's channel, for a mountain that must leave the river its valley

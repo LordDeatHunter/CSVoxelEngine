@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.Alps;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Ranges;
 
@@ -113,9 +114,16 @@ internal static class CliffStrata
             var columnIndex = (x << Chunk.SizeShift) | z;
             var biome = column.Biomes[columnIndex];
             var craggy = column.Craggy?[columnIndex] == true;
-            if (!Bands(biome) && !craggy) continue;
+            var alpine = column.Alpine?[columnIndex] ?? CraggySurface.Land;
+            if (!Bands(biome) && !craggy && alpine == CraggySurface.Land) continue;
             var height = column.Heights[columnIndex];
             if (height <= lowerBoundY) continue;
+            if (alpine != CraggySurface.Land)
+            {
+                var beside = LowestNeighbor(column, cx, cz, x, z, ref west, ref east, ref north, ref south);
+                AlpineSkin.Lay(blocks, x, z, lowerBoundY, height, beside, OffsetAt(worldX0 + x, worldZ0 + z), alpine);
+                continue;
+            }
 
             // Bare rock bands to the full depth; a soiled column only where a neighbor's ground is lower, which
             // is where its rock shows as a cliff face. A rock tower's face bands all the way down to its foot.

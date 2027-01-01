@@ -1,5 +1,6 @@
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.Ranges;
 
 namespace VoxelEngine.WorldGen.Features;
 
@@ -63,6 +64,8 @@ internal static class CliffVineGenerator
                     ? column
                     : ColumnCache.Get(cx + (nx >> Chunk.SizeShift), cz + (nz >> Chunk.SizeShift));
                 var wallIndex = ((nx & Chunk.Size - 1) << Chunk.SizeShift) | (nz & Chunk.Size - 1);
+                // The bare walls of the alpine land grow none
+                if (wallColumn.Alpine?[wallIndex] is > CraggySurface.Land) continue;
                 var top = wallColumn.Heights[wallIndex];
                 var length = StrandLength(worldX0 + x, worldZ0 + z, w, ground, top);
                 if (length == 0) continue;

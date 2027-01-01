@@ -351,6 +351,9 @@ public static class TreeGenerator
         // A cliff prow's top is an open meadow
         if (Prows.CliffProwSites.ClearsTree(x, z, rank))
             return false;
+        // An alpine region has hardly a tree in its valleys and none on its slopes
+        if (Alps.AlpineRegions.ClearsTree(x, z, own / density))
+            return false;
         // Nor in front of a mountain passage's mouth
         if (Passages.MountainPassages.ClearsTree(x, z))
             return false;
@@ -386,7 +389,7 @@ public static class TreeGenerator
                 return false;
             baseGround = level;
         }
-        if (column.DirtDepth[li] < rules.MinSoil)
+        if (column.DirtDepth[li] < rules.MinSoil || column.Alpine?[li] == Ranges.CraggySurface.Turf)
             return false;
         // The trees climb a craggy range's shoulders and ledges as far as its soil does
         var treeLine = rules.MaxGround + (column.Craggy?[li] == true ? CraggyRangeConfig.TreeLineLift : 0);

@@ -1,10 +1,12 @@
 using System;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Alps;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Funky;
+using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Wetlands;
@@ -197,6 +199,16 @@ public static class ColumnCache
         var t = terrainHeight - lowerBoundY;
         if (t < 0) return;
 
+        // The alpine dress (WorldGen/Alps) lays its own top on turf, a pale streak and loose stones
+        var alpine = column?.Alpine?[(x << SizeShift) | z] ?? CraggySurface.Land;
+        var bareTop = alpine switch
+        {
+            CraggySurface.Pale => AlpineTurf.PaleBlock,
+            CraggySurface.Loose => TerrainGenerator.GravelBlock,
+            CraggySurface.Bare => TerrainGenerator.RockBlock,
+            _ => BlockType.Air,
+        };
+
         // A funky column (FunkyTerrain) has exposed tops all down its band, not just at its height, so it always
         // takes its top and soil blocks
         var funky = column?.Funky;
@@ -246,6 +258,8 @@ public static class ColumnCache
                 if (needTop) topBlock = Wetland.SurfaceBlock(biome, worldX, worldZ, topBlock);
             }
         }
+
+        if (alpine == CraggySurface.Turf && soilDepth != 0) (topBlock, soilBlock) = (AlpineTurf.TurfBlock, TerrainGenerator.SoilBlock);
 
         if (isFunky)
         {
@@ -313,6 +327,7 @@ public static class ColumnCache
 
             blocks[Idx(x, y, z)] = soilDepth == 0
                 ? biome == Biome.Charred && depth == 0 ? charredBare
+                : depth == 0 && bareTop != BlockType.Air ? bareTop
                 : depth == 0 && IsScree(column, chunkX, chunkZ, x, z, terrainHeight)
                     ? TerrainGenerator.GravelBlock : TerrainGenerator.RockBlock
                 : depth == 0 ? topBlock
