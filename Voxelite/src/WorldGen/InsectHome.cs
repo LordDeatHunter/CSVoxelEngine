@@ -1,0 +1,15 @@
+using Voxelite.WorldGen.UnderJungle;
+
+namespace Voxelite.WorldGen;
+
+/// <summary>
+/// The one question everything about the insects' home asks: whether a cell lies in the underground jungle, where the
+/// giant centipedes, dragonflies and wasps live in numbers (<see cref="Simulation.InsectSpawns"/>,
+/// <see cref="Structures.WaspNestPlacement"/>, the tier of <c>CaveMobManager</c>'s mobs, the danger of
+/// <see cref="Entities.RegionDanger"/>). Pure and thread-safe.
+/// </summary>
+internal static class InsectHome
+{
+    /// <summary>Whether the cell lies in the open space of the underground jungle.</summary>
+    internal static bool Contains(int x, int y, int z) => UnderJungleLand.Contains(x, y, z);
+}

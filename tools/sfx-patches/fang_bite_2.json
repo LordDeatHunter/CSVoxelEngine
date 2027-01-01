@@ -7,7 +7,7 @@
       "id": "fangs",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_1.wav",
         "pitch_semitones": 0.0,
         "start_ms": 6
       },
@@ -54,7 +54,7 @@
       "id": "other",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_7.wav",
         "pitch_semitones": -4,
         "start_ms": 6
       },
@@ -184,7 +184,7 @@
       "id": "wet",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_5.wav",
+        "file": "../../Voxelite/assets/sfx/squish_5.wav",
         "pitch_semitones": -1,
         "start_ms": 0
       },

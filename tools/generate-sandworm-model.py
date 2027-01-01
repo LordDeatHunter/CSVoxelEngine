@@ -1,6 +1,6 @@
 """Deterministic generator of the sandworm's model, skin and fang sprite.
 
-Writes, under OpenGLTest/assets:
+Writes, under Voxelite/assets:
   models/entity/sandworm.bbmodel + sandworm.png   the desert boss (plans/SANDWORM.md)
   textures/items/sandworm_fang.png                 the fang it drops
 

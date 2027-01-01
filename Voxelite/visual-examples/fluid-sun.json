@@ -1,0 +1,42 @@
+{
+  // The sun mirrored in still fluids (SunOnFluid): run with VOXEL_SCRIPT=visual-examples/fluid-sun.json VOXEL_TIME=147 (high sun)
+  // from Voxelite/. Shots land in visual/fluid-sun/. Small pools of oil, water and restoring water with the camera on the sun's
+  // mirror image, the oil twice a moment apart and from the side, then a lake from its shore with a low sun.
+  "output": "visual/fluid-sun",
+  "testWorld": {
+    "floor": { "top": 13, "thickness": 12, "block": "stone", "fill": "stone" },
+    "shapes": [
+      { "shape": "box", "block": "oil", "min": [-4, 11, -4], "max": [3, 13, 3] },
+      { "shape": "box", "block": "water", "min": [8, 11, -4], "max": [15, 13, 3] },
+      { "shape": "box", "block": "restoring_water", "min": [20, 11, -4], "max": [27, 13, 3] },
+      { "shape": "box", "block": "sand", "min": [-60, 9, 20], "max": [-10, 9, 70] },
+      { "shape": "box", "block": "water", "min": [-60, 10, 20], "max": [-10, 13, 70] }
+    ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [-2, 19, -4], "yaw": 51, "pitch": -58 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "oil-a", "hideHud": true },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "oil-b", "hideHud": true },
+    { "op": "teleport", "pos": [-6, 16.5, 5], "yaw": -40, "pitch": -30 },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "oil-side", "hideHud": true },
+    { "op": "teleport", "pos": [10, 19, -4], "yaw": 51, "pitch": -58 },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "water", "hideHud": true },
+    { "op": "teleport", "pos": [22, 19, -4], "yaw": 51, "pitch": -58 },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "restoring", "hideHud": true },
+    { "op": "chat", "action": "type", "text": "/time set 870" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [4.5, 16.2, -1], "yaw": 159, "pitch": -30 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "oil-low", "hideHud": true },
+    { "op": "teleport", "pos": [-8, 17, 32], "yaw": 159, "pitch": -20 },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "lake-low", "hideHud": true }
+  ]
+}

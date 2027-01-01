@@ -1,0 +1,67 @@
+{
+  // The river country's plants and items in a flat test world: run from Voxelite/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/jungle-river-plants.json
+  // and once more with VOXEL_RENDERER=vulkan. The country itself is filmed by jungle-rivers.json.
+  // Expect: patches of fire lily, river orchid and blue ginger; taro on mud; three two-block fan palms whose stems meet between
+  // their halves; hyacinths and lily pads floating on a pool; two mossy hollow logs you can see through; the root, the
+  // roasted root and the tea in the hand.
+  "testWorld": {
+    "floor": { "top": 13 },
+    "shapes": [
+      { "shape": "box", "block": "fire_lily", "min": [-8, 14, -6], "max": [-7, 14, -4] },
+      { "shape": "box", "block": "river_orchid", "min": [-5, 14, -6], "max": [-4, 14, -4] },
+      { "shape": "box", "block": "blue_ginger", "min": [-2, 14, -6], "max": [-1, 14, -4] },
+      { "shape": "box", "block": "jungle_mud", "min": [2, 13, -8], "max": [8, 13, -3] },
+      { "shape": "box", "block": "taro", "min": [3, 14, -4], "max": [3, 14, -4] },
+      { "shape": "box", "block": "taro", "min": [5, 14, -6], "max": [5, 14, -6] },
+      { "shape": "box", "block": "taro", "min": [6, 14, -4], "max": [6, 14, -4] },
+      { "shape": "box", "block": "taro", "min": [4, 14, -7], "max": [4, 14, -7] },
+      { "shape": "box", "block": "fan_palm", "min": [-7, 14, -10], "max": [-7, 14, -10] },
+      { "shape": "box", "block": "fan_palm_top", "min": [-7, 15, -10], "max": [-7, 15, -10] },
+      { "shape": "box", "block": "fan_palm", "min": [-4, 14, -11], "max": [-4, 14, -11] },
+      { "shape": "box", "block": "fan_palm_top", "min": [-4, 15, -11], "max": [-4, 15, -11] },
+      { "shape": "box", "block": "fan_palm", "min": [-1, 14, -10], "max": [-1, 14, -10] },
+      { "shape": "box", "block": "fan_palm_top", "min": [-1, 15, -10], "max": [-1, 15, -10] },
+      { "shape": "box", "block": "jungle_mud", "min": [11, 13, -9], "max": [19, 13, -2] },
+      { "shape": "box", "block": "water", "min": [12, 13, -8], "max": [18, 13, -3] },
+      { "shape": "box", "block": "water_hyacinth", "min": [13, 14, -4], "max": [13, 14, -4] },
+      { "shape": "box", "block": "water_hyacinth", "min": [14, 14, -4], "max": [14, 14, -4] },
+      { "shape": "box", "block": "water_hyacinth", "min": [14, 14, -5], "max": [14, 14, -5] },
+      { "shape": "box", "block": "water_hyacinth", "min": [16, 14, -6], "max": [16, 14, -6] },
+      { "shape": "box", "block": "lily_pad", "min": [17, 14, -4], "max": [17, 14, -4] },
+      { "shape": "box", "block": "lily_pad", "min": [16, 14, -4], "max": [16, 14, -4] },
+      { "shape": "box", "block": "mossy_hollow_log", "min": [-13, 14, -5], "max": [-13, 14, -5], "state": 1 },
+      { "shape": "box", "block": "mossy_hollow_log", "min": [-12, 14, -5], "max": [-12, 14, -5], "state": 1 },
+      { "shape": "box", "block": "mossy_hollow_log", "min": [-11, 14, -5], "max": [-11, 14, -5], "state": 1 },
+      { "shape": "box", "block": "mossy_hollow_log", "min": [-12, 14, -8], "max": [-12, 14, -8], "state": 0 },
+      { "shape": "box", "block": "mossy_hollow_log", "min": [-12, 14, -9], "max": [-12, 14, -9], "state": 0 }
+    ]
+  },
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [2.5, 19.5, 4.5], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "all", "hideHud": true },
+    { "op": "teleport", "pos": [-4.5, 15.6, -1.0], "yaw": -90, "pitch": -14 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "flowers_and_fan_palms", "hideHud": true },
+    { "op": "teleport", "pos": [5.0, 15.8, -1.0], "yaw": -90, "pitch": -22 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "taro", "hideHud": true },
+    { "op": "teleport", "pos": [15.0, 15.8, 0.5], "yaw": -90, "pitch": -24 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "water_plants", "hideHud": true },
+    { "op": "teleport", "pos": [-11.5, 15.4, -2.5], "yaw": -90, "pitch": -18 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "mossy_logs", "hideHud": true },
+    { "op": "give", "block": "item/taro_root", "count": 3 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "taro_root" },
+    { "op": "give", "block": "item/roasted_taro", "count": 3 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "roasted_taro" },
+    { "op": "give", "block": "item/orchid_tea", "count": 1 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "orchid_tea" }
+  ]
+}

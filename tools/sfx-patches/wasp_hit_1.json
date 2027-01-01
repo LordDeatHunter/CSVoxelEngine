@@ -119,7 +119,7 @@
       "id": "wet",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_3.wav",
+        "file": "../../Voxelite/assets/sfx/squish_3.wav",
         "pitch_semitones": 1,
         "start_ms": 0
       },

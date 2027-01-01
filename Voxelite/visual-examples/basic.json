@@ -1,0 +1,24 @@
+{
+  // Scripted visual test: run with VOXEL_SCRIPT=visual-examples/basic.json
+  // (working directory Voxelite/, e.g. via dotnet run). Shots land in visual/basic/.
+  // Ops: teleport {pos, yaw?, pitch?}, look {yaw?, pitch?}, wait {seconds},
+  // walk {keys?, seconds}, mine {seconds}, place, screenshot {name?, hideHud?}.
+  // Walk keys are Silk Key names: W A S D Space ShiftLeft ControlLeft C ...
+  "steps": [
+    // Creative (no flight): the teleports drop the player 45-80 blocks onto the ground
+    { "op": "creative" },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "spawn" },
+    { "op": "walk", "keys": ["W"], "seconds": 5 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "walked", "hideHud": true },
+    { "op": "teleport", "pos": [0.5, 60.5, 0.5], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "overlook" },
+    // Flat ground from standing height, pitched slightly down: the surface turns grazing within a
+    // few tens of blocks, so this is where a view-dependent term (the SH-23 rim) would show a ring.
+    { "op": "teleport", "pos": [48.5, 90.5, 48.5], "yaw": -45, "pitch": -8 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "plain", "hideHud": true }
+  ]
+}

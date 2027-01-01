@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image
 
-TARGET = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "textures" / "ui" / "map" / "tamed.png"
+TARGET = Path(__file__).resolve().parent.parent / "Voxelite" / "assets" / "textures" / "ui" / "map" / "tamed.png"
 OUTLINE, DARK, MID, LIGHT, SHINE = ((62, 20, 38), (172, 52, 92), (226, 88, 128), (250, 140, 168), (255, 206, 216))
 # Each pad: center, half width, half height, in texels
 TOES = [(6.0, 13.5, 3.2, 4.2), (12.0, 7.0, 3.2, 4.6), (20.0, 7.0, 3.2, 4.6), (26.0, 13.5, 3.2, 4.2)]

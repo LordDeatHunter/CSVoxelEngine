@@ -1,6 +1,6 @@
 """Deterministic generator of the small critters' models, skins and the firefly's glow mask.
 
-Writes, under OpenGLTest/assets:
+Writes, under Voxelite/assets:
   models/entity/firefly.bbmodel + firefly.png       a firefly: a small dark beetle with a glowing lantern
   models/entity/butterfly.bbmodel + butterfly.png   a butterfly: orange wings veined and edged black, white spots
   models/entity/beetle.bbmodel + beetle.png         a scarab beetle: a domed green-bronze shell on six legs
@@ -37,7 +37,7 @@ Clip, v = hell.Clip, hell.v
 cut, pair, sides, both_parents = critters.cut, critters.pair, critters.sides, critters.both_parents
 both, hold, front_dist, out_dist = critters.both, critters.hold, critters.front_dist, critters.out_dist
 
-EMISSIVE_DIR = os.path.join(hell.ROOT, "OpenGLTest", "assets", "textures", "entities_emissive")
+EMISSIVE_DIR = os.path.join(hell.ROOT, "Voxelite", "assets", "textures", "entities_emissive")
 
 
 def common_clips(clip, hurt_bone="Torso", death_roll=170.0):

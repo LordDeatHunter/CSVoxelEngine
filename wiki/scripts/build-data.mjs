@@ -1,4 +1,4 @@
-// Reads OpenGLTest/assets and emits the wiki's data JSON, copied assets and reference pages.
+// Reads Voxelite/assets and emits the wiki's data JSON, copied assets and reference pages.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -11,7 +11,7 @@ import { campfireModel } from './campfire.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const wikiRoot = path.resolve(here, '..')
-const assets = path.resolve(wikiRoot, '../OpenGLTest/assets')
+const assets = path.resolve(wikiRoot, '../Voxelite/assets')
 const outAssets = path.join(wikiRoot, 'public/assets')
 const outData = path.join(wikiRoot, 'public/data')
 

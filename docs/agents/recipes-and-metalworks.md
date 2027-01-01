@@ -879,7 +879,7 @@ most molten ml), and the tooltip of a carried crucible lists each metal's molten
 Breaking the structure drops the stored fuel, the crucible and its unmelted charge (as pieces) at the mined cell — the
 molten metal inside is lost.
 
-**The bloomery and the anvil** (`Simulation/Smithing/`, namespace `VoxelEngine.Simulation.Smithing`, tuning in
+**The bloomery and the anvil** (`Simulation/Smithing/`, namespace `Voxelite.Simulation.Smithing`, tuning in
 `BloomeryConfig`) make iron. `SmithingStations` owns both registries as one unit (`World.Stations.Smithing`), so the frame, the
 save and the station broadcast each plumb one object. The flow is crushed iron + fuel -> **bloomery** (kept hot by
 landing on a **bellows** at one of its tuyeres) -> `bloom` -> blooms stacked on the **anvil**, a recipe picked with the
@@ -1244,7 +1244,7 @@ pace, drawn with no stream, the mold's pool rising as it fills), which rides the
 `visual-examples/smeltery.json`'s `pipe_pour`). A crucible kiln has no drain, so only the smeltery pours down a pipe.
 A pulling end in a coke oven moves its creosote into a boiler the same way, straight from tank to tank.
 
-**Work stations** (`Simulation/WorkStations/WorkStationManager`, namespace `VoxelEngine.Simulation.WorkStations`) are
+**Work stations** (`Simulation/WorkStations/WorkStationManager`, namespace `Voxelite.Simulation.WorkStations`) are
 one mechanic behind the anvil, the fleshing beam, the leather table and the potter's table: any plain model block with a
 `workstation` object `{"tool", "recipes", "surface", "stack", "pool", "doneSfx"}` (`WorkStationProfile`, `BlockType.WorkStation`, parsed by
 `BlockSchemaParser.ParseWorkStation`; `tool` is an item tag, checked once tags load, or left out for an empty hand

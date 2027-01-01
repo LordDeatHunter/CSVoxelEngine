@@ -51,12 +51,12 @@ separate explanatory reads:
   than repaired or asserted away. The logged density is a threshold, not a
   synthetic roll.
 
-The class namespace `VoxelEngine.Tests.WorldGen.Features` matches temporary
-test inclusion. It uses the existing project global usings for `VoxelEngine.Core`
-(`FastNoiseLite`, `MathUtils`), `VoxelEngine.Config`, `VoxelEngine.Content` and
-`VoxelEngine.Tests.Support`; explicit imports cover `VoxelEngine.WorldGen`,
-`VoxelEngine.WorldGen.Features`, xUnit and its output helper. The owning
-source signatures are in `OpenGLTest/src/WorldGen/Features/FoliageGenerator.cs`,
+The class namespace `Voxelite.Tests.WorldGen.Features` matches temporary
+test inclusion. It uses the existing project global usings for `Voxelite.Core`
+(`FastNoiseLite`, `MathUtils`), `Voxelite.Config`, `Voxelite.Content` and
+`Voxelite.Tests.Support`; explicit imports cover `Voxelite.WorldGen`,
+`Voxelite.WorldGen.Features`, xUnit and its output helper. The owning
+source signatures are in `Voxelite/src/WorldGen/Features/FoliageGenerator.cs`,
 `TerrainErg.cs`, `Features/OasisGenerator.cs`, `TerrainGenerator.cs` and
 `TerrainNoise.cs`. This is a source read; no initialization or noise sample
 has run for this candidate.
@@ -95,12 +95,12 @@ pure candidates is a valid bounded miss.
 Root must review this exact committed source and grant a bounded run before
 any build, discovery, query, noise construction or cache access. After a
 grant, temporarily include only this file by name under
-`OpenGLTest.Tests/WorldGen/Features/`, verify byte identity, build Release
+`Voxelite.Tests/WorldGen/Features/`, verify byte identity, build Release
 with installed SDK 10 and scoped `DOTNET_ROLL_FORWARD=LatestMajor`, discover
 one exact test, and run only:
 
 ```text
-FullyQualifiedName=VoxelEngine.Tests.WorldGen.Features.TaigaLocalTuftAdmissionDiagnosticTests.FixedLocalGridReportsPublicTuftAndSameFactoryGates
+FullyQualifiedName=Voxelite.Tests.WorldGen.Features.TaigaLocalTuftAdmissionDiagnosticTests.FixedLocalGridReportsPublicTuftAndSameFactoryGates
 ```
 
 Preserve source and both project identities, exact temporary inclusion,

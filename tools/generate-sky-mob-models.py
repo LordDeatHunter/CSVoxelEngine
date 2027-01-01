@@ -1,6 +1,6 @@
 """Deterministic generator of the sky mobs' models.
 
-Writes, under OpenGLTest/assets:
+Writes, under Voxelite/assets:
   models/entity/galeraptor.bbmodel    the dueling flyer (L-15)
   models/entity/cloudgolem.bbmodel    the slamming ground bruiser
 

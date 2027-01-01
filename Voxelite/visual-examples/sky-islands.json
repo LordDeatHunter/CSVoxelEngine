@@ -1,0 +1,47 @@
+{
+  // Sky islands and the cloud sea (L-12): run from Voxelite/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-islands.json
+  // Shots land in visual/sky-islands/. With the default seed a wide flat island stands at (90, 426, 284) over the
+  // cloud sea, and an arch at (228, 390, 90). The camera looks at the first from the side (its rounded underside), down on
+  // the second, across the islands near the origin from above, down on the cloud
+  // sea (290..301) and up at it from below; then the player stands on the first island, creative off,
+  // walks off its rim, falls onto the cloud sea and lands without damage (the hearts stay full), then looks
+  // back up at the island. The landmasses and the strange island forms are filmed by sky-chaos.json.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [90.5, 424.5, 180.5], "yaw": 90, "pitch": 0 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "island_side", "hideHud": true },
+
+    { "op": "teleport", "pos": [228.5, 470.5, 150.5], "yaw": -90, "pitch": -50 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "island_above", "hideHud": true },
+
+    { "op": "teleport", "pos": [-30.5, 500.5, 40.5], "yaw": 150, "pitch": -15 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "zone_aerial", "hideHud": true },
+
+    { "op": "teleport", "pos": [31.5, 330.5, -60.5], "yaw": 60, "pitch": -35 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "sea_above", "hideHud": true },
+
+    { "op": "teleport", "pos": [31.5, 270.5, -60.5], "yaw": 60, "pitch": 35 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "sea_below", "hideHud": true },
+
+    { "op": "teleport", "pos": [54.5, 430.5, 299.5], "yaw": 180, "pitch": -25 },
+    { "op": "fly", "on": false },
+    { "op": "creative", "on": true },
+    { "op": "wait", "seconds": 4 },
+    { "op": "creative", "on": false },
+    { "op": "screenshot", "name": "on_island" },
+    { "op": "walk", "keys": ["W"], "seconds": 11 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "look", "yaw": 180, "pitch": -60 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "landed_on_sea" },
+    { "op": "look", "yaw": 0, "pitch": 40 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "island_from_sea", "hideHud": true }
+  ]
+}

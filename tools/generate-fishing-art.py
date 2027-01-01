@@ -1,7 +1,7 @@
 """Deterministic generator of the fishing rod's held model and the bobber's model (placeholder art). The rod's inventory
 icon, textures/items/fishing_rod.png, is hand-drawn and no longer made here.
 
-Writes, under OpenGLTest/assets:
+Writes, under Voxelite/assets:
   models/item/fishing_rod.bbmodel + fishing_rod.png        the rod in the hand, thrown and dropped (Item.HeldModel)
   models/item/fishing_bobber.bbmodel + fishing_bobber.png  the cast lure floating on the water (FishingPasses)
 
@@ -36,7 +36,7 @@ def _load(name, file):
 hell = _load("hell_mobs", "generate-hell-mob-models.py")
 hash2, clamp = hell.hash2, hell.clamp
 
-MODEL_DIR = os.path.join(hell.ROOT, "OpenGLTest", "assets", "models", "item")
+MODEL_DIR = os.path.join(hell.ROOT, "Voxelite", "assets", "models", "item")
 
 # ---- palettes (each ramp dark to light, 4-6 shades that read apart) -----------------------------------
 

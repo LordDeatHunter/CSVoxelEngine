@@ -153,7 +153,7 @@ def goldenrod_top():
 
 
 def main():
-    default = Path(__file__).resolve().parent.parent / "OpenGLTest/assets/textures/blocks/plants"
+    default = Path(__file__).resolve().parent.parent / "Voxelite/assets/textures/blocks/plants"
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default
     for name, image in (("field_wheat", wheat()), ("goldenrod", goldenrod()),
                         ("wheat_field_top", wheat_top()), ("goldenrod_field_top", goldenrod_top())):

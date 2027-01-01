@@ -7,7 +7,7 @@
       "id": "cry",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/mummy_hit_2.wav",
+        "file": "../../Voxelite/assets/sfx/mummy_hit_2.wav",
         "pitch_semitones": -5,
         "start_ms": 0
       },
@@ -195,7 +195,7 @@
       "id": "dust",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_sand_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_sand_2.wav",
         "pitch_semitones": -6,
         "start_ms": 0
       },
@@ -235,7 +235,7 @@
       "id": "crook",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_rock_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_rock_2.wav",
         "pitch_semitones": -7,
         "start_ms": 0
       },

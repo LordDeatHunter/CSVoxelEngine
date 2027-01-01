@@ -1,10 +1,10 @@
 """Deterministic placeholder art of the grippy gloves (leather gloves coated with slime and stitched with spider silk).
 
 Writes exactly two files:
-  OpenGLTest/assets/textures/items/grippy_gloves.png   the 32x32 inventory icon, in the pose, outline and light of the
+  Voxelite/assets/textures/items/grippy_gloves.png     the 32x32 inventory icon, in the pose, outline and light of the
                                                        other glove icons: brown leather, a silk-stitched cuff, a silk
                                                        wrist wrap and green slime on the palm, thumb and fingertips
-  OpenGLTest/assets/models/armor/grippy_gloves.bbmodel the worn model: leather_gloves.bbmodel's groups (ForearmL,
+  Voxelite/assets/models/armor/grippy_gloves.bbmodel   the worn model: leather_gloves.bbmodel's groups (ForearmL,
                                                        ForearmR), pivots and five cubes per arm, plus a raised slime cap
                                                        over the fingertips and a raised palm pad on the hand's inner
                                                        face, with its own embedded 64x64 skin
@@ -28,7 +28,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import texture_folders  # a flat texture path finds the file in its group folder
 
-ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets"
 ICON_PATH = ASSETS / "textures" / "items" / "grippy_gloves.png"
 MODEL_PATH = ASSETS / "models" / "armor" / "grippy_gloves.bbmodel"
 NAME = "grippy_gloves"

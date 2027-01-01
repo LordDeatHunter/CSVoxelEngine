@@ -32,7 +32,7 @@ def load(module):
 
 
 eyelids = load("eyelids")
-ASSETS = HERE.parent / "OpenGLTest" / "assets"
+ASSETS = HERE.parent / "Voxelite" / "assets"
 ENTITY_MODELS = ASSETS / "models" / "entity"
 ENTITY_MASKS = ASSETS / "textures" / "entities_emissive"
 DENSITY = 2  # two texels to a model unit, 32 to a block, as the block tiles

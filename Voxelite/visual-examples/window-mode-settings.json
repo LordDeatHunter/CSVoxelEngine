@@ -1,0 +1,17 @@
+{
+  // The Display card's Window Mode and Resolution rows: run with VOXEL_SCRIPT=visual-examples/window-mode-settings.json
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/window-mode-settings/. The first shows the page with the saved
+  // mode, the second with Borderless picked: Resolution grayed, naming the window's size, with "Windowed only" beside it.
+  // The window stays windowed in a scripted run, and nothing is saved.
+  "testWorld": { "floor": { "top": 13 } },
+  "steps": [
+    { "op": "wait", "seconds": 5 },
+    { "op": "menu", "page": "pause-settings", "tab": "general" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "saved-mode" },
+    { "op": "menu", "page": "borderless-settings" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "borderless" },
+    { "op": "menu", "page": "close" }
+  ]
+}

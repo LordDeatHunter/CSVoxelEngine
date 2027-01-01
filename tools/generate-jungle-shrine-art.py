@@ -16,9 +16,9 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import texture_folders  # a flat texture path finds the file in its group folder
 
-BLOCKS = Path("OpenGLTest/assets/textures/blocks")
-MAP_ICON = Path("OpenGLTest/assets/textures/ui/map/jungle_shrine.png")
-MODELS = Path("OpenGLTest/assets/models/block")
+BLOCKS = Path("Voxelite/assets/textures/blocks")
+MAP_ICON = Path("Voxelite/assets/textures/ui/map/jungle_shrine.png")
+MODELS = Path("Voxelite/assets/models/block")
 N = 32
 
 # Weathered limestone gone gray-green, darkest to lightest

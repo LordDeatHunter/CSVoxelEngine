@@ -20,7 +20,7 @@ from PIL import Image
 
 CELL = 64
 VARIANTS = 4
-OUT = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "textures" / "particles" / "lava_bubble.png"
+OUT = Path(__file__).resolve().parent.parent / "Voxelite" / "assets" / "textures" / "particles" / "lava_bubble.png"
 
 
 def rgb(color):

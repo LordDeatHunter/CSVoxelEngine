@@ -1,0 +1,46 @@
+{
+  // What stands on a Dynamic world's sky islands: a wood, a plain with its flowers, a pond, the frost, the balancing
+  // stones from the ground and from above, one boulder on its point, the open sky between the islands, a look down, and a
+  // hull from close by, whose rock must read as dark blue-gray and never black. Run from Voxelite/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-ground.json      (860 for the evening; VOXEL_RENDERER=vulkan too)
+  // Shots land in visual/sky-ground/. The places are the default seed's (1337).
+  "steps": [
+    { "op": "fly", "on": true },
+
+    { "op": "teleport", "pos": [-1659.5, 540.5, 1700.5], "yaw": 45, "pitch": -30 },
+    { "op": "wait", "seconds": 24 },
+    { "op": "screenshot", "name": "wood", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1727.5, 878.5, 1824.5], "yaw": 20, "pitch": -10 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "plain", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1727.5, 826.5, 1824.5], "yaw": 30, "pitch": 50 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "hull", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1659.5, 960.5, 1900.5], "yaw": 200, "pitch": -60 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "down", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1535.5, 486.5, 1536.5], "yaw": 60, "pitch": -10 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "frost", "hideHud": true },
+
+    { "op": "teleport", "pos": [2160.5, 440.5, -575.5], "yaw": 60, "pitch": -8 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "stones", "hideHud": true },
+
+    { "op": "teleport", "pos": [2130.5, 462.5, -605.5], "yaw": 45, "pitch": -35 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "stones_above", "hideHud": true },
+
+    { "op": "teleport", "pos": [-656.5, 969.5, 58.5], "yaw": 45, "pitch": 2 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "boulder", "hideHud": true },
+
+    { "op": "teleport", "pos": [-999.5, 640.5, -299.5], "yaw": 50, "pitch": -5 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "between", "hideHud": true }
+  ]
+}

@@ -1662,7 +1662,7 @@ def _(i, k):
 # A buffalo grunts more than it lows. Its voice is the dire boar's recorded grunts, slowed to a chest twice as deep, as
 # the moss boar's is: a synthesized one read as a zap
 def grumble(clip, at, down, gain):
-    return L(f"grumble{at}", {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/dire_boar_ambient_{clip}.wav", "pitch_semitones": down},
+    return L(f"grumble{at}", {"type": "sample", "file": f"../../Voxelite/assets/sfx/dire_boar_ambient_{clip}.wav", "pitch_semitones": down},
              gain=gain, start=at, fx=[shaper(4)])
 
 
@@ -1701,7 +1701,7 @@ MOOSE_NOSE = {"type": "formant", "shift_semitones": 0, "mix": 0.6, "bands": [{"h
 
 def ough(at, clip, down, ms, gain):
     amp = env([(0, 0), (18, 1), (ms * 0.45, 0.8), (ms, 0)], "linear")
-    return L(f"ough{at}", {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/dire_boar_ambient_{clip}.wav", "pitch_semitones": down},
+    return L(f"ough{at}", {"type": "sample", "file": f"../../Voxelite/assets/sfx/dire_boar_ambient_{clip}.wav", "pitch_semitones": down},
              amp, gain, [shaper(4), MOOSE_NOSE, lp(2400)], start=at)
 
 
@@ -1755,7 +1755,7 @@ def _(i, k):
 
 # ---------------------------------------------------------------- dinosaurs
 def rumble(clip, at, down, gain):
-    return L(f"rumble{at}", {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/dire_boar_ambient_{clip}.wav", "pitch_semitones": down},
+    return L(f"rumble{at}", {"type": "sample", "file": f"../../Voxelite/assets/sfx/dire_boar_ambient_{clip}.wav", "pitch_semitones": down},
              gain=gain, start=at, fx=[shaper(5)])
 
 
@@ -1890,7 +1890,7 @@ def croc(id, at, ms, hz, gain, top=1500, swell=0.25):
 
 
 def torn(id, at, ms, down, gain, low, high, clip="dire_boar_hit_3", span=(0.12, 0.6), beat=31, swell=0.12, wild=3.0):
-    return L(id, {"type": "granular", "file": f"../../OpenGLTest/assets/sfx/{clip}.wav", "grain_ms": 70, "density_hz": 46,
+    return L(id, {"type": "granular", "file": f"../../Voxelite/assets/sfx/{clip}.wav", "grain_ms": 70, "density_hz": 46,
                   "position": env([(0, span[0]), (ms, span[1])], "linear"), "position_jitter": 0.06, "pitch_semitones": down,
                   "pitch_jitter": wild, "spread": 0.3},
              env([(0, 0), (ms * swell, 1), (ms * 0.6, 0.8), (ms, 0)], "linear"), gain,
@@ -2449,7 +2449,7 @@ def _(i, k):
 def _(i, k):
     # Before the charge. A synthesized throat reads as a zap, so the voice is the dire boar's own recorded grunts, slowed
     # to a bigger chest and run into each other; the breath, the turf and the moss on its back are made here
-    grunt = lambda clip, at, down, gain: L(f"grunt{at}", {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/dire_boar_ambient_{clip}.wav", "pitch_semitones": down},
+    grunt = lambda clip, at, down, gain: L(f"grunt{at}", {"type": "sample", "file": f"../../Voxelite/assets/sfx/dire_boar_ambient_{clip}.wav", "pitch_semitones": down},
                                            gain=gain, start=at, fx=[shaper(5)])
     return patch("", [grunt(3, 0, -3 + i, -5), grunt(1 + i, 210, -5, -2), grunt(5 - 3 * i, 520, -7 + i, 0), grunt(4, 860, -6, -4),
                       L("breath", noise("pink"), env([(0, 0), (220, 0.5), (560, 1), (1200, 0)], "linear"), -13, [bp(900 + 80 * k, 0.7), flutter(30, 8)]),
@@ -2610,7 +2610,7 @@ def _(i, k):
 
 def boar_clip(id, clip, at, down, gain, ms):
     """The game's own recorded dire boar, slowed to the moss boar's bigger chest (see moss_boar_bellow), its first `ms`."""
-    return L(id, {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/{clip}.wav", "pitch_semitones": down}, env([(0, 1), (ms * 0.6, 0.8), (ms, 0)], "linear"), gain, start=at, fx=[shaper(4)])
+    return L(id, {"type": "sample", "file": f"../../Voxelite/assets/sfx/{clip}.wav", "pitch_semitones": down}, env([(0, 1), (ms * 0.6, 0.8), (ms, 0)], "linear"), gain, start=at, fx=[shaper(4)])
 
 
 @group("moss_boar_hit", 3, -17)
@@ -3973,7 +3973,7 @@ def recorded(id, clip, at, down, gain, ms, fx=None, skip=0, attack=12):
     """One of the game's own recorded clips at another size (see moss_boar_bellow): a synthesized throat reads as a laser
     however rough it is, and a dry knock put together from noise as a wet one. `skip` leaves out the clip's slow start;
     `ms` is how long it is heard; a blow wants an `attack` of 1."""
-    return L(id, {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/{clip}.wav", "pitch_semitones": down, "start_ms": skip},
+    return L(id, {"type": "sample", "file": f"../../Voxelite/assets/sfx/{clip}.wav", "pitch_semitones": down, "start_ms": skip},
              env([(0, 0), (attack, 1), (ms * 0.65, 0.85), (ms, 0)], "linear"), gain, start=at, fx=fx or [shaper(4)])
 
 

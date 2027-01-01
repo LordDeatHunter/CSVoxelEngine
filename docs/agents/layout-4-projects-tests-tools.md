@@ -5,9 +5,9 @@ File tree (part 4 of 4): DevStudio, the dedicated server, the wiki exporter, the
 ```
 .github/workflows/                    # CI: wiki.yml builds and deploys the wiki; release.yml publishes win/linux zips of the game
                                       #   and server to a GitHub Release when a pushed commit message has [release] (dev-tools.md, "Releases")
-OpenGLTest.DevStudio/                 # the preview and authoring tool (ITEMS, ENTITIES, TREES, MACHINES, STATUES and QUESTS sections)
-  VoxelEngine.DevStudio.csproj        # the project file (references the game project)
-  GlobalUsings.cs                     # VoxelEngine.Core and the Shader alias
+Voxelite.DevStudio/                   # the preview and authoring tool (ITEMS, ENTITIES, TREES, MACHINES, STATUES and QUESTS sections)
+  Voxelite.DevStudio.csproj           # the project file (references the game project)
+  GlobalUsings.cs                     # Voxelite.Core and the Shader alias
   AnimationClock.cs                   # the playback controls of DevStudio's timeline
   StudioTab.cs                        # the sections DevStudio's left panel opens
   DebugSceneRenderer.cs               # a minimal standalone renderer for DevStudio: content registry, block atlas
@@ -66,16 +66,16 @@ OpenGLTest.DevStudio/                 # the preview and authoring tool (ITEMS, E
   WhipPreviewRenderer.cs              # draws the previewed whip's lash
   TreePreviewState.cs                 # GL-free state of the TREES tab: species, seed, step, per-step
                                       #   snapshots, ground plane and framing bounds
-OpenGLTest.Server/                    # the dedicated CLI server (see "Multiple players and chat"); the server
+Voxelite.Server/                      # the dedicated CLI server (see "Multiple players and chat"); the server
                                       #   core it runs is in the game's Networking/ServerSide/
-  VoxelEngine.Server.csproj           # the project file (references the game project)
-  GlobalUsings.cs                     # VoxelEngine.Core and VoxelEngine.Config
+  Voxelite.Server.csproj              # the project file (references the game project)
+  GlobalUsings.cs                     # Voxelite.Core and Voxelite.Config
   ServerProgram.cs                    # content load, world/port prompts, ServerLaunch, the tick loop and the signals
   ServerConsole.cs                    # the lines typed in the terminal: read on a thread, run as commands by the loop
-OpenGLTest.WikiExport/                # headless exporter for the wiki (wiki/): grows every tree species step by step
+Voxelite.WikiExport/                  # headless exporter for the wiki (wiki/): grows every tree species step by step
                                       #   over flat ground (DevStudio's TREES setup) and writes per-step cell
                                       #   diffs; CI runs it before the wiki build (`dotnet run --project
-                                      #   OpenGLTest.WikiExport -- <treesDir> [<sheetsDir>]`); also writes the lava
+                                      #   Voxelite.WikiExport -- <treesDir> [<sheetsDir>]`); also writes the lava
                                       #   spritesheet in the colors the game shows
   Program.cs                          # content load, then TreeExporter.WriteAll, SheetExporter.WriteAll, BucketSpriteExporter.WriteAll and
                                       #   MadeTileExporter.WriteAll
@@ -86,12 +86,12 @@ OpenGLTest.WikiExport/                # headless exporter for the wiki (wiki/): 
                                       #   per pulse up to maturity
   TreeStepDiff.cs                     # the cells (wood, leaf or other: vines) to write and remove between
                                       #   two steps, and Apply (the replay)
-OpenGLTest.Tests/                     # xUnit tests, headless (no window), only for what would really hurt (the functional-tests
+Voxelite.Tests/                       # xUnit tests, headless (no window), only for what would really hurt (the functional-tests
                                       #   skill's bar); a test sits beside the area of the code it tests (by the type under
                                       #   test), a probe beside the area it probes, a helper of several areas in Support/;
-                                      #   namespaces mirror the test folders (VoxelEngine.Tests.<folder>)
-  VoxelEngine.Tests.csproj            # the test project (references the game, the server and DevStudio)
-  GlobalUsings.cs                     # VoxelEngine.Core, VoxelEngine.Chunks, VoxelEngine.Content and VoxelEngine.Tests.Support
+                                      #   namespaces mirror the test folders (Voxelite.Tests.<folder>)
+  Voxelite.Tests.csproj               # the test project (references the game, the server and DevStudio)
+  GlobalUsings.cs                     # Voxelite.Core, Voxelite.Chunks, Voxelite.Content and Voxelite.Tests.Support
   Support/                     # cross-area fixtures: TestContent (the headless content load, and SwapIn/RestoreReal for the
                                #   registry-swap tests), SyntheticContentRoot (a temp asset root with N extra stone copies, so ids
                                #   pass 255), TestInventory, CastingServer (a loopback server on a flat floor with mages, mobs and
@@ -387,5 +387,5 @@ tools/                                # asset generators: models, animation clip
                                       #   models and their skins; USER_TODO.md
 ```
 
-Lantern sessions live in `OpenGLTest/src/Networking/ServerSide/LanternSessions.cs`; lantern interaction rules are covered by
-`OpenGLTest.Tests/Interaction/LanternTests.cs` and the TCP tests in `ChestServerTests`.
+Lantern sessions live in `Voxelite/src/Networking/ServerSide/LanternSessions.cs`; lantern interaction rules are covered by
+`Voxelite.Tests/Interaction/LanternTests.cs` and the TCP tests in `ChestServerTests`.

@@ -1,7 +1,7 @@
 """Deterministic generator of the yeti fur set (USER_TODO.md "Yeti fur gear"): its worn models and its icons.
 
-    OpenGLTest/assets/models/armor/{yeti_fur_hood,yeti_fur_cloak,snow_boots}.bbmodel     (skins embedded)
-    OpenGLTest/assets/textures/items/{yeti_fur_hood,yeti_fur_cloak,snow_boots}.png       (32x32)
+    Voxelite/assets/models/armor/{yeti_fur_hood,yeti_fur_cloak,snow_boots}.bbmodel       (skins embedded)
+    Voxelite/assets/textures/items/{yeti_fur_hood,yeti_fur_cloak,snow_boots}.png         (32x32)
 
 Every piece is a leather lining cut a little wider than the body part, and over it rows of fur locks: tapered wedges that
 hang from the lining, each row over the roots of the next. Neighbors in a row sit at different depths, so no two faces

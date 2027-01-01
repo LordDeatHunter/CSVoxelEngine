@@ -10,7 +10,7 @@ unit to one tile unit, each board starting at another place of its tile so no tw
 import math
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "OpenGLTest/assets/models/block/water_wheel.json"
+OUT = Path(__file__).resolve().parent.parent / "Voxelite/assets/models/block/water_wheel.json"
 C = 8.0             # the axle, in model units
 SIDES = 16          # beams of a rim, and paddles
 RIM_IN, RIM_OUT = 17.0, 19.75

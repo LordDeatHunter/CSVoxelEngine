@@ -1,7 +1,7 @@
 """Deterministic generator of the mummy, the desert's man-sized undead. Writes:
 
-    OpenGLTest/assets/models/entity/mummy.bbmodel             the model with its embedded skin and clips
-    OpenGLTest/assets/textures/entities_emissive/mummy.png    the mask of the one eye that glows through the wraps
+    Voxelite/assets/models/entity/mummy.bbmodel               the model with its embedded skin and clips
+    Voxelite/assets/textures/entities_emissive/mummy.png      the mask of the one eye that glows through the wraps
 
 Rig: the humanoid contract (Torso > Head, ArmL, ArmR, and the top-level LegL, LegR) with a joint more in each limb
 (ArmR > ForearmR, LegR > ShinR and their left twins), Head > Jaw, and five loose linen strips that hang and sway:

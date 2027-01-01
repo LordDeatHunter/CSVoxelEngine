@@ -7,7 +7,7 @@
       "id": "lid",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_3.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_3.wav",
         "pitch_semitones": -11,
         "start_ms": 0
       },
@@ -52,7 +52,7 @@
       "id": "earth30",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_2.wav",
         "pitch_semitones": -12,
         "start_ms": 0
       },
@@ -98,7 +98,7 @@
       "id": "earth330",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_4.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_4.wav",
         "pitch_semitones": -9,
         "start_ms": 0
       },
@@ -381,7 +381,7 @@
       "id": "stand",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_rattle_3.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_rattle_3.wav",
         "pitch_semitones": -6.0,
         "start_ms": 0
       },
@@ -488,7 +488,7 @@
       "id": "bone560_0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_2.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_2.wav",
         "pitch_semitones": -2.9,
         "start_ms": 0
       },
@@ -534,7 +534,7 @@
       "id": "bone560_1",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_7.wav",
         "pitch_semitones": -3.9,
         "start_ms": 0
       },
@@ -580,7 +580,7 @@
       "id": "bone560_2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_4.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_4.wav",
         "pitch_semitones": -1.2,
         "start_ms": 0
       },
@@ -626,7 +626,7 @@
       "id": "bone560_3",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_5.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_5.wav",
         "pitch_semitones": -5.1,
         "start_ms": 0
       },
@@ -672,7 +672,7 @@
       "id": "bone560_4",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_4.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_4.wav",
         "pitch_semitones": -4.4,
         "start_ms": 0
       },
@@ -718,7 +718,7 @@
       "id": "bone560_5",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_1.wav",
         "pitch_semitones": -3.1,
         "start_ms": 0
       },
@@ -764,7 +764,7 @@
       "id": "bone560_6",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_1.wav",
         "pitch_semitones": -3.1,
         "start_ms": 0
       },

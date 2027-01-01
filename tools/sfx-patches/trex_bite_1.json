@@ -67,7 +67,7 @@
       "id": "rumble0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_1.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_1.wav",
         "pitch_semitones": -8.0
       },
       "gain_db": -3,
@@ -83,7 +83,7 @@
       "id": "rumble105",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_5.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_5.wav",
         "pitch_semitones": -13.0
       },
       "gain_db": -3,
@@ -100,7 +100,7 @@
       "id": "teeth",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_1.wav",
         "pitch_semitones": -1,
         "start_ms": 44
       },
@@ -146,7 +146,7 @@
       "id": "crack",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_1.wav",
         "pitch_semitones": -9,
         "start_ms": 6
       },

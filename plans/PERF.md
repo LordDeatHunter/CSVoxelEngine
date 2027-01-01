@@ -5,7 +5,7 @@
 ## Status
 
 Tests cited by name here may be gone: the 2026-12-27 test cleanup kept only what a bug would really hurt
-(`git log -S <name> -- OpenGLTest.Tests` finds a removed one).
+(`git log -S <name> -- Voxelite.Tests` finds a removed one).
 
 Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and the early C#/R# ids code
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
@@ -78,7 +78,7 @@ every method unoptimized, and the runtime swaps a busy loop method for optimized
 a method on the main thread. While flying that was 37-40 ms in 10-14 frames; the ReadyToRun publish that `release.yml` makes had 3-5 ms in 2-3
 frames, worst 2 ms, and a third of the JIT time at load. So a rare 3-8 ms spike in a local run, in a different section each time (`fluidWake`,
 `entities`), is likely this: check `System.Runtime.JitInfo.GetCompilationTime(currentThread: true)` around it before looking for a cause, and
-judge worst frames on a publish (`dotnet publish OpenGLTest/VoxelEngine.csproj -c Release -r win-x64 --self-contained -p:PublishReadyToRun=true
+judge worst frames on a publish (`dotnet publish Voxelite/Voxelite.csproj -c Release -r win-x64 --self-contained -p:PublishReadyToRun=true
 -o <dir>`, scenario given as an absolute path). `DOTNET_TC_QuickJitForLoops=0` and `DOTNET_TieredPGO=0` do not remove them.
 
 **Use `python tools/perf-bench.py run`** (about a minute; see "Benchmarking" in `docs/agents/dev-tools.md`): fps, 1% low, percentiles, CPU
@@ -86,10 +86,10 @@ and GPU rows and what the slowest frames did, for a settled, a streaming and a c
 whenever the change can be switched at runtime; two builds need `--exe` pairs and at least 4 rounds. The older recipe:
 
 Follow `.claude/skills/perf-capture/SKILL.md`: Release only, interleaved before/after pairs in a git
-worktree, `// TEMP-DIAG` counters stripped before commit. The fly, run from `OpenGLTest/`:
+worktree, `// TEMP-DIAG` counters stripped before commit. The fly, run from `Voxelite/`:
 
 ```powershell
-$env:VOXEL_DEBUG='1'; $env:VOXEL_TIME='60'; $env:VOXEL_SCRIPT='visual-examples/perf-fly.json'; dotnet run --project VoxelEngine.csproj -c Release --no-build
+$env:VOXEL_DEBUG='1'; $env:VOXEL_TIME='60'; $env:VOXEL_SCRIPT='visual-examples/perf-fly.json'; dotnet run --project Voxelite.csproj -c Release --no-build
 ```
 
 Scenarios: `perf-fly` (10 s settle at spawn, sprint legs over land, the bay near (228,-138), a far
@@ -97,7 +97,7 @@ teleport to (-120,100)), `tree-perf`, `lod-horizon`. Headless probes, one per in
 filter run in parallel collections and inflate the mesh probe by ~25%), from the repo root:
 
 ```powershell
-dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --filter "FullyQualifiedName~<Probe>" --logger "console;verbosity=detailed"
+dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release --filter "FullyQualifiedName~<Probe>" --logger "console;verbosity=detailed"
 ```
 
 The probes assert no timing, print through `ITestOutputHelper` and carry `[Trait("Category", "Probe")]`, so a

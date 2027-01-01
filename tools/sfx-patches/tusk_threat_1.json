@@ -67,7 +67,7 @@
       "id": "grunt",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/boar_ambient_3.wav",
+        "file": "../../Voxelite/assets/sfx/boar_ambient_3.wav",
         "pitch_semitones": -3.0,
         "start_ms": 0
       },
@@ -113,7 +113,7 @@
       "id": "on",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/boar_ambient_1.wav",
+        "file": "../../Voxelite/assets/sfx/boar_ambient_1.wav",
         "pitch_semitones": -1.0,
         "start_ms": 0
       },

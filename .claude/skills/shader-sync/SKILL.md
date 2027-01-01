@@ -1,6 +1,6 @@
 ---
 name: shader-sync
-description: List of GLSL blocks and C# constants in CSVoxelEngine that must be edited together (SkySample copies, wave/sway blocks, tint gain, light-tint decode, sRGB twins). Use whenever you touch any shader under assets/shaders or a GL-free twin class.
+description: List of GLSL blocks and C# constants in Voxelite that must be edited together (SkySample copies, wave/sway blocks, tint gain, light-tint decode, sRGB twins). Use whenever you touch any shader under assets/shaders or a GL-free twin class.
 ---
 
 # Shader / twin sync
@@ -62,5 +62,5 @@ Several pieces of logic exist in more than one place on purpose. Change one and 
 - Growing the leaf-sway or water/lava wave amplitude in `test-vertex.glsl` or `shadow-vertex.glsl` means rechecking `ReflectionCull.VertexLiftBlocks` (the mirror's below-plane cull margin, derived from those amplitudes).
 - Writing `FragGlow` is not enough to bloom: the glow buffer is only attached between `WorldRenderer.SetGlow(true)` and `(false)`,
   so the draw call must sit inside, and every shader drawn there must declare the output. Film it on and off at night to prove it.
-- Shaders are loaded from `OpenGLTest/assets/shaders` source at runtime. A temporary debug patch goes there; restore it (`git diff` clean) and do not edit the bin copy.
+- Shaders are loaded from `Voxelite/assets/shaders` source at runtime. A temporary debug patch goes there; restore it (`git diff` clean) and do not edit the bin copy.
 - Run the full test suite, then a scripted visual check (`visual-verify` skill; `linear-lighting.json` at VOXEL_TIME 147 (day), 1014 (sunset), 1494 (night) covers most lighting changes, `sky.json` the SkySample).

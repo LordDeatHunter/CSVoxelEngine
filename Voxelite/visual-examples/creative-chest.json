@@ -1,0 +1,57 @@
+{
+  // Creative players and chests: run with VOXEL_SCRIPT=visual-examples/creative-chest.json VOXEL_TIME=147 from Voxelite/.
+  // Shots land in visual/creative-chest/. On a flat test world a creative player who owns nothing presses a number key over
+  // a catalog row (one is granted and shown in that slot), then fills an open chest from the catalog with a shift-click,
+  // a ctrl-click (the amount popup) and a drag, and takes a stack out again by a drag.
+  "testWorld": { "floor": { "top": 20 } },
+  "steps": [
+    { "op": "teleport", "pos": [0.5, 22.7, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "creative" },
+    { "op": "wait", "seconds": 6 },
+    { "op": "setblock", "pos": [0, 21, -3], "block": "wooden_chest", "state": 1 },
+    { "op": "wait", "seconds": 1 },
+
+    { "op": "panel", "open": true },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "search", "text": "coal", "clear": true },
+    { "op": "hover", "pos": [300, 254] },
+    { "op": "panelinput", "action": "key", "slot": 7 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "number-key" },
+    { "op": "panel", "open": false },
+    { "op": "wait", "seconds": 0.3 },
+
+    { "op": "chest", "pos": [0, 21, -3] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "search", "text": "flint", "clear": true },
+    { "op": "panelinput", "action": "click", "hold": "shift" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "shift-click" },
+
+    { "op": "search", "text": "cobblestone", "clear": true },
+    { "op": "panelinput", "action": "click", "hold": "ctrl" },
+    { "op": "amount", "action": "type", "text": "25" },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "ctrl-click-popup" },
+    { "op": "amount", "action": "press", "text": "confirm" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "ctrl-click-done" },
+
+    { "op": "search", "text": "iron bucket", "clear": true },
+    { "op": "panelinput", "action": "press" },
+    { "op": "hover", "pos": [1000, 600] },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "drag-lifted" },
+    { "op": "panelinput", "action": "release" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "drag-done" },
+
+    { "op": "hover", "pos": [1000, 233] },
+    { "op": "panelinput", "action": "press" },
+    { "op": "hover", "pos": [300, 600] },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "panelinput", "action": "release" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "taken-out" }
+  ]
+}

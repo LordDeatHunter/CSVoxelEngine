@@ -7,7 +7,7 @@
       "id": "fangs",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/scarab_snap_1.wav",
+        "file": "../../Voxelite/assets/sfx/scarab_snap_1.wav",
         "pitch_semitones": -7,
         "start_ms": 0
       },
@@ -52,7 +52,7 @@
       "id": "flesh",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_5.wav",
+        "file": "../../Voxelite/assets/sfx/squish_5.wav",
         "pitch_semitones": -8,
         "start_ms": 0
       },
@@ -105,7 +105,7 @@
       "id": "shell",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_1.wav",
         "pitch_semitones": -9,
         "start_ms": 0
       },

@@ -1018,7 +1018,7 @@ against the materials' room, not the tools' (`Inventory.RoomOf`). A client predi
 
 **Waystones on a server (W-6, protocol 24).** The server is authoritative and the screens stay the client's. A connected
 client's right-click on a waystone only raises its usual `Use` intent (`WaystoneInput.OpenFromStation` does nothing then): the
-server's replay claims `RightClickOutcome.Waystone` and `WaystoneSessions.OnActivated` (`OpenGLTest.Server`) discovers it for
+server's replay claims `RightClickOutcome.Waystone` and `WaystoneSessions.OnActivated` (`Voxelite.Server`) discovers it for
 that player (`World.Waystones.DiscoverWaystoneFor` at `World.RightClick.LastWaystoneCell`), remembers it as the waystone the player stands at
 (`ServerPlayer.AtWaystone`), and answers with the player's `WaystoneRows` and a `WaystoneOpened` (cell, name, may rename, new
 to the player), which the client's `WaystoneMirror` (`ClientSession.Waystones`) hands to `WaystoneInput.Update` to open the

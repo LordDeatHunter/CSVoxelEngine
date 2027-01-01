@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Move-diff residue check for behavior-preserving refactors in CSVoxelEngine.
+"""Move-diff residue check for behavior-preserving refactors in Voxelite.
 
 A god-class split or a folder move should remove lines from one place and add the same lines
 somewhere else. This script pairs every removed line with an added one and prints only what

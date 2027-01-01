@@ -1,6 +1,6 @@
 // Converts the game's raw scenario screenshots (visual/wiki-<scenario>/NN-<slug>.png) into the WebP files the
 // wiki ships (public/screenshots/<slug>.webp). Local only: CI never runs it, it publishes the committed WebP.
-//   npm run shots                     reads ../OpenGLTest/visual
+//   npm run shots                     reads ../Voxelite/visual
 //   npm run shots -- <visual dir>
 import fs from 'node:fs'
 import path from 'node:path'
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const wikiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const source = path.resolve(process.argv[2] ?? path.join(wikiRoot, '../OpenGLTest/visual'))
+const source = path.resolve(process.argv[2] ?? path.join(wikiRoot, '../Voxelite/visual'))
 const outDir = path.join(wikiRoot, 'public/screenshots')
 const manifest = JSON.parse(fs.readFileSync(path.join(wikiRoot, 'data/screenshots.json'), 'utf8'))
 

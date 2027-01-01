@@ -100,7 +100,7 @@
       "id": "flesh",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_2.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_2.wav",
         "pitch_semitones": -14.0,
         "start_ms": 0
       },
@@ -167,7 +167,7 @@
       "id": "more",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_4.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_4.wav",
         "pitch_semitones": -12.0,
         "start_ms": 0
       },

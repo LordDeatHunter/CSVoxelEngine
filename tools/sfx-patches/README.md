@@ -1,6 +1,6 @@
 # Sound effect patches
 
-Every synthesized clip under `OpenGLTest/assets/sfx` has its source here: one sfxer patch per clip,
+Every synthesized clip under `Voxelite/assets/sfx` has its source here: one sfxer patch per clip,
 `<clip>.json`, where the clip's group is its name without the trailing `_N` (`place_stone_2` is the second
 variant of `place_stone`). The game picks a random variant of a group each time it plays.
 

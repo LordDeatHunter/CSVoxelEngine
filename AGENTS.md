@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository.
 
 ## Project overview
 
-A Minecraft-style voxel engine written in C# on .NET 10, using **Silk.NET** (windowing, input, OpenGL bindings) and StbImageSharp for texture loading. It renders an infinite, procedurally generated world (FastNoiseLite OpenSimplex2 noise) with chunk streaming, an underground of 3D-noise caves, worm-carved tunnels and heightmap ravines, a hell of endless cavern layers below a barrier band and floating sky islands above the clouds (see "Layers: hell below, sky above"), binary greedy chunk meshing with ambient occlusion (plain cubes are culled by bitmask and merged into larger quads wherever the result is pixel-identical; procedural blocks and fluids keep per-quad emitters — see "Chunk meshing"), frustum culling, block breaking/placement via raycast, and simple player physics (gravity, jumping, collision). The player spawns standing on the terrain at the origin (`SpawnOverrides.SpawnPosition`), or where they left a saved world; worlds are created, listed and opened from a main menu and saved to disk (see "Launch flow" and "Saves").
+Voxelite is a Minecraft-style voxel engine written in C# on .NET 10, using **Silk.NET** (windowing, input, OpenGL bindings) and StbImageSharp for texture loading. It renders an infinite, procedurally generated world (FastNoiseLite OpenSimplex2 noise) with chunk streaming, an underground of 3D-noise caves, worm-carved tunnels and heightmap ravines, a hell of endless cavern layers below a barrier band and floating sky islands above the clouds (see "Layers: hell below, sky above"), binary greedy chunk meshing with ambient occlusion (plain cubes are culled by bitmask and merged into larger quads wherever the result is pixel-identical; procedural blocks and fluids keep per-quad emitters — see "Chunk meshing"), frustum culling, block breaking/placement via raycast, and simple player physics (gravity, jumping, collision). The player spawns standing on the terrain at the origin (`SpawnOverrides.SpawnPosition`), or where they left a saved world; worlds are created, listed and opened from a main menu and saved to disk (see "Launch flow" and "Saves").
 
 Two renderers share one code path: **OpenGL** (the default) and **Vulkan 1.3** (the Renderer setting, applied on restart),
 which is an implementation of the GL calls the game makes, under `src/Graphics/Vulkan/` (see "The Vulkan renderer" in
@@ -20,16 +20,15 @@ provides it, but **macOS (stuck at GL 4.1) is no longer supported**. The opaque 
 (the Hi-Z occlusion cull, which zeroes culled commands in the indirect buffer in place; see "Chunk
 drawing"), another 4.3+ core feature.
 
-The game is one project under `OpenGLTest/`; DevStudio (`OpenGLTest.DevStudio/`) and the dedicated server (`OpenGLTest.Server/`) are separate executables that reference it, as is the wiki data exporter (`OpenGLTest.WikiExport/`, see the `layout-*` docs). Historical naming quirks to be aware of:
+The game is one project under `Voxelite/`; DevStudio (`Voxelite.DevStudio/`) and the dedicated server (`Voxelite.Server/`) are separate executables that reference it, as is the wiki data exporter (`Voxelite.WikiExport/`, see the `layout-*` docs).
 
-- The solution is `VoxelEngine.sln`, the project folder is `OpenGLTest/`, the csproj is `OpenGLTest/VoxelEngine.csproj`, and all code lives under the `VoxelEngine` root namespace with one sub-namespace per folder (see "Code organization"). Keep a new file in the namespace its folder maps to.
-- Verification is by building and running the game **and** by the xUnit tests in `OpenGLTest.Tests/` (headless, no window: `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release`) plus the scripted visual scenarios under `OpenGLTest/visual-examples/` (see `VOXEL_SCRIPT` below). There is no CI.
+Verification is by building and running the game **and** by the xUnit tests in `Voxelite.Tests/` (headless, no window: `dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release`) plus the scripted visual scenarios under `Voxelite/visual-examples/` (see `VOXEL_SCRIPT` below). There is no CI.
 
 ## Build and run
 
 ```powershell
-dotnet build VoxelEngine.sln -c Release
-dotnet run --project OpenGLTest/VoxelEngine.csproj -c Release
+dotnet build Voxelite.sln -c Release
+dotnet run --project Voxelite/Voxelite.csproj -c Release
 ```
 
 Always build and run **Release**. Debug is several times slower in the voxel loops (mesh
@@ -157,33 +156,33 @@ touch a file that violates one of them, fixing it is in scope.
   root holds the app entry and core types only; a new file goes into the folder of its area
   (a new feature area gets a new folder), never into a catch-all. `Networking/` is split into
   its shared protocol (the folder root), `Client/` and `ServerSide/` (not `Server/`, which would read
-  as the dedicated server's `VoxelEngine.Server`); every src folder stays near ~30 files (`WorldGen/` is at
+  as the dedicated server's `Voxelite.Server`); every src folder stays near ~30 files (`WorldGen/` is at
   31, its worldgen core types; its generators already sit in `Features/`, `Hell/` and `Trees/`), so the god-class
   split-outs land in their area's folder without crowding it.
-- **Namespaces mirror the folder tree.** Root namespace is `VoxelEngine`; a file in
-  `OpenGLTest/src/WorldGen/Trees/` declares `namespace VoxelEngine.WorldGen.Trees;`, and only
+- **Namespaces mirror the folder tree.** Root namespace is `Voxelite`; a file in
+  `Voxelite/src/WorldGen/Trees/` declares `namespace Voxelite.WorldGen.Trees;`, and only
   the six files directly in `src/` (Program, World, WorldPhase, WorldLoadGate, WorldSeed,
-  BlockType) are in `VoxelEngine` itself. The tests mirror their own tree the same way:
-  `OpenGLTest.Tests/Chunks/` is `VoxelEngine.Tests.Chunks` and the shared fixtures in
-  `Support/` are `VoxelEngine.Tests.Support` (no test sits at the project root); the server and
-  DevStudio are flat (`VoxelEngine.Server`, `VoxelEngine.DevStudio`). Moving a file
+  BlockType) are in `Voxelite` itself. The tests mirror their own tree the same way:
+  `Voxelite.Tests/Chunks/` is `Voxelite.Tests.Chunks` and the shared fixtures in
+  `Support/` are `Voxelite.Tests.Support` (no test sits at the project root); the server and
+  DevStudio are flat (`Voxelite.Server`, `Voxelite.DevStudio`). Moving a file
   means changing its namespace line and letting the compiler name the usings to add. Never
   park a new file in the root namespace out of convenience; never add an unrelated type to
   whichever namespace a file happened to have. Each project keeps a short, deliberate
-  `GlobalUsings.cs` at its root beside the csproj (`OpenGLTest/GlobalUsings.cs`,
-  `OpenGLTest.Tests/GlobalUsings.cs`, `OpenGLTest.Server/GlobalUsings.cs`,
-  `OpenGLTest.DevStudio/GlobalUsings.cs`) listing only the namespaces most of that
-  project's files need: `VoxelEngine.Core` everywhere (the `Vector2Utils`/`Vector3Utils`
-  extension methods, `MathUtils`, `Log`) and `VoxelEngine.Config` everywhere (the per-domain tuning
-  constants, read by the game, the server, DevStudio and the tests alike), plus `VoxelEngine.Chunks`,
-  `VoxelEngine.Content` and `VoxelEngine.Tests.Support` in the test project. Everything else is
+  `GlobalUsings.cs` at its root beside the csproj (`Voxelite/GlobalUsings.cs`,
+  `Voxelite.Tests/GlobalUsings.cs`, `Voxelite.Server/GlobalUsings.cs`,
+  `Voxelite.DevStudio/GlobalUsings.cs`) listing only the namespaces most of that
+  project's files need: `Voxelite.Core` everywhere (the `Vector2Utils`/`Vector3Utils`
+  extension methods, `MathUtils`, `Log`) and `Voxelite.Config` everywhere (the per-domain tuning
+  constants, read by the game, the server, DevStudio and the tests alike), plus `Voxelite.Chunks`,
+  `Voxelite.Content` and `Voxelite.Tests.Support` in the test project. Everything else is
   an explicit `using` in the files that use it, including a using that only an XML `cref`
   needs (a doc build, `-p:GenerateDocumentationFile=true`, counts it as used; the plain build
   checks neither crefs nor unused usings). The game and DevStudio also carry
-  `global using Shader = VoxelEngine.Graphics.Shader;`, because `Silk.NET.OpenGL` has a
+  `global using Shader = Voxelite.Graphics.Shader;`, because `Silk.NET.OpenGL` has a
   `Shader` struct too; `Plane` likewise clashes with `System.Numerics.Plane`, so a cref to the
-  engine's is written `VoxelEngine.Data.Plane`. The vendored `Core/FastNoiseLite.cs` carries
-  `namespace VoxelEngine.Core;` as its only local edit.
+  engine's is written `Voxelite.Data.Plane`. The vendored `Core/FastNoiseLite.cs` carries
+  `namespace Voxelite.Core;` as its only local edit.
 - **American English** in identifiers, comments and docs — `color` (not colour), `behavior`,
   `initializer`, `center`, `gray`, `normalize`, `canceled`, `traveled`, `catalog`, `license`,
   `meter`. Applies to renames of existing symbols too.
@@ -214,5 +213,5 @@ Two tiers, cheapest that fits (details in `.claude/workflows/README.md`): **dire
 - XML doc comments (`/// <summary>`) on classes and non-obvious public methods; brief `//` comments explaining *why* for tricky logic. Match the existing density — the code is moderately commented.
 - **New blocks go in JSON, not C#.** When a block has to behave differently, prefer a new data flag on `BlockDefinition`/`BlockType` that every call site reads over another per-id branch in gameplay code — the point of the content registry is that `World`, `ExplosionManager` and the mesher ask "what does this block do?" instead of "which block is this?".
 - `FastNoiseLite.cs` is vendored third-party code — do not reformat or refactor it.
-- xUnit tests live in `OpenGLTest.Tests/` — run `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release`. They cover headless logic and simulated gameplay without a window (fixture: `Support/TestContent.cs`); add a test only for something critical (see "Few tests, only for what matters"), and only when there is a *rule* to lock down. A test must assert behavior (a gate, a formula, a state transition, an invariant that survives content tuning), never a constant, a layout number, a content literal or a starting-stock/seed count (`Assert.Equal(1, inventory holds one converter)` is exactly as pointless as pinning a block's hardness) — see the `functional-tests` skill's ban list for the full rule and rewrite table. Verify feel-in-game by running the game and using the `X` debug overlay (FPS, position, grounded state). Watch the console for chunk generation errors — worker threads catch and log exceptions rather than crashing.
+- xUnit tests live in `Voxelite.Tests/` — run `dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release`. They cover headless logic and simulated gameplay without a window (fixture: `Support/TestContent.cs`); add a test only for something critical (see "Few tests, only for what matters"), and only when there is a *rule* to lock down. A test must assert behavior (a gate, a formula, a state transition, an invariant that survives content tuning), never a constant, a layout number, a content literal or a starting-stock/seed count (`Assert.Equal(1, inventory holds one converter)` is exactly as pointless as pinning a block's hardness) — see the `functional-tests` skill's ban list for the full rule and rewrite table. Verify feel-in-game by running the game and using the `X` debug overlay (FPS, position, grounded state). Watch the console for chunk generation errors — worker threads catch and log exceptions rather than crashing.
 - Branch naming follows feature work off `master` (current work is on `worldgen`). Commit messages are short imperative sentences ("Add block placement", "Fix performance").

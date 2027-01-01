@@ -7,7 +7,7 @@
       "id": "wrench",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_rock_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_rock_1.wav",
         "pitch_semitones": -2.0,
         "start_ms": 42
       },

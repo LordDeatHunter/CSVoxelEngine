@@ -17,7 +17,7 @@ from PIL import Image
 
 import chest_upgrade_designs as designs
 
-ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "OpenGLTest", "assets")
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Voxelite", "assets")
 HEADER = """// The static twin of the %s chest (the icon, the held block, drops and break pieces): the shut chest of
 // chest_%s.bbmodel, box for box. Written by tools/generate-chest-models.py from tools/chest_upgrade_designs.py.
 """

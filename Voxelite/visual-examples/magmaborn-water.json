@@ -1,0 +1,43 @@
+{
+  // Hell mobs stand fire and water hurts the magmaborn: run with VOXEL_SCRIPT=visual-examples/magmaborn-water.json
+  // VOXEL_TIME=147 from Voxelite/. Shots land in visual/magmaborn-water/.
+  // A flat test world with a shallow lava pool on the left and a shallow water pool on the right, each walled in. The camera
+  // hovers over the ground between them. "lava_start" / "lava_later": a magmaborn and a hellbrute stand in the lava with
+  // full health while the goblin beside them burns away. "water_start": a second magmaborn in the water, steaming, its
+  // health falling; "water_later": nearly dead or gone, while the hellbrute dropped in with it is unhurt.
+  "testWorld": {
+    "floor": { "thickness": 8 },
+    "shapes": [
+      { "shape": "box", "block": "stone", "min": [-10, 1, -14], "max": [-2, 2, -6] },
+      { "shape": "box", "block": "lava", "min": [-9, 1, -13], "max": [-3, 1, -7] },
+      { "shape": "box", "block": "air", "min": [-9, 2, -13], "max": [-3, 2, -7] },
+      { "shape": "box", "block": "stone", "min": [2, 1, -14], "max": [10, 2, -6] },
+      { "shape": "box", "block": "water", "min": [3, 1, -13], "max": [9, 1, -7] },
+      { "shape": "box", "block": "air", "min": [3, 2, -13], "max": [9, 2, -7] }
+    ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [-5.5, 6.5, 1.5], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "spawn", "entity": "magmaborn", "pos": [-7.5, 1.6, -10.5] },
+    { "op": "spawn", "entity": "hellbrute", "pos": [-5.5, 1.6, -11.5] },
+    { "op": "spawn", "entity": "goblin", "pos": [-3.9, 1.6, -9.5] },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "lava_start" },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "lava_later" },
+    { "op": "damage", "amount": 1000 },
+    { "op": "teleport", "pos": [6.5, 6.5, 1.5], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "spawn", "entity": "magmaborn", "pos": [4.9, 1.6, -10.5] },
+    { "op": "spawn", "entity": "hellbrute", "pos": [7.5, 1.6, -10.5] },
+    { "op": "wait", "seconds": 0.9 },
+    { "op": "screenshot", "name": "water_start" },
+    { "op": "wait", "seconds": 1.4 },
+    { "op": "screenshot", "name": "water_later" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "water_after" }
+  ]
+}

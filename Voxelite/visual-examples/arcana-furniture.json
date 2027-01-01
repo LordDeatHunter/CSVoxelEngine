@@ -1,0 +1,40 @@
+{
+  // The spell table, the alembic and the orb table side by side ("front", "right", "left", "above"), the last two joined by
+  // a gas pipe at their ports ("piped") and all three as items ("icons"). Run with VOXEL_SCRIPT=visual-examples/arcana-furniture.json
+  // from Voxelite/, once with VOXEL_TIME=147 (day) and once at night, in both renderers. Shots land in visual/arcana-furniture/.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [146.5, 15.6, 279.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "setblock", "pos": [146, 14, 256], "block": "spell_table" },
+    { "op": "setblock", "pos": [148, 14, 256], "block": "alembic" },
+    { "op": "setblock", "pos": [148, 15, 256], "block": "alembic_upper" },
+    { "op": "setblock", "pos": [150, 14, 256], "block": "orb_table" },
+    { "op": "setblock", "pos": [148, 14, 262], "block": "alembic" },
+    { "op": "setblock", "pos": [148, 15, 262], "block": "alembic_upper" },
+    { "op": "setblock", "pos": [149, 14, 262], "block": "gas_pipe" },
+    { "op": "setblock", "pos": [150, 14, 262], "block": "orb_table" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "teleport", "pos": [148.5, 15.7, 260.6], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "front", "hideHud": true },
+    { "op": "teleport", "pos": [151.8, 16.6, 258.6], "yaw": -135, "pitch": -28 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "right", "hideHud": true },
+    { "op": "teleport", "pos": [145.2, 16.6, 258.6], "yaw": -45, "pitch": -28 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "left", "hideHud": true },
+    { "op": "teleport", "pos": [148.5, 18.4, 257.6], "yaw": -90, "pitch": -65 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "above", "hideHud": true },
+    { "op": "teleport", "pos": [149.5, 15.4, 264.6], "yaw": -90, "pitch": -8 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "piped", "hideHud": true },
+    { "op": "give", "block": "alembic", "count": 1 },
+    { "op": "give", "block": "orb_table", "count": 1 },
+    { "op": "give", "block": "spell_table", "count": 1 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "icons" }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Deterministic generator of the savanna's ostrich. Writes, under OpenGLTest/assets/models:
+"""Deterministic generator of the savanna's ostrich. Writes, under Voxelite/assets/models:
 
     entity/ostrich.bbmodel     the bird with its embedded skin, clips and saddle
     item/ostrich_egg.bbmodel   the egg as it lies on the ground and in a hand

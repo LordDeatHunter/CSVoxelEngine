@@ -1,4 +1,4 @@
-"""Deterministic generator of the two freshwater fish. Writes, under OpenGLTest/assets:
+"""Deterministic generator of the two freshwater fish. Writes, under Voxelite/assets:
 
     models/entity/trout.bbmodel, catfish.bbmodel     models with embedded skins, on the salmon's rig and clip names
     textures/items/{raw,cooked}_{trout,catfish}.png  their 32x32 drops, siblings of the salmon's and the cod's
@@ -24,7 +24,7 @@ kit = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(kit)
 ramp, hash2, wave = kit.ramp, kit.hash2, kit.wave
 
-ASSETS = HERE.parent / "OpenGLTest" / "assets"
+ASSETS = HERE.parent / "Voxelite" / "assets"
 ENTITIES = ASSETS / "models" / "entity"
 ITEMS = ASSETS / "textures" / "items"
 DENSITY = 4  # the salmon's: four texels to a model unit

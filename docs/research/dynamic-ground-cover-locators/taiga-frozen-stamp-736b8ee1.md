@@ -4,7 +4,7 @@ Status: unrun source candidate. This follows the accepted public admission obser
 
 ## Frozen source and sites
 
-`OpenGLTest.Tests/WorldGen/Features/TaigaFernFrozenFillTests.cs` is an ordinary compiled GL-free test using the existing `Worldgen seed` nonparallel collection. Seed 1337 with `WorldGenProfile.Dynamic` is applied only while no live world exists and reset to `WorldSeed.Default` in `finally`. Content is loaded through `TestContent.EnsureLoaded()`.
+`Voxelite.Tests/WorldGen/Features/TaigaFernFrozenFillTests.cs` is an ordinary compiled GL-free test using the existing `Worldgen seed` nonparallel collection. Seed 1337 with `WorldGenProfile.Dynamic` is applied only while no live world exists and reset to `WorldSeed.Default` in `finally`. Content is loaded through `TestContent.EnsureLoaded()`.
 
 The two sites are the first two verified public Taiga/no-snow/tuft/fern admissions with suitable column metadata, and are the entire fixture:
 
@@ -40,4 +40,4 @@ Four real fills imply at least `4 × 16³ = 16,384` source-addressed chunk cells
 
 ## Proposed Release execution, held pending root grant
 
-After root reviews the exact committed source and grants a window: one `DOTNET_ROLL_FORWARD=LatestMajor dotnet build VoxelEngine.sln -c Release`, exact discovery of `VoxelEngine.Tests.WorldGen.Features.TaigaFernFrozenFillTests.FrozenWarmEdgeTaigaFernsReachNormalAndPlannerProbeSurface`, then one focused `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build --no-restore --filter FullyQualifiedName=VoxelEngine.Tests.WorldGen.Features.TaigaFernFrozenFillTests.FrozenWarmEdgeTaigaFernsReachNormalAndPlannerProbeSurface` with TRX and raw argv/cwd/scoped environment/exits/logs and executed DLL copies. This proposal authorizes no execution now and makes no pass claim. Root may stop or change scope after source review.
+After root reviews the exact committed source and grants a window: one `DOTNET_ROLL_FORWARD=LatestMajor dotnet build Voxelite.sln -c Release`, exact discovery of `Voxelite.Tests.WorldGen.Features.TaigaFernFrozenFillTests.FrozenWarmEdgeTaigaFernsReachNormalAndPlannerProbeSurface`, then one focused `dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release --no-build --no-restore --filter FullyQualifiedName=Voxelite.Tests.WorldGen.Features.TaigaFernFrozenFillTests.FrozenWarmEdgeTaigaFernsReachNormalAndPlannerProbeSurface` with TRX and raw argv/cwd/scoped environment/exits/logs and executed DLL copies. This proposal authorizes no execution now and makes no pass claim. Root may stop or change scope after source review.

@@ -1,9 +1,9 @@
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen.Features;
+namespace Voxelite.Tests.WorldGen.Features;
 
 /// <summary>
 /// Opt-in, fixed locally aligned Taiga admission observation. Outside the default test project;

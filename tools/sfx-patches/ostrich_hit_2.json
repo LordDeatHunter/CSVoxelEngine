@@ -7,7 +7,7 @@
       "id": "bark",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
+        "file": "../../Voxelite/assets/sfx/crow_caw_1.wav",
         "pitch_semitones": -11,
         "start_ms": 45
       },

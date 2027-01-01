@@ -1,0 +1,129 @@
+namespace Voxelite.Config;
+
+/// <summary>
+/// Lighting tuning: the cutout alpha test and atlas filtering, voxel light spread, the sun shadow
+/// cascades, point and fire lights, the world fog, the tonemap exposure and eye adaptation.
+/// </summary>
+public static class LightingConfig
+{
+    // Alpha-test threshold of cutout blocks (leaves, flowers): the world pass's uAlphaCutoff and
+    // the target CutoutMipmap preserves coverage at. Must match the `.a < 0.5` literals in
+    // shadow-fragment.glsl and the lodLeaves test in test-fragment.glsl.
+    public const float AlphaCutoff = 0.5f;
+
+    // Anisotropic filtering of the block and material atlases, which sample their mip chains
+    // (TextureLoader.UploadArray's sampleMips). Clamped to the driver's maximum at upload.
+    public const float AtlasAnisotropy = 8f;
+
+    // Brightness of a vertex at the darkest baked AO level (both sides of the corner occluded).
+    // The shade multiplies all of a face's light, so 0 would render every face whose four
+    // corners are enclosed (the floor of a 1x1 shaft) pitch black however lit its cell is.
+    // Levels 1..3 ramp linearly from here to 1.
+    public const float VertexAoFloor = 0.25f;
+
+    // Directional shadow map resolution (depth texture is Size x Size)
+    public const int ShadowMapSize = 2048;
+
+    // Half-extent in blocks of the shadow camera's ortho box around the view target
+    public const float ShadowRadiusBlocks = 90f;
+
+    // Half-extent in blocks of the far shadow cascade: a coarse, silhouette-only box sampled
+    // where the near box fades out. The near box's fade band must lie inside the far box's
+    // unfaded core, which ShadowCascadeTests checks.
+    public const float FarShadowRadiusBlocks = 352f;
+
+    // Far cascade map resolution (~0.34 block per texel). This is the lever if the far pass's
+    // fill cost ever shows up: halving it keeps silhouettes at about 0.7 block per texel.
+    public const int FarShadowMapSize = 2048;
+
+    // The share of a cascade's half-extent sampled at full strength, before the box edge fades it out. Must match the
+    // smoothstep in test-fragment.glsl's CascadeLookup.
+    public const float ShadowCoreShare = 0.85f;
+
+    // How long one far shadow map takes to draw, a share of its casters a frame, and the blend from the map before it to
+    // arrive (FarShadowMaps), at High Shadow Quality and up and at Medium. The sun turns the far shadows by 2.2 far texels
+    // (0.34 block each) a second at the box edge by day and 3.3 by night, and the two maps of a blend have to stay about
+    // a texel apart to read as one moving edge. A changed far caster shows within twice this time. The far pass's cost a
+    // second goes with its inverse, whatever the frame rate.
+    public const float FarShadowSeconds = 0.25f;
+    public const float FarShadowSecondsMedium = 0.5f;
+
+    // The same while the look has left the newest map's box center behind by more than this share of the far radius: a
+    // fast turn or flight.
+    public const float FarShadowHurrySeconds = 0.2f;
+    public const float FarShadowHurryFraction = 0.25f;
+
+    // Eye travel along the key light, as a share of the far radius, past which a far map no longer serves. The box is 4r
+    // deep along the light, so a quarter radius keeps every caster above a held box well inside its depth range.
+    public const float FarShadowDepthMarginFraction = 0.25f;
+
+    // How far, in far texels at the box edge, the key light may stand from a map's own before the clock must have jumped
+    // and the map is drawn anew in one frame: a few seconds of the day.
+    public const float FarShadowMaxTurnTexels = 12f;
+
+    // Whether the depth-only shadow pass runs at all (false leaves the world fully lit)
+    public const bool ShadowsEnabled = true;
+
+    // Spread of the 4-tap PCF kernel in shadow-map texels. The four taps sit half a texel
+    // times this value from the lookup on each diagonal, and the shadow sampler filters
+    // linearly, so every tap is itself a hardware 2x2 comparison: at 1 the four overlap into
+    // a smooth ~3x3 tent for 4 fetches instead of 9. 0 or less means a single tap.
+    public const float ShadowSoftnessTexels = 1f;
+
+    // How far along its normal a fragment is pushed before the depth lookup, in shadow
+    // texels — kills the self-shadowing acne on grazing-lit voxel faces
+    public const float ShadowNormalOffsetTexels = 1.5f;
+
+    // Constant part of the depth bias, in shadow texels, added on top of the slope-scaled
+    // term the shader derives from the fragment's own normal. It only has to cover the
+    // float error of a receiver that faces the sun square on, so it stays small: a bias big
+    // enough to stand in for the slope at every sun angle is what lifted shadows off their
+    // casters once the sun climbed.
+    public const float ShadowBiasTexels = 0.5f;
+
+    // Dynamic point lights in the world shader (primed blocks strobes); lamp glow is baked
+    public const int MaxPointLights = 8;
+
+    // Radius in blocks of the smooth window on fire point lights (campfires, lit kilns): about a
+    // lamp's flood-fill reach. It stands in for occlusion until fires bake their light (SH-2).
+    public const float FireLightRange = 8f;
+
+    // --- Sun and sky light (FrameLighting.SetLighting mixes them by the dayness and decodes them) ---
+    // The sRGB color of the direct sun by day and of its last light at night (the moon takes over below the horizon,
+    // Moonlight). Warm by day, against the cool skylight below, so lit and shaded faces split warm and cool.
+    public static readonly System.Numerics.Vector3 DaySunSrgb = new(1f, 0.94f, 0.82f);
+    public static readonly System.Numerics.Vector3 NightSunSrgb = new(0.3f, 0.4f, 0.7f);
+
+    // The sRGB sky ambient (the hemispheric fill every face gets, through SkyGate, before the ground bounce darkens the
+    // downward half). By day a clear blue sky's fill, bright enough that a face in shade still shows its own green or
+    // brown rather than a muddy gray; at night the moonlit sky's blue.
+    public static readonly System.Numerics.Vector3 DayAmbientSrgb = new(0.47f, 0.54f, 0.68f);
+    public static readonly System.Numerics.Vector3 NightAmbientSrgb = new(0.09f, 0.105f, 0.165f);
+
+    // Distance fog that blends far terrain into the sky (also hides the LOD edge at night)
+    public const float FogNearBlocks = 200f;
+    public const float FogFarBlocks = 1800f;
+    // How much of the fog keeps that range when the far distance draws farther (Effects.Sky.DistanceFog)
+    public const float FogHazeShare = 0.55f;
+
+    /// <summary>Linear multiplier applied to the HDR scene before the tonemap
+    /// (post-fragment.glsl's uExposure). Left at 1: the brightness retune lives in
+    /// FrameLighting's sun/ambient constants instead, where each term could be matched against
+    /// the pre-SH-10 shots separately, and a global exposure would have moved them all at once.</summary>
+    public const float TonemapExposure = 1.0f;
+
+    // --- Eye adaptation (EyeAdaptation, ScreenPasses.RenderPostProcess) ---
+    /// <summary>Most the exposure rises in total darkness (a multiplier on TonemapExposure).</summary>
+    public const float EyeAdaptMaxExposure = 1.8f;
+    /// <summary>Voxel light at the eye (0..1, the brighter of sky and block light) from which the exposure stays at 1, so a lamp-lit room is never brightened.</summary>
+    public const float EyeAdaptFullLight = 0.6f;
+    /// <summary>How fast the exposure rises in the dark (MathUtils.Damp rate, per second): the eye adapts slowly.</summary>
+    public const float EyeAdaptToDarkRate = 0.5f;
+    /// <summary>How fast the exposure falls back in the light (per second): much quicker than adapting to the dark.</summary>
+    public const float EyeAdaptToLightRate = 2.5f;
+
+    // Sunlight and lamp light spread through air losing one level per block from a max
+    // of 15, so one edited block can change light up to this far away. Block edits must
+    // remesh every chunk in this radius, not just face-adjacent ones.
+    public const int LightPropagationRadius = 15;
+}

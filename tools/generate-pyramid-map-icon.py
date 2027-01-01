@@ -3,7 +3,7 @@ a stepped pyramid seen from the front, its left face lit and its right face in s
 outline round it. A small fixed palette with separated ramps, no blends. Listed in USER_TODO.md."""
 from PIL import Image
 
-OUT = "OpenGLTest/assets/textures/ui/map/pyramid.png"
+OUT = "Voxelite/assets/textures/ui/map/pyramid.png"
 OUTLINE = (52, 34, 20, 255)
 LIT = [(236, 204, 140, 255), (214, 178, 112, 255)]
 SHADE = [(178, 136, 80, 255), (150, 110, 62, 255)]

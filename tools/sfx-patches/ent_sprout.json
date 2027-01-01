@@ -136,7 +136,7 @@
       "id": "earth20",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_1.wav",
         "pitch_semitones": -9,
         "start_ms": 0
       },
@@ -182,7 +182,7 @@
       "id": "earth330",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_3.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_3.wav",
         "pitch_semitones": -11,
         "start_ms": 0
       },
@@ -228,7 +228,7 @@
       "id": "earth820",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_2.wav",
         "pitch_semitones": -10,
         "start_ms": 0
       },
@@ -1095,7 +1095,7 @@
       "id": "boughs1000",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_2.wav",
         "pitch_semitones": -3,
         "start_ms": 0
       },
@@ -1143,7 +1143,7 @@
       "id": "boughs1450",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_4.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_4.wav",
         "pitch_semitones": -2,
         "start_ms": 0
       },
@@ -1191,7 +1191,7 @@
       "id": "boughs1850",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_1.wav",
         "pitch_semitones": -4,
         "start_ms": 0
       },
@@ -1239,7 +1239,7 @@
       "id": "boughs2250",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_5.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_5.wav",
         "pitch_semitones": -3,
         "start_ms": 0
       },
@@ -1287,7 +1287,7 @@
       "id": "boughs2620",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_3.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_3.wav",
         "pitch_semitones": -5,
         "start_ms": 0
       },

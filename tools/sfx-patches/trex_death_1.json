@@ -7,7 +7,7 @@
       "id": "collapse",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_death_1.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_death_1.wav",
         "pitch_semitones": -16.0,
         "start_ms": 110
       },
@@ -59,7 +59,7 @@
       "id": "scream",
       "source": {
         "type": "granular",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_3.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_3.wav",
         "grain_ms": 70,
         "density_hz": 46,
         "position": {
@@ -138,7 +138,7 @@
       "id": "body",
       "source": {
         "type": "granular",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_4.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_4.wav",
         "grain_ms": 70,
         "density_hz": 46,
         "position": {

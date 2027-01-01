@@ -1,0 +1,50 @@
+{
+  // A battle tower chest on a floor that is not open yet: it rattles and a toast says why, and no pick takes it. Run from
+  // Voxelite/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tower-locked-chest.json
+  // Shots land in visual/tower-locked-chest/. The tower of tower-living-limit.json: center (6687, 7039), floor slabs at
+  // y 12/19/26/33. The player hovers on floor 1 in creative (noclip, how anyone gets there early) before a chest set down
+  // as generation makes one (state 135: sealed, tier 1, its latch to the west). "rest", then "rattle_0".."rattle_2": the
+  // refused click; "hit_creative" and "hit_mined": it still stands after a creative swing and four seconds of mining; "open":
+  // the same click once towerclear opened the floor below; "broken": then it breaks like any chest.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [6681.5, 21.8, 7046.5], "yaw": 0, "pitch": -28 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "setblock", "pos": [6684, 20, 7046], "block": "tower_chest", "state": 135 },
+    { "op": "setblock", "pos": [6683, 20, 7048], "block": "torch" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "rest" },
+
+    { "op": "chest", "on": true, "pos": [6684, 20, 7046] },
+    { "op": "wait", "seconds": 0.08 },
+    { "op": "screenshot", "name": "rattle_0" },
+    { "op": "wait", "seconds": 0.08 },
+    { "op": "screenshot", "name": "rattle_1" },
+    { "op": "wait", "seconds": 0.08 },
+    { "op": "screenshot", "name": "rattle_2" },
+    { "op": "wait", "seconds": 1 },
+
+    { "op": "mine", "seconds": 0.5 },
+    { "op": "screenshot", "name": "hit_creative" },
+    { "op": "creative", "on": false },
+    { "op": "fly", "on": true },
+    { "op": "give", "block": "item/iron_axe", "count": 1 },
+    { "op": "mine", "seconds": 4 },
+    { "op": "screenshot", "name": "hit_mined" },
+
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [6681.5, 21.8, 7046.5], "yaw": 0, "pitch": -28 },
+    { "op": "towerclear", "floor": 0 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "chest", "on": true, "pos": [6684, 20, 7046] },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "open" },
+    { "op": "chest", "open": false },
+    { "op": "wait", "seconds": 1 },
+    { "op": "mine", "seconds": 0.3 },
+    { "op": "screenshot", "name": "broken" }
+  ]
+}

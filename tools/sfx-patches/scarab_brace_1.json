@@ -7,7 +7,7 @@
       "id": "feet",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_sand_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_sand_1.wav",
         "pitch_semitones": -2,
         "start_ms": 0
       },
@@ -45,7 +45,7 @@
       "id": "feet2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_sand_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_sand_2.wav",
         "pitch_semitones": -1,
         "start_ms": 0
       },
@@ -84,7 +84,7 @@
       "id": "cases",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_rattle_1.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_rattle_1.wav",
         "pitch_semitones": 5,
         "start_ms": 0
       },
@@ -124,7 +124,7 @@
       "id": "cases2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_rattle_4.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_rattle_4.wav",
         "pitch_semitones": 7,
         "start_ms": 55
       },

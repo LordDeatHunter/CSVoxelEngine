@@ -26,7 +26,7 @@ from lowpoly_kit import Rig, center, cross, dot, sub, unit  # noqa: E402
 from player_eye_lids import lids  # noqa: E402
 from player_hair_kit import coplanar  # noqa: E402
 
-ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets"
 MODELS = ASSETS / "models" / "player"
 DATA = ASSETS / "data" / "look"
 

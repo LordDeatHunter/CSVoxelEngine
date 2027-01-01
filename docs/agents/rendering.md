@@ -19,7 +19,7 @@ record Vulkan commands. So a new pass is written once, against `GL`, with these 
 - **Pipelines.** Vulkan compiles a program again per blend mode, color mask, target format and vertex layout, up to about
   0.6 s for the world shaders when the driver has never seen them. `GraphicsPipelines.Warm` therefore builds, on worker
   threads as each program links, what earlier runs drew with (`PipelineArchive`), or two likely setups on a first run. The
-  compiled shaders, that list and the driver's pipeline cache sit in `%LOCALAPPDATA%/CSVoxelEngine/vulkan-cache`, which is
+  compiled shaders, that list and the driver's pipeline cache sit in `%LOCALAPPDATA%/Voxelite/vulkan-cache`, which is
   always safe to delete.
 - **GPU memory.** An OpenGL driver moves memory out of a full card by itself; here `VulkanMemory` has to. A sparse page comes
   from the card while the budget the system gives us (`VK_EXT_memory_budget`, less than the card's size: other programs share it)
@@ -1250,7 +1250,7 @@ through the film. `visual-examples/tower-cinematic.json` films it.
 
 Shaders (`assets/shaders/**/*.glsl`), textures (`assets/textures/**/*.png`), fonts (`assets/fonts/**/*.ttf`) and all content JSON (`assets/**/*.json` — blocks, items, loot tables, models) are copied to the output directory via `CopyToOutputDirectory` rules in the csproj — **new asset types/extensions need a matching `<None Update>` entry** or they won't be found at runtime. The JSON rule is a wildcard over the whole `assets` tree, so adding a block, item, loot table or model needs no csproj edit.
 
-Assets are opened by **relative** path (`FileUtils.ReadFile("assets/shaders/...")`, `TextureAtlas.Build(gl, "assets/textures/blocks")` in `RenderManager.LoadResources`), so the app must be launched with a working directory that contains `assets/` — either the build output directory or `OpenGLTest/`. `dotnet run --project OpenGLTest/VoxelEngine.csproj` satisfies this (it runs from the project folder); launching the built executable from an arbitrary directory does not.
+Assets are opened by **relative** path (`FileUtils.ReadFile("assets/shaders/...")`, `TextureAtlas.Build(gl, "assets/textures/blocks")` in `RenderManager.LoadResources`), so the app must be launched with a working directory that contains `assets/` — either the build output directory or `Voxelite/`. `dotnet run --project Voxelite/Voxelite.csproj` satisfies this (it runs from the project folder); launching the built executable from an arbitrary directory does not.
 
 **Burning blocks.** A block on fire (`World.Fires`, see "Block fires") is drawn by `BlockFireRenderer`
 (`Rendering/Overlays/`, owned by `RenderManager`, called through `BillboardPasses.RenderBlockFires` just before the

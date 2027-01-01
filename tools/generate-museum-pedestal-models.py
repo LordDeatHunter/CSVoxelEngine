@@ -15,7 +15,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TARGET = os.path.join(ROOT, "OpenGLTest", "assets", "models", "block")
+TARGET = os.path.join(ROOT, "Voxelite", "assets", "models", "block")
 TEXTURES = {"particle": "stone_bricks", "stone": "stone_bricks", "wood": "oak_planks", "brass": "pedestal_brass"}
 TOP = 10
 SIDES = (("west", 0, 0), ("east", 0, 1), ("down", 1, 0), ("up", 1, 1), ("north", 2, 0), ("south", 2, 1))

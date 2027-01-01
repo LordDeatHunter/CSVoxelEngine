@@ -7,7 +7,7 @@
       "id": "granite",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_2.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_2.wav",
         "pitch_semitones": -9,
         "start_ms": 0
       },
@@ -52,7 +52,7 @@
       "id": "bite",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_metal_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_metal_2.wav",
         "pitch_semitones": -13,
         "start_ms": 0
       },
@@ -216,7 +216,7 @@
       "id": "sand",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_sand_3.wav",
+        "file": "../../Voxelite/assets/sfx/hit_sand_3.wav",
         "pitch_semitones": -6,
         "start_ms": 0
       },

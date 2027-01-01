@@ -7,7 +7,7 @@
       "id": "roar",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_4.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_4.wav",
         "pitch_semitones": -13.0,
         "start_ms": 150
       },
@@ -213,7 +213,7 @@
       "id": "body",
       "source": {
         "type": "granular",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_4.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_4.wav",
         "grain_ms": 70,
         "density_hz": 46,
         "position": {
@@ -293,7 +293,7 @@
       "id": "scream",
       "source": {
         "type": "granular",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_3.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_3.wav",
         "grain_ms": 70,
         "density_hz": 46,
         "position": {
@@ -373,7 +373,7 @@
       "id": "shriek",
       "source": {
         "type": "granular",
-        "file": "../../OpenGLTest/assets/sfx/crow_death_1.wav",
+        "file": "../../Voxelite/assets/sfx/crow_death_1.wav",
         "grain_ms": 70,
         "density_hz": 46,
         "position": {

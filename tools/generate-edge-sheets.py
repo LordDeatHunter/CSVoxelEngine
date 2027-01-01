@@ -15,7 +15,7 @@ import sys
 from PIL import Image
 
 BLOCKS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                      "OpenGLTest", "assets", "textures", "blocks")
+                      "Voxelite", "assets", "textures", "blocks")
 N = 32
 COBBLES = ["cobblestone", "mossy_cobblestone", "cobbled_sandstone", "cobbled_red_sandstone", "cobbled_basalt",
            "cobbled_charred_stone", "cobbled_frost_stone", "cobbled_hellrock", "cobbled_skystone"]

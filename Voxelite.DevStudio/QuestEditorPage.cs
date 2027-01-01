@@ -1,0 +1,987 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using Silk.NET.Input;
+using Voxelite.App;
+using Voxelite.Content.Definitions;
+using Voxelite.Content.Quests;
+using Voxelite.DevStudio.Widgets;
+using Voxelite.Entities;
+using Voxelite.Rendering.Overlays;
+using Voxelite.UI;
+using Voxelite.UI.Menus;
+using Voxelite.UI.Quests;
+using Voxelite.UI.Widgets;
+using static Voxelite.UI.UiTheme;
+
+namespace Voxelite.DevStudio;
+
+/// <summary>
+/// DevStudio's QUESTS tab over a <see cref="QuestEditorState"/>: the open page of the book on the canvas between the side
+/// panels, which owns everything the mouse does there (<see cref="QuestEditorCanvas"/>, with the page list of
+/// <see cref="QuestPagePanel"/>), a top bar (ADD QUEST, UNDO, REDO, SAVE ALL, REVERT ALL), and the selected quest's fields
+/// and requirements in the right panel. UNDO / REDO (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) step through
+/// <see cref="QuestEditorState"/>'s history, where one typed field or one drag is one step (named in
+/// <see cref="QuestEditorState.Gesture"/>). SAVE ALL / REVERT ALL (a second click within <see cref="ConfirmSeconds"/>
+/// confirms) act on every quest file, SAVE QUEST / REVERT QUEST on the selected quest alone.
+/// A grid click picks the quest's icon, or the target of a requirement whose PICK is armed; dragging a grid slot onto the
+/// canvas adds a quest there with that icon, named after it. A selected label is edited in the right panel (text with \n for
+/// a line break, SIZE, COLOR), a selected link turned around or deleted there, and several selected quests listed
+/// (<see cref="QuestSelectionList"/>; a click on a row opens that quest alone) over a DELETE button. A requirement's type and
+/// the quest's modes are <see cref="DropdownState"/>s. The number keys, PageUp and PageDown change the page. Geometry is
+/// rebuilt each draw and hit-tested on the next mouse-down.
+/// </summary>
+internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys, QuestIconPicker icons)
+{
+    private enum Field { Id, Title, Description, Target, Label, LabelText }
+
+    private enum Action
+    {
+        AddQuest, AddLabel, Save, RevertAll, Undo, Redo, SaveLabel, RevertLabel, DeleteLabel,
+        // The Arg is the IconKind the filter button toggles.
+        ToggleKind,
+        Shape, Readable, AnyOf, PickIcon, AddRequirement, DeleteQuest, SaveQuest, RevertQuest, SwapLink, DeleteLink,
+        DeleteSelected,
+        // The Arg of these is the requirement index.
+        CountDown, CountUp, Pick, Remove,
+    }
+
+    private const float Pad = DevStudioUi.Pad;
+    private const float PanelWidth = DevStudioUi.PanelWidth;
+    private const float ButtonH = 28f;
+    private const float Gap = 6f;
+    private const float FieldH = 28f;
+    private const float LabelH = 18f;
+    // The top bar's panel, its buttons centered in it
+    internal const float TopBarH = ButtonH + Space.Sm * 2f;
+    // Where the right panel's content starts, under its title
+    private const float DetailsTop = DevStudioUi.TitleY + TextSize.Head * 0.5f + Space.Sm;
+    // The caption column beside a dropdown or a one-button row
+    private const float CaptionWidth = 86f;
+
+    private readonly TextFieldState _field = new(400);
+    private readonly Dictionary<(Field, int), TextFieldState> _shown = new();
+    private readonly List<(UiRect Rect, Action Action, int Arg, string Label, bool Enabled, bool Active)> _buttons = [];
+    private readonly List<(UiRect Rect, Field Field, int Arg, string Placeholder)> _fields = [];
+    private (Field Field, int Arg)? _focus;
+    // One type dropdown per requirement row of the selected quest, rebuilt (closed) when the selection changes
+    private static readonly string[] TypeLabels = [.. QuestRequirementFields.Types.Select(t => t.ToUpperInvariant())];
+    private readonly List<DropdownState> _typeDropdowns = [];
+    private string? _dropdownQuest;
+    // When the selected quest shows as a locked preview, in QuestLoader.RevealNames order
+    private static readonly string[] RevealLabels =
+        ["WHEN UNLOCKED", "ALWAYS", "A PARENT SHOWN", "ALL PARENTS SHOWN", "A PARENT DONE", "A DONE + ALL SHOWN"];
+    private readonly DropdownState _revealDropdown = new(RevealLabels);
+    // When the selected quest unlocks, in QuestLoader.UnlockNames order
+    private static readonly string[] UnlockLabels = ["ALL PARENTS DONE", "ANY PARENT DONE", "ALWAYS"];
+    private readonly DropdownState _unlockDropdown = new(UnlockLabels);
+    // The selected label's SIZE and COLOR, in QuestLoader.LabelSizeNames / LabelColorNames order
+    private readonly DropdownState _labelSize = new([.. QuestLoader.LabelSizeNames.Select(n => n.ToUpperInvariant())]);
+    private readonly DropdownState _labelColor = new([.. QuestLoader.LabelColorNames.Select(n => n.ToUpperInvariant())]);
+    private string? _dropdownLabel;
+    // Every dropdown the last layout placed: its state, the option it shows, and what picking an option does
+    private readonly List<(DropdownState Dropdown, int Selected, Action<int> Choose, bool Enabled)> _dropdowns = [];
+    private string? _focusQuest;
+    private string? _focusLabel;
+
+    private readonly QuestSelectionList _list = new();
+    private readonly QuestEditorCanvas _canvas = new(state);
+    private Vector2? _pointer;
+    // REVERT ALL drops every unsaved edit, so it asks for a second click within this many seconds
+    private const double ConfirmSeconds = 3.0;
+    private double _revertArmedUntil = double.NegativeInfinity;
+    private double _now;
+    // Numbers each typing gesture, so a later one on the same field is a step of its own
+    private int _gestureSerial;
+    private Vector2 _screen = new(1600f, 900f);
+    // A grid slot pressed in the left panel: a click picks it, a drag onto the canvas adds a quest with it, onto a
+    // requirement row names it there, onto the requirements area adds a requirement for it, onto the icon row sets the icon
+    private IconEntry? _iconDrag;
+    // Where the last layout put the selected quest's drop targets (empty when no single quest is selected)
+    private readonly List<(UiRect Rect, int Index)> _requirementRows = [];
+    private UiRect? _requirementsArea;
+    private UiRect? _iconRow;
+    private Vector2 _iconPressAt;
+    // The renderer of the last draw, for placing a clicked caret by the drawn text's widths
+    private UIRenderer? _ui;
+
+    public QuestEditorState State { get; } = state;
+
+    /// <summary>The icon grid's entries, search and filters; the studio's left panel draws the visible ones.</summary>
+    public QuestIconPicker Icons { get; } = icons;
+
+    /// <summary>The last action's outcome, under the canvas.</summary>
+    public string Status { get; private set; } = "";
+
+    /// <summary>Whether a text field has the keyboard (so Space and Delete are typing, not commands).</summary>
+    public bool HasFocus => _focus != null;
+
+    /// <summary>The quest whose icon the left grid highlights: the selected one.</summary>
+    public QuestType? HighlightedIcon => State.SelectedQuestId is { } id && State.Preview.TryGet(id, out var quest) ? quest : null;
+
+    /// <summary>Frames the open page, or opens the page of the quest with <paramref name="id"/> and centers on it.</summary>
+    public void Frame(Vector2 screen, string? id = null)
+    {
+        _screen = screen;
+        _canvas.Frame(screen, id);
+    }
+
+    private float PanelLeft => _screen.X - Pad - PanelWidth + DevStudioUi.Inner;
+    private float PanelRight => _screen.X - Pad - DevStudioUi.Inner;
+
+    // ---- drawing
+
+    /// <summary>Draws the open page over the whole window; the studio's panels go over it.</summary>
+    public void DrawCanvas(UIRenderer ui, Vector2? pointer, float time) => _canvas.Draw(ui, pointer, time);
+
+    /// <summary>Whether a dragged icon or an open list lies over the icons, so none shows its tooltip.</summary>
+    internal bool CoversIcons => _iconDrag != null || _dropdowns.Any(d => d.Dropdown.IsOpen);
+
+    /// <summary>Builds and draws the top bar, the right panel and the status lines; its icons offer their
+    /// <paramref name="tooltip"/>.</summary>
+    public void DrawPanels(UIRenderer ui, Vector2? pointer, float time, StudioTooltip tooltip)
+    {
+        _screen = ui.ScreenSize;
+        _ui = ui;
+        _now = time;
+        _buttons.Clear();
+        _fields.Clear();
+        _dropdowns.Clear();
+        BuildTopBar();
+        BuildIconHeader();
+        BuildDetails();
+
+        // An opaque panel under the top bar, so nodes panned under it do not show through its buttons
+        ui.DrawPanelFrame(Rect(QuestEditorCanvas.Left, Pad, _canvas.Right - QuestEditorCanvas.Left, TopBarH), slim: true);
+        foreach (var (rect, field, arg, placeholder) in _fields)
+        {
+            var focused = _focus == (field, arg);
+            ui.DrawInputField(rect.Center, rect.Size, focused ? _field : Shown(field, arg), focused, placeholder, time);
+        }
+        foreach (var (rect, action, _, label, enabled, active) in _buttons)
+        {
+            // The grid's kind filters are chips, like the tabs over them
+            if (action == Action.ToggleKind) StudioWidgets.Chip(ui, rect, label, active);
+            else StudioWidgets.Button(ui, rect, label, enabled, active);
+        }
+        _pointer = pointer;
+        DrawDetailsText(ui, tooltip);
+        DrawStatus(ui);
+        DrawDropdowns(ui, pointer);
+        DrawDropTarget(ui, pointer);
+        DrawDraggedIcon(ui, pointer, time);
+    }
+
+    // While an entry is dragged over the panel, the target it would land on: gold where it fits, red where it does not
+    private void DrawDropTarget(UIRenderer ui, Vector2? pointer)
+    {
+        if (_iconDrag is not { } entry || pointer is not { } p || !IconDragging(p)) return;
+        if (DropTargetAt(p, entry) is not { } target) return;
+        ui.DrawBorder(target.Rect.Center, target.Rect.Size + new Vector2(4f), 2f, target.Fits ? AccentAmber : DangerRed);
+    }
+
+    // The panel target under the point for a dragged entry: a requirement row (fits when its type takes the kind), the
+    // rest of the requirements area (always fits: it adds one), or the icon row (always fits)
+    private (UiRect Rect, bool Fits, int Row, bool Icon)? DropTargetAt(Vector2 point, IconEntry entry)
+    {
+        if (State.SelectedQuest is not { } quest) return null;
+        foreach (var (rect, index) in _requirementRows)
+            if (rect.Contains(point) && Requirement(quest, index) is { } requirement)
+                return (rect, QuestRequirementFields.Accepts(requirement.Type, entry.Kind), index, false);
+        if (_requirementsArea is { } area && area.Contains(point)) return (area, true, -1, false);
+        if (_iconRow is { } icon && icon.Contains(point)) return (icon, true, -1, true);
+        return null;
+    }
+
+    // The slot being dragged rides the pointer once it has left the click radius
+    private void DrawDraggedIcon(UIRenderer ui, Vector2? pointer, float time)
+    {
+        if (_iconDrag is not { } entry || pointer is not { } p || !IconDragging(p)) return;
+        ui.ClearDepthForOverlay();
+        if (entry.Kind == IconKind.Entity)
+            ui.EntityIcons.Draw(p, QuestConfig.NodeIconSize, entry.Key);
+        else
+            ui.DrawIdIcon(p, QuestConfig.NodeIconSize, entry.Id, 0f, time);
+    }
+
+    private bool IconDragging(Vector2 point) => Vector2.Distance(point, _iconPressAt) >= QuestConfig.DragThreshold;
+
+    // The closed boxes first, then the open list over everything it covers
+    private void DrawDropdowns(UIRenderer ui, Vector2? pointer)
+    {
+        using var _ = ui.UseFont(UiFont.Body);
+        foreach (var open in new[] { false, true })
+            foreach (var (dropdown, selected, _, enabled) in _dropdowns)
+                if (dropdown.IsOpen == open)
+                    DropdownRenderer.Draw(ui, dropdown, selected, pointer, ui.CountScale, enabled);
+    }
+
+    private void BuildTopBar()
+    {
+        var y = Pad + TopBarH * 0.5f;
+        var x = QuestEditorCanvas.Left + Space.Md;
+        const float wide = 132f;
+        const float narrow = 76f;
+        x = AddButtonAt(x, y, wide, Action.AddQuest, "ADD QUEST", true);
+        x = AddButtonAt(x, y, wide, Action.AddLabel, "ADD LABEL", true);
+        x = AddButtonAt(x + Gap * 2f, y, narrow, Action.Undo, "UNDO", State.CanUndo);
+        x = AddButtonAt(x, y, narrow, Action.Redo, "REDO", State.CanRedo);
+        x = AddButtonAt(x + Gap * 2f, y, wide, Action.Save, State.Dirty ? "SAVE ALL *" : "SAVE ALL", State.Dirty);
+        AddButtonAt(x, y, wide, Action.RevertAll, _now < _revertArmedUntil ? "CONFIRM?" : "REVERT ALL", State.Dirty);
+    }
+
+    // The kind toggles of the icon grid's header in the left panel, under the studio's search field
+    private void BuildIconHeader()
+    {
+        var left = Pad + DevStudioUi.Inner;
+        var top = DevStudioUi.GridHeaderTop;
+        string[] labels = ["ITEMS", "BLOCKS", "ENTITIES"];
+        var chips = new TabStripLayout(Rect(left, top + SearchField.Height + Space.Xs, DevStudioUi.ContentWidth, DevStudioUi.ChipH),
+            labels.Length, Space.Xs);
+        for (var k = 0; k < labels.Length; k++)
+            AddButton(chips.Tab(k), Action.ToggleKind, labels[k], true, Icons.Shows((IconKind)k), k);
+    }
+
+    private void BuildDetails()
+    {
+        if (State.SelectedQuestId != _dropdownQuest)
+        {
+            _typeDropdowns.Clear();
+            _revealDropdown.Close();
+            _unlockDropdown.Close();
+            _dropdownQuest = State.SelectedQuestId;
+        }
+        _list.Hide();
+        _requirementRows.Clear();
+        _requirementsArea = null;
+        _iconRow = null;
+        if (State.SelectedLink != null)
+        {
+            BuildLinkPanel();
+            return;
+        }
+        if (State.SelectedLabel is { } label)
+        {
+            BuildLabelPanel(label);
+            return;
+        }
+        if (State.SelectedQuestIds.Count > 1)
+        {
+            BuildSelectionList();
+            return;
+        }
+        if (State.SelectedQuest is not { } quest) return;
+        var left = PanelLeft;
+        var width = PanelRight - left;
+        var y = DetailsTop;
+
+        y = AddField(Field.Id, 0, "id", left, y, width);
+        y = AddField(Field.Title, 0, "title", left, y, width);
+        y = AddField(Field.Description, 0, "description", left, y, width);
+
+        // SHAPE: the node's outline (its caption, like the dropdowns', is drawn in DrawDetailsText)
+        AddButton(Rect(left + CaptionWidth, y, width - CaptionWidth, ButtonH), Action.Shape,
+            quest.Shape?.ToUpperInvariant() ?? "AUTO", true, quest.Shape != null);
+        y += ButtonH + Gap;
+        var half = (width - Gap) * 0.5f;
+        AddButton(Rect(left, y, half, ButtonH), Action.Readable,
+            quest.Readable == false ? "HIDDEN REQS" : "READABLE", true, quest.Readable == false);
+        AddButton(Rect(left + half + Gap, y, half, ButtonH), Action.AnyOf,
+            quest.AnyOf == true ? "ANY OF" : "ALL OF", true, quest.AnyOf == true);
+        y += ButtonH + Gap;
+
+        // UNLOCK: when the quest shows its details and can be earned (the captions are drawn in DrawDetailsText)
+        var questId = quest.Id!;
+        _unlockDropdown.Box = Rect(left + CaptionWidth, y, width - CaptionWidth, FieldH);
+        // A root is always unlocked and shown: both read ALWAYS and stay put (QuestEditorState keeps a root's fields empty)
+        var root = QuestEditorState.IsRoot(quest);
+        AddDropdown(_unlockDropdown, root ? (int)QuestUnlock.Always : QuestEditorState.UnlockOf(quest),
+            mode => State.SetUnlock(questId, mode), !root);
+        y += FieldH + Gap;
+
+        // SHOW: when the quest appears as a locked preview before it unlocks
+        _revealDropdown.Box = Rect(left + CaptionWidth, y, width - CaptionWidth, FieldH);
+        AddDropdown(_revealDropdown, root ? (int)QuestReveal.Always : QuestEditorState.RevealOf(quest),
+            mode => State.SetReveal(questId, mode), !root);
+        y += FieldH + Gap + LabelH;
+
+        // The icon row: the icon is drawn in DrawDetailsText, the button arms the grid for it
+        AddButton(Rect(PanelRight - 124f, y, 124f, ButtonH), Action.PickIcon, "PICK ICON", true, State.PickRequirement < 0);
+        _iconRow = Rect(left, y, width, ButtonH);
+        y += ButtonH + Gap + LabelH;
+        var areaTop = y - LabelH;
+
+        var requirements = quest.Requirements ?? [];
+        if (_typeDropdowns.Count > requirements.Count) _typeDropdowns.RemoveRange(requirements.Count, _typeDropdowns.Count - requirements.Count);
+        while (_typeDropdowns.Count < requirements.Count) _typeDropdowns.Add(new DropdownState(TypeLabels));
+        const float typeWidth = 110f;
+        for (var i = 0; i < requirements.Count; i++)
+        {
+            var requirement = requirements[i];
+            var rowTop = y;
+            _typeDropdowns[i].Box = Rect(left, y, typeWidth, FieldH);
+            var row = i;
+            AddDropdown(_typeDropdowns[i], Array.IndexOf(QuestRequirementFields.Types, requirement.Type?.ToLowerInvariant()),
+                type => State.SetRequirementType(questId, row, QuestRequirementFields.Types[type]));
+            // A row near the bottom opens its list upward, so it stays on screen
+            _typeDropdowns[i].OpensUp = y + FieldH * (TypeLabels.Length + 1) > _screen.Y - Pad;
+            _fields.Add((Rect(left + typeWidth + Gap, y, width - typeWidth - Gap, FieldH), Field.Target, i,
+                requirement.Type == "kill" ? "entity"
+                    : QuestRequirementFields.TakesAnyAnimal(requirement) ? "any, or an entity"
+                    : QuestRequirementFields.TakesNothing(requirement) ? "no target"
+                    : QuestRequirementFields.TakesItem(requirement) ? "item or #tag" : "block"));
+            y += FieldH + Gap;
+
+            var count = requirement.Count ?? 1;
+            AddButton(Rect(left, y, 30f, ButtonH), Action.CountDown, "-", count > 1, false, i);
+            AddButton(Rect(left + 30f + 60f, y, 30f, ButtonH), Action.CountUp, "+", true, false, i);
+            var pickLabel = requirement.Type == "kill" ? "NEXT MOB" : "PICK";
+            AddButton(Rect(left + 130f, y, 110f, ButtonH), Action.Pick, pickLabel, true, State.PickRequirement == i, i);
+            AddButton(Rect(PanelRight - 60f, y, 60f, ButtonH), Action.Remove, "X", requirements.Count > 1, false, i);
+            y += ButtonH + Gap;
+            _requirementRows.Add((Rect(left, rowTop, width, y - Gap - rowTop), i));
+
+            if (requirement.Tag != null)
+            {
+                _fields.Add((Rect(left, y, width, FieldH), Field.Label, i, "label (default: Any <tag>)"));
+                y += FieldH + Gap;
+            }
+            y += 4f;
+        }
+        AddButton(Rect(left, y, width, ButtonH), Action.AddRequirement, "+ REQUIREMENT", true, false);
+        _requirementsArea = Rect(left, areaTop, width, y + ButtonH - areaTop);
+
+        var bottom = _screen.Y - Pad - DevStudioUi.Inner - ButtonH;
+        var dirty = State.IsQuestDirty(quest.Id!);
+        AddButton(Rect(left, bottom - ButtonH - Gap, half, ButtonH), Action.SaveQuest, "SAVE QUEST", dirty, false);
+        AddButton(Rect(left + half + Gap, bottom - ButtonH - Gap, half, ButtonH), Action.RevertQuest, "REVERT QUEST", dirty, false);
+        AddButton(Rect(left, bottom, width, ButtonH), Action.DeleteQuest, "DELETE QUEST", true, false);
+    }
+
+    // Several selected quests: a scrolled list from under the heading down to the DELETE button
+    private void BuildSelectionList()
+    {
+        var width = PanelRight - PanelLeft;
+        var bottom = _screen.Y - Pad - DevStudioUi.Inner - ButtonH;
+        _list.Place(UiRect.FromTopLeft(new Vector2(PanelLeft, DetailsTop), new Vector2(width, bottom - Gap - DetailsTop)),
+            State.SelectedQuestIds.Count);
+        AddButton(Rect(PanelLeft, bottom, width, ButtonH), Action.DeleteSelected,
+            $"DELETE {State.SelectedQuestIds.Count} QUESTS  [DEL]", true, false);
+    }
+
+    private void AddDropdown(DropdownState dropdown, int selected, Action<int> choose, bool enabled = true)
+    {
+        // A disabled dropdown never stays open
+        if (!enabled) dropdown.Close();
+        _dropdowns.Add((dropdown, selected, choose, enabled));
+    }
+
+    // A selected label: its TEXT field, SIZE and COLOR, and SAVE / REVERT / DELETE LABEL at the bottom
+    private void BuildLabelPanel(string name)
+    {
+        if (State.FindLabel(name) is not { } document) return;
+        if (name != _dropdownLabel)
+        {
+            _labelSize.Close();
+            _labelColor.Close();
+            _dropdownLabel = name;
+        }
+        var left = PanelLeft;
+        var width = PanelRight - left;
+        var y = AddField(Field.LabelText, 0, "text (\\n: new line)", left, DetailsTop, width);
+        _labelSize.Box = Rect(left + CaptionWidth, y, width - CaptionWidth, FieldH);
+        AddDropdown(_labelSize, QuestEditorState.SizeOf(document.Label), size => State.SetLabelSize(name, size));
+        y += FieldH + Gap;
+        _labelColor.Box = Rect(left + CaptionWidth, y, width - CaptionWidth, FieldH);
+        AddDropdown(_labelColor, QuestEditorState.ColorOf(document.Label), color => State.SetLabelColor(name, color));
+
+        var bottom = _screen.Y - Pad - DevStudioUi.Inner - ButtonH;
+        var half = (width - Gap) * 0.5f;
+        AddButton(Rect(left, bottom - ButtonH - Gap, half, ButtonH), Action.SaveLabel, "SAVE LABEL", document.Dirty, false);
+        AddButton(Rect(left + half + Gap, bottom - ButtonH - Gap, half, ButtonH), Action.RevertLabel, "REVERT LABEL",
+            document.Dirty, false);
+        AddButton(Rect(left, bottom, width, ButtonH), Action.DeleteLabel, "DELETE LABEL  [DEL]", true, false);
+    }
+
+    private void DrawLabelText(UIRenderer ui, string name)
+    {
+        StudioWidgets.Title(ui, "Label " + name + (State.IsLabelDirty(name) ? " *" : ""), PanelLeft, DevStudioUi.TitleY,
+            PanelRight - PanelLeft);
+        foreach (var (rect, field, _, _) in _fields)
+            if (field == Field.LabelText)
+                StudioWidgets.Caption(ui, "TEXT", rect.Left, rect.Top - LabelH * 0.5f, rect.Size.X);
+        StudioWidgets.Caption(ui, "SIZE", PanelLeft, _labelSize.Box.Center.Y, CaptionWidth - Space.Xs);
+        StudioWidgets.Caption(ui, "COLOR", PanelLeft, _labelColor.Box.Center.Y, CaptionWidth - Space.Xs);
+    }
+
+    // A selected link: which quest depends on which (drawn in DrawLinkText), SWAP and DELETE LINK
+    private void BuildLinkPanel()
+    {
+        var width = PanelRight - PanelLeft;
+        var top = DetailsTop + LinkRowH * 2f + Space.Sm;
+        AddButton(Rect(PanelLeft, top, width, ButtonH), Action.SwapLink, "SWAP DIRECTION", true, false);
+        AddButton(Rect(PanelLeft, top + ButtonH + Gap, width, ButtonH), Action.DeleteLink, "DELETE LINK  [DEL]", true, false);
+    }
+
+    // One row of the link panel: a caption over the quest it names
+    private const float LinkRowH = 46f;
+
+    private void DrawLinkText(UIRenderer ui, (string Child, string Parent) link)
+    {
+        var left = PanelLeft;
+        var width = PanelRight - left;
+        StudioWidgets.Title(ui, "Link", left, DevStudioUi.TitleY, width);
+        var y = DetailsTop;
+        foreach (var (label, id) in new[] { ("QUEST", link.Child), ("DEPENDS ON", link.Parent) })
+        {
+            StudioWidgets.Caption(ui, label, left, y + LabelH * 0.5f, width);
+            var title = State.Find(id)?.Quest.Title is { Length: > 0 } t ? $"{t} ({id})" : id;
+            StudioWidgets.Body(ui, title, left, y + LabelH + TextSize.Body * 0.5f + Space.Xs, width, Paint);
+            y += LinkRowH;
+        }
+    }
+
+    private float AddField(Field field, int arg, string label, float left, float y, float width)
+    {
+        _fields.Add((Rect(left, y + LabelH, width, FieldH), field, arg, label));
+        return y + LabelH + FieldH + Gap;
+    }
+
+    private void DrawDetailsText(UIRenderer ui, StudioTooltip tooltip)
+    {
+        var left = PanelLeft;
+        var width = PanelRight - left;
+        if (State.SelectedLink is { } selectedLink)
+        {
+            DrawLinkText(ui, selectedLink);
+            return;
+        }
+        if (State.SelectedLabel is { } selectedLabel)
+        {
+            DrawLabelText(ui, selectedLabel);
+            return;
+        }
+        if (State.SelectedQuestIds.Count > 1)
+        {
+            _list.Draw(ui, State.SelectedQuestIds, State.Preview, _pointer);
+            return;
+        }
+        if (State.SelectedQuest is not { } quest)
+        {
+            StudioWidgets.Title(ui, "No quest selected", left, DevStudioUi.TitleY, width);
+            var y = DetailsTop;
+            foreach (var hint in Hints)
+                y += StudioWidgets.Paragraph(ui, hint, new Vector2(left, y), width, TextDim) + Space.Sm;
+            return;
+        }
+
+        // The heading ends in * while the quest has unsaved edits
+        var heading = (quest.Title is { Length: > 0 } title ? title : quest.Id ?? "")
+                      + (State.IsQuestDirty(quest.Id!) ? " *" : "");
+        StudioWidgets.Title(ui, heading, left, DevStudioUi.TitleY, width);
+        foreach (var (rect, field, _, placeholder) in _fields)
+            if (field is Field.Id or Field.Title or Field.Description)
+                StudioWidgets.Caption(ui, placeholder.ToUpperInvariant(), rect.Left, rect.Top - LabelH * 0.5f, rect.Size.X);
+
+        // The icon row and the requirements heading sit over the PICK ICON button
+        var pick = _buttons.First(b => b.Action == Action.PickIcon).Rect;
+        StudioWidgets.Caption(ui, "ICON", left, pick.Top - LabelH * 0.5f, width);
+        if (State.Preview.TryGet(quest.Id!, out var compiled) && (compiled.IconId != 0 || compiled.IconEntity != null))
+        {
+            var icon = new UiRect(new Vector2(left + 14f, pick.Center.Y), new Vector2(26f));
+            ui.DrawQuestIcon(icon.Center, icon.Size.X, compiled, 0f);
+            if (compiled.IconEntity is { } entity) tooltip.Name(ui, icon, Icons.Named("kill", entity)?.Name ?? entity);
+            else tooltip.Item(ui, icon, compiled.IconId);
+        }
+        StudioWidgets.Body(ui, quest.Icon ?? "", left + 34f, pick.Center.Y, pick.Left - left - 40f, Paint);
+        StudioWidgets.Caption(ui, "REQUIREMENTS", left, pick.Bottom + Gap + LabelH * 0.5f, width);
+        var captionWidth = CaptionWidth - Space.Xs;
+        StudioWidgets.Caption(ui, "SHAPE", left, _buttons.First(b => b.Action == Action.Shape).Rect.Center.Y, captionWidth);
+        StudioWidgets.Caption(ui, "UNLOCK", left, _unlockDropdown.Box.Center.Y, captionWidth);
+        StudioWidgets.Caption(ui, "SHOW", left, _revealDropdown.Box.Center.Y, captionWidth);
+
+        // Each requirement's count between its - and + buttons, and the icon of what it names after its PICK button
+        foreach (var (rect, action, arg, _, _, _) in _buttons)
+        {
+            if (action != Action.CountDown) continue;
+            var requirement = quest.Requirements![arg];
+            if (Icons.Named(requirement.Type, QuestRequirementFields.TargetOf(requirement)) is { } named)
+                DrawNamedIcon(ui, named, new UiRect(new Vector2(left + 256f, rect.Center.Y), new Vector2(26f)), tooltip);
+            var count = (requirement.Count ?? 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            StudioWidgets.BodyMiddle(ui, count, new UiRect(new Vector2(rect.Right + 30f, rect.Center.Y), new Vector2(52f, rect.Size.Y)), Paint);
+        }
+    }
+
+    private static void DrawNamedIcon(UIRenderer ui, IconEntry entry, UiRect box, StudioTooltip tooltip)
+    {
+        if (entry.Kind == IconKind.Entity)
+        {
+            ui.EntityIcons.Draw(box.Center, box.Size.X, entry.Key);
+            tooltip.Name(ui, box, entry.Name);
+            return;
+        }
+        ui.DrawIdIcon(box.Center, box.Size.X, entry.Id, 0f, 0f);
+        tooltip.Item(ui, box, entry.Id);
+    }
+
+    // What the right panel says while nothing is selected
+    private static readonly string[] Hints =
+    [
+        "Click a node to select it; click empty canvas to clear the selection.",
+        "Drag a node to move it (Alt: no snap); shift-drag moves every quest linked to it.",
+        "Right-drag from a quest to another to make the second depend on the first; drop on empty canvas to add a quest that depends on it.",
+        "Ctrl+click a node to add it to the selection; shift-drag on empty canvas selects every quest in the box.",
+        "Click a page in the list to open it (1-9, PageUp, PageDown). With a selection, MOVE takes it to that page and GATE makes its quests gateways there, or no longer.",
+        "Double-click a gateway (a larger node) to follow it to its other page; it has a place of its own on each.",
+        "Click a line to select that link: swap its direction or delete it.",
+        "Double-click empty canvas, or drag an icon from the grid onto it, to add a quest.",
+        "Drag empty canvas or middle-drag anywhere to pan; the wheel zooms.",
+        "Delete deletes the selected quest or link; Ctrl+S saves; Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes.",
+    ];
+
+    // The error (red) and the last action's outcome on a strip along the bottom of the canvas, wrapped to its width
+    private void DrawStatus(UIRenderer ui)
+    {
+        var error = State.Error is { } message ? "Does not compile: " + message : "";
+        if (error.Length == 0 && Status.Length == 0) return;
+
+        var width = _canvas.Right - QuestEditorCanvas.Left - DevStudioUi.Inner * 2f;
+        var height = StudioWidgets.ParagraphHeight(ui, error, width) + StudioWidgets.ParagraphHeight(ui, Status, width)
+                     + Space.Sm * 2f;
+        var top = _screen.Y - Pad - height;
+        ui.DrawPanelFrame(Rect(QuestEditorCanvas.Left, top, _canvas.Right - QuestEditorCanvas.Left, height), slim: true);
+        var at = new Vector2(QuestEditorCanvas.Left + DevStudioUi.Inner, top + Space.Sm);
+        at.Y += StudioWidgets.Paragraph(ui, error, at, width, DangerRed);
+        StudioWidgets.Paragraph(ui, Status, at, width, AccentAmber);
+    }
+
+    private TextFieldState Shown(Field field, int arg)
+    {
+        if (!_shown.TryGetValue((field, arg), out var shown)) _shown[(field, arg)] = shown = new TextFieldState(400);
+        var value = ValueOf(field, arg);
+        if (shown.Text != value)
+        {
+            // Unfocused, a long value shows its start, not where a caret would be
+            shown.Set(value);
+            shown.MoveCaret(CaretMove.Start, false);
+            shown.ViewStart = 0;
+        }
+        return shown;
+    }
+
+    private string ValueOf(Field field, int arg)
+    {
+        // A label's line breaks show as \n, so the one-line field can hold them
+        if (field == Field.LabelText)
+            return State.SelectedLabel is { } name ? (State.FindLabel(name)?.Label.Text ?? "").Replace("\n", "\\n") : "";
+        if (State.SelectedQuest is not { } quest) return "";
+        return field switch
+        {
+            Field.Id => quest.Id ?? "",
+            Field.Title => quest.Title ?? "",
+            Field.Description => quest.Description ?? "",
+            Field.Target => Requirement(quest, arg) is { } r ? QuestRequirementFields.TargetOf(r) : "",
+            Field.Label => Requirement(quest, arg)?.Label ?? "",
+            _ => "",
+        };
+    }
+
+    private static QuestRequirementDefinition? Requirement(QuestDefinition quest, int index) =>
+        quest.Requirements is { } list && index >= 0 && index < list.Count ? list[index] : null;
+
+    private float AddButtonAt(float x, float y, float width, Action action, string label, bool enabled)
+    {
+        AddButton(new UiRect(new Vector2(x + width * 0.5f, y), new Vector2(width, ButtonH)), action, label, enabled, false);
+        return x + width + Gap;
+    }
+
+    private void AddButton(UiRect rect, Action action, string label, bool enabled, bool active, int arg = 0) =>
+        _buttons.Add((rect, action, arg, label, enabled, active));
+
+    private static UiRect Rect(float left, float top, float width, float height) =>
+        UiRect.FromTopLeft(new Vector2(left, top), new Vector2(width, height));
+
+    // ---- input
+
+    /// <summary>A left press the studio's own widgets did not take. True when the page used it.</summary>
+    public bool MouseDown(Vector2 point, double time, bool ctrl, bool shift)
+    {
+        _now = time;
+        if (ClickDropdowns(point)) return true;
+        foreach (var (rect, action, arg, _, enabled, _) in _buttons)
+        {
+            if (!enabled || !rect.Contains(point)) continue;
+            Blur();
+            Run(action, arg);
+            return true;
+        }
+        if (_list.RowAt(point) is { } row && row < State.SelectedQuestIds.Count)
+        {
+            Blur();
+            State.Select(State.SelectedQuestIds[row]);
+            return true;
+        }
+        foreach (var (rect, field, arg, _) in _fields)
+        {
+            if (!rect.Contains(point)) continue;
+            if (_focus != (field, arg)) Focus(field, arg);
+            _field.SetCaret(_ui?.CaretIndexAt(rect.Center, rect.Size, _field, point.X) ?? _field.Text.Length, false);
+            return true;
+        }
+        Blur();
+        if (!_canvas.MouseDown(point, time, ctrl, shift, out var said)) return false;
+        Status = said ?? Status;
+        return true;
+    }
+
+    // An open type list takes the click first (a pick, or dismissing it); then a click on a closed box opens it
+    private bool ClickDropdowns(Vector2 point)
+    {
+        foreach (var (dropdown, _, choose, _) in _dropdowns)
+        {
+            if (!dropdown.IsOpen) continue;
+            if (dropdown.Click(point, out var chosen) == DropdownClick.Chosen) choose(chosen);
+            return true;
+        }
+        foreach (var (dropdown, _, _, enabled) in _dropdowns)
+        {
+            if (!enabled || dropdown.Click(point, out _) != DropdownClick.Toggled) continue;
+            Blur();
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>A right press on a node starts a link from it; <see cref="RightUp"/> ends it.</summary>
+    public void RightDown(Vector2 point)
+    {
+        Blur();
+        _canvas.RightDown(point);
+    }
+
+    /// <summary>Ends a right-drag link (<see cref="QuestEditorCanvas.RightUp"/>).</summary>
+    public void RightUp(Vector2 point) => Status = _canvas.RightUp(point) ?? Status;
+
+    /// <summary>A middle press: pans from anywhere over the canvas, nodes included.</summary>
+    public void PanDown(Vector2 point) => _canvas.PanDown(point);
+
+    /// <summary>Follows a held press on the canvas.</summary>
+    public void MouseMove(Vector2 point, bool alt) => _canvas.MouseMove(point, alt);
+
+    /// <summary>Ends a press: drops a dragged grid entry, or ends what the canvas was doing.</summary>
+    public void MouseUp(Vector2 point)
+    {
+        if (_iconDrag is { } icon) DropIcon(icon, point);
+        _iconDrag = null;
+        _canvas.MouseUp(point);
+        if (_focus == null) State.Gesture = null;
+    }
+
+    /// <summary>The wheel: scrolls the selection list under the pointer, else zooms the canvas.</summary>
+    public void Scroll(Vector2 point, float wheel)
+    {
+        if (!_list.Scroll(point, wheel)) _canvas.Scroll(point, wheel);
+    }
+
+    /// <summary>A pressed key. True when the page used it (typing in a field, or one of its commands).</summary>
+    public bool KeyDown(Key key, bool ctrl, bool shift)
+    {
+        if (ctrl && key == Key.S)
+        {
+            Blur();
+            Status = State.Save();
+            return true;
+        }
+        if (ctrl && key is Key.Z or Key.Y)
+        {
+            Run(key == Key.Y || shift ? Action.Redo : Action.Undo, 0);
+            return true;
+        }
+        if (_focus is { } focus)
+        {
+            switch (key)
+            {
+                case Key.Enter or Key.KeypadEnter:
+                    Blur();
+                    return true;
+                case Key.Escape:
+                    _focus = null;
+                    State.Gesture = null;
+                    return true;
+            }
+            if (keys.TryHandle(_field, key, true, out var changed) && changed) Commit(focus, false);
+            return true;
+        }
+        switch (key)
+        {
+            case Key.Delete when State.SelectedLabel is { } label:
+                State.DeleteLabel(label);
+                Status = $"Deleted {label}";
+                return true;
+            case Key.Delete when State.SelectedLink is { } link:
+                Status = State.RemoveLink(link.Child, link.Parent) ?? $"{link.Child} no longer depends on {link.Parent}";
+                return true;
+            case Key.Delete when State.SelectedQuestIds.Count > 0:
+                var deleting = State.SelectedQuestIds.ToList();
+                var deleted = State.DeleteQuests(deleting);
+                Status = deleted == 1 ? $"Deleted {deleting[0]}" : $"Deleted {deleted} quests";
+                return true;
+            case >= Key.Number1 and <= Key.Number9 when key - Key.Number1 < State.Preview.Pages.Count:
+                State.OpenPage(State.Preview.Pages[key - Key.Number1].Id);
+                return true;
+            case Key.PageUp or Key.PageDown:
+                var pages = State.Preview.Pages;
+                State.OpenPage(pages[QuestPageList.Stepped(State.OpenPageIndex, key == Key.PageUp ? -1 : 1, pages.Count)].Id);
+                return true;
+            case Key.Escape:
+                if (State.PickRequirement >= 0) State.PickRequirement = -1;
+                else State.Select(null);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>A typed character, for the focused field.</summary>
+    public bool KeyChar(char c)
+    {
+        if (_focus is not { } focus) return false;
+        if (_field.TryAppend(c)) Commit(focus, false);
+        return true;
+    }
+
+    /// <summary>A press on a left-grid slot: released in place it picks (<see cref="Pick"/>), dragged onto the canvas
+    /// it adds a quest.</summary>
+    public void BeginIconDrag(IconEntry entry, Vector2 point)
+    {
+        Blur();
+        _iconDrag = entry;
+        _iconPressAt = point;
+    }
+
+    private void DropIcon(IconEntry entry, Vector2 point)
+    {
+        if (!IconDragging(point))
+        {
+            Pick(entry);
+            return;
+        }
+        if (DropTargetAt(point, entry) is { } target)
+        {
+            DropOnPanel(entry, target.Fits, target.Row, target.Icon);
+            return;
+        }
+        if (!_canvas.Over(point)) return;
+        var grid = _canvas.ToGrid(point);
+        // An entity's quest shows the entity and asks to kill it
+        var added = entry.Kind == IconKind.Entity
+            ? State.AddQuest(grid, entry.Icon, entry.Name, requirement: QuestRequirementFields.Make("kill", entry.Key))
+            : State.AddQuest(grid, entry.Key, entry.Name);
+        Status = $"Added {added} ({entry.Key})";
+    }
+
+    private void DropOnPanel(IconEntry entry, bool fits, int row, bool icon)
+    {
+        if (State.SelectedQuestId is not { } quest) return;
+        if (!fits)
+        {
+            Status = $"A {State.SelectedQuest!.Requirements![row].Type} requirement cannot name {entry.Kind.ToString().ToLowerInvariant()} {entry.Key}";
+            return;
+        }
+        if (icon)
+        {
+            State.SetIcon(quest, entry.Icon);
+            Status = $"Icon: {entry.Icon}";
+        }
+        else if (row >= 0)
+        {
+            State.SetRequirementTarget(quest, row, entry.Key);
+            Status = $"Requirement {row + 1} now names {entry.Key}";
+        }
+        else
+        {
+            var type = QuestRequirementFields.TypeFor(entry.Kind);
+            State.AddRequirement(quest, type, entry.Key);
+            Status = $"Added: {type} {entry.Key}";
+        }
+    }
+
+    /// <summary>A left-grid click: the selected quest's icon, or the armed requirement's target.</summary>
+    private void Pick(IconEntry entry)
+    {
+        Blur();
+        if (State.SelectedQuestId is not { } quest) return;
+        if (State.PickRequirement >= 0)
+        {
+            State.SetRequirementTarget(quest, State.PickRequirement, entry.Key);
+            Status = $"Requirement {State.PickRequirement + 1} now names {entry.Key}";
+            State.PickRequirement = -1;
+            return;
+        }
+        State.SetIcon(quest, entry.Icon);
+        Status = $"Icon: {entry.Icon}";
+    }
+
+    private void Run(Action action, int arg)
+    {
+        var id = State.SelectedQuestId;
+        switch (action)
+        {
+            case Action.ToggleKind:
+                Icons.Toggle((IconKind)arg);
+                break;
+            case Action.AddLabel:
+                Status = $"Added {State.AddLabel(_canvas.Middle)}";
+                break;
+            case Action.SaveLabel when State.SelectedLabel is { } label:
+                Status = State.SaveLabel(label);
+                break;
+            case Action.RevertLabel when State.SelectedLabel is { } label:
+                Status = State.RevertLabel(label);
+                break;
+            case Action.DeleteLabel when State.SelectedLabel is { } label:
+                State.DeleteLabel(label);
+                Status = $"Deleted {label}";
+                break;
+            case Action.AddQuest:
+                State.AddQuest(_canvas.Middle, State.SelectedQuest?.Icon);
+                Status = $"Added {State.SelectedQuestId}";
+                break;
+            case Action.Save:
+                Status = State.Save();
+                break;
+            case Action.Undo:
+                Blur();
+                Status = State.Undo() ? "Undone" : "Nothing to undo";
+                break;
+            case Action.Redo:
+                Blur();
+                Status = State.Redo() ? "Redone" : "Nothing to redo";
+                break;
+            case Action.RevertAll when _now < _revertArmedUntil:
+                _revertArmedUntil = double.NegativeInfinity;
+                Status = State.RevertAll();
+                break;
+            case Action.RevertAll:
+                _revertArmedUntil = _now + ConfirmSeconds;
+                Status = "Click CONFIRM? to drop every unsaved quest edit";
+                break;
+            case Action.SaveQuest when id != null:
+                Status = State.SaveQuest(id);
+                break;
+            case Action.RevertQuest when id != null:
+                Status = State.RevertQuest(id);
+                break;
+            case Action.Shape when id != null:
+                State.CycleShape(id);
+                break;
+            case Action.Readable when id != null:
+                State.ToggleReadable(id);
+                break;
+            case Action.AnyOf when id != null:
+                State.ToggleAnyOf(id);
+                break;
+            case Action.PickIcon:
+                State.PickRequirement = -1;
+                Status = "Click a grid slot to set the icon";
+                break;
+            case Action.AddRequirement when id != null:
+                State.AddRequirement(id);
+                break;
+            case Action.SwapLink when State.SelectedLink is { } link:
+                Status = State.SwapLink(link.Child, link.Parent) ?? $"{link.Parent} now depends on {link.Child}";
+                break;
+            case Action.DeleteLink when State.SelectedLink is { } link:
+                Status = State.RemoveLink(link.Child, link.Parent) ?? $"{link.Child} no longer depends on {link.Parent}";
+                break;
+            case Action.DeleteSelected:
+                var deleting = State.SelectedQuestIds.ToList();
+                Status = $"Deleted {State.DeleteQuests(deleting)} quests";
+                break;
+            case Action.DeleteQuest when id != null:
+                State.DeleteQuest(id);
+                Status = $"Deleted {id}";
+                break;
+            case Action.CountDown when id != null:
+                State.AdjustRequirementCount(id, arg, -1);
+                break;
+            case Action.CountUp when id != null:
+                State.AdjustRequirementCount(id, arg, 1);
+                break;
+            case Action.Pick when id != null:
+                PickFor(id, arg);
+                break;
+            case Action.Remove when id != null:
+                State.RemoveRequirement(id, arg);
+                break;
+        }
+    }
+
+    // A kill requirement steps to the next registered entity; any other arms the grid for its target
+    private void PickFor(string id, int index)
+    {
+        if (State.SelectedQuest is not { } quest || Requirement(quest, index) is not { } requirement) return;
+        if (QuestRequirementFields.TakesNothing(requirement)) return;
+        if (requirement.Type != "kill")
+        {
+            State.PickRequirement = State.PickRequirement == index ? -1 : index;
+            Status = State.PickRequirement >= 0 ? "Click a grid slot to set the requirement's target" : "";
+            return;
+        }
+        var names = EntityRegistry.ByName.Keys.OrderBy(n => n, StringComparer.Ordinal).ToList();
+        if (names.Count == 0) return;
+        var next = names[(names.IndexOf(requirement.Entity ?? "") + 1) % names.Count];
+        State.SetRequirementTarget(id, index, next);
+    }
+
+    private void Focus(Field field, int arg)
+    {
+        Blur();
+        _focus = (field, arg);
+        _focusQuest = State.SelectedQuestId;
+        _focusLabel = State.SelectedLabel;
+        State.Gesture = $"field {++_gestureSerial}";
+        _field.Set(ValueOf(field, arg));
+        _field.ViewStart = 0;
+    }
+
+    /// <summary>Leaves the focused field, committing an id rename (every other field commits as it is typed).</summary>
+    internal void Blur()
+    {
+        if (_focus is not { } focus) return;
+        Commit(focus, true);
+        _focus = null;
+        State.Gesture = null;
+    }
+
+    private void Commit((Field Field, int Arg) focus, bool final)
+    {
+        var text = _field.Text;
+        if (focus.Field == Field.LabelText)
+        {
+            if (_focusLabel is { } label) State.SetLabelText(label, text.Replace("\\n", "\n"));
+            return;
+        }
+        if (_focusQuest is not { } id || State.Find(id) == null) return;
+        switch (focus.Field)
+        {
+            case Field.Id when final:
+                var refused = State.RenameQuest(id, text);
+                Status = refused ?? (text.Trim() == id ? Status : $"Renamed {id} to {text.Trim()}");
+                break;
+            case Field.Title:
+                State.SetTitle(id, text);
+                break;
+            case Field.Description:
+                State.SetDescription(id, text);
+                break;
+            case Field.Target:
+                State.SetRequirementTarget(id, focus.Arg, text);
+                break;
+            case Field.Label:
+                State.SetRequirementLabel(id, focus.Arg, text);
+                break;
+        }
+    }
+}

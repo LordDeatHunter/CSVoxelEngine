@@ -9,7 +9,7 @@ normal batch crowding: its leaf top was 38 while the ordinary neighbor's was 50.
 The final strict height assertion failed. The accepted design permits this
 outcome, so the assertion is not a supported product invariant.
 
-This file is retained outside OpenGLTest.Tests and is not compiled or discovered
+This file is retained outside Voxelite.Tests and is not compiled or discovered
 as a test. Do not restore it to the test project or change generation to satisfy
 the obsolete assertion. Its original failure, logs and source remain preserved
 in Nexus task 5a963b4e-7d70-4471-a555-1a10f7ca398e, report d337ccede0472,

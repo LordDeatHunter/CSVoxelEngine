@@ -1,4 +1,4 @@
-"""Deterministic generator of the livestock's models. Writes, under OpenGLTest/assets/models/entity:
+"""Deterministic generator of the livestock's models. Writes, under Voxelite/assets/models/entity:
 
     cow.bbmodel        the cow with its embedded skin and clips
     buffalo.bbmodel    the same for the buffalo of the tundra

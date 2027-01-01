@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <LangVersion>default</LangVersion>
+        <Nullable>annotations</Nullable>
+        <AssemblyName>Voxelite.Server</AssemblyName>
+        <RootNamespace>Voxelite.Server</RootNamespace>
+        <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+        <TieredPGO>true</TieredPGO>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Voxelite.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Reuses the engine headlessly: worldgen, saves, the content registry and the game
+             simulation. The World runs with no GL context and no window. -->
+        <ProjectReference Include="..\Voxelite\Voxelite.csproj" />
+    </ItemGroup>
+
+</Project>

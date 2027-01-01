@@ -1,0 +1,65 @@
+{
+  // The grass skirt (GrassSkirt), on both turfs, in a test world: run from Voxelite/ with VOXEL_TIME=147. Shots land
+  // in visual/grass-skirt/. The floor is stone at y 0; grass steps stand west (x 4..12, z 3..8) and sky grass east.
+  //   1 ledge        - a two-step grass ledge: blades hang off every open side at an angle, the short side texture and
+  //                    the dirt show under them, nothing hangs between two grass blocks
+  //   2 corner       - one outer corner up close
+  //   3 neighbors    - single grass blocks with (left to right) stone, glass, a bottom slab, a top slab, a stair's back and
+  //                    a plant against their near side: only the slab's and the plant's keep that side's skirt
+  //   4 below        - the ledge from below the edge: the blades show from behind too
+  //   5 sky          - the sky grass ledge
+  //   6 far          - the ledges from afar
+  //   7 fast         - the first ledge after switching Leaves to Fast live: no skirts, only the short side texture
+  //   8 balanced     - and to Balanced: the skirts are back
+  "testWorld": {
+    "floor": { "top": 0, "block": "stone", "fill": "stone", "thickness": 4 },
+    "pad": false,
+    "shapes": [
+      { "shape": "box", "block": "grass", "min": [4, 1, 3], "max": [12, 1, 10] },
+      { "shape": "box", "block": "grass", "min": [7, 2, 5], "max": [12, 2, 10] },
+      { "shape": "box", "block": "sky_grass", "min": [24, 1, 3], "max": [32, 1, 10] },
+      { "shape": "box", "block": "sky_grass", "min": [27, 2, 5], "max": [32, 2, 10] },
+      { "shape": "box", "block": "grass", "min": [0, 1, 20], "max": [0, 1, 20] },
+      { "shape": "box", "block": "stone", "min": [0, 1, 19], "max": [0, 1, 19] },
+      { "shape": "box", "block": "grass", "min": [3, 1, 20], "max": [3, 1, 20] },
+      { "shape": "box", "block": "glass", "min": [3, 1, 19], "max": [3, 1, 19] },
+      { "shape": "box", "block": "grass", "min": [6, 1, 20], "max": [6, 1, 20] },
+      { "shape": "box", "block": "cobblestone_slab", "min": [6, 1, 19], "max": [6, 1, 19] },
+      { "shape": "box", "block": "grass", "min": [9, 1, 20], "max": [9, 1, 20] },
+      { "shape": "box", "block": "garden_cobble_slab_top", "min": [9, 1, 19], "max": [9, 1, 19] },
+      { "shape": "box", "block": "grass", "min": [12, 1, 20], "max": [12, 1, 20] },
+      { "shape": "box", "block": "cobblestone_stairs", "min": [12, 1, 19], "max": [12, 1, 19] },
+      { "shape": "box", "block": "grass", "min": [15, 1, 20], "max": [15, 1, 20] },
+      { "shape": "box", "block": "tall_grass", "min": [15, 1, 19], "max": [15, 1, 19] }
+    ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [3.5, 3.2, 0.2], "yaw": 48, "pitch": -24 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [2.6, 1.9, 1.6], "yaw": 45, "pitch": -12 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [7.5, 2.6, 14.6], "yaw": 90, "pitch": -28 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [9.5, 1.1, 1.2], "yaw": 80, "pitch": 14 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [23.5, 3.2, 0.2], "yaw": 48, "pitch": -24 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [16.0, 12.0, -30.0], "yaw": 90, "pitch": -16 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [3.5, 3.2, 0.2], "yaw": 48, "pitch": -24 },
+    { "op": "fancyleaves", "style": "fast" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "fancyleaves", "style": "balanced" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "hideHud": true }
+  ]
+}

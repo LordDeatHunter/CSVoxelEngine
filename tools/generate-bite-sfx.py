@@ -5,7 +5,7 @@ import wave
 import numpy as np
 
 RATE = 44100
-OUT = Path(__file__).resolve().parents[1] / "OpenGLTest/assets/sfx"
+OUT = Path(__file__).resolve().parents[1] / "Voxelite/assets/sfx"
 # Duration, texture center frequency, fracture count, fracture brightness, mouth resonance, RMS dB.
 FOODS = {
     "apple": (0.164, 2350, 44, 4800, 840, -23),

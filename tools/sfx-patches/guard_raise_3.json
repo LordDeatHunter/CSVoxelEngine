@@ -67,7 +67,7 @@
       "id": "brace",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_3.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_3.wav",
         "pitch_semitones": -8.0,
         "start_ms": 52
       },
@@ -150,7 +150,7 @@
       "id": "grip",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_7.wav",
         "pitch_semitones": -5,
         "start_ms": 6
       },
@@ -198,7 +198,7 @@
       "id": "feet",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/step_dirt_3.wav",
+        "file": "../../Voxelite/assets/sfx/step_dirt_3.wav",
         "pitch_semitones": -5,
         "start_ms": 0
       },

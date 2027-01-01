@@ -47,7 +47,7 @@ FRAMES = 32
 COLS = 6
 ROWS = 6
 FRAME_MS = 125      # 8 fps, as blocks/fluids/lava.json declares
-BLOCKS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "textures" / "blocks"
+BLOCKS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets" / "textures" / "blocks"
 
 
 def rgb(hex_color):

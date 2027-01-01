@@ -12,7 +12,7 @@ import io
 import os
 import sys
 
-TEXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "OpenGLTest", "assets", "textures")
+TEXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Voxelite", "assets", "textures")
 FOLDERS = {os.path.normcase(os.path.join(TEXTURES, kind)) for kind in ("blocks", "items")}
 
 

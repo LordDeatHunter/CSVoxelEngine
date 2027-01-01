@@ -1,6 +1,6 @@
 """Lost Garden puzzle sprites, glow masks and icons.
 
-Writes 32x32 tiles to OpenGLTest/assets/textures/blocks/garden/ and their masks to blocks_emissive/.
+Writes 32x32 tiles to Voxelite/assets/textures/blocks/garden/ and their masks to blocks_emissive/.
   crown flower      garden_crown_flower_closed
   singing flowers   garden_flower_stem, garden_flower_{red,yellow,blue,white,violet,orange}_{closed,open}
   stones            garden_mural, garden_mural_{left,middle,right}, garden_dial, garden_dial_top, garden_pull_knob
@@ -36,7 +36,7 @@ icons = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(icons)
 
 ROOT = Path(__file__).resolve().parent.parent
-TEXTURES = ROOT / "OpenGLTest" / "assets" / "textures"
+TEXTURES = ROOT / "Voxelite" / "assets" / "textures"
 BLOCKS = TEXTURES / "blocks"
 MASKS = TEXTURES / "blocks_emissive"
 SHEET = TEXTURES / "garden" / "puzzle_icons.png"

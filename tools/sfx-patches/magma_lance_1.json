@@ -7,7 +7,7 @@
       "id": "crack",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_1.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_1.wav",
         "pitch_semitones": -10,
         "start_ms": 0
       },

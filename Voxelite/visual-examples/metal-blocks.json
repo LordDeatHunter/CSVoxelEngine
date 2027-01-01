@@ -1,0 +1,61 @@
+{
+  // Metal blocks: run with VOXEL_SCRIPT=visual-examples/metal-blocks.json VOXEL_TIME=147 from Voxelite/, about a minute.
+  // Shots land in visual/metal-blocks/.
+  //   wall        every metal's block: copper, tin, lead, silver, gold, bronze, nickel and pewter below, then
+  //               sterling, electrum, iron, steel, vulcanite, magmasteel, rimesteel
+  //   inventory   the same blocks in the [E] panel, found by searching "block"
+  //   anvil       nine iron blooms on the anvil: the hammer's list offers the iron block
+  "testWorld": { "floor": { "top": 13 } },
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "wait", "seconds": 4 },
+    { "op": "setblock", "pos": [0, 14, -4], "block": "copper_block" },
+    { "op": "setblock", "pos": [1, 14, -4], "block": "tin_block" },
+    { "op": "setblock", "pos": [2, 14, -4], "block": "lead_block" },
+    { "op": "setblock", "pos": [3, 14, -4], "block": "silver_block" },
+    { "op": "setblock", "pos": [4, 14, -4], "block": "gold_block" },
+    { "op": "setblock", "pos": [5, 14, -4], "block": "bronze_block" },
+    { "op": "setblock", "pos": [6, 14, -4], "block": "nickel_block" },
+    { "op": "setblock", "pos": [7, 14, -4], "block": "pewter_block" },
+    { "op": "setblock", "pos": [0, 15, -4], "block": "sterling_block" },
+    { "op": "setblock", "pos": [1, 15, -4], "block": "electrum_block" },
+    { "op": "setblock", "pos": [2, 15, -4], "block": "iron_block" },
+    { "op": "setblock", "pos": [3, 15, -4], "block": "steel_block" },
+    { "op": "setblock", "pos": [4, 15, -4], "block": "vulcanite_block" },
+    { "op": "setblock", "pos": [5, 15, -4], "block": "magmasteel_block" },
+    { "op": "setblock", "pos": [6, 15, -4], "block": "rimesteel_block" },
+    { "op": "anvil", "pos": [3, 14, 6], "metal": "bloom", "count": 9 },
+    { "op": "teleport", "pos": [4.0, 16.0, 3.0], "yaw": -90, "pitch": -5 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [4.0, 16.0, 3.0], "yaw": -90, "pitch": -5 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "wall", "hideHud": true },
+    { "op": "give", "block": "block/copper_block", "count": 1 },
+    { "op": "give", "block": "block/tin_block", "count": 1 },
+    { "op": "give", "block": "block/lead_block", "count": 1 },
+    { "op": "give", "block": "block/silver_block", "count": 1 },
+    { "op": "give", "block": "block/gold_block", "count": 1 },
+    { "op": "give", "block": "block/bronze_block", "count": 1 },
+    { "op": "give", "block": "block/nickel_block", "count": 1 },
+    { "op": "give", "block": "block/pewter_block", "count": 1 },
+    { "op": "give", "block": "block/sterling_block", "count": 1 },
+    { "op": "give", "block": "block/electrum_block", "count": 1 },
+    { "op": "give", "block": "block/iron_block", "count": 1 },
+    { "op": "give", "block": "block/steel_block", "count": 1 },
+    { "op": "give", "block": "block/vulcanite_block", "count": 1 },
+    { "op": "give", "block": "block/magmasteel_block", "count": 1 },
+    { "op": "give", "block": "block/rimesteel_block", "count": 1 },
+    { "op": "panel", "open": true },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "search", "text": "block" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "inventory" },
+    { "op": "search", "text": "" },
+    { "op": "panel", "open": false },
+    { "op": "teleport", "pos": [3.5, 16.0, 9.0], "yaw": -90, "pitch": -35 },
+    { "op": "give", "block": "item/bronze_hammer", "count": 1 },
+    { "op": "forge", "action": "open", "pos": [3, 14, 6] },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "anvil" }
+  ]
+}

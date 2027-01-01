@@ -7,7 +7,7 @@
       "id": "meat",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_5.wav",
+        "file": "../../Voxelite/assets/sfx/squish_5.wav",
         "pitch_semitones": -12,
         "start_ms": 0
       },
@@ -59,7 +59,7 @@
       "id": "teeth",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_6.wav",
         "pitch_semitones": -12,
         "start_ms": 0
       },
@@ -112,7 +112,7 @@
       "id": "horn",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_3.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_3.wav",
         "pitch_semitones": -13,
         "start_ms": 0
       },

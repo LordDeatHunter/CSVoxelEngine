@@ -7,7 +7,7 @@
       "id": "splat",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_6.wav",
+        "file": "../../Voxelite/assets/sfx/squish_6.wav",
         "pitch_semitones": -10,
         "start_ms": 0
       },

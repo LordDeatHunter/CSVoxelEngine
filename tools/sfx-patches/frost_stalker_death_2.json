@@ -7,7 +7,7 @@
       "id": "yowl",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_death_2.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_death_2.wav",
         "pitch_semitones": 1,
         "start_ms": 120
       },

@@ -7,7 +7,7 @@
       "id": "jaws",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_7.wav",
         "pitch_semitones": 1,
         "start_ms": 5
       },
@@ -47,7 +47,7 @@
       "id": "horn",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_2.wav",
         "pitch_semitones": 6,
         "start_ms": 45
       },
@@ -87,7 +87,7 @@
       "id": "second",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_6.wav",
         "pitch_semitones": 5,
         "start_ms": 6
       },

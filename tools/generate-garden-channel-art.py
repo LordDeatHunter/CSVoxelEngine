@@ -1,13 +1,13 @@
 """Lost Garden root channels, springs, basins and planters.
 
-Writes 32x32 tiles to OpenGLTest/assets/textures/blocks/garden/:
+Writes 32x32 tiles to Voxelite/assets/textures/blocks/garden/:
   garden_channel_slab       the dressed top of a channel tile and the stone round the spring
   garden_channel_wall       the cut sides of a groove
   garden_channel_bed        a dry bed of cracked silt; garden_channel_bed_wet the same soaked, with the pebbles washed clean
   garden_channel_gold       beaten gold: the rims of the spring and of the root's planter
   garden_channel_arrows     two arrows round a tile that a click would turn (clear but for them)
   garden_root_bark          the withered root's bark
-and models to OpenGLTest/assets/models/block/:
+and models to Voxelite/assets/models/block/:
   garden_channel_<shape>_<turn>   the grooved tiles; a turn counts quarters from +x toward +z, as ChannelGrid does
   garden_spring_<side>            the spring, its one outlet toward a side of the world (0 +x, 1 +z, 2 -x, 3 -z)
   garden_root_basin_<side>        the moat round the planter's foot, its inlet opposite to that side
@@ -32,7 +32,7 @@ spec = importlib.util.spec_from_file_location("garden_puzzle_art", HERE / "gener
 art = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(art)
 N, Tile, rnd, rock = art.N, art.Tile, art.rnd, art.rock
-MODELS = art.ROOT / "OpenGLTest" / "assets" / "models" / "block"
+MODELS = art.ROOT / "Voxelite" / "assets" / "models" / "block"
 
 GOLD = art.ramp("593126 985025 c07b2f dfa641 facf62 fff0aa")
 SILT = art.ramp("2f241c 45362a 5c4a38 756048 8f7a5c")

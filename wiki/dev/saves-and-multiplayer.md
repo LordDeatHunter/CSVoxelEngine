@@ -2,7 +2,7 @@
 
 ## Saves
 
-A world lives in `%APPDATA%/CSVoxelEngine/saves/<slug>/`:
+A world lives in `%APPDATA%/Voxelite/saves/<slug>/`:
 
 | File | Contents |
 |---|---|
@@ -26,7 +26,7 @@ The game boots to a main menu (worlds list with PLAY, EDIT, DELETE, CREATE; mult
 
 ## Multiplayer
 
-A dedicated server (`OpenGLTest.Server`) loads content headlessly and runs a server-mode `World`. The game can host as well: **HOST** in the multiplayer menu opens a saved or new world on a port, with UPnP if you want it, runs the same server in process, and connects to it as an ordinary client. **CLOSE SERVER** in the pause menu saves the world and stops it. The wire protocol is length-prefixed frames over TCP; a protocol version in both hellos must match.
+A dedicated server (`Voxelite.Server`) loads content headlessly and runs a server-mode `World`. The game can host as well: **HOST** in the multiplayer menu opens a saved or new world on a port, with UPnP if you want it, runs the same server in process, and connects to it as an ordinary client. **CLOSE SERVER** in the pause menu saves the world and stops it. The wire protocol is length-prefixed frames over TCP; a protocol version in both hellos must match.
 
 - **The client predicts, the server answers.** A client never writes a cell: every world action is an intent with a sequence id that the server replays through the singleplayer rules. Predictions are staged and then corrected by the authoritative cells.
 - **Server-owned state**: each player's inventory, health, mana and status are owned by the server and mirrored to clients.

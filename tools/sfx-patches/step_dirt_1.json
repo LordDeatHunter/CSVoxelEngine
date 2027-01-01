@@ -7,7 +7,7 @@
       "id": "sole",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_grass_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_grass_1.wav",
         "pitch_semitones": -8,
         "start_ms": 0
       },

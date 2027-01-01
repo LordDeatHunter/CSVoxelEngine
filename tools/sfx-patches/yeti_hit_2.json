@@ -7,7 +7,7 @@
       "id": "yelp",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_3.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_3.wav",
         "pitch_semitones": -8,
         "start_ms": 180
       },

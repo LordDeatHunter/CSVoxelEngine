@@ -1,8 +1,8 @@
 # Railway: freely laid track and the carts on it
 
-Source: `OpenGLTest/src/Railway/` (file list in `layout-3-src-saves-worldgen.md`), drawn by
+Source: `Voxelite/src/Railway/` (file list in `layout-3-src-saves-worldgen.md`), drawn by
 `Rendering/Actors/RailPasses.cs`, tuned in `Config/RailConfig.cs` and `assets/data/railway/track.json`, tested in
-`OpenGLTest.Tests/Railway/` and `Networking/ServerSide/RailServerTests.cs`, filmed by `visual-examples/railway.json`,
+`Voxelite.Tests/Railway/` and `Networking/ServerSide/RailServerTests.cs`, filmed by `visual-examples/railway.json`,
 `railway-night.json` and `railway-chest-cart.json`.
 
 ## Track is a graph beside the blocks

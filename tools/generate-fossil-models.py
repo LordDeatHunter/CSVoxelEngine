@@ -1,4 +1,4 @@
-"""Deterministic generator of the skeletons the museum pedestals show. Writes, under OpenGLTest/assets/models/entity:
+"""Deterministic generator of the skeletons the museum pedestals show. Writes, under Voxelite/assets/models/entity:
 
     raptor_skeleton, pterodactyl_skeleton, triceratops_skeleton, trex_skeleton (.bbmodel)
 

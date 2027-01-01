@@ -202,4 +202,4 @@ for name, (draw, ramp) in LOOKS.items():
         ph, pw = art.shape[:2]
         sheet[py:py + ph, px:px + pw] = art
     Image.fromarray(sheet).save(OUT / f"{name}.png")
-    Image.fromarray(title("CSVOXELENGINE", ramp)).save(OUT / f"{name}-title.png")
+    Image.fromarray(title("VOXELITE", ramp)).save(OUT / f"{name}-title.png")

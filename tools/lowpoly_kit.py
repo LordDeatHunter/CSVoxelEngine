@@ -81,7 +81,7 @@ class Rig:
         self.locators.append((name, bone, list(point)))
 
     def id(self, *key):
-        return str(uuid.uuid5(uuid.NAMESPACE_URL, "voxelengine/%s/%s" % (self.name, "/".join(map(str, key)))))
+        return str(uuid.uuid5(uuid.NAMESPACE_URL, "voxelite/%s/%s" % (self.name, "/".join(map(str, key)))))
 
     # ---- parts: every point is in model space ----
 

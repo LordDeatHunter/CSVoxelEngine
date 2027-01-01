@@ -30,10 +30,10 @@
 Add-Type -AssemblyName System.Drawing
 
 $root      = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$itemsRoot = Join-Path $root 'OpenGLTest\assets\textures\items'
+$itemsRoot = Join-Path $root 'Voxelite\assets\textures\items'
 $itemsDir  = Join-Path $itemsRoot 'molds'
-$modelsDir = Join-Path $root 'OpenGLTest\assets\models\block'
-$blockDataDir = Join-Path $root 'OpenGLTest\assets\data\blocks\molds'
+$modelsDir = Join-Path $root 'Voxelite\assets\models\block'
+$blockDataDir = Join-Path $root 'Voxelite\assets\data\blocks\molds'
 
 # Slab height in model units of 16, i.e. a quarter block. Set to 2 for a 1/32 slab; the hitbox
 # "max" Y in every assets/data/blocks/molds/*mold*.json must then be changed to match ($SlabHeight/16).

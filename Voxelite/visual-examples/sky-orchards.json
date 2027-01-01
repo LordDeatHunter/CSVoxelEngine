@@ -1,0 +1,31 @@
+{
+  // Floating orchards and lake islands: run with VOXEL_SCRIPT=visual-examples/sky-orchards.json VOXEL_TIME=147 from
+  // Voxelite/ (default seed, Dynamic). Films the orchard on the flat island (82, 783, 28) from above and by its pool (the
+  // sky's mobs cleared first), then the lake islands (-218, 706, -214) and (58, 605, 454). Shots land in visual/sky-orchards/.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [70.5, 818.5, 92.5], "yaw": -90, "pitch": -36 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "chat", "action": "type", "text": "/killmobs" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "teleport", "pos": [70.5, 818.5, 92.5], "yaw": -90, "pitch": -36 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "orchard", "hideHud": true },
+    { "op": "teleport", "pos": [70.5, 786.5, 62.5], "yaw": -90, "pitch": -14 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "teleport", "pos": [70.5, 786.5, 62.5], "yaw": -90, "pitch": -14 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "orchard_close", "hideHud": true },
+    { "op": "teleport", "pos": [-227.5, 745.5, -150.5], "yaw": -90, "pitch": -33 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [-227.5, 745.5, -150.5], "yaw": -90, "pitch": -33 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "lake_island", "hideHud": true },
+    { "op": "teleport", "pos": [45.5, 650.5, 556.5], "yaw": -90, "pitch": -32 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [45.5, 650.5, 556.5], "yaw": -90, "pitch": -32 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "second_lake", "hideHud": true }
+  ]
+}

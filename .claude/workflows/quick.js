@@ -1,7 +1,7 @@
 export const meta = {
   name: 'quick',
   description: 'Lean workflow: one Opus agent plans and implements in a single context, one Sonnet agent builds, runs targeted tests and films the change, one Opus fix round only on failure',
-  whenToUse: 'Most CSVoxelEngine changes touching roughly 1-6 files with a testable or visible result: a feature slice, a fix, a tuning change, a new content batch. 2 agents on the happy path (3-4 on failure). If the task is bigger or the design is unclear the do agent stops and says so: then split it into quick-sized slices, or do it directly in the main session. Pass the task as args: a string, or {task, extraContext?, fullTests?}. fullTests runs the whole suite instead of only the touched areas. No commits are made.',
+  whenToUse: 'Most Voxelite changes touching roughly 1-6 files with a testable or visible result: a feature slice, a fix, a tuning change, a new content batch. 2 agents on the happy path (3-4 on failure). If the task is bigger or the design is unclear the do agent stops and says so: then split it into quick-sized slices, or do it directly in the main session. Pass the task as args: a string, or {task, extraContext?, fullTests?}. fullTests runs the whole suite instead of only the touched areas. No commits are made.',
   phases: [
     { title: 'Do', detail: 'One Opus agent plans and implements, updates docs, writes the test and the scenario', model: 'opus' },
     { title: 'Verify', detail: 'Sonnet builds, runs the targeted tests and films the visual check', model: 'sonnet' },
@@ -24,8 +24,8 @@ TOKEN RULE: never read a whole docs file. Find the section with  grep -n "^#\\|^
 To find where a type or file lives:  grep -rn "<name>" docs/agents/  (the layout-*.md files list every source file with its purpose), then read the source.
 Skills (.claude/skills/*/SKILL.md) are short procedures: read only the ones your task needs (add-content, edit-path-checklist, shader-sync, functional-tests, visual-verify, dev-studio, biome-worldgen, crlf-safe-edit).
 The code is C# 14 and needs the .NET 10 SDK, which is the system "dotnet" (~/.dotnet is a 9.0.100 SDK that cannot compile it):
-  build: dotnet build VoxelEngine.sln -c Release
-  tests: dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --filter "<filter>"
+  build: dotnet build Voxelite.sln -c Release
+  tests: dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release --filter "<filter>"
 The working tree is CRLF: edit with the Edit tool or byte-mode scripts, never sed -i or text-mode rewrites.
 `.trim()
 
@@ -42,7 +42,7 @@ const DO_SCHEMA = {
     summary: { type: 'string', description: 'what you changed and why, 3-8 sentences' },
     filesChanged: { type: 'array', items: { type: 'string' } },
     docsUpdated: { type: 'array', items: { type: 'string' }, description: 'docs/agents files, USER_TODO.md and plans/ files you edited' },
-    testFilter: { type: 'string', description: 'a dotnet test --filter expression covering the tests for the touched areas and any test you added, e.g. "FullyQualifiedName~VoxelEngine.Tests.Lod|FullyQualifiedName~VisualScenarioTests". Empty only if nothing testable changed' },
+    testFilter: { type: 'string', description: 'a dotnet test --filter expression covering the tests for the touched areas and any test you added, e.g. "FullyQualifiedName~Voxelite.Tests.Lod|FullyQualifiedName~VisualScenarioTests". Empty only if nothing testable changed' },
     visualCheck: {
       type: 'object',
       description: 'omit when the change has no visible result',
@@ -84,7 +84,7 @@ Process:
 3. Implement. Follow AGENTS.md's non-negotiables and standing rules (namespaces mirror folders, American English, no dead code, early returns, constants in Config/, new content as JSON). Use the relevant skill for block-edit paths, shaders and content.
 4. Tests: most changes need none. Add one only for something critical (AGENTS.md, "Few tests, only for what matters"), never a constant or layout pin.
 5. Docs, in the same change: edit the docs/agents/ section that owns what you changed (and its layout-*.md line if a file was added, moved or removed); record any placeholder art in USER_TODO.md; tick or add the plans/ item if one exists for this work. Keep the edits minimal and in the surrounding style. Do not touch AGENTS.md unless the index, a non-negotiable or a standing rule changed.
-6. Visible result? Write or extend ONE small VOXEL_SCRIPT scenario in OpenGLTest/visual-examples/ (3-5 screenshots, reuse the VOXEL_TIME of the nearest existing scenario; see the visual-verify skill and grep docs/agents/dev-tools.md for the ops). Give each screenshot one concrete expectation in visualCheck.expect. Animations, held items and models: also add or check DevStudio mode (dev-studio skill).
+6. Visible result? Write or extend ONE small VOXEL_SCRIPT scenario in Voxelite/visual-examples/ (3-5 screenshots, reuse the VOXEL_TIME of the nearest existing scenario; see the visual-verify skill and grep docs/agents/dev-tools.md for the ops). Give each screenshot one concrete expectation in visualCheck.expect. Animations, held items and models: also add or check DevStudio mode (dev-studio skill).
 7. Do NOT build, run tests or launch the game: the verify agent does that. You may run a quick compile-only check if you are unsure about an API, but keep it to that.
 No branches, no commits, no stashes. Work in the current working tree.`
 
@@ -102,13 +102,13 @@ if (done.tooBig) {
 // Phase 2 — Verify. Sonnet absorbs the build, test and screenshot volume.
 // ---------------------------------------------------------------------------
 const testClause = fullTests
-  ? 'Run the FULL test suite: dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build'
+  ? 'Run the FULL test suite: dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release --no-build'
   : (done.testFilter
-    ? `Run ONLY the targeted tests: dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build --filter "${done.testFilter}". If the filter matches nothing, say so and set testsPassed=false.`
+    ? `Run ONLY the targeted tests: dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release --no-build --filter "${done.testFilter}". If the filter matches nothing, say so and set testsPassed=false.`
     : 'No tests are targeted for this change: skip the test run and set testsPassed=true with testSummary "none targeted".')
 
 const visualClause = done.visualCheck
-  ? `VISUAL CHECK. Follow the visual-verify skill's run recipe (PowerShell, Release; working directory OpenGLTest/ so assets/ resolves; do not run dotnet build while the game is running).
+  ? `VISUAL CHECK. Follow the visual-verify skill's run recipe (PowerShell, Release; working directory Voxelite/ so assets/ resolves; do not run dotnet build while the game is running).
 Scenario: ${done.visualCheck.scenario}${done.visualCheck.voxelTime ? `, VOXEL_TIME=${done.visualCheck.voxelTime}` : ''}. Write screenshots to a folder under your scratchpad directory (the scenario "output" key accepts an absolute path) and write the game log there too.
 Wait for the run to finish (the window may not close itself: poll for the last numbered PNG, then stop the process by PID). Then Read AT MOST 5 PNGs, one per expectation, and judge each honestly:
 ${done.visualCheck.expect.map((e, i) => `  ${i + 1}. ${e}`).join('\n')}
@@ -122,7 +122,7 @@ You are the verifier. You change NO source files. You build, test and film the c
 CHANGE UNDER TEST:
 ${changeText}
 
-1. Build: dotnet build VoxelEngine.sln -c Release. Report the warning count (must be 0) and, on failure, only the error lines.
+1. Build: dotnet build Voxelite.sln -c Release. Report the warning count (must be 0) and, on failure, only the error lines.
 2. ${testClause} On failures, report test names and the first assertion lines only.
 3. ${visualClause}
 Return the structured report. failures must hold only what a fixer needs, never full logs.`

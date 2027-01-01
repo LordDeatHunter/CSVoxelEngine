@@ -1,5 +1,5 @@
 """
-Writes the emissive masks: OpenGLTest/assets/textures/blocks_emissive/<tile>.png, items_emissive/<sprite>.png
+Writes the emissive masks: Voxelite/assets/textures/blocks_emissive/<tile>.png, items_emissive/<sprite>.png
 and entities_emissive/<model>.png (an entity's skin is the first texture of its .bbmodel, embedded or beside it),
 one per texture listed in MASKS below. A mask is white where the texel glows
 and black where it does not; the engine reads its red channel (TextureAtlas.BuildEmissive). Each is picked
@@ -22,8 +22,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import texture_folders  # a flat texture path finds the file in its group folder
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TEXTURES = os.path.join(HERE, "..", "OpenGLTest", "assets", "textures")
-ENTITY_MODELS = os.path.join(HERE, "..", "OpenGLTest", "assets", "models", "entity")
+TEXTURES = os.path.join(HERE, "..", "Voxelite", "assets", "textures")
+ENTITY_MODELS = os.path.join(HERE, "..", "Voxelite", "assets", "models", "entity")
 
 
 def read_png(path):

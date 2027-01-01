@@ -7,7 +7,7 @@
       "id": "crack",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_3.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_3.wav",
         "pitch_semitones": -7.0,
         "start_ms": 52
       },
@@ -150,7 +150,7 @@
       "id": "bone",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_6.wav",
         "pitch_semitones": -7,
         "start_ms": 6
       },
@@ -259,7 +259,7 @@
       "id": "grunt",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_1.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_1.wav",
         "pitch_semitones": -9,
         "start_ms": 0
       },
@@ -347,7 +347,7 @@
       "id": "scuff",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/step_gravel_3.wav",
+        "file": "../../Voxelite/assets/sfx/step_gravel_3.wav",
         "pitch_semitones": -6,
         "start_ms": 0
       },

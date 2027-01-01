@@ -1,7 +1,7 @@
 """Deterministic generator of the spell shape strips: the neutral gray art the spell shapes, the jet and the
 charge orbs are drawn with (ShapeStrips), which the game tints to the spell's color.
 
-Writes OpenGLTest/assets/textures/arcana/fx/shape_<name>.png and .json for
+Writes Voxelite/assets/textures/arcana/fx/shape_<name>.png and .json for
   spike   an ice spike with splinters round its foot, point up
   vine    a stretch of leafy stem, tiling along y (2 variants)
   arc     a stretch of lightning from the middle of the bottom edge to the middle of the top (4 flickers)

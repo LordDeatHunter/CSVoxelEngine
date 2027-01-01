@@ -1,4 +1,4 @@
-"""Deterministic generator of the Lost Garden's room mobs and the seeds they shoot. Writes, under OpenGLTest/assets:
+"""Deterministic generator of the Lost Garden's room mobs and the seeds they shoot. Writes, under Voxelite/assets:
 
     models/entity/garden_statue.bbmodel     the garden's mossy stone person, with the player's proportions and joints
                                             (the woken_statue mob, and any statue that only stands there)
@@ -1052,7 +1052,7 @@ def save_sprite(name, texels, lit=()):
         sprite.putpixel(at, ink)
         if ink in lit:
             mask.putpixel(at, (255, 255, 255))
-    textures = HERE.parent / "OpenGLTest" / "assets" / "textures"
+    textures = HERE.parent / "Voxelite" / "assets" / "textures"
     sprite.save(textures / "items" / (name + ".png"), "PNG", optimize=False)
     if lit:
         mask.save(textures / "items_emissive" / (name + ".png"), "PNG", optimize=False)

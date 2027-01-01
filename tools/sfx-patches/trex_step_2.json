@@ -7,7 +7,7 @@
       "id": "earth12",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_2.wav",
         "pitch_semitones": -11.0,
         "start_ms": 0
       },

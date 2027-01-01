@@ -1,7 +1,7 @@
 """Deterministic generator of the pharaoh, the pyramid's undead miniboss. Writes:
 
-    OpenGLTest/assets/models/entity/pharaoh.bbmodel             the model with its embedded skin and clips
-    OpenGLTest/assets/textures/entities_emissive/pharaoh.png    the mask of its glowing eyes
+    Voxelite/assets/models/entity/pharaoh.bbmodel               the model with its embedded skin and clips
+    Voxelite/assets/textures/entities_emissive/pharaoh.png      the mask of its glowing eyes
 
 Rig: the humanoid contract (Torso > Head, ArmL, ArmR, and the top-level LegL, LegR) with a joint more in each limb
 (ArmR > ForearmR, LegR > ShinR and their left twins), the regalia as groups of their own in the fists (ForearmR >

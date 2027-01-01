@@ -7,7 +7,7 @@
       "id": "yip",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/goblin_hit_2.wav",
+        "file": "../../Voxelite/assets/sfx/goblin_hit_2.wav",
         "pitch_semitones": -3,
         "start_ms": 0
       },
@@ -59,7 +59,7 @@
       "id": "chest",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/boar_ambient_1.wav",
+        "file": "../../Voxelite/assets/sfx/boar_ambient_1.wav",
         "pitch_semitones": 1.0,
         "start_ms": 0
       },
@@ -233,7 +233,7 @@
       "id": "sleeve",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_plant_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_plant_1.wav",
         "pitch_semitones": -4,
         "start_ms": 0
       },

@@ -1,10 +1,10 @@
 using System;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features;
+using Voxelite.WorldGen;
+using Voxelite.WorldGen.Features;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen.Features;
+namespace Voxelite.Tests.WorldGen.Features;
 
 /// <summary>One fixed-window candidate observation before selecting real generated fill sites.</summary>
 [Collection("Worldgen seed")]

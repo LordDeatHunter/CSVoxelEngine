@@ -7,7 +7,7 @@
       "id": "throat",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_2.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_2.wav",
         "pitch_semitones": -20,
         "start_ms": 0
       },
@@ -74,7 +74,7 @@
       "id": "word",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_3.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_3.wav",
         "pitch_semitones": -18,
         "start_ms": 0
       },
@@ -202,7 +202,7 @@
       "id": "jaw",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_rattle_2.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_rattle_2.wav",
         "pitch_semitones": -10,
         "start_ms": 0
       },

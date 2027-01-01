@@ -7,7 +7,7 @@
       "id": "cry",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
+        "file": "../../Voxelite/assets/sfx/crow_caw_1.wav",
         "pitch_semitones": -5,
         "start_ms": 40
       },

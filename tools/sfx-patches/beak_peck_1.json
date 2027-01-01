@@ -67,7 +67,7 @@
       "id": "beak",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_1.wav",
         "pitch_semitones": 6.0,
         "start_ms": 56
       },
@@ -150,7 +150,7 @@
       "id": "tip",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_6.wav",
         "pitch_semitones": 4,
         "start_ms": 6
       },

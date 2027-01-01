@@ -14,7 +14,7 @@ from pathlib import Path
 from player_pants_kit import (FACE, LEG_H, RAMP, TEXELS, TORSO_H, TORSO_W, body_sheet, bump, noise, paint, paint_hips,
                               paint_leg, png, smooth)
 
-ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets"
 TORSO_TOP = 22
 # The unrolled torso's front and back start here, the top of the shoulders lies apart in the sheet
 FRONT, BACK, WIDE = 16, 64, 32

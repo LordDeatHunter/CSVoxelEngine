@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Runs the perf-lab scenarios (OpenGLTest/visual-examples/perf-lab/*.json) one by one and prints one row per
+    Runs the perf-lab scenarios (Voxelite/visual-examples/perf-lab/*.json) one by one and prints one row per
     measured phase: frame ms, fps, CPU and GPU ms, chunks and the costliest profiler sections.
 
 .DESCRIPTION
@@ -47,10 +47,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$game = Join-Path $root 'OpenGLTest'
-$exe = Join-Path $game 'bin/Release/net10.0/VoxelEngine.exe'
+$game = Join-Path $root 'Voxelite'
+$exe = Join-Path $game 'bin/Release/net10.0/Voxelite.exe'
 $labDir = Join-Path $game 'visual-examples/perf-lab'
-if (-not (Test-Path $exe)) { throw "No Release build at $exe; run: dotnet build VoxelEngine.sln -c Release" }
+if (-not (Test-Path $exe)) { throw "No Release build at $exe; run: dotnet build Voxelite.sln -c Release" }
 
 # pwsh -File passes 'a,b' as one string
 $Scenario = @($Scenario | ForEach-Object { $_ -split ',' } | Where-Object { $_ })

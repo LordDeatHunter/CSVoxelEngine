@@ -37,7 +37,7 @@ test('a face without a texture, a disabled one and a loose edge are not drawn', 
 })
 
 test('every mob model has something to draw', () => {
-  const dir = new URL('../../OpenGLTest/assets/models/entity/', import.meta.url)
+  const dir = new URL('../../Voxelite/assets/models/entity/', import.meta.url)
   for (const file of readdirSync(dir).filter((f) => f.endsWith('.bbmodel'))) {
     const { elements } = JSON.parse(readFileSync(new URL(file, dir), 'utf8'))
     const drawn = elements.some((e) => (e.type ?? 'cube') === 'cube' || (e.type === 'mesh' && meshPolygons(e).length > 0))

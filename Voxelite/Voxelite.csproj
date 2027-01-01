@@ -1,0 +1,82 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <LangVersion>default</LangVersion>
+        <Nullable>annotations</Nullable>
+        <!-- Server GC for its several heaps (GCHeapCount below), not for throughput: a workstation GC has one heap, and the
+             main thread waited 4 to 16 ms at random for its allocation lock while the workers filled it (plans/PERF.md, F91).
+             Background collections keep gen2 pauses off the frame path. -->
+        <ServerGarbageCollection>true</ServerGarbageCollection>
+        <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+        <TieredPGO>true</TieredPGO>
+        <!-- The .exe and the title bar icon: a 16 to 256 px icon made from a player-made sprite
+             (tools/generate-app-icon.py). -->
+        <ApplicationIcon>assets/icon/app.ico</ApplicationIcon>
+        <!-- visual/ is ignored scratch output (screenshots, scripts, copies of code): never compile what lies there -->
+        <DefaultItemExcludes>$(DefaultItemExcludes);visual/**</DefaultItemExcludes>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Capped at the core count; a fixed count also keeps the runtime from starting at one heap and adapting -->
+        <RuntimeHostConfigurationOption Include="System.GC.HeapCount" Value="8" />
+        <!-- Bytes each heap allocates before a collection. Uncapped, the budget grew to about 1 GB over the eight heaps, and
+             the one collection that followed stopped every thread for 40 to 180 ms (plans/PERF.md, F96). A pause is the copying of
+             what survived, so 1 MB instead of 4 halves the longest one in a fast flight, 13 to 8 ms, for about 1% more time. -->
+        <RuntimeHostConfigurationOption Include="System.GC.Gen0MaxBudget" Value="1048576" />
+    </ItemGroup>
+    <ItemGroup>
+        <!-- The test project drives internal seams (GenerateMeshData(greedy), BakesGreedy, TiledUv) -->
+        <InternalsVisibleTo Include="Voxelite.Tests" />
+        <!-- DevStudio previews mobs the way a client drives them (NetworkSetState) -->
+        <InternalsVisibleTo Include="Voxelite.DevStudio" />
+        <!-- The wiki exporter asks which fluids burn (BurningFluid), the rule the map uses -->
+        <InternalsVisibleTo Include="Voxelite.WikiExport" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Mono.Nat" Version="3.0.4" />
+        <PackageReference Include="Silk.NET.Input" Version="2.22.0" />
+        <PackageReference Include="Silk.NET.Windowing" Version="2.*" />
+        <PackageReference Include="Silk.NET.OpenGL" Version="2.*" />
+        <!-- The Vulkan backend (src/Graphics/Vulkan) and the GLSL to SPIR-V compiler it feeds the shaders through -->
+        <PackageReference Include="Silk.NET.Vulkan" Version="2.*" />
+        <PackageReference Include="Silk.NET.Vulkan.Extensions.KHR" Version="2.*" />
+        <PackageReference Include="Silk.NET.Shaderc" Version="2.*" />
+        <PackageReference Include="Silk.NET.Shaderc.Native" Version="2.*" />
+        <PackageReference Include="StbImageSharp" Version="2.30.15" />
+        <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
+        <PackageReference Include="StbTrueTypeSharp" Version="1.26.13" />
+        <!-- Audio: NAudio.Core and NLayer decode (managed, every OS); OpenAL Soft plays
+             (its native package ships the Windows, Linux and macOS libraries). -->
+        <PackageReference Include="NAudio.Core" Version="2.*" />
+        <PackageReference Include="NLayer.NAudioSupport" Version="1.*" />
+        <PackageReference Include="Silk.NET.OpenAL" Version="2.*" />
+        <PackageReference Include="Silk.NET.OpenAL.Soft.Native" Version="1.*" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Update="assets\shaders\**\*.glsl">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="assets\textures\**\*.png">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="assets\fonts\**\*.ttf">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="assets\sfx\**\*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="assets\**\*.json">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="assets\models\**\*.bbmodel">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="assets\models\**\*.png">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+
+</Project>

@@ -180,7 +180,7 @@
       "id": "groan",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_death_1.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_death_1.wav",
         "pitch_semitones": -20,
         "start_ms": 230
       },

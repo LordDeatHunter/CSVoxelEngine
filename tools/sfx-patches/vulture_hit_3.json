@@ -7,7 +7,7 @@
       "id": "squawk",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/crow_hit_1.wav",
+        "file": "../../Voxelite/assets/sfx/crow_hit_1.wav",
         "pitch_semitones": -8,
         "start_ms": 0
       },

@@ -9,7 +9,7 @@ import os
 
 from PIL import Image
 
-ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "OpenGLTest", "assets", "textures")
+ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Voxelite", "assets", "textures")
 ITEMS, TILES = os.path.join(ROOT, "items", "materials"), os.path.join(ROOT, "blocks", "stations")
 
 # Dark to light

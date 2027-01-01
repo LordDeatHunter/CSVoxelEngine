@@ -7,7 +7,7 @@
       "id": "butt",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_rock_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_rock_1.wav",
         "pitch_semitones": -11,
         "start_ms": 24
       },
@@ -45,7 +45,7 @@
       "id": "flag",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_3.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_3.wav",
         "pitch_semitones": -12,
         "start_ms": 0
       },

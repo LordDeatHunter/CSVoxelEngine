@@ -2,11 +2,11 @@
 // See README.md for the separately reviewed temporary-inclusion procedure.
 using System;
 using System.Numerics;
-using VoxelEngine.WorldGen;
+using Voxelite.WorldGen;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace VoxelEngine.Tests.WorldGen.Features;
+namespace Voxelite.Tests.WorldGen.Features;
 
 /// <summary>Two frozen camera poses at an already recorded natural Forest tall fern.</summary>
 [Collection("Worldgen seed")]

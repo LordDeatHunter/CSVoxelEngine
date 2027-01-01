@@ -1,6 +1,6 @@
 export const meta = {
   name: 'cleanup-campaign',
-  description: 'Runs the next CSVoxelEngine cleanup task(s) from plans/CLEANUP.md: Opus directs, plans, assigns and reviews; Sonnet surveys, scouts, fact-checks, implements, verifies, audits the move-diff residue and commits; Opus takes the wheel for steps too complex for Sonnet',
+  description: 'Runs the next Voxelite cleanup task(s) from plans/CLEANUP.md: Opus directs, plans, assigns and reviews; Sonnet surveys, scouts, fact-checks, implements, verifies, audits the move-diff residue and commits; Opus takes the wheel for steps too complex for Sonnet',
   whenToUse: 'Continuing the codebase cleanup campaign tracked in plans/CLEANUP.md (god-class splits, dead code, duplication, nesting, doc follow-ups). No args = the next task in the plan. Args: a task string, or {task?, tasks?, extraContext?, maxFixRounds?, dryRun?, commit?, implementer?}. Commits each accepted task and records it in plans/CLEANUP.md unless commit is false; stops at the first task that is not accepted.',
   phases: [
     { title: 'Survey', detail: 'Sonnet reads plans/CLEANUP.md, measures the queue and checks the tree is clean', model: 'sonnet' },
@@ -41,13 +41,13 @@ const IGNORED = '.claude/worktrees/, .sisyphus/, .run/, .gitattributes, visual/ 
 // The standing context every agent gets. The run facts (baseline, flaky tests) come from the
 // survey, so plans/CLEANUP.md stays their one source.
 function context(survey) {
-  return `Repository: CSVoxelEngine, a C# / .NET voxel engine (Silk.NET, OpenGL 4.6). Working directory = repo root.
+  return `Repository: Voxelite, a C# / .NET voxel engine (Silk.NET, OpenGL 4.6). Working directory = repo root.
 AGENTS.md (already in your context) is the authoritative guide; its "Code organization (standing rules)" section and
 .claude/skills/code-cleanup/SKILL.md define what clean means. plans/CLEANUP.md (repo root) is the campaign's handoff.
 
 Toolchain: the code is C# 14 and needs the .NET 10 SDK, which is the system "dotnet" (~/.dotnet is a 9.0.100 SDK that cannot compile it).
-  build: dotnet build VoxelEngine.sln -c Release
-  tests: dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release
+  build: dotnet build Voxelite.sln -c Release
+  tests: dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release
   Release only, never Debug.
 Baseline: ${survey.baseline || '0 warnings, every test passing'}.
 Known flaky tests (re-run a failure alone, by class filter, before treating it as real; never edit a test to stabilize it):
@@ -58,7 +58,7 @@ Cleanup rules for every agent in this run:
   Early returns / nesting fixes only where the task asks for them.
 - Do NOT add or edit tests except what a move or rename forces (call sites, qualified names, usings). No visual scenarios, no in-game runs.
   The only gate is a zero-warning Release build plus the existing xUnit suite.
-- Namespaces mirror folders (VoxelEngine.*, one per folder); keep every folder at or under ~22 files; never name a folder, namespace or class
+- Namespaces mirror folders (Voxelite.*, one per folder); keep every folder at or under ~22 files; never name a folder, namespace or class
   after an existing type or namespace segment. American English in new code, comments and docs.
 - The working tree is CRLF (core.autocrlf=true) but a few files are LF-only: keep each file's own line endings, BOM and final-newline state;
   make new .cs files CRLF like their neighbors. Never sed -i a source file; scripted edits follow the crlf-safe-edit skill (byte mode).
@@ -375,7 +375,7 @@ const LENS_GUIDE = `Recommended scout lenses by kind (adapt them to the task; br
 - god-class-split:
   (a) JOBS MAP: every member of the target grouped into candidate responsibilities, with line ranges, the fields each group reads and
       writes, and a coupling table of which groups call which;
-  (b) SURFACE: every reference to the target's members from other files (the game, OpenGLTest.DevStudio, OpenGLTest.Server, the tests)
+  (b) SURFACE: every reference to the target's members from other files (the game, Voxelite.DevStudio, Voxelite.Server, the tests)
       and every doc or cref mention (AGENTS.md, .claude/skills, plans/PERF.md, TODO.md, XML crefs);
   (c) INVARIANTS: the AGENTS.md rules and the code-level order, threading, GL-thread and allocation constraints the moved code carries,
       and which tests exercise it;
@@ -444,11 +444,11 @@ for (let t = 0; t < taskLimit; t++) {
 
   // ---- Survey (Sonnet) ----------------------------------------------------
   phase('Survey')
-  const survey = await agent(`You are the campaign surveyor for the CSVoxelEngine cleanup. Read-only: do NOT modify anything.
+  const survey = await agent(`You are the campaign surveyor for the Voxelite cleanup. Read-only: do NOT modify anything.
 1. Read plans/CLEANUP.md (repo root) in full.
 2. Run git status --porcelain and git log --oneline -1. Report every dirty or untracked path except ${IGNORED}.
 3. For every god-class entry in "Open", measure the file's current line count (bash wc -l, or PowerShell (Get-Content <path>).Count;
-   the plan's "src/" means OpenGLTest/src/).
+   the plan's "src/" means Voxelite/src/).
 4. Copy the "In progress" task text VERBATIM and in full when there is one.
 Report what the plan says; do not judge or pick a task.`,
     { label: `${tag}survey`, phase: 'Survey', model: SONNET, effort: 'low', schema: SURVEY_SCHEMA })
@@ -465,7 +465,7 @@ Report what the plan says; do not judge or pick a task.`,
   const userTask = t === 0 ? requestedTask : ''
   const brief = await agent(`${ctx}
 
-You direct the CSVoxelEngine cleanup campaign. Sonnet agents do the reading and most of the implementing; you make the calls.
+You direct the Voxelite cleanup campaign. Sonnet agents do the reading and most of the implementing; you make the calls.
 The surveyor's report on plans/CLEANUP.md and the tree is below; do not re-read the plan. Read a file only when a decision hinges on it.
 
 ${userTask
@@ -681,9 +681,9 @@ step touched it (see "Completed so far"), then redo the step there. ${IMPLEMENTE
       () => agent(`${ctx}
 
 You are the verifier. Do NOT edit any file.
-1. Build: dotnet build VoxelEngine.sln -c Release --no-incremental. Report the warning count (it must be 0)
+1. Build: dotnet build Voxelite.sln -c Release --no-incremental. Report the warning count (it must be 0)
    and every error.
-2. If it built: dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build.
+2. If it built: dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release --no-build.
 3. Re-run every failing test's class alone (--no-build --filter "FullyQualifiedName~<Class>"). testsPassed is true only when every
    failure passed on its re-run. Mark the known flaky ones.
 Report the totals verbatim.`,

@@ -250,7 +250,7 @@
       "id": "air",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/swoosh_2.wav",
+        "file": "../../Voxelite/assets/sfx/swoosh_2.wav",
         "pitch_semitones": -15,
         "start_ms": 0
       },
@@ -424,7 +424,7 @@
       "id": "ribs",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_rattle_4.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_rattle_4.wav",
         "pitch_semitones": -7,
         "start_ms": 0
       },
@@ -464,7 +464,7 @@
       "id": "grunt",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_1.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_1.wav",
         "pitch_semitones": -15,
         "start_ms": 0
       },

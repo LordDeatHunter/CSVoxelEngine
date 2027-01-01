@@ -1,0 +1,28 @@
+// Pandas in their bamboo: run with VOXEL_SCRIPT=visual-examples/pandas.json VOXEL_SEED=42 VOXEL_TIME=147 from Voxelite/
+// (VOXEL_RENDERER=vulkan for the other renderer). Shots land in visual/pandas/. In the glade of the grove round (-565, 252)
+// of a Dynamic world of seed 42 (see bamboo-grove.json), two pandas in front of the camera: standing, then on their own habits
+// (a sit-down meal every so often, a nap now and then), and the player beside them in the third person for size.
+{
+  "steps": [
+    { "op": "teleport", "pos": [-564.5, 38.5, 252.5], "yaw": 180, "pitch": -20 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "spawn", "entity": "panda", "pos": [-567.5, 251.0] },
+    { "op": "spawn", "entity": "panda", "pos": [-567.0, 254.0] },
+    { "op": "teleport", "pos": [-562.5, 34.0, 252.5], "yaw": 180, "pitch": -14 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "stand", "hideHud": true },
+    { "op": "wait", "seconds": 9 },
+    { "op": "screenshot", "name": "a", "hideHud": true },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "b", "hideHud": true },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "c", "hideHud": true },
+    { "op": "teleport", "pos": [-564.5, 33.7, 252.5], "yaw": 180, "pitch": -12 },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "beside", "hideHud": true }
+  ]
+}

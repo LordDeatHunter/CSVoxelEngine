@@ -7,7 +7,7 @@
       "id": "rasp5",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_3.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_3.wav",
         "pitch_semitones": 2.0,
         "start_ms": 210
       },

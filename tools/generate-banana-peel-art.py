@@ -1,6 +1,6 @@
 """Placeholder art of the giant banana peel (USER_TODO.md "Giant banana peel").
 
-Writes, under OpenGLTest/assets:
+Writes, under Voxelite/assets:
   textures/items/giant_banana_peel.png        the 32x32 icon
   models/item/giant_banana_peel.bbmodel       the open peel over a falling player, its skin embedded
 
@@ -22,7 +22,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import texture_folders  # a flat texture path finds the file in its group folder
 
-ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets"
 
 # Dark to light: skin from bruised ocher to a warm pale yellow, flesh, and the dried brown of stem, tips and freckles
 SKIN = ramp("6b471c 946a24 bb8d30 d4a93c e3c052 efd67c")

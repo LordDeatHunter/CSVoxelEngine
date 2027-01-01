@@ -17,4 +17,4 @@ Larger work: split it into quick-sized slices, or do it directly in the main ses
 `quick` makes no commits.
 
 ## Tips
-- Build with `dotnet build VoxelEngine.sln -c Release`; tests with `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release`.
+- Build with `dotnet build Voxelite.sln -c Release`; tests with `dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release`.

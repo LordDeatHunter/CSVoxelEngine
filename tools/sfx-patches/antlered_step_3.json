@@ -7,7 +7,7 @@
       "id": "flag",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_rock_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_rock_1.wav",
         "pitch_semitones": -8.0,
         "start_ms": 24
       },
@@ -126,7 +126,7 @@
       "id": "grit",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_gravel_3.wav",
+        "file": "../../Voxelite/assets/sfx/hit_gravel_3.wav",
         "pitch_semitones": -4,
         "start_ms": 0
       },

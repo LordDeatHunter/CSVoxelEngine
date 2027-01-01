@@ -141,7 +141,7 @@
       "id": "seat",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_rock_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_rock_1.wav",
         "pitch_semitones": -3,
         "start_ms": 42
       },
@@ -228,7 +228,7 @@
       "id": "catch",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_rock_2.wav",
+        "file": "../../Voxelite/assets/sfx/hit_rock_2.wav",
         "pitch_semitones": 6,
         "start_ms": 9
       },

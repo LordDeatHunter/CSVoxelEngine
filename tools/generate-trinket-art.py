@@ -9,7 +9,7 @@ Run from the repo root: python tools/generate-trinket-art.py [output folder for 
 import base64, io, json, math, os, sys
 from PIL import Image
 
-ASSETS = 'OpenGLTest/assets/'
+ASSETS = 'Voxelite/assets/'
 ITEMS = ASSETS + 'textures/items/'
 
 def rgb(*hexes): return [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in hexes]

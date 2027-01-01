@@ -1,0 +1,279 @@
+{
+  // The giant leaning rocks (docs/agents/biomes.md "Giant leaning rocks") on the default seed: one on the
+  // steppe from its side, under its overhanging front, on the map and from 330 blocks off, a steppe pair, one in a wheat field, the crest of the
+  // one nearest the spawn, and a savanna pair. Dynamic. Run from Voxelite/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/leaning-rocks.json
+ "steps": [
+  {
+   "op": "fly"
+  },
+  {
+   "op": "creative"
+  },
+  {
+   "op": "wait",
+   "seconds": 2
+  },
+  {
+   "op": "chat",
+   "action": "type",
+   "text": "/mist clear"
+  },
+  {
+   "op": "chat",
+   "action": "send"
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    3599.5,
+    16,
+    4363.5
+   ],
+   "yaw": 179,
+   "pitch": 10
+  },
+  {
+   "op": "wait",
+   "seconds": 24
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    3599.5,
+    16,
+    4363.5
+   ],
+   "yaw": 179,
+   "pitch": 10
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "a-steppe-side",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    3533.5,
+    14,
+    4425.5
+   ],
+   "yaw": -112,
+   "pitch": 28
+  },
+  {
+   "op": "wait",
+   "seconds": 4
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    3533.5,
+    14,
+    4425.5
+   ],
+   "yaw": -112,
+   "pitch": 28
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "a-steppe-front",
+   "hideHud": true
+  },
+  {
+   "op": "map",
+   "action": "open"
+  },
+  {
+   "op": "map",
+   "action": "zoom",
+   "factor": 2.0
+  },
+  {
+   "op": "wait",
+   "seconds": 1.5
+  },
+  {
+   "op": "screenshot",
+   "name": "a-map"
+  },
+  {
+   "op": "map",
+   "action": "close"
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    3182.5,
+    16,
+    4365.5
+   ],
+   "yaw": 0,
+   "pitch": 6
+  },
+  {
+   "op": "wait",
+   "seconds": 30
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    3182.5,
+    16,
+    4365.5
+   ],
+   "yaw": 0,
+   "pitch": 6
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "a-steppe-far",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    4588.5,
+    8,
+    4373.5
+   ],
+   "yaw": -122,
+   "pitch": 14
+  },
+  {
+   "op": "wait",
+   "seconds": 30
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    4588.5,
+    8,
+    4373.5
+   ],
+   "yaw": -122,
+   "pitch": 14
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "b-steppe-pair-side",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    4374.5,
+    18,
+    4084.5
+   ],
+   "yaw": 99,
+   "pitch": 8
+  },
+  {
+   "op": "wait",
+   "seconds": 26
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    4374.5,
+    18,
+    4084.5
+   ],
+   "yaw": 99,
+   "pitch": 8
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "b-wheat-round-rock",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -190.5,
+    49,
+    447.5
+   ],
+   "yaw": 10,
+   "pitch": 2
+  },
+  {
+   "op": "wait",
+   "seconds": 24
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -190.5,
+    49,
+    447.5
+   ],
+   "yaw": 10,
+   "pitch": 2
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "c-near-spawn-crest",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -5654.5,
+    12,
+    4841.5
+   ],
+   "yaw": 65,
+   "pitch": 14
+  },
+  {
+   "op": "wait",
+   "seconds": 30
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -5654.5,
+    12,
+    4841.5
+   ],
+   "yaw": 65,
+   "pitch": 14
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "d-savanna-pair-side",
+   "hideHud": true
+  }
+ ]
+}

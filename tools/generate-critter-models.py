@@ -1,6 +1,6 @@
 """Deterministic generator of three creature models: rig, clips and skin.
 
-Writes, under OpenGLTest/assets/models/entity:
+Writes, under Voxelite/assets/models/entity:
   dragonfly.bbmodel + dragonfly.png    a man-sized dragonfly: a flying hunter whose flat thorax can seat a rider
   crow.bbmodel + crow.png              a crow: a pest that struts, flies, pecks and swoops
   deer.bbmodel + deer.png              a spotted stag: the common grazer

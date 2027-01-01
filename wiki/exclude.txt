@@ -1,1 +1,1 @@
-# One glob-free relative path (under OpenGLTest/assets) per line; matching files are not published.
+# One glob-free relative path (under Voxelite/assets) per line; matching files are not published.

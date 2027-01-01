@@ -7,7 +7,7 @@
       "id": "glot",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_6.wav",
+        "file": "../../Voxelite/assets/sfx/squish_6.wav",
         "pitch_semitones": -8.0,
         "start_ms": 0
       },
@@ -54,7 +54,7 @@
       "id": "throat",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_2.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_2.wav",
         "pitch_semitones": -5,
         "start_ms": 0
       },

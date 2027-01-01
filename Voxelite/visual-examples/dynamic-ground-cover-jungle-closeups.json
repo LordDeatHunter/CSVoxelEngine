@@ -1,0 +1,15 @@
+{
+  // Seed 1337 Dynamic Jungle closeups. Run from Voxelite/ with VOXEL_TIME=147.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    // Look down into the generated three-cell Jungle shrub at (3994,805).
+    { "op": "teleport", "pos": [3995.5, 33.8, 805.5], "yaw": 133, "pitch": -55 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "natural_jungle_whole_shrub_off_axis", "hideHud": true },
+    // The tall fern at (4008,812) grows on jungle mud, with base y33 and top y34.
+    { "op": "teleport", "pos": [4006.5, 34.55, 812.6], "yaw": 14, "pitch": 4 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "natural_jungle_tall_fern_joint_off_axis", "hideHud": true }
+  ]
+}

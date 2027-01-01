@@ -7,7 +7,7 @@
       "id": "split",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_1.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_1.wav",
         "pitch_semitones": 0,
         "start_ms": 56
       },
@@ -47,7 +47,7 @@
       "id": "crack",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_2.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_hit_2.wav",
         "pitch_semitones": 0,
         "start_ms": 5
       },
@@ -87,7 +87,7 @@
       "id": "legs",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/skeleton_death_1.wav",
+        "file": "../../Voxelite/assets/sfx/skeleton_death_1.wav",
         "pitch_semitones": 3,
         "start_ms": 6
       },
@@ -128,7 +128,7 @@
       "id": "back",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_wood_3.wav",
+        "file": "../../Voxelite/assets/sfx/hit_wood_3.wav",
         "pitch_semitones": -3,
         "start_ms": 52
       },
@@ -167,7 +167,7 @@
       "id": "sand",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/hit_sand_3.wav",
+        "file": "../../Voxelite/assets/sfx/hit_sand_3.wav",
         "pitch_semitones": -2,
         "start_ms": 0
       },

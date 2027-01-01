@@ -17,7 +17,7 @@ from pathlib import Path
 
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "textures"
+ROOT = Path(__file__).resolve().parent.parent / "Voxelite" / "assets" / "textures"
 TREES = ROOT / "blocks" / "trees"
 ITEMS = ROOT / "items" / "farming"
 N = 32

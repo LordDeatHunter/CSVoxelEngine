@@ -1,6 +1,6 @@
 ---
 name: plan-docs
-description: Layout, legend and upkeep rules for the plan markdowns under plans/ (TODO, PERF, BIOMEGEN, CLEANUP, TREES, QUICK_WINS) in CSVoxelEngine - the standard Status / In progress / Open / Reference sections, checkbox markers, ID and priority legend, and the delete-when-done rule. Use whenever you create, edit, tick off, move or prune a plan file or add an item to one.
+description: Layout, legend and upkeep rules for the plan markdowns under plans/ (TODO, PERF, BIOMEGEN, CLEANUP, TREES, QUICK_WINS) in Voxelite - the standard Status / In progress / Open / Reference sections, checkbox markers, ID and priority legend, and the delete-when-done rule. Use whenever you create, edit, tick off, move or prune a plan file or add an item to one.
 ---
 
 # Plan documents

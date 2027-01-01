@@ -1,4 +1,4 @@
-"""Deterministic generator of the bears' models. Writes, under OpenGLTest/assets/models/entity:
+"""Deterministic generator of the bears' models. Writes, under Voxelite/assets/models/entity:
 
     brown_bear.bbmodel   the forest's bear: a shoulder hump, a broad dished face, a shaggy coat, long pale claws
     polar_bear.bbmodel   the cold lands': no hump, the rump its highest point, a long neck, a small flat head, longer legs

@@ -20,7 +20,7 @@ from PIL import Image
 
 from player_pants_kit import (FACE, LEG_H, Model, accent, body_sheet, bump, noise, paint_hips, paint_leg, png, rand, smooth)
 
-ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets"
 ART, DATA = ASSETS / "models" / "player" / "pants", ASSETS / "data" / "look" / "pants"
 
 HIPS = (0, 12, 0)

@@ -1,11 +1,11 @@
 """Deterministic generator of the chest art.
 
-Every chest block without a model of its own (generate-chest-models.py) shares one Blockbench model (OpenGLTest/assets/models/block/chest.bbmodel: a hollow base, a
+Every chest block without a model of its own (generate-chest-models.py) shares one Blockbench model (Voxelite/assets/models/block/chest.bbmodel: a hollow base, a
 hinged lid and a latch) and differs only in its skin. For each variant this writes:
-  OpenGLTest/assets/textures/chests/chest_<variant>.png              the 128 x 128 skin the model's face UVs address
+  Voxelite/assets/textures/chests/chest_<variant>.png                the 128 x 128 skin the model's face UVs address
                                                                      (64 x 64 UV units, two texels per model pixel,
                                                                      the density of a block tile)
-  OpenGLTest/assets/textures/blocks/chest_<variant>_{front,back,left,right,top,bottom}.png   the 32 x 32 tiles of the static twin,
+  Voxelite/assets/textures/blocks/chest_<variant>_{front,back,left,right,top,bottom}.png     the 32 x 32 tiles of the static twin,
                                                                      models/block/chest.json (the inventory icon,
                                                                      the held block, drops and break particles),
                                                                      cut from the very faces the skin is built of
@@ -29,8 +29,8 @@ import texture_folders  # a flat texture path finds the file in its group folder
 import chest_designs as designs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIN_DIR = os.path.join(ROOT, "OpenGLTest", "assets", "textures", "chests")
-BLOCK_DIR = os.path.join(ROOT, "OpenGLTest", "assets", "textures", "blocks")
+SKIN_DIR = os.path.join(ROOT, "Voxelite", "assets", "textures", "chests")
+BLOCK_DIR = os.path.join(ROOT, "Voxelite", "assets", "textures", "blocks")
 
 TEXELS = 2          # texels per model pixel
 SKIN_UNITS = 64     # the skin is 64 x 64 model pixels
@@ -404,7 +404,7 @@ def outputs():
         for part, canvas in tiles(pal).items():
             files[os.path.join(BLOCK_DIR, f"chest_{name}_{part}.png")] = png_bytes(canvas)
     # Blockbench previews the embedded skin. Keep the model formatting and animation data intact.
-    model = os.path.join(ROOT, "OpenGLTest", "assets", "models", "block", "chest.bbmodel")
+    model = os.path.join(ROOT, "Voxelite", "assets", "models", "block", "chest.bbmodel")
     with open(model, "rb") as f:
         raw = f.read()
     source = json.loads(raw)["textures"][0]["source"].encode()

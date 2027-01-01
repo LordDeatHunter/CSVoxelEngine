@@ -5,11 +5,11 @@
 ## Status
 
 Tests cited by name here may be gone: the 2026-12-27 test cleanup kept only what a bug would really hurt
-(`git log -S <name> -- OpenGLTest.Tests` finds a removed one).
+(`git log -S <name> -- Voxelite.Tests` finds a removed one).
 
 Audience: another model that will modify biome generation. The Reference section documents what
 exists **today**: where each rule lives, every tuning constant, what depends on it, and the traps.
-Paths are relative to the repo root; code is under `OpenGLTest/src/`. Read `docs/agents/biomes.md` ("Biomes",
+Paths are relative to the repo root; code is under `Voxelite/src/`. Read `docs/agents/biomes.md` ("Biomes",
 "Code organization") for the standing rules, and the `biome-worldgen` skill
 (`.claude/skills/biome-worldgen/SKILL.md`) for the principles, the new-biome checklist and the
 seed-offset and tuning traps before any change here.
@@ -85,9 +85,9 @@ climate borders bend and wander instead of tracing the smooth contours of the ra
 | `assets/data/trees/*.json` | `worldgen.biomes` per tree species. |
 | `Effects/Climate/BiomeTint.cs`, `EyeClimate.cs` | Grass/foliage color from climate (not from `Biome`). |
 | `Effects/Post/BiomeGrade.cs` | Post-process color grade from climate. |
-| `OpenGLTest.Tests/WorldGen/BiomeTests.cs` | The rule tests (see §10). |
-| `OpenGLTest.Tests/WorldGen/BiomeClimateTests.cs` | The climate-sample rules: one warped sample behind every reader, the warp's stretch bound (§10). |
-| `OpenGLTest.Tests/WorldGen/BiomeCoastWarpTests.cs` | The Dynamic coast-warp rules: bounded shift, spawn and Legacy identity, climate untouched, a more ragged coast (§10). |
+| `Voxelite.Tests/WorldGen/BiomeTests.cs` | The rule tests (see §10). |
+| `Voxelite.Tests/WorldGen/BiomeClimateTests.cs` | The climate-sample rules: one warped sample behind every reader, the warp's stretch bound (§10). |
+| `Voxelite.Tests/WorldGen/BiomeCoastWarpTests.cs` | The Dynamic coast-warp rules: bounded shift, spawn and Legacy identity, climate untouched, a more ragged coast (§10). |
 | `WorldGen/Caves/*` | The cave biomes (§12): the field and its point query (`CaveBiomes`, `CaveBiome`, `CaveCellRole`), the per-chunk map (`CaveBiomeMap`), the palettes (`CaveBiomePalette`), the cave shape (`CaveShape`), the ore richness (`CaveRichness`), the exclusive ores (`CaveOres`) and the eye's biome probe (`EyeCaveBiomeProbe`). |
 
 ---------------------------------------------------------------------------------------------------
@@ -1279,7 +1279,7 @@ Grep `Biome\.` to confirm; at time of writing:
 
 ### 10. Tests and verification
 
-`OpenGLTest.Tests/WorldGen/Frost/FrostTerrainTests.cs`: the frost shape only on Frozen (or its ocean fade) land and
+`Voxelite.Tests/WorldGen/Frost/FrostTerrainTests.cs`: the frost shape only on Frozen (or its ocean fade) land and
 never in Legacy, the spiky ranges and blocky massifs with more than twice the plains' local relief (the ranges the
 most), the massifs flatter-stepped than the ranges and sheerer than the plains, every open crack in the generated
 heightmap with no water within its clearance (and the network held shut beside water), and determinism by seed. Shots
@@ -1289,7 +1289,7 @@ in `visual-examples/frost-terrain.json`.
 generated cap is bare rock of any kind on both sides with nothing solid on it, and checks that Legacy, the outer apron boundary and a same-seed reset
 follow their contracts. The natural views are in `visual-examples/dynamic-desert-mesas.json`.
 
-`OpenGLTest.Tests/WorldGen/Features/TablelandTests.cs` holds the tableland rules: a full mask puts every
+`Voxelite.Tests/WorldGen/Features/TablelandTests.cs` holds the tableland rules: a full mask puts every
 height on a tread except across its riser, never lowers land and never inverts the stair; a zero mask
 returns the input float itself; the mask is exactly 0 in the spawn clearing, at the shore weight, at a
 full highland and on Legacy, fades in over at least about fifteen blocks, and masked land stays above
@@ -1301,7 +1301,7 @@ above 0; of the rest 259 changed, all within two grid steps (74 blocks) of a mas
 lone peak, knoll or massif whose acceptance sampled terraced land at its rim (their relief height is
 unchanged); 23 of 300 random chunk columns changed.
 
-* `OpenGLTest.Tests/WorldGen/BiomeTests.cs` holds the rules, all relational:
+* `Voxelite.Tests/WorldGen/BiomeTests.cs` holds the rules, all relational:
   `TemperatureRampsAreExclusiveWithATemperateBandBetween` (between the ramps a column classifies
   Forest when `SemiDryOf < 0.5`, Steppe otherwise), `HumidityRampsAreExclusive`, `TheDryAxisNeverClassifiesForest`,
   `DesertAndSnowAreNeverNearAndTheDryCorridorIsSteppeOrTundra`, `SteppeAndSavannaBothExistNearOrigin`,
@@ -1309,7 +1309,7 @@ unchanged); 23 of 300 random chunk columns changed.
   label rule), `EveryTreeGrowsInItsSpeciesBiome` (every land biome a non-oasis species names must grow
   a tree in the window), `SurfaceWaterFadeHasClosedOnEveryDesertColumn`, and the origin rule
   (`OriginColumnIsForest`).
-* `OpenGLTest.Tests/WorldGen/BiomeCoastWarpTests.cs` holds the coast-warp rules (Dynamic, three seeds):
+* `Voxelite.Tests/WorldGen/BiomeCoastWarpTests.cs` holds the coast-warp rules (Dynamic, three seeds):
   `TheWarpedContinentIsTheUnwarpedOneSampledWithinTheShift` (every shift within
   `CoastWarpMaxShiftBlocks`, the warped weight equal to the unwarped one at the shifted point, and the
   peak a real share of the bound), `TheWarpVanishesInTheSpawnClearingAndInLegacyWorlds` (exactly no shift
@@ -1318,7 +1318,7 @@ unchanged); 23 of 300 random chunk columns changed.
   weights are identical with the warp nulled) and `TheWarpedCoastlineIsMoreRaggedThanTheSmoothContour`
   (more shore crossings along one-block transects than the unwarped contour: 751 against 642).
   The shots are `visual-examples/coast-warp.json` (four temperate default-seed coasts).
-* `OpenGLTest.Tests/WorldGen/BiomeClimateTests.cs` holds the climate-sample rules:
+* `Voxelite.Tests/WorldGen/BiomeClimateTests.cs` holds the climate-sample rules:
   `EveryClimateReaderSeesTheOneSample` (`ColdWeight`, `WarmWeight`, `Climate`'s warmth and wetness,
   `BiomeWeights` and `BiomeAt` all agree with one `SampleClimate` call, relationally) and
   `TheWarpStretchesTheClimateBoundedly` (the finite-difference Jacobian of `ClimateWarp.DomainWarp` and
@@ -1334,12 +1334,12 @@ unchanged); 23 of 300 random chunk columns changed.
   `SnowSettlesOnColdDryGround` (skips shrub columns); `FoliageTests.TundraShrubsStandOnPermafrost` and
   the per-cell ground rules of `FoliageStampsOnlyOnItsOwnGround` (snow over permafrost may become a
   shrub, snow over any other ground never does).
-* Which water freezes: `OpenGLTest.Tests/WorldGen/Features/FrozenWaterTests.cs` (Dynamic):
+* Which water freezes: `Voxelite.Tests/WorldGen/Features/FrozenWaterTests.cs` (Dynamic):
   `LakeAndRiverIceNeverWearsSnowAndTaigaWaterNeverFreezes`, `SeaSnowLiesInsideTheIceEdge` (snow implies ice, snow
   strictly later in every column, a mixed cold bucket), `PermafrostLakesFreezeOneLayerOverLiquidWithoutSnow` (ice at
   the level, water under it, no snow over it, in generated chunks), `TaigaLakesAndRiversStayLiquid`,
   `TheFrozenSeaWearsSnowOnlyWhereTheRuleSays`; `visual-examples/frozen-water.json` (`VOXEL_TIME=294`).
-* The pack ice (phase 4): `OpenGLTest.Tests/WorldGen/Features/PackIceTests.cs`:
+* The pack ice (phase 4): `Voxelite.Tests/WorldGen/Features/PackIceTests.cs`:
   `IceThickensMonotonicallyWithCold` (no ice at or below the band, solid past it, a column never thaws
   as the cold rises, the knob ordering of invariant 10), `HotSpringsNeverFreeze`,
   `TheNearSeaCellAgreesWithTheRule` (generated sea cells are ice exactly where the rule says),
@@ -1348,7 +1348,7 @@ unchanged); 23 of 300 random chunk columns changed.
   `SnowIceTests.ColdOceanFreezesAndWarmOceanStaysLiquid` in band form. `WaterRavineTests` and
   `LakeTests` check their fills only on columns at or below `PackIceColdStart`, where water is
   always open.
-* The relief layer (phase A): `OpenGLTest.Tests/WorldGen/TerrainReliefTests.cs`
+* The relief layer (phase A): `Voxelite.Tests/WorldGen/TerrainReliefTests.cs`
   (`TheHighlandWeightIsAUnitWeightThatVanishesAtTheSpawn`, `EveryReliefTermIsNeutralWhereTheHighlandWeightIsZero`,
   `MountainRangesRiseOnlyInsideHighlands`, `HighlandsStandAboveTheLowlands`,
   `TheTerrainStaysBelowTheCloudLayer`, `RangesRunAlongTheirCellsDirection`,
@@ -1356,10 +1356,10 @@ unchanged); 23 of 300 random chunk columns changed.
   (in the `Worldgen seed` collection).
   `WaterRavineTests.ARavineUnderAWaterBodyStaysWetAndFills` scans ±4096 now, since the highlands dry
   the rivers of its old window.
-* The hashed peaks (phase B): `OpenGLTest.Tests/WorldGen/TerrainSitesTests.cs`
+* The hashed peaks (phase B): `Voxelite.Tests/WorldGen/TerrainSitesTests.cs`
   (`CellRangeCoversEveryCellThatCanReachAPoint`, `ARolledCandidateLiesInsideItsCell`,
   `InwardWobbleNeverExceedsItsNominal`, `RimRangeBracketsEverySample`);
-  `OpenGLTest.Tests/WorldGen/TerrainPeaksTests.cs` (`LandIsByteIdenticalOutsideEveryMassif`,
+  `Voxelite.Tests/WorldGen/TerrainPeaksTests.cs` (`LandIsByteIdenticalOutsideEveryMassif`,
   `LandIsByteIdenticalOutsideEveryLonePeak`, `ASiteNeverLowersLand`,
   `TheSoftCeilingIsIdentityBelowItsKneeMonotoneAndBelowTheCeiling`, `AMassifsSummitStandsAboveItsRim`,
   `AMassifsCrownIsAPeakNotAPlateau`, `MassifTermsComeOnlyFromAcceptedSites`,
@@ -1371,7 +1371,7 @@ unchanged); 23 of 300 random chunk columns changed.
   seed; it is the only guard on the cache reset, since the relief fact passes without it); .
   `TerrainReliefTests.TheTerrainStaysBelowTheCloudLayer` now accepts the highest land in a highland,
   a massif or a lone peak.
-* The islands (phase C): `OpenGLTest.Tests/WorldGen/TerrainIslandsTests.cs`
+* The islands (phase C): `Voxelite.Tests/WorldGen/TerrainIslandsTests.cs`
   (`TheFoldOnlyEverLowersTheOceanWeightThroughTheIslandTerm`, `NoColumnAtOrInsideTheShoreBandChanges`,
   `IslandsRiseOnlyWhereThePreIslandOceanWasPastTheShore`, `TheIslandTermVanishesInTheSpawnClearing`,
   `DeeperOceanNeverHoldsLessIsland`, `AnArchipelagoNeverLowersIslandLand`,
@@ -1380,23 +1380,23 @@ unchanged); 23 of 300 random chunk columns changed.
   `TerrainPeaksTests.ASiteNeverStraddlesTheIslandFold` and
   `AnIslandSiteNeverRaisesTheShoreBandOrTheContinent`;
   `TerrainReliefSeedTests.TheIslandTermIsAPureFunctionOfPositionAndSeed`; the Dynamic island relief in
-  `OpenGLTest.Tests/WorldGen/DynamicIslandReliefTests.cs` (`TheIslandShareNeverLiftsTheLandAndStaysUnderItsBudget`,
+  `Voxelite.Tests/WorldGen/DynamicIslandReliefTests.cs` (`TheIslandShareNeverLiftsTheLandAndStaysUnderItsBudget`,
   `AnOpenSeaIslandStandsNoHigherThanItsBudget`, `AFartherOffshoreColumnNeverHoldsLessIslandOrALowerBudget`,
   `TheWaterOffACoastHoldsFewerAndLowerIslandsThanTheOpenSea`), filmed before and after by
   `visual-examples/island-spikes.json` (`spikes_offshore`, `spikes_coast`, `spikes_vista`, `spikes_second`,
   `island_tall`).
-* The archipelago shelf: `OpenGLTest.Tests/WorldGen/Ocean/ArchipelagoShelfTests.cs`
+* The archipelago shelf: `Voxelite.Tests/WorldGen/Ocean/ArchipelagoShelfTests.cs`
   (`OutsideEveryFootprintTheFloorKeepsItsBits`, `TheShelfLiftsOnlyBelowItsTopAndNeverPastIt`,
   `TheShelfTopIsWadeableWater`, `TheFootprintCullNeverDropsWeight`,
   `PastRimIsZeroOnTheRimAndGrowsAboutABlockPerBlockAcrossIt`, `InsideAChainTheDynamicFloorIsShallow`,
   `TheShelfSlopesBackToTheOpenOceanWithoutAWall`, `NoSeaStackStandsOnTheShelf`);
   `visual-examples/archipelago-shelf.json` (`VOXEL_TIME=200`) films the chain of cell (0, -4).
-* The great lakes (phase D): `OpenGLTest.Tests/WorldGen/GreatLakeSiteTests.cs`, over the accepted
+* The great lakes (phase D): `Voxelite.Tests/WorldGen/GreatLakeSiteTests.cs`, over the accepted
   sites of a ±16000 cell scan (`ASitesWaterSitsUnderItsRimAndOverItsFloor`,
   `NoSiteReachesTheSpawnClearing`, `AcceptedSitesNeverOverlap`, `ALakeStandsWhollyOnLakeGround`,
   `NoMassifOrLonePeakStandsInAGreatLake`, `AnIslandStandsAboveItsLake`,
   `TheRimWalkCoversTheDryShoreBand`, `TheSampleIsZeroOutsideEveryFootprintAndNearTheSpawn`);
-  `OpenGLTest.Tests/WorldGen/GreatLakeTests.cs`, over the chunk columns of up to three real lakes (a
+  `Voxelite.Tests/WorldGen/GreatLakeTests.cs`, over the chunk columns of up to three real lakes (a
   river-fed ramped one and one with an outflow first, windows grown by each ramp) through
   `ColumnCache` (`TheStoredLevelIsTheLevelWaterLevelAtReports`, which pins the near water to the
   stored level, `GreatLakeBanksStandAtOrAboveTheWater` with `LakeTests`' leak rule over the lake
@@ -1405,7 +1405,7 @@ unchanged); 23 of 300 random chunk columns changed.
   ramp and outflow count as lake ground), `ARiverMeetsItsLakeAtTheLakesOwnLevel` (renamed from
   `ARiverMeetsARiverFedLakeAtItsOwnLevel`), `AnOutflowCarriesWaterAwayFromItsLake`; oasis and
   hot-spring columns are skipped, as the checked column and as a neighbor, since they override the
-  stored level by design); `OpenGLTest.Tests/WorldGen/GreatLakeRiverTests.cs`, over the accepted sites
+  stored level by design); `Voxelite.Tests/WorldGen/GreatLakeRiverTests.cs`, over the accepted sites
   (`AnElevatedLakeARiverReachesKeepsItsOwnSurface`, `TheRiverLevelStepsDownFromTheSurfaceToTheSea`,
   `NeighboringColumnsInARampDifferByAtMostOneBlock`, `AnOutflowLeavesThroughTheLowSideOfItsLake`,
   `AnOutflowNeverStepsUpAwayFromItsLake`, `AnOutflowsGroundStandsOverItsLevel`);
@@ -1439,10 +1439,10 @@ unchanged); 23 of 300 random chunk columns changed.
   its header:
   `biomes.json`'s `pack_ice`/`pack_ice_low` now have an island near (-1100, -2510)
   in or beside the frame; it was re-run, still reads, and carries a header note.
-* Run: `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release` (needs .NET 10 SDK).
+* Run: `dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release` (needs .NET 10 SDK).
   Follow the repo test policy: assert
   rules/relations, never constants or content literals.
-* Visual: `OpenGLTest/visual-examples/biomes.json` (forest, steppe, the steppe/desert and savanna/desert
+* Visual: `Voxelite/visual-examples/biomes.json` (forest, steppe, the steppe/desert and savanna/desert
   edges, savanna from above and under the stone pines, desert, the steppe/tundra transition, a
   high shot along the warped desert/savanna line, the tundra's shrubs and snags from low height and
   a cut where the permafrost band shows between the snow and the stone, and the pack-ice edge of a

@@ -1,7 +1,7 @@
 """Deterministic generator of the desert's vulture and giant scarab. Writes:
 
-    OpenGLTest/assets/models/entity/vulture.bbmodel         the model with its embedded skin and clips
-    OpenGLTest/assets/models/entity/giant_scarab.bbmodel    the same for the scarab
+    Voxelite/assets/models/entity/vulture.bbmodel           the model with its embedded skin and clips
+    Voxelite/assets/models/entity/giant_scarab.bbmodel      the same for the scarab
 
 Vulture: the flyer's contract (Torso > Neck > Head > Jaw, Torso > ArmR > WingMidR > WingTipR and the left twins,
 Torso > Tail, and the top-level LegR > FootR, LegL > FootL). It is modeled in flight: the body level, the wings

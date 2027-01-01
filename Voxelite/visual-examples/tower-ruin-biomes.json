@@ -1,0 +1,34 @@
+{
+  // What a fallen battle tower leaves in the desert and in the cold (TowerRubble): run from Voxelite/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tower-ruin-biomes.json
+  // Shots land in visual/tower-ruin-biomes/. Default seed: a desert tower centered at (4051, -1216), ground slab y 8, roof
+  // y 36, and a taiga one at (3727, 1877), ground slab y 31, roof y 59, four floors each. towerdefeat runs from above the
+  // roof; each ruin is filmed from the west and from over its middle, once the scene and the collapse are over
+  // (tower-collapse.json has their timing). No gray stone should be left in either.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [4015.5, 21.5, -1211.5], "yaw": -9, "pitch": -8 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "teleport", "pos": [4051.5, 61.5, -1216.5], "yaw": 0, "pitch": -30 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "towerdefeat" },
+    { "op": "teleport", "pos": [4015.5, 21.5, -1211.5], "yaw": -9, "pitch": -16 },
+    { "op": "wait", "seconds": 60 },
+    { "op": "screenshot", "name": "desert-ruin", "hideHud": true },
+    { "op": "teleport", "pos": [4051.5, 24.5, -1216.5], "yaw": 0, "pitch": -50 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "desert-inside", "hideHud": true },
+
+    { "op": "teleport", "pos": [3691.5, 44.5, 1882.5], "yaw": -9, "pitch": -8 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "teleport", "pos": [3727.5, 84.5, 1877.5], "yaw": 0, "pitch": -30 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "towerdefeat" },
+    { "op": "teleport", "pos": [3691.5, 44.5, 1882.5], "yaw": -9, "pitch": -16 },
+    { "op": "wait", "seconds": 60 },
+    { "op": "screenshot", "name": "taiga-ruin", "hideHud": true },
+    { "op": "teleport", "pos": [3727.5, 47.5, 1877.5], "yaw": 0, "pitch": -50 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "taiga-inside", "hideHud": true }
+  ]
+}

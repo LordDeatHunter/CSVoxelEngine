@@ -1,8 +1,8 @@
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
-  title: 'CSVoxelEngine Wiki',
-  description: 'Blocks, items, mobs and engine docs for the CSVoxelEngine voxel game',
+  title: 'Voxelite Wiki',
+  description: 'Blocks, items, mobs and engine docs for the Voxelite voxel game',
   base: '/CSVoxelEngine/',
   cleanUrls: true,
   themeConfig: {

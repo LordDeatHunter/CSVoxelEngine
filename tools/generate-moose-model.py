@@ -1,4 +1,4 @@
-"""Deterministic generator of the taiga's moose. Writes OpenGLTest/assets/models/entity/moose.bbmodel with its embedded skin
+"""Deterministic generator of the taiga's moose. Writes Voxelite/assets/models/entity/moose.bbmodel with its embedded skin
 and clips.
 
 The rig has the groups of the livestock (generate-livestock-models.py), whose shared clips it starts from: Torso > Head >

@@ -57,7 +57,7 @@ never touch it.
 - [ ] Hot-path depth-4 blocks (`ChunkMeshBuilder` corner loops, `ChunkMesher`'s `while (true)` key probe
   at ~line 187): extract only against a before/after capture. Needs a
   workflow run, not a quick edit: measure mesh-build cost before and after with
-  `MeshBuildCostProbe` (OpenGLTest.Tests) plus the `perf-capture` skill's interleaved
+  `MeshBuildCostProbe` (Voxelite.Tests) plus the `perf-capture` skill's interleaved
   Release runs in a git worktree, one site per commit, and revert any extraction the JIT does not inline
   to the same speed (the loops are per-voxel and per-corner, so a call that is not inlined shows up).
 
@@ -73,7 +73,7 @@ Code:
 - [ ] `TerrainNoise` builds every channel twice on the first `WorldSeed.Apply` (static ctor, then
   `Reseed`); `TreeBatches` vs `TreeBatch` are near-namesakes (rename to `TreeShapeCaches`?).
 - [ ] `Inventory` exposes six internal accessors: narrow if possible.
-- [ ] `OpenGLTest.Tests/Simulation` holds 30 files at its top level (target ~22).
+- [ ] `Voxelite.Tests/Simulation` holds 30 files at its top level (target ~22).
 
 ## Reference
 
@@ -87,7 +87,7 @@ procedure for applying them lives in the **`code-cleanup` skill**
    lines without a stated reason. Split by composition, never `partial`.
 2. **No god directories**: keep every folder under ~30 files (the target in use is ~22, which
    leaves headroom) and group by domain.
-3. **Namespaces mirror folders**: root `VoxelEngine`, one sub-namespace per folder. Never name
+3. **Namespaces mirror folders**: root `Voxelite`, one sub-namespace per folder. Never name
    a folder after a type or an existing namespace segment, because it shadows it.
 4. **American English** in identifiers, comments and docs.
 5. **No dead code**: unused fields, methods, parameters, locals and usings get deleted.
@@ -101,7 +101,7 @@ procedure for applying them lives in the **`code-cleanup` skill**
   one run at a time: tasks share the working tree. Never spawn ad-hoc general-purpose agents.
 - **Launch with `scriptPath`**, not `name`. A named workflow is cached when the session starts,
   so an edit to the script would be ignored. The path is:
-  `scriptPath: C:\Users\DH\projects\csharp\CSVoxelEngine\.claude\workflows\cleanup-campaign.js`
+  `scriptPath: .claude\workflows\cleanup-campaign.js`
 - **No args** runs the next task of this file: the "In progress" task when there is one, else
   the first worthwhile entry of "Open". A task string runs that task instead. `tasks: n`
   runs n tasks back to back (stopping at the first one not accepted), `dryRun: true` stops after
@@ -127,8 +127,8 @@ procedure for applying them lives in the **`code-cleanup` skill**
   to start until the tree is clean. Never change git config.
 - **Toolchain.** The code uses C# 14, so it needs the .NET 10 SDK, which is the system `dotnet`.
   A 9.x SDK fails with CS0079/CS0131/CS0411.
-  - Build: `dotnet build VoxelEngine.sln -c Release --no-incremental`
-  - Test: `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build`
+  - Build: `dotnet build Voxelite.sln -c Release --no-incremental`
+  - Test: `dotnet test Voxelite.Tests/Voxelite.Tests.csproj -c Release --no-build`
   - Baseline: 0 warnings, 2441 tests.
 - **Known flaky tests.** Re-run a failure alone, by class filter, before treating it as real
   (the workflow's verifier reads this list):

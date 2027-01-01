@@ -7,7 +7,7 @@
       "id": "roar",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_3.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_3.wav",
         "pitch_semitones": -11,
         "start_ms": 100
       },
@@ -45,7 +45,7 @@
       "id": "under",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_death_2.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_death_2.wav",
         "pitch_semitones": -13,
         "start_ms": 120
       },
@@ -84,7 +84,7 @@
       "id": "grunt",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_1.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_1.wav",
         "pitch_semitones": -10,
         "start_ms": 0
       },

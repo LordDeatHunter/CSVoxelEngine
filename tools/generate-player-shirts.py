@@ -27,7 +27,7 @@ from_kit = ("around", "bare", "block", "box", "cloth", "cables", "crease", "flap
 (around, bare, block, box, cloth, cables, crease, flap, gather, mirrored, plate, ribs, slanted, sleeve, trim, turned,
  ACCENT, LINEN, LEATHER, BRASS, HORN) = (getattr(kit, name) for name in from_kit)
 
-ASSETS = HERE.parent / "OpenGLTest" / "assets"
+ASSETS = HERE.parent / "Voxelite" / "assets"
 
 # ---- folds a body makes ----------------------------------------------------------------------------
 

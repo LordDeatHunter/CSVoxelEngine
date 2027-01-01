@@ -384,7 +384,7 @@
       "id": "chest",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_2.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_ambient_2.wav",
         "pitch_semitones": -23,
         "start_ms": 0
       },
@@ -566,7 +566,7 @@
       "id": "crack120_0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_1.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_1.wav",
         "pitch_semitones": -11.9,
         "start_ms": 0
       },
@@ -619,7 +619,7 @@
       "id": "crack120_1",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_3.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_3.wav",
         "pitch_semitones": -7.1,
         "start_ms": 0
       },
@@ -672,7 +672,7 @@
       "id": "crack120_2",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_3.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_3.wav",
         "pitch_semitones": -7.4,
         "start_ms": 0
       },
@@ -725,7 +725,7 @@
       "id": "crack120_3",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/break_stone_2.wav",
+        "file": "../../Voxelite/assets/sfx/break_stone_2.wav",
         "pitch_semitones": -9.4,
         "start_ms": 0
       },

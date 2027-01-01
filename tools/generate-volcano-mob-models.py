@@ -1,6 +1,6 @@
 """Deterministic generator of the volcano dungeon's mob models and skins.
 
-Writes, under OpenGLTest/assets:
+Writes, under Voxelite/assets:
   models/entity/cinder_knight.bbmodel + cinder_knight.png    the shaft's armored brute (a burning haymaker)
   models/entity/ashcaller.bbmodel + ashcaller.png            the shaft's caster (lobs magma bolts)
 

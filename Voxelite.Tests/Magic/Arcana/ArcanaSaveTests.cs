@@ -1,0 +1,96 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using Voxelite.Content.Arcana;
+using Voxelite.Items;
+using Voxelite.Magic.Arcana;
+using Voxelite.Networking.ServerSide;
+using Voxelite.Saves;
+using Voxelite.UI.InventoryPanel;
+using Xunit;
+
+namespace Voxelite.Tests.Magic.Arcana;
+
+/// <summary>The arcana's save forms.</summary>
+public sealed class ArcanaSaveTests
+{
+    public ArcanaSaveTests() => TestContent.EnsureLoaded();
+
+    private static ArcanaCatalog Catalog => ArcanaRegistry.Catalog;
+
+    private static StaffItem Staff(string name) => (StaffItem)ItemRegistry.TryGet(ContentRegistry.ItemIds[name])!;
+
+    private static ItemStack Held(Inventory inventory, ushort id) =>
+        inventory.GetToolStack(inventory.ToolEntries().First(t => t.ItemId == id).InstanceId)!;
+
+    [Fact]
+    public void AStaffsCirclesRoundTripWithItsSelectedSlot()
+    {
+        var staff = Staff("crystal_staff");
+        var source = Inventory.Empty();
+        Assert.True(source.Add(staff.Id));
+        var stack = Held(source, staff.Id);
+        var selected = new StaffComponent(1);
+        stack.Set(selected);
+        var circle = SpellCircle.Of(Catalog.Base[0], 2).With(1, new ArcanaOrb(Catalog.Fused[0])).With(3, new ArcanaOrb(Catalog.Base[5]));
+        var circles = default(StaffCirclesComponent).With(2, circle);
+        stack.Set(circles);
+
+        var bytes = PlayerSaveCodec.ToBytes(new PlayerSaveData { Inventory = source.Export() });
+        var restored = Inventory.Empty();
+        restored.Import(PlayerSaveCodec.TryParse(bytes)!.Inventory!);
+        var back = Held(restored, staff.Id);
+        Assert.Equal(circles, back.Get<StaffCirclesComponent>());
+        Assert.Equal(circle, back.Get<StaffCirclesComponent>().CircleAt(2));
+        Assert.Equal(selected, back.Get<StaffComponent>());
+    }
+
+    [Fact]
+    public void ACircleTheStaffCannotHoldIsDroppedOnLoad()
+    {
+        var staff = Staff("wooden_staff");
+        var force = Catalog.Base.First(a => a.Group == AspectGroup.Force);
+        var tool = new PlayerSaveData.ToolData
+        {
+            InstanceId = 1,
+            Name = SaveNames.NameOf(staff.Id),
+            Staff = new PlayerSaveData.StaffData
+            {
+                Circles = [SpellCircle.Of(force).ToText(), null, SpellCircle.Of(Catalog.Base[0]).ToText(), "fire:quartz,_,_,_"],
+            },
+        };
+        var dropped = new List<string>();
+        var stack = InventorySaveCodec.ImportInstance(1, tool, dropped)!;
+        Assert.Equal(0, stack.Get<StaffCirclesComponent>().BoundCount);
+        Assert.Equal(3, dropped.Count);
+    }
+
+    [Fact]
+    public void EveryArcanaComponentIsCoveredByTheCodec()
+    {
+        Assert.Contains(typeof(StaffCirclesComponent), InventorySaveCodec.HandledComponentTypes);
+        Assert.Contains(typeof(OrbFillComponent), InventorySaveCodec.HandledComponentTypes);
+    }
+
+    [Fact]
+    public void AServerPlayersStudyRidesItsSave()
+    {
+        var player = new ServerPlayer(1, "scholar", Vector3.Zero);
+        player.Restore(null, allowCreative: false);
+        foreach (var key in Voxelite.Tests.Content.Arcana.ArcanaCoverageReport.Keys().Take(60))
+            player.Inventory.Arcana.Scan(key);
+        Assert.True(CircleCompiler.TryCompile(SpellCircle.Of(Catalog.Base[0]), out var reading, out _));
+        player.Inventory.Arcana.Discover(reading);
+        player.Inventory.Arcana.Rename(reading.Key, "Spark");
+
+        var bytes = PlayerSaveCodec.ToBytes(player.Capture());
+        var restored = new ServerPlayer(2, "scholar", Vector3.Zero);
+        restored.Restore(PlayerSaveCodec.TryParse(bytes), allowCreative: false);
+
+        var (a, b) = (player.Inventory.Arcana, restored.Inventory.Arcana);
+        Assert.NotEmpty(a.Scanned);
+        Assert.Equal(a.Scanned.Order(), b.Scanned.Order());
+        Assert.All(Catalog.All, aspect => Assert.Equal(a.Knows(aspect, 1), b.Knows(aspect, 1)));
+        Assert.Equal("Spark", b.NameOf(reading.Key));
+    }
+}

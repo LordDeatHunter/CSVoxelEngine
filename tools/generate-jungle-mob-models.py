@@ -1,6 +1,6 @@
 """Deterministic generator of both stalkers and the venom spitter: rig, clips and skin.
 
-Writes, under OpenGLTest/assets/models/entity:
+Writes, under Voxelite/assets/models/entity:
   jungle_stalker.bbmodel + jungle_stalker.png    a big dark jungle cat that stalks, crouches and pounces
   frost_stalker.bbmodel + frost_stalker.png      its winter cousin with a deeper ruff and a brush tail
   venom_spitter.bbmodel                           a squat poison toad that hops and spits venom

@@ -4,7 +4,7 @@ The site is VitePress, in the `wiki/` folder, deployed to GitHub Pages by `.gith
 
 ## How the pages are made
 
-`wiki/scripts/build-data.mjs` runs before every build. It reads `OpenGLTest/assets` and writes:
+`wiki/scripts/build-data.mjs` runs before every build. It reads `Voxelite/assets` and writes:
 
 - `public/data/*.json`: resolved block models, items, entities, recipes (with made-from and used-in indexes), loot, trees and effects.
 - `public/assets/`: the block and item textures and the entity `.bbmodel` files with their skins.
@@ -14,7 +14,7 @@ All of that is gitignored and rebuilt in CI. The multiblock pages in `game/struc
 
 ## Tree growth data
 
-The tree pages replay data from `OpenGLTest.WikiExport`, a small headless console project that runs the real growth engine (`TreeGrower` and `TreeRasterizer`) for every species with DevStudio's setup: the default seed, a root at (0, 1, 0), flat ground, features from the maturity step on. For each step it writes only the cells to set and remove, because wood thickens, shells appear and leaves come and go as a tree grows. A cell is wood, a leaf, or another block the tree grows (a hanging vine), drawn as a plain cube of that block. Every pulse up to maturity is a step. CI installs .NET 10 and runs it before the site build; locally run `npm run trees` in `wiki/` (needs the .NET 10 SDK). `public/data/trees` is gitignored.
+The tree pages replay data from `Voxelite.WikiExport`, a small headless console project that runs the real growth engine (`TreeGrower` and `TreeRasterizer`) for every species with DevStudio's setup: the default seed, a root at (0, 1, 0), flat ground, features from the maturity step on. For each step it writes only the cells to set and remove, because wood thickens, shells appear and leaves come and go as a tree grows. A cell is wood, a leaf, or another block the tree grows (a hanging vine), drawn as a plain cube of that block. Every pulse up to maturity is a step. CI installs .NET 10 and runs it before the site build; locally run `npm run trees` in `wiki/` (needs the .NET 10 SDK). `public/data/trees` is gitignored.
 
 ## 3D viewers
 
@@ -40,9 +40,9 @@ Recipes are drawn by `<RecipeCard kind="craft" id="..."/>`: framed inventory-sty
 
 ## Screenshots
 
-The in-game screenshots on the Biomes, Terrain, Layers and Waystones pages are captured from the real game, which needs a GPU and a window, so they are made locally and the converted images are committed (`public/screenshots/*.webp`, about 100 KB each). `tools/generate-wiki-shots.mjs` holds one spec for every shot (camera pose, title, caption, group) and writes the scenarios (`OpenGLTest/visual-examples/wiki-*.json`) and `data/screenshots.json`. The lighting clock follows the wall clock, so each scenario is short and names its own `VOXEL_TIME`.
+The in-game screenshots on the Biomes, Terrain, Layers and Waystones pages are captured from the real game, which needs a GPU and a window, so they are made locally and the converted images are committed (`public/screenshots/*.webp`, about 100 KB each). `tools/generate-wiki-shots.mjs` holds one spec for every shot (camera pose, title, caption, group) and writes the scenarios (`Voxelite/visual-examples/wiki-*.json`) and `data/screenshots.json`. The lighting clock follows the wall clock, so each scenario is short and names its own `VOXEL_TIME`.
 
-To refresh them, from `OpenGLTest/` run each scenario in a Release build (`VOXEL_TIME=<its header time> VOXEL_SCRIPT=visual-examples/wiki-<name>.json`, which writes `visual/wiki-<name>/`), then run `npm run shots` in `wiki/` to convert them. `<ShotGallery>` shows shots by group or slug and opens them in a lightbox; a test checks that every manifest entry has its image and every gallery names real shots. Poses found by probing `TerrainGenerator.BiomeAt` go stale when worldgen changes, so re-check a shot that no longer shows its biome.
+To refresh them, from `Voxelite/` run each scenario in a Release build (`VOXEL_TIME=<its header time> VOXEL_SCRIPT=visual-examples/wiki-<name>.json`, which writes `visual/wiki-<name>/`), then run `npm run shots` in `wiki/` to convert them. `<ShotGallery>` shows shots by group or slug and opens them in a lightbox; a test checks that every manifest entry has its image and every gallery names real shots. Poses found by probing `TerrainGenerator.BiomeAt` go stale when worldgen changes, so re-check a shot that no longer shows its biome.
 
 ## Working on it
 
@@ -55,4 +55,4 @@ npm test         # generator, animation and tree-shape tests
 npm run build    # the full production build
 ```
 
-To keep a file out of the published site, add its path (relative to `OpenGLTest/assets`) to `wiki/exclude.txt`.
+To keep a file out of the published site, add its path (relative to `Voxelite/assets`) to `wiki/exclude.txt`.

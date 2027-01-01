@@ -7,7 +7,7 @@
       "id": "rasp0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_3.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_hit_3.wav",
         "pitch_semitones": 1.0,
         "start_ms": 210
       },
@@ -69,7 +69,7 @@
       "id": "choke",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_death_1.wav",
+        "file": "../../Voxelite/assets/sfx/dire_boar_death_1.wav",
         "pitch_semitones": -3,
         "start_ms": 180
       },

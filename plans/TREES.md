@@ -25,7 +25,7 @@ Nothing.
 
 Fixed flight-sprint fly-through `visual-examples/tree-perf.json` (forest, taiga, desert, 12 s each
 after an 8 s settle), Release:
-`cd OpenGLTest && VOXEL_DEBUG=1 VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tree-perf.json dotnet run -c Release`,
+`cd Voxelite && VOXEL_DEBUG=1 VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tree-perf.json dotnet run -c Release`,
 reading the console line's `wgen` token (`WorldgenStats`, published by `FrameProfiler`).
 Machine: 12 CPUs, Quadro T1000 Max-Q, GL 4.6 NVIDIA 597.06.
 

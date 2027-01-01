@@ -1,4 +1,4 @@
-"""Builds the structure templates of the sky people's homes: OpenGLTest/assets/data/structures/sky_*.json.
+"""Builds the structure templates of the sky people's homes: Voxelite/assets/data/structures/sky_*.json.
 
 The JSON files are what the game loads and may be edited by hand; this script is how they were drawn, because a hipped
 roof or a round wall is a rule and not a picture. Every building stands on a floor (its groundLayer is the first layer over
@@ -12,7 +12,7 @@ import math
 import sys
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "data" / "structures"
+OUT = Path(__file__).resolve().parent.parent / "Voxelite" / "assets" / "data" / "structures"
 
 N, S, W, E = "north", "south", "west", "east"
 SIDES = {N: (0, -1), S: (0, 1), W: (-1, 0), E: (1, 0)}

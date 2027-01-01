@@ -187,7 +187,7 @@
       "id": "legs",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/scarab_click_2.wav",
+        "file": "../../Voxelite/assets/sfx/scarab_click_2.wav",
         "pitch_semitones": -8,
         "start_ms": 0
       },
@@ -228,7 +228,7 @@
       "id": "wet",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/squish_3.wav",
+        "file": "../../Voxelite/assets/sfx/squish_3.wav",
         "pitch_semitones": -8,
         "start_ms": 0
       },

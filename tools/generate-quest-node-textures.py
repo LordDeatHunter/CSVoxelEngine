@@ -1,6 +1,6 @@
 """Deterministic generator of the quest book's node frames and check badge (placeholder art, listed in USER_TODO.md).
 
-Writes under OpenGLTest/assets/textures/ui/:
+Writes under Voxelite/assets/textures/ui/:
   quest_node_circle.png  a 64x64 disc: a dark slate fill inside a light rim (a non-root quest's frame)
   quest_node_hex.png     a 64x64 pointy-top hexagon with the same fill and rim (a root quest's frame)
   quest_check.png        a 64x64 green badge with a white check mark (drawn on a complete quest's node)
@@ -19,7 +19,7 @@ import sys
 import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_DIR = os.path.join(ROOT, "OpenGLTest", "assets", "textures", "ui")
+OUT_DIR = os.path.join(ROOT, "Voxelite", "assets", "textures", "ui")
 SIZE = 64
 SUB = 4
 CENTER = SIZE / 2.0

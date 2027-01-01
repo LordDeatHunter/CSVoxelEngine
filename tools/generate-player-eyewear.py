@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lowpoly_kit import Rig, center, cross, sub, unit  # noqa: E402
 from player_hair_kit import coplanar  # noqa: E402
 
-ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "Voxelite" / "assets"
 MODELS = ASSETS / "models" / "player" / "eyewear"
 DATA = ASSETS / "data" / "look" / "eyewear"
 
