@@ -93,13 +93,15 @@ public static class SnowGenerator
 
     // The climate's cold raised by altitude, before the Charred heat
     private static float AltitudeCold(float x, float z, int height) =>
-        MathF.Max(TerrainGenerator.ColdWeight(x, z), AltitudeRamp(x, z, height));
+        MathF.Max(TerrainGenerator.ColdWeight(x, z) * Alps.AlpineRegions.SnowKept(x, z), AltitudeRamp(x, z, height));
 
     // 0 at or under the rock line, rising to 1 at the full-snow height: the cold altitude alone brings. Both lines stand
     // higher on a great range (TrailRanges), whose flanks show bare rock before the snow
     private static float AltitudeRamp(float x, float z, int height)
     {
         var rock = TerrainGenerator.MountainRockHeight;
+        // An alpine region stands bare at any height but for the snow in its gullies and under its walls
+        if (Alps.AlpineRegions.Owns(x, z)) return Alps.AlpineRegions.HoldsSnow(x, z) ? 1f : 0f;
         if (height <= rock) return 0f;
         var fullSnow = WorldSeed.Profile == WorldGenProfile.Dynamic
             ? WorldGenerationConfig.DynamicMountainSnowFullHeight : WorldGenerationConfig.MountainSnowFullHeight;

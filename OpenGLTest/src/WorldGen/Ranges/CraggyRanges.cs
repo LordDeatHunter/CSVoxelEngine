@@ -190,6 +190,13 @@ internal static class CraggyRanges
     /// wetland, the Charred province, the jungle's river country and a river's channel, so each keeps its own land.</summary>
     internal static float Gate(float x, float z, in CraggyClimate climate)
     {
+        var gate = ClimateGate(x, z, climate);
+        return gate <= 0f ? 0f : gate * WaterBodies.RiverClearance(x, z);
+    }
+
+    /// <summary><see cref="Gate"/> but for the rivers.</summary>
+    internal static float ClimateGate(float x, float z, in CraggyClimate climate)
+    {
         if (climate.Biome is Biome.Charred or Biome.Ocean) return 0f;
         var gate = (1f - MathUtils.SmoothStep(0f, 0.2f, climate.Ocean))
                    * (1f - MathUtils.SmoothStep(0f, 0.35f, climate.Desert))
@@ -197,8 +204,7 @@ internal static class CraggyRanges
         if (gate <= 0f) return 0f;
         gate *= 1f - MathUtils.SmoothStep(0f, WorldGenerationConfig.VolcanicClassifyThreshold * 0.8f,
             BiomeClassifier.VolcanicProvince(x, z, climate.Ocean));
-        gate *= TerrainRelief.DynamicSpawnClear(x, z) * JungleRivers.ReliefKept(x, z);
-        return gate <= 0f ? 0f : gate * WaterBodies.RiverClearance(x, z);
+        return gate * TerrainRelief.DynamicSpawnClear(x, z) * JungleRivers.ReliefKept(x, z);
     }
 
     /// <summary>The smooth flank at a column: its rise over the base, its slope (blocks per block), the form noise that

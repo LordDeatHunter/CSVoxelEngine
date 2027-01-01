@@ -59,6 +59,8 @@ internal static class PassageFinder
 
     private static MountainPassage? Judge(PassageScan scan, in PassageLine line, bool lone, ulong hash)
     {
+        // An alpine region keeps its ridges whole
+        if (Alps.AlpineRegions.IsNear(line.X, line.Z, line.ToA + line.ToB)) return null;
         // The feet on the exact land, a block of grid closer or farther than the scan saw them
         if (!TryFoot(line, -1f, line.ToA, out var footA, out var floorA)
             || !TryFoot(line, 1f, line.ToB, out var footB, out var floorB)) return null;
