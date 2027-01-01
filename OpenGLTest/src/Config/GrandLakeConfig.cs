@@ -7,21 +7,25 @@ namespace VoxelEngine.Config;
 internal static class GrandLakeConfig
 {
     // --- Grand lakes (GrandLakes) ---
-    // One candidate per CellBlocks cell (Chance), its whole footprint kept SpawnClear off the origin. A lake is one bent
-    // reach MinHalfLength..MaxHalfLength either side of its center and MinHalfWidth..MaxHalfWidth either side of its line,
-    // widened and narrowed along it by WidthVariation and tapering to EndWidthShare at its round ends. Of Lays ways to lay
-    // it in the cell (LayRolls spots are tried for ones that hold water), each cut to the longest stretch of its line that
-    // does, the one between the highest flanks wins: LengthScore blocks of flank for each block of half-length,
-    // FrozenPenalty less where it would freeze over. The best lays are cut again to keep clear of the landmarks,
-    // LandmarkTries of them at most. The water stands at the sea level, MinDepth..MaxDepth deep, the bed falling off over
-    // DropBlocks, and never leaves the cell.
+    // One candidate per CellBlocks cell (Chance) of two grids, the second laid half a cell (CellStep) over, its lakes
+    // LakeGap clear of the first's. A lake's whole footprint is kept SpawnClear off the origin and never leaves its cell,
+    // nor comes within CellMargin of the next. It is one bent reach MinHalfLength..MaxHalfLength either side of its center
+    // and MinHalfWidth..MaxHalfWidth either side of its line, widened and narrowed along it by WidthVariation and tapering
+    // to EndWidthShare at its round ends. Of Lays ways to lay it in the cell (LayRolls spots are tried for ones that hold
+    // water), each cut to the longest stretch of its line that does and keeps clear of the landmarks, the one between the
+    // highest flanks wins: LengthScore blocks of flank for each block of half-length, FrozenPenalty less where it would
+    // freeze over. A cell where none fits tries as many again, up to Rounds times. The water stands at the sea level,
+    // MinDepth..MaxDepth deep, the bed falling off over DropBlocks.
     public static readonly bool GrandLakesEnabled = WorldgenSwitches.IsOn("GrandLakes");
     public const int CellBlocks = 4096;
+    public const int CellStep = CellBlocks / 2;
+    public const float CellMargin = 400f;
+    public const float LakeGap = 900f;
     public const float Chance = 1f;
     public const float SpawnClear = 1100f;
     public const int Lays = 64;
     public const int LayRolls = 400;
-    public const int LandmarkTries = 8;
+    public const int Rounds = 3;
     public const float LengthScore = 0.06f;
     public const float FrozenPenalty = 60f;
     public const float MinHalfLength = 440f;
@@ -101,6 +105,24 @@ internal static class GrandLakeConfig
     public const float HeadlandMinCrest = 24f;
     public const float HeadlandMaxCrest = 44f;
     public const float MinNeckRadius = 5f;
+    // The trees of every knob, headland and island (LakeHeads): BareHeadShare of them are bare, FewTreesShare carry
+    // FewTreesMin..FewTreesMax trees, GroveShare a loose grove and the rest a dense wood. A Wood is the chance a column
+    // roots a tree, before the species' spacing; NeckWood is the necks' and thin tongues', WoodSoil the least soil where one
+    // may stand. Open country grows the spruce of
+    // the taiga below TaigaWarmth, the savanna's pines over SavannaWarmth and the forest's oaks between.
+    public const float BareHeadShare = 0.22f;
+    public const float FewTreesShare = 0.26f;
+    public const float GroveShare = 0.26f;
+    public const float FewTreesMin = 3f;
+    public const float FewTreesMax = 8f;
+    public const float GroveWoodMin = 0.003f;
+    public const float GroveWoodMax = 0.008f;
+    public const float DenseWoodMin = 0.025f;
+    public const float DenseWoodMax = 0.045f;
+    public const float NeckWood = 0.0004f;
+    public const int WoodSoil = 3;
+    public const float TaigaWarmth = 0.35f;
+    public const float SavannaWarmth = 0.65f;
     // The great lakes' own: a slot every GreatLakeSlotShare of the lobe's radius round it, a form up to
     // GreatLakeReachShare of that radius long, a headland's crest GreatLakeHeadlandShare of a grand lake's
     public const float GreatLakeSlotShare = 0.8f;

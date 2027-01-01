@@ -105,25 +105,38 @@ internal static class GrandLakes
                && TerrainNoise.GrandLakeBeachNoise.GetNoise(x, z) > GrandLakeConfig.BeachThreshold ? BeachWeight : 0f;
     }
 
-    /// <summary>The soil on a column of a headland's side: none where it is steep enough to show the rock, a thin lip where
-    /// it is nearly so; <paramref name="soil"/> unchanged elsewhere.</summary>
-    internal static int WallSoil(float x, float z, int soil)
+    /// <summary>Whether (x, z) stands on a land form out in a grand lake, and where on it.</summary>
+    internal static bool TryForm(float x, float z, out ShoreSample shore)
+    {
+        shore = ShoreSample.None;
+        if (!Active) return false;
+        ref readonly var c = ref Locate(x, z);
+        if (c.Site is null || c.Edge >= 0f || c.Shore.Land >= 0f) return false;
+        shore = c.Shore;
+        return true;
+    }
+
+    /// <summary>The soil on a column of a shore form: none where a headland's side is steep enough to show the rock, a thin
+    /// lip where it is nearly so, and deep enough to root a tree where the form may grow one; <paramref name="soil"/>
+    /// unchanged elsewhere.</summary>
+    internal static int FormSoil(float x, float z, int soil)
     {
         if (!Active) return soil;
         ref readonly var c = ref Locate(x, z);
-        if (c.Site is null || c.Shore.Land >= 0f || c.Shore.Slope <= 0f) return soil;
+        if (c.Site is null || c.Shore.Land >= 0f) return soil;
         // Patches of forest hold on even the steep faces
-        var slope = c.Shore.Slope * (1f + 0.5f * TerrainNoise.ShoreRaggedNoise.GetNoise(z, x));
+        var slope = c.Shore.Slope <= 0f ? 0f : c.Shore.Slope * (1f + 0.5f * TerrainNoise.ShoreRaggedNoise.GetNoise(z, x));
         if (slope > GrandLakeConfig.BareSlope) return 0;
-        return slope > GrandLakeConfig.ThinSlope ? Math.Min(soil, 1) : soil;
+        if (slope > GrandLakeConfig.ThinSlope) return Math.Min(soil, 1);
+        return c.Edge < 0f && c.Shore.Wood > 0f ? Math.Max(soil, GrandLakeConfig.WoodSoil) : soil;
     }
 
     /// <summary>Whether a grand lake's water may come within <paramref name="distance"/> of (x, z).</summary>
     internal static bool NearWater(float x, float z, float distance)
     {
         if (!Active) return false;
-        TerrainSites.CellRange(x, GrandLakeConfig.CellBlocks, MaxReach + distance, out var minX, out var maxX);
-        TerrainSites.CellRange(z, GrandLakeConfig.CellBlocks, MaxReach + distance, out var minZ, out var maxZ);
+        TerrainSites.CellRange(x, GrandLakeConfig.CellStep, MaxReach + distance, out var minX, out var maxX);
+        TerrainSites.CellRange(z, GrandLakeConfig.CellStep, MaxReach + distance, out var minZ, out var maxZ);
         for (var gx = minX; gx <= maxX; gx++)
         for (var gz = minZ; gz <= maxZ; gz++)
         {
@@ -199,8 +212,8 @@ internal static class GrandLakes
         var best = new Column { Epoch = epoch, X = x, Z = z, Edge = GrandLakeConfig.WallReach, Shore = ShoreSample.None };
         const float clear = GrandLakeConfig.SpawnClear;
         if (x * x + z * z < clear * clear) return best;
-        TerrainSites.CellRange(x, GrandLakeConfig.CellBlocks, MaxReach, out var minX, out var maxX);
-        TerrainSites.CellRange(z, GrandLakeConfig.CellBlocks, MaxReach, out var minZ, out var maxZ);
+        TerrainSites.CellRange(x, GrandLakeConfig.CellStep, MaxReach, out var minX, out var maxX);
+        TerrainSites.CellRange(z, GrandLakeConfig.CellStep, MaxReach, out var minZ, out var maxZ);
         var slots = t_slots ??= new SiteSlots<GrandLakeSite?>(RollOf, SiteOf);
         for (var gx = minX; gx <= maxX; gx++)
         for (var gz = minZ; gz <= maxZ; gz++)

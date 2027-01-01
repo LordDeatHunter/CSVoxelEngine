@@ -17,45 +17,84 @@ internal static class GrandLakeVerdict
     internal static GrandLakeSite? Build((int X, int Z) cell)
     {
         if (!TryRoll(cell.X, cell.Z, out var hash, out _, out _)) return null;
+        var others = IsSecond(cell.X) ? new Lazy<List<GrandLakeSite>>(() => FirstGridLakes(cell)) : null;
+        var t = 0;
+        // Further rounds only for a cell whose lays so far all failed
+        for (var round = 0; round < GrandLakeConfig.Rounds; round++)
+            if (BestLay(hash, ref t, cell, others) is { } best)
+                return best with { Shores = LayShores(best, hash, cell) };
+        return null;
+    }
+
+    // The best of the next Lays lays from roll `t` on, clear of every landmark and of the `others`
+    private static GrandLakeSite? BestLay(ulong hash, ref int t, (int X, int Z) cell, Lazy<List<GrandLakeSite>>? others)
+    {
         var lays = new List<(GrandLakeSite Site, float Score)>();
-        for (int t = 0, tried = 0; t < GrandLakeConfig.LayRolls && tried < GrandLakeConfig.Lays; t++)
+        var last = t + GrandLakeConfig.LayRolls;
+        for (var tried = 0; t < last && tried < GrandLakeConfig.Lays; t++)
         {
             var lay = Lay(hash, t, cell);
             if (!WindingLakes.HoldsWater(lay.Line.X, lay.Line.Z, frozen: true)) continue;
             tried++;
-            if (Trim(lay, GrandLakeConfig.SampleSpacing, (line, u, width) => HoldsAcross(line, u, width, cell)) is { } held
-                && ClearsSpawn(held))
-                lays.Add((held, FlankScore(held)));
+            var held = Trim(lay, GrandLakeConfig.SampleSpacing, (line, u, width) => HoldsAcross(line, u, width, cell));
+            if (held is not null && others is { Value.Count: > 0 })
+                held = Trim(held, GrandLakeConfig.SampleSpacing, (line, u, width) => ClearsLakes(line, u, width, others.Value));
+            if (held is not null && ClearsSpawn(held)) lays.Add((held, FlankScore(held)));
         }
 
-        // The landmarks last, and only for the best lays: their verdicts are the dear ones. What room they leave decides
+        // The landmarks last, best lays first: their verdicts are the dear ones. What room they leave decides
         lays.Sort(static (a, b) => b.Score.CompareTo(a.Score));
         GrandLakeSite? best = null;
         var bestScore = float.NegativeInfinity;
-        for (var k = 0; k < Math.Min(lays.Count, GrandLakeConfig.LandmarkTries); k++)
+        foreach (var (lay, score) in lays)
         {
-            // Best first: the ones left score less even uncut
-            if (lays[k].Score < bestScore) break;
-            if (Trim(lays[k].Site, 2f * GrandLakeConfig.SampleSpacing, static (line, u, width) =>
+            // The ones left score less even uncut
+            if (score < bestScore) break;
+            if (Trim(lay, 2f * GrandLakeConfig.SampleSpacing, static (line, u, width) =>
                 {
                     var (x, z) = At(line, u, 0f);
                     return !MeetsLandmark(x, z, width);
                 }) is not { } site) continue;
-            var score = FlankScore(site);
-            if (score <= bestScore) continue;
+            var cut = FlankScore(site);
+            if (cut <= bestScore) continue;
             best = site;
-            bestScore = score;
+            bestScore = cut;
         }
-        return best is null ? null : best with { Shores = LayShores(best, hash, cell) };
+        return best;
     }
 
-    /// <summary>Whether cell (<paramref name="gx"/>, <paramref name="gz"/>) rolls a lake, and the cell's middle.</summary>
+    /// <summary>Whether cell (<paramref name="gx"/>, <paramref name="gz"/>) rolls a lake, and the cell's middle. Cells are
+    /// counted in steps of half a cell: the even ones are the first grid, the odd ones the second, laid over the first's
+    /// corners, and the mixed ones hold none.</summary>
     internal static bool TryRoll(int gx, int gz, out ulong hash, out float x, out float z)
     {
-        const int cellBlocks = GrandLakeConfig.CellBlocks;
-        (x, z) = ((gx + 0.5f) * cellBlocks, (gz + 0.5f) * cellBlocks);
-        return TerrainSites.TryRoll(gx, gz, cellBlocks, 0x47524E44 /* "GRND" */, GrandLakeConfig.Chance, 1f, out hash,
-            out _, out _, out _);
+        (x, z) = ((gx + 1) * (float)GrandLakeConfig.CellStep, (gz + 1) * (float)GrandLakeConfig.CellStep);
+        hash = 0;
+        return IsSecond(gx) == IsSecond(gz)
+               && TerrainSites.TryRoll(gx >> 1, gz >> 1, GrandLakeConfig.CellBlocks,
+                   IsSecond(gx) ? 0x47524E32 /* "GRN2" */ : 0x47524E44 /* "GRND" */, GrandLakeConfig.Chance, 1f, out hash,
+                   out _, out _, out _);
+    }
+
+    private static bool IsSecond(int g) => (g & 1) != 0;
+
+    // The lakes of the four first-grid cells under a second-grid cell. One way only: a first-grid lake never asks
+    private static List<GrandLakeSite> FirstGridLakes((int X, int Z) cell)
+    {
+        var lakes = new List<GrandLakeSite>();
+        for (var dx = -1; dx <= 1; dx += 2)
+        for (var dz = -1; dz <= 1; dz += 2)
+            if (GrandLakes.SiteAt(cell.X + dx, cell.Z + dz) is { } lake) lakes.Add(lake);
+        return lakes;
+    }
+
+    // Whether the water at `u` stands LakeGap clear of every one of `lakes`
+    private static bool ClearsLakes(in LakeReach line, float u, float width, List<GrandLakeSite> lakes)
+    {
+        var (x, z) = At(line, u, 0f);
+        foreach (var lake in lakes)
+            if (lake.Line.Distance(x, z, out _) < lake.MaxHalfWidth + width + GrandLakeConfig.LakeGap) return false;
+        return true;
     }
 
     /// <summary>The farthest from its cell's middle a lake can change a column: its water never leaves the cell.</summary>
@@ -79,8 +118,8 @@ internal static class GrandLakeVerdict
         var wave1 = MathUtils.Lerp(GrandLakeConfig.Wave1Min, GrandLakeConfig.Wave1Max, SplitMix64.Unit(hash, 5));
         var wave2 = MathUtils.Lerp(GrandLakeConfig.Wave2Min, GrandLakeConfig.Wave2Max, SplitMix64.Unit(hash, 6));
         var line = new LakeReach(
-            (cell.X + SplitMix64.Unit(lay, 1)) * GrandLakeConfig.CellBlocks,
-            (cell.Z + SplitMix64.Unit(lay, 2)) * GrandLakeConfig.CellBlocks, cos, sin, halfLength,
+            (0.5f * cell.X + SplitMix64.Unit(lay, 1)) * GrandLakeConfig.CellBlocks,
+            (0.5f * cell.Z + SplitMix64.Unit(lay, 2)) * GrandLakeConfig.CellBlocks, cos, sin, halfLength,
             MathUtils.Lerp(GrandLakeConfig.MinHalfWidth, GrandLakeConfig.MaxHalfWidth, SplitMix64.Unit(hash, 7)),
             MathF.Tau / wave1,
             wave1 * MathUtils.Lerp(GrandLakeConfig.Bend1Min, GrandLakeConfig.Bend1Max, SplitMix64.Unit(hash, 8)),
@@ -138,16 +177,21 @@ internal static class GrandLakeVerdict
         return true;
     }
 
-    private static bool InCell(float x, float z, (int X, int Z) cell) =>
-        x >= cell.X * GrandLakeConfig.CellBlocks && x < (cell.X + 1) * GrandLakeConfig.CellBlocks
-        && z >= cell.Z * GrandLakeConfig.CellBlocks && z < (cell.Z + 1) * GrandLakeConfig.CellBlocks;
+    // In the cell and CellMargin off its far borders, so the lakes of two cells side by side keep that much apart
+    private static bool InCell(float x, float z, (int X, int Z) cell)
+    {
+        const float room = GrandLakeConfig.CellBlocks - GrandLakeConfig.CellMargin;
+        x -= cell.X * GrandLakeConfig.CellStep;
+        z -= cell.Z * GrandLakeConfig.CellStep;
+        return x >= 0f && x < room && z >= 0f && z < room;
+    }
 
     // Whether water this wide round (x, z) meets a volcano's cone, a range's body or the heart of a massif or lone peak
     private static bool MeetsLandmark(float x, float z, float width) =>
         VolcanoSites.IntersectsConeDisc(x, z, width + GrandLakeConfig.FlankReach)
-        || RangeSites.IsNear(x, z, width + GrandLakeConfig.GuardBlocks * 2f)
         || MeetsSite(x, z, width, WorldGenerationConfig.MassifCellBlocks, WorldGenerationConfig.MassifMaxRadius, true)
-        || MeetsSite(x, z, width, WorldGenerationConfig.PeakCellBlocks, WorldGenerationConfig.PeakMaxRadius, false);
+        || MeetsSite(x, z, width, WorldGenerationConfig.PeakCellBlocks, WorldGenerationConfig.PeakMaxRadius, false)
+        || RangeSites.IsNear(x, z, width + GrandLakeConfig.GuardBlocks * 2f);
 
     // The lake may cut into a landmark's foot, which then falls straight into the water, but not reach its upper half
     private static bool MeetsSite(float x, float z, float width, int cellBlocks, float maxRadius, bool massif)

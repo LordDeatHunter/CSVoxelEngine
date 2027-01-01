@@ -42,7 +42,7 @@ internal sealed class ShoreForms : IEquatable<ShoreForms>
     {
         var nearest = float.MaxValue;
         for (var k = 0; k < Segments(form); k++)
-            nearest = MathF.Min(nearest, Distance(form, k, x, z, out _, out _));
+            nearest = MathF.Min(nearest, Distance(form, k, x, z, out _, out _, out _));
         return nearest;
     }
 
@@ -50,7 +50,7 @@ internal sealed class ShoreForms : IEquatable<ShoreForms>
     {
         for (var k = 0; k < Segments(form); k++)
         {
-            var d = Distance(form, k, x, z, out var radius, out var crest);
+            var d = Distance(form, k, x, z, out var radius, out var crest, out var wood);
             s.Land = MathF.Min(s.Land, d);
             if (d >= 0f)
             {
@@ -74,6 +74,8 @@ internal sealed class ShoreForms : IEquatable<ShoreForms>
             if (rise <= s.Rise) continue;
             s.Rise = rise;
             s.Slope = slope;
+            s.Wood = wood;
+            s.Flora = form.Flora;
         }
 
         if (form.IsSteep || form.Kind == ShoreFormKind.Islands) return;
@@ -84,8 +86,10 @@ internal sealed class ShoreForms : IEquatable<ShoreForms>
 
     private static int Segments(ShoreForm form) => Math.Max(1, form.Nodes.Length - 1);
 
-    // The distance to the outline of the spine between knots k and k + 1, and the form's half-width and crest there
-    private static float Distance(ShoreForm form, int k, float x, float z, out float radius, out float crest)
+    // The distance to the outline of the spine between knots k and k + 1, and the form's half-width, crest and
+    // wood there
+    private static float Distance(ShoreForm form, int k, float x, float z, out float radius, out float crest,
+        out float wood)
     {
         ref readonly var a = ref form.Nodes[k];
         ref readonly var b = ref form.Nodes[Math.Min(k + 1, form.Nodes.Length - 1)];
@@ -95,6 +99,7 @@ internal sealed class ShoreForms : IEquatable<ShoreForms>
         var t = length2 > 0f ? Math.Clamp(((x - a.X) * abX + (z - a.Z) * abZ) / length2, 0f, 1f) : 0f;
         radius = MathUtils.Lerp(a.Radius, b.Radius, t);
         crest = MathUtils.Lerp(a.Crest, b.Crest, t);
+        wood = MathUtils.Lerp(a.Wood, b.Wood, t);
         var d = MathF.Sqrt(Square(x - a.X - abX * t) + Square(z - a.Z - abZ * t));
         var ragged = TerrainNoise.ShoreRaggedNoise.GetNoise(x, z)
                      * MathF.Min(GrandLakeConfig.RaggedBlocks, GrandLakeConfig.RaggedShare * radius);

@@ -40,6 +40,18 @@ internal static class GreatLakeShores
         return new ShoreForms([.. forms]);
     }
 
+    /// <summary>Whether (x, z) stands on a land form of a great lake, and where on it.</summary>
+    internal static bool TryForm(float x, float z, out ShoreSample shore)
+    {
+        shore = ShoreSample.None;
+        if (!GrandLakeConfig.ShoreFormsEnabled || WorldSeed.Profile != WorldGenProfile.Dynamic
+            || GreatLakes.Sample(x, z, out _, out _, out _, out _, out _, out _, out var cell) <= 0f
+            || GreatLakes.SiteAt(cell.X, cell.Z).Shores is not { } shores)
+            return false;
+        shore = shores.Sample(x, z);
+        return shore.Land < 0f;
+    }
+
     /// <summary>The floor the lake reports at (x, z) with its forms standing in it: over the
     /// <paramref name="surface"/> on one (<see cref="LakeIslands.CarveTarget"/> lifts the column to it), and
     /// <paramref name="floor"/> held up by the shallows beside one.</summary>

@@ -1026,7 +1026,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         WindingLakeSite.cs     # an accepted winding lake: depth, islet threshold, reach, main reach and two arms
         LakeReach.cs           # one meandering reach of a winding or grand lake: its bends, PointAt, the distance to its line
         Grand/                 # grand lakes; namespace VoxelEngine.WorldGen.Water.Grand
-          GrandLakes.cs        # Shape (basin, banks, raised sides: a land height term), Sample (water, guard), WallSoil,
+          GrandLakes.cs        # Shape (basin, banks, raised sides: a land height term), Sample (water, guard), FormSoil, TryForm,
                                #   NearWater, the verdict cache
           GrandLakeVerdict.cs  # the hashed verdict: the lays, what they are cut and scored by, the forms along the shores
           GrandLakeSite.cs     # an accepted grand lake: line, depth, reach, forms, width along it
@@ -1037,6 +1037,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           ShoreForms.cs        # a lake's forms and where a column lies against them (Sample)
           ShoreSample.cs       # that answer: distance to land, its rise, the shallows beside it, distance to a bay
           ShoreFormLayout.cs   # which kind a slot holds and the discs each kind is made of
+          LakeHeads.cs         # the trees of knobs, headlands and islands: each one's roll, its woodland in open country
           GreatLakeShores.cs   # the forms round a great lake's lobes, land only, and the floor they give it
         PondCandidate.cs       # a pond candidate's hash, center, nominal radius, size and steep (tarn) flag, as LakeSample rolled it
         LakeIslands.cs         # a larger pond's island: TryGetIsland, the raised floor dome (Floor) and CarveTarget

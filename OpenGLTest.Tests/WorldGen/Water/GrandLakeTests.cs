@@ -24,7 +24,7 @@ public sealed class GrandLakeTests : IDisposable
 
     public void Dispose() => WorldSeed.Apply(WorldSeed.Default);
 
-    // Cells each way from the origin that are searched for lakes
+    // Half-cell steps each way from the origin that are searched for lakes (GrandLakeVerdict.TryRoll)
     private const int CellRange = 2;
 
     private static readonly ParallelOptions Threads = new() { MaxDegreeOfParallelism = 4 };

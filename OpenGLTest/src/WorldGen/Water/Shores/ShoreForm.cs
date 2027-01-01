@@ -2,8 +2,9 @@ using System;
 
 namespace VoxelEngine.WorldGen.Water.Shores;
 
-/// <summary>One knot of a shore form's spine: its center, the form's half-width there and its height over the bank.</summary>
-internal readonly record struct ShoreNode(float X, float Z, float Radius, float Crest);
+/// <summary>One knot of a shore form's spine: its center, the form's half-width there, its height over the bank and the
+/// chance a column there roots a tree (<see cref="LakeHeads"/>).</summary>
+internal readonly record struct ShoreNode(float X, float Z, float Radius, float Crest, float Wood);
 
 /// <summary>
 /// One shape set along a lake's shore (<see cref="ShoreForms"/>): a spine of <see cref="ShoreNode"/>s whose widths lerp
@@ -12,9 +13,10 @@ internal readonly record struct ShoreNode(float X, float Z, float Radius, float 
 /// </summary>
 internal sealed class ShoreForm
 {
-    internal ShoreForm(ShoreFormKind kind, ShoreNode[] nodes)
+    internal ShoreForm(ShoreFormKind kind, ShoreNode[] nodes, Biome flora)
     {
         Kind = kind;
+        Flora = flora;
         Nodes = nodes;
         var (minX, maxX, minZ, maxZ) = (float.MaxValue, float.MinValue, float.MaxValue, float.MinValue);
         foreach (var n in nodes)
@@ -31,6 +33,10 @@ internal sealed class ShoreForm
 
     internal ShoreFormKind Kind { get; }
     internal ShoreNode[] Nodes { get; }
+
+    /// <summary>The woodland its trees and undergrowth come from where its own land is open (steppe, frozen).</summary>
+    internal Biome Flora { get; }
+
     internal bool IsLand => Kind is not (ShoreFormKind.Bay or ShoreFormKind.Inlet);
     internal bool IsSteep => Kind == ShoreFormKind.Headland;
 

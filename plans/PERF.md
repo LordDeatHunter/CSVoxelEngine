@@ -305,6 +305,11 @@ of three such pairs. In a grand lake 1.51 -> 2.27 ms a column, on its raised sid
 Near the spawn the difference stayed inside the noise. A cell's verdict costs 5 to 90 ms, up to about 0.9 s where it has to ask for
 many mountain range verdicts, which the ranges then find cached.
 
+With twice the lakes (2027-01-01: a second grid, every lay judged) and the trees of their heads, two such pairs, one after the other: in a
+lake 1.24 -> 1.26 ms, on a wooded head 0.86 -> 1.12, on a raised side 0.94 -> 1.12, far from any 0.67 -> 0.75, at the spawn 0.48 -> 0.53.
+A cell's verdict costs some 20 to 75 ms at the median and 1 to 4 s at worst, once: the first 100 columns at the jungle lake (1345, -9487)
+took 2.9 and 3.5 s without the lakes and 4.9 and 5.5 s with them, those far from any no longer than before.
+
 #### 2026-12-30 Mountain passage column cost (headless, branch mountain-passages, shared and loaded desktop)
 
 Warm `TerrainGenerator.Compute` of the chunk column in the middle of a passage against two plain ones 12 chunk columns away,
