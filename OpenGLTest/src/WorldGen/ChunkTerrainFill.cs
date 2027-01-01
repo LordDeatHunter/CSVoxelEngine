@@ -18,6 +18,7 @@ using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Igloos;
+using VoxelEngine.WorldGen.DryTowers;
 using VoxelEngine.WorldGen.LeaningRocks;
 using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.Ocean;
@@ -456,8 +457,9 @@ internal static class ChunkTerrainFill
         // cave palettes and the surface features above the ground retain their cells.
         if (WorldSeed.Profile == WorldGenProfile.Dynamic)
             TerrainStrata.Stamp(blocks, column, caves, worldX0, lowerBoundY, worldZ0);
-        // The leaning rocks last of the rock's materials, so no ore, cave palette, biome stone or stratum shows in one
+        // The leaning rocks and the dry towers last of the rock's materials, so no ore, cave palette, biome stone or stratum shows in one
         LeaningRockColumns.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
+        DryTowerColumns.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
 
         if (Admits(stampGates, VolcanoStamp.WriteBand(), lowerBoundY))
         {

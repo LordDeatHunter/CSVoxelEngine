@@ -1546,6 +1546,21 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         LeaningRockSite.cs     # one accepted site: the large rock and its companion, joint box
         LeaningRockSites.cs    # the cached verdict per cell: spot tries, open flat grassland, companion, Clear
         LeaningRockColumns.cs  # Compute's hook: the runs OR-ed into sealed funky bands; Stamp lays its stone and cobble last
+      DryTowers/               # the dry lands' rows of colossal towers (see Biomes, "Dry towers"; Dynamic only)
+        DryTowerKind.cs        # the outlines: flat, blade, rounded, stepped, horned
+        DryTowerRock.cs        # the rocks: gray, buff, red, sand
+        RockStrips.cs          # uneven strips along a face: columns, flutes, cracks
+        DryTowerPlan.cs        # one tower's convex outline and how high its walls let a column rise
+        DryTowerCrown.cs       # its top by kind, broken into blocks
+        DryTower.cs            # plan and crown at a place; column tops carved once, needles trimmed
+        DryTowerSlope.cs       # the scree: lean along the row, lengths, hollow curve, cones out of the clefts
+        DryTowerGround.cs      # the tiles of a group's box other landforms hold: Room, what the scree banks down before
+        DryTowerGroup.cs       # one accepted row: towers, slope, boulders, box
+        DryTowerLayout.cs      # rolls a row: count, kinds, clefts, slope, heights
+        DryTowerSites.cs       # the cached verdicts per cell: CandidatesAt, SiteAt, Meeting, IsNear, ClearsTree
+        DryTowerCells.cs       # a chunk column's group and what each of its columns is
+        DryTowerColumns.cs     # Compute's hook: the scree in the heightmap, towers and boulders as sealed bands; Stamp
+        DryTowerPaint.cs       # the block of each rock and scree cell
       Arches/                  # the mega arches (see Biomes, "Mega arches"; Dynamic only)
         MegaArch.cs            # one accepted arch: its legs (SweptForms), the roof slab over them along its row
                                #   (vaults, top profile, leg joints), Contains, Bits, RoofSpan, span crowns, midpoints, box

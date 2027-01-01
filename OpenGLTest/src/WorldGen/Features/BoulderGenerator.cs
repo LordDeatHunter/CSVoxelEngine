@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.DryTowers;
 using VoxelEngine.WorldGen.LeaningRocks;
 using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.Uplands;
@@ -68,7 +69,8 @@ public static class BoulderGenerator
         // A boulder never sits against a hill outcrop's rock or a sleeping forest ent (Dynamic)
         return !HillOutcrops.IsNear(centerX, centerZ) && !BigBoulders.IsNear(centerX, centerZ)
                && !Ents.EntSites.IsNear(centerX, centerZ)
-               && !LeaningRockSites.IsNear(centerX, centerZ, LeaningRockConfig.ScatterClearance);
+               && !LeaningRockSites.IsNear(centerX, centerZ, LeaningRockConfig.ScatterClearance)
+               && !DryTowerSites.IsNear(centerX, centerZ, DryTowerConfig.ScatterClearance);
     }
 
     /// <summary>

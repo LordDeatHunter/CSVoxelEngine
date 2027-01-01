@@ -84,7 +84,9 @@ internal static class FunkyTerrain
             float px = Math.Min(x, maxX), pz = Math.Min(z, maxZ);
             var biome = TerrainGenerator.BiomeWeights(px, pz, out var ocean, out var desert);
             var height = (int)TerrainGenerator.LandHeightAt(px, pz);
-            if (Weight(px, pz, height, biome, ocean, desert, TerrainGenerator.SurfaceWaterWeight(px, pz),
+            // Water only takes from the weight, and its lake verdicts are dear: asked where the dry land is funky at all
+            if (Weight(px, pz, height, biome, ocean, desert, 0f, TerrainGenerator.NoWater) > 0f
+                && Weight(px, pz, height, biome, ocean, desert, TerrainGenerator.SurfaceWaterWeight(px, pz),
                     TerrainGenerator.NoWater) > 0f) return true;
         }
         return false;
