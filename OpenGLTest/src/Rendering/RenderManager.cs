@@ -72,10 +72,10 @@ public class RenderManager : IDisposable
     /// existing samplers and 5 is the rays upsample's transient bind.</summary>
     private const int MaterialUnit = 6;
 
-    /// <summary>Texture unit of the far shadow cascade's depth map. Units 0-4 are the tracked world
-    /// set, 5 is the underwater-rays detour and 6 the material atlas; 7 is untracked like 6, so
-    /// <see cref="TextureUnits.BindLazy"/> always rebinds it.</summary>
-    internal const int FarShadowUnit = 7;
+    /// <summary>Texture units of the two far shadow maps being blended (<see cref="FarShadowMaps"/>), the older and the newer.
+    /// Units 0-4 are the tracked world set; these two are untracked like the material atlas's 6, so
+    /// <see cref="TextureUnits.BindLazy"/> always rebinds them.</summary>
+    internal const int FarShadowUnit = 7, FarShadowNextUnit = 18;
 
     /// <summary>Texture unit of the cloud-shadow coverage map (<see cref="CloudShadowTexture"/>).
     /// Units 0-4 are the tracked world set, 5 the underwater-rays detour, 6 the material atlas and
@@ -246,12 +246,9 @@ public class RenderManager : IDisposable
     private readonly ShadowCascade _nearShadow =
         new(LightingConfig.ShadowRadiusBlocks, LightingConfig.ShadowMapSize);
 
-    // The coarse far cascade (unit 7): chunk and LOD casters only, sampled by SampleShadow where the
-    // near box fades out. Its own ShadowCascade, so it steps its own center on its own texel lattice.
-    // The map is cached: FrameLighting re-renders it only when FarShadowReuse asks, and its ViewProj
-    // is always the matrix the map holds, so the uLightViewProjFar upload samples it correctly.
-    private readonly ShadowCascade _farShadow =
-        new(LightingConfig.FarShadowRadiusBlocks, LightingConfig.FarShadowMapSize);
+    // The coarse far cascade (units 7 and 18): chunk and LOD casters only, sampled by SampleShadow where the near box fades
+    // out. Three maps take turns, two of them blended while the third is drawn.
+    private readonly FarShadowMaps _farShadows = new();
 
     // The sea surface the reflection mirrors across (a source cell's top), and the
     // per-frame clip that keeps below-plane geometry out of the reflection texture.
@@ -470,16 +467,7 @@ public class RenderManager : IDisposable
     internal CloudRenderer? Clouds => _clouds;
     internal CloudShadowTexture? CloudShadow => _cloudShadow;
     internal ShadowCascade NearShadow => _nearShadow;
-    internal ShadowCascade FarShadow => _farShadow;
-
-    /// <summary>
-    /// Moves whenever the far shadow cascade's caster set may have changed: any opaque chunk
-    /// upload or free, any LOD region upload or free and any change of the LOD groups that draw
-    /// (<see cref="ChunkGeometryPool.ContentVersion"/>). A water-only remesh also frees and
-    /// re-uploads its chunk's opaque slice and so moves it, a known over-invalidation; the
-    /// translucent pool never casts and is not counted. Main thread only.
-    /// </summary>
-    internal int FarCasterVersion => unchecked(OpaqueChunkGeometry.ContentVersion + LodGeometry.ContentVersion);
+    internal FarShadowMaps FarShadows => _farShadows;
     internal SkyRenderer? SkyDome => _skyDome;
     internal Shader SunShader => sunShader;
     internal Shader MoonShader => moonShader;
@@ -843,6 +831,7 @@ public class RenderManager : IDisposable
         // A sampler2DShadow left at the default unit 0 collides with the sampler2DArray atlas
         // there and fails at draw time.
         program.SetUniform("uShadowMapFar", FarShadowUnit);
+        program.SetUniform("uShadowMapFarNext", FarShadowNextUnit);
         program.SetUniform("uReflectionMap", 2);
         program.SetUniform("uSceneColor", 3);
         program.SetUniform("uSceneDepth", 4);
@@ -1038,7 +1027,7 @@ public class RenderManager : IDisposable
     private void CreateShadowMap()
     {
         _nearShadow.Create(gl);
-        _farShadow.Create(gl);
+        _farShadows.Create(gl);
 
         // Back to the scene target (the HDR FBO once it exists, framebuffer 0 before that).
         gl.BindFramebuffer(FramebufferTarget.Framebuffer, Targets.HdrFbo);
@@ -1149,7 +1138,7 @@ public class RenderManager : IDisposable
     /// <summary>
     /// Binds the world textures for a world draw: the atlas on unit 0, the near shadow map on
     /// unit 1, the reflection texture on unit 2, the scene color/depth copies on units 3
-    /// and 4, the material atlas on unit 6 and the far shadow map on unit 7. Unit 0 is left active on the way out, because <see cref="ObjectPasses.RenderItemDrops"/>
+    /// and 4, the material atlas on unit 6 and the two far shadow maps on units 7 and 18. Unit 0 is left active on the way out, because <see cref="ObjectPasses.RenderItemDrops"/>
     /// binds an item's own texture assuming that; the trailing unconditional
     /// <see cref="TextureUnits.ActiveUnit"/> call is what upholds that postcondition now that the five binds
     /// themselves may skip their selects.
@@ -1166,7 +1155,8 @@ public class RenderManager : IDisposable
         Units.BindLazy(4, TextureTarget.Texture2D, Targets.SceneDepthTex);
         Units.BindLazy(0, TextureTarget.Texture2DArray, textureAtlas);
         Units.BindLazy(MaterialUnit, TextureTarget.Texture2DArray, materialAtlas);
-        Units.BindLazy(FarShadowUnit, TextureTarget.Texture2D, _farShadow.DepthTex);
+        Units.BindLazy(FarShadowUnit, TextureTarget.Texture2D, _farShadows.Older.DepthTex);
+        Units.BindLazy(FarShadowNextUnit, TextureTarget.Texture2D, _farShadows.Newer.DepthTex);
         Units.ActiveUnit(0);
     }
 
@@ -1186,7 +1176,8 @@ public class RenderManager : IDisposable
         Units.BindLazy(4, TextureTarget.Texture2D, Targets.SceneDepthTex);
         Units.BindLazy(0, TextureTarget.Texture2DArray, textureAtlas);
         Units.BindLazy(MaterialUnit, TextureTarget.Texture2DArray, materialAtlas);
-        Units.BindLazy(FarShadowUnit, TextureTarget.Texture2D, _farShadow.DepthTex);
+        Units.BindLazy(FarShadowUnit, TextureTarget.Texture2D, _farShadows.Older.DepthTex);
+        Units.BindLazy(FarShadowNextUnit, TextureTarget.Texture2D, _farShadows.Newer.DepthTex);
         Units.ActiveUnit(0);
     }
 
@@ -1296,9 +1287,11 @@ public class RenderManager : IDisposable
         program.SetUniform("uShadowBiasScale", _nearShadow.BiasScale);
         // With the far cascade off (Shadow Quality Low) every fragment falls past the far map's depth range, so its
         // fade is 0 and only the near cascade shadows
-        program.SetUniform("uLightViewProjFar", Lighting.FarCascadeOn ? _farShadow.ViewProj : ShadowCascade.NeverSampled);
-        program.SetUniform("uShadowWorldTexelFar", _farShadow.WorldTexel);
-        program.SetUniform("uShadowBiasScaleFar", _farShadow.BiasScale);
+        program.SetUniform("uLightViewProjFar", Lighting.FarCascadeOn ? _farShadows.Older.ViewProj : ShadowCascade.NeverSampled);
+        program.SetUniform("uLightViewProjFarNext", Lighting.FarCascadeOn ? _farShadows.Newer.ViewProj : ShadowCascade.NeverSampled);
+        program.SetUniform("uShadowFarBlend", _farShadows.Blend);
+        program.SetUniform("uShadowWorldTexelFar", _farShadows.Newer.WorldTexel);
+        program.SetUniform("uShadowBiasScaleFar", _farShadows.Newer.BiasScale);
         // Cloud shadows track the drawn clouds: the same clock (Lighting.TimeD, window time plus
         // Program.timeOffset) CloudRenderer.Render drifts the mesh by. Rides the frame (not the
         // one-time init) so turning the clouds off in the settings takes their shadows with them.
@@ -1529,7 +1522,7 @@ public class RenderManager : IDisposable
         gl.DeleteTexture(_breakProgressTexture);
         Shadows.Dispose();
         _nearShadow.Dispose(gl);
-        _farShadow.Dispose(gl);
+        _farShadows.Dispose(gl);
         Reflection.DeleteReflectionTarget();
         Targets.DeleteSceneCopy();
         Targets.DeleteRaysTarget();

@@ -13,10 +13,8 @@ namespace VoxelEngine.Rendering;
 /// The constructor and <see cref="Update"/> are GL-free; only <see cref="Create"/> and
 /// <see cref="Dispose"/> touch GL, and those only on the main thread.
 /// <para>
-/// The far map is cached: the far instance is driven by <see cref="UpdateReused"/>, which holds the
-/// center and <see cref="ViewProj"/> until <see cref="FarShadowReuse"/> says to render, and the
-/// renderer confirms each render with <see cref="MarkRendered"/>, so <see cref="ViewProj"/> is always
-/// the matrix the map holds. The near cascade keeps the plain <see cref="Update"/> every frame.
+/// The near cascade is one of these, updated and drawn every frame. The far one is three, which <see cref="FarShadowMaps"/>
+/// places in turn and draws over many frames; each keeps the <see cref="ViewProj"/> it was placed with.
 /// </para>
 /// </summary>
 internal sealed class ShadowCascade(float radiusBlocks, int mapSize)
@@ -26,18 +24,8 @@ internal sealed class ShadowCascade(float radiusBlocks, int mapSize)
     public const float ForwardFraction = 0.35f;
 
     private Vector3 _center;
+    private Vector3 _sunDir = Vector3.UnitY;
     private bool _centerValid;
-
-    // Reuse bookkeeping, far cascade only: the pose the confirmed map was rendered from, the pose a
-    // pending (not yet confirmed) render will hold, whether a confirmed map exists and its age.
-    private FarShadowReuse.Pose _renderedPose;
-    private FarShadowReuse.Pose _pendingPose;
-    private bool _hasMap;
-    private int _framesSinceRender;
-
-    /// <summary>True when the last <see cref="UpdateReused"/> moved the box and the map must be
-    /// re-rendered this frame; false while the cached map and its <see cref="ViewProj"/> hold.</summary>
-    internal bool RenderThisFrame { get; private set; }
 
     public float RadiusBlocks { get; } = radiusBlocks;
     public int MapSize { get; } = mapSize;
@@ -107,37 +95,25 @@ internal sealed class ShadowCascade(float radiusBlocks, int mapSize)
             ? StepCenter(_center, target, sunDir, RadiusBlocks, MapSize)
             : target;
         _centerValid = true;
+        _sunDir = sunDir;
         ViewProj = LightViewProj(_center, sunDir, RadiusBlocks);
     }
 
-    /// <summary>
-    /// The far cascade's per-frame update: asks <see cref="FarShadowReuse.Decide"/> whether the cached
-    /// map still holds. On <see cref="FarShadowReuse.Refresh.None"/> the center and
-    /// <see cref="ViewProj"/> stay bit-identical and <see cref="RenderThisFrame"/> is false; on any
-    /// other cause the box re-centers through <see cref="Update"/> (whole-texel steps toward the
-    /// look-following target) and <see cref="RenderThisFrame"/> is true until the renderer confirms
-    /// with <see cref="MarkRendered"/>. A render that is never confirmed leaves no map, so the next
-    /// call reports <see cref="FarShadowReuse.Refresh.NoMap"/> and renders again. <paramref name="tolerance"/> is the
-    /// shadow quality's limits (<see cref="FarShadowReuse.Tolerance.Of"/>), High's when null.
-    /// </summary>
-    internal FarShadowReuse.Refresh UpdateReused(Vector3 eye, Vector3 viewDir, Vector3 keyLight, bool moonLit,
-        int geometryVersion, FarShadowReuse.Tolerance? tolerance = null)
+    /// <summary>Takes over another cascade's center, so the next <see cref="Update"/> steps on from there.</summary>
+    internal void ContinueFrom(ShadowCascade other)
     {
-        var frame = new FarShadowReuse.Frame(TargetOf(eye, viewDir), eye, keyLight, moonLit, geometryVersion);
-        var age = _framesSinceRender + 1;
-        var why = FarShadowReuse.Decide(_renderedPose, frame, _hasMap, age, RadiusBlocks, MapSize, tolerance);
-        if (why == FarShadowReuse.Refresh.None)
-        {
-            _framesSinceRender = age;
-            RenderThisFrame = false;
-            return why;
-        }
+        _center = other._center;
+        _centerValid = other._centerValid;
+        _sunDir = other._sunDir;
+    }
 
-        Update(eye, viewDir, keyLight);
-        _pendingPose = new FarShadowReuse.Pose(_center, eye, keyLight, moonLit, geometryVersion);
-        _hasMap = false;
-        RenderThisFrame = true;
-        return why;
+    /// <summary>How far <paramref name="point"/> lies from the box center across the light, on the farther of the map's two
+    /// axes.</summary>
+    internal float LateralOffset(Vector3 point)
+    {
+        var (right, up) = LightAxes(_sunDir);
+        var offset = point - _center;
+        return MathF.Max(MathF.Abs(Vector3.Dot(offset, right)), MathF.Abs(Vector3.Dot(offset, up)));
     }
 
     /// <summary>A light view-proj no cascade lookup ever samples: every point lands past the depth range, where
@@ -147,25 +123,6 @@ internal sealed class ShadowCascade(float radiusBlocks, int mapSize)
         0f, 0f, 0f, 0f,
         0f, 0f, 0f, 0f,
         0f, 0f, 2f, 1f);
-
-    /// <summary>Confirms that the render <see cref="UpdateReused"/> asked for this frame happened, so
-    /// the map now holds the pending pose. Does nothing on a reuse frame.</summary>
-    internal void MarkRendered()
-    {
-        if (!RenderThisFrame)
-            return;
-        _renderedPose = _pendingPose;
-        _hasMap = true;
-        _framesSinceRender = 0;
-    }
-
-    /// <summary>Forgets the cached map, so the next <see cref="UpdateReused"/> renders (a frame with no
-    /// shadow pass, or a world torn down).</summary>
-    internal void Invalidate()
-    {
-        _hasMap = false;
-        RenderThisFrame = false;
-    }
 
     /// <summary>The point the box wants to center on: <see cref="ForwardFraction"/> of the radius
     /// ahead of the eye along the view.</summary>

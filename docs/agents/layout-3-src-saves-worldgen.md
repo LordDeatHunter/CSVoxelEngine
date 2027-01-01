@@ -95,7 +95,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       WindowMode.cs            # Windowed, Borderless or Fullscreen
       RendererChoice.cs        # which renderer a start uses: VOXEL_RENDERER, the setting, the fallback to OpenGL
       RenderScales.cs          # the Render Scale levels (Auto, then 50%..100%) and the render length at a scale
-      ShadowQualities.cs       # the Shadow Quality levels (Low: near cascade only; Medium: the far map reused longer; High);
+      ShadowQualities.cs       # the Shadow Quality levels (Low: near cascade only; Medium: a new far map half as often; High);
                                #   AnisotropicCasters (below Ultra the leaf alpha test skips the anisotropy)
       FloraPushLevels.cs       # the Plants Move Away levels: Disabled, Player Only, All Players, All Mobs
       FarDistances.cs          # the Far Distance levels in blocks: the outermost LOD ring's radius and the fog's scale
