@@ -1,0 +1,79 @@
+{
+  // Birds on wires (docs/agents/entities.md "Footholds and wires", electricity.md "Danger"): run with
+  // VOXEL_SCRIPT=visual-examples/bird-wires.json VOXEL_TIME=147 from OpenGLTest/, once more with VOXEL_RENDERER=vulkan. Shots land
+  // in visual/bird-wires/. Two lines hang side by side: rubber on a charged battery (behind), bare copper on an empty one
+  // (in front). "rubber", "rubber_end" and "bare": birds side by side on both, their feet on the sagging line. Then the bare one's battery is
+  // charged under them: "zap", "flight" a moment later, "after" (nobody back on either line who was shocked). Last a connector of the rubber
+  // line goes and whoever sat there flies off ("gone").
+  "testWorld": {
+    "floor": { },
+    "shapes": [
+      { "shape": "box", "block": "stone_bricks", "min": [0, 1, 0], "max": [0, 4, 0] },
+      { "shape": "box", "block": "stone_bricks", "min": [9, 1, 0], "max": [9, 4, 0] },
+      { "shape": "box", "block": "stone_bricks", "min": [0, 1, 7], "max": [0, 4, 7] },
+      { "shape": "box", "block": "stone_bricks", "min": [9, 1, 7], "max": [9, 4, 7] },
+      { "shape": "box", "block": "stone_bricks", "min": [-3, 1, 0], "max": [-3, 3, 0] },
+      { "shape": "box", "block": "stone_bricks", "min": [-3, 1, 7], "max": [-3, 3, 7] }
+    ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [4.5, 7, 15], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "setblock", "pos": [0, 5, 0], "block": "wire_connector", "state": 4 },
+    { "op": "setblock", "pos": [9, 5, 0], "block": "wire_connector", "state": 4 },
+    { "op": "setblock", "pos": [0, 5, 7], "block": "wire_connector", "state": 4 },
+    { "op": "setblock", "pos": [9, 5, 7], "block": "wire_connector", "state": 4 },
+    { "op": "setblock", "pos": [-3, 4, 0], "block": "battery" },
+    { "op": "setblock", "pos": [-3, 5, 0], "block": "wire_connector", "state": 4 },
+    { "op": "setblock", "pos": [-3, 4, 7], "block": "battery" },
+    { "op": "setblock", "pos": [-3, 5, 7], "block": "wire_connector", "state": 4 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "wire", "pos": [0, 5, 0], "to": [9, 5, 0], "item": "insulated_copper_wire" },
+    { "op": "wire", "pos": [-3, 5, 0], "to": [0, 5, 0], "item": "insulated_copper_wire" },
+    { "op": "wire", "pos": [0, 5, 7], "to": [9, 5, 7] },
+    { "op": "wire", "pos": [-3, 5, 7], "to": [0, 5, 7] },
+    { "op": "charge", "pos": [-3, 4, 0], "share": 0.9 },
+    { "op": "spawn", "entity": "crow", "pos": [1, 7, 1] },
+    { "op": "spawn", "entity": "parrot", "pos": [2, 7, 2] },
+    { "op": "spawn", "entity": "crow", "pos": [3, 7, 1] },
+    { "op": "spawn", "entity": "owl", "pos": [4, 7, 2] },
+    { "op": "spawn", "entity": "crow", "pos": [5, 7, 1] },
+    { "op": "spawn", "entity": "parrot", "pos": [6, 7, 2] },
+    { "op": "spawn", "entity": "seagull", "pos": [7, 7, 1] },
+    { "op": "spawn", "entity": "crow", "pos": [8, 7, 2] },
+    { "op": "spawn", "entity": "crow", "pos": [1, 7, 6] },
+    { "op": "spawn", "entity": "parrot", "pos": [2, 7, 7] },
+    { "op": "spawn", "entity": "crow", "pos": [3, 7, 6] },
+    { "op": "spawn", "entity": "owl", "pos": [4, 7, 7] },
+    { "op": "spawn", "entity": "crow", "pos": [5, 7, 6] },
+    { "op": "spawn", "entity": "parrot", "pos": [6, 7, 7] },
+    { "op": "spawn", "entity": "seagull", "pos": [7, 7, 6] },
+    { "op": "spawn", "entity": "crow", "pos": [8, 7, 7] },
+    { "op": "wait", "seconds": 23 },
+    { "op": "teleport", "pos": [4.5, 5.3, 4], "yaw": -90, "pitch": -5 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "rubber", "hideHud": true },
+    { "op": "teleport", "pos": [1.0, 5.9, 0.5], "yaw": 0, "pitch": -7 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "rubber_end", "hideHud": true },
+    { "op": "teleport", "pos": [4.5, 5.4, 11.5], "yaw": -90, "pitch": -5 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "bare", "hideHud": true },
+    { "op": "charge", "pos": [-3, 4, 7], "share": 0.9 },
+    { "op": "wait", "seconds": 0.55 },
+    { "op": "screenshot", "name": "zap", "hideHud": true },
+    { "op": "wait", "seconds": 0.35 },
+    { "op": "screenshot", "name": "flight", "hideHud": true },
+    { "op": "teleport", "pos": [4.5, 8, 17], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 9 },
+    { "op": "screenshot", "name": "after", "hideHud": true },
+    { "op": "teleport", "pos": [4.5, 5.3, 4], "yaw": -90, "pitch": -5 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "before_gone", "hideHud": true },
+    { "op": "setblock", "pos": [9, 5, 0], "block": "air" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "gone", "hideHud": true }
+  ]
+}
