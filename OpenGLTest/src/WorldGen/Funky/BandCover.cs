@@ -39,6 +39,10 @@ internal enum BandCover : byte
     /// strata, the ground under its overhang keeping the column's own cover.</summary>
     Boulder,
 
+    /// <summary>A dry tower or a boulder fallen off one (<see cref="DryTowers.DryTowerColumns"/>): bare through, painted in its own
+    /// rock.</summary>
+    DryRock,
+
     /// <summary>A desert hollow's bedded rock (<see cref="DesertHollows.DesertHollowStrata"/>), its lowest surface bare.</summary>
     HollowRock,
 

@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.DesertHollows;
 using VoxelEngine.WorldGen.Shapes;
 
 namespace VoxelEngine.WorldGen.Desert;
@@ -59,7 +60,7 @@ public static class OilPools
         {
             var pool = SiteInCell(cellX, cellZ);
             if (pool is null || Math.Abs(x - pool.X) > pool.Reach || Math.Abs(z - pool.Z) > pool.Reach
-                || !pool.InFootprint(x, z)) continue;
+                || !pool.InFootprint(x, z) || InHollow(pool)) continue;
             site = pool;
             return true;
         }
@@ -76,7 +77,7 @@ public static class OilPools
         for (var cellX = (x >> shift) - rings; cellX <= (x >> shift) + rings; cellX++)
         for (var cellZ = (z >> shift) - rings; cellZ <= (z >> shift) + rings; cellZ++)
         {
-            if (SiteInCell(cellX, cellZ) is not { } pool) continue;
+            if (SiteInCell(cellX, cellZ) is not { } pool || InHollow(pool)) continue;
             var dx = (double)pool.X - x;
             var dz = (double)pool.Z - z;
             if (dx * dx + dz * dz >= best) continue;
@@ -105,6 +106,11 @@ public static class OilPools
         return false;
     }
 
+    // Whether a desert hollow swallows the pool, so nothing of it is written. Only the lookups of a written pool ask: the hollows
+    // ask landforms that ask Meets
+    private static bool InHollow(BowlPool pool) =>
+        DesertHollowSites.Meets(pool.X - pool.Reach, pool.Z - pool.Reach, pool.X + pool.Reach, pool.Z + pool.Reach);
+
     // A cell's pool: its center jittered inside the cell, deep in a desert and away from the spawn, then fitted to the
     // ground round it
     private static BowlPool? Build(int cellX, int cellZ)
@@ -119,8 +125,6 @@ public static class OilPools
         return BowlPool.TryBuild(x, z, SplitMix64.Mix(h + 3), Shape, Refused);
     }
 
-    // A footprint near the spawn, the big features or another desert landmark is refused whatever its size, as is one a desert
-    // hollow swallows
-    private static bool Refused(BowlPool site) => DesertLandmarks.Crowd(site.X, site.Z, site.Reach)
-        || DesertHollows.DesertHollowSites.Meets(site.X - site.Reach, site.Z - site.Reach, site.X + site.Reach, site.Z + site.Reach);
+    // A footprint near the spawn, the big features or another desert landmark is refused whatever its size
+    private static bool Refused(BowlPool site) => DesertLandmarks.Crowd(site.X, site.Z, site.Reach);
 }

@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Desert;
-using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.DesertHollows;
 using VoxelEngine.WorldGen.Features.Underground;
+using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Water;
 
 namespace VoxelEngine.WorldGen.DesertRocks;
@@ -44,7 +45,9 @@ internal static class DesertRockSites
     /// <summary>The cached site of cell (<paramref name="gx"/>, <paramref name="gz"/>), or null where it has none.</summary>
     internal static DesertRockSite? SiteAt(int gx, int gz) => Active ? Cache.GetOrAdd((gx, gz), BuildFor) : null;
 
-    /// <summary>Adds to <paramref name="into"/> every site whose box meets the inclusive world box; false when none does.</summary>
+    /// <summary>Adds to <paramref name="into"/> every site whose box meets the inclusive world box; false when none does. For the
+    /// passes that write one: a rock a desert hollow swallows is left out here, and only here, since the hollows ask landforms
+    /// that ask <see cref="Meets"/>.</summary>
     internal static bool SitesMeeting(int minX, int minZ, int maxX, int maxZ, List<DesertRockSite> into)
     {
         if (!Active) return false;
@@ -54,7 +57,7 @@ internal static class DesertRockSites
         for (var gx = FloorDiv(minX - reach, cell); gx <= FloorDiv(maxX + reach, cell); gx++)
         for (var gz = FloorDiv(minZ - reach, cell); gz <= FloorDiv(maxZ + reach, cell); gz++)
         {
-            if (SiteAt(gx, gz) is not { } site || !site.Meets(minX, minZ, maxX, maxZ)) continue;
+            if (SiteAt(gx, gz) is not { } site || !site.Meets(minX, minZ, maxX, maxZ) || InHollow(site)) continue;
             into.Add(site);
             found = true;
         }
@@ -72,6 +75,10 @@ internal static class DesertRockSites
             if (SiteAt(gx, gz)?.Meets(minX, minZ, maxX, maxZ) == true) return true;
         return false;
     }
+
+    /// <summary>Whether a desert hollow swallows the site, so nothing of it is written. No site's verdict may ask it.</summary>
+    internal static bool InHollow(DesertRockSite site) =>
+        DesertHollowSites.Meets(site.Box.MinX, site.Box.MinZ, site.Box.MaxX, site.Box.MaxZ);
 
     /// <summary>The uncached verdict of a cell (see the class summary).</summary>
     internal static DesertRockSite? Build((int X, int Z) cell)
@@ -96,9 +103,7 @@ internal static class DesertRockSites
                 DesertRockKind.WaveRock => DesertRockForms.WaveRock(cx, cz, formHash),
                 _ => DesertRockForms.CaveRock(cx, cz, formHash),
             };
-            // A desert hollow swallows the rock that would stand in it, and no other spot is tried for one
-            if (site is not null && Clear(site))
-                return DesertHollows.DesertHollowSites.Meets(site.Box.MinX, site.Box.MinZ, site.Box.MaxX, site.Box.MaxZ) ? null : site;
+            if (site is not null && Clear(site)) return site;
         }
         return null;
     }

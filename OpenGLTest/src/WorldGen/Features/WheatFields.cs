@@ -100,6 +100,7 @@ internal static class WheatFields
             if (ly < 1 || ly >= Chunk.Size || TerrainGenerator.IsBeachHeight(height)) continue;
             var i = Chunk.Idx(x, ly, z);
             if (blocks[i] != BlockType.Air || blocks[Chunk.Idx(x, ly - 1, z)] != Grass) continue;
+            if (column.DryTowers is { } towers && towers.Cells[ci] != DryTowers.DryTowerCell.None) continue;
             if (!IsGrassland(column.Biomes[ci]) || !SurfaceClearance.Allows(height, 1)) continue;
 
             var (wx, wz) = (worldX0 + x, worldZ0 + z);

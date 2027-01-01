@@ -45,6 +45,10 @@ public static class DesertHollowConfig
     public const float MaxLandOverDatum = 40f;
     public const float MinLandAboveSea = 4f;
     public const int LandmarkGap = 4;
+    /// <summary>The least ground between a hollow and the end of a dry tower's slope, which a few boulders lie past, and the step
+    /// of the grid it is measured on.</summary>
+    public const int TowerGap = 32;
+    public const int TowerStep = 8;
 
     // --- The band: 128 rows from this far under the datum, less far where a range stands over it ---
     public const int DatumRow = 100;
@@ -153,6 +157,8 @@ public static class DesertHollowConfig
     public const float MaxCleftDepth = 40f;
     /// <summary>Blocks along the ramp for each block it climbs.</summary>
     public const float RampRun = 1.35f;
+    /// <summary>The slope of the loose ground round the ramp's head.</summary>
+    public const float RampBowlSlope = 0.55f;
     public const float WayRun = 1.55f;
     public const float WayHalf = 2.4f;
     public const float RampHalf = 2.3f;

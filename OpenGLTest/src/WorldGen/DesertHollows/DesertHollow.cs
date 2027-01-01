@@ -234,7 +234,7 @@ internal sealed class DesertHollow
         }
         if (inside < -FaceReach)
         {
-            CutWay(dx, dz, plain, plain, ref rock, ref cover);
+            CutWay(dx, dz, plain, plain, TopRow, ref rock, ref cover);
             return true;
         }
 
@@ -243,10 +243,12 @@ internal sealed class DesertHollow
         var fan = DatumRow + (int)MathF.Round(-DesertHollowConfig.SpillDrop * _depth - DesertHollowConfig.SpillSlope * MathF.Max(0f, inside)
                                               - (1f - spill) * 1.5f * _depth);
         if (spill > 0f && fan > ground) (ground, kind) = (fan, sand > 0.7f ? BandCover.HollowRubble : BandCover.HollowSand);
+        var bowl = RampBowl(dx, dz);
+        ground = Math.Min(ground, bowl);
         rock |= Ones(ground + 1);
         // Sand and rubble lie on the floor, never on the rock that stands on it, unless they ran over it
         cover = GroundTop(rock) <= ground ? kind : spill > 0.6f ? BandCover.HollowSand : BandCover.HollowRock;
-        CutWay(dx, dz, plain, ground, ref rock, ref cover);
+        CutWay(dx, dz, plain, ground, bowl, ref rock, ref cover);
         foreach (var cleft in _clefts) CutCleft(cleft, x, z, ground, ref rock, ref cover);
         return true;
     }
@@ -343,8 +345,18 @@ internal sealed class DesertHollow
         return DatumRow + (int)MathF.Round(floor);
     }
 
+    // The highest loose ground may lie at (dx, dz): round the head of the clefts' ramp it slopes down to the basin's floor, where
+    // the ramp starts, so neither the walls' rubble nor the way's leaves a step too high to climb
+    private int RampBowl(float dx, float dz)
+    {
+        var head = _clefts[0].Points[0];
+        var distance = MathF.Sqrt((dx - head.X) * (dx - head.X) + (dz - head.Z) * (dz - head.Z));
+        return Math.Min(TopRow, DatumRow - (int)MathF.Round(_depth)
+                                + (int)(DesertHollowConfig.RampBowlSlope * MathF.Max(0f, distance - DesertHollowConfig.RampHalf)));
+    }
+
     // The way out: a notch through the rim and a fan of rubble under it, one step at a time from the plain to the basin
-    private void CutWay(float dx, float dz, int plain, int ground, ref UInt128 rock, ref BandCover cover)
+    private void CutWay(float dx, float dz, int plain, int ground, int highest, ref UInt128 rock, ref BandCover cover)
     {
         if (!_way.TryNearest(dx, dz, 26f, out var at)) return;
         var side = MathF.Max(0f, MathF.Abs(at.Side) - at.Half);
@@ -353,6 +365,8 @@ internal sealed class DesertHollow
         if (at.Along > 6f)
             row = MathUtils.Lerp(ground, row, MathUtils.SmoothStep(0f, 9f, _way.Length - at.Along));
         var fan = (int)MathF.Round(row - 0.85f * side);
+        // Where it runs by the ramp's head only its sides give way, the walk on it does not
+        if (fan > highest) fan = Math.Max(highest, (int)MathF.Round(row - 2.4f * side));
         if (fan > ground)
         {
             rock |= Ones(fan + 1);

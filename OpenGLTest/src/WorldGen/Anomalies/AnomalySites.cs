@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Coast;
-using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.DesertHollows;
 using VoxelEngine.WorldGen.Features.Underground;
+using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Monoliths;
 using VoxelEngine.WorldGen.Ranges;
@@ -48,7 +49,9 @@ internal static class AnomalySites
     /// <summary>The cached site of cell (<paramref name="gx"/>, <paramref name="gz"/>), or null where it has none.</summary>
     internal static AnomalySite? SiteAt(int gx, int gz) => Active ? Cache.GetOrAdd((gx, gz), BuildFor) : null;
 
-    /// <summary>Adds to <paramref name="into"/> every site whose box meets the inclusive world box; false when none does.</summary>
+    /// <summary>Adds to <paramref name="into"/> every site whose box meets the inclusive world box; false when none does. For the
+    /// passes that write one: a anomaly a desert hollow swallows is left out here, and only here, since the hollows ask landforms
+    /// that ask <see cref="Meets"/>.</summary>
     internal static bool SitesMeeting(int minX, int minZ, int maxX, int maxZ, List<AnomalySite> into)
     {
         if (!Active) return false;
@@ -58,7 +61,7 @@ internal static class AnomalySites
         for (var gx = FloorDiv(minX - reach, cell); gx <= FloorDiv(maxX + reach, cell); gx++)
         for (var gz = FloorDiv(minZ - reach, cell); gz <= FloorDiv(maxZ + reach, cell); gz++)
         {
-            if (SiteAt(gx, gz) is not { } site || !site.Meets(minX, minZ, maxX, maxZ)) continue;
+            if (SiteAt(gx, gz) is not { } site || !site.Meets(minX, minZ, maxX, maxZ) || InHollow(site)) continue;
             into.Add(site);
             found = true;
         }
@@ -76,6 +79,10 @@ internal static class AnomalySites
             if (SiteAt(gx, gz)?.Meets(minX, minZ, maxX, maxZ) == true) return true;
         return false;
     }
+
+    /// <summary>Whether a desert hollow swallows the site, so nothing of it is written. No site's verdict may ask it.</summary>
+    internal static bool InHollow(AnomalySite site) =>
+        DesertHollowSites.Meets(site.Box.MinX, site.Box.MinZ, site.Box.MaxX, site.Box.MaxZ);
 
     /// <summary>The uncached verdict of a cell (see the class summary).</summary>
     internal static AnomalySite? Build((int X, int Z) cell)
@@ -104,9 +111,7 @@ internal static class AnomalySites
                 if (Land(cx, cz) != land) continue;
             }
             var site = Form(k, cx, cz, formHash, land.Coast, land.Bare);
-            // A desert hollow swallows the anomaly that would stand in it, and no other spot is tried for one
-            if (site is not null && Clear(site))
-                return DesertHollows.DesertHollowSites.Meets(site.Box.MinX, site.Box.MinZ, site.Box.MaxX, site.Box.MaxZ) ? null : site;
+            if (site is not null && Clear(site)) return site;
         }
         return null;
     }

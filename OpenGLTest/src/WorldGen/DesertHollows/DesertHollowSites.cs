@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.WorldGen.Desert;
+using VoxelEngine.WorldGen.DryTowers;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 
@@ -9,10 +10,12 @@ namespace VoxelEngine.WorldGen.DesertHollows;
 /// <summary>
 /// Where a Dynamic world's desert hollows (<see cref="DesertHollow"/>) lie: at most one per
 /// <see cref="DesertHollowConfig.CellBlocks"/> cell, at the first spot tried whose disc is fairly level, dry, uncut red-sand
-/// desert (<see cref="DesertZones.RedGroundAt"/>) and misses the sand sea, the volcanoes, the pyramids, the trails, the oases
-/// and the hot springs. The verdict reads the land functions and those verdicts, none of which asks for a hollow or reads a
-/// column it shapes. The desert's rocks, anomalies, sinkholes, oil pools and salt flats, ruins, towers, wells, boulders, mires
-/// and underground rooms keep clear of the hollows in turn (<see cref="Meets"/>, <see cref="CoverTop"/>). A pure function of the cell and the seed, cached per cell.
+/// desert (<see cref="DesertZones.RedGroundAt"/>) and misses the sand sea, the volcanoes, the pyramids, the trails, the oases,
+/// the hot springs and the dry towers. The verdict reads the land functions and those verdicts, none of which may ask for a hollow
+/// or read a column it shapes. The towers ask for nearly every other landform, so the desert's rocks, anomalies, sinkholes, oil
+/// pools and salt flats keep their own verdicts and are left out only where they are written. Ruins, battle towers, wells,
+/// boulders, mires and underground rooms keep clear of the hollows in turn (<see cref="Meets"/>, <see cref="CoverTop"/>). A pure
+/// function of the cell and the seed, cached per cell.
 /// </summary>
 internal static class DesertHollowSites
 {
@@ -128,7 +131,7 @@ internal static class DesertHollowSites
                 if (FloorDiv(x - reach, DesertHollowConfig.CellBlocks) != gx || FloorDiv(x + reach, DesertHollowConfig.CellBlocks) != gx
                     || FloorDiv(z - reach, DesertHollowConfig.CellBlocks) != gz || FloorDiv(z + reach, DesertHollowConfig.CellBlocks) != gz)
                     continue;
-                if (IsRedEnough(x, z, rim) && Fits(x, z, rim, width, out var datum) && IsClear(x, z, reach))
+                if (IsRedEnough(x, z, rim) && Fits(x, z, rim, width, out var datum) && IsClear(x, z, rim, width, reach))
                     return new DesertHollow(x, z, rim, radius, datum, hash, isRaised);
             }
         }
@@ -214,13 +217,27 @@ internal static class DesertHollowSites
         }
     }
 
-    private static bool IsClear(int x, int z, int reach)
+    private static bool IsClear(int x, int z, in HollowRim rim, float width, int reach)
     {
         const int gap = DesertHollowConfig.LandmarkGap;
         var (minX, minZ, maxX, maxZ) = (x - reach - gap, z - reach - gap, x + reach + gap, z + reach + gap);
         return !FeatureExclusion.IntersectsDisc(x, z, reach + gap)
                && !(WorldFeatureConfig.HotSpringsEnabled && HotSpringGenerator.Meets(minX, minZ, maxX, maxZ))
-               && !(WorldFeatureConfig.OasesEnabled && OasisGenerator.Meets(minX, minZ, maxX, maxZ));
+               && !(WorldFeatureConfig.OasesEnabled && OasisGenerator.Meets(minX, minZ, maxX, maxZ))
+               // Last, since a tower group's verdict asks for every landform round it
+               && !MeetsTowers(x, z, rim, width, reach);
+    }
+
+    // Whether the towers' slopes and the boulders past them come near the hollow's own outline. A row of towers fills little of
+    // its box, so the boxes only say where to look
+    private static bool MeetsTowers(int x, int z, in HollowRim rim, float width, int reach)
+    {
+        const int gap = DesertHollowConfig.TowerGap;
+        if (!DryTowerSites.Meets(x - reach - gap, z - reach - gap, x + reach + gap, z + reach + gap)) return false;
+        for (var dx = -reach; dx <= reach; dx += DesertHollowConfig.TowerStep)
+        for (var dz = -reach; dz <= reach; dz += DesertHollowConfig.TowerStep)
+            if (rim.Inside(dx, dz) >= -width && DryTowerSites.IsNear(x + dx, z + dz, gap)) return true;
+        return false;
     }
 
     private static int FloorDiv(int a, int b) => (int)MathF.Floor(a / (float)b);

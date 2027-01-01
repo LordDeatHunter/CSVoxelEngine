@@ -274,7 +274,7 @@ public static class ColumnCache
                     break;
                 // And a desert or stone one is rock through, its ground cell included, as is a desert formation's
                 // (painted below)
-                case BandCover.Bare or BandCover.Layered or BandCover.Swirled
+                case BandCover.Bare or BandCover.Layered or BandCover.Swirled or BandCover.DryRock
                     or BandCover.HollowRock or BandCover.HollowSand or BandCover.HollowRubble or BandCover.HollowSlab:
                     soilDepth = 0;
                     break;

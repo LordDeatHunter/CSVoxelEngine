@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.DesertHollows;
 using VoxelEngine.WorldGen.Shapes;
 
 namespace VoxelEngine.WorldGen.Desert;
@@ -46,7 +47,7 @@ public static class SaltFlats
     public static bool TryGetSite(int x, int z, out SaltFlat site)
     {
         site = SiteInCell(x >> SaltFlatConfig.CellShift, z >> SaltFlatConfig.CellShift)!;
-        return site != null && site.InFootprint(x, z);
+        return site != null && site.InFootprint(x, z) && !InHollow(site);
     }
 
     /// <summary>Whether any flat's footprint can meet the inclusive world box: a chunk column it is false for asks none of its
@@ -72,7 +73,7 @@ public static class SaltFlats
         for (var cellX = (x >> shift) - rings; cellX <= (x >> shift) + rings; cellX++)
         for (var cellZ = (z >> shift) - rings; cellZ <= (z >> shift) + rings; cellZ++)
         {
-            if (SiteInCell(cellX, cellZ) is not { } flat) continue;
+            if (SiteInCell(cellX, cellZ) is not { } flat || InHollow(flat)) continue;
             var (dx, dz) = ((double)flat.X - x, (double)flat.Z - z);
             if (dx * dx + dz * dz >= best) continue;
             best = dx * dx + dz * dz;
@@ -109,6 +110,11 @@ public static class SaltFlats
     public static bool HasCrust(int x, int z) =>
         SplitMix64.Unit(SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ CrustSalt), 0) < SaltFlatConfig.CrustChance;
 
+    // Whether a desert hollow swallows the flat, so nothing of it is written. Only the lookups of a written flat ask: the hollows
+    // ask landforms that ask Meets
+    private static bool InHollow(SaltFlat flat) =>
+        DesertHollowSites.Meets(flat.X - flat.Reach, flat.Z - flat.Reach, flat.X + flat.Reach, flat.Z + flat.Reach);
+
     // A cell's flat: the first of its rolled spots that takes one
     private static SaltFlat? Build(int cellX, int cellZ)
     {
@@ -120,9 +126,7 @@ public static class SaltFlats
             var spot = SplitMix64.Mix(h + (ulong)attempt + 1);
             var x = (cellX << SaltFlatConfig.CellShift) + MaxReach + (int)(SplitMix64.Mix(spot + 1) % span);
             var z = (cellZ << SaltFlatConfig.CellShift) + MaxReach + (int)(SplitMix64.Mix(spot + 2) % span);
-            if (BuildAt(x, z, spot) is not { } flat) continue;
-            // A desert hollow swallows the flat that would lie in it, and no other spot is tried for one
-            return DesertHollows.DesertHollowSites.Meets(x - MaxReach, z - MaxReach, x + MaxReach, z + MaxReach) ? null : flat;
+            if (BuildAt(x, z, spot) is { } flat) return flat;
         }
         return null;
     }

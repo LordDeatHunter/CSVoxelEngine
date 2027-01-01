@@ -967,6 +967,31 @@ origin, 151 km2): seed 1337, 49 sites, 28 of
 them pairs (38 on the steppe, 5 savanna, 6 forest clearings); seed 304621033, 21 sites, 14 pairs (13, 5, 3).
 **Cost**: `PERF.md`. `visual-examples/leaning-rocks.json` (`VOXEL_TIME=147`). Tests: `LeaningRockTests`.
 
+**Dry towers** (`WorldGen/DryTowers/`, tuning `DryTowerConfig`, switch `DryTowers`, Dynamic only): rows of two to four colossal,
+sheer rock towers side by side in the drier lands, after the Tre Cime, parted by clefts down to their feet and standing on the
+shoulder of a wide scree slope. **Kinds** (`DryTowerKind`, no two alike in a row): flat and broken with a tooth, a blade under one
+slanting plane, rounded, stepped, horned. **Rock** (`DryTowerRock`, `DryTowerPaint`): pale gray limestone on the steppe, buff or
+gray in the savanna, red or pale sandstone in the desert, with thin level beds that break off, stains down the faces and dark cracks.
+**Where** (`DryTowerSites`, salt `DRYT`): at most one group per `CellBlocks` (1536) cell, in two stages. `CandidatesAt` tries up to
+`SpotTries` spots and keeps up to `MaxCandidates` whose land fits: steppe, savanna or desert off the coast, the Charred province
+and the snow, dry, uncut and level enough round the towers, and none of the `EarlyLandforms` (funky terrain, ranges, ergs, oases...)
+on the towers' own ground. `SiteAt` then takes the first the `LateLandforms`, whose verdicts cost more, leave room too (`Settle`); it is
+asked only where a chunk column meets a candidate's box. **Nothing else moves**: dry land is full of small landforms, so only the
+ground within `CoreClear` of a tower must be free of them. Farther out the slope gives way: `DryTowerGround` marks the `ClearTile` tiles
+another landform holds, and the scree banks down to nothing before them (`Room`, `BankSlope`), as it does before a river. None of those
+landforms asks back. Ruins, battle towers and mires keep out of a group's box; trees, ents, boulders, logs, outcrops and wheat off its slope.
+**Shape**: `DryTowerPlan` is a convex outline of turned faces with cut corners, its walls battered a little and split into
+columns, flutes, ledges and cracks by `RockStrips`; `DryTowerCrown` cuts the top; `DryTower` carves the column tops once and trims
+needles. `DryTowerSlope` sinks along the row toward its low end and runs out in a hollow curve, farthest in front, with a cone of debris
+out of every cleft. **Scree** (`DryTowerPaint.Scree`): the gray and red slopes mix close tones in fine streaks; the buff and pale
+sandstone ones, whose rubble stands out against the ground, are one calm ground tone with rubble only in large patches: in the cones,
+under the faces (`DryTowerSlope.DebrisAt`) and in a few long streaks. **Columns** (`DryTowerColumns.Apply`, in `Compute` after the leaning rocks, only with `waterfalls`, never in the
+probe): the scree raises the heightmap over whatever the land does, so its edge has no step; towers and boulders are sealed funky
+bands with the cover `BandCover.DryRock` (bare). `Stamp`, in `ChunkTerrainFill` and `DistantTerrainFill` after the leaning rocks', lays the
+rock and the scree. The map and the far LOD read the real columns, and clients receive the cells like any chunk. **Frequency** (a
+12,288-block square round the origin, 151 km2): seed 1337, 4 groups; seed 304621033, 3. **Cost**: `PERF.md`.
+`visual-examples/dry-towers.json` (`VOXEL_TIME=147`). Tests: `DryTowerTests`.
+
 **Desert rock formations** (`WorldGen/DesertRocks/`, shapes in `WorldGen/Shapes/`, tuning `DesertRockConfig`, Dynamic
 only). Classic desert rock scattered over the open desert: **buttes** (a wide, low `LayeredRock` base of stepped 2-block
 beds, each rolling a set-back of up to 12 %, under a sheer, squarish tower that barely tapers and rounds only at its
@@ -1017,10 +1042,12 @@ winding clefts ("slots") in their floor where tall dark ironbarks reach for the 
   spots (a jittered grid of `SpotStep`) are tried in a rolled order, first at the rolled size, then at the smallest. A spot is red
   (`DesertZones.RedGroundAt`), desert all over, dry, uncut inside the rim and within `MaxLandSpread`. `RangeChance` of them first look for
   room for a raised rim, whose foot may stand on any dry land that is not too uneven, and keep a level rim where the cell has none (many do
-  not, so the chance is far above the share that comes out). It gives way to the sand seas,
-  volcanoes, pyramids, trails, oases and hot springs. The small features give way to it in turn (`Meets`): desert rocks, anomalies,
-  sinkholes, oil pools and salt flats keep their own roll and drop out where a hollow lies, ruins, towers, wells, boulders and mires keep
-  clear, and underground rooms stay under it (`GroundPoints.CoverTop`). None of the verdicts it reads may ask for a hollow.
+  not, so the chance is far above the share that comes out). It gives way to the sand seas, volcanoes, pyramids, trails, oases, hot
+  springs and dry towers (`TowerGap` blocks off their slopes). The small features give way to it in turn: ruins, battle towers, wells,
+  boulders and mires keep clear (`Meets`), and underground rooms stay under it (`GroundPoints.CoverTop`). Desert rocks, anomalies,
+  sinkholes, oil pools and salt flats stand in verdicts the towers read, and a hollow reads the towers', so **none of those verdicts may
+  ask for a hollow**: they keep their own, and one that a hollow swallows is left out only where it is written or looked up as written
+  (`InHollow`).
 - **Shape** (`DesertHollow`, plan `HollowPlan`): every column is one sealed funky band from `Datum - DatumRow`, so no cave opens in the rock
   and a bed lies at the same height in every wall, fin, tower and cleft. The outline (`HollowRim`) is lobed and longer than wide, with
   alcoves bitten out of it; a wall is beds that stand out and back, under a softer neck and a pale cap where one is left, parted by
@@ -1041,8 +1068,8 @@ winding clefts ("slots") in their floor where tall dark ironbarks reach for the 
 - **Dress** (`DesertHollowStrata`, `BandCover.Hollow*`): red, dark red and orange sandstone beds, folded and darker in the clefts,
   cream caps, red sand on floors only and always on rock. `GroundAt` says what grows: ironbarks in the clefts' rooms (`worldgen.hollow`,
   see `trees.md`), dead trees and a few dry shrubs on the basin, nothing else.
-- **Frequency** (default seed, 16,384 blocks square): 13 hollows, 4 of them raised. Good sites:
-  raised (3267, 4485), (-2602, 7342), (-5801, 4685); level (2935, 5530), (7437, 720), (1523, 3890). `visual-examples/desert-slots.json` (`VOXEL_TIME=285`). Cost: `PERF.md`. Tests:
+- **Frequency** (default seed, 16,384 blocks square): 12 hollows, 4 of them raised. Good sites:
+  raised (3233, 4440) beside a dry tower group, (-2602, 7342), (-5801, 4685); level (2935, 5530), (1523, 3890). `visual-examples/desert-slots.json` (`VOXEL_TIME=285`). Cost: `PERF.md`. Tests:
   `DesertHollowTests`.
 
 **Double hills** (`WorldGen/Uplands/DoubleHills.cs`, `DoubleHillClimate.cs`, `DoubleHillTiers.cs`, tuning

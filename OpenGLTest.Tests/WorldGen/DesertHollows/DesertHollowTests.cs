@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.DesertHollows;
+using VoxelEngine.WorldGen.DryTowers;
 using VoxelEngine.WorldGen.Funky;
 using Xunit;
 
@@ -53,6 +54,7 @@ public sealed class DesertHollowTests : IDisposable
             Assert.True(DesertZones.RedGroundAt(hollow.X, hollow.Z), $"the hollow at ({hollow.X}, {hollow.Z}) is not on red ground");
             foreach (var room in hollow.Rooms)
                 Assert.Equal(Biome.Desert, TerrainGenerator.BiomeAt(hollow.X + room.X, hollow.Z + room.Z));
+            Assert.False(DryTowerSites.IsNear(hollow.X, hollow.Z, hollow.Reach / 2f), "a dry tower's slope lies in the hollow");
             for (var step = -hollow.Reach; step <= hollow.Reach; step += 13)
             {
                 Assert.False(TerrainGenerator.IsWaterColumn(hollow.X + step, hollow.Z, GroundPoints.HeightAt(hollow.X + step, hollow.Z)));

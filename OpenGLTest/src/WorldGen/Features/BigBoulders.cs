@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Desert;
+using VoxelEngine.WorldGen.DryTowers;
 using VoxelEngine.WorldGen.LeaningRocks;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Structures;
@@ -116,6 +117,7 @@ internal static class BigBoulders
             || WaterfallSites.Meets(x - reach, z - reach, x + reach, z + reach)
             || HillOutcrops.IsNear(x, z)
             || LeaningRockSites.IsNear(x, z, LeaningRockConfig.ScatterClearance)
+            || DryTowerSites.IsNear(x, z, DryTowerConfig.ScatterClearance)
             || RangeSites.IsRangeNear(x, z, reach)
             || CenoteGenerator.IsNear(x, z)
             || DesertSinkholes.IsNear(x, z)
