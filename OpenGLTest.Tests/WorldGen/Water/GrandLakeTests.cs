@@ -64,6 +64,8 @@ public sealed class GrandLakeTests : IDisposable
                 for (var x = x0; x < x0 + Chunk.Size; x++)
                 for (var z = z0; z < z0 + Chunk.Size; z++)
                 {
+                    // The lake's own water and its guarded shore: a marsh pool farther off is another rule's
+                    if (GrandLakes.Sample(x, z, out _, out var guard) <= 0f && guard <= 0f) continue;
                     if (!IsWater(x, z, level)) continue;
                     Interlocked.Increment(ref wet);
                     foreach (var (dx, dz) in (ReadOnlySpan<(int, int)>)[(1, 0), (-1, 0), (0, 1), (0, -1)])
