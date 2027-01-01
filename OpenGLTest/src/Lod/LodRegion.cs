@@ -201,15 +201,12 @@ public class LodRegion : IDisposable
             + ChunkGeometryPool.UnitsFor(data.WaterVertices.Count)) * ChunkGeometryPool.VerticesPerUnit);
 
     /// <summary>
-    /// Publishes the runs that draw from now on. A change alters the far shadow caster set with no upload, so it
-    /// bumps the pool's <see cref="ChunkGeometryPool.ContentVersion"/>. Main thread only.
+    /// Publishes the runs that draw from now on. Main thread only.
     /// </summary>
     internal void SetVisibleRuns(LodDrawRuns opaque, LodDrawRuns water)
     {
-        if (opaque.SameAs(OpaqueRuns) && water.SameAs(WaterRuns)) return;
         OpaqueRuns.CopyFrom(opaque);
         WaterRuns.CopyFrom(water);
-        _pool?.NoteDrawSetChange();
     }
 
     // The pieces the groups lie in, each slab with the box its volumes span

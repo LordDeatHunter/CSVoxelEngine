@@ -377,7 +377,7 @@ internal sealed class ClientSession
                 w.ClientMirror.FishingBar = FishingBarState.ReadNet(reader);
                 break;
             case NetMessage.TimeSync:
-                w.Clock.SetLightingTime(reader.ReadDouble());
+                w.Clock.FollowLightingTime(reader.ReadDouble());
                 w.Weather.Mirror(new WeatherState(reader.ReadFloat(), reader.ReadFloat(), reader.ReadFloat(),
                     reader.ReadFloat()));
                 break;

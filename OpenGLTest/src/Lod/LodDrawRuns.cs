@@ -48,15 +48,6 @@ internal sealed class LodDrawRuns
         Count++;
     }
 
-    /// <summary>Whether both hold exactly the same runs.</summary>
-    internal bool SameAs(LodDrawRuns other)
-    {
-        if (Count != other.Count) return false;
-        for (var i = 0; i < Count; i++)
-            if (_first[i] != other._first[i] || _count[i] != other._count[i] || _piece[i] != other._piece[i]) return false;
-        return true;
-    }
-
     internal void CopyFrom(LodDrawRuns other)
     {
         Clear();

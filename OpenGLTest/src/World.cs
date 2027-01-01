@@ -750,7 +750,7 @@ public class World
     /// </summary>
     public void Update(double deltaTime, IKeyboard? keyboard)
     {
-        Clock.AdvanceHeadless(deltaTime);
+        Clock.Advance(deltaTime);
         if (Phase == WorldPhase.Disposed)
             return;
         if (_clientMode)
