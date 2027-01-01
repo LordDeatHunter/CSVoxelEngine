@@ -129,9 +129,10 @@ internal static class FootShelves
         var reach = ReachOf(radius);
         var clear = FootShelfConfig.SpawnClearRadius + reach;
         if (x * x + z * z < clear * clear) return default;
-        if (!RangeSites.IsRangeNear(x, z, FootShelfConfig.NearBlocks)
+        if (!CraggyRanges.IsNear(x, z, FootShelfConfig.NearBlocks) && !TrailRanges.IsNear(x, z, FootShelfConfig.NearBlocks)
             && SplitMix64.Unit(hash, 5) >= FootShelfConfig.FarChance / FootShelfConfig.NearChance) return default;
-        if (CraggyRanges.IsNear(x, z, -FootShelfConfig.ApronBlocks) || TrailRanges.IsNear(x, z, reach)) return default;
+        if (CraggyRanges.IsNear(x, z, -FootShelfConfig.ApronBlocks) || TrailRanges.IsNear(x, z, reach)
+            || Alps.AlpineRegions.IsNear(x, z, reach)) return default;
         if (!HoldsShelf(x, z)) return default;
         if (WildMassifs.IsNear(x, z, reach + FootShelfConfig.LandmarkGap)
             || RockTowers.IsNear(x, z, reach + FootShelfConfig.LandmarkGap)) return default;

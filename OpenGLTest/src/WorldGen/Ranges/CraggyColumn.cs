@@ -3,7 +3,16 @@ using System;
 namespace VoxelEngine.WorldGen.Ranges;
 
 /// <summary>What stops a craggy range at a column, each 0..1 weight as <c>TerrainGenerator.LandHeightCore</c> read it.</summary>
-internal readonly record struct CraggyClimate(float Ocean, float Desert, float Wetland, Biome Biome);
+internal readonly record struct CraggyClimate(float Ocean, float Desert, float Wetland, Biome Biome)
+{
+    /// <summary>The climate at (x, z), for a caller that has not read it yet.</summary>
+    internal static CraggyClimate At(float x, float z)
+    {
+        var biome = BiomeClassifier.BiomeWeights(x, z, out var ocean, out var desert);
+        return new CraggyClimate(MathF.Max(ocean, BiomeClassifier.PreIslandOceanWeight(x, z)), desert,
+            BiomeClassifier.WetlandWeight(x, z, ocean), biome);
+    }
+}
 
 /// <summary>
 /// What the craggy ranges do to one column (<see cref="CraggyRanges.Sample"/>): the absolute height the range lifts the
@@ -21,6 +30,9 @@ internal readonly record struct CraggyColumn(float Target, float Fade, CraggySur
     internal int TrailRow { get; init; }
     internal TrailFloor TrailFloor { get; init; }
     internal int RoofedTo { get; init; }
+
+    /// <summary>Whether the column wears the alpine rock and turf (<c>WorldGen/Alps</c>), whatever its height.</summary>
+    internal bool Alpine { get; init; }
 
     /// <summary>The terrain ceiling over the column.</summary>
     internal float Ceiling => MathF.Max(OwnCeiling, WorldGenerationConfig.DynamicReliefCeilingHeight);
@@ -46,6 +58,15 @@ internal enum CraggySurface : byte
 
     /// <summary>Bare rock: a wall, a rib, a stony stretch of ledge.</summary>
     Bare,
+
+    /// <summary>The high meadows' turf, at any height (<see cref="Alps.AlpineTurf"/>).</summary>
+    Turf,
+
+    /// <summary>A bare pale streak worn into the turf.</summary>
+    Pale,
+
+    /// <summary>Loose stones: talus and the runs that feed it.</summary>
+    Loose,
 }
 
 /// <summary>What a trail's own floor wears (<see cref="TrailPaving"/>).</summary>

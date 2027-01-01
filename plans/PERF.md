@@ -137,6 +137,19 @@ Traps:
 
 ### Measured baselines
 
+#### 2027-01-01 Alpine region column cost (headless, branch alpine-ranges, a busy shared desktop, rough)
+
+Warm `TerrainGenerator.Compute` over 16x16 chunk columns (best of 3 passes), seed 1337 Dynamic, one build with the regions and
+meadows on and off (`VOXEL_WORLDGEN_OFF=Alpine,AlpineMeadow`), five interleaved pairs, best run of each, off -> on: inside a region
+at (-2694, -2100) 1.15 -> 1.17 ms a chunk column, near the spawn at (400, 400) 0.82 -> 0.80, on a great range with a meadow at
+(-67, -1051) 1.11 -> 1.15. Single runs spread by up to 80 %, so this only says that the difference is too small to see there. The
+verdict is the real work, once per 5000-block cell on a worldgen thread. Cold, every cache empty: under 0.2 s in the 51 of 64 cells
+without a region, 0.25-0.7 s of CPU time in eight of those with one, 1-4 s on the clock while other sessions hold the cores. The
+climate, the spacing and the land are asked first and cost under 0.1 s; the rest is the bodies of the mid trailed ranges round each
+compared spot (`MountainsAcrossRim`). Asking a range's body before its trail, and ending the count at the best spot so far, saved
+nothing measurable (2.9 against 3.0 s for the eight). Cheaper needs another rule, such as leaving the mid ranges out of the count,
+which re-lays the regions.
+
 #### 2026-12-30 Wheat fields (branch wheat-fields, a busy shared desktop, rough)
 
 A field adds nothing to a column's `Compute`; it is a stamp. Headless, seeds 1337 and 424242, a throwaway timing test:
