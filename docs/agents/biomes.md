@@ -1614,7 +1614,7 @@ larger shapes on top of the ordinary rivers and ponds:
   (`BareHeadShare`), a few trees (`FewTreesShare`), a loose grove (`GroveShare`) or a dense wood, as the chance a column roots a
   tree (`ShoreNode.Wood`); necks, tongues and hooks keep `NeckWood`, next to none. On a form `TreeGenerator.TryGetSite` takes that
   chance for the species' density and its thinnings; spacing, footing and slope stay the species' own, and trees may stand one
-  block over the water. Where the land is open (steppe, frozen) the species are those of the woodland of the same climate
+  block over the water. The species' ground bands hold too, so the heads of a great lake above the tree line stay bare. Where the land is open (steppe, frozen) the species are those of the woodland of the same climate
   (taiga, forest or savanna), and a grove or a wood there wears its undergrowth (`LakeHeads.FloraBiome`, in the column's biome too).
 - **Winding lakes** (`WindingLakes`, `WindingLakeSite`, `LakeReach`; noises 576-578, salt `WIND`): long, narrow,
   meandering sea-level lakes in mountain valleys, after the Diablo Lake reference. One candidate per

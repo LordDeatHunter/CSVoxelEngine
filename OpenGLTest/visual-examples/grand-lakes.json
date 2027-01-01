@@ -13,7 +13,6 @@
   //   lake_map        - the map once the camera has been over both ends
   //   few_trees       - the lake nearest the spawn, centered at (-1625,2985): its east knob, which carries six oaks
   //   near_spawn_air  - the same lake from over its south end
-  //   far_off         - the steppe lake centered at (6366,-9861), from past its south end: most of it in the far LOD
   //   jungle_lake     - the lake centered at (1345,-9487), 1.6 km long: wooded heads, islands, swamp and jungle
   "steps": [
     { "op": "creative" },
@@ -70,11 +69,6 @@
     { "op": "teleport", "pos": [-1480.5, 95.7, 3390.5], "yaw": -117, "pitch": -16 },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "near_spawn_air", "hideHud": true },
-    { "op": "teleport", "pos": [6220.5, 140.7, -9010.5], "yaw": -80, "pitch": -12 },
-    { "op": "wait", "seconds": 130 },
-    { "op": "teleport", "pos": [6220.5, 140.7, -9010.5], "yaw": -80, "pitch": -12 },
-    { "op": "wait", "seconds": 0.6 },
-    { "op": "screenshot", "name": "far_off", "hideHud": true },
     { "op": "teleport", "pos": [1470.5, 85.7, -9330.5], "yaw": -169, "pitch": -18 },
     { "op": "wait", "seconds": 80 },
     { "op": "teleport", "pos": [1470.5, 85.7, -9330.5], "yaw": -169, "pitch": -18 },
