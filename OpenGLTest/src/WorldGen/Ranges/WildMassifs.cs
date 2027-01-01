@@ -446,6 +446,6 @@ internal static class WildMassifs
         if (nearest >= WildMassifConfig.FadeStart - 0.1f) return false;
         var biome = BiomeClassifier.BiomeWeights(x, z, out _, out var desert);
         if (desert > 0f || !WaterBodies.CanHoldSurfaceWater(biome)) return false;
-        return WaterBodies.RiverWeight(x, z, out var riverReach) <= 0f && riverReach == float.MaxValue;
+        return WaterBodies.UndriedRiverWeight(x, z, 0f, out var riverReach) <= 0f && riverReach == float.MaxValue;
     }
 }
