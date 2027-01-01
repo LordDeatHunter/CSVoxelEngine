@@ -13,4 +13,6 @@ public enum GuideLineKind
     Stat,
     /// <summary>The studied thing's aspects, as a row of icons.</summary>
     Aspects,
+    /// <summary>A row of up to two of a creature's foods, each its icon and name.</summary>
+    Foods,
 }

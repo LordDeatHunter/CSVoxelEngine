@@ -71,6 +71,7 @@ internal sealed class GuideEntryRenderer(UIRenderer ui, BookPageKit kit)
     {
         GuideLineKind.Stat => 5f * texel,
         GuideLineKind.Aspects => 14f * texel,
+        GuideLineKind.Foods => 9f * texel,
         GuideLineKind.Heading => BodyPx + 16f,
         GuideLineKind.Faint => kit.HeightOf(line.Text, width, SmallPx) + 5f,
         _ => kit.HeightOf(line.Text, width, BodyPx) + 5f,
@@ -86,6 +87,11 @@ internal sealed class GuideEntryRenderer(UIRenderer ui, BookPageKit kit)
             case GuideLineKind.Aspects:
                 DrawAspects(entry, area, top + 7f * texel, texel);
                 break;
+            case GuideLineKind.Foods:
+                DrawFood(line.Food, area.Left, area.Size.X * 0.5f, top + 4.5f * texel, texel);
+                if (line.OtherFood != 0)
+                    DrawFood(line.OtherFood, area.Left + area.Size.X * 0.5f, area.Size.X * 0.5f, top + 4.5f * texel, texel);
+                break;
             case GuideLineKind.Heading:
                 using (ui.UseFont(UiFont.Display))
                     ui.DrawText(line.Text, new Vector2(area.Left, top + 6f), kit.Px(BodyPx), Mark);
@@ -97,6 +103,13 @@ internal sealed class GuideEntryRenderer(UIRenderer ui, BookPageKit kit)
                 kit.Wrapped(line.Text, area.Left, top, area.Size.X, BodyPx, Ink);
                 break;
         }
+    }
+
+    // A food's icon and its name, in half the page
+    private void DrawFood(ushort id, float left, float width, float centerY, float texel)
+    {
+        ui.DrawIdIcon(new Vector2(left + 4f * texel, centerY), 8f * texel, id, 0f, 0f);
+        kit.Line(Inventory.DisplayName(id), left + 9f * texel, centerY, width - 10f * texel, SmallPx, Ink);
     }
 
     // A number as ten pips, as many full as its share of the best known (never none), its amount behind them
