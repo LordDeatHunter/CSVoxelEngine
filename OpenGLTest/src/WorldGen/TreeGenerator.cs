@@ -343,7 +343,7 @@ public static class TreeGenerator
         if (RockTowers.ClearsTree(x, z, rank))
             return false;
         // Nor on the dry towers or their scree slopes, and few round them
-        if (DryTowers.DryTowerSites.ClearsTree(x, z, own / density))
+        if (DryTowers.DryTowerSites.ClearsTree(x, z, rank))
             return false;
         // Nor on a wild massif's bare faces and risers
         if (WildMassifs.ClearsTree(x, z))

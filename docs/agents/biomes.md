@@ -1604,7 +1604,7 @@ larger shapes on top of the ordinary rivers and ponds:
   great lakes keep off (`NearWater`), and a cold lake freezes like any other. `visual-examples/grand-lakes.json`.
 - **Shore forms** (`WorldGen/Water/Shores/`: `ShoreForms`, `ShoreFormLayout`; switch `ShoreForms`): shapes set along a
   lake's shore one slot after another, a quarter of them left calm. Each is a chain of discs (`ShoreNode`), of land or of
-  water: a **knob** (a neck swelling into a round wooded head), a **tongue** (often with islets off its tip), a **hook** (a
+  water: a **knob** (a neck swelling into a round head), a **tongue** (often with islets off its tip), a **hook** (a
   spit curling round a bay), a **headland** (24 to 44 blocks of rock and forest dropping straight into deep water), a
   **bay**, a narrow **inlet**, and one to three **islands**. One shore of every grand lake holds a knob and a headland side
   by side with the bay between them. Low forms have shallows along them (`ShoreSample.Apron`), headlands none, and one

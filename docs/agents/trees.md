@@ -202,7 +202,8 @@ feed the raycast, the selection outline and `BodyCollision.BodyCollides`.
 **Worldgen** (`TreeGenerator`, a pure function of position like the rest of worldgen).
 `TreeGenerator.TryGetTree(x, z, ...)` keeps the placement gates per species from its `worldgen`
 block (one hash stream, biome -> species in ordinal name order, density, lowest-hash spacing,
-slope, soil, ground band, water, openness, the spawn clearing). Dynamic placement also checks
+slope, soil, ground band, water, openness, the spawn clearing). On a lake's knob, headland or island the
+form's own roll (`LakeHeads`, see "Shore forms" in `biomes.md`) stands in for density and openness. Dynamic placement also checks
 that species' actual raster reach against the cloud slab; Legacy placement and JSON ground
 bands are unchanged. Every tree of a 64x64 XZ cell (`TreeCellShift`/`TreeCellBlocks`,
 `TreeGenerator.CellOf`) then grows together as one `TreeBatch`

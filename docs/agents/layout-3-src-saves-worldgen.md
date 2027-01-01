@@ -1033,9 +1033,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           GrandLakeClimate.cs  # the climate and range weights Shape fades its raised sides by
         Shores/                # shore forms; namespace VoxelEngine.WorldGen.Water.Shores
           ShoreFormKind.cs     # calm, knob, tongue, hook, headland, bay, inlet, islands
-          ShoreForm.cs         # one form: a chain of discs (ShoreNode) of land or of water, and its crest
+          ShoreForm.cs         # one form: a chain of discs (ShoreNode) of land or of water, its crest, trees and woodland
           ShoreForms.cs        # a lake's forms and where a column lies against them (Sample)
-          ShoreSample.cs       # that answer: distance to land, its rise, the shallows beside it, distance to a bay
+          ShoreSample.cs       # that answer: distance to land, its rise, the shallows beside it, distance to a bay, its trees
           ShoreFormLayout.cs   # which kind a slot holds and the discs each kind is made of
           LakeHeads.cs         # the trees of knobs, headlands and islands: each one's roll, its woodland in open country
           GreatLakeShores.cs   # the forms round a great lake's lobes, land only, and the floor they give it
