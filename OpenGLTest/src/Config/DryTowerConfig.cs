@@ -144,6 +144,11 @@ public static class DryTowerConfig
     public const float ScreeEnd = 1.06f;
     public const float ScreePatch = 4.5f;
     public const int ScreeDepth = 3;
+    // The two-tone slopes (buff, sand): rubble where the streaks and the debris add up past RubbleLine, FaceDebris blocks
+    // the reach of what lies under the faces
+    public const float RubbleLine = 0.8f;
+    public const float DebrisWeight = 0.6f;
+    public const float FaceDebris = 7f;
 
     // --- Boulders off the faces: one candidate per BoulderCell, most in the lower half of the slope and just past it ---
     public const int BoulderCell = 15;

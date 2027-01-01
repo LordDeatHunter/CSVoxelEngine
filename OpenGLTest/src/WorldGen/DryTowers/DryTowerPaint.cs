@@ -6,7 +6,8 @@ namespace VoxelEngine.WorldGen.DryTowers;
 
 /// <summary>
 /// The blocks of the dry towers: a wall's main rock crossed by thin level beds, dark in its cracks and in upright stains, and
-/// the loose mix of its scree, laid in streaks down the slope. A pure function of the cell, the group's
+/// the loose mix of its scree, laid in streaks down the slope, or where the tones lie far apart one ground with rubble run
+/// out over it. A pure function of the cell, the group's
 /// <see cref="DryTowerRock"/> and the seed.
 /// </summary>
 internal static class DryTowerPaint
@@ -22,10 +23,13 @@ internal static class DryTowerPaint
     private const float BedSpacing = 9f;
     private const float StainSpacing = 3.4f;
     private const float ScreeSpacing = 3.2f;
+    private const float RubbleSpacing = 8f;
+    private const float RubbleGrain = 0.05f;
 
-    // Main: the wall; Dark: its cracks and stains; Bed: the thin level beds, Accent: a rarer one; Loose: the scree's shares
+    // Main: the wall; Dark: its cracks and stains; Bed: the thin level beds, Accent: a rarer one; Loose: the scree's shares,
+    // or with Rubble only its ground and its rubble, in large patches
     private sealed record Mix(ushort Main, ushort Dark, ushort Bed, ushort Accent, int BedRows, float BedShare, float BedRun, float StainShare,
-        ushort[] Loose);
+        ushort[] Loose, bool Rubble = false);
 
     private static readonly Mix[] Mixes = BuildMixes();
 
@@ -45,10 +49,17 @@ internal static class DryTowerPaint
     }
 
     /// <summary>The block of a scree cell, <paramref name="down"/> blocks from the towers' feet and
-    /// <paramref name="across"/> blocks round them.</summary>
-    internal static ushort Scree(DryTowerRock rock, int x, int y, int z, float down, float across)
+    /// <paramref name="across"/> blocks round them, <paramref name="debris"/> the share of fallen rock there.</summary>
+    internal static ushort Scree(DryTowerRock rock, int x, int y, int z, float down, float across, float debris)
     {
         var loose = Mixes[(int)rock].Loose;
+        if (Mixes[(int)rock].Rubble)
+        {
+            // Long down the slope; the grain frays a patch's edge by a block and never reaches into its middle
+            var run = ValueLattice.Sample(down * 0.3f, 0f, across, RubbleSpacing, ScreeSalt);
+            var fray = SplitMix64.Unit(SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ ScreeSalt), 0) - 0.5f;
+            return loose[run + debris * DryTowerConfig.DebrisWeight + fray * RubbleGrain > DryTowerConfig.RubbleLine ? 1 : 0];
+        }
         var streak = ValueLattice.Sample(down * 0.22f, 0f, across, ScreeSpacing, ScreeSalt);
         var grain = SplitMix64.Unit(SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ ScreeSalt ^ (y * 0x632BE5AB)), 0);
         // The streaks sort the mix, the grain breaks them up
@@ -62,7 +73,6 @@ internal static class DryTowerPaint
         var limestone = Id("limestone");
         var paleGravel = Id("pale_gravel");
         var cobble = Id("cobblestone");
-        var gravel = TerrainGenerator.GravelBlock;
         var stone = TerrainGenerator.RockBlock;
         var sandstone = TerrainGenerator.SandstoneBlock;
         var cream = Id("cream_sandstone");
@@ -79,11 +89,11 @@ internal static class DryTowerPaint
             new Mix(limestone, stone, stone, cobble, 1, 0.16f, 0.5f, 0.2f,
                 [cobble, paleGravel, paleGravel, paleGravel, limestone, paleGravel, limestone, limestone]),
             new Mix(limestone, stone, sandstone, cream, 2, 0.3f, 0.6f, 0.16f,
-                [gravel, paleGravel, paleGravel, paleGravel, sandCobble, limestone, limestone, paleGravel]),
+                [paleGravel, limestone], Rubble: true),
             new Mix(red, darkRed, orange, cream, 2, 0.34f, 0.66f, 0.18f,
                 [redCobble, redSand, redSand, redSand, redSand, orange, redCobble, redSand]),
             new Mix(sandstone, sandCobble, cream, orange, 2, 0.32f, 0.64f, 0.12f,
-                [sandCobble, sand, sand, sand, sandCobble, sandstone, sand, sand]),
+                [sand, sandCobble], Rubble: true),
         ];
     }
 }

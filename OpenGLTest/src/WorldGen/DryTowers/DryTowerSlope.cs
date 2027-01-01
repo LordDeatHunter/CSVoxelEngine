@@ -40,14 +40,26 @@ internal sealed record DryTowerSlope(Vector2 Axis, float FrontSide, float HalfRo
         Local(dx, dz, out var along, out _);
         var fade = 1f - down;
         var rise = FootAt(along) * MathF.Pow(fade, Sag);
-        var width = DryTowerConfig.FanWidth + DryTowerConfig.FanSpread * distance;
         var start = MathF.Min(1f, distance / 8f);
-        foreach (var cleft in Clefts)
-        {
-            var off = (along - cleft) / width;
-            if (off * off < 6f) rise += DryTowerConfig.FanHeight * start * fade * fade * MathF.Exp(-off * off);
-        }
+        foreach (var cleft in Clefts) rise += DryTowerConfig.FanHeight * start * fade * fade * Fan(along - cleft, distance);
         return rise;
+    }
+
+    /// <summary>How much fallen rock lies at (dx, dz) from the center, 0..1: most in the cones out of the clefts and right
+    /// under the faces, none at the slope's end.</summary>
+    internal float DebrisAt(float dx, float dz, float down, float distance)
+    {
+        Local(dx, dz, out var along, out _);
+        var most = MathF.Exp(-distance / DryTowerConfig.FaceDebris);
+        foreach (var cleft in Clefts) most = MathF.Max(most, Fan(along - cleft, distance));
+        return most * MathF.Max(0f, 1f - down);
+    }
+
+    // The strength of a cleft's cone, off blocks beside its middle line: wider the farther it has run
+    private static float Fan(float off, float distance)
+    {
+        off /= DryTowerConfig.FanWidth + DryTowerConfig.FanSpread * distance;
+        return off * off < 6f ? MathF.Exp(-off * off) : 0f;
     }
 
     private void Local(float dx, float dz, out float along, out float ahead)

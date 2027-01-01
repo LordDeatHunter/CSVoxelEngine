@@ -83,6 +83,13 @@ internal sealed class DryTowerGroup
     /// the group may lie.</summary>
     internal float Room(float x, float z) => _ground?.Room(x, z) ?? DryTowerGround.FullRoom;
 
+    /// <summary>How much fallen rock lies on the slope at (x, z), 0..1 (<see cref="DryTowerSlope.DebrisAt"/>).</summary>
+    internal float Debris(float x, float z)
+    {
+        var down = DownSlope(x, z, out var distance);
+        return _slope.DebrisAt(x - CenterX, z - CenterZ, down, distance);
+    }
+
     /// <summary>Whether loose rock covers the ground at (x, z), <paramref name="down"/> the slope: all of it high up, patches
     /// near the end, between them the land's own ground.</summary>
     internal static bool IsScree(float x, float z, float down)

@@ -983,7 +983,9 @@ landforms asks back. Ruins, battle towers and mires keep out of a group's box; t
 **Shape**: `DryTowerPlan` is a convex outline of turned faces with cut corners, its walls battered a little and split into
 columns, flutes, ledges and cracks by `RockStrips`; `DryTowerCrown` cuts the top; `DryTower` carves the column tops once and trims
 needles. `DryTowerSlope` sinks along the row toward its low end and runs out in a hollow curve, farthest in front, with a cone of debris
-out of every cleft. **Columns** (`DryTowerColumns.Apply`, in `Compute` after the leaning rocks, only with `waterfalls`, never in the
+out of every cleft. **Scree** (`DryTowerPaint.Scree`): the gray and red slopes mix close tones in fine streaks; the buff and pale
+sandstone ones, whose rubble stands out against the ground, are one calm ground tone with rubble only in large patches: in the cones,
+under the faces (`DryTowerSlope.DebrisAt`) and in a few long streaks. **Columns** (`DryTowerColumns.Apply`, in `Compute` after the leaning rocks, only with `waterfalls`, never in the
 probe): the scree raises the heightmap over whatever the land does, so its edge has no step; towers and boulders are sealed funky
 bands with the cover `BandCover.DryRock` (bare). `Stamp`, in `ChunkTerrainFill` and `DistantTerrainFill` after the leaning rocks', lays the
 rock and the scree. The map and the far LOD read the real columns, and clients receive the cells like any chunk. **Frequency** (a

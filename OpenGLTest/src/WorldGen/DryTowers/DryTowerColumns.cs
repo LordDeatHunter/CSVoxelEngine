@@ -84,18 +84,19 @@ internal static class DryTowerColumns
             var from = Math.Max(lowerBoundY, (loose ? top : column.Funky!.Base[i]) - DryTowerConfig.ScreeDepth + 1);
             var to = Math.Min(lowerBoundY + Chunk.Size - 1, top);
             if (from > to) continue;
-            var (distance, across) = (0f, 0f);
+            var (distance, across, debris) = (0f, 0f, 0f);
             if (loose)
             {
                 towers.Group.DownSlope(wx + 0.5f, wz + 0.5f, out distance);
                 across = towers.Group.AcrossSlope(wx + 0.5f, wz + 0.5f);
+                debris = towers.Group.Debris(wx + 0.5f, wz + 0.5f);
             }
             for (var y = from; y <= to; y++)
             {
                 var index = Chunk.Idx(x, y - lowerBoundY, z);
                 // A cave under the slope stays open
                 if (blocks[index] == BlockType.Air || BlockType.IsFluid(blocks[index])) continue;
-                blocks[index] = loose ? DryTowerPaint.Scree(towers.Group.Rock, wx, y, wz, distance, across)
+                blocks[index] = loose ? DryTowerPaint.Scree(towers.Group.Rock, wx, y, wz, distance, across, debris)
                     : DryTowerPaint.Rock(towers.Group.Rock, wx, y, wz, cell == DryTowerCell.Crack);
             }
         }
