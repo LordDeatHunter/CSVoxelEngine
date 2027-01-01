@@ -42,4 +42,16 @@ internal enum BandCover : byte
     /// <summary>A dry tower or a boulder fallen off one (<see cref="DryTowers.DryTowerColumns"/>): bare through, painted in its own
     /// rock.</summary>
     DryRock,
+
+    /// <summary>A desert hollow's bedded rock (<see cref="DesertHollows.DesertHollowStrata"/>), its lowest surface bare.</summary>
+    HollowRock,
+
+    /// <summary><see cref="HollowRock"/> with red sand on its lowest surface.</summary>
+    HollowSand,
+
+    /// <summary><see cref="HollowRock"/> with rubble on its lowest surface.</summary>
+    HollowRubble,
+
+    /// <summary><see cref="HollowRock"/> with a slab fallen from the pale cap on its lowest surface.</summary>
+    HollowSlab,
 }

@@ -27,7 +27,7 @@ namespace VoxelEngine.WorldGen.DryTowers;
 /// which means building all their verdicts round it, is asked only where a chunk column meets a candidate's box.
 /// <para>
 /// The towers keep off every other landform and their slope banks down before it. None of those asks back, so all of them
-/// stay where they were; ruins, battle towers, mires, trees, boulders, logs, outcrops, ents and wheat keep off a group in
+/// stay where they were; desert hollows, ruins, battle towers, mires, trees, boulders, logs, outcrops, ents and wheat keep off a group in
 /// turn. The verdict reads only the column functions and those landforms' verdicts, none of which reads a column this feature
 /// shapes, so the column pass (<see cref="DryTowerColumns"/>) can ask. A pure function of the cell and the seed, cached per cell.
 /// </para>

@@ -68,6 +68,10 @@ public sealed class TreeWorldgenRules
     /// </summary>
     public float BeachGroves { get; init; }
 
+    /// <summary>The part of a desert hollow the species grows in (<see cref="DesertHollows.DesertHollow"/>), whatever height
+    /// that lies at.</summary>
+    public DesertHollows.HollowGround Hollow { get; init; }
+
     /// <summary>Whether the species belongs to the jungle's river country alone
     /// (<see cref="VoxelEngine.WorldGen.RiverCountry.JungleRivers.IsAt"/>), which picks its trees from these species instead of the
     /// dense jungle's.</summary>

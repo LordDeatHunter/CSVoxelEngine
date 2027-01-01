@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Alps;
 using VoxelEngine.WorldGen.Coast;
+using VoxelEngine.WorldGen.DesertHollows;
 using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
@@ -287,7 +288,8 @@ public static class ColumnCache
                     break;
                 // And a desert or stone one is rock through, its ground cell included, as is a desert formation's
                 // (painted below)
-                case BandCover.Bare or BandCover.Layered or BandCover.Swirled or BandCover.DryRock:
+                case BandCover.Bare or BandCover.Layered or BandCover.Swirled or BandCover.DryRock
+                    or BandCover.HollowRock or BandCover.HollowSand or BandCover.HollowRubble or BandCover.HollowSlab:
                     soilDepth = 0;
                     break;
                 // A leaning rock is bare, but the ground its front hangs over keeps the column's own cover
@@ -314,8 +316,12 @@ public static class ColumnCache
             }
             FunkyTerrain.FillColumn(blocks, x, z, lowerBoundY, funky!.Base[funkyIndex], funky.Solid[funkyIndex],
                 topBlock, soilBlock, soilDepth, wetTop, dryTop, drySoil, capOnly);
-            if (funky.Cover?[funkyIndex] is { } paint && DesertRockStrata.Paints(paint))
+            var paint = funky.Cover?[funkyIndex] ?? BandCover.Default;
+            if (DesertRockStrata.Paints(paint))
                 DesertRockStrata.Paint(blocks, x, z, worldX, worldZ, lowerBoundY, funky.Base[funkyIndex],
+                    funky.Solid[funkyIndex], paint);
+            else if (DesertHollowStrata.Paints(paint))
+                DesertHollowStrata.Paint(blocks, x, z, worldX, worldZ, lowerBoundY, funky.Base[funkyIndex],
                     funky.Solid[funkyIndex], paint);
             return;
         }

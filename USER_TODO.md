@@ -551,6 +551,12 @@ fully opaque and tileable on both axes.
 
 - [ ] **Chain** — `blocks/furniture/chain.png`, the chains the volcano arena's decks hang on (a strand of links in five iron shades). Replace with hand-drawn art; keep it a 32x32 cutout drawn on a cross model that tiles vertically.
 
+### Ironbark
+
+- [ ] **Ironbark log, leaves and seed** - `blocks/trees/ironbark_log_side.png` (near-black upright bark plates with a red glow in the
+  deepest cracks), `ironbark_log_top.png` (dark rings), `ironbark_leaves.png` and its `ironbark_leaves_fringe.png` (small sparse
+  olive leaves), `items/farming/ironbark_seed.png`. Drawn by `tools/generate-ironbark-art.py`; the tree of the desert hollows' clefts.
+
 ### Rubber tree
 
 - [ ] **Rubber log, tapped bark, leaves and latex** - `blocks/trees/rubber_log_side.png` (smooth pale gray-green bark: soft

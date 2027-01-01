@@ -172,7 +172,7 @@ internal static class FossilSites
     // over its low steps, to the first wall that is whole behind it
     private static FossilFind? BuildDesert(int cellX, int cellZ)
     {
-        if (DesertRockSites.SiteAt(cellX, cellZ) is not { } rock) return null;
+        if (DesertRockSites.SiteAt(cellX, cellZ) is not { } rock || DesertRockSites.InHollow(rock)) return null;
         var h = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ DesertSalt);
         if (SplitMix64.Unit(h, 0) >= FossilConfig.DesertChance) return null;
         var dinosaur = FossilFind.Pick(SplitMix64.Unit(h, 1), small: false);

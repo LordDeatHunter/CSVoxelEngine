@@ -1,0 +1,39 @@
+{
+  // The tree of the desert hollows' clefts (WorldGen/DesertHollows, Dynamic): a tall, bare, near-black trunk that climbs out
+  // of the shade with hardly a branch (the spindle logic: up to two steps aside, a crown only in the last steps of its
+  // growth) and opens a small sparse crown at about the level of the cleft's rim, singly and in twos and threes on the
+  // sandy floor of a cleft's rooms (worldgen.hollow). A seed grows one on any sand. Placeholder art (USER_TODO.md).
+  "wood": "block/ironbark_log",
+  "leaves": "block/ironbark_leaves",
+  "growth": {
+    "logic": "spindle",
+    "signalEnergy": 43,
+    "upProbability": 2,
+    "lowestBranchHeight": 6,
+    "maturitySteps": [70, 90]
+  },
+  "thickness": {
+    "tipPx": 2,
+    "pipeExponent": 1.9,
+    "maxPx": 14,
+    "girthProfile": [[0, 1.9], [0.12, 1.45], [0.6, 1.15], [1, 1.0]],
+    "trunkShape": "circle",
+    "rim": "block"
+  },
+  "leafCluster": { "shape": "blob", "radius": 2, "hydration": 2, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 10 },
+  "features": [ { "type": "roots", "depth": 2 } ],
+  "worldgen": {
+    "profiles": ["Dynamic"],
+    // The climate it belongs to; it stands only in a hollow's clefts
+    "biomes": ["desert"],
+    "hollow": "cleft",
+    "density": 0.6,
+    "spacing": 2,
+    "maxSlope": 1,
+    "minSoil": 0,
+    "ground": ["block/sand", "block/red_sand"],
+    "minGround": -80,
+    "maxGround": 60,
+    "openness": 0
+  }
+}

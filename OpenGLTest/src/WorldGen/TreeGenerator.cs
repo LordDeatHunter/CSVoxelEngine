@@ -6,6 +6,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Desert;
+using VoxelEngine.WorldGen.DesertHollows;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.RiverCountry;
@@ -55,6 +56,9 @@ public static class TreeGenerator
         internal required TreeSpecies? Oasis { get; init; }
         /// <summary>The weighted trees of the jungle's river country, which grow nowhere else.</summary>
         internal required TreeSpecies[] RiverCountry { get; init; }
+        /// <summary>The tree of the desert hollows' clefts and that of their basins (<see cref="HollowGround"/>).</summary>
+        internal required TreeSpecies? Cleft { get; init; }
+        internal required TreeSpecies? Basin { get; init; }
         internal required float MaxDensity { get; init; }
         internal required int MinSpacing { get; init; }
         internal required int ReachHorizontal { get; init; }
@@ -77,6 +81,10 @@ public static class TreeGenerator
                 : SpeciesByBiome[(int)TerrainGenerator.FloraBiomeAt(x, z)];
 
         if (DynamicTable.Oasis != null && OasisGenerator.IsDisc(x, z)) return DynamicTable.Oasis;
+        // A desert hollow grows its own trees, a few snags on the bare basin and tall ones in the clefts
+        var part = DesertHollowSites.At(x, z)?.GroundAt(x, z) ?? HollowGround.None;
+        if (part != HollowGround.None)
+            return part == HollowGround.Cleft ? DynamicTable.Cleft : part == HollowGround.Basin ? DynamicTable.Basin : null;
         // No tree stands over a cenote's pit or close round its rim
         if (CenoteGenerator.IsNear(x, z)) return null;
         if (DesertSinkholes.IsNear(x, z)) return null;
@@ -179,7 +187,8 @@ public static class TreeGenerator
         foreach (var biome in biomes)
         {
             var members = Species.Where(s => s.Worldgen?.Allows(profile) == true
-                && s.Worldgen.GrowsIn(biome) && !s.Worldgen.Oasis && !s.Worldgen.RiverCountry).ToArray();
+                && s.Worldgen.GrowsIn(biome) && !s.Worldgen.Oasis && !s.Worldgen.RiverCountry
+                && s.Worldgen.Hollow != HollowGround.Cleft).ToArray();
             primary[(int)biome] = members.FirstOrDefault();
             var weighted = profile == WorldGenProfile.Dynamic
                 ? members.Where(s => s.Worldgen!.DynamicWeight.HasValue).ToArray()
@@ -201,7 +210,7 @@ public static class TreeGenerator
             throw new InvalidOperationException("The river country's tree species need the same spacing.");
         var eligible = profile == WorldGenProfile.Dynamic
             ? choices.SelectMany(row => row ?? []).Concat(Species.Where(s => s.Worldgen?.Allows(profile) == true
-                && s.Worldgen.Oasis)).Concat(riverCountry).Distinct().ToArray()
+                && (s.Worldgen.Oasis || s.Worldgen.Hollow != HollowGround.None))).Concat(riverCountry).Distinct().ToArray()
             : Species.Where(s => s.Worldgen?.Allows(profile) == true).ToArray();
         var reachHorizontal = 0;
         var reachUp = 0;
@@ -227,6 +236,8 @@ public static class TreeGenerator
             Choices = choices,
             Oasis = eligible.FirstOrDefault(s => s.Worldgen!.Oasis),
             RiverCountry = riverCountry,
+            Cleft = eligible.FirstOrDefault(s => s.Worldgen!.Hollow == HollowGround.Cleft),
+            Basin = eligible.FirstOrDefault(s => s.Worldgen!.Hollow == HollowGround.Basin),
             MaxDensity = maxDensity,
             MinSpacing = minSpacing,
             ReachHorizontal = reachHorizontal,
@@ -393,10 +404,13 @@ public static class TreeGenerator
             return false;
         // The trees climb a craggy range's shoulders and ledges as far as its soil does
         var treeLine = rules.MaxGround + (column.Craggy?[li] == true ? CraggyRangeConfig.TreeLineLift : 0);
-        // On a head they stand close to the water
+        // On a lake's head they stand close to the water, and a hollow's floor may lie under the sea level
         var lowest = onHead ? Math.Min(rules.MinGround, WorldGenerationConfig.SeaLevel + 1) : rules.MinGround;
-        if (height < lowest || height > treeLine)
+        var hollow = rules.Hollow == HollowGround.None ? null : DesertHollowSites.At(x, z);
+        if (height > treeLine || height < lowest && hollow == null)
             return false;
+        // Where a cleft's walls close over its room, the open ground is the basin's
+        if (rules.Hollow == HollowGround.Cleft && hollow?.IsCleftFloor(height) != true) return false;
         if (!SurfaceClearance.Allows(baseGround, 1 + TreeRasterizer.ReachOf(found).Up))
             return false;
 
