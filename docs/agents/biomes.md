@@ -1508,7 +1508,8 @@ cells hold one on the default seed, so roughly one every 11 km, the nearest at (
   horn needs its whole foot. Of a few such spots the one whose ridges stand most nearly whole wins. The spot
   must keep off the lakes, massifs, towers and ranges that `IsNear` can answer for without a height, so the verdict never asks in
   a circle: it reads `WildFreeLandHeight` and no other landform's settled site. Everything else keeps off a region through
-  `RangeSites.IsNear`. Rivers run dry at its rim (`RiverKept`), and river levels are measured without it (`ValleyFreeLandHeight`).
+  `RangeSites.IsNear`. Rivers run dry at its rim (`RiverKept`; the wild massifs' tarns,
+  which the verdict reads, ask `UndriedRiverWeight` instead), and river levels are measured without it (`ValleyFreeLandHeight`).
 - **Shape** (`AlpineShape`). Mountains with a body, wider than they are tall and still thick at half height. Every flank follows an
   `AlpineProfile` in shares of the mountain's own rise, so a lower one is narrower and never steeper: foothills first, then the
   long grass slope, then rock, steepest at the top. A ridge is grass to its crest on one side, the same side all over the region,
@@ -1628,14 +1629,14 @@ larger shapes on top of the ordinary rivers and ponds:
   (`VOXEL_SEED=639535579`, `VOXEL_TIME=147`).
 - **Grand lakes** (`WorldGen/Water/Grand/`: `GrandLakes`, `GrandLakeVerdict`, `GrandLakeSite`; tuning `GrandLakeConfig`;
   noises 872-876; switch `GrandLakes`): the largest lakes, 900 blocks to (rarely) 2900 long and 280 to 520 wide, 30 to 46 deep, in
-  a valley of their own; about one in every 6.5 kilometers square, sea included (13 to 16 in the 24 km square round the origin), the nearest at least `SpawnClear` from the origin. A tier
+  a valley of their own; about one in every 6.5 kilometers square, sea included (13 or 14 in the 24 km square round the origin at seeds 1337, 7 and 99), the nearest at least `SpawnClear` from the origin. A tier
   beside the great lakes, not a bigger one of them: a great lake takes its surface from a measured rim, which no ground
   this wide allows, while a grand lake stands at the sea level and cuts its own basin like a winding lake. One candidate
   per `CellBlocks` cell of two grids, the second half a cell over (`GrandLakeVerdict.TryRoll` counts cells in `CellStep`s, even ones
   the first grid, odd ones the second), is laid `Lays` ways as a bent line (`LakeReach`), each cut to its longest stretch whose
   water and shores hold water by climate and stay in the cell, `CellMargin` off the next; a second-grid lake also keeps `LakeGap`
   off the first grid's, which never ask back. All of them, best first by flank height, length and an open climate, are cut again
-  to keep clear of mountain ranges, volcanoes, massifs and lone peaks, and the best one left wins; a cell where none is left
+  to keep clear of mountain ranges and alpine regions, volcanoes, massifs and lone peaks, and the best one left wins; a cell where none is left
   tries as many again, up to `Rounds` times. `GrandLakes.Shape` runs before `WindingLakes.Carve` in the full land height: the bed drops off over `DropBlocks`;
   the shore stands at `BankRise` over the water, a meadow of rolled width behind it, then a flank steepening with distance
   (which only cuts), and past that a wooded mountainside is raised (`MinWall..MaxWall`, crest `WallCrest` from the water)

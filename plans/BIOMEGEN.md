@@ -713,7 +713,7 @@ block (`assets/data/blocks/soil/permafrost.json`, `hit_rock`, hand-diggable, dro
   `0.6 + 0.011 d` per block out to 110 blocks. See `docs/agents/biomes.md` "Big water".
   Grand lakes (`Water/Grand/GrandLakes`, `GrandLakeConfig`): one candidate per 4096-block cell of two grids half a cell
   apart, past 1100 blocks from the origin, 400 blocks off the next cell and 900 off the other grid's lakes, half length 440..1450, half width 140..260 (x(1 +- 0.24) along, x0.5 at the ends), depth 30..46, laid 64 ways,
-  up to three times; 13, 14 and 16 lakes in the 24 km square round the origin at seeds 1337, 7 and 99. Water at `SeaLevel`; a meadow up to 70 blocks wide, a flank
+  up to three times; 13, 13 and 14 lakes in the 24 km square round the origin at seeds 1337, 7 and 99. Water at `SeaLevel`; a meadow up to 70 blocks wide, a flank
   of `0.7 + 0.011 d` out to 180, sides raised 70..112 with the crest at 200 and gone at 420. Shore forms
   (`Water/Shores`): a slot every 190..360 blocks, 0.24 of them calm, reaching 0.55..0.85 of the half width into the lake; of
   the heads and islands 0.22 are bare, 0.26 carry 3..8 trees, 0.26 a grove (tree chance 0.003..0.008) and the rest a wood (0.025..0.045).
