@@ -20,7 +20,9 @@ public static class Program
             return 2;
         }
 
+        // Both before the working directory moves below, which a relative path would follow
         var outDir = Path.GetFullPath(args[0]);
+        var sheetsDir = args.Length > 1 ? Path.GetFullPath(args[1]) : null;
         var assets = AssetRoot.Find();
         // Content is opened by the relative path "assets/...", exactly like the game and the server.
         Directory.SetCurrentDirectory(Path.GetDirectoryName(assets)!);
@@ -30,9 +32,8 @@ public static class Program
 
         var count = TreeExporter.WriteAll(outDir, WorldSeed.Default);
         Console.WriteLine($"Wrote {count} tree growth files to {outDir}");
-        if (args.Length < 2) return 0;
+        if (sheetsDir == null) return 0;
 
-        var sheetsDir = Path.GetFullPath(args[1]);
         var sheets = SheetExporter.WriteAll(sheetsDir, Path.Combine(assets, "textures", "blocks"));
         Console.WriteLine($"Wrote {sheets} shown spritesheets to {sheetsDir}");
         var buckets = BucketSpriteExporter.WriteAll(Path.Combine(sheetsDir, "items"));
