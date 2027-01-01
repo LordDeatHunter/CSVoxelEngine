@@ -476,6 +476,15 @@ public sealed class VisualScenario
                 Op = "aim",
                 Entity = element.TryGetProperty("entity", out var aimEntity) ? aimEntity.GetString() : null,
             },
+            "watch" => new VisualStep
+            {
+                Op = "watch",
+                Entity = element.TryGetProperty("entity", out var watchEntity) ? watchEntity.GetString() : null,
+                On = element.TryGetProperty("perched", out var watchPerched) && watchPerched.GetBoolean(),
+                Yaw = ReadOptionalFloat(element, "yaw"),
+                Pitch = ReadOptionalFloat(element, "pitch"),
+                Scale = ReadOptionalFloat(element, "distance") ?? 2.5f,
+            },
             "raptor" => new VisualStep
             {
                 Op = "raptor",
@@ -822,7 +831,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, barrel, forge, stationtools, orbtable, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, waypoint, compass, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, watch, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, barrel, forge, stationtools, orbtable, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, waypoint, compass, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
         };
     }
 

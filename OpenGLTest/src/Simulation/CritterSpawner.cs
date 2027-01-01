@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Wildlife;
+using VoxelEngine.Entities.Wildlife.Perching;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.WorldGen.Hell;
