@@ -11,8 +11,9 @@
   //   headland, bay   - from the water of the bay between them: the headland's rock side and wooded top, then the shallows
   //   empty_head      - the bare knob of the south shore, in forest
   //   lake_map        - the map once the camera has been over both ends
-  //   few_trees       - the lake nearest the spawn, centered at (-1625,2985): its east knob, which carries six oaks
-  //   near_spawn_air  - the same lake from over its south end
+  //   few_trees       - the lake nearest the spawn, centered at (-1426,3634): two knobs of its north end in the steppe, one bare
+  //                     and one with seven oaks
+  //   near_spawn_air  - the same lake toward its south end, past the densely wooded knob
   //   jungle_lake     - the lake centered at (1345,-9487), 1.6 km long: wooded heads, islands, swamp and jungle
   "steps": [
     { "op": "creative" },
@@ -59,14 +60,14 @@
     { "op": "wait", "seconds": 5 },
     { "op": "screenshot", "name": "lake_map" },
     { "op": "map", "action": "close" },
-    { "op": "teleport", "pos": [-1700.5, 40.7, 2960.5], "yaw": 44, "pitch": -18 },
+    { "op": "teleport", "pos": [-1290.5, 40.7, 3180.5], "yaw": -46, "pitch": -16 },
     { "op": "wait", "seconds": 110 },
-    { "op": "teleport", "pos": [-1700.5, 40.7, 2960.5], "yaw": 44, "pitch": -18 },
+    { "op": "teleport", "pos": [-1290.5, 40.7, 3180.5], "yaw": -46, "pitch": -16 },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "few_trees", "hideHud": true },
-    { "op": "teleport", "pos": [-1480.5, 95.7, 3390.5], "yaw": -117, "pitch": -16 },
+    { "op": "teleport", "pos": [-1440.5, 80.7, 3440.5], "yaw": 133, "pitch": -16 },
     { "op": "wait", "seconds": 60 },
-    { "op": "teleport", "pos": [-1480.5, 95.7, 3390.5], "yaw": -117, "pitch": -16 },
+    { "op": "teleport", "pos": [-1440.5, 80.7, 3440.5], "yaw": 133, "pitch": -16 },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "near_spawn_air", "hideHud": true },
     { "op": "teleport", "pos": [1470.5, 85.7, -9330.5], "yaw": -169, "pitch": -18 },
