@@ -53,6 +53,10 @@ Old, strange shapes, each a rare find:
 - **Spires**: clusters of leaning horns and flat-topped columns with grass on their ledges.
 - **Mega arches**: a row of rock legs under one thick, grassy roof, standing in shallow sea, in a lake or on open grass.
 - **Floating islands** low over the ground or the coast, **sky needles**, thin **pillars**, giant **overhangs**, hollow hills, slot canyons and mushroom rocks.
+- **Dry towers**: in the steppe, the savanna and the desert two to four colossal towers of sheer rock stand in a row, some of them
+  over a hundred blocks high, each with a top of its own: flat and broken, cut to a blade, rounded, stepped or horned. Clefts just
+  wide enough to walk through part them, and a long slope of scree and fallen boulders runs down from their feet. The rock is
+  pale gray on the steppe and red or sandy in the desert.
 - In the desert, **buttes**, slender and great **arches**, wavy swells of rock and domes with a cave through them.
 
 ## Islands and coasts

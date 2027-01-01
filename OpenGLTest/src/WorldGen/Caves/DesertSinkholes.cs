@@ -117,6 +117,16 @@ internal static class DesertSinkholes
         return false;
     }
 
+    /// <summary>Whether any sinkhole's box meets the inclusive world box.</summary>
+    internal static bool Meets(int minX, int minZ, int maxX, int maxZ)
+    {
+        for (var cx = (minX - Reach) >> Shift; cx <= (maxX + Reach) >> Shift; cx++)
+        for (var cz = (minZ - Reach) >> Shift; cz <= (maxZ + Reach) >> Shift; cz++)
+            if (SiteOf(cx, cz) is { } site && site.X + Reach >= minX && site.X - Reach <= maxX
+                && site.Z + Reach >= minZ && site.Z - Reach <= maxZ) return true;
+        return false;
+    }
+
     /// <summary>Every world y <see cref="Stamp"/> can write in the chunk column at (worldX0, worldZ0): the union of the
     /// bands of the sites in reach, empty when none is.</summary>
     internal static StampBand WriteBand(int worldX0, int worldZ0)

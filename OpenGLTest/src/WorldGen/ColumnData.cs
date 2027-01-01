@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.DryTowers;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Passages;
 using VoxelEngine.WorldGen.Ranges;
@@ -177,6 +178,10 @@ public sealed class ColumnData
     /// <summary>What the mountain passages make of this chunk column's columns (<see cref="PassageColumns"/>), or null. Only
     /// <see cref="TerrainGenerator.Compute(int, int)"/> fills it.</summary>
     internal PassageCells? Passages { get; init; }
+
+    /// <summary>What the dry towers make of this chunk column's columns (<see cref="DryTowerColumns"/>), or null. Only
+    /// <see cref="TerrainGenerator.Compute(int, int)"/> fills it.</summary>
+    internal DryTowerCells? DryTowers { get; init; }
 
     /// <summary>The mud shores and banks of the jungle's river country (<see cref="JungleRivers.GroundAt"/>): null when no
     /// column of this chunk column lies by one of its rivers. Only <see cref="TerrainGenerator.Compute(int, int)"/> fills

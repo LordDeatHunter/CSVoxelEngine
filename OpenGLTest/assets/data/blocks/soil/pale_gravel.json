@@ -1,5 +1,6 @@
 {
-  // The bed of the sky's balancing stones (SkyBiomes, Dynamic worlds): fine pale gravel. A hoe rakes it into lines, and
+  // The bed of the sky's balancing stones (SkyBiomes, Dynamic worlds): fine pale gravel. Also the scree
+  // under the dry lands' gray rock towers (WorldGen/DryTowers). A hoe rakes it into lines, and
   // every further stroke turns them an eighth of a turn: raked_gravel, _falling, _across, _rising, and round again.
   // Placeholder tiles (USER_TODO.md).
   "name": "Pale Gravel",

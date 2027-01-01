@@ -331,6 +331,9 @@ public static class TreeGenerator
         // A rock tower stands in open ground (Ranges)
         if (RockTowers.ClearsTree(x, z, own / density))
             return false;
+        // Nor on the dry towers or their scree slopes, and few round them
+        if (DryTowers.DryTowerSites.ClearsTree(x, z, own / density))
+            return false;
         // Nor on a wild massif's bare faces and risers
         if (WildMassifs.ClearsTree(x, z))
             return false;

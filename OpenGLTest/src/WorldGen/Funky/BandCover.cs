@@ -38,4 +38,8 @@ internal enum BandCover : byte
     /// <summary>A giant leaning rock (<see cref="LeaningRocks.LeaningRockColumns"/>): plain rock with patches of cobble and no
     /// strata, the ground under its overhang keeping the column's own cover.</summary>
     Boulder,
+
+    /// <summary>A dry tower or a boulder fallen off one (<see cref="DryTowers.DryTowerColumns"/>): bare through, painted in its own
+    /// rock.</summary>
+    DryRock,
 }
