@@ -36,43 +36,30 @@ public static class LightingConfig
     // fill cost ever shows up: halving it keeps silhouettes at about 0.7 block per texel.
     public const int FarShadowMapSize = 2048;
 
-    // The far map is cached and re-rendered only when FarShadowReuse asks (PERF_TODO F3).
-    // Half-extent, as a share of FarShadowRadiusBlocks, of the light-space square around the held
-    // far center in which the look-following target may wander before the box re-centers. It must
-    // keep the near box's fade band inside the far core while the center is held (ShadowCascadeTests
-    // checks it), and a re-center moves the far box's own fade band by up to this much in one frame,
-    // so the far-shadow pop check bounds it from above.
-    public const float FarShadowReuseInnerFraction = 0.25f;
+    // The share of a cascade's half-extent sampled at full strength, before the box edge fades it out. Must match the
+    // smoothstep in test-fragment.glsl's CascadeLookup.
+    public const float ShadowCoreShare = 0.85f;
 
-    // Eye travel along the key light, as a share of the far radius, before the far map re-renders.
-    // The box is 4r deep along the light, so a quarter radius keeps every caster above a held box
-    // well inside its depth range.
-    public const float FarShadowReuseDepthMarginFraction = 0.25f;
+    // How long one far shadow map takes to draw, a share of its casters a frame, and the blend from the map before it to
+    // arrive (FarShadowMaps), at High Shadow Quality and up and at Medium. The sun turns the far shadows by 2.2 far texels
+    // (0.34 block each) a second at the box edge by day and 3.3 by night, and the two maps of a blend have to stay about
+    // a texel apart to read as one moving edge. A changed far caster shows within twice this time. The far pass's cost a
+    // second goes with its inverse, whatever the frame rate.
+    public const float FarShadowSeconds = 0.25f;
+    public const float FarShadowSecondsMedium = 0.5f;
 
-    // Key-light turn, in far texels at the box edge, a cached far map may lag the sun by. Half a
-    // texel keeps the stale silhouettes under the texel the map already quantizes them to.
-    public const float FarShadowReuseMaxTurnTexels = 0.5f;
+    // The same while the look has left the newest map's box center behind by more than this share of the far radius: a
+    // fast turn or flight.
+    public const float FarShadowHurrySeconds = 0.2f;
+    public const float FarShadowHurryFraction = 0.25f;
 
-    // The oldest a far map may get, in frames, whatever else holds still: bounds how long the
-    // frozen leaf sway and any change the other causes miss can stay visible.
-    public const int FarShadowReuseMaxFrames = 30;
+    // Eye travel along the key light, as a share of the far radius, past which a far map no longer serves. The box is 4r
+    // deep along the light, so a quarter radius keeps every caster above a held box well inside its depth range.
+    public const float FarShadowDepthMarginFraction = 0.25f;
 
-    // Frames since the last far render before a caster geometry change (an opaque chunk or LOD
-    // upload or free, a LOD burial flip) forces another, so the bumps of a streaming burst batch
-    // into one render. Measured on perf-fly (PERF_TODO F3): the version moves on about two frames in
-    // three while streaming, so 1 re-rendered the full far box on two frames in three (shadowFar
-    // GPU ~1.6x the culled every-frame pass) and 2 broke even; 4 halves it. A new chunk's far
-    // shadow arrives at most three frames late, far outside the near cascade.
-    public const int FarShadowReuseGeometryMinFrames = 4;
-
-    // The turn, age and geometry limits above at the Medium shadow quality (GameSettings.ShadowQuality). The sun
-    // turns ~5 far texels a second (DayLengthSeconds), so half a texel re-rendered the whole far box ~5 times a
-    // second at any frame rate, and random ticks change a caster inside the box every few frames in a settled
-    // world; Medium lets the far silhouettes (beyond the near box) step by up to ~0.7 block at the box edge about
-    // once a second and a far caster change show up to FarShadowReuseGeometryMinFramesMedium frames late (PERF F33).
-    public const float FarShadowReuseMaxTurnTexelsMedium = 2f;
-    public const int FarShadowReuseMaxFramesMedium = 120;
-    public const int FarShadowReuseGeometryMinFramesMedium = 20;
+    // How far, in far texels at the box edge, the key light may stand from a map's own before the clock must have jumped
+    // and the map is drawn anew in one frame: a few seconds of the day.
+    public const float FarShadowMaxTurnTexels = 12f;
 
     // Whether the depth-only shadow pass runs at all (false leaves the world fully lit)
     public const bool ShadowsEnabled = true;

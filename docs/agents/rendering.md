@@ -709,9 +709,26 @@ word, the way to the plant's stem and its height. The whole plant leans by where
 the root stays and a two-cell plant bends as one; inside the body the lean shrinks to 0 at its middle and the plant is
 pressed down instead. It does not read `uSwayStrength`. Hanging plants and cells in a column of their own kind (kelp) get no
 code, nor does a plant block without `sway` (the Lost Garden's, the petrified ones, cactus). `ChunkOccupancy` and
-`FrustumLanes`' margin count the lean; a cached far shadow map shows it late, as it does the sway. Constants:
+`FrustumLanes`' margin count the lean; a far shadow map shows it late. Constants:
 `FloraPushConfig`. `visual-examples/flora-push.json` (the `florapush` op) films
 every level.
+
+**Far shadows glide.** Past the near shadow box (90 blocks, drawn every frame) everything throws its shadow through the far
+cascade, whose whole box costs far too much for every frame. `FarShadowMaps` keeps three maps of it: `SampleShadow` samples two
+finished ones (units 7 and 18) and blends from the older to the newer by `uShadowFarBlend`, while the third is drawn a share of
+its casters a frame. When the blend arrives the third is done, and they change places, every `FarShadowSeconds` (High and Ultra)
+or `FarShadowSecondsMedium`. Each map is drawn for the sun and the wind of the moment the blend reaches it, so nothing lags, and
+two maps lie about a far texel apart, so the blend reads as one moving edge. A longer time is cheaper but shows two edges at a
+low sun. A changed far caster fades in within two maps; near the player the near box shows an edit at once.
+- **Shares**: a caster's turn goes by its 64-block column (`TurnOf`), for chunks and far terrain alike, or a volume passing from
+  one to the other meanwhile would be missed by both. What `Due` lists and `ShadowPass` did not draw (the camera saw no sky)
+  drops the maps.
+- **At once**: with no map, a jump of the clock, a teleport, or a near box no longer inside the far core, one map is drawn whole
+  in a frame for the sun as it stands, so what was shadowed stays so. A box the look has only turned away from hurries
+  (`FarShadowHurrySeconds`) instead.
+- **Nothing else steps** with the clock: the near cascade, the clouds' shade (`uCloudDrift`, a filtered map), the sun's color and the
+  ambient are all functions of the frame's own time. A client's clock nears the server's reports (`WorldClock.FollowLightingTime`).
+- `visual-examples/far-shadow.json`: compare neighboring shots; each pair must differ about as much as the next.
 
 **Contact AO (SH-28).** A cheap screen-space contact AO darkens the crevices the baked vertex AO
 cannot see — where pebbles, branch piles and other per-quad emitters meet the ground, and inner

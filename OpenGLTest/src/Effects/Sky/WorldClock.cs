@@ -1,3 +1,4 @@
+using System;
 using Silk.NET.Windowing;
 
 namespace VoxelEngine.Effects.Sky;
@@ -9,6 +10,9 @@ namespace VoxelEngine.Effects.Sky;
 internal sealed class WorldClock(IWindow? window, bool clientMode)
 {
     private double _headlessTime;
+
+    // How far the lighting clock still is behind the server's last report (FollowLightingTime)
+    private double _behind;
 
     /// <summary>The window clock, or the headless one: every gameplay time read goes through this.</summary>
     internal double Now => window?.Time ?? _headlessTime;
@@ -27,9 +31,21 @@ internal sealed class WorldClock(IWindow? window, bool clientMode)
     /// </summary>
     public double LightingTime => Now + TimeOffset;
 
-    /// <summary>Sets the lighting clock so <see cref="LightingTime"/> reads <paramref name="time"/>
-    /// (a client following the server's day clock).</summary>
-    public void SetLightingTime(double time) => TimeOffset = time - Now;
+    /// <summary>Sets the lighting clock so <see cref="LightingTime"/> reads <paramref name="time"/>.</summary>
+    public void SetLightingTime(double time)
+    {
+        TimeOffset = time - Now;
+        _behind = 0;
+    }
+
+    /// <summary>A client's report of the server's day clock. Reports come once a second, each as late as its packet, so a
+    /// small error is worked off over the next ones (<see cref="Advance"/>): set outright it would jerk the clouds' shadows,
+    /// the waves and the leaves once a second. A large one (the time command, a join) is set.</summary>
+    internal void FollowLightingTime(double time)
+    {
+        _behind = time - LightingTime;
+        if (Math.Abs(_behind) > NetworkConfig.NetClockSetSeconds) SetLightingTime(time);
+    }
 
     /// <summary>Holds the lighting clock still for a paused frame: the window clock keeps running, so
     /// the offset gives that time back. A client follows the server's day clock and is left alone.</summary>
@@ -40,9 +56,14 @@ internal sealed class WorldClock(IWindow? window, bool clientMode)
         TimeOffset -= deltaTime;
     }
 
-    /// <summary>Adds a frame to the headless clock; nothing with a window, whose clock runs by itself.</summary>
-    internal void AdvanceHeadless(double deltaTime)
+    /// <summary>One frame: the headless clock's step (a window's runs by itself), and a client's nearing of the server's
+    /// clock.</summary>
+    internal void Advance(double deltaTime)
     {
         if (window == null) _headlessTime += deltaTime;
+        if (_behind == 0) return;
+        var step = _behind * Math.Min(1.0, deltaTime * NetworkConfig.NetClockFollowRate);
+        TimeOffset += step;
+        _behind -= step;
     }
 }

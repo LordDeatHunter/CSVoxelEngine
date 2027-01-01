@@ -160,8 +160,6 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     private uint _vbo;
     private uint _quadIndices;
     private int _indexedQuads;
-    private int _drawSetChanges;
-
     // Null for plain storage (no driver support or a refused reservation)
     private readonly SparseBufferPages? _sparse;
     private readonly int _reserveUnits;
@@ -234,21 +232,6 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// <summary>Allocate plus free calls since construction (diagnostics; see
     /// <see cref="GeometryAllocator.AllocatorCalls"/>).</summary>
     public long AllocatorCalls => _allocator.AllocatorCalls;
-
-    /// <summary>
-    /// Moves whenever the set of geometry this pool's passes draw may have changed: every slice
-    /// handed out or returned (<see cref="GeometryAllocator.ContentVersion"/>) plus every
-    /// <see cref="NoteDrawSetChange"/>. Compared for equality only. Main thread only, like
-    /// <see cref="Upload"/> and <see cref="Free"/>. A grow does not move it, because slice offsets
-    /// survive the copy.
-    /// </summary>
-    public int ContentVersion => unchecked(_allocator.ContentVersion + _drawSetChanges);
-
-    /// <summary>
-    /// Records that a slice owner started or stopped being drawn without an upload or a free (a
-    /// LOD region's burial flip), so <see cref="ContentVersion"/> moves.
-    /// </summary>
-    public void NoteDrawSetChange() => _drawSetChanges = unchecked(_drawSetChanges + 1);
 
     /// <summary>The vertices <paramref name="units"/> hold, in MB (diagnostics).</summary>
     internal static long Megabytes(int units) => (long)(VertexBytes(units) >> 20);

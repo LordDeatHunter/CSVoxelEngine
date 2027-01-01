@@ -2,8 +2,8 @@ namespace VoxelEngine.Settings;
 
 /// <summary>
 /// The Shadow Quality option's levels (<see cref="GraphicsOptions.ShadowQuality"/>), cheapest first. They change the
-/// far shadow cascade, the one past the near box: High re-renders its cached map as soon as the sun has turned half
-/// a far texel (the factory look); Medium lets it lag the sun a little more and age longer, for far fewer re-renders;
+/// far shadow cascade, the one past the near box: High draws a new map of it several times a second and glides from one
+/// to the next (<see cref="VoxelEngine.Rendering.FarShadowMaps"/>); Medium takes twice as long for each, for half the cost;
 /// Low draws no far cascade, so shadows end with the near box. Ultra is High with the chunk casters' leaf alpha test
 /// sampling the atlas with anisotropy (<see cref="AnisotropicCasters"/>); the near cascade is otherwise the same at
 /// every level.

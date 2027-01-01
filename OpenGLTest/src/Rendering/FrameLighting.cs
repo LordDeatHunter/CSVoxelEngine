@@ -571,7 +571,7 @@ internal sealed class FrameLighting
         // (the scene copy captures it). Only an opaque fluid still hides it.
         _sunVisibility *= 1f - murkWet;
         _moonVisibility *= 1f - murkWet;
-        UpdateShadowCamera(camera, moonLit);
+        UpdateShadowCamera(camera, moonLit, dt);
 
         // Inside a drawn cloud the layer fades out and a uniform mist lit like the cloud closes in (CloudInterior, the
         // veil below); the sun's camera effects go with the view of it
@@ -697,31 +697,25 @@ internal sealed class FrameLighting
     /// the camera and looking down the sun direction. <see cref="ShadowCascade.StepCenter"/> carries
     /// that center forward in whole shadow texels, or the sub-texel drift as the player walks
     /// makes every shadow edge crawl. Each cascade steps its own center on its own texel lattice.
-    /// The near cascade follows the camera every frame. The far cascade is a cached map: its
-    /// center and view-proj are held (<see cref="ShadowCascade.UpdateReused"/>) and it is
-    /// re-rendered only on a <see cref="FarShadowReuse"/> cause (no map, the moonlight handover,
-    /// a key-light turn, a re-center, eye depth along the light, age or a caster geometry change,
-    /// <paramref name="moonLit"/> naming the handover), within the Shadow Quality's tolerance
-    /// (<see cref="FarShadowReuse.Tolerance.Of"/>); at Low there is no far cascade at all. The
-    /// decision is made here rather than in
-    /// <see cref="ShadowPass"/> because <see cref="RenderManager.BeginFrame"/> uploads the far
-    /// view-proj before the shadow pass runs. When the shadow pass will not run, the far map is
-    /// invalidated so the next frame that does run re-renders it.
+    /// The near cascade follows the camera every frame. The far cascade is a cycle of maps drawn over many frames and
+    /// blended (<see cref="FarShadowMaps"/>), at the Shadow Quality's pace; at Low there is no far cascade at all. The cycle
+    /// moves on here rather than in <see cref="ShadowPass"/> because <see cref="RenderManager.BeginFrame"/> uploads the far
+    /// view-projs and their blend before the shadow pass runs. When the shadow pass will not run, the far maps are
+    /// dropped, and the next frame that does run draws one whole.
     /// </summary>
-    private void UpdateShadowCamera(Camera? camera, bool moonLit)
+    private void UpdateShadowCamera(Camera? camera, bool moonLit, float dt)
     {
         var quality = GameSettings.ShadowQuality;
         FarCascadeOn = quality > ShadowQualities.Low;
         if (camera == null || _shadowStrengthDry <= 0f || !FarCascadeOn)
-            _owner.FarShadow.Invalidate();
+            _owner.FarShadows.Invalidate();
         if (camera == null || _shadowStrengthDry <= 0f)
             return;
 
         _owner.NearShadow.Update(camera.RenderEye, camera.ViewDirection, _sunDir);
         if (!FarCascadeOn)
             return;
-        _owner.FarShadow.UpdateReused(camera.RenderEye, camera.ViewDirection, _sunDir, moonLit, _owner.FarCasterVersion,
-            FarShadowReuse.Tolerance.Of(quality));
+        _owner.FarShadows.Update(camera.RenderEye, camera.ViewDirection, _timeD, dt, moonLit, FarShadowMaps.SecondsOf(quality));
     }
 
     /// <summary>Whether the far shadow cascade is drawn and sampled this frame (Shadow Quality above Low), set by
@@ -766,7 +760,7 @@ internal sealed class FrameLighting
         _mist = MistParams.None;
         _inCloud = 0f;
         _veil = MistVeil.None;
-        // The cached far map holds the released world's terrain.
-        _owner.FarShadow.Invalidate();
+        // The far maps hold the released world's terrain.
+        _owner.FarShadows.Invalidate();
     }
 }

@@ -955,11 +955,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   and its uniform locations; Use(viewProj), Draw, DrawRange
       EmissiveTextures.cs      # which item sprites and entity skins glow: texture -> (mask, strength), read by
                                #   RenderManager.SetDrawUniforms off the draw's unit-0 binding
-      FarShadowReuse.cs        # the GL-free gate behind the far cascade's reuse: re-render on no map, the moonlight
-                               #   handover, a key-light turn, a re-center, eye depth along the light, age or a caster
-                               #   geometry change (LightingConfig.FarShadowReuse*), within the Shadow Quality's
-                               #   Tolerance (High: the factory limits; Medium: a looser turn, age and caster-change
-                               #   limit, ~5x fewer renders); visual-examples/far-shadow.json
+      FarShadowMaps.cs         # the far shadow cascade's three maps: two blended, the third drawn a share of its casters a
+                               #   frame (Due, TurnOf, MarkDrawn) for where the sun will be (LightingConfig.FarShadow*);
+                               #   one whole map at once when the shown ones cannot serve; visual-examples/far-shadow.json
                                #   (VOXEL_TIME=400, shots near 430) is the far-shadow pop check
       AutoRenderScale.cs       # GL-free: the Auto render scale's step controller (whole-frame GPU time vs the frame budget)
       FrameLighting.cs         # the frame's light, sky, fog and eye state, computed once a frame by SetLighting (the
@@ -1012,26 +1010,24 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Shores/ShorePass.cs      # the shore field's two textures and the wave clock's uniforms for the world programs
       Shores/ShoreSheetPass.cs # what a wave spills over level land and throws up a wall, and its drops
       ShadowCascade.cs         # one sun shadow cascade: radius, map size, depth FBO/texture, texel-stepped center (StepCenter) and light view-proj;
-                               #   LightAxes, TargetOf; the far one is cached: UpdateReused holds its center and view-proj
-                               #   until FarShadowReuse asks for a render, MarkRendered confirms it, Invalidate drops it
+                               #   LightAxes, TargetOf; the far cascade is three of them (FarShadowMaps)
       ShadowCasterCull.cs      # GL-free: which chunk casters can reach a near shadow texel any consumer samples
                                #   this frame (camera and mirror pyramids in light space, PCF/normal-offset reach,
-                               #   sway and overhang growth); the near cascade only (the cached far map draws its
-                               #   whole box); its class doc lists every consumer of units 1 and 7
+                               #   sway and overhang growth); the near cascade only (a far map draws its
+                               #   whole box); its class doc lists every consumer of units 1, 7 and 18
       ShadowPass.cs            # depth-only directional shadow passes (RenderShadows, which times
                                #   itself as shadowNear/shadowFar) run first
                                #   each frame into two cascades: the near one (90 blocks, unit 1)
                                #   with chunk and entity casters, then a coarse far one (352
-                               #   blocks, unit 7) with chunk casters plus the LOD
+                               #   blocks, units 7 and 18) with chunk casters plus the LOD
                                #   regions (foliage cast opaque via uOpaqueCasters, no entities);
                                #   SampleShadow in test-fragment.glsl reads the near map and
                                #   blends in one far tap where the near box fades out, and LOD
                                #   fragments receive the far cascade through the same path
-                               #   (the two ShadowCascades are RenderManager's, built by CreateShadowMap);
-                               #   the far map is cached: it is re-rendered only on frames FarShadowReuse
-                               #   asks for (decided in FrameLighting.UpdateShadowCamera, since BeginFrame
-                               #   uploads uLightViewProjFar first) and skipped otherwise, and a re-render
-                               #   draws every chunk and LOD caster in its cascade box with no receiver cull;
+                               #   (the near ShadowCascade and the FarShadowMaps are RenderManager's, built by CreateShadowMap);
+                               #   a frame draws only the share of a far map FarShadowMaps says is due (decided in
+                               #   FrameLighting.UpdateShadowCamera, since BeginFrame uploads the far view-projs and
+                               #   their blend first), every chunk and LOD caster in its box with no receiver cull;
                                #   near chunk casters are culled to the box and then to the receiver hull
                                #   (ShadowCasterCull, pixel-identical), so a new shadow-map consumer or a
                                #   new world-program view must add its pyramid there or call KeepAll;
@@ -1175,13 +1171,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   batch and the cloud tile runs
         ChunkGeometryPool.cs   # the shared chunk vertex buffers (opaque, translucent, LOD):
                                #   BufferStorage VBO+VAO and one QuadIndices buffer, NamedBufferSubData uploads in 64 KB pieces, grow by committing
-                               #   sparse pages in place (SparseBufferPages) or else by copy;
-                               #   ContentVersion (moves on every upload, free and NoteDrawSetChange, a LOD
-                               #   visible-run change), summed by RenderManager.FarCasterVersion for the far shadow
+                               #   sparse pages in place (SparseBufferPages) or else by copy
         SparseBufferPages.cs   # GL_ARB_sparse_buffer, loaded by name: reserve a sparse buffer, commit its pages
         GeometryAllocator.cs   # GL-free first-fit free list with coalescing, in units of
-                               #   64 vertices; hands out the pools' GeometrySlices;
-                               #   ContentVersion moves on every successful allocate and free, never on Grow
+                               #   64 vertices; hands out the pools' GeometrySlices
         QuadIndices.cs         # GL-free: the one index pattern of every pooled mesh (quads in order), its fill and its check
         MeshBufferPool.cs      # recycles the vertex and index lists a mesh build fills, by size class, and its per-thread build scratch
         ListShelf.cs           # one kind of MeshBufferPool list by size class: per-thread stacks over locked shared ones,

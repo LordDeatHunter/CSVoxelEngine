@@ -506,7 +506,7 @@ variants in one process (~100 frames a variant per 5 s window), so every variant
 |---|---|---|---|
 | 1 | `worldPass` | 11.05 | Opaque chunk run ~10.4 + Hi-Z culls 0.36 (two splits). Vertex stage ~3.2 (every vertex pushed off screen), fragment shading ~4.2 before F45 (a fragment stage cut to its albedo: 8.2 of 12.4), of which point lights 2.1 (F45 removed them where no light reaches), the PCF shadow taps 0.8, the leaf backlight 0.25, the cloud shadow 0.2, fog and grass shimmer ~0; the water code compiled in 0.75 (F47). Not per-fragment: blending off, the glow target (F44 notes) and anisotropy 1/4/16 changed nothing. Without the Hi-Z cull the run costs 23.5 instead of 12.4 |
 | 2 | `shadowNear` | 6.63 | Chunk casters ~6.2: fill-bound, not vertex-bound (vertices alone 2.35; a quarter-size viewport 2.8; no alpha-test fetch 3.75). The fetch is the anisotropic atlas sample (F43, below High now), the order costs ~0.2-0.6 (F48) |
-| 3 | `shadowFar` | 2.01 | The cached far map's re-render frames (chunk and LOD casters) |
+| 3 | `shadowFar` | 2.01 | The far map's re-render frames (chunk and LOD casters; spread over the frames since, see F33) |
 | 4 | `lodPass` | 1.15 | The far LOD through the chunk program; the water code 0.13 of it (F47) |
 | 5 | `postPass` | 0.98 | Tonemap + FXAA; a two-pass display image was slower (Ruled out, perf-gl-driver) |
 | 6 | `uiPass` | 0.63 | HUD and the profiler's own glyphs |
@@ -1274,6 +1274,13 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
     ends shadows at the near box's edge (`ShadowCascade.NeverSampled` makes the far lookup's fade 0, no shader change).
   - **Tried and dropped**: an exact far caster watch (a signature over the far box's caster chunks instead of the global
     pool version) saved only ~5% of far renders at 0.36 ms CPU a check; random ticks really do change far casters.
+  - **Replaced 2027-01-01 (branch smooth-light)**: the stale map's steps were visible (every far shadow jumped in one frame,
+    about once a second at Medium, oftener with every caster change). `FarShadowMaps` now blends between two maps while a third
+    is drawn a share of its casters a frame, one every 0.5 s at Medium and 0.25 s at High; `FarShadowReuse` and its tolerances are
+    gone. Settled at (0.5, 110, 0.5), 1920x1061, T1000, Medium preset, both qualities as arms of one process, before one
+    healthy run (a second was lost to a starved machine) and after two: `shadowFar` GPU mean 0.27 -> 0.27 ms at Medium and
+    1.14 -> 0.46-0.53 at High, its p99 5.06 -> 1.2 and 5.81 -> 1.5-1.8, its worst frame 6.3 -> 1.5 at Medium. `worldPass`
+    (one more far tap past the near box) 8.66 -> 8.2-8.6, within noise. Two more 2048x2048 depth maps: about 32 MB of GPU memory.
 
 - **One host scan for the vein ores (G14, 2026-12-21, branch perf-g14)**. Malachite, coal, hematite, tin and the
   four `LayeredOres` each scanned all 4,096 cells for hosts. `OreVeins` now runs them over one `OreHostScan`: per
@@ -1624,7 +1631,7 @@ and steps the far key light by under half a texel between renders).
 - **F1 shadow split.** `shadowNear`/`shadowFar` rows; far was ~59% of shadow GPU (2.56 / 3.75 ms).
 - **F2 receiver-volume caster cull** (`ShadowCasterCull`): `shadowNear` 2.60 -> 1.71 ms, `shadowFar`
   3.89 -> 1.50 ms. Every consumer of shadow units 1 and 7 must add its pyramid there or call `KeepAll`.
-- **F3 far cascade reuse** (`FarShadowReuse`): `shadowFar` 2.60 -> 1.30 ms, ~79% of frames skipped;
+- **F3 far cascade reuse** (`FarShadowReuse`, since replaced by `FarShadowMaps`, see F33): `shadowFar` 2.60 -> 1.30 ms, ~79% of frames skipped;
   `FarShadowReuseGeometryMinFrames` 1 lost, 2 a wash, 4 won. **Trap:** `GpuPassTimer`'s 3-slot ring drops
   results not ready three frames later, mostly the expensive frames, so a pass whose cost alternates must
   be measured with a temporary 8-slot ring in both trees.
@@ -1880,7 +1887,7 @@ and steps the far key light by under half a texel between renders).
 - Reflection geometry cutoff (capping mirrored chunks/LOD at 192 blocks): leaves a seam the wave
   offset turns into flicker. F6 (landed) differs: it drops only geometry the clip already discards.
 - Half-rate NEAR shadow map: the reflection samples it every frame, so mirrored shading steps at
-  fps/2. The far cascade is cached instead (F3, landed), which is not a fixed rate.
+  fps/2. The far cascade blends between maps drawn over many frames instead (F33).
 - GPU compute frustum cull without occlusion (old Phase 5): removes only CPU cull+sort+fill, ~2% of
   the T1000 frame (worldPass 0.50, shadows 0.26, waterPass 0.09, reflect 0.83 ms). Pays only with GPU
   occlusion (F9) or in a CPU-bound profile above ~1 ms.
