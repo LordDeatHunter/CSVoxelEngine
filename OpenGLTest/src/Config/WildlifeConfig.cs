@@ -96,6 +96,30 @@ public static class WildlifeConfig
     public const int FlyerPerchSamples = 20;
     public const float FlyerPerchSearchRadiusBlocks = 14f;
     public const float FlyerPerchSeekSeconds = 10f;
+    // It comes in from PerchApproachBlocks over its foothold, takes hold once it is over it within PerchGraspBlocks on the
+    // level and eases onto it at PerchSettleRate. Two birds keep PerchSpacingShare of their bodies' widths apart. One whose
+    // foothold or ground has been gone for PerchLostSeconds flies off.
+    public const float PerchApproachBlocks = 0.8f;
+    public const float PerchGraspBlocks = 0.3f;
+    public const float PerchSettleRate = 12f;
+    public const float PerchSpacingShare = 0.85f;
+    public const float PerchLostSeconds = 0.15f;
+    // A bird's favorite perch is a wire (PerchFinder.Wire): a seat every WireSeatStepBlocks, WireSeatEndBlocks clear of the
+    // connectors, where the line climbs no more than WireSeatMaxSlope, and rather within WireCompanyBlocks of another bird. It
+    // faces across the wire, give or take half of WireSeatTurnRadians, and stays WireRestFactor times as long as elsewhere. One that was shocked flees for WireFrightSeconds and for
+    // good rests no nearer than WireShyBlocks to any wire, unless it found no other ground for WireShySeekSeconds. Leaving a
+    // wire, it minds no other one for WireLeaveSeconds.
+    public const float WireSeatStepBlocks = 0.4f;
+    public const float WireSeatEndBlocks = 0.8f;
+    public const float WireSeatMaxSlope = 0.5f;
+    public const float WireCompanyBlocks = 1.5f;
+    public const float WireCompanyBonus = 3f;
+    public const float WireSeatTurnRadians = 0.6f;
+    public const float WireRestFactor = 3f;
+    public const float WireFrightSeconds = 4f;
+    public const float WireShyBlocks = 4f;
+    public const float WireShySeekSeconds = 40f;
+    public const float WireLeaveSeconds = 1.5f;
 
     // --- Sleep (AnimalSleep, Animal.TickSleep) ---
     // A species whose model has a sleep clip sleeps at night. Each animal rolls its own bedtime in
@@ -965,7 +989,7 @@ public static class WildlifeConfig
     // BirdThiefReach and leaves the next alone for BirdThiefCooldownSeconds. A floater (a paddle speed above 0: the
     // duck) comes down on open water when some is near and paddles about there at that speed. A tuning is: height,
     // half width, flight (cruise, vertical, acceleration, hover min, hover max, clearance, bob, bob hz), flee range,
-    // tree perch, thief range, paddle speed. A wildlife turn that picks a species with a group above 1 (the parrot's pair) places the rest of the
+    // tree perch, wire perch, thief range, paddle speed. A wildlife turn that picks a species with a group above 1 (the parrot's pair) places the rest of the
     // group within CompanySpreadBlocks of the first.
     public const float BirdFleeSpeedFactor = 1.4f;
     public const float BirdFleeLeadBlocks = 10f;
@@ -981,7 +1005,7 @@ public static class WildlifeConfig
             ThiefRangeBlocks: 14f);
     public static readonly BirdTuning DuckTuning =
         new(0.45f, 0.3f, new FlightTuning(6.5f, 4.5f, 9f, 2.5f, 5f, 0.4f, 0.15f, 0.8f), 6f, TreePerch: false,
-            PaddleSpeed: 1.6f);
+            WirePerch: false, PaddleSpeed: 1.6f);
     public static readonly BirdTuning ParrotTuning =
         new(0.5f, 0.3f, new FlightTuning(6.5f, 5f, 9f, 2.5f, 5f, 0.4f, 0.15f, 0.9f), 6f, TreePerch: true);
     public const float OwlSpawnWeight = 0.5f;

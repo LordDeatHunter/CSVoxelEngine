@@ -96,6 +96,11 @@ A bare wire is live while its network has a source with power: a turning dynamo 
 `electrocuted` effect to whoever's body comes within `ShockBlocks` of one, anywhere along the sag. The effect does the rest:
 a share of health a tick, sparks, the icon, the cause of death. Creative players are spared. Insulated wire never shocks.
 
+Birds like to sit on wires and cannot tell a live one ("Footholds and wires" in `entities.md`). One on a wire, flying to it or just off it
+answers for that wire alone (`FlyingAnimal.WireAtFeet`), so a bird on rubber is safe with a live bare wire beside it. A shocked
+mob is told (`Mob.OnShocked`): a bird squawks, flees and never sits on a wire again. The effect's share of health is the same as
+for anybody, 1 HP a tick for a crow of 8, so a healthy bird lives to remember it.
+
 **Insulated wire** is made only in the assembler: `recipes/assemble/` holds recipes no bench lists
 (`ContentRegistry.AssemblyRecipes`, appended to the assembler's in `MachineRecipes`).
 

@@ -127,14 +127,11 @@ internal sealed class WirePasses : IDisposable
         foreach (var id in _wires.Keys.Where(id => graph.Span(id) == null).ToList()) _wires.Remove(id);
         foreach (var (id, span) in graph.Spans)
             if (!_wires.ContainsKey(id) && _strands.TryGetValue(span.ItemId, out var strand))
-                _wires[id] = Build(span.Curve, strand, span.ItemId);
+                _wires[id] = Build(span.Curve, strand, span.Thickness);
     }
 
-    private static WirePieces Build(WireCurve curve, uint strand, ushort itemId)
+    private static WirePieces Build(WireCurve curve, uint strand, float thickness)
     {
-        var thickness = ItemRegistry.TryGet(itemId)?.Wire is { Insulated: true }
-            ? ElectricConfig.InsulatedThickness
-            : ElectricConfig.WireThickness;
         var models = new Matrix4x4[curve.Segments];
         for (var i = 0; i < models.Length; i++)
         {

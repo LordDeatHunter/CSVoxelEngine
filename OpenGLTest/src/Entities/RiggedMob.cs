@@ -653,6 +653,22 @@ public abstract class RiggedMob : Mob
         LeanIntoFlight(deltaTime);
     }
 
+    /// <summary>One frame of a body at rest on something that is no block to its sweep (a bird on a wire or a thin branch): it
+    /// eases onto <paramref name="feet"/> at <paramref name="rate"/> and stays exactly there, as if on the ground, with no
+    /// gravity.</summary>
+    protected void HoldAt(Vector3 feet, float rate, float deltaTime)
+    {
+        var center = feet + new Vector3(0f, BodyHeight * 0.5f, 0f);
+        Position = Vector3.DistanceSquared(Position, center) < 1e-6f ? center : Position.Damp(center, rate, deltaTime);
+        _velocity = Vector3.Zero;
+        IsGrounded = true;
+        _inWater = false;
+        _hitWall = false;
+        AdvancePose(deltaTime);
+        _lean = MathUtils.Damp(_lean, 0f, 8f, deltaTime);
+        _bank = MathUtils.Damp(_bank, 0f, FlightLeanRate, deltaTime);
+    }
+
     /// <summary>The pose of a body its rider moves (<see cref="Player.Riding.MountMotion"/>): it takes the rider's
     /// <paramref name="center"/>, <paramref name="velocity"/>, <paramref name="facing"/> and footing as they are, with
     /// no AI and no sweep of its own; its clocks and clips advance in <see cref="TickCarried"/>.</summary>

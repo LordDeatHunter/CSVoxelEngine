@@ -1,6 +1,8 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Electricity;
+using VoxelEngine.Entities.Wildlife.Perching;
 
 namespace VoxelEngine.Entities.Wildlife;
 
@@ -13,7 +15,10 @@ namespace VoxelEngine.Entities.Wildlife;
 /// for that target (<see cref="StaysPerchedNear"/>). The locomotion clips follow the state
 /// (<see cref="EntityAnimator.SetGait"/>), and since a client cannot tell a hovering body from a sitting one,
 /// the state rides the animal's <see cref="Posture"/> to its mirror. Drowsy at night
-/// (<see cref="Animal.IsDrowsy"/>) it comes down at once and stays down, asleep on its perch. Main thread only.
+/// (<see cref="Animal.IsDrowsy"/>) it comes down at once and stays down, asleep on its perch. On a branch or a wire it is
+/// held at a <see cref="Foothold"/>, its feet on what is drawn, until that is gone. A species that
+/// <see cref="LikesWires"/> would rather sit on a wire than anywhere, until one shocks it: that bird fears every wire from
+/// then on (<see cref="FearsWires"/>, saved with it). Main thread only.
 /// </summary>
 public abstract class FlyingAnimal : Animal
 {
@@ -25,6 +30,19 @@ public abstract class FlyingAnimal : Animal
     private float _postureTimer;
     private Vector3? _perchSpot;
     private bool _perchSearched;
+
+    // Where it flies to sit, and where it sits: a foothold, or null for ground its own body rests on
+    private Foothold? _goal;
+    private Foothold? _foothold;
+    private bool _footingSought;
+    private float _lostSeconds;
+
+    // The wire it just left, which it is still beside
+    private WireSpan? _leftWire;
+    private float _leaveSeconds;
+
+    private float _frightSeconds;
+    private Vector3 _frightAt;
 
     protected FlyingAnimal(EntityType type, Vector3 position, FlightTuning flight, bool spawnIn)
         : base(type, position, flight.CruiseSpeed, spawnIn, flight)
@@ -66,10 +84,70 @@ public abstract class FlyingAnimal : Animal
         if (_perched && !Animation.IsActionPlaying && !IsDying) TakeOff();
     }
 
+    /// <summary>What finds it a wire and a place no other bird has; null on a client and in tests, where it knows trees and
+    /// ground alone.</summary>
+    internal PerchFinder? PerchFinder { get; set; }
+
+    /// <summary>Where its feet rest or are about to, null while it flies about or stands on plain ground: a place no other
+    /// bird takes.</summary>
+    internal Vector3? RestingPoint => (_foothold ?? _goal)?.Point;
+
+    /// <summary>The wire it sits on, flies to or just left, the only one that can shock it then; null for any other bird.</summary>
+    internal WireSpan? WireAtFeet =>
+        ((_foothold ?? _goal) as WireFoothold)?.Span ?? (_leaveSeconds > 0f ? _leftWire : null);
+
+    /// <summary>Whether its species likes to sit on wires, whatever they carry, and learns from a shock. False by default.</summary>
+    protected virtual bool LikesWires => false;
+
+    /// <summary>Whether its species would rather sit in a tree than on the ground. False by default.</summary>
+    protected virtual bool LikesTrees => false;
+
+    /// <summary>Whether a wire once shocked it: it never sits on any wire again, nor rests near one. Its own lesson, saved
+    /// with it (<see cref="SavedHabit"/>) and told to no other bird.</summary>
+    public bool FearsWires { get; private set; }
+
+    /// <summary>Whether it is fleeing a wire that just shocked it.</summary>
+    public bool IsFrightened => _frightSeconds > 0f;
+
+    /// <inheritdoc />
+    internal override int? SavedHabit => FearsWires ? 1 : null;
+
+    /// <inheritdoc />
+    internal override void RestoreHabit(int saved) => FearsWires = saved != 0;
+
+    /// <inheritdoc />
+    public override bool HoldsOn => _foothold != null;
+
+    /// <inheritdoc />
+    public override void OnShocked(Vector3 wire)
+    {
+        if (!LikesWires || IsDying) return;
+        if (!IsFrightened && HitSoundGroup is { } squawk) Voice(squawk);
+        FearsWires = true;
+        _frightSeconds = WildlifeConfig.WireFrightSeconds;
+        _frightAt = wire;
+        WakeUp();
+        if (_perched) TakeOff();
+        _goal = null;
+    }
+
+    /// <inheritdoc />
+    public override void Shove(Vector3 direction, float speed)
+    {
+        // Pushed off its branch or its wire it takes to the air
+        if (_foothold != null && !IsDying)
+        {
+            WakeUp();
+            TakeOff();
+        }
+        base.Shove(direction, speed);
+    }
+
     /// <summary>Whether it sits on the ground rather than flies.</summary>
     public bool IsPerched => _perched;
 
-    /// <summary>Whether it is after somebody; a mirror knows it too (<see cref="Posture"/>).</summary>
+    /// <summary>Whether it is after somebody, or beats its wings as hard: fleeing a wire, or coming in to a perch. A mirror
+    /// knows it too (<see cref="Posture"/>).</summary>
     public bool IsChasing => _chasing;
 
     /// <summary>The idle and moving clips it plays on the ground.</summary>
@@ -98,8 +176,8 @@ public abstract class FlyingAnimal : Animal
     /// <summary>How fast it moves about while down (a duck paddling), 0 for one that sits still.</summary>
     protected virtual float PerchedSpeed => 0f;
 
-    /// <summary>Where it would rather land than on whatever ground lies below (a tree top), or null for any
-    /// ground. Asked once per rest; a spot it cannot reach in time is given up.</summary>
+    /// <summary>Where it would rather land than on whatever ground lies below (a ledge, open water), or null for any
+    /// ground. Asked once per rest, when it has no wire or tree to sit on; a spot it cannot reach in time is given up.</summary>
     protected virtual Vector3? ChoosePerchSpot(ChunkManager chunks) => null;
 
     /// <summary>Somewhere it must fly to instead of resting or wandering (a thief's prize), or null.</summary>
@@ -157,17 +235,28 @@ public abstract class FlyingAnimal : Animal
     {
         if (!IsDying)
         {
+            _frightSeconds = MathF.Max(0f, _frightSeconds - deltaTime);
+            _leaveSeconds = MathF.Max(0f, _leaveSeconds - deltaTime);
             if (target == null && !IsAsleep) IdleTick(deltaTime);
             TickPosture(target, deltaTime, chunks);
-            if (target != null != _chasing)
+            var hurries = target != null || IsFrightened || _goal != null;
+            if (hurries != _chasing)
             {
-                _chasing = target != null;
+                _chasing = hurries;
                 ApplyGait();
             }
         }
 
         if (_perched && !IsDying)
         {
+            SeekFooting(chunks);
+            if (_foothold is { } hold)
+            {
+                if (target == null && hold.Yaw is { } yaw) FaceYaw(yaw, deltaTime);
+                HoldAt(hold.Point, WildlifeConfig.PerchSettleRate, deltaTime);
+                return;
+            }
+
             // Down it is a walker: gravity settles it there and holds it (afloat, when it came down on water), and
             // it stands still unless its species moves about down there
             var speed = PerchedSpeed * MoveFactor;
@@ -175,8 +264,65 @@ public abstract class FlyingAnimal : Animal
             return;
         }
 
+        if (IsFrightened && !IsDying)
+        {
+            Fly(Bird.FleeGoal(Position, _frightAt, HoverHeight), chasing: true, WildlifeConfig.BirdFleeSpeedFactor * MoveFactor,
+                deltaTime, chunks);
+            return;
+        }
+
+        if (_goal is { } goal && target == null && Errand == null && !IsDying)
+        {
+            // Over it first, then down onto it, slower the nearer it is
+            var off = LevelDistance(goal.Point);
+            var over = BodyHeight * 0.5f + (off > WildlifeConfig.PerchGraspBlocks ? WildlifeConfig.PerchApproachBlocks : 0f);
+            Fly(goal.Point + new Vector3(0f, over, 0f), chasing: true, MoveFactor * Math.Clamp(off / 3f, 0.4f, 1f), deltaTime, chunks);
+            return;
+        }
+
         FlyToward(target, Errand ?? _perchSpot ?? wander, deltaTime, chunks);
     }
+
+    private Vector3 FeetNow => Position - new Vector3(0f, BodyHeight * 0.5f, 0f);
+
+    private float LevelDistance(Vector3 point) =>
+        Vector2.Distance(new Vector2(Position.X, Position.Z), new Vector2(point.X, point.Z));
+
+    // Come to rest with its box caught on a limb or an edge, it moves onto what is under it; one that walks about down
+    // there stands as its body does
+    private void SeekFooting(ChunkManager chunks)
+    {
+        if (PerchedSpeed > 0f)
+        {
+            _foothold = null;
+            _footingSought = false;
+            return;
+        }
+        if (_footingSought || !IsGrounded) return;
+        _footingSought = true;
+        _foothold = BlockFoothold.Beside(chunks, Position, HalfExtents);
+    }
+
+    // Whether what it sat on is gone from under it, or it was carried off from there
+    private bool HasLostPerch(float deltaTime, ChunkManager chunks)
+    {
+        if (_foothold is { } hold)
+            return !hold.Holds(chunks) || Vector3.DistanceSquared(hold.Point, FeetNow) > 1.5f * 1.5f;
+        _lostSeconds = _footingSought && IsAirborne ? _lostSeconds + deltaTime : 0f;
+        return _lostSeconds > WildlifeConfig.PerchLostSeconds;
+    }
+
+    // A wire first, then a tree, for a species that likes them. One told to stay comes down where it is, never on a wire,
+    // and one that fears wires keeps away from them.
+    private Foothold? FindFoothold(ChunkManager chunks)
+    {
+        if (LikesWires && !FearsWires && !HoldsPerch && PerchFinder?.Wire(this, chunks) is { } wire) return wire;
+        return LikesTrees
+            ? PerchSearch.Tree(chunks, Position, HalfExtents, point => PerchFinder?.IsTaken(this, point) != true && !IsTooNearWire(point))
+            : null;
+    }
+
+    private bool IsTooNearWire(Vector3 point) => FearsWires && !HoldsPerch && PerchFinder?.IsNearWire(point) == true;
 
     /// <summary>Whether its air time is up and it is flying to the perch it chose
     /// (<see cref="ChoosePerchSpot"/>), the goal <see cref="FlyToward"/> is then given.</summary>
@@ -193,6 +339,12 @@ public abstract class FlyingAnimal : Animal
     {
         _postureTimer -= deltaTime;
         if (IsDrowsy && !_perched) _postureTimer = MathF.Min(_postureTimer, 0f);
+        if (_perched && HasLostPerch(deltaTime, chunks))
+        {
+            WakeUp();
+            TakeOff();
+            return;
+        }
         if (Animation.IsActionPlaying || IsAsleep) return;
 
         if (_perched)
@@ -204,13 +356,27 @@ public abstract class FlyingAnimal : Animal
             return;
         }
 
-        if (!Perches || target != null || (_postureTimer > 0f && !HoldsPerch) || Errand != null) return;
+        if (!Perches || target != null || IsFrightened || (_postureTimer > 0f && !HoldsPerch) || Errand != null) return;
 
-        // Its air time is up: head for a high perch if it likes one, else (or once that has taken too long) any ground
-        if (_perchSpot == null && _postureTimer > -WildlifeConfig.FlyerPerchSeekSeconds && !_perchSearched)
+        // Its air time is up: head for a high perch if it likes one, else (or once that has taken too long) any ground.
+        // One still breaking off a chase flies a frame of calm first.
+        if (_perchSpot == null && _postureTimer > -WildlifeConfig.FlyerPerchSeekSeconds && !_perchSearched && !_chasing)
         {
             _perchSearched = true;
-            _perchSpot = ChoosePerchSpot(chunks);
+            _goal = FindFoothold(chunks);
+            _perchSpot = _goal == null ? ChoosePerchSpot(chunks) : null;
+        }
+
+        if (_goal is { } goal)
+        {
+            if (_postureTimer < -WildlifeConfig.FlyerPerchSeekSeconds || !goal.Holds(chunks)) _goal = null;
+            else if (LevelDistance(goal.Point) > WildlifeConfig.PerchGraspBlocks
+                     || MathF.Abs(FeetNow.Y - goal.Point.Y) > WildlifeConfig.PerchApproachBlocks) return;
+            else
+            {
+                Land(goal);
+                return;
+            }
         }
 
         if (_perchSpot is { } spot)
@@ -220,7 +386,7 @@ public abstract class FlyingAnimal : Animal
                 return;
         }
 
-        if (GroundToLandOn(chunks)) Land();
+        if (GroundToLandOn(chunks)) Land(null);
     }
 
     // Its perch is the pose it stays in
@@ -236,7 +402,7 @@ public abstract class FlyingAnimal : Animal
         if (grounded == _perched || Animation.IsActionPlaying) return;
         if (grounded)
         {
-            Land();
+            Land(null);
             return;
         }
 
@@ -253,19 +419,26 @@ public abstract class FlyingAnimal : Animal
         var bottom = Position.Y - BodyHeight * 0.5f;
         if (FlightSteering.GroundBelow(chunks, Position, bottom, WildlifeConfig.FlyerLandDropBlocks) is not { } depth)
             return false;
+        // One that fears wires holds out for ground away from them, but not for ever
+        if (_postureTimer > -WildlifeConfig.WireShySeekSeconds && IsTooNearWire(Position with { Y = bottom - depth })) return false;
         var (x, y, z) = new Vector3(Position.X, bottom - depth - 0.5f, Position.Z).BlockCell();
         var id = chunks.GetBlockGlobal(x, y, z);
         return BlockType.IsSolid(id) || (LandsOnWater && PerchSearch.IsCalmWater(id));
     }
 
-    private void Land()
+    private void Land(Foothold? foothold)
     {
         _perched = true;
+        _foothold = foothold;
+        _footingSought = foothold != null;
+        _lostSeconds = 0f;
+        _goal = null;
         // On a ledge or a branch it must not slide on over the edge
         if (_perchSpot != null) SetVelocity(new Vector3(0f, Velocity.Y, 0f));
         _perchSpot = null;
         _perchSearched = false;
-        _postureTimer = Roll(PerchSeconds.Min, PerchSeconds.Max);
+        _postureTimer = Roll(PerchSeconds.Min, PerchSeconds.Max)
+                        * (foothold is WireFoothold ? WildlifeConfig.WireRestFactor : 1f);
         StartAttack(LandAction);
         ApplyGait();
     }
@@ -273,6 +446,14 @@ public abstract class FlyingAnimal : Animal
     private void TakeOff()
     {
         _perched = false;
+        if (_foothold is WireFoothold { Span: var left })
+        {
+            _leftWire = left;
+            _leaveSeconds = WildlifeConfig.WireLeaveSeconds;
+        }
+        _foothold = null;
+        _footingSought = false;
+        _goal = null;
         _perchSpot = null;
         _perchSearched = false;
         _postureTimer = Roll(AirSeconds.Min, AirSeconds.Max);

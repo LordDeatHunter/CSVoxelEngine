@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.Wildlife;
+using VoxelEngine.Entities.Wildlife.Perching;
 
 namespace VoxelEngine.Entities.Dinosaurs;
 

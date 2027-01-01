@@ -226,6 +226,10 @@ public sealed class Vulture : FlyingAnimal
             ? meat + new Vector3(MathF.Cos(_seat), 0f, MathF.Sin(_seat)) * VultureConfig.LandBesideBlocks
             : null;
 
+    // Down at a meal it has no time for wires
+    /// <inheritdoc />
+    protected override bool LikesWires => _carrion == null;
+
     /// <inheritdoc />
     protected override bool StaysPerchedNear(IMobTarget target) => InPeckReach(Position, target.Eye);
 
@@ -260,7 +264,8 @@ public sealed class Vulture : FlyingAnimal
     public override void TakeDamage(int amount)
     {
         base.TakeDamage(amount);
-        if (amount > 0) _anger = VultureConfig.AngerSeconds;
+        // A wire did it, and nobody is to blame
+        if (amount > 0 && !IsFrightened) _anger = VultureConfig.AngerSeconds;
     }
 
     // Angry it minds whoever is near; calm only the badly hurt

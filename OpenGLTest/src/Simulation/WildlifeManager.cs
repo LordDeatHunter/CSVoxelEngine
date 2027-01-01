@@ -9,6 +9,7 @@ using VoxelEngine.Entities.Dinosaurs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
+using VoxelEngine.Entities.Wildlife.Perching;
 using VoxelEngine.Entities.Wildlife.Sky;
 using VoxelEngine.Interaction;
 using VoxelEngine.Magic;
@@ -278,11 +279,18 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         drops.SpawnAt(_saddleItem, mob.Position, count: saddles);
     }
 
+    /// <summary>Where the birds find a wire to sit on and a place no other bird has (set by <c>World</c> where it is
+    /// authoritative; null in tests, whose birds know trees and ground alone).</summary>
+    internal PerchFinder? Perches { get; set; }
+
     /// <inheritdoc />
-    protected override Animal? Create(string kind, Vector3 position, bool spawnIn) =>
-        WildlifeSpecies.KindOf(kind) is { } species && _types[(int)species] is { } type
-            ? WildlifeSpecies.Create(type, position, spawnIn)
-            : null;
+    protected override Animal? Create(string kind, Vector3 position, bool spawnIn)
+    {
+        if (WildlifeSpecies.KindOf(kind) is not { } species || _types[(int)species] is not { } type) return null;
+        var animal = WildlifeSpecies.Create(type, position, spawnIn);
+        if (animal is FlyingAnimal flyer) flyer.PerchFinder = Perches;
+        return animal;
+    }
 
     /// <inheritdoc />
     protected override bool DropsLoot(Animal mob) => mob is not GiantScarab { IsSummoned: true };

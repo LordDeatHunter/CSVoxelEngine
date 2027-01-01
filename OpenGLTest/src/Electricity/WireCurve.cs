@@ -47,6 +47,19 @@ public readonly record struct WireCurve(Vector3 From, Vector3 To)
         return false;
     }
 
+    /// <summary>The point of it nearest to <paramref name="from"/>.</summary>
+    public Vector3 Nearest(Vector3 from)
+    {
+        var nearest = From;
+        var segments = Segments * 2;
+        for (var i = 1; i <= segments; i++)
+        {
+            var point = PointAt(i / (float)segments);
+            if (Vector3.DistanceSquared(point, from) < Vector3.DistanceSquared(nearest, from)) nearest = point;
+        }
+        return nearest;
+    }
+
     /// <summary>How far along the ray from <paramref name="eye"/> along unit <paramref name="aim"/> it passes within
     /// <paramref name="radius"/> of the wire, at most <paramref name="reach"/>; null when it never does.</summary>
     public float? RayPass(Vector3 eye, Vector3 aim, float reach, float radius)

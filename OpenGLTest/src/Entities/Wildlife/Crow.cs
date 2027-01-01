@@ -134,7 +134,7 @@ public sealed class Crow : FlyingAnimal, IItemThief
 
     // Calm, not mid-grab and past its last theft's cooldown
     /// <inheritdoc />
-    public bool WantsPrize => Prize == null && _errand.Rested && !IsProvoked && !IsDying && !IsDrowsy;
+    public bool WantsPrize => Prize == null && !IsFrightened && _errand.Rested && !IsProvoked && !IsDying && !IsDrowsy;
 
     /// <inheritdoc />
     public bool HoldsToPrize => !IsProvoked;
@@ -161,7 +161,8 @@ public sealed class Crow : FlyingAnimal, IItemThief
     public override void TakeDamage(int amount)
     {
         base.TakeDamage(amount);
-        if (amount <= 0) return;
+        // A wire did it, and nobody is to blame
+        if (amount <= 0 || IsFrightened) return;
         _angerLeft = WildlifeConfig.CrowAngerSeconds;
         _errand.Set(null);
         _rallyPending = true;
@@ -190,7 +191,10 @@ public sealed class Crow : FlyingAnimal, IItemThief
         && NearestThreatSquared(targets) <= WildlifeConfig.CrowNoticeRangeBlocks * WildlifeConfig.CrowNoticeRangeBlocks;
 
     /// <inheritdoc />
-    protected override Vector3? ChoosePerchSpot(ChunkManager chunks) => PerchSearch.Tree(chunks, Position);
+    protected override bool LikesWires => true;
+
+    /// <inheritdoc />
+    protected override bool LikesTrees => true;
 
     /// <inheritdoc />
     protected override bool StaysPerchedNear(IMobTarget target) => InPeckReach(Position, target.Eye);

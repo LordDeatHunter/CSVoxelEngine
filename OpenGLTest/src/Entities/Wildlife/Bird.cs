@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Wildlife.Perching;
 
 namespace VoxelEngine.Entities.Wildlife;
 
@@ -10,8 +11,8 @@ namespace VoxelEngine.Entities.Wildlife;
 /// fights: the <b>owl</b> of the taiga's spruce crowns, the <b>seagull</b> of the beaches, a thief of loose items
 /// like the crow (<see cref="IItemThief"/>), the <b>parrot</b> of the jungle, which comes in pairs, and the
 /// <b>duck</b> of the waterside, which comes down on the water in a small raft and paddles about there. Left alone
-/// one flies about and comes down to rest (<see cref="FlyingAnimal"/>: in a tree or on open water,
-/// <see cref="PerchSearch"/>, when its species likes one). Whoever a hit could hurt within its <see cref="BirdTuning.FleeRangeBlocks"/> puts it to
+/// one flies about and comes down to rest (<see cref="FlyingAnimal"/>: on a wire, in a tree or on open water, when its
+/// species likes one). Whoever a hit could hurt within its <see cref="BirdTuning.FleeRangeBlocks"/> puts it to
 /// flight: it takes off and flies straight away from them, fast, and keeps going while they keep near; a blow does
 /// the same for <see cref="WildlifeConfig.BirdAlarmSeconds"/>. Main thread only.
 /// </summary>
@@ -96,7 +97,7 @@ public sealed class Bird(EntityType type, Vector3 position, WildlifeKind kind, b
 
     /// <inheritdoc />
     public bool WantsPrize =>
-        _tuning.ThiefRangeBlocks > 0f && Prize == null && _errand.Rested && !IsAlarmed && !IsDying && !IsDrowsy;
+        _tuning.ThiefRangeBlocks > 0f && Prize == null && _errand.Rested && !IsAlarmed && !IsFrightened && !IsDying && !IsDrowsy;
 
     /// <inheritdoc />
     public bool HoldsToPrize => !IsAlarmed;
@@ -154,8 +155,13 @@ public sealed class Bird(EntityType type, Vector3 position, WildlifeKind kind, b
     protected override float PerchedSpeed => _tuning.PaddleSpeed;
 
     /// <inheritdoc />
-    protected override Vector3? ChoosePerchSpot(ChunkManager chunks) =>
-        Floats ? PerchSearch.Water(chunks, Position) : _tuning.TreePerch ? PerchSearch.Tree(chunks, Position) : null;
+    protected override Vector3? ChoosePerchSpot(ChunkManager chunks) => Floats ? PerchSearch.Water(chunks, Position) : null;
+
+    /// <inheritdoc />
+    protected override bool LikesWires => _tuning.WirePerch;
+
+    /// <inheritdoc />
+    protected override bool LikesTrees => _tuning.TreePerch;
 
     /// <inheritdoc />
     protected override void TickCooldowns(float scaledDelta)

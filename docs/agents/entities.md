@@ -480,7 +480,7 @@ stones never pile up as pickups. The rules:
 - **Immunity.** A creative or flying player takes no damage from stones or swings, which is what lets
   `visual-examples/goblins.json` film them from a hovering camera.
 - **Movement.** Goblins auto-jump a one-block step they walked into, float in water to the chest (`FloatDepth`) and paddle, and are shoved away when they overlap the player on the ground.
-  `BoxSweep` collides a solid cell whole, except an openable block's (`BlockType.OpenableById`: a door, a trapdoor), which is only its current panel boxes (`TreeWoodShape.OverlapsShape`), so mobs, drops, projectiles and debris pass an open door and stop at a shut one, and tree wood's and a `collidesByHitbox` block's, which are their drawn shape as for the player's body (a thin branch's node and tubes, a mold's slab), so a perched crow stands on the limb itself; a falling cube sweeps with `wholeCells` (it turns back into a block where it rests). The cell probes (`LedgeProbe`, the crawler pathfinder, the spawner) still read a door cell as solid, so nothing plans a path through a door; a body only walks through one that is in its way and open.
+  `BoxSweep` collides a solid cell whole, except an openable block's (`BlockType.OpenableById`: a door, a trapdoor), which is only its current panel boxes (`TreeWoodShape.OverlapsShape`), so mobs, drops, projectiles and debris pass an open door and stop at a shut one, and tree wood's and a `collidesByHitbox` block's, which are their drawn shape as for the player's body (a thin branch's node and tubes, a mold's slab), so a body can stand on the limb itself (how a perched bird keeps its feet on one: "Footholds and wires" below); a falling cube sweeps with `wholeCells` (it turns back into a block where it rests). The cell probes (`LedgeProbe`, the crawler pathfinder, the spawner) still read a door cell as solid, so nothing plans a path through a door; a body only walks through one that is in its way and open.
   Every ground mob (`RiggedMob.SweepBody`, `Slime`) moves through `BoxSweep.MoveBody`: while rising it sweeps Y
   first and keeps its sideways speed through a wall hit (`RiggedMob.Walk` also keeps driving the move while
   rising), so a mob flush against a one-block step climbs it instead of bouncing in place (`StepUpTests`).
@@ -804,6 +804,23 @@ take a new species from it instead of naming it; adding one means a class (or a 
   `takeoff` clip, with a kick upward) when the rest is over, when hurt, or when it heeds somebody it will not sit
   still for (`StaysPerchedNear`). The locomotion pair follows the state through `SetGait`, and since a mirror
   cannot tell a hovering body from a sitting one, the state rides `Animal.Posture` in the entry's item byte.
+- **Footholds and wires** (`src/Entities/Wildlife/Perching/`). A body's collision box is up to 0.9 wide and catches a limb
+  anywhere, so a bird held up by it alone hangs in the air beside the thin wood. A sitting flyer is therefore held at a
+  `Foothold`, the exact point its feet rest on (`RiggedMob.HoldAt`, no gravity; `MobSeparation` leaves it alone, `Mob.HoldsOn`):
+  a `BlockFoothold` (a branch's drawn top on its center line, a whole block's top a little in from the edge) or a
+  `WireFoothold` (the top of the sagging `WireCurve`, facing across it). A species that `LikesTrees` picks one with
+  `PerchSearch.Tree` and comes in over it, then down onto it; one that came down by itself with its box on a limb or an edge
+  moves onto what is under it (`BlockFoothold.Beside`); on plain ground there is none, and nothing changes. Only birds use
+  them: how every other body collides with wood is untouched. It flies off when the foothold is gone (block broken, wire taken
+  down, chunk unloaded: `Foothold.Holds`), when it is shoved, and when the ground under it goes.
+  A species that `LikesWires` (crow, owl, parrot, seagull, a vulture with no meal; not the duck or the pterodactyl) would rather sit on a wire than
+  anywhere: once a rest `PerchFinder.Wire` looks at the wires near it (`WireGraph.Near`) for a seat with room, clear of the
+  ends and of every other bird's place (`FlyingAnimal.RestingPoint`), rather beside another bird, and it stays there
+  `WireRestFactor` times as long. It cannot tell a live wire. A shock (`Mob.OnShocked`, see "Danger" in `electricity.md`) wakes it, makes it squawk and flee for
+  `WireFrightSeconds` with no grudge against anybody, and teaches that one bird for good (`FearsWires`, saved as the mob's
+  `Habit`; no other bird learns it): it never picks a wire again, rubber or not, and rests no nearer than `WireShyBlocks` to one
+  while there is other ground. A bird told to stay comes down where it is and looks for no wire. A mirror needs nothing of its own: the server's position is exactly
+  on the line and its velocity 0. `visual-examples/bird-wires.json`.
 - **Crow** (`Crow`): a thief in flocks. Its 192×192 skin sits beside the rig from `tools/generate-critter-models.py`,
   which includes separate wing tips, an articulated bill and the `flap` and `sleep` clips. It never attacks until hurt; for `CrowAngerSeconds` after a blow, a player
   within `CrowNoticeRangeBlocks` draws it: it circles overhead and swoops (its `swoop` clip flown at the chest),
@@ -817,9 +834,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
   (`Mob.ForgetWanderGoal`), so it never stalls over one. While below the height `Fly` aims for (`RiggedMob.FlightAimHeight`: the goal under the
   hover-band floor rule) it flaps (`Crow.TickFlaps`). One flap is one play of the `flap` clip, and only its downstroke's
   `beat` event lifts it (climb set to `CrowFlapBoostSpeed`): every `CrowFlapMinSeconds`..`Max`, back to back while more
-  than `CrowFlapClimbBlocks` below its aim, never above it. Its rests prefer a tree top
-  (`FlyingAnimal.ChoosePerchSpot`: leaf or wood within `FlyerPerchSearchRadiusBlocks`, given up after
-  `FlyerPerchSeekSeconds`). It soars on its `glide` clip and pecks the dirt or caws while resting.
+  than `CrowFlapClimbBlocks` below its aim, never above it. Its rests prefer a wire, then a tree top
+  ("Footholds and wires" above: within `FlyerPerchSearchRadiusBlocks`, given up after `FlyerPerchSeekSeconds`). It soars on its `glide` clip and pecks the dirt or caws while resting.
   Its hits and kills play `crow_hit` and `crow_death` clips (its file's `hitSfx`/`deathSfx`, see "Mob sounds"). Separately, `WildlifeCalls`
   (`src/Entities/Wildlife/`, built by `WildlifeCallSet`, ticked by `World`) plays a random `crow_caw` clip every `CrowCawMinSeconds`..`Max` (`AudioConfig`)
   from the nearest live crow within `CrowCawRangeBlocks` of the camera, positionally.
@@ -1075,8 +1091,8 @@ ends landing. The owl mask covers just the amber irises. The **owl** (taiga, hp 
 **parrot** (jungle, hp 6, in pairs: a wildlife turn that picks a species whose `WildlifeSpecies.GroupOf` is above 1
 places the rest of the group within `CompanySpreadBlocks`) and the **duck** (waterside, hp 6, rafts of 2-4, loot
 `duck`: raw duck, which a campfire roasts, and feathers; `WildlifeCalls` quacks `duck_ambient` every `DuckQuackMinSeconds`..`Max` from the nearest one within `DuckQuackRangeBlocks`). Proper animals of the wildlife budget, loot table `bird`
-(1-2 feathers), that never fight. Each is a `FlyingAnimal` (airborne, then down to rest, in a crown when its tuning
-says `TreePerch`: `PerchSearch.Tree`, the crow's search, shared). The duck is a **floater** (a `PaddleSpeed` above
+(1-2 feathers), that never fight. Each is a `FlyingAnimal` (airborne, then down to rest, on a wire when its tuning says
+`WirePerch`, in a crown when it says `TreePerch`: "Footholds and wires" above, shared with the crow). The duck is a **floater** (a `PaddleSpeed` above
 0): its perch is open water (`PerchSearch.Water`, `FlyingAnimal.LandsOnWater`: never a burning fluid), where it
 floats like any body and paddles toward its wander point (`FlyingAnimal.PerchedSpeed`; ashore it waddles). One **heeds** whoever a hit could hurt within its
 flee range (within `BirdAlarmRangeBlocks` for `BirdAlarmSeconds` after a blow), takes off and flies to

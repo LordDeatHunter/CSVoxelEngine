@@ -13,6 +13,7 @@ using VoxelEngine.Effects.Shows;
 using VoxelEngine.Effects.Sky;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Hazards;
+using VoxelEngine.Entities.Wildlife.Perching;
 using VoxelEngine.Interaction;
 using VoxelEngine.Interaction.Players;
 using VoxelEngine.Interaction.Wheels;
@@ -535,6 +536,7 @@ public class World
             if (!clientMode && Populations.WildlifeManager != null)
             {
                 Populations.WildlifeManager.ParkTamed = Persistence.Park;
+                Populations.WildlifeManager.Perches = new PerchFinder(Electricity.Graph, Populations.WildlifeManager.Mobs);
                 Populations.WildlifeManager.CatchUp.Recall = (key, at) => Persistence.RecallParked(key, at, companionsOnly: true);
             }
             Pickup = new DropPickup(this, _dropManager, _chunkManager, Populations.GoblinManager, Particles.Fire, serverMode, clientMode);

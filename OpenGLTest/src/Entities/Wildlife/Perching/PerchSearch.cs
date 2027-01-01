@@ -3,7 +3,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Interaction;
 
-namespace VoxelEngine.Entities.Wildlife;
+namespace VoxelEngine.Entities.Wildlife.Perching;
 
 /// <summary>Where a bird that likes a perch of its own settles: the nearest tree top (the crow, the owl, the parrot),
 /// a ledge high over the ground (the pterodactyl) or the nearest open water (the duck) among sampled columns round it.</summary>
@@ -11,16 +11,21 @@ public static class PerchSearch
 {
     /// <summary>
     /// A tree top within <see cref="WildlifeConfig.FlyerPerchSearchRadiusBlocks"/> of <paramref name="position"/>: the
-    /// point over a leaf or branch it could settle on, found by dropping a probe down
-    /// <see cref="WildlifeConfig.FlyerPerchSamples"/> sampled columns, the nearest of them; null when none has one.
+    /// foothold on a leaf or branch with room for a body of <paramref name="halfExtents"/> that <paramref name="suits"/>
+    /// accepts, found by dropping a probe down <see cref="WildlifeConfig.FlyerPerchSamples"/> sampled columns, the nearest of
+    /// them; null when none has one.
     /// </summary>
-    public static Vector3? Tree(ChunkManager chunks, Vector3 position) =>
-        Find(chunks, position, BlockType.IsSolid, IsTreeTop);
+    internal static BlockFoothold? Tree(ChunkManager chunks, Vector3 position, Vector3 halfExtents, Func<Vector3, bool> suits) =>
+        Find(chunks, position, BlockType.IsSolid, IsTreeTop, (x, y, z) =>
+            BlockFoothold.On(chunks, (x, y, z), new Vector3(x + 0.5f, y, z + 0.5f), halfExtents) is { } spot && suits(spot.Point)
+                ? spot
+                : null);
 
     /// <summary>Open water within the same radius of <paramref name="position"/>: the point over the surface of the
     /// nearest sampled column whose top is water (never a burning fluid); null when none is.</summary>
     public static Vector3? Water(ChunkManager chunks, Vector3 position) =>
-        Find(chunks, position, static id => BlockType.IsSolid(id) || BlockType.IsFluid(id), IsCalmWater);
+        Find(chunks, position, static id => BlockType.IsSolid(id) || BlockType.IsFluid(id), IsCalmWater,
+            static (x, y, z) => new Vector3(x + 0.5f, y + 1.5f, z + 0.5f) as Vector3?);
 
     /// <summary>
     /// The nearest place high up among <paramref name="samples"/> columns within <paramref name="radius"/> of
@@ -70,10 +75,11 @@ public static class PerchSearch
 
     private static bool IsTreeTop(ushort id) => BlockType.IsTreeWood(id) || BlockType.ById[id] is { Cutout: true };
 
-    // The nearest sampled column whose top (the first cell from above that `stops` the probe) `suits`
-    private static Vector3? Find(ChunkManager chunks, Vector3 position, Func<ushort, bool> stops, Func<ushort, bool> suits)
+    // The place `at` makes of the nearest sampled column whose top (the first cell from above that `stops` the probe) `suits`
+    private static T? Find<T>(ChunkManager chunks, Vector3 position, Func<ushort, bool> stops, Func<ushort, bool> suits,
+        Func<int, int, int, T?> at)
     {
-        Vector3? best = null;
+        T? best = default;
         var bestDistance = float.PositiveInfinity;
         var (cx, cy, cz) = position.BlockCell();
         for (var i = 0; i < WildlifeConfig.FlyerPerchSamples; i++)
@@ -86,10 +92,10 @@ public static class PerchSearch
             {
                 var id = chunks.GetBlockGlobal(x, y, z);
                 if (!stops(id)) continue;
-                if (suits(id) && radius < bestDistance)
+                if (suits(id) && radius < bestDistance && at(x, y, z) is { } place)
                 {
                     bestDistance = radius;
-                    best = new Vector3(x + 0.5f, y + 1.5f, z + 0.5f);
+                    best = place;
                 }
                 break;
             }

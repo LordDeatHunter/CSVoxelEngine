@@ -9,7 +9,7 @@ namespace VoxelEngine.Entities;
 /// The shared mob-to-mob body rule: living mobs whose body boxes overlap push each other apart
 /// along the shallower horizontal overlap, so a pack can never collapse into one silhouette. A nudge
 /// goes through the block sweep (<see cref="Mob.Nudge"/>), so it never shoves a body into a wall; a
-/// dying mob and a boss are left alone, and two bodies only touch when every axis overlaps, so a
+/// dying mob, a boss and one that holds on to its perch (<see cref="Mob.HoldsOn"/>) are left alone, and two bodies only touch when every axis overlaps, so a
 /// flyer above a walker is not pushed. Main thread only, in the authoritative simulation.
 /// </summary>
 internal static class MobSeparation
@@ -94,7 +94,7 @@ internal static class MobSeparation
 
     // A dying body is already leaving, and a multi-part boss owns a footprint far larger than its
     // body box; shoving it out of a crowd would fight its own movement.
-    private static bool Pushes(Mob mob) => !mob.IsDying && !mob.IsBoss;
+    private static bool Pushes(Mob mob) => !mob.IsDying && !mob.IsBoss && !mob.HoldsOn;
 
     private static void SeparatePair(Mob a, Mob b, Vector3 push, float pushOut, float reach, ChunkManager chunks)
     {

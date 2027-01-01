@@ -596,6 +596,16 @@ public abstract class Mob
     protected static bool RayMeetsBox(Vector3 center, Vector3 half, Vector3 origin, Vector3 direction, float range, out float t) =>
         BlockRaycaster.RayIntersectsBox(origin, direction, center - half, center + half, range, out t, out _);
 
+    /// <summary>Whether it holds on to what it sits on (a bird on a wire), so a body beside it does not push it off
+    /// (<see cref="MobSeparation"/>). False by default.</summary>
+    public virtual bool HoldsOn => false;
+
+    /// <summary>A live bare wire at <paramref name="wire"/> just shocked it (<c>WireShock</c>, which also gives it the effect
+    /// that hurts). Nothing by default. Authoritative side.</summary>
+    public virtual void OnShocked(Vector3 wire)
+    {
+    }
+
     /// <summary>
     /// Slides the body horizontally by <paramref name="delta"/> through the shared block sweep, so a
     /// nudge can never push it into a solid cell: how <see cref="MobSeparation"/> resolves two
